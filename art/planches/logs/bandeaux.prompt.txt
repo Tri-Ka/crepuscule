@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images : trois éléments d'interface très larges pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/bandeaux.png (PNG, format paysage très large 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 1 colonne × 3 rangées, 3 cases horizontales de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF). Aucune teinte rose ou magenta dans les objets. Aucun texte, aucune lettre.
+
+STYLE : celui du jeu (références : art/web/panneau.webp, art/web/bouton_principal.webp, art/web/amis_cadre.webp, art/web/cadre_h_plateau.webp) : cartoon de jeu mobile médiéval-fantasy, bois sombre verni, ferrures et rivets en fer, filets et ornements dorés, contours noirs épais, ombrage doux.
+
+1. BANDEAU DU HAUT : une longue barre horizontale qui occupe TOUTE la largeur de la case (rapport environ 10:1), en bois sombre bordé d'un filet doré, avec ferrures rivetées aux deux extrémités et à intervalles réguliers ; le bord BAS est découpé en légers festons/créneaux décoratifs dorés. Au CENTRE, la barre s'élargit vers le bas en un grand blason/écusson de bois et d'or (vide au centre, pour y poser le logo du jeu). Fond derrière tout en magenta.
+2. BANDEAU DU BAS : même style, barre fine pleine largeur (rapport 14:1), bord HAUT festonné doré, ferrures rivetées aux extrémités, sans blason.
+3. PLAQUE DE TITRE : petite plaque horizontale (rapport 5:1) en parchemin doré encadrée de bois et d'or, extrémités en queue d'aronde, vierge, centrée.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "el_cerf_lune",
+    "el_elandra",
+    "na_forteresse",
+    "na_valda",
+    "de_leviathan",
+    "de_vortigern"
+  ]
+}

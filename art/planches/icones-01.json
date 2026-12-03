@@ -1,0 +1,26 @@
+{
+  "cols": 4,
+  "rows": 4,
+  "dir": "icones",
+  "key": "#ff00ff",
+  "inset": 0.02,
+  "webSize": 128,
+  "cards": [
+    "i_raid",
+    "i_venin",
+    "i_perforant",
+    "i_armure",
+    "i_rempart",
+    "i_lueur",
+    "i_atq",
+    "i_pv",
+    "i_coeur",
+    "i_jour",
+    "i_nuit",
+    "i_sommeil",
+    "i_sort",
+    "i_mort",
+    "i_embleme_humains",
+    "i_embleme_orcs"
+  ]
+}

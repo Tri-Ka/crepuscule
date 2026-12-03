@@ -1,0 +1,20 @@
+{
+  "cols": 4,
+  "rows": 2,
+  "dir": "ui",
+  "key": "#ff00ff",
+  "square": false,
+  "inset": 0.004,
+  "webSize": 360,
+  "cards": [
+    "cadre_h_creature",
+    "cadre_o_creature",
+    "cadre_h_sort",
+    "cadre_o_sort",
+    "cadre_h_plateau",
+    "cadre_o_plateau",
+    "dos_carte",
+    "emplacement"
+  ],
+  "clearEdges": true
+}

@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_s_malediction",
+    "sq_guerrier",
+    "sq_archer",
+    "sq_fossoyeur",
+    "sq_goule",
+    "sq_porte_tombe",
+    "sq_acolyte",
+    "sq_zombie",
+    "sq_s_grimoire"
+  ]
+}

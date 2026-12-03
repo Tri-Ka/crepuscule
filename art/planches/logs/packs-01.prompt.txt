@@ -1,0 +1,10 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 2 paquets de cartes à collectionner (« boosters ») pour le jeu de cartes original « Crépuscule » (Humains contre Orcs). Enregistre-la exactement à art/planches/packs-01.png (PNG, format paysage 3:2 ou 2:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases de même taille séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Un seul paquet par case, debout, vu de face légèrement de trois-quarts, centré, occupant environ 75 % de la hauteur de la case, entièrement à l'intérieur. Aucune teinte rose ou magenta sur les paquets. Aucun texte, aucune lettre.
+
+STYLE — reprends le style des illustrations de cartes du jeu (références : art/humains/h_roi.png, art/orcs/o_chef.png) : cartoon de jeu mobile, formes rondes, contours noirs épais et réguliers, aplats de couleurs saturées avec un ombrage doux, pas de rendu réaliste. Original, à ne pas copier d'un jeu existant.
+
+1. Gauche — paquet des HUMAINS : sachet scellé en papier métallisé bleu nuit et or, bords dentelés en haut et en bas, gros blason doré au soleil au centre, petits rivets d'acier, ruban rouge qui le scelle, quelques étincelles dorées autour.
+2. Droite — paquet des ORCS : sachet scellé en cuir brun cousu grossièrement et toile vert-de-gris, bords dentelés, gros crâne d'orc à défenses peint en rouge au centre, os et clous en fer rouillé, une corde qui le ferme, petites braises autour.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

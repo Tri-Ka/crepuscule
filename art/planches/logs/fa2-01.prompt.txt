@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux illustrations « pleine carte » pour des cartes LÉGENDAIRES du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/fa2-01.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : 2 cases PORTRAIT côte à côte (2 colonnes × 1 rangée), chacune au format 3:4, de même taille, séparées par une bande NOIR PUR (#000000) droite, avec la même bande noire sur le pourtour. Chaque illustration remplit toute sa case de bord à bord, très nette. Aucun texte, aucun cadre, aucun logo. Original, à ne copier d'aucun jeu existant.
+
+Ce sont les cartes les plus rares du jeu : elles doivent se démarquer nettement des cartes normales par la QUALITÉ et le SPECTACLE de l'illustration, avoir énormément « de la gueule ». Pose héroïque et dynamique, légère contre-plongée, mouvement (cape, cheveux, flammes, éclats qui volent), éclairage dramatique avec lumière de contour (rim light) dorée, rayons et particules lumineuses, profondeur avec premier plan, plan moyen et arrière-plan détaillés, finition très soignée et riche en détails (matières, reflets, textures), couleurs intenses.
+Le personnage reste dans l'univers du jeu (proportions cartoon un peu exagérées, grosse tête, contours sombres, références : art/humains/h_roi.png, art/planches/planche-44.png), mais rendu comme une illustration premium très travaillée, plus peinte et plus détaillée que les cartes normales. Ciel de crépuscule violet et ambre. Composition : personnage entier dans les deux tiers supérieurs, tête bien visible et non coupée ; le tiers inférieur reste un décor plus calme et sombre (le texte s'y affiche).
+
+Case 1 (gauche) : Aldric, le Haut-Paladin : paladin humain en armure blanche et or étincelante, cape bleue, grand bouclier au soleil et épée levée, debout sur les marches d'une cathédrale lumineuse au coucher du soleil, chevaliers qui s'agenouillent derrière.
+Case 2 (droite) : Le Griffon royal : griffon majestueux blanc et doré en armure aux couleurs bleu et or, qui plonge toutes serres dehors au-dessus d'un château, un petit chevalier ravi sur son dos.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

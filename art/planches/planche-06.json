@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "o_x_gobelin",
+    "o_x_louveteau",
+    "o_x_rejeton",
+    "o_gobelin",
+    "o_grouillot",
+    "o_charognard",
+    "o_aboyeur",
+    "o_petard",
+    "o_grunt"
+  ]
+}

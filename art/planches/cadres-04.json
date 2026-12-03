@@ -1,0 +1,2 @@
+{ "cols": 4, "rows": 2, "dir": "ui", "key": "#ff00ff", "clearEdges": true, "square": false, "inset": 0.004, "webSize": 360,
+  "cards": ["cadre_el_creature", "cadre_el_creature_rare", "cadre_el_creature_leg", "cadre_el_plateau", "cadre_el_sort", "cadre_el_sort_rare", "cadre_el_sort_leg", "_vide"] }

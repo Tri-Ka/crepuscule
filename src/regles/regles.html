@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Règles · Crépuscule</title>
+<link rel="icon" type="image/png" sizes="32x32" href="art/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="art/favicon-512.png"><link rel="apple-touch-icon" href="art/favicon-180.png">
+<style>
+@font-face{font-family:'Lilita One';src:url(art/fonts/lilita-one.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+:root{--or:#f0c24b;--violet:#d8b0ff;--texte:#e9e1cf;--doux:#b3ab98;--fond:#0b0d14;--carte:#141822;--bord:#6b4a26}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--fond) url(art/fond_menu_l.webp) center top/cover fixed;color:var(--texte);font:500 17px/1.6 Nunito,system-ui,sans-serif}
+body::before{content:'';position:fixed;inset:0;background:rgba(8,9,14,.86);z-index:-1}
+a{color:var(--violet)}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(11,13,20,.94);border-bottom:2px solid #2a2418;backdrop-filter:blur(4px)}
+header.top img{height:42px}
+header.top h1{font:400 24px 'Lilita One',system-ui;color:var(--or);margin:0;flex:1}
+header.top .fermer{font:400 18px 'Lilita One',system-ui;color:#3b2604;background:linear-gradient(#ffe08a,#e2a92f);border:0;border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:inset 0 -3px 0 #a9701c,0 3px 0 #3b2604;text-decoration:none}
+/* mêmes effets que les boutons du jeu : survol lumineux qui se soulève, appui enfoncé */
+header.top .fermer,nav.sommaire a{transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+header.top .fermer:hover,nav.sommaire a:hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.18) saturate(1.1)}
+header.top .fermer:active,nav.sommaire a:active{transform:translateY(2px) scale(.95);filter:brightness(.95);transition-duration:.05s}
+nav.sommaire{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:18px 14px 4px}
+nav.sommaire a{font:400 16px 'Lilita One',system-ui;color:var(--texte);text-decoration:none;background:#1b2030;border:2px solid #3a3020;border-radius:999px;padding:6px 14px}
+nav.sommaire a:hover{border-color:var(--or);color:var(--or)}
+main{max-width:1040px;margin:0 auto;padding:10px 18px 80px}
+.hero{text-align:center;padding:24px 10px 6px}
+.hero img{width:min(420px,80%)}
+.hero p{font-size:19px;color:var(--texte);max-width:720px;margin:8px auto 0}
+section{background:rgba(20,24,34,.92);border:4px solid var(--bord);border-radius:20px;box-shadow:0 0 0 2px #2a1a0c,0 0 0 4px #8a6a3a33;padding:22px 26px;margin:26px 0}
+h2{font:400 30px 'Lilita One',system-ui;color:var(--or);margin:0 0 10px;display:flex;align-items:center;gap:12px}
+h2 img{width:42px;height:42px;object-fit:contain}
+h3{font:400 21px 'Lilita One',system-ui;color:var(--violet);margin:18px 0 6px}
+p{margin:8px 0}
+strong{color:#fff3d0}
+.capture{position:relative;margin:14px 0 6px;border-radius:14px;overflow:hidden;border:3px solid #3a3020;background:#000}
+.capture img{display:block;width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:var(--or);color:#3b2604;font:400 17px/30px 'Lilita One',system-ui;text-align:center;box-shadow:0 0 0 3px #3b2604,0 0 14px #000;pointer-events:none}
+.legende{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 18px;margin:10px 0 4px;padding:0;list-style:none}
+.legende li{display:flex;gap:10px;align-items:baseline}
+.legende b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--or);color:#3b2604;font:400 15px/26px 'Lilita One',system-ui;text-align:center}
+.cote{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:24px;align-items:start}
+@media (max-width:720px){.cote{grid-template-columns:1fr}.cote .capture{max-width:340px;margin-inline:auto}}
+.mots{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:10px}
+.mot{display:flex;gap:12px;align-items:flex-start;background:#0f121b;border:2px solid #2a2418;border-radius:14px;padding:12px}
+.mot img{width:46px;height:46px;object-fit:contain;flex:none}
+.mot b{font:400 19px 'Lilita One',system-ui;color:var(--or);display:block}
+.encart{background:#1d1608;border-left:5px solid var(--or);border-radius:10px;padding:10px 14px;margin:12px 0}
+.encart.rouge{background:#221010;border-color:#ff6b5a}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:16px}
+th,td{padding:8px 10px;border-bottom:1px solid #2a2418;text-align:left;vertical-align:top}
+th{font:400 17px 'Lilita One',system-ui;color:var(--violet)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.deux{grid-template-columns:1fr}}
+/* téléphone : chaque ligne d'un tableau devient une fiche (1re colonne en titre, les autres « étiquette : valeur ») */
+@media (max-width:600px){
+  table,tbody,tr,td{display:block;width:auto}
+  table tr:first-child:has(th){display:none}
+  tr{margin:10px 0;padding:10px 12px;border-radius:14px;background:#1a1f2c;border:1px solid #2e2a20}
+  td{border:0;padding:3px 0;display:flex;gap:10px;justify-content:space-between}
+  td:first-child{font:400 20px 'Lilita One',system-ui;color:var(--or,#f0c24b);padding-bottom:6px}
+  td[data-label]:not(:first-child)::before{content:attr(data-label);flex:none;color:#9a927f;font-weight:800}
+  td[data-label]:not(:first-child){text-align:right}
+  td:not([data-label]){display:block}
+}
+.legendef{font-size:14px;color:var(--doux);text-align:center;margin:2px 0 0}
+@media (max-width:560px){.pin{width:20px;height:20px;font-size:12px;line-height:20px;box-shadow:0 0 0 2px #3b2604}body{font-size:16px}section{padding:18px 16px}h2{font-size:25px}}
+footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
+/* barres de défilement aux couleurs du jeu : rail sombre, curseur doré arrondi, sans flèches */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#c9952f #0d1018}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0d1018;border-radius:10px;box-shadow:inset 0 0 0 1px #3a2c18}
+::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#ffe08a,#c9952f 55%,#8a5e1a);border-radius:10px;border:2px solid #0d1018}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#fff0b0,#e2a92f 55%,#a9701c)}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+</style></head>
+<body>
+<header class="top"><img src="art/logo.webp" alt=""><h1>Règles du jeu</h1><a class="fermer" href="index.html" id="fermer">Retour au jeu</a></header>
+
+<nav class="sommaire">
+  <a href="#but">Le but</a><a href="#plateau">Le plateau</a><a href="#carte">Les cartes</a><a href="#tour">Ton tour</a>
+  <a href="#combat">Le combat</a><a href="#coeur">Le Cœur</a><a href="#mots">Mots-clés</a><a href="#heros">Héros</a>
+  <a href="#nuit">Jour, nuit, événements</a><a href="#deck">Deck &amp; collection</a><a href="#ligne">En ligne</a>
+</nav>
+
+<main>
+<div class="hero">
+  <img src="art/logo.webp" alt="Crépuscule">
+  <p>Un jeu de cartes en duel : six factions, un plateau de deux lignes, et un seul objectif, faire tomber le Cœur du héros adverse.</p>
+</div>
+
+<section id="but">
+  <h2><img src="art/i_coeur.webp" alt="">Le but du jeu</h2>
+  <p>Chaque joueur incarne un <strong>héros</strong> d'une faction (Humains, Orcs, Squelettes, Elfes, Nains, Démons) et joue avec un deck de <strong>{{DECK}} cartes</strong> de cette faction.</p>
+  <p>Ton héros a un <strong>Cœur de {{HEART}} PV</strong>. Le premier dont le Cœur tombe à 0 perd la partie. Pour l'atteindre, il faut ouvrir une <a href="#coeur">brèche</a> dans les rangs adverses.</p>
+  <div class="encart">Au début, chaque joueur a déjà <strong>{{ROW}} Gardes 1/1</strong> en 1re ligne : ils protègent ton Cœur pendant que tu mets ton armée en place. Ils n'attaquent pas au tout premier tour.</div>
+</section>
+
+<section id="plateau">
+  <h2><img src="art/i_atq.webp" alt="">Le plateau</h2>
+  <p>En haut, le camp adverse ; en bas, le tien. Chaque camp a <strong>deux lignes de {{ROW}} emplacements</strong> : la 1re ligne, au contact, et la 2e ligne, derrière.</p>
+  <div class="capture"><img src="art/regles/plateau.webp" alt="Le plateau en cours de partie">
+    <span class="pin" style="left:50%;top:10.5%">1</span><span class="pin" style="left:57%;top:10.5%">2</span>
+    <span class="pin" style="left:50%;top:29%">3</span><span class="pin" style="left:44%;top:53.5%">4</span>
+    <span class="pin" style="left:44%;top:67%">5</span><span class="pin" style="left:66%;top:76%">6</span>
+    <span class="pin" style="left:27.5%;top:60%">7</span><span class="pin" style="left:62%;top:88%">8</span>
+    <span class="pin" style="left:85%;top:56%">9</span><span class="pin" style="left:78%;top:10%">10</span>
+    <span class="pin" style="left:15.4%;top:44.6%">11</span><span class="pin" style="left:85%;top:32%">12</span>
+    <span class="pin" style="left:47.4%;top:6%">13</span>
+  </div>
+  <ol class="legende">
+    <li><b>1</b><span>Le héros adverse : son portrait, son pouvoir et son coût.</span></li>
+    <li><b>2</b><span>Son Cœur : ses PV restants.</span></li>
+    <li><b>3</b><span>Une colonne vide des deux côtés : c'est une <a href="#coeur">brèche</a>.</span></li>
+    <li><b>4</b><span>Ta 1re ligne.</span></li>
+    <li><b>5</b><span>Ta 2e ligne.</span></li>
+    <li><b>6</b><span>Ta Lueur disponible, juste à côté de ton Cœur.</span></li>
+    <li><b>7</b><span>Ta pioche (et le Ravitaillement : toucher pour piocher).</span></li>
+    <li><b>8</b><span>Ta main : les cartes jouables brillent en vert.</span></li>
+    <li><b>9</b><span>Fin du tour.</span></li>
+    <li><b>10</b><span>Jour ou nuit, et à qui de jouer.</span></li>
+    <li><b>11</b><span>Le conseil du moment : il dit ce que tu peux faire.</span></li>
+    <li><b>12</b><span>La carte survolée, en grand (sur ordinateur).</span></li>
+    <li><b>13</b><span>Le panneau danger : ce Cœur est à portée d'attaque.</span></li>
+  </ol>
+  <h3>Sur téléphone</h3>
+  <div class="cote">
+    <div class="capture"><img src="art/regles/plateau-mobile.webp" alt="Le plateau sur téléphone"></div>
+    <div><p>Même plateau, en hauteur : le camp adverse en haut, le tien en bas, ta main tout en bas.</p>
+      <p>Pas de survol au doigt : <strong>touche une carte de ta main</strong> pour la soulever et la lire en grand, <strong>touche une créature adverse</strong> pour la voir en grand, et <strong>laisse le doigt appuyé</strong> sur n'importe quelle carte pour sa fiche détaillée.</p>
+      <p>Le bouton <strong>?</strong>, en haut de chaque écran, ouvre le lexique de tous les termes du jeu.</p></div>
+  </div>
+</section>
+
+<section id="carte">
+  <h2><img src="art/i_sort.webp" alt="">Les cartes</h2>
+  <div class="cote">
+    <div class="capture" style="background:#141822"><img src="art/regles/carte.webp" alt="Anatomie d'une carte de créature">
+      <span class="pin" style="left:6%;top:12%">1</span><span class="pin" style="left:41%;top:10%">2</span>
+      <span class="pin" style="left:86%;top:54%">3</span><span class="pin" style="left:30%;top:64%">4</span>
+      <span class="pin" style="left:75%;top:69%">5</span><span class="pin" style="left:12%;top:72%">6</span>
+      <span class="pin" style="left:7%;top:95%">7</span><span class="pin" style="left:93%;top:95%">8</span>
+      <span class="pin" style="left:62%;top:95%">9</span>
+    </div>
+    <div>
+      <ol class="legende" style="grid-template-columns:1fr">
+        <li><b>1</b><span><strong>Coût</strong> en Lueur pour la jouer.</span></li>
+        <li><b>2</b><span><strong>Type d'attaque</strong> : épée et hache = corps à corps, arc = tir.</span></li>
+        <li><b>3</b><span><strong>Nom</strong>, dans la police de sa faction.</span></li>
+        <li><b>4</b><span><strong>Famille</strong> (Guerrier, Archer, Druide…) : certains effets en dépendent.</span></li>
+        <li><b>5</b><span><strong>Mots-clés</strong>, avec leur icône (voir <a href="#mots">Mots-clés</a>).</span></li>
+        <li><b>6</b><span><strong>Effet</strong> : bonus permanent, effet à l'entrée ou à la mort.</span></li>
+        <li><b>7</b><span><strong>Attaque (ATQ)</strong>. Orange : corps à corps ; bleu : tir.</span></li>
+        <li><b>8</b><span><strong>Points de vie (PV)</strong>. Un bouclier par-dessus = Armure.</span></li>
+        <li><b>9</b><span><strong>Rareté</strong> : la gemme et la couleur du cadre.</span></li>
+      </ol>
+    </div>
+  </div>
+  <h3>Créatures et sorts</h3>
+  <div class="cote">
+    <div class="capture" style="background:#141822"><img src="art/regles/sort.webp" alt="Une carte de sort"></div>
+    <div><p>Une <strong>créature</strong> se pose sur un emplacement libre de ton plateau et y reste jusqu'à sa mort.</p>
+      <p>Un <strong>sort</strong> (fenêtre en arche, pas d'ATQ ni de PV) agit tout de suite puis part à la défausse. Certains visent une créature : touche la cible ou fais glisser la carte dessus.</p></div>
+  </div>
+  <h3>Les raretés</h3>
+  <div class="capture" style="background:#141822"><img src="art/regles/raretes.webp" alt="Classique, rare, légendaire, légende illustrée, légende d'or"></div>
+  <p class="legendef">De gauche à droite, de la plus courante à la plus rare : classique, rare, légendaire, légende illustrée, légende d'or.</p>
+  <table>
+    <tr><th>Rareté</th><th>Signe</th><th>Dans un deck</th><th>Dans un pack</th></tr>
+    <tr><td>Classique</td><td>gemme grise</td><td>autant d'exemplaires que tu en possèdes</td><td>70 %</td></tr>
+    <tr><td>Rare</td><td>liseré et gemme bleus</td><td>2 au plus</td><td>27 %</td></tr>
+    <tr><td>Légendaire</td><td>halo doré, gemme orange</td><td>1 seul</td><td>2,5 %</td></tr>
+    <tr><td>Légende illustrée</td><td>illustration sur toute la carte</td><td>1 seul</td><td>0,35 %</td></tr>
+    <tr><td>Légende d'or</td><td>carte entièrement dorée</td><td>1 seul</td><td>0,12 %</td></tr>
+  </table>
+  <p>Chaque faction a <strong>deux légendes illustrées</strong> et une <strong>légende d'or</strong>, entièrement gravée dans l'or. Chacune est plus difficile à obtenir qu'une légendaire standard : la légende d'or est la carte la plus rare du jeu.</p>
+</section>
+
+<section id="tour">
+  <h2><img src="art/i_lueur.webp" alt="">Ton tour</h2>
+  <p>Au début de ton tour, tu <strong>pioches une carte</strong> et ta <strong>Lueur</strong> se recharge : 1 au premier tour, +1 à chaque tour, jusqu'à {{MAXMANA}}. Pour compenser, le joueur qui commence en second reçoit <strong>+{{SECOND}} Lueur à ses {{SECONDTURNS}} premiers tours</strong>.</p>
+  <p>Ensuite, dans l'ordre que tu veux :</p>
+  <ul>
+    <li><strong>Jouer des cartes</strong> : touche une carte de ta main puis un emplacement éclairé (ou fais-la glisser). Poser une carte sur un emplacement occupé pousse la créature qui s'y trouve à gauche, à droite, ou sur l'autre ligne (vise le bord haut ou bas de la carte), s'il reste de la place.</li>
+    <li><strong>Attaquer</strong> avec chaque créature prête (halo vert), une fois par tour.</li>
+    <li><strong>Déplacer</strong> une créature vers un emplacement libre : cela remplace son attaque du tour.</li>
+    <li><strong>Rappeler</strong> une créature dans ta main ({{RECALL}} Lueur). Elle ne pourra être rejouée qu'au tour suivant, et le rappel ne la soigne pas : elle revient avec ses PV perdus et son poison (bonus et Armure, eux, sont perdus).</li>
+    <li><strong>Ravitailler</strong> : toucher ta pioche pour piocher une carte de plus ({{SUPPLY}} Lueur, une fois par tour).</li>
+    <li>Utiliser le <a href="#heros">pouvoir de ton héros</a>.</li>
+  </ul>
+  <div class="capture"><img src="art/regles/poser.webp" alt="Poser une carte : les emplacements libres s'éclairent"></div>
+  <p class="legendef">Une carte choisie dans la main : les emplacements où la poser s'éclairent en jaune.</p>
+  <p>Une créature posée ce tour-ci <strong>dort</strong> (des « Z ») et n'attaque qu'au tour suivant, sauf si elle a <strong>Raid</strong>. Quand tu as fini, touche <strong>Fin du tour</strong>.</p>
+  <div class="encart">Main de départ : avant le premier tour, tu peux <strong>remplacer une fois</strong> les cartes qui ne te plaisent pas. Pioche vide : tu perds {{FATIGUE}} PV de Cœur à chaque tour où tu ne peux pas piocher.</div>
+</section>
+
+<section id="combat">
+  <h2><img src="art/i_melee.webp" alt="">Le combat</h2>
+  <div class="deux">
+    <div class="mot"><img src="art/i_melee.webp" alt=""><div><b>Corps à corps</b>Badge orange. Vise la 1re ligne adverse et les créatures de 2e ligne <strong>à découvert</strong> (personne devant elles). La cible <strong>riposte</strong> : elle rend ses dégâts à l'attaquant. Depuis ta 2e ligne, n'attaque que si l'emplacement devant elle est libre.</div></div>
+    <div class="mot"><img src="art/i_tir.webp" alt=""><div><b>Tir</b>Badge bleu : archers, mages, chamans, druides, démonistes, artilleurs… Attaque depuis n'importe quelle ligne, vise <strong>les deux lignes</strong>, mais pas à travers un Rempart (voir ce mot-clé), et ne subit <strong>jamais de riposte</strong>.</div></div>
+  </div>
+  <h3>Choisir une cible</h3>
+  <p>Touche une de tes créatures prêtes : ses cibles possibles s'entourent de rouge. Touche ensuite la cible.</p>
+  <div class="deux">
+    <div><div class="capture"><img src="art/regles/attaque.webp" alt="Un chevalier au corps à corps face à un Rempart"></div>
+      <p class="legendef">Un Chevalier au corps à corps : le Troll a <strong>Rempart</strong>, c'est la seule cible possible.</p></div>
+    <div><div class="capture"><img src="art/regles/tir.webp" alt="Un archer peut viser toutes les créatures et le Cœur"></div>
+      <p class="legendef">Un Archer qui tire : toutes les créatures adverses, et même le Cœur grâce à la brèche.</p></div>
+  </div>
+  <p>Les dégâts retirent des PV ; une créature à 0 PV meurt et part à la défausse (son effet <em>À la mort</em> se déclenche). Les blessures restent d'un tour à l'autre.</p>
+  <div class="deux">
+    <div class="capture" style="background:#141822"><img src="art/regles/types.webp" alt="Corps à corps et tir"></div>
+    <div><p>À gauche, un combattant au <strong>corps à corps</strong> : épée et hache dans le médaillon, badge d'attaque orange.</p>
+      <p>À droite, un <strong>tireur</strong> : arc dans le médaillon, badge d'attaque bleu.</p></div>
+  </div>
+</section>
+
+<section id="coeur">
+  <h2><img src="art/i_danger.webp" alt="">Le Cœur et la brèche</h2>
+  <p>Le Cœur adverse n'est attaquable que s'il y a une <strong>brèche</strong> : une <strong>colonne vide sur les deux lignes</strong> de son camp. Dès qu'il y en a une, <strong>n'importe laquelle de tes créatures</strong> peut frapper le Cœur, d'où qu'elle soit.</p>
+  <p>Le <strong>panneau danger</strong> <img src="art/i_danger.webp" alt="" style="height:26px;vertical-align:middle"> s'affiche alors sur l'avatar du héros exposé, des deux côtés : surveille le tien !</p>
+  <div class="encart rouge">Chaque coup qui atteint le Cœur retire <strong>1 PV</strong>, quelle que soit la force de l'attaque. Exception : tant qu'un <strong>Rempart</strong> est en jeu (sur n'importe quelle ligne), personne ne peut viser le Cœur, ni au corps à corps ni au tir ; un Rempart en 1re ligne doit en plus être abattu avant toute autre créature (2e ligne comprise), et un Rempart en 2e ligne avant les autres créatures de sa ligne.</div>
+  <p>Pour protéger ton Cœur, garde au moins une créature dans chaque colonne.</p>
+</section>
+
+<section id="mots">
+  <h2><img src="art/i_rempart.webp" alt="">Mots-clés</h2>
+  <p>Ils s'affichent sur la carte avec leur icône, en tête de l'encart de texte.</p>
+  <div class="mots">
+    <div class="mot"><img src="art/i_raid.webp" alt=""><div><b>Raid</b>Peut attaquer dès le tour où elle est posée.</div></div>
+    <div class="mot"><img src="art/i_rempart.webp" alt=""><div><b>Rempart</b>Au corps à corps comme au tir, elle doit être abattue avant les autres : en 1re ligne, avant toutes les autres créatures, 2e ligne comprise ; en 2e ligne, avant les autres créatures de la 2e ligne. Quand tu attaques, les créatures qu'elle protège se grisent. Sur n'importe quelle ligne, elle protège le Cœur : tant qu'elle est en jeu, personne ne peut viser le Cœur, ni au corps à corps ni au tir, même par une brèche.</div></div>
+    <div class="mot"><img src="art/i_armure.webp" alt=""><div><b>Armure</b>Absorbe entièrement le prochain dégât, puis disparaît. Un bouclier s'affiche sur ses PV.</div></div>
+    <div class="mot"><img src="art/i_venin.webp" alt=""><div><b>Venin</b>Empoisonne ce qu'elle blesse : −1 PV par tour pendant {{POISON}} tours (sauf Armure).</div></div>
+    <div class="mot"><img src="art/i_perforant.webp" alt=""><div><b>Perforant</b>Si l'attaque dépasse les PV de la cible, le surplus touche le Cœur adverse (1 PV).</div></div>
+    <div class="mot"><img src="art/i_sommeil.webp" alt=""><div><b>Sommeil</b>Posée ce tour-ci : elle n'attaquera qu'au tour suivant.</div></div>
+  </div>
+  <h3>Effets courants</h3>
+  <table>
+    <tr><td><strong>À l'entrée</strong></td><td>se déclenche quand la carte est posée.</td></tr>
+    <tr><td><strong>À la mort</strong></td><td>se déclenche quand la créature meurt.</td></tr>
+    <tr><td><strong>Invoque</strong></td><td>fait apparaître une créature hors deck (recrue, diablotin, loup…) à côté.</td></tr>
+    <tr><td><strong>Voisins</strong></td><td>les créatures juste à gauche et à droite, dans la même ligne.</td></tr>
+    <tr><td><strong>La plus forte</strong></td><td>la créature ennemie qui a le plus d'ATQ (la plus à gauche en cas d'égalité). Seuls les effets « À la mort » visent la plus forte : à l'entrée d'une créature, c'est toi qui choisis la cible.</td></tr>
+    <tr><td><strong>Empoisonne</strong></td><td>−1 PV par tour pendant {{POISON}} tours. Une créature empoisonnée se voile de vert et fait des bulles.</td></tr>
+    <tr><td><strong>Endort</strong></td><td>la cible n'attaque pas à son prochain tour (des « z » s'affichent sur elle).</td></tr>
+    <tr><td><strong>Pioche</strong></td><td>tire des cartes de ton deck.</td></tr>
+    <tr><td><strong>Reprend en main / Ramène en jeu</strong></td><td>tes dernières créatures mortes quittent la défausse : vers ta main, ou directement sur le plateau.</td></tr>
+  </table>
+  <p>La <strong>défausse</strong> de chaque joueur est consultable à tout moment : touche la pile (ou son compteur) à côté du deck pour voir les cartes jouées et perdues, puis touche une carte pour l'agrandir.</p>
+</section>
+
+<section id="heros">
+  <h2><img src="art/avatar_h_aube.webp" alt="" style="border-radius:50%">Les héros</h2>
+  <p>Chaque faction propose <strong>trois héros</strong>, à choisir avant la partie. Chacun a un <strong>pouvoir</strong> : touche son portrait pour l'utiliser, <strong>une fois par tour</strong>, contre la Lueur indiquée dans la gemme.</p>
+  <p>Exemples : bénir un allié, invoquer une recrue, tirer un carreau, maudire une créature ennemie, rendre des PV au Cœur… Le halo autour du portrait s'allume quand le pouvoir est prêt.</p>
+</section>
+
+<section id="nuit">
+  <h2><img src="art/i_nuit.webp" alt="">Jour, nuit et événements</h2>
+  <p>Le <strong>jour</strong> et la <strong>nuit</strong> alternent à chaque tour complet (indiqué en haut à droite). Certaines cartes gagnent des bonus le jour, d'autres la nuit : leur image se dore quand le bonus est actif.</p>
+  <p>Si un malus de jour ou de nuit devait faire tomber une créature à 0 PV, elle ne meurt pas : elle est <strong>épuisée</strong> et s'endort jusqu'à son prochain tour. Elle ne regagne pas ce PV quand le cycle tourne.</p>
+  <p>Certaines créatures <strong>grandissent</strong> : à chaque Jour (ou Nuit) passé sur le plateau, elles gagnent pour de bon +1 ATQ ou +1 PV. D'autres <strong>dorment le Jour</strong> (ou la Nuit) : elles n'attaquent pas pendant cette phase, sauf pendant une éclipse, et sont donc plus puissantes que les autres.</p>
+  <p>Une manche sur trois, un <strong>événement de bataille</strong> change une règle : brouillard qui empêche tout tir, colère des cieux, convoi de ravitaillement, éclipse, charge générale… Sa carte s'affiche en grand, puis se range dans un badge consultable.</p>
+</section>
+
+<section id="deck">
+  <h2><img src="art/gemme_cout.webp" alt="">Deck, collection et boutique</h2>
+  <p>Ton deck compte <strong>{{DECK}} cartes</strong> d'une seule faction. Au départ, tu possèdes les 20 cartes de base de chaque faction en 2 exemplaires ; les autres s'obtiennent dans les <strong>packs</strong>.</p>
+  <ul>
+    <li><strong>Gemmes</strong> : +{{WIN}} par victoire, +{{LOSS}} par défaite.</li>
+    <li><strong>Pack</strong> ({{PACK}} gemmes) : 5 cartes de la faction choisie, dont au moins une rare. Le <strong>pack mystère</strong> mélange toutes les factions.</li>
+    <li><strong>Fiche de carte</strong> : touche une carte dans l'écran du deck pour la voir en grand (fais-la pivoter du doigt), l'ajouter, la retirer ou <strong>revendre</strong> un exemplaire en trop (5, 15 ou 60 gemmes). Le dernier exemplaire ne se revend jamais.</li>
+  </ul>
+</section>
+
+<section id="ligne">
+  <h2><img src="art/i_embleme_humains.webp" alt="">Jouer en ligne</h2>
+  <p>Sur la version en ligne, avec un compte (pseudo et mot de passe) :</p>
+  <ul>
+    <li><strong>Contre un ami</strong> : ajoute-le par son pseudo dans le panneau <strong>Amis</strong>. Un rond vert indique qu'il est en ligne, orange qu'il est en partie. Touche <strong>Défier</strong> : il reçoit une invitation qu'il peut accepter ou refuser.</li>
+    <li><strong>Avec un code</strong> : « Créer une partie » donne un code à transmettre ; l'autre joueur le saisit dans « Rejoindre avec ce code ».</li>
+    <li><strong>Ton compte</strong> : touche ton pseudo pour changer de mot de passe ou choisir une <strong>question secrète</strong>, qui te permettra de récupérer ton compte si tu oublies ton mot de passe.</li>
+  </ul>
+  <p>Une partie en cours est sauvegardée : en rechargeant la page, tu la retrouves. Le drapeau en haut permet de <strong>capituler</strong> (la partie compte comme une défaite).</p>
+</section>
+</main>
+<footer>Crépuscule · règles du jeu<br><small>Musiques (OpenGameArt) : RandomMind, emmama, Spring Spring, Kistol, Cethiel, Joth, DST (CC0) ; Marcus Rasseli « The Battle », Matthew Pablo « Wasteland Showdown » et « Woodland Fantasy », marcelofg55 « Medieval Rondo » (CC-BY 3.0).</small></footer>
+<script>
+// ouverte depuis le jeu (fenêtre intégrée) : « Retour au jeu » ferme la fenêtre au lieu de recharger la page
+if (window.parent !== window) document.getElementById('fermer').addEventListener('click', (e) => { e.preventDefault(); window.parent.postMessage('fermer-regles', '*'); });
+</script>
+<script>
+// étiquettes des colonnes recopiées sur chaque cellule (affichage en fiches sur téléphone)
+document.querySelectorAll('table').forEach((t) => {
+  const heads = [...t.querySelectorAll('tr:first-child th')].map((th) => th.textContent.trim());
+  t.querySelectorAll('tr').forEach((tr) => [...tr.children].forEach((td, i) => { if (td.tagName === 'TD' && heads[i]) td.dataset.label = heads[i]; }));
+});
+</script>
+</body></html>

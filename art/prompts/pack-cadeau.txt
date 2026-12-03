@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/decor/pack_mystere.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/packs-05.png (PNG paysage 2:1 ou la plus grande résolution disponible proche). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul objet par case, occupant environ 80 % de la hauteur, entièrement à l'intérieur. N'utilise aucune teinte rose ou magenta dans les objets. Aucun texte, aucune lettre.
+
+Style : exactement celui de la référence (pack de cartes en sachet, cartoon de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ornements dorés).
+
+Contenu :
+1. (gauche) « Pack cadeau du jour » : le même format de sachet de cartes que la référence (bords dentelés dorés en haut et en bas, coins rivetés), mais en version CADEAU : sachet bleu nuit étoilé, emballé d'un large ruban rouge vif qui le croise verticalement et horizontalement, avec un gros nœud rouge brillant en haut au centre, et au centre un médaillon doré avec un petit soleil couchant. Quelques étincelles dorées autour.
+2. (droite) Icône « cadeau » : une petite boîte cadeau dorée vue de 3/4, ruban et gros nœud rouges, silhouette très simple et lisible (elle sera réduite à 64 pixels), deux ou trois étincelles.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

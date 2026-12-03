@@ -1,0 +1,12 @@
+Génère UNE SEULE image avec ton outil de génération d'images : trois cadres de carte de CRÉATURE pour la faction des NAINS du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-nu-na.png (PNG PAYSAGE, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 1 rangée, 3 cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Chaque cadre occupe toute sa case avec des coins légèrement arrondis. Le fond autour du cadre ET la FENÊTRE d'illustration sont un aplat uni MAGENTA PUR (#FF00FF) ; aucune teinte rose ou magenta dans les cadres. Aucun texte.
+
+RÉFÉRENCE IMPÉRATIVE : ouvre art/ui/cadre_na_creature.png, art/ui/cadre_na_creature_rare.png et art/ui/cadre_na_creature_leg.png et reproduis-les le plus fidèlement possible (mêmes matériaux, couleurs, ornements, même taille et position de la fenêtre d'illustration, du bandeau de nom vierge et de l'encart de texte clair vierge), avec UN SEUL changement :
+SUPPRIME COMPLÈTEMENT le petit médaillon rond (anneau doré avec un centre sombre) posé sur le bord HAUT du cadre. À sa place, le bord haut continue normalement, plein, avec la même matière et les mêmes ornements que le reste du bord haut. AUCUN cercle, AUCUN médaillon, AUCUN creux rond nulle part sur le cadre (ni en haut, ni sur les côtés). Le coin haut-gauche reste libre et simple.
+
+Ordre, de gauche à droite : 1. créature classique, 2. créature rare, 3. créature légendaire.
+
+STYLE : identique aux références (cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

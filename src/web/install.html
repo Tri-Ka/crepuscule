@@ -1,0 +1,104 @@
+<!-- Fenêtre « Installe le jeu », sur téléphone et tablette, dès l'ouverture du site (HTML pur, insérée par build-web.mjs au début
+     de <body>). Tant qu'elle est ouverte, le jeu ne démarre pas : window.crepGate = true, et le code du jeu (gardé en texte dans
+     <script id="crep-game">) n'est lancé par window.crepBoot() qu'au choix « Plus tard, jouer dans le navigateur ».
+     - Android (Chrome, Samsung…) : « Installer » ouvre la fenêtre d'installation du navigateur (beforeinstallprompt, gardé dans
+       window.crepInstall par l'en-tête). Si le navigateur ne la propose pas (appli déjà installée, navigateur qui ne sait pas),
+       le bouton explique comment faire à la main par le menu du navigateur.
+     - Après l'installation : « C'est installé, ouvre le jeu depuis son icône » (une page web ne peut pas lancer l'appli elle-même).
+     - iPhone / iPad (Safari) : pas d'installation automatique, la fenêtre explique « Partager → Sur l'écran d'accueil ».
+     - Jamais dans l'appli installée ; « Plus tard » la fait taire 3 jours (30 jours une fois l'appli installée). -->
+<style>
+#crep-inst{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:#0b0d14;
+  font-family:'Lilita One',system-ui;-webkit-tap-highlight-color:transparent;cursor:auto}
+#crep-inst.on{display:flex;animation:ci-in .25s ease-out}
+@keyframes ci-in{from{opacity:0}to{opacity:1}}
+#crep-inst .box{width:min(86vw,420px);box-sizing:border-box;padding:26px 22px 20px;border-radius:24px;text-align:center;color:#f3ead8;
+  background:linear-gradient(#1d2231,#131722);border:4px solid #f0c24b;box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 0 2px #5a4310}
+#crep-inst img{width:96px;height:96px;margin:-70px auto 6px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+#crep-inst h2{margin:0 0 8px;font-weight:400;font-size:28px;color:#f0c24b;letter-spacing:.5px}
+#crep-inst p{margin:0 0 18px;font:700 16px/1.4 'Nunito',system-ui;color:#d8cfbd}
+#crep-inst .go{display:block;width:100%;padding:14px;border:0;border-radius:16px;font:400 23px 'Lilita One',system-ui;color:#3b2604;
+  background:linear-gradient(#ffd96a,#e9a21f);box-shadow:inset 0 -4px 0 #a8650c,0 4px 0 #3b2604;animation:ci-pulse 1.4s ease-in-out infinite}
+@keyframes ci-pulse{50%{transform:scale(1.04)}}
+#crep-inst .later{margin-top:14px;padding:6px 10px;border:0;background:none;font:700 15px 'Nunito',system-ui;color:#9a927f;text-decoration:underline}
+#crep-inst .steps{display:none;margin:0 0 6px;font:700 16px/1.5 'Nunito',system-ui;color:#efe8d8;text-align:left}
+#crep-inst .steps b{color:#f0c24b}
+#crep-inst.m-ios .steps,#crep-inst.m-manual .steps{display:block}
+#crep-inst.m-ios .go,#crep-inst.m-manual .go,#crep-inst.m-wait .go,#crep-inst.m-done .go{display:none}
+#crep-inst.m-wait .later{visibility:hidden}
+#crep-inst .spin{display:none;width:34px;height:34px;margin:4px auto 10px;border-radius:50%;border:5px solid #5a4310;border-top-color:#f0c24b;animation:ci-spin 1s linear infinite}
+#crep-inst.m-wait .spin{display:block}
+@keyframes ci-spin{to{transform:rotate(360deg)}}
+</style>
+<div id="crep-inst" role="dialog" aria-modal="true" aria-labelledby="crep-inst-t">
+  <div class="box">
+    <img src="art/favicon-512.png" alt="">
+    <h2 id="crep-inst-t"></h2>
+    <p></p>
+    <div class="spin"></div>
+    <div class="steps"></div>
+    <button class="go" type="button"></button>
+    <button class="later" type="button"></button>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('crep-inst');
+  var en = document.documentElement.lang === 'en';
+  var ua = navigator.userAgent;
+  var mobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  var installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches || navigator.standalone;
+  var quiet = false;
+  try { quiet = Date.now() < Number(localStorage.getItem('crep-install-later') || 0); } catch (e) { /* stockage refusé */ }
+  window.crepGate = mobile && !installed && !quiet;
+  if (!window.crepGate) return;
+  var ios = /iPhone|iPad|iPod/i.test(ua) || /Macintosh/.test(ua);
+  var T = {
+    ask: ['Installe Crépuscule', 'Joue en plein écran, avec l\'icône du jeu sur ton téléphone. C\'est gratuit et ça prend deux secondes.', '',
+          'Install Crépuscule', 'Play full screen, with the game\'s icon on your phone. It\'s free and takes two seconds.', ''],
+    ios: ['Installe Crépuscule', 'Joue en plein écran, avec l\'icône du jeu sur ton téléphone.',
+          '1. Touche le bouton <b>Partager</b> (carré avec une flèche) en bas de Safari.<br>2. Choisis <b>Sur l\'écran d\'accueil</b>.<br>3. Lance le jeu depuis sa nouvelle icône.',
+          'Install Crépuscule', 'Play full screen, with the game\'s icon on your phone.',
+          '1. Tap the <b>Share</b> button (square with an arrow) at the bottom of Safari.<br>2. Choose <b>Add to Home Screen</b>.<br>3. Launch the game from its new icon.'],
+    manual: ['Installe Crépuscule', 'Ton navigateur ne propose pas l\'installation tout seul. Si le jeu est déjà installé, ouvre-le depuis son icône.',
+          '1. Ouvre le menu du navigateur (<b>⋮</b> en haut à droite).<br>2. Choisis <b>Installer l\'application</b> ou <b>Ajouter à l\'écran d\'accueil</b>.<br>3. Lance le jeu depuis sa nouvelle icône.',
+          'Install Crépuscule', 'Your browser doesn\'t offer the install by itself. If the game is already installed, open it from its icon.',
+          '1. Open the browser menu (<b>⋮</b> at the top right).<br>2. Choose <b>Install app</b> or <b>Add to Home screen</b>.<br>3. Launch the game from its new icon.'],
+    wait: ['Installation…', 'Ton téléphone installe le jeu, ça prend quelques secondes.', '',
+          'Installing…', 'Your phone is installing the game, it takes a few seconds.', ''],
+    done: ['C\'est installé !', 'Ferme cette page et ouvre Crépuscule depuis sa nouvelle icône sur ton écran d\'accueil : le jeu s\'y lance en plein écran.', '',
+          'It\'s installed!', 'Close this page and open Crépuscule from its new icon on your home screen: the game runs full screen there.', '']
+  };
+  var q = function (s) { return el.querySelector(s); };
+  q('.go').textContent = en ? '⬇ Install the game' : '⬇ Installer le jeu';
+  function mode(m) {
+    var t = T[m], o = en ? 3 : 0;
+    el.className = 'on m-' + m;
+    q('h2').textContent = t[o]; q('p').textContent = t[o + 1]; q('.steps').innerHTML = t[o + 2];
+    q('.later').textContent = m === 'done' ? (en ? 'Play here anyway' : 'Jouer ici quand même') : (en ? 'Later, play in the browser' : 'Plus tard, jouer dans le navigateur');
+  }
+  function later(days) {
+    try { localStorage.setItem('crep-install-later', String(Date.now() + days * 864e5)); } catch (e) { /* ignoré */ }
+  }
+  function done() { if (el.className.indexOf('m-wait') >= 0) { later(30); mode('done'); } }
+  q('.later').onclick = function () {
+    if (el.className.indexOf('m-done') < 0) later(3);
+    el.className = '';
+    window.crepGate = false;
+    if (window.crepBoot) window.crepBoot();
+  };
+  q('.go').onclick = function () {
+    var ev = window.crepInstall;
+    if (!ev) { mode('manual'); return; }
+    ev.prompt();
+    ev.userChoice.then(function (c) {
+      if (c.outcome !== 'accepted') return;
+      window.crepInstall = null;
+      mode('wait');
+      setTimeout(done, 10000); // si « appinstalled » n'arrive jamais
+    });
+  };
+  addEventListener('appinstalled', function () { setTimeout(done, 300); });
+  mode(ios ? 'ios' : 'ask');
+})();
+</script>

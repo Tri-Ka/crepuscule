@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 6 illustrations « pleine carte » (full art) pour de nouvelles cartes LÉGENDAIRES du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/fullart-01.png (PNG, la plus grande résolution disponible, format proche du carré). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, avec la même bande noire sur le pourtour. Chaque illustration remplit toute sa case (scène complète avec décor, de bord à bord). Aucun texte, aucun cadre, aucun logo.
+
+Composition : ces images couvriront toute la carte ; le personnage principal occupe la MOITIÉ SUPÉRIEURE (tête bien visible en haut, pas coupée), et le TIERS INFÉRIEUR reste un décor plus calme et plus sombre (le texte de la carte s'y affiche). Ambiance épique, éclairage spectaculaire, mais dans le style du jeu.
+
+STYLE — exactement celui des cartes du jeu (références à ouvrir : art/humains/h_roi.png, art/orcs/o_chef.png, art/planches/planche-44.png, art/planches/factions-02.png) : cartoon de jeu mobile, personnages chibi expressifs (grosse tête), contours noirs épais, aplats saturés, ombrage doux, ciel de crépuscule violet et ambre. Original, à ne pas copier d'un jeu existant.
+
+Contenu, lu de gauche à droite puis de haut en bas :
+1. Aldric, le Haut-Paladin : paladin humain en armure blanche et or étincelante, cape bleue, grand bouclier au soleil et épée levée, debout sur les marches d'une cathédrale lumineuse au coucher du soleil, chevaliers qui s'agenouillent derrière.
+2. Le Griffon royal : griffon majestueux blanc et doré en armure aux couleurs bleu et or, qui plonge toutes serres dehors au-dessus d'un château, un petit chevalier ravi sur son dos.
+3. Krag le Massacreur : énorme orc gris-vert balafré, deux haches dentelées, qui charge en hurlant à travers une palissade qui vole en éclats, poussière et flammes.
+4. Shaka, chamane des ancêtres : vieille chamane orque au masque de crâne et plumes, bâton totem, qui invoque des esprits d'ancêtres verts lumineux au-dessus d'un feu de camp.
+5. Le Nécromant éternel : sorcier squelette en grande robe noire et violette, lanterne à âmes, debout au milieu d'un cimetière d'où sortent un golem d'os et des squelettes, lune violette énorme.
+6. La Reine banshee : spectre féminin couronné, translucide et bleuté, cheveux qui flottent, qui hurle au-dessus d'un champ de tombes, ondes sonores spectrales.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

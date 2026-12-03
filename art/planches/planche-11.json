@@ -1,0 +1,18 @@
+{
+  "cols": 4,
+  "rows": 3,
+  "cards": [
+    "h_eclaireur",
+    "h_s_depeche",
+    "o_detrousseur",
+    "o_s_butin",
+    "e_brouillard",
+    "e_pluie_fleches",
+    "e_convoi",
+    "e_eclipse",
+    "e_aube",
+    "e_terre_brulee",
+    "e_charge",
+    "e_marche_noir"
+  ]
+}

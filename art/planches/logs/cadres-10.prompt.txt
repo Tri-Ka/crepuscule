@@ -1,0 +1,14 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de cadres de cartes pour la faction des SQUELETTES du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-10.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, avec la même bande noire sur le pourtour. Le fond autour du cadre ET la FENÊTRE d'illustration de chaque cadre sont un aplat uni MAGENTA PUR (#FF00FF) ; aucune teinte rose ou magenta dans les cadres. Aucun texte. Rangée du haut : cadres de CRÉATURE (classique, rare, légendaire). Rangée du bas : cadres de SORT (classique, rare, légendaire), avec une fenêtre au sommet en arche.
+
+Éléments communs OBLIGATOIRES à tous les cadres (ils servent à l'interface) : une grande fenêtre d'illustration magenta fermée dans la moitié haute (environ 45 % de la hauteur), juste dessous un bandeau de nom CLAIR (parchemin beige) vierge, puis en bas un grand encart de texte CLAIR (parchemin beige) vierge. Sur les cadres de créature seulement : un petit MÉDAILLON ROND VIDE au centre très sombre, dans la bordure gauche, à mi-hauteur de la fenêtre. Matériaux de la faction : os blanc cassé, fer noirci, tissu violet, petits crânes, lueurs vertes.
+
+LES TROIS RARETÉS DOIVENT AVOIR UNE STRUCTURE (LAYOUT) VRAIMENT DIFFÉRENTE, pas seulement une autre couleur :
+— CLASSIQUE : cadre simple et fin dans les matériaux bruts de la faction, coins carrés, fenêtre rectangulaire, bandeau de nom droit et simple, aucune gemme, très peu d'ornements.
+— RARE : cadre nettement plus épais en ARGENT et ACIER BLEUI mêlé aux matériaux de la faction, fenêtre aux coins arrondis entourée d'un double filet bleu, petits pinacles sur les deux coins du haut, bandeau de nom en RUBAN à extrémités pointues qui dépasse un peu des bords, une gemme BLEU SAPHIR en haut au centre et une en bas au centre.
+— LÉGENDAIRE : cadre en OR massif très orné : une grande CRÊTE / COURONNE qui dépasse au-dessus du cadre, des ornements latéraux (ailes, cornes ou feuillages selon la faction) qui débordent sur les côtés, fenêtre en grande arche, bandeau de nom sur une PLAQUE D'OR, grosses gemmes ORANGE flamboyantes, bordure qui rayonne. Le débordement reste à l'intérieur de la case.
+
+STYLE : reprends le rendu des cadres existants (référence : art/planches/cadres-02.png et art/planches/cadres-05.png) : cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux, lisible en petit.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux illustrations « pleine carte » pour des cartes LÉGENDAIRES du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/fa2-08.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : 2 cases PORTRAIT côte à côte (2 colonnes × 1 rangée), chacune au format 3:4, de même taille, séparées par une bande NOIR PUR (#000000) droite, avec la même bande noire sur le pourtour. Chaque illustration remplit toute sa case de bord à bord, très nette. Aucun texte, aucun cadre, aucun logo. Original, à ne copier d'aucun jeu existant.
+
+Ce sont les cartes les plus rares du jeu : elles doivent se démarquer nettement des cartes normales par la QUALITÉ et le SPECTACLE de l'illustration, avoir énormément « de la gueule ». Pose héroïque et dynamique, légère contre-plongée, mouvement (cape, cheveux, flammes, éclats qui volent), éclairage dramatique avec lumière de contour (rim light) dorée, rayons et particules lumineuses, profondeur avec premier plan, plan moyen et arrière-plan détaillés, finition très soignée et riche en détails (matières, reflets, textures), couleurs intenses.
+STYLE CARTE D'OR (impératif) : illustration ENTIÈREMENT MONOCHROME OR, comme une plaque d'or massif gravée et estampée en relief : une seule teinte, du doré très clair et brillant au bronze doré profond, aucune autre couleur. Personnage sculpté en relief (repoussé), gravures fines, reflets métalliques éclatants. En fond, un grand motif ornemental circulaire gravé (rosace, entrelacs, rayons, arabesques) qui remplit toute la case. Personnage dans l'univers cartoon du jeu (grosse tête, contours marqués) mais tout en or, entier dans les deux tiers supérieurs, tête bien visible ; le tiers inférieur montre surtout le motif ornemental.
+
+Case 1 (gauche) : Le Pharaon d'or : pharaon squelette en bandelettes, coiffe némès, sceptre à crâne, bras croisés sur la poitrine.
+Case 2 (droite) : Aurélia, l'Arc d'or : archère elfe aux longues oreilles, bandant un grand arc, flèche pointée vers le spectateur, cheveux au vent.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

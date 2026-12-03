@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 6 illustrations « carte d'or » pleine carte pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/gold-01.png (PNG, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, avec la même bande noire sur le pourtour. Chaque illustration remplit toute sa case de bord à bord. Aucun texte, aucun cadre, aucun logo.
+
+STYLE (impératif, identique pour les 6 cases) : illustration ENTIÈREMENT MONOCHROME OR, comme une plaque d'or gravée et estampée en relief. Une seule teinte : or jaune, du doré très clair au bronze doré profond ; aucune autre couleur. Le personnage est dessiné en lignes gravées et aplats d'or légèrement en relief (repoussé, embossage), avec reflets métalliques doux. En fond, derrière le personnage, un grand motif ornemental circulaire gravé dans l'or (rosace, entrelacs, rayons, arabesques géométriques) qui remplit toute la case. Le personnage reste dans le style cartoon du jeu (chibi, grosse tête, formes rondes, contours épais), mais rendu tout en or. Personnage centré dans la moitié supérieure, tête bien visible ; le tiers inférieur montre surtout le motif ornemental, plus calme. Original, à ne copier d'aucun jeu existant.
+
+Contenu, lu de gauche à droite puis de haut en bas :
+1. Valeria, Lame du soleil : chevalière humaine en armure, longue épée levée, grand bouclier orné d'un soleil, cape au vent.
+2. Urzag, le Roi doré : énorme roi orc trapu à défenses, couronne de crânes, hache colossale sur l'épaule, rugissant.
+3. Le Pharaon d'or : pharaon squelette en bandelettes, coiffe némès, sceptre à crâne, bras croisés sur la poitrine.
+4. Aurélia, l'Arc d'or : archère elfe aux longues oreilles, bandant un grand arc, flèche pointée vers le spectateur, cheveux au vent.
+5. Le Roi des trésors : roi nain très trapu à barbe immense tressée, couronne, assis sur une montagne de pièces et de coffres, marteau sur l'épaule.
+6. Mammon, démon de l'or : grand démon cornu aux ailes de chauve-souris, sourire carnassier, pièces qui ruissellent de ses mains griffues.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_apothicaire",
+    "h_recrue_zelee",
+    "h_s_berceuse",
+    "h_crieur",
+    "h_archere_marais",
+    "h_eleve",
+    "h_s_seconde_chance",
+    "h_menestrel",
+    "h_brancardier"
+  ]
+}

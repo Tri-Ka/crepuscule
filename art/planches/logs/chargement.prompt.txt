@@ -1,0 +1,17 @@
+Génère 2 images (tu peux écraser les fichiers existants après les avoir regardés) avec ton outil de génération d'images (une image par fichier) pour l'écran de chargement du jeu de cartes original « Crépuscule », puis enregistre chacune EXACTEMENT au chemin indiqué. Ne crée ni ne modifie aucun autre fichier.
+
+STYLE — reprends exactement le style des illustrations du jeu (références : art/humains/h_roi.png, art/orcs/o_chef.png, art/web/fond_menu_l.webp) : cartoon de jeu mobile épique, contours épais, aplats saturés, ombrage doux, ambiance de crépuscule violet et ambre. Aucun texte, aucun logo (le logo est ajouté par-dessus). Original, à ne pas copier d'un jeu existant.
+
+SCÈNE (identique dans les deux formats, recomposée ; garde la même ambiance et la même composition que les images actuelles art/decor/src/chargement_l.png et art/decor/src/chargement.png, mais avec SIX armées au lieu de quatre) : sur des collines au crépuscule, les SIX armées du jeu se font face autour d'un champ de bataille central, tous petits et lointains, étendards au vent :
+- chevaliers humains bleu et or devant leur château (étendards à fleur de lys) ;
+- orcs verts à étendards de cuir rouge, palissade de pieux et tours en os ;
+- squelettes et sorcier squelette aux lueurs violettes, ruines et tombes ;
+- elfes archers vert et argent à la lisière d'une forêt, étendards à l'arbre ;
+- NAINS très trapus en armure acier et or, boucliers ronds et marteaux, devant une porte de forteresse taillée dans la montagne, canons, étendards bleu nuit aux runes géométriques (marteaux croisés, losanges ; pas de fleur de lys) ;
+- DÉMONS rouges cornus à ailes de chauve-souris, diablotins volants, faille de lave et flammes, étendards noir et rouge.
+Répartis-les de chaque côté (trois à gauche, trois à droite, à des hauteurs différentes), chacun bien reconnaissable à sa couleur. Soleil couchant énorme au centre et lune qui se lève dans le ciel. Le TIERS SUPÉRIEUR CENTRAL doit rester dégagé et un peu plus sombre (le logo s'y pose) ; le bas de l'image un peu plus sombre (barre de chargement).
+
+1. art/decor/src/chargement_l.png — PAYSAGE 16:9 (la plus grande résolution paysage disponible).
+2. art/decor/src/chargement.png — PORTRAIT 9:16 (la plus grande résolution portrait disponible).
+
+À la fin, liste les 2 chemins écrits avec dimensions et taille.

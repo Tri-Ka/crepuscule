@@ -1,0 +1,1 @@
+{ "cols": 3, "rows": 3, "dir": "curseurs", "key": "#ff00ff", "inset": 0.02, "webSize": 128, "cards": ["cur_defaut", "cur_humains", "cur_orcs", "cur_squelettes", "cur_elfes", "cur_nains", "cur_demons", "cur_saisir", "cur_attaque"] }

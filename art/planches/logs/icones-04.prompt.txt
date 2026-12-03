@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images : 2 variantes d'un badge d'interface pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/icones-04.png (PNG paysage 2:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases carrées de même taille séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Un seul badge par case, centré, occupant environ 75 % de la case, ENTIÈREMENT contenu dans un disque (rien ne dépasse du cercle). Aucune teinte rose ou magenta dans les badges. Aucun texte, aucun chiffre.
+
+RÉFÉRENCE IMPÉRATIVE : ouvre art/ui/badge_atq.png (le badge d'attaque des cartes : plaque ronde en fer orangé cuivré avec deux épées croisées gravées en relief sur le pourtour, centre lisse et plat où l'on écrit un chiffre). Le nouveau badge « attaque à distance » doit en être le jumeau : MÊME silhouette ronde, même taille, même épaisseur de bord, même matière cuivrée orangée, même éclairage et même style ; seule différence : à la place des épées croisées, un ARC et une FLÈCHE gravés en relief dans le pourtour, qui restent à l'intérieur du cercle. Le centre reste lisse, plat et dégagé pour un gros chiffre blanc.
+1. Variante A : arc et flèche gravés en haut du pourtour, petite touche de vert sur l'empennage de la flèche.
+2. Variante B : même badge, l'arc suit la courbe du bord supérieur et la flèche le traverse en diagonale, entièrement dans le cercle.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux cases pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/icones-06.png (PNG paysage au format 2:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases carrées de même taille séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Aucune teinte rose ou magenta dans l'objet. Aucun texte, aucune lettre, aucun chiffre.
+
+Il s'agit de l'icône de la « Lueur », la ressource magique qu'on dépense pour jouer ses cartes (l'équivalent du mana), dans un monde de crépuscule. Un chiffre blanc sera écrit PAR-DESSUS au centre de l'icône dans le jeu : le centre doit donc être une grande zone assez sombre et unie, et la forme bien massive (pas d'étoile fine ni de rayons).
+
+Case 1 : une grosse gemme ronde taillée en cabochon, bleu nuit profond au centre qui s'éclaircit vers un bord turquoise lumineux, sertie dans un anneau d'or épais ; un petit croissant de lune doré brillant posé en haut à droite du sertissage, quelques petites étincelles autour. Centrée, 80 % de la case.
+
+Case 2 : une flamme magique ronde et dodue (forme de goutte inversée), cœur bleu nuit / violet profond, bordure qui s'embrase en orange-ambre du soleil couchant, contour or épais, deux petites étincelles. Centrée, 80 % de la case.
+
+STYLE — reprends exactement le style des icônes existantes du jeu (références : art/web/i_coeur.webp, art/web/i_raid.webp, art/web/gemme_cout.webp, art/planches/icones-02.png) : cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux, très lisible en petit.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

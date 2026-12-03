@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux cases pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/packs-04.png (PNG paysage au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases PORTRAIT de même taille séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Aucune teinte rose ou magenta dans l'objet. Aucun texte, aucune lettre. La 2e case reste entièrement magenta, vide.
+
+Case 1 : PACK MYSTÈRE (mélange de toutes les factions) : sachet de cartes scellé de la même forme que les packs de référence, debout, occupant 75 % de la hauteur, en tissu violet nuit brodé d'or avec un gros point d'interrogation doré lumineux au centre, entouré de six petits emblèmes ronds (bouclier bleu, crâne violet, feuille verte, marteau doré, tête de démon rouge, hache orc verte), étincelles magiques.
+
+STYLE — reprends exactement le style des packs existants (références : art/planches/packs-01.png, art/planches/packs-03.png) : cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Met le jeu en ligne sur alwaysdata (https://crepuscule.alwaysdata.net, compte « crepuscule ») : construit dist/ puis envoie dist/ et server/ dans ~/crepuscule/ (les comptes,
+# dans ~/crepuscule/data/, ne sont jamais touchés). Clé SSH : ~/.ssh/crepuscule_deploy (autorisée une fois avec ssh-copy-id).
+# Usage (depuis jeu-cartes/) : ./deploy.sh
+set -euo pipefail
+HOST="${DEPLOY_HOST:-crepuscule@ssh-crepuscule.alwaysdata.net}"
+KEY="$HOME/.ssh/crepuscule_deploy"
+node build-web.mjs
+ssh -i "$KEY" -o StrictHostKeyChecking=accept-new "$HOST" 'mkdir -p ~/crepuscule/data'
+rsync -az --delete -e "ssh -i $KEY" dist server src package.json "$HOST:~/crepuscule/"
+echo "Envoyé. Redémarre le site depuis l'admin alwaysdata si le serveur a changé."

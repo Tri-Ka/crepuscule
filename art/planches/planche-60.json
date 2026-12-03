@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_garde_beffroi",
+    "h_cartographe",
+    "h_alchimiste",
+    "h_chevalier_errant",
+    "h_sergent_armes",
+    "h_s_couvre_feu",
+    "h_marechal",
+    "h_tireur_curare",
+    "h_s_banquet"
+  ]
+}

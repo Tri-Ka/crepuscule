@@ -1,0 +1,12 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 4 illustrations de factions pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/factions-01.png (PNG PAYSAGE, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 4 colonnes × 1 rangée, 4 cases PORTRAIT au format 2:3 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, avec la même bande noire sur le pourtour. Chaque illustration remplit toute sa case. Aucun texte, aucun logo.
+
+STYLE — exactement celui des cartes du jeu (références : art/humains/h_roi.png, art/orcs/o_chef.png, art/web/sq_liche.webp, art/web/el_reine_elfe.webp) : cartoon de jeu mobile épique, personnages chibi expressifs, contours épais, aplats saturés, ombrage doux, ciel de crépuscule. Le TIERS INFÉRIEUR de chaque case reste plus sombre et peu chargé (le nom de la faction s'y affiche). Original, à ne pas copier d'un jeu existant.
+
+1. HUMAINS : un chevalier héroïque bannière bleu et or au vent devant une forteresse, deux petits soldats derrière lui, soleil couchant.
+2. ORCS : un chef orc hurlant hache levée sur un tas de butin, gobelins rigolards autour, feux de camp et étendards de cuir.
+3. SQUELETTES : un sorcier squelette au chapeau pointu qui relève des squelettes d'un cimetière, lueurs violettes et lune.
+4. ELFES : une archère elfe sur une branche d'arbre géant qui tire une flèche lumineuse, sylvain et lucioles, pleine lune.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_espion",
+    "h_guerisseuse",
+    "h_s_pluie",
+    "h_griffon",
+    "h_commandant",
+    "h_sainte",
+    "h_catapulte",
+    "h_paladine",
+    "h_s_levee"
+  ]
+}

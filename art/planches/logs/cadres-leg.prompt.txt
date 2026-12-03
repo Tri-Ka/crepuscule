@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux cadres de carte pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-leg.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : 2 cases PORTRAIT côte à côte au format 3:4, séparées par une bande NOIR PUR (#000000) droite, même bande noire sur le pourtour. Chaque cadre occupe toute sa case. Le fond autour du cadre ET tout l'intérieur du cadre (grande fenêtre qui couvre presque toute la carte) sont un aplat uni MAGENTA PUR (#FF00FF) ; aucune teinte rose ou magenta dans les cadres. Aucun texte.
+
+Les deux cadres sont des bordures FINES mais très ornées et précieuses (environ 5 % de la largeur sur les côtés), pour des cartes « pleine illustration » : seule la bordure est dessinée, l'intérieur reste magenta.
+1. Cadre LÉGENDAIRE : or massif poli et ciselé, filigranes, couronne / crête ornée qui dépasse au centre du bord haut, coins ornés de volutes, grosse gemme ORANGE flamboyante au centre du bord bas, petites gemmes orange aux quatre coins, éclats de lumière.
+2. Cadre CARTE D'OR : bordure dorée double (filet clair intérieur, filet bronze extérieur), gravures fines géométriques, coins à volutes dorées, petite rosace dorée au centre du bord bas ; tout en or, sans gemme colorée.
+
+STYLE : cartoon de jeu mobile, contours noirs épais, ombrage doux, rendu métallique brillant (références : art/planches/cadres-02.png, art/planches/cadres-05.png).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

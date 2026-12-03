@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 6 portraits de héros pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/heros-02.png (PNG, format paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est un portrait cadré tête et épaules du personnage, la tête bien centrée (le portrait sera recadré en DISQUE : rien d'important dans les coins). Fond simple et flou : violet et vert spectral pour les Squelettes, vert forêt et argent de lune pour les Elfes. Aucun texte.
+
+STYLE — IMPÉRATIF : reprends EXACTEMENT le style des héros existants et des cartes du jeu ; ouvre ces images de référence : art/planches/heros-01.png, art/humains/h_roi.png, art/orcs/o_chef.png. Personnages chibi très cartoon (tête énorme, petit corps rond), yeux expressifs, formes arrondies, contours noirs épais et réguliers, aplats saturés avec ombrage doux en deux tons, pas de rendu réaliste. Ton comique et attachant, gag visuel par case. Original, à ne pas copier d'un jeu existant.
+
+Rangée du haut — SQUELETTES :
+1. Mortifer, sorcier squelette : squelette souriant en robe violette étoilée et grand chapeau pointu cabossé, bâton surmonté d'un crâne qui brille, flammes violettes dans les orbites.
+2. Dame Ombrelle, nécromancienne : squelette élégante avec une voilette de dentelle noire et une ombrelle noire, collier de perles, air hautain et malicieux.
+3. Sire Osric, chevalier mort : squelette en armure noire cabossée à cornes, une faux sur l'épaule, une mâchoire qui pend un peu.
+
+Rangée du bas — ELFES :
+4. Sylwen, archère des cimes : jeune elfe aux longues oreilles et longue natte blonde, capuche verte, carquois, regard déterminé, une flèche entre les doigts.
+5. Faelar, druide : vieil elfe à longue barbe blanche avec des bois de cerf, couronne de feuilles, un écureuil sur l'épaule, bâton noueux fleuri.
+6. Ilyra, reine des elfes : reine elfe gracieuse aux cheveux argentés, diadème de branches argentées avec une gemme verte, sourire serein, papillons lumineux.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

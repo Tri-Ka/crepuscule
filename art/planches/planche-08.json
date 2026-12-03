@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "o_cavalier",
+    "o_chef",
+    "o_assassin",
+    "o_necro",
+    "o_hurleur",
+    "o_berserker",
+    "o_ogre",
+    "o_boucher",
+    "o_maitre_poison"
+  ]
+}

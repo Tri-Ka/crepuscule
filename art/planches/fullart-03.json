@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "h_odon",
+    "h_brunehilde",
+    "o_vashka",
+    "o_zarakh",
+    "sq_ophelie",
+    "sq_grimaldus"
+  ]
+}

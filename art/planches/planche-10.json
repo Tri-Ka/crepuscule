@@ -1,0 +1,12 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "cards": [
+    "h_s_cotte",
+    "h_s_edit",
+    "h_s_jugement",
+    "o_s_pillage",
+    "o_s_massacre",
+    "dos_carte"
+  ]
+}

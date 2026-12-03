@@ -1,0 +1,12 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 4 éléments pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/packs-02.png (PNG paysage, format 2:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 4 colonnes × 1 rangée, 4 cases de même taille séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Un seul objet par case, centré, entièrement à l'intérieur. Aucune teinte rose ou magenta dans les objets. Aucun texte, aucune lettre.
+
+STYLE — reprends exactement le style des packs et emblèmes existants (références : art/planches/packs-01.png, art/web/i_embleme_humains.webp, art/web/i_embleme_orcs.webp) : cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux.
+
+1. Pack des SQUELETTES : sachet de cartes scellé (même forme que les packs de référence, debout, occupant 75 % de la hauteur) en tissu violet sombre et parchemin, gros crâne souriant au centre, cire à cacheter violette, petites flammes spectrales vertes autour.
+2. Pack des ELFES : sachet de cartes scellé de même forme en feuille et tissu vert forêt brodé d'argent, croissant de lune et feuille d'or au centre, petites lucioles autour.
+3. Emblème des Squelettes : écu violet sombre bordé d'os, avec un crâne et deux os croisés, flamme verte.
+4. Emblème des Elfes : écu vert forêt bordé d'argent, avec une feuille et un croissant de lune.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

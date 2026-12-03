@@ -1,0 +1,16 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'éléments d'interface pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/amis-ui.png (PNG paysage au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Aucune teinte rose ou magenta dans les objets. Aucun texte, aucune lettre.
+
+STYLE : celui du jeu (références : art/web/panneau.webp, art/web/bouton_principal.webp, art/web/bouton_rond.webp, art/web/cadre_h_plateau.webp) : cartoon de jeu mobile médiéval-fantasy, bois sombre verni, ferrures et rivets en fer, touches d'or, contours noirs épais, ombrage doux.
+
+1. CADRE DE PANNEAU vertical (format portrait, remplit presque toute la case) : épaisse bordure en bois sombre avec coins renforcés de ferrures et gros rivets dorés, petite gemme violette au milieu du bord haut ; l'intérieur du cadre est MAGENTA (vide, pour le contenu).
+2. BANDEAU DE TITRE horizontal : ruban/plaque de parchemin doré bordé de bois et d'or, extrémités en queue d'aronde, vierge (sans texte), centré.
+3. RANGÉE DE LISTE horizontale très allongée (rapport 6:1) : plaque de pierre sombre / ardoise bleutée aux coins arrondis, fin liseré doré, vierge.
+4. ICÔNE « ajouter un ami » : écusson bleu avec un grand symbole « + » doré en relief.
+5. ICÔNE « défier en duel » : deux épées croisées en acier avec une petite flamme dorée au croisement.
+6. ICÔNE « en attente » : sablier en bois et laiton avec du sable doré.
+
+Chaque élément est centré, entièrement dans sa case, contours nets, lisible en petit.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

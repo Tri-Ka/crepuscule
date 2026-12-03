@@ -1,0 +1,9 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_archer", "h_vieux_soldat", "h_infirmier",
+    "h_capitaine_garde", "o_ecraseur", "o_dresseur",
+    "o_nid", "o_seigneur_horde", "o_s_hurlement"
+  ]
+}

@@ -1,0 +1,7 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux cases pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-07.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases PORTRAIT au format 2:3 de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond autour du cadre ET la FENÊTRE d'illustration sont un aplat uni MAGENTA PUR (#FF00FF) ; aucune teinte rose ou magenta dans le cadre. Aucun texte. La 2e case (à droite) reste entièrement MAGENTA, vide.
+
+Case 1 : cadre COMPACT de créature posée sur le plateau pour la faction des DÉMONS. Ouvre ces références et respecte-les EXACTEMENT : forme et proportions de art/ui/cadre_na_plateau.png et art/ui/cadre_el_plateau.png (fenêtre magenta qui occupe presque toute la carte, fin bandeau de nom clair vierge en bas, AUCUN médaillon, aucun encart de texte), matériaux et style de art/ui/cadre_de_creature.png (fer noirci, obsidienne, petites cornes, fissures de lave rougeoyante, gemme orange en haut). Le cadre occupe toute sa case avec des coins légèrement arrondis.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

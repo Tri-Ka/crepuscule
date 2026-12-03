@@ -1,0 +1,23 @@
+{
+  "cols": 4,
+  "rows": 3,
+  "dir": "ui",
+  "key": "#ff00ff",
+  "trim": true,
+  "inset": 0.02,
+  "webSize": 320,
+  "cards": [
+    "gemme_cout",
+    "badge_atq",
+    "badge_pv",
+    "ruban_nom",
+    "panneau",
+    "bouton_principal",
+    "bouton_secondaire",
+    "etiquette",
+    "bouton_rond",
+    "separateur",
+    "tablette_main",
+    "banniere_tour"
+  ]
+}

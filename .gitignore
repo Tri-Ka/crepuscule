@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-artifact/
+data/
+.env
+*.log
+*:Zone.Identifier
+.DS_Store

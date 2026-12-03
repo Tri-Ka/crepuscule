@@ -1,0 +1,22 @@
+{
+  "name": "jeu-cartes",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "check": "node src/check.ts",
+    "demo": "node src/demo.ts",
+    "sim": "node src/simulate.ts",
+    "optimize": "node src/optimize.ts",
+    "build:web": "node build-web.mjs",
+    "play": "npm run build:web && node serve.mjs",
+    "serve": "node serve.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6"
+  },
+  "dependencies": {
+    "phaser": "^4.2.1"
+  }
+}

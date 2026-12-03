@@ -1,0 +1,10 @@
+Génère UNE SEULE image avec ton outil de génération d'images : 2 illustrations d'écran de fin de partie pour le jeu de cartes original « Crépuscule » (Humains contre Orcs). Enregistre-la exactement à art/planches/fin-01.png (PNG paysage 2:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases carrées de même taille séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Un seul objet par case, centré, occupant environ 80 % de la case, entièrement à l'intérieur. Aucune teinte rose ou magenta dans les objets. Aucun texte.
+
+STYLE — exactement celui des illustrations et de l'interface du jeu (références : art/humains/h_roi.png, art/orcs/o_chef.png, art/web/gemme_cout.webp) : cartoon de jeu mobile, formes rondes et généreuses, contours sombres épais et propres, aplats de couleurs saturées avec ombrage doux et reflets brillants. Original, à ne pas copier d'un jeu existant.
+
+1. Gauche — COUPE DE VICTOIRE : grand trophée en or massif à deux anses, gravé d'une épée et d'une hache croisées, gemmes rouges et bleues serties, couronne de laurier dorée autour du pied, reflets étincelants et petites étoiles qui brillent autour.
+2. Droite — TÊTE DE MORT DE DÉFAITE : crâne cartoon un peu comique et piteux (fissuré, une dent manquante, orbites sombres avec deux petites lueurs tristes), posé sur un casque cabossé et une épée brisée, quelques corbeaux plumes et volutes de fumée grise autour.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

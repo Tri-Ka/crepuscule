@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Ne lis aucune image : tout est décrit ci-dessous. Enregistre la nouvelle image exactement à art/planches/curseurs-02.png (PNG carré, la plus grande résolution carrée disponible). Ne crée ni ne modifie aucun autre fichier.
+
+But : la version « doigt appuyé » (bouton de souris enfoncé) des 7 mains de la référence, pour qu'on voie le clic.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) droites et d'épaisseur uniforme, même bande sur le pourtour. Fond de CHAQUE case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée. Aucune teinte rose ou magenta dans les objets. Aucun texte.
+
+Style (original) : cartoon comique de jeu mobile casual, formes rondes et rebondies, contour sombre brun-noir épais et continu, aplats vifs avec ombrage doux et petit reflet brillant ; silhouette très lisible à 32 pixels. Chaque main est vue de dos ( index vers le coin HAUT-GAUCHE à 45°, poignet vers le bas-droite), même taille dans la case (environ 75 %). Seule différence : l'index APPUIE — la main est un peu plus inclinée vers l'avant, l'index légèrement fléchi et écrasé comme s'il enfonçait un bouton, le bout de l'index restant le point le plus proche du coin haut-gauche. Ajoute deux ou trois petits traits d'impact jaune-blanc courts de chaque côté du bout de l'index (au-dessus à droite et en dessous à gauche du bout), JAMAIS devant le bout du doigt (rien entre le bout du doigt et le coin haut-gauche).
+
+Contenu, de gauche à droite puis de haut en bas :
+1. Gantelet en or avec rivets et manchette dorée, doigt appuyé.
+2. Gantelet bleu nuit au soleil doré, doigt appuyé.
+3. Main d'orc verte au brassard de cuir clouté, doigt appuyé.
+4. Main de squelette à lueur verte, doigt appuyé.
+5. Gant elfique vert au brassard de lierre, doigt appuyé.
+6. Gantelet de nain en bronze à rune bleue, doigt appuyé.
+7. Main de démon rouge aux flammes, doigt appuyé.
+8. Case vide : seulement le fond magenta.
+9. Case vide : seulement le fond magenta.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

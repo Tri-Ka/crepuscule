@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rules · Crépuscule</title>
+<link rel="icon" type="image/png" sizes="32x32" href="art/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="art/favicon-512.png"><link rel="apple-touch-icon" href="art/favicon-180.png">
+<style>
+@font-face{font-family:'Lilita One';src:url(art/fonts/lilita-one.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+:root{--or:#f0c24b;--violet:#d8b0ff;--texte:#e9e1cf;--doux:#b3ab98;--fond:#0b0d14;--carte:#141822;--bord:#6b4a26}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--fond) url(art/fond_menu_l.webp) center top/cover fixed;color:var(--texte);font:500 17px/1.6 Nunito,system-ui,sans-serif}
+body::before{content:'';position:fixed;inset:0;background:rgba(8,9,14,.86);z-index:-1}
+a{color:var(--violet)}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(11,13,20,.94);border-bottom:2px solid #2a2418;backdrop-filter:blur(4px)}
+header.top img{height:42px}
+header.top h1{font:400 24px 'Lilita One',system-ui;color:var(--or);margin:0;flex:1}
+header.top .fermer{font:400 18px 'Lilita One',system-ui;color:#3b2604;background:linear-gradient(#ffe08a,#e2a92f);border:0;border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:inset 0 -3px 0 #a9701c,0 3px 0 #3b2604;text-decoration:none}
+/* mêmes effets que les boutons du jeu : survol lumineux qui se soulève, appui enfoncé */
+header.top .fermer,nav.sommaire a{transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+header.top .fermer:hover,nav.sommaire a:hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.18) saturate(1.1)}
+header.top .fermer:active,nav.sommaire a:active{transform:translateY(2px) scale(.95);filter:brightness(.95);transition-duration:.05s}
+nav.sommaire{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:18px 14px 4px}
+nav.sommaire a{font:400 16px 'Lilita One',system-ui;color:var(--texte);text-decoration:none;background:#1b2030;border:2px solid #3a3020;border-radius:999px;padding:6px 14px}
+nav.sommaire a:hover{border-color:var(--or);color:var(--or)}
+main{max-width:1040px;margin:0 auto;padding:10px 18px 80px}
+.hero{text-align:center;padding:24px 10px 6px}
+.hero img{width:min(420px,80%)}
+.hero p{font-size:19px;color:var(--texte);max-width:720px;margin:8px auto 0}
+section{background:rgba(20,24,34,.92);border:4px solid var(--bord);border-radius:20px;box-shadow:0 0 0 2px #2a1a0c,0 0 0 4px #8a6a3a33;padding:22px 26px;margin:26px 0}
+h2{font:400 30px 'Lilita One',system-ui;color:var(--or);margin:0 0 10px;display:flex;align-items:center;gap:12px}
+h2 img{width:42px;height:42px;object-fit:contain}
+h3{font:400 21px 'Lilita One',system-ui;color:var(--violet);margin:18px 0 6px}
+p{margin:8px 0}
+strong{color:#fff3d0}
+.capture{position:relative;margin:14px 0 6px;border-radius:14px;overflow:hidden;border:3px solid #3a3020;background:#000}
+.capture img{display:block;width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:var(--or);color:#3b2604;font:400 17px/30px 'Lilita One',system-ui;text-align:center;box-shadow:0 0 0 3px #3b2604,0 0 14px #000;pointer-events:none}
+.legende{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 18px;margin:10px 0 4px;padding:0;list-style:none}
+.legende li{display:flex;gap:10px;align-items:baseline}
+.legende b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--or);color:#3b2604;font:400 15px/26px 'Lilita One',system-ui;text-align:center}
+.cote{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:24px;align-items:start}
+@media (max-width:720px){.cote{grid-template-columns:1fr}.cote .capture{max-width:340px;margin-inline:auto}}
+.mots{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:10px}
+.mot{display:flex;gap:12px;align-items:flex-start;background:#0f121b;border:2px solid #2a2418;border-radius:14px;padding:12px}
+.mot img{width:46px;height:46px;object-fit:contain;flex:none}
+.mot b{font:400 19px 'Lilita One',system-ui;color:var(--or);display:block}
+.encart{background:#1d1608;border-left:5px solid var(--or);border-radius:10px;padding:10px 14px;margin:12px 0}
+.encart.rouge{background:#221010;border-color:#ff6b5a}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:16px}
+th,td{padding:8px 10px;border-bottom:1px solid #2a2418;text-align:left;vertical-align:top}
+th{font:400 17px 'Lilita One',system-ui;color:var(--violet)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.deux{grid-template-columns:1fr}}
+/* téléphone : chaque ligne d'un tableau devient une fiche (1re colonne en titre, les autres « étiquette : valeur ») */
+@media (max-width:600px){
+  table,tbody,tr,td{display:block;width:auto}
+  table tr:first-child:has(th){display:none}
+  tr{margin:10px 0;padding:10px 12px;border-radius:14px;background:#1a1f2c;border:1px solid #2e2a20}
+  td{border:0;padding:3px 0;display:flex;gap:10px;justify-content:space-between}
+  td:first-child{font:400 20px 'Lilita One',system-ui;color:var(--or,#f0c24b);padding-bottom:6px}
+  td[data-label]:not(:first-child)::before{content:attr(data-label);flex:none;color:#9a927f;font-weight:800}
+  td[data-label]:not(:first-child){text-align:right}
+  td:not([data-label]){display:block}
+}
+.legendef{font-size:14px;color:var(--doux);text-align:center;margin:2px 0 0}
+@media (max-width:560px){.pin{width:20px;height:20px;font-size:12px;line-height:20px;box-shadow:0 0 0 2px #3b2604}body{font-size:16px}section{padding:18px 16px}h2{font-size:25px}}
+footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
+/* barres de défilement aux couleurs du jeu : rail sombre, curseur doré arrondi, sans flèches */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#c9952f #0d1018}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0d1018;border-radius:10px;box-shadow:inset 0 0 0 1px #3a2c18}
+::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#ffe08a,#c9952f 55%,#8a5e1a);border-radius:10px;border:2px solid #0d1018}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#fff0b0,#e2a92f 55%,#a9701c)}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+</style></head>
+<body>
+<header class="top"><img src="art/logo.webp" alt=""><h1>Game rules</h1><a class="fermer" href="index.html" id="fermer">Back to the game</a></header>
+
+<nav class="sommaire">
+  <a href="#but">The goal</a><a href="#plateau">The board</a><a href="#carte">The cards</a><a href="#tour">Your turn</a>
+  <a href="#combat">Combat</a><a href="#coeur">The Heart</a><a href="#mots">Keywords</a><a href="#heros">Heroes</a>
+  <a href="#nuit">Day, night, events</a><a href="#deck">Deck &amp; collection</a><a href="#ligne">Online</a>
+</nav>
+
+<main>
+<div class="hero">
+  <img src="art/logo.webp" alt="Crépuscule">
+  <p>A dueling card game: six factions, a two-row board, and one single goal: bring down the enemy hero's Heart.</p>
+</div>
+
+<section id="but">
+  <h2><img src="art/i_coeur.webp" alt="">The goal</h2>
+  <p>Each player is a <strong>hero</strong> from one faction (Humans, Orcs, Skeletons, Elves, Dwarves, Demons) and plays a deck of <strong>{{DECK}} cards</strong> from that faction.</p>
+  <p>Your hero has a <strong>Heart of {{HEART}} HP</strong>. The first player whose Heart drops to 0 loses. To reach it, you'll have to open a <a href="#coeur">breach</a> in the enemy ranks.</p>
+  <div class="encart">At the start, each player already has <strong>{{ROW}} Guards (1/1)</strong> in the front row: they protect your Heart while you set up your army. They don't attack on the very first turn.</div>
+</section>
+
+<section id="plateau">
+  <h2><img src="art/i_atq.webp" alt="">The board</h2>
+  <p>Your opponent's side is at the top; yours is at the bottom. Each side has <strong>two rows of {{ROW}} slots</strong>: the front row, up close, and the back row, behind it.</p>
+  <div class="capture"><img src="art/regles/plateau.webp" alt="The board during a game">
+    <span class="pin" style="left:50%;top:10.5%">1</span><span class="pin" style="left:57%;top:10.5%">2</span>
+    <span class="pin" style="left:50%;top:29%">3</span><span class="pin" style="left:44%;top:53.5%">4</span>
+    <span class="pin" style="left:44%;top:67%">5</span><span class="pin" style="left:66%;top:76%">6</span>
+    <span class="pin" style="left:27.5%;top:60%">7</span><span class="pin" style="left:62%;top:88%">8</span>
+    <span class="pin" style="left:85%;top:56%">9</span><span class="pin" style="left:78%;top:10%">10</span>
+    <span class="pin" style="left:15.4%;top:44.6%">11</span><span class="pin" style="left:85%;top:32%">12</span>
+    <span class="pin" style="left:47.4%;top:6%">13</span>
+  </div>
+  <ol class="legende">
+    <li><b>1</b><span>The enemy hero: portrait, hero power and its cost.</span></li>
+    <li><b>2</b><span>Their Heart: HP left.</span></li>
+    <li><b>3</b><span>A column empty on both rows: that's a <a href="#coeur">breach</a>.</span></li>
+    <li><b>4</b><span>Your front row.</span></li>
+    <li><b>5</b><span>Your back row.</span></li>
+    <li><b>6</b><span>Your available Glimmer, right next to your Heart.</span></li>
+    <li><b>7</b><span>Your deck (and Supply: tap it to draw).</span></li>
+    <li><b>8</b><span>Your hand: playable cards glow green.</span></li>
+    <li><b>9</b><span>End turn.</span></li>
+    <li><b>10</b><span>Day or night, and whose turn it is.</span></li>
+    <li><b>11</b><span>The current tip: it tells you what you can do.</span></li>
+    <li><b>12</b><span>The hovered card, shown big (on computer).</span></li>
+    <li><b>13</b><span>The danger sign: this Heart is open to attack.</span></li>
+  </ol>
+  <h3>On a phone</h3>
+  <div class="cote">
+    <div class="capture"><img src="art/regles/plateau-mobile.webp" alt="The board on a phone"></div>
+    <div><p>Same board, upright: your opponent's side at the top, yours at the bottom, your hand at the very bottom.</p>
+      <p>No hovering with a finger: <strong>tap a card in your hand</strong> to lift it and read it up close, <strong>tap an enemy creature</strong> to see it big, and <strong>press and hold</strong> any card for its detailed sheet.</p>
+      <p>The <strong>?</strong> button, at the top of every screen, opens the glossary of every term in the game.</p></div>
+  </div>
+</section>
+
+<section id="carte">
+  <h2><img src="art/i_sort.webp" alt="">The cards</h2>
+  <div class="cote">
+    <div class="capture" style="background:#141822"><img src="art/regles/carte.webp" alt="Anatomy of a creature card">
+      <span class="pin" style="left:6%;top:12%">1</span><span class="pin" style="left:41%;top:10%">2</span>
+      <span class="pin" style="left:86%;top:54%">3</span><span class="pin" style="left:30%;top:64%">4</span>
+      <span class="pin" style="left:75%;top:69%">5</span><span class="pin" style="left:12%;top:72%">6</span>
+      <span class="pin" style="left:7%;top:95%">7</span><span class="pin" style="left:93%;top:95%">8</span>
+      <span class="pin" style="left:62%;top:95%">9</span>
+    </div>
+    <div>
+      <ol class="legende" style="grid-template-columns:1fr">
+        <li><b>1</b><span><strong>Cost</strong> in Glimmer to play it.</span></li>
+        <li><b>2</b><span><strong>Attack type</strong>: sword and axe = melee, bow = ranged.</span></li>
+        <li><b>3</b><span><strong>Name</strong>, in its faction's font.</span></li>
+        <li><b>4</b><span><strong>Family</strong> (Warrior, Archer, Druid…): some effects depend on it.</span></li>
+        <li><b>5</b><span><strong>Keywords</strong>, with their icon (see <a href="#mots">Keywords</a>).</span></li>
+        <li><b>6</b><span><strong>Effect</strong>: permanent bonus, on-play or on-death effect.</span></li>
+        <li><b>7</b><span><strong>Attack (ATK)</strong>. Orange: melee; blue: ranged.</span></li>
+        <li><b>8</b><span><strong>Hit points (HP)</strong>. A shield on top = Armor.</span></li>
+        <li><b>9</b><span><strong>Rarity</strong>: the gem and the frame color.</span></li>
+      </ol>
+    </div>
+  </div>
+  <h3>Creatures and spells</h3>
+  <div class="cote">
+    <div class="capture" style="background:#141822"><img src="art/regles/sort.webp" alt="A spell card"></div>
+    <div><p>A <strong>creature</strong> goes on a free slot on your board and stays there until it dies.</p>
+      <p>A <strong>spell</strong> (arched window, no ATK or HP) works right away, then goes to the discard pile. Some target a creature: tap the target or drag the card onto it.</p></div>
+  </div>
+  <h3>Rarities</h3>
+  <div class="capture" style="background:#141822"><img src="art/regles/raretes.webp" alt="Classic, rare, legendary, full-art legend, golden legend"></div>
+  <p class="legendef">From left to right, most common to rarest: classic, rare, legendary, full-art legend, golden legend.</p>
+  <table>
+    <tr><th>Rarity</th><th>Look</th><th>In a deck</th><th>In a pack</th></tr>
+    <tr><td>Classic</td><td>gray gem</td><td>as many copies as you own</td><td>70%</td></tr>
+    <tr><td>Rare</td><td>blue trim and gem</td><td>2 at most</td><td>27%</td></tr>
+    <tr><td>Legendary</td><td>golden halo, orange gem</td><td>just 1</td><td>2.5%</td></tr>
+    <tr><td>Full-art legend</td><td>art covering the whole card</td><td>just 1</td><td>0.35%</td></tr>
+    <tr><td>Golden legend</td><td>an all-gold card</td><td>just 1</td><td>0.12%</td></tr>
+  </table>
+  <p>Each faction has <strong>two full-art legends</strong> and one <strong>golden legend</strong>, engraved entirely in gold. Each one is harder to get than a standard legendary: the golden legend is the rarest card in the game.</p>
+</section>
+
+<section id="tour">
+  <h2><img src="art/i_lueur.webp" alt="">Your turn</h2>
+  <p>At the start of your turn, you <strong>draw a card</strong> and your <strong>Glimmer</strong> refills: 1 on the first turn, +1 each turn, up to {{MAXMANA}}. To make up for it, the player going second gets <strong>+{{SECOND}} Glimmer on their first {{SECONDTURNS}} turns</strong>.</p>
+  <p>Then, in any order you like:</p>
+  <ul>
+    <li><strong>Play cards</strong>: tap a card in your hand, then a lit slot (or drag it). Playing a card on an occupied slot pushes the creature there to the left, to the right, or to the other row (aim at the top or bottom edge of the card), if there's room.</li>
+    <li><strong>Attack</strong> with each ready creature (green halo), once per turn.</li>
+    <li><strong>Move</strong> a creature to a free slot: that replaces its attack for the turn.</li>
+    <li><strong>Recall</strong> a creature to your hand ({{RECALL}} Glimmer). It can only be played again next turn, and recalling doesn't heal it: it comes back with its lost HP and its poison (buffs and Armor, however, are lost).</li>
+    <li><strong>Supply</strong>: tap your deck to draw one more card ({{SUPPLY}} Glimmer, once per turn).</li>
+    <li>Use your <a href="#heros">hero power</a>.</li>
+  </ul>
+  <div class="capture"><img src="art/regles/poser.webp" alt="Playing a card: free slots light up"></div>
+  <p class="legendef">A card picked from your hand: the slots where you can play it light up in yellow.</p>
+  <p>A creature played this turn is <strong>asleep</strong> (the "Z"s) and only attacks next turn, unless it has <strong>Charge</strong>. When you're done, tap <strong>End turn</strong>.</p>
+  <div class="encart">Starting hand: before the first turn, you can <strong>swap out once</strong> the cards you don't like. Empty deck: you lose {{FATIGUE}} Heart HP each turn you can't draw.</div>
+</section>
+
+<section id="combat">
+  <h2><img src="art/i_melee.webp" alt="">Combat</h2>
+  <div class="deux">
+    <div class="mot"><img src="art/i_melee.webp" alt=""><div><b>Melee</b>Orange badge. Targets the enemy front row and back-row creatures that are <strong>exposed</strong> (nobody in front of them). The target <strong>retaliates</strong>: it deals its damage back to the attacker. From your back row, it only attacks if the slot in front of it is free.</div></div>
+    <div class="mot"><img src="art/i_tir.webp" alt=""><div><b>Ranged</b>Blue badge: archers, mages, shamans, druids, warlocks, gunners… Attacks from either row, targets <strong>both rows</strong>, but not through a Bulwark (see that keyword), and <strong>never takes retaliation</strong>.</div></div>
+  </div>
+  <h3>Picking a target</h3>
+  <p>Tap one of your ready creatures: its possible targets get a red outline. Then tap the target.</p>
+  <div class="deux">
+    <div><div class="capture"><img src="art/regles/attaque.webp" alt="A knight in melee facing a Bulwark"></div>
+      <p class="legendef">A Knight in melee: the Troll has <strong>Bulwark</strong>, so it's the only possible target.</p></div>
+    <div><div class="capture"><img src="art/regles/tir.webp" alt="An archer can target every creature and the Heart"></div>
+      <p class="legendef">An Archer shooting: every enemy creature, and even the Heart thanks to the breach.</p></div>
+  </div>
+  <p>Damage removes HP; a creature at 0 HP dies and goes to the discard pile (its <em>On death</em> effect triggers). Wounds carry over from one turn to the next.</p>
+  <div class="deux">
+    <div class="capture" style="background:#141822"><img src="art/regles/types.webp" alt="Melee and ranged"></div>
+    <div><p>On the left, a <strong>melee</strong> fighter: sword and axe in the medallion, orange attack badge.</p>
+      <p>On the right, a <strong>ranged</strong> fighter: bow in the medallion, blue attack badge.</p></div>
+  </div>
+</section>
+
+<section id="coeur">
+  <h2><img src="art/i_danger.webp" alt="">The Heart and the breach</h2>
+  <p>The enemy Heart can only be attacked if there's a <strong>breach</strong>: a <strong>column empty on both rows</strong> of their side. As soon as there is one, <strong>any of your creatures</strong> can hit the Heart, wherever it stands.</p>
+  <p>The <strong>danger sign</strong> <img src="art/i_danger.webp" alt="" style="height:26px;vertical-align:middle"> then shows up on the exposed hero's avatar, on both sides: keep an eye on yours!</p>
+  <div class="encart rouge">Every hit that reaches the Heart removes <strong>1 HP</strong>, however strong the attack. Exception: as long as a <strong>Bulwark</strong> is in play (in either row), nobody can target the Heart, in melee or at range; a Bulwark in the front row must also be taken down before any other creature (back row included), and a Bulwark in the back row before the other creatures in its row.</div>
+  <p>To protect your Heart, keep at least one creature in every column.</p>
+</section>
+
+<section id="mots">
+  <h2><img src="art/i_rempart.webp" alt="">Keywords</h2>
+  <p>They show up on the card with their icon, at the top of the text box.</p>
+  <div class="mots">
+    <div class="mot"><img src="art/i_raid.webp" alt=""><div><b>Charge</b>Can attack the same turn it's played.</div></div>
+    <div class="mot"><img src="art/i_rempart.webp" alt=""><div><b>Bulwark</b>In melee and at range alike, it must be taken down before the others: in the front row, before every other creature, back row included; in the back row, before the other back-row creatures. When you attack, the creatures it protects turn gray. In either row, it protects the Heart: as long as it's in play, nobody can target the Heart, in melee or at range, even through a breach.</div></div>
+    <div class="mot"><img src="art/i_armure.webp" alt=""><div><b>Armor</b>Fully absorbs the next damage, then disappears. A shield shows over its HP.</div></div>
+    <div class="mot"><img src="art/i_venin.webp" alt=""><div><b>Venom</b>Poisons whatever it wounds: −1 HP per turn for {{POISON}} turns (unless it has Armor).</div></div>
+    <div class="mot"><img src="art/i_perforant.webp" alt=""><div><b>Piercing</b>If the attack exceeds the target's HP, the excess hits the enemy Heart (1 HP).</div></div>
+    <div class="mot"><img src="art/i_sommeil.webp" alt=""><div><b>Asleep</b>Played this turn: it only attacks next turn.</div></div>
+  </div>
+  <h3>Common effects</h3>
+  <table>
+    <tr><td><strong>On play</strong></td><td>triggers when the card is played.</td></tr>
+    <tr><td><strong>On death</strong></td><td>triggers when the creature dies.</td></tr>
+    <tr><td><strong>Summon</strong></td><td>brings in a creature from outside the deck (recruit, imp, wolf…) next to it.</td></tr>
+    <tr><td><strong>Neighbors</strong></td><td>the creatures right to the left and right, in the same row.</td></tr>
+    <tr><td><strong>The strongest</strong></td><td>the enemy creature with the most ATK (the leftmost one if tied). Only “On death” effects hit the strongest: when a creature enters play, you pick the target.</td></tr>
+    <tr><td><strong>Poison</strong></td><td>−1 HP per turn for {{POISON}} turns. A poisoned creature gets a green veil and bubbles.</td></tr>
+    <tr><td><strong>Put to sleep</strong></td><td>the target doesn't attack on its next turn ("z"s float over it).</td></tr>
+    <tr><td><strong>Draw</strong></td><td>takes cards from your deck.</td></tr>
+    <tr><td><strong>Return / Bring back</strong></td><td>your last dead creatures leave the discard pile: to your hand, or straight onto the board.</td></tr>
+  </table>
+  <p>Each player's <strong>discard pile</strong> can be checked anytime: tap the pile (or its counter) next to the deck to see the cards played and lost, then tap a card to enlarge it.</p>
+</section>
+
+<section id="heros">
+  <h2><img src="art/avatar_h_aube.webp" alt="" style="border-radius:50%">Heroes</h2>
+  <p>Each faction offers <strong>three heroes</strong> to pick from before the game. Each one has a <strong>hero power</strong>: tap their portrait to use it, <strong>once per turn</strong>, for the Glimmer shown in the gem.</p>
+  <p>For example: bless an ally, summon a recruit, fire a crossbow bolt, curse an enemy creature, restore HP to the Heart… The halo around the portrait lights up when the power is ready.</p>
+</section>
+
+<section id="nuit">
+  <h2><img src="art/i_nuit.webp" alt="">Day, night and events</h2>
+  <p><strong>Day</strong> and <strong>night</strong> switch after every full turn (shown at the top right). Some cards get bonuses by day, others by night: their art turns golden when the bonus is active.</p>
+  <p>If a day or night penalty would drop a creature to 0 HP, it doesn't die: it is <strong>exhausted</strong> and falls asleep until its next turn. It doesn't get that HP back when the cycle turns.</p>
+  <p>Some creatures <strong>grow</strong>: for every Day (or Night) spent on the board, they permanently gain +1 ATK or +1 HP. Others <strong>sleep by Day</strong> (or by Night): they don't attack during that phase, except during an eclipse, and are stronger than the rest to make up for it.</p>
+  <p>Every third round, a <strong>battle event</strong> changes a rule: fog that stops all ranged attacks, wrath of the heavens, supply convoy, eclipse, all-out charge… Its card shows up big, then tucks away into a badge you can check anytime.</p>
+</section>
+
+<section id="deck">
+  <h2><img src="art/gemme_cout.webp" alt="">Deck, collection and shop</h2>
+  <p>Your deck has <strong>{{DECK}} cards</strong> from a single faction. You start with 2 copies of each of the 20 starter cards of every faction; the others come from <strong>packs</strong>.</p>
+  <ul>
+    <li><strong>Gems</strong>: +{{WIN}} per victory, +{{LOSS}} per defeat.</li>
+    <li><strong>Pack</strong> ({{PACK}} gems): 5 cards from the faction of your choice, at least one of them rare. The <strong>mystery pack</strong> mixes every faction.</li>
+    <li><strong>Card sheet</strong>: tap a card in the deck screen to see it big (spin it with your finger), add it, remove it or <strong>sell</strong> a spare copy (5, 15 or 60 gems). Your last copy can never be sold.</li>
+  </ul>
+</section>
+
+<section id="ligne">
+  <h2><img src="art/i_embleme_humains.webp" alt="">Playing online</h2>
+  <p>On the online version, with an account (username and password):</p>
+  <ul>
+    <li><strong>Against a friend</strong>: add them by their username in the <strong>Friends</strong> panel. A green dot means they're online, orange means they're in a game. Tap <strong>Challenge</strong>: they get an invitation they can accept or decline.</li>
+    <li><strong>With a code</strong>: "Create a game" gives you a code to pass along; the other player types it into "Join with this code".</li>
+    <li><strong>Your account</strong>: tap your username to change your password or pick a <strong>security question</strong>, which lets you recover your account if you forget your password.</li>
+  </ul>
+  <p>A game in progress is saved: reload the page and you'll pick up right where you left off. The flag at the top lets you <strong>surrender</strong> (the game counts as a defeat).</p>
+</section>
+</main>
+<footer>Crépuscule · game rules<br><small>Music (OpenGameArt): RandomMind, emmama, Spring Spring, Kistol, Cethiel, Joth, DST (CC0); Marcus Rasseli "The Battle", Matthew Pablo "Wasteland Showdown" and "Woodland Fantasy", marcelofg55 "Medieval Rondo" (CC-BY 3.0).</small></footer>
+<script>
+// ouverte depuis le jeu (fenêtre intégrée) : « Back to the game » ferme la fenêtre au lieu de recharger la page
+if (window.parent !== window) document.getElementById('fermer').addEventListener('click', (e) => { e.preventDefault(); window.parent.postMessage('fermer-regles', '*'); });
+</script>
+<script>
+// étiquettes des colonnes recopiées sur chaque cellule (affichage en fiches sur téléphone)
+document.querySelectorAll('table').forEach((t) => {
+  const heads = [...t.querySelectorAll('tr:first-child th')].map((th) => th.textContent.trim());
+  t.querySelectorAll('tr').forEach((tr) => [...tr.children].forEach((td, i) => { if (td.tagName === 'TD' && heads[i]) td.dataset.label = heads[i]; }));
+});
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 6 illustrations « pleine carte » (full art) pour de nouvelles cartes LÉGENDAIRES du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/fullart-02.png (PNG, la plus grande résolution disponible, format proche du carré). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, avec la même bande noire sur le pourtour. Chaque illustration remplit toute sa case (scène complète avec décor, de bord à bord). Aucun texte, aucun cadre, aucun logo.
+
+Composition : ces images couvriront toute la carte ; le personnage principal occupe la MOITIÉ SUPÉRIEURE (tête bien visible en haut, pas coupée), et le TIERS INFÉRIEUR reste un décor plus calme et plus sombre (le texte de la carte s'y affiche). Ambiance épique, éclairage spectaculaire, mais dans le style du jeu.
+
+STYLE — exactement celui des cartes du jeu (références à ouvrir : art/humains/h_roi.png, art/orcs/o_chef.png, art/planches/planche-44.png, art/planches/factions-02.png) : cartoon de jeu mobile, personnages chibi expressifs (grosse tête), contours noirs épais, aplats saturés, ombrage doux, ciel de crépuscule violet et ambre. Original, à ne pas copier d'un jeu existant.
+
+Contenu, lu de gauche à droite puis de haut en bas :
+1. Sylvaine, gardienne d'Éternelune : immense femme-arbre sylvestre au visage serein, couronne de fleurs lumineuses, branches qui protègent une clairière, pleine lune derrière.
+2. Le Faucon-tempête : faucon géant aux plumes d'orage bleu et argent, éclairs dans les ailes, qui fond sur sa proie au-dessus d'une forêt, une archère elfe sur son dos.
+3. Ignar, la Forge vivante : golem nain massif fait d'une forge, cœur de braise rougeoyante dans la poitrine, enclume en guise de poing, nains forgerons minuscules qui l'acclament.
+4. Thordin l'Aviateur : nain barbu à lunettes d'aviateur aux commandes d'un gyrocoptère de bronze qui largue des bombes, nuages et montagnes, écharpe rouge au vent.
+5. Baal, dévoreur de mondes : démon colossal rouge et noir aux quatre cornes, bouche béante pleine de lave, qui surgit d'une faille infernale, petits diablotins terrifiés et ravis.
+6. Nyx, mère des cauchemars : démone sorcière aux ailes noires et cheveux de fumée violette, entourée d'une nuée de petits diablotins espiègles, lune rouge derrière.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

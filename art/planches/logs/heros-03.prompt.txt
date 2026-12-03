@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 6 portraits de héros pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/heros-03.png (PNG, format paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est un portrait cadré tête et épaules du personnage, la tête bien centrée (le portrait sera recadré en DISQUE : rien d'important dans les coins). Fond simple et flou : lueur orange de forge et pierre grise pour les Nains, rouge et noir de lave pour les Démons. Aucun texte.
+
+STYLE — IMPÉRATIF : reprends EXACTEMENT le style des héros existants et des cartes du jeu ; ouvre ces images de référence : art/planches/heros-01.png, art/planches/heros-02.png, art/humains/h_roi.png, art/orcs/o_chef.png. Personnages chibi très cartoon (tête énorme, petit corps rond), yeux expressifs, formes arrondies, contours noirs épais et réguliers, aplats saturés avec ombrage doux en deux tons, pas de rendu réaliste. Ton comique et attachant, gag visuel par case. Original, à ne pas copier d'un jeu existant.
+
+Rangée du haut — NAINS :
+1. Durgan, haut-roi : vieux roi nain très trapu, barbe blanche immense tressée avec des anneaux d'or, couronne de fer et gemmes, gros marteau sur l'épaule, air bougon mais bienveillant.
+2. Brunhilde, maîtresse de forge : naine costaude aux longues tresses rousses, tablier de cuir, lunettes de forge relevées sur le front, marteau incandescent, joues tachées de suie, grand sourire.
+3. Helga, canonnière : naine blonde aux nattes, casque rond avec une plume, une mèche allumée à la main et un petit boulet sous le bras, cheveux un peu roussis.
+
+Rangée du bas — DÉMONS :
+4. Malva, démoniste : sorcière démoniaque aux cheveux de flammes violettes, petites cornes, capuche noire et rouge, un diablotin rigolard sur l'épaule.
+5. Azrak, seigneur des abîmes : démon rouge massif aux grandes cornes recourbées, yeux de braise, armure noire à pointes, sourire de crocs, fumée des naseaux.
+6. Vesper, reine des succubes : reine démone gracieuse aux ailes de chauve-souris, couronne de cornes noires, sourire malicieux, petites flammes en forme de cœur.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

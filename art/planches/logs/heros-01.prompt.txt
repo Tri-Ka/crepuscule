@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 6 portraits de héros pour le jeu de cartes original « Crépuscule » (Humains contre Orcs). Enregistre-la exactement à art/planches/heros-01.png (PNG, format paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est un portrait cadré tête et épaules du personnage chibi, vu de face ou de trois-quarts, la grosse tête bien centrée et occupant le milieu de la case (le portrait sera recadré en DISQUE : rien d'important dans les coins). Fond de chaque case : un ciel de crépuscule simple et flou (violet et ambre pour les Humains, ambre et rouge braise pour les Orcs), sans texte ni cadre dessiné.
+
+STYLE — IMPÉRATIF : reprends EXACTEMENT le style des illustrations de cartes existantes du jeu. Avant de générer, ouvre et regarde ces images de référence et utilise-les comme références de style si ton outil le permet : art/humains/h_capitaine.png, art/humains/h_archimage.png, art/humains/h_roi.png, art/orcs/o_chef.png, art/orcs/o_chaman.png, art/orcs/o_gobelin.png. Même rendu : personnages chibi très cartoon (tête énorme, environ la moitié de la hauteur du corps, petit corps rond), yeux ronds expressifs, formes simples et arrondies, contours noirs épais et réguliers, aplats de couleurs saturées avec un ombrage doux en deux tons, peu de texture, PAS de rendu détaillé ni réaliste, pas de rides fines ni de hachures. Ton comique et attachant, gag visuel par case. Original, à ne pas copier d'un jeu existant.
+
+Rangée du haut — HUMAINS (armures acier, bleu nuit et or) :
+1. Dame Aube, prêtresse de guerre : jeune femme au sourire confiant, cheveux roux tressés, heaume ailé doré, une main levée d'où jaillit une lumière dorée, symbole du soleil sur le plastron.
+2. Sire Brandon, capitaine : homme moustachu bourru à la mâchoire carrée, casque cabossé à plumet bleu, cor de guerre à la main prêt à sonner l'appel, cicatrice sur la joue.
+3. Maître Flèche, arbalétrier vétéran : vieil homme sec à la barbe grise, œil plissé qui vise, cache-œil sur l'autre œil, arbalète épaulée, carquois plein de carreaux, capuche verte.
+
+Rangée du bas — ORCS (peau verte, cuir brun, os et fer rouillé) :
+4. Grok le Furieux, chef de guerre : orc massif aux défenses énormes, hurlant de rage, veines gonflées, yeux rouges, épaulières en crâne, peinture de guerre rouge.
+5. Zog le Bricoleur, gobelin : petit gobelin malicieux aux grandes oreilles, lunettes de soudeur sur le front, sourire plein de dents, clé à molette et bombe à mèche allumée dans les mains, cheveux roussis.
+6. Mère Vipère, chamane orque : vieille orque ridée au regard perçant, capuche en peau de serpent avec la tête du serpent au-dessus du front, colliers d'os et de dents, une fiole de poison vert fumant à la main. Pas de coiffe à plumes.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

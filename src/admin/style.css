@@ -1,0 +1,88 @@
+/* Espace admin : aux couleurs du jeu (nuit bleutée, or, parchemin), en page web classique et lisible. */
+:root{--fond:#0b0d14;--carte:#141822;--ligne:#262b38;--texte:#efe8d8;--doux:#9a937f;--or:#f0c24b;--violet:#d8b0ff;--vert:#8dff9a;--rouge:#ff8a80;--bleu:#4a9cff;--orange:#ffa020}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--texte);font:600 15px/1.45 Nunito,system-ui,sans-serif}
+a{color:var(--or);text-decoration:none}a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;padding:12px 24px;background:#0f121b;border-bottom:3px solid #6b4a26;box-shadow:0 2px 0 #2a1a0c}
+header .logo{font:400 24px 'Lilita One',system-ui;color:var(--or);white-space:nowrap}
+header .logo small{color:var(--violet);font-size:16px;margin-left:6px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{padding:7px 14px;border-radius:10px;color:var(--texte);font-weight:800}
+nav a:hover{background:#1d2230;text-decoration:none}
+nav a.actif{background:linear-gradient(#ffe08a,#e2a92f);color:#3b2604}
+header .jeu{margin-left:auto;white-space:nowrap;color:var(--doux)}
+main{max-width:1200px;margin:0 auto;padding:22px 24px 60px}
+h1{font:400 32px 'Lilita One',system-ui;color:var(--or);margin:8px 0 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1 small,h3 small{font:700 15px Nunito,system-ui;color:var(--doux)}
+h2{font:400 21px 'Lilita One',system-ui;color:var(--texte);margin:0 0 12px}
+h3{font:400 19px 'Lilita One',system-ui;color:var(--or);margin:22px 0 8px}
+.carte{background:var(--carte);border:2px solid var(--ligne);border-radius:16px;padding:18px 20px;margin:18px 0;overflow-x:auto}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.tuile{background:var(--carte);border:2px solid var(--ligne);border-radius:16px;padding:14px 16px;min-width:0}
+.tuile b{display:block;font:400 34px 'Lilita One',system-ui;color:var(--or)}
+.tuile span{color:var(--doux);font-size:14px}
+.legende{display:flex;gap:14px;align-items:center;color:var(--doux);font-size:13px;margin-bottom:8px}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:-8px}
+i.c{background:var(--or)}i.g{background:var(--vert)}i.p{background:var(--violet)}
+.histo{display:flex;gap:6px;align-items:stretch;height:170px}
+.jour{flex:1;display:flex;flex-direction:column;min-width:0}
+.barres{flex:1;display:flex;gap:2px;align-items:flex-end;border-bottom:1px solid var(--ligne)}
+.barres i{flex:1;min-height:1px;border-radius:3px 3px 0 0}
+.jour span{text-align:center;font-size:11px;color:var(--doux);margin-top:4px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--doux);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.4px;padding:8px 10px;border-bottom:2px solid var(--ligne);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--ligne);vertical-align:top}
+td.date{white-space:nowrap;color:var(--doux)}
+table.joueurs th{cursor:pointer;user-select:none}
+table.joueurs th.asc::after{content:' ▲'}table.joueurs th.desc::after{content:' ▼'}
+table.joueurs tbody tr{cursor:pointer}
+table.joueurs tbody tr:hover,table.journal tbody tr:hover{background:#1a1f2b}
+table.joueurs{background:var(--carte);border-radius:16px;overflow:hidden}
+.type{font-weight:800;white-space:nowrap}
+tr.t-login_fail .type{color:var(--rouge)}tr.t-admin .type{color:var(--violet)}tr.t-pack .type,tr.t-sell .type{color:var(--or)}tr.t-game .type{color:var(--vert)}
+.tag{display:inline-block;padding:1px 8px;border-radius:8px;font-weight:800;font-size:13px}
+.tag.ok{background:#1f3b25;color:var(--vert)}.tag.ko{background:#3e1f1f;color:var(--rouge)}.tag.neutre{background:#2a2e38;color:var(--texte)}
+.badge{display:inline-block;padding:2px 9px;border-radius:9px;font:800 12px Nunito,system-ui;text-transform:uppercase;letter-spacing:.5px;vertical-align:middle}
+.badge.admin{background:#3a2a55;color:var(--violet)}.badge.banni{background:#4a1d1d;color:var(--rouge)}
+.rar{font-size:12px;font-weight:800}.rar.commune{color:#d8d0c0}.rar.rare{color:var(--bleu)}.rar.legendaire{color:var(--orange)}
+b.neuf{color:var(--vert);font-size:12px}
+.outils{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.outils label{color:var(--doux);display:flex;gap:6px;align-items:center}
+input[type=search],select{padding:9px 12px;border-radius:10px;border:2px solid #4a3a22;background:#0b0d14;color:var(--texte);font:700 15px Nunito,system-ui;outline:none}
+input[type=search]{min-width:240px}
+input:focus,select:focus{border-color:var(--or)}
+button{padding:9px 16px;border:0;border-radius:11px;font:800 15px Nunito,system-ui;cursor:pointer;color:var(--texte);background:linear-gradient(#5a6070,#3a3f4c);box-shadow:inset 0 -3px 0 #262a33}
+button:hover{filter:brightness(1.12)}
+button.danger{background:linear-gradient(#a8443c,#7a2a24);box-shadow:inset 0 -3px 0 #4f1914}
+button.plus{margin-top:12px}
+.fil{margin:0 0 4px}
+.fiche{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:18px}
+.fiche dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;background:var(--carte);border:2px solid var(--ligne);border-radius:16px;padding:18px 20px}
+.fiche dt{color:var(--doux)}.fiche dd{margin:0;overflow-wrap:anywhere}
+.actions{display:flex;flex-direction:column;gap:8px}
+.actions .msg{min-height:20px;margin:4px 0 0;color:var(--violet);font-weight:800}
+.onglets{display:flex;gap:6px;flex-wrap:wrap;margin-top:24px}
+.onglets button{background:#1a1f2b;box-shadow:none}
+.onglets button.actif{background:linear-gradient(#ffe08a,#e2a92f);color:#3b2604}
+.onglets + .carte{margin-top:8px}
+.resume{color:var(--doux);margin:0 0 10px}
+.cartes{display:flex;flex-wrap:wrap;gap:6px}
+.cartes .c{background:#1a1f2b;border:1px solid var(--ligne);border-radius:9px;padding:3px 9px;font-size:14px}
+.cartes .c.rare{border-color:#2b4f80}.cartes .c.legendaire{border-color:#8a5a14}
+.vide{color:var(--doux)}
+.alerte{background:#3e1f1f;color:var(--rouge);border-radius:12px;padding:10px 14px;font-weight:800}
+.refus{max-width:440px;margin:18vh auto;text-align:center;background:var(--carte);border:6px solid #6b4a26;border-radius:22px;padding:28px;box-shadow:0 0 0 3px #2a1a0c,0 0 0 6px #b98a4a}
+.refus h1{justify-content:center}
+.bouton{display:inline-block;margin-top:10px;padding:11px 22px;border-radius:14px;font:400 20px 'Lilita One',system-ui;color:#3b2604;background:linear-gradient(#ffe08a,#e2a92f);box-shadow:inset 0 -4px 0 #a9701c}
+@media (max-width:760px){
+  header{flex-wrap:wrap;gap:10px;padding:10px 14px}header .jeu{margin-left:0}
+  main{padding:16px 12px 40px}.fiche{grid-template-columns:1fr}input[type=search]{min-width:0;flex:1}
+  .jour span{font-size:9px}
+}
+/* pagination (10 lignes par page) */
+.pager{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pager span{color:var(--texte);font-weight:800;min-width:150px;text-align:center}
+.pager span small{color:var(--doux);font-weight:700}
+.pager button{padding:7px 13px}
+.pager button:disabled{opacity:.35;cursor:default;filter:none}
+.charge{opacity:.55;transition:opacity .15s}

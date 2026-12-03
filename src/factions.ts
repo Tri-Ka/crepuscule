@@ -1,0 +1,32 @@
+// Factions : tout ce qui leur est propre (nom, préfixe des identifiants, couleurs, description) au même endroit.
+// Ajouter une faction : une entrée ici, son fichier de cartes (src/cards/), ses héros (src/heroes.ts), ses images.
+
+import type { Faction } from './types.ts';
+import { L } from './i18n.ts';
+
+export interface FactionInfo {
+  id: Faction;
+  name: string;
+  /** Préfixe des identifiants de cartes et des cadres (`h_milicien`, `cadre_h_creature`). */
+  prefix: string;
+  desc: string;
+  /** Couleur du nom (texte) et teinte des halos. */
+  color: string;
+  glow: number;
+  /** Police du nom de la faction et des noms de ses cartes (art/fonts, déclarée dans build-web.mjs). */
+  font: string;
+  /** Accroche courte (choix de faction). */
+  tagline: string;
+}
+
+export const FACTIONS: FactionInfo[] = [
+  { id: 'humains', name: L('Humains', 'Humans'), prefix: 'h', desc: L('Voisinage, Rempart, Armure, soins, renforts invoqués.', 'Neighbors, Bulwark, Armor, healing, summoned reinforcements.'), color: '#9cc3ff', glow: 0xffd070, font: 'Cinzel', tagline: L('Boucliers serrés, renforts sans fin.', 'Shields locked, reinforcements galore.') },
+  { id: 'orcs', name: L('Orcs', 'Orcs'), prefix: 'o', desc: L('Raid, Venin, Perforant, dégâts au Cœur, force qui croît avec les morts.', 'Charge, Venom, Piercing, Heart damage, strength that grows with every death.'), color: '#9fe08a', glow: 0xff5030, font: 'Metal Mania', tagline: L('Frapper fort, frapper vite.', 'Hit hard, hit fast.') },
+  { id: 'squelettes', name: L('Squelettes', 'Skeletons'), prefix: 'sq', desc: L('Sorciers et morts relevés : chaque mort en ramène d’autres, malédictions.', 'Sorcerers and risen dead: every death brings back more, plus curses.'), color: '#c9b8ff', glow: 0x9a7bff, font: 'Creepster', tagline: L('Chaque mort en relève dix.', 'Every death raises ten more.') },
+  { id: 'elfes', name: L('Elfes', 'Elves'), prefix: 'el', desc: L('Archers, druides et sylvains : tirs précis, soins, force sous la lune.', 'Archers, druids and sylvans: precise shots, healing, strength under the moon.'), color: '#8ff0c8', glow: 0x6cffb0, font: 'Uncial Antiqua', tagline: L('Des flèches venues de nulle part.', 'Arrows out of nowhere.') },
+  { id: 'nains', name: L('Nains', 'Dwarves'), prefix: 'na', desc: L('Armure, Rempart, forgerons et artilleurs : lents, mais presque impossibles à abattre.', 'Armor, Bulwark, smiths and gunners: slow, but nearly impossible to bring down.'), color: '#ffc27a', glow: 0xff9a3c, font: 'Germania One', tagline: L('On ne recule pas. Jamais.', 'We never back down. Ever.') },
+  { id: 'demons', name: L('Démons', 'Demons'), prefix: 'de', desc: L('Diablotins qui explosent, feu sur tout le plateau, démons plus forts quand ton Cœur faiblit.', 'Exploding imps, fire across the whole board, demons that grow stronger as your Heart weakens.'), color: '#ff8a8a', glow: 0xff2a60, font: 'Pirata One', tagline: L('Tout brûle, même toi.', 'Everything burns. Even you.') },
+];
+
+export const FACTION: Record<Faction, FactionInfo> = Object.fromEntries(FACTIONS.map((f) => [f.id, f])) as Record<Faction, FactionInfo>;
+export const FACTION_IDS = FACTIONS.map((f) => f.id);

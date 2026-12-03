@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "o_pillard",
+    "o_loup",
+    "o_enrage",
+    "o_empoisonneur",
+    "o_chaman",
+    "o_lanceur",
+    "o_fossoyeur",
+    "o_jeune_brute",
+    "o_brute"
+  ]
+}

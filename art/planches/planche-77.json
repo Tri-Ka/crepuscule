@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_s_triage",
+    "h_lancier_joute",
+    "h_mage_garnison",
+    "h_aumonier",
+    "h_bourreau",
+    "h_maitre_archer",
+    "h_trebuchet",
+    "h_grande_archere",
+    "h_s_releve"
+  ]
+}

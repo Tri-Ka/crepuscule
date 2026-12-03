@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "o_wyvern",
+    "o_bombardier",
+    "o_matriarche",
+    "o_chef_meute",
+    "o_troll",
+    "o_devoreur",
+    "o_s_rage",
+    "o_s_hache",
+    "o_s_poison"
+  ]
+}

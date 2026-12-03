@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/gardes-01.png (PNG paysage au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque illustration reste entièrement dans sa case. Aucun texte, aucun numéro, aucun cadre de carte, aucun logo.
+
+Style commun (original, à ne pas copier d'un jeu existant) : cartoon comique et attachant de jeu mobile casual, personnages trapus (grosse tête, petit corps), contours sombres épais, aplats de couleurs vives, ombrage doux, expressions marquées, fond simple aux couleurs du crépuscule (violet et ambre). Références de style (ouvre ces images et garde EXACTEMENT le même rendu) : art/humains/h_roi.png, art/orcs/o_gobelin.png, art/web/na_guerrier.webp, art/web/de_farceur.webp.
+
+Six « gardes » de base, un par faction : un simple petit soldat de faction, de face, qui monte la garde (lance ou bouclier), un peu endormi ou un peu trop sérieux, gag visuel léger. Lu de gauche à droite puis de haut en bas :
+1. Garde du royaume (humain) : petit soldat humain en tabard bleu et casque rond, lance, qui baille.
+2. Garde orc : petit orc vert avec un bouclier en bois rafistolé et un casque trop grand.
+3. Garde squelette : petit squelette avec une lance rouillée et un bouclier fendu, garde à vous.
+4. Sentinelle elfe : petite elfe en cape verte avec une lance fine, très sérieuse.
+5. Garde nain : petit nain barbu avec un bouclier rond riveté plus grand que lui.
+6. Garde diablotin : petit diablotin rouge avec une fourche, posté comme une sentinelle, l'air espiègle.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

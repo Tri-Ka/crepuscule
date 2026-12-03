@@ -1,0 +1,28 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 12 cadres de cartes pour le jeu de cartes original « Crépuscule » (Humains contre Orcs), en trois raretés. Enregistre-la exactement à art/planches/cadres-02.png (PNG PAYSAGE, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 4 colonnes × 3 rangées, 12 cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque cadre occupe toute sa case (de bord à bord, aux proportions d'une carte à jouer 3:4) avec des coins légèrement arrondis. Le fond de chaque case autour du cadre, et la FENÊTRE d'illustration de chaque cadre, sont un aplat uni MAGENTA PUR (#FF00FF), sans dégradé ; aucune teinte rose ou magenta dans les cadres eux-mêmes. Aucun texte, aucun chiffre, aucune lettre, aucun logo.
+
+DISPOSITION IDENTIQUE pour les 12 cadres (impératif, au pixel près d'un cadre à l'autre) : en haut une grande FENÊTRE d'illustration (≈ 55 % de la hauteur) remplie de MAGENTA PUR ; juste sous la fenêtre un bandeau de nom vierge ; en bas un encart de texte clair vierge. Coin haut gauche et coins du bas sans décor chargé (une gemme de coût et des badges seront posés par-dessus). Sur les cadres de CRÉATURE uniquement : un petit MÉDAILLON ROND VIDE (socle creux, centre uni sombre) incrusté dans la bordure gauche, à mi-hauteur de la fenêtre, pour y poser une icône de type.
+
+Style (identique à l'interface du jeu ; référence : art/web/cadre_h_creature.webp et art/web/cadre_o_creature.webp si tu peux les ouvrir) : interface de jeu mobile fantasy cartoon, rendu peint net et propre, contours sombres épais, volumes doux. Humains : acier bleu nuit et or, pierre claire. Orcs : bois brut, fer rouillé, cuir cousu, os. Original, à ne pas copier d'un jeu existant.
+
+Trois RARETÉS bien distinctes au premier coup d'œil :
+- CLASSIQUE : bordure simple et sobre, métal (Humains) ou bois et fer (Orcs) sans ornement.
+- RARE : bordure plus travaillée en ARGENT poli avec des incrustations de petites gemmes BLEU SAPHIR, filets ciselés.
+- LÉGENDAIRE : bordure luxueuse en OR massif sculpté, gemmes ORANGE flamboyantes qui brillent, ornements en relief (Humains : ailes et rayons de soleil ; Orcs : crocs, crânes dorés et flammes), légère aura lumineuse dorée au bord.
+
+Contenu, lu de gauche à droite puis de haut en bas :
+1. Créature humaine — classique.
+2. Créature humaine — rare.
+3. Créature humaine — légendaire.
+4. Sort humain — classique (fenêtre aux coins arrondis en arche, bordure blanche et or, parchemins enroulés sur les côtés).
+5. Sort humain — rare (même forme que le 4, version rare).
+6. Sort humain — légendaire (même forme que le 4, version légendaire).
+7. Créature orc — classique.
+8. Créature orc — rare.
+9. Créature orc — légendaire.
+10. Sort orc — classique (fenêtre en arche brute, bordure d'os et de cuir avec runes peintes).
+11. Sort orc — rare (même forme que le 10, version rare).
+12. Sort orc — légendaire (même forme que le 10, version légendaire).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

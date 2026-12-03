@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_tambour",
+    "h_sentinelle",
+    "h_apprentie",
+    "h_page",
+    "h_porte_lanterne",
+    "h_s_priere",
+    "h_arbaletrier",
+    "h_soeur",
+    "h_porte_etendard"
+  ]
+}

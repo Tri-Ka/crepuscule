@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de cadres de cartes pour la faction des NAINS du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-05.png (PNG PAYSAGE, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 4 colonnes × 2 rangées, 8 cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, avec la même bande noire sur le pourtour. Chaque cadre occupe toute sa case (de bord à bord) avec des coins légèrement arrondis. Le fond autour du cadre ET la FENÊTRE d'illustration de chaque cadre sont un aplat uni MAGENTA PUR (#FF00FF) ; aucune teinte rose ou magenta dans les cadres. Aucun texte. La 8e case (en bas à droite) reste entièrement MAGENTA, vide.
+
+RÉFÉRENCE IMPÉRATIVE : ouvre art/planches/cadres-02.png et reproduis EXACTEMENT la même disposition et le même style (même taille de fenêtre ≈ 55 % de la hauteur, bandeau de nom vierge sous la fenêtre, encart de texte clair vierge en bas, petit MÉDAILLON ROND VIDE au centre sombre dans la bordure gauche à mi-hauteur de la fenêtre sur les cadres de créature), seuls les matériaux changent : pierre taillée, fer riveté, cuivre et or, motifs de runes géométriques et de marteaux. CLASSIQUE : sobre. RARE : fer et argent avec des gemmes BLEU SAPHIR ; LÉGENDAIRE : or massif riveté, runes dorées lumineuses, gemmes ORANGE flamboyantes. Les cadres de SORT ont une fenêtre en arche.
+
+Contenu, lu de gauche à droite puis de haut en bas :
+1. Créature — classique. 2. Créature — rare. 3. Créature — légendaire.
+4. Cadre COMPACT de créature posée sur le plateau (comme les cadres « plateau » du jeu, référence art/web/cadre_h_plateau.webp) : fenêtre magenta qui occupe presque toute la carte, fin bandeau de nom vierge en bas, aucun encart de texte.
+5. Sort — classique. 6. Sort — rare. 7. Sort — légendaire.
+8. Case vide magenta.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

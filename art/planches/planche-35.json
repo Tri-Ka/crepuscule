@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_comte",
+    "sq_gardien_portes",
+    "sq_esprit_ancien",
+    "sq_ossuaire_vivant",
+    "el_chouette",
+    "el_cueilleuse",
+    "el_frondeuse",
+    "el_racine",
+    "el_s_rosee"
+  ]
+}

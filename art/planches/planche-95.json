@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "na_graveur",
+    "na_artificiere",
+    "na_ferronnier",
+    "na_canon_vapeur",
+    "na_golemiste",
+    "na_pinte",
+    "na_s_wagonnet",
+    "na_s_futaille",
+    "na_s_coffre"
+  ]
+}

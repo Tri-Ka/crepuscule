@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 10 éléments d'interface pour le jeu de cartes original « Crépuscule » (Humains contre Orcs). Enregistre-la exactement à art/planches/icones-03.png (PNG, format paysage 5:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 5 colonnes × 2 rangées, 10 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Fond de CHAQUE case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Un seul élément par case, centré, occupant environ 75 % de la case, entièrement à l'intérieur. Aucune teinte rose ou magenta dans les éléments. Aucun texte, aucun chiffre, aucune lettre.
+
+STYLE — exactement le style de l'interface existante du jeu (références : art/ui/ si présent, et les badges des cartes : un badge rond orange cuivré aux épées croisées pour l'attaque, une goutte rouge pour les PV, une gemme violette sertie d'or pour le coût) : objets de jeu mobile cartoon, contours sombres épais et propres, métal forgé, or, gemmes brillantes avec reflets, ombrage doux, lisibles à 32 pixels. Original, à ne pas copier d'un jeu existant.
+
+Rangée du haut :
+1. badge_poison : badge rond de la même forme que le badge d'attaque des cartes, mais en métal vert-de-gris, avec au centre une goutte de poison vert fluo bouillonnante et une minuscule tête de mort, quelques bulles. Le centre doit rester assez dégagé pour qu'un chiffre puisse être posé par-dessus en bas à droite.
+2. badge_tir : badge rond de la même forme que le badge d'attaque des cartes, mais en bois et cuir vert forêt cerclé de bronze, avec un arc et une flèche croisés en haut du badge ; centre dégagé pour y poser un chiffre.
+3. gemme_commune : petite gemme taillée ronde gris argent sertie de fer.
+4. gemme_rare : petite gemme taillée ronde bleu saphir sertie d'argent.
+5. gemme_epique : petite gemme taillée ronde violet améthyste sertie d'or.
+Rangée du bas :
+6. gemme_legendaire : petite gemme taillée ronde orange flamboyant sertie d'or, avec un éclat lumineux.
+7. jeton_plein : jeton rond en or brillant, frappé d'une petite étoile (exemplaire présent dans le deck).
+8. jeton_vide : alvéole ronde vide en fer sombre, creusée, sans motif (emplacement d'exemplaire libre).
+9. cadenas : cadenas en fer cabossé et rivets, fermé, avec un reflet doré.
+10. etiquette_carte : petite plaque horizontale en bois sombre cerclée de fer avec des rivets aux coins, vide au centre (pour y écrire), format très allongé environ 3:1, centrée dans la case.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

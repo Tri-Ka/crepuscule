@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_mage",
+    "h_invocatrice",
+    "h_phalange",
+    "h_capitaine",
+    "h_tireur",
+    "h_garde_royal",
+    "h_paladin",
+    "h_archimage",
+    "h_heros"
+  ]
+}

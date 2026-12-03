@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_pretre_mort",
+    "sq_marionnettiste",
+    "sq_porte_banniere",
+    "sq_s_nuit_eternelle",
+    "sq_s_cimetiere",
+    "sq_baron",
+    "sq_golem_chair",
+    "sq_hurleuse",
+    "sq_bourreau"
+  ]
+}

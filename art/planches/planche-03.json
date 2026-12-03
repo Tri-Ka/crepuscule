@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_ecuyer",
+    "h_porte_bouclier",
+    "h_fermier",
+    "h_maitre_chien",
+    "h_heraut",
+    "h_maitre_armes",
+    "h_chevalier",
+    "h_cavalier",
+    "h_templier"
+  ]
+}

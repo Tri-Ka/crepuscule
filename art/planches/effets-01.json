@@ -1,0 +1,20 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "dir": "effets",
+  "key": "#ff00ff",
+  "trim": true,
+  "inset": 0.02,
+  "webSize": 256,
+  "cards": [
+    "fx_impact",
+    "fx_explosion",
+    "fx_soin",
+    "fx_renfort",
+    "fx_poison",
+    "fx_armure",
+    "fx_lumiere",
+    "fx_entaille",
+    "fx_poussiere"
+  ]
+}

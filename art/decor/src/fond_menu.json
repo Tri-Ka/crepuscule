@@ -1,0 +1,11 @@
+{
+  "cols": 1,
+  "rows": 1,
+  "dir": "decor",
+  "square": false,
+  "inset": 0,
+  "webSize": 1080,
+  "cards": [
+    "fond_menu"
+  ]
+}

@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux cases pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/icones-10.png (PNG paysage au format 2:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases carrées de même taille séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Aucune teinte rose ou magenta dans l'objet. Aucun texte, aucune lettre, aucun chiffre.
+
+Ce sont deux icônes d'effet de carte, très lisibles en tout petit (24 px) : formes massives, silhouette simple.
+
+Case 1 : « RENVOI EN MAIN » : une carte à jouer au dos violet et or, inclinée, emportée par une grosse flèche courbe bleu turquoise en demi-cercle qui revient vers l'arrière (geste de retour), petit tourbillon de vent. Centrée, 80 % de la case.
+
+Case 2 : « DÉFAUSSE FORCÉE » : une carte à jouer au dos violet et or déchirée en deux morceaux qui s'écartent, petites étincelles rouges à la déchirure. Centrée, 80 % de la case.
+
+STYLE — reprends exactement le style des icônes existantes du jeu (références : art/web/i_coeur.webp, art/web/i_raid.webp, art/web/i_sommeil.webp, art/planches/icones-02.png) : cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

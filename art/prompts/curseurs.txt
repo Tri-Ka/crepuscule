@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de curseurs de souris pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/curseurs-01.png (PNG carré, la plus grande résolution carrée disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul objet par case, occupant environ 75 % de la case, entièrement à l'intérieur. N'utilise aucune teinte rose ou magenta dans les objets. Aucun texte.
+
+Ce sont des CURSEURS de souris : ils seront réduits à 32 pixels. Silhouette très forte et simple, contour sombre (brun-noir) épais et continu tout autour, peu de détails, couleurs vives. Orientation imposée pour les mains : vue de dos, l'index tendu pointe EXACTEMENT vers le COIN HAUT-GAUCHE de la case (diagonale à 45°), le bout de l'index touche presque ce coin, le poignet part vers le bas-droite. Les autres doigts sont repliés. Même cadrage et même angle pour toutes les mains, comme une flèche de souris classique.
+
+Style (original, à ne pas copier d'un jeu existant) : cartoon comique de jeu mobile casual, formes rondes et rebondies, aplats vifs avec ombrage doux et un petit reflet brillant.
+
+Contenu, lu de gauche à droite puis de haut en bas :
+1. Curseur par défaut : gantelet d'armure en OR brillant, index pointé, petites rivets, manchette dorée.
+2. Humains : gantelet d'acier bleu nuit bordé d'or, index pointé, petit soleil doré gravé sur le dos.
+3. Orcs : grosse main d'orc vert-gris, index pointé avec ongle griffu, brassard de cuir brun clouté.
+4. Squelettes : main de squelette en os ivoire, index osseux pointé, phalanges bien dessinées, petite lueur verte.
+5. Elfes : main fine gantée de cuir vert feuille, index pointé, brassard tressé de lierre avec une petite feuille.
+6. Nains : grosse main trapue dans un gantelet de bronze et cuivre, index pointé, rune bleue gravée.
+7. Démons : main rouge cramoisi de démon, index pointé terminé par une griffe noire, petites flammes orange au poignet.
+8. Saisir : le gantelet en OR de la case 1, mais poing fermé qui serre (vue de dos, même angle).
+9. Attaque : épée courte à lame d'acier et garde dorée, la POINTE vers le COIN HAUT-GAUCHE (45°), poignée vers le bas-droite.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

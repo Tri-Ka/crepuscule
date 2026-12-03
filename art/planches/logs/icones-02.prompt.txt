@@ -1,0 +1,10 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une petite planche de 2 icônes d'interface pour le jeu de cartes original « Crépuscule » (Humains contre Orcs). Enregistre-la exactement à art/planches/icones-02.png (PNG, format paysage 2:1 si possible, sinon carré). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases carrées de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Une seule icône par case, centrée, occupant environ 70 % de la case, entièrement à l'intérieur. Aucune teinte rose ou magenta dans les icônes. Aucun texte, aucune lettre, aucun chiffre.
+
+Style (identique aux autres icônes du jeu, original) : cartoon comique de jeu mobile casual, formes rondes et simples, contours sombres épais et propres, aplats de couleurs vives avec un ombrage doux, palette crépuscule (ambre, or, acier, bois brun). Icônes très lisibles à 24 pixels : silhouette forte, peu de détails, contour sombre épais tout autour. Les deux icônes doivent se distinguer immédiatement l'une de l'autre, même en petit.
+
+1. Gauche — « Tir / soutien à distance » : un arc en bois courbé avec une flèche encochée pointant en diagonale vers le haut à droite, empennage vert vif, petite traînée de vitesse derrière la pointe. Tonalité dominante verte et bois.
+2. Droite — « Corps à corps » : une épée et une hache de guerre croisées en X, lames en acier, manches en cuir brun, petite étincelle d'impact au croisement. Tonalité dominante rouge-orangé et acier.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

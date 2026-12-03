@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux cases pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/icones-05.png (PNG paysage au format 2:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases carrées de même taille séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre portée. Aucune teinte rose ou magenta dans l'objet. Aucun texte, aucune lettre. La 2e case reste entièrement magenta, vide.
+
+Case 1 : icône « DANGER » pour signaler que le héros peut être attaqué : panneau triangulaire d'avertissement rouge vif bordé d'or, avec au centre un gros point d'exclamation blanc-crème, petites fissures et deux petites étincelles, centré et occupant 80 % de la case.
+
+STYLE — reprends exactement le style des icônes existantes du jeu (références : art/web/i_coeur.webp, art/web/i_raid.webp, art/web/i_tir.webp, art/planches/icones-02.png) : cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux, très lisible en petit.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

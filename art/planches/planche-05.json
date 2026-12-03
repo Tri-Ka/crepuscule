@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_baliste",
+    "h_champion",
+    "h_dragon",
+    "h_roi",
+    "h_archipretre",
+    "h_general",
+    "h_s_benediction",
+    "h_s_soin",
+    "h_s_javelot"
+  ]
+}

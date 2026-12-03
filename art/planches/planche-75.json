@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_hallebardier",
+    "h_bibliothecaire",
+    "h_chevalier_insomniaque",
+    "h_colombophile",
+    "h_bretteur",
+    "h_s_retraite",
+    "h_s_serment",
+    "h_diplomate",
+    "h_garde_corps"
+  ]
+}
