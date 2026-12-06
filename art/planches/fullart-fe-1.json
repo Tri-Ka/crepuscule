@@ -1,0 +1,13 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "fe_puck",
+    "fe_oberon",
+    "fe_mab",
+    "fe_mere_champignons"
+  ]
+}

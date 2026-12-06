@@ -1,0 +1,14 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "h_roi_archers",
+    "o_gorbag",
+    "sq_grand_liche",
+    "el_arbre_ancien",
+    "na_colosse_runes"
+  ]
+}

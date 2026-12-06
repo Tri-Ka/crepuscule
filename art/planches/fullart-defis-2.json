@@ -1,0 +1,14 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "de_archiduc",
+    "fe_oberonne",
+    "sa_grand_croc",
+    "pi_capitaine_fantome",
+    "dr_wyrm_origines"
+  ]
+}

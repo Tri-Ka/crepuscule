@@ -1,0 +1,13 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "pi_amiral_flibustiers",
+    "pi_canonnier_roi",
+    "pi_sirene_royale",
+    "pi_galion_maudit"
+  ]
+}

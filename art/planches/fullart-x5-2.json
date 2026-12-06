@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "el_morillon",
+    "el_fenrel",
+    "na_cliquetis",
+    "na_aeronef",
+    "de_pazuzu",
+    "de_abaddon"
+  ]
+}
