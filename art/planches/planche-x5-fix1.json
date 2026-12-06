@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_compteur",
+    "o_chamane_forges",
+    "fe_lutin_fouineur",
+    "na_s_jugement",
+    "dr_s_eboulement_magot",
+    "sa_s_morsure_crepuscule",
+    "pi_jojo",
+    "el_chasseuse_faucon",
+    "el_archere_jumelle"
+  ]
+}

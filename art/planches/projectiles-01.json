@@ -1,0 +1,1 @@
+{ "cols": 3, "rows": 3, "dir": "effets", "key": "#ff00ff", "trim": true, "inset": 0.02, "webSize": 256, "cards": ["proj_feu", "proj_glace", "proj_poison", "proj_boulet", "proj_hache", "proj_arcane", "proj_sacre", "proj_ombre", "proj_nature"] }

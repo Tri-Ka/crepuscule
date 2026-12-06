@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_guet",
+    "h_tailleur_pierre",
+    "h_porteur_reliques",
+    "h_chien_guet",
+    "h_diseuse",
+    "h_s_elixir",
+    "h_s_ronde",
+    "h_hercule",
+    "h_jongleur"
+  ]
+}

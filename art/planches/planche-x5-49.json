@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "dr_dragon_marais",
+    "dr_drake_orageux",
+    "dr_dragonnier_lancier",
+    "dr_dragon_ermite",
+    "dr_kobold_gouteur",
+    "dr_wyverne_noctambule",
+    "dr_zigouille",
+    "dr_s_eclosion_hative",
+    "dr_s_souffle_foudre"
+  ]
+}

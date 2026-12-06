@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "o_champion_fosse",
+    "o_laie",
+    "o_bricoleur",
+    "o_chamane_forges",
+    "o_bookmaker",
+    "o_gobelin_tonneau",
+    "o_s_bombe",
+    "o_s_forge_guerre",
+    "o_s_quitte_double"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sa_gardien_nenuphar",
+    "sa_sentinelle_ecaillee",
+    "sa_pondeuse",
+    "sa_apothicaire_vases",
+    "sa_marcheur_roseaux",
+    "sa_lezard_sieste",
+    "sa_pisteur",
+    "sa_serpent_roseau",
+    "sa_tisseur_lianes"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "pi_rameur_galere",
+    "pi_cracheur_feu_grand",
+    "pi_coffre_piege",
+    "pi_navigateur",
+    "pi_fiere_lame",
+    "pi_singe_canonnier",
+    "pi_pirate_equipage",
+    "pi_chercheur_tresor",
+    "pi_duelliste_pont"
+  ]
+}

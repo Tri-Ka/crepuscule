@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "o_catapulte_poche",
+    "o_chameau",
+    "o_parieur",
+    "o_porte_enclume",
+    "o_s_aiguisage",
+    "o_s_armure_ferraille",
+    "o_s_caillou_botte",
+    "o_forgeronne",
+    "o_gladiateur_filet"
+  ]
+}
