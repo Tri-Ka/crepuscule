@@ -1,0 +1,5 @@
+prisme-alexis : code 0, OK (87 s)
+prisme-alexis : découpée
+prisme-etienne : code 0, OK (112 s)
+prisme-etienne : découpée
+Terminé

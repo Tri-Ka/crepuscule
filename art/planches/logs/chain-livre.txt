@@ -1,0 +1,579 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.172.0
+--------
+workdir: /home/datch/projects/Crépuscule/jeu-cartes
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2490a-d63b-7272-b28e-3613089655ca
+--------
+user
+Tu travailles dans le jeu « Crépuscule » (dossier courant = jeu-cartes). Tâche uniquement IMAGES (ne touche pas à src/).
+
+Il faut des éléments d'interface pour afficher les chapitres d'une campagne sous forme de LIVRE OUVERT dont on tourne les pages. Style : celui de l'interface du jeu (ouvre et étudie art/ui/panneau.png, art/ui/ruban_nom.png ou le fichier de ruban de art/ui, art/ui/amis_cadre.png, art/web/cadre_vide.webp, et la couverture art/planches/couv-camp1.png) : cartoon peint, contours sombres épais, bois/cuir/métal riveté, couleurs chaudes, ombrage doux. Aucun texte, aucune lettre, aucun symbole religieux.
+
+Génère avec ton outil de génération d'images, UNE image par appel, sur FOND MAGENTA PUR #ff00ff uni (pour détourage), objet centré qui remplit l'image avec une petite marge magenta tout autour, sans ombre portée sur le fond :
+1. art/planches/livre-ouvert.png : un grand LIVRE OUVERT vu de face, bien à plat et symétrique, paysage (environ 16:10), reliure de cuir violet sombre avec coins de métal doré rivetés qui dépassent légèrement autour des pages, DEUX pages de parchemin crème/ivoire VIERGES et LISSES (très peu de texture, pas de taches au milieu : du texte et des images y seront posés), légère courbure et ombre douce au pli central, tranche de pages visible en bas. Les deux pages doivent être grandes et dégagées (elles occupent ~85 % de la surface).
+2. art/planches/livre-page.png : UNE SEULE page de parchemin vierge identique à celles du livre (même couleur et texture), droite, portrait (environ 3:4), légèrement ombrée sur un bord (le bord de la reliure, à gauche). Sert à l'animation de page qui se tourne.
+3. art/planches/livre-onglet.png : un MARQUE-PAGE / onglet de livre en tissu ou cuir rouge bordeaux avec un liseré doré, vertical (environ 1:2.5), extrémité basse en queue d'aronde, vierge (un numéro sera écrit dessus par le jeu).
+Regarde chaque résultat ; régénère si des lettres/textes apparaissent, si le fond n'est pas magenta uni, ou si les pages ne sont pas vierges (au plus 2 essais de plus).
+
+Puis écris un manifeste à côté de chaque image et découpe :
+- art/planches/livre-ouvert.json : {"cols":1,"rows":1,"dir":"ui","key":"#ff00ff","square":false,"inset":0,"trim":true,"webSize":2048,"cards":["livre_ouvert"]}
+- art/planches/livre-page.json : même chose avec "webSize":1024 et "cards":["livre_page"]
+- art/planches/livre-onglet.json : même chose avec "webSize":256 et "cards":["livre_onglet"]
+node slice-art.mjs art/planches/livre-ouvert.png ; idem pour les deux autres. Vérifie que art/ui/livre_ouvert.png, livre_page.png, livre_onglet.png existent avec un fond transparent (pas de liseré magenta), et que art/web/ contient leurs .webp.
+Indique à la fin, pour livre_ouvert, les coordonnées approximatives (en % de l'image finale détourée) du rectangle utile de la page gauche et de la page droite (zone de parchemin où poser du contenu), puis écris seul sur sa ligne : FINI-LIVRE
+
+codex
+Je vais examiner les références et le fonctionnement du découpage, puis générer et contrôler chaque élément avant de produire les fichiers détourés.
+exec
+/bin/bash -lc "cat /home/datch/.codex/skills/.system/imagegen/SKILL.md && printf '\\n---FILES---\\n' && rg --files art/ui art/planches art/web | rg '(panneau|ruban|amis_cadre|cadre_vide|couv-camp1)' && cat slice-art.mjs" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+---FILES---
+art/planches/couv-camp1.json
+art/planches/couv-camp1.png
+art/ui/amis_cadre.png
+art/ui/ruban_nom.png
+art/ui/panneau.png
+art/ui/panneau_cadre.png
+art/web/amis_cadre.webp
+art/web/ruban_nom.webp
+art/web/panneau_cadre.webp
+art/web/panneau.webp
+art/web/cadre_vide.webp
+// Découpe une planche d'illustrations (grille séparée par des bandes noires) en une image par carte.
+// Usage : node slice-art.mjs art/planches/planche-01.png [...]
+// Chaque planche a un manifeste voisin (même nom, .json) :
+//   { "cols": 3, "rows": 3, "cards": ["h_archer", "h_vieux_soldat", …] }   // ordre : gauche→droite, haut→bas
+//   options : "dir", "key", "square", "inset", "webSize", "trim" (voir plus bas)
+// Sorties : art/<faction>/<id>.png (case entière, carrée) et art/web/<id>.webp (WEB_SIZE px, pour l'interface).
+import fs from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+
+const WEB_SIZE = Number(process.env.WEB_SIZE ?? 384);
+const DARK = 28;        // luminance sous laquelle un pixel compte comme « bande noire »
+const LINE = 0.9;       // part de pixels sombres pour qu'une ligne/colonne soit une bande
+const INSET = 0.015;    // marge rognée dans chaque case, pour ne pas garder de liseré de bande
+
+const FACTION_DIR = { h: 'humains', o: 'orcs', na: 'nains', de: 'demons', fe: 'fees', sa: 'sauriens', pi: 'pirates', dr: 'dragons' };
+
+/** Repère les cases le long d'un axe : segments entre les bandes sombres, sinon découpage régulier. */
+function cells(profile, n) {
+  // Une seule case : image entière (une scène sombre ressemblerait sinon à des bandes noires).
+  if (n === 1) return { segs: [[0, profile.length - 1]], detected: true };
+  const runs = [];
+  let start = -1;
+  profile.forEach((v, i) => {
+    if (v >= LINE && start < 0) start = i;
+    if ((v < LINE || i === profile.length - 1) && start >= 0) { runs.push([start, v >= LINE ? i : i - 1]); start = -1; }
+  });
+  // Ajoute des bandes virtuelles aux bords si la planche n'a pas de pourtour noir.
+  if (!runs.length || runs[0][0] > 0) runs.unshift([-1, -1]);
+  if (runs[runs.length - 1][1] < profile.length - 1) runs.push([profile.length, profile.length]);
+  const segs = [];
+  for (let i = 0; i + 1 < runs.length; i++) segs.push([runs[i][1] + 1, runs[i + 1][0] - 1]);
+  const min = profile.length / n / 2;
+  const kept = segs.filter(([a, b]) => b - a >= min);
+  if (kept.length === n) return { segs: kept, detected: true };
+  const step = profile.length / n;
+  return { segs: Array.from({ length: n }, (_, i) => [Math.round(i * step), Math.round((i + 1) * step) - 1]), detected: false };
+}
+
+async function slice(planche) {
+  const manifest = JSON.parse(fs.readFileSync(planche.replace(/\.png$/, '.json'), 'utf8'));
+  const { cols, rows, cards } = manifest;
+  if (cards.length > cols * rows) throw new Error(`${planche} : ${cards.length} ids pour ${cols}×${rows} cases`);
+
+  const { data, info } = await sharp(planche).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const { width: W, height: H } = info;
+  const colProfile = Array.from({ length: W }, (_, x) => {
+    let d = 0;
+    for (let y = 0; y < H; y++) if (data[y * W + x] < DARK) d++;
+    return d / H;
+  });
+  const rowProfile = Array.from({ length: H }, (_, y) => {
+    let d = 0;
+    for (let x = 0; x < W; x++) if (data[y * W + x] < DARK) d++;
+    return d / W;
+  });
+  const cx = cells(colProfile, cols);
+  const cy = cells(rowProfile, rows);
+  console.log(`${planche} : ${W}×${H}, bandes ${cx.detected && cy.detected ? 'détectées' : 'NON détectées (découpage régulier)'}`);
+
+  // Options du manifeste : dir (sous-dossier de art/ au lieu de la faction), key (couleur de fond à rendre
+  // transparente, ex. "#ff00ff"), square (false = garder la case entière), inset, webSize.
+  const inset = manifest.inset ?? INSET;
+  const webSize = manifest.webSize ?? WEB_SIZE;
+  fs.mkdirSync('art/web', { recursive: true });
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const id = cards[r * cols + c];
+      if (!id) continue;   // dernière rangée incomplète : cases vides
+      const [x0, x1] = cx.segs[c];
+      const [y0, y1] = cy.segs[r];
+      let width = x1 - x0 + 1, height = y1 - y0 + 1;
+      if (manifest.square !== false) width = height = Math.min(width, height);
+      width = Math.floor(width * (1 - 2 * inset));
+      height = Math.floor(height * (1 - 2 * inset));
+      const left = Math.round((x0 + x1 + 1 - width) / 2);
+      const top = Math.round((y0 + y1 + 1 - height) / 2);
+      const dir = path.join('art', manifest.dir ?? FACTION_DIR[id.split('_')[0]] ?? 'autres');
+      fs.mkdirSync(dir, { recursive: true });
+      let cell = sharp(planche).extract({ left, top, width, height });
+      if (manifest.key) cell = await chromaKey(cell, manifest.key);
+      if (manifest.clearEdges) cell = await clearEdges(cell);
+      // trim : rogne les marges devenues transparentes (boutons, rubans… plus larges que hauts).
+      if (manifest.trim) cell = sharp(await cell.png().trim({ threshold: 1 }).toBuffer());
+      await cell.clone().png().toFile(path.join(dir, `${id}.png`));
+      await cell.clone().resize({ width: webSize }).webp({ quality: 82, alphaQuality: 90 }).toFile(path.join('art/web', `${id}.webp`));
+      console.log(`  ${id.padEnd(20)} ${width}×${height} px  (x ${left}, y ${top})`);
+    }
+  }
+}
+
+/** clearEdges : rend transparent le noir (reste des bandes, coins arrondis) relié au bord de la case. */
+async function clearEdges(img) {
+  const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: W, height: H } = info;
+  // Noir quasi pur et opaque uniquement : ne traverse ni les contours sombres du dessin ni les zones déjà transparentes.
+  const dark = (i) => data[i * 4 + 3] >= 128 && data[i * 4] + data[i * 4 + 1] + data[i * 4 + 2] < 40;
+  const seen = new Uint8Array(W * H);
+  const stack = [];
+  for (let x = 0; x < W; x++) stack.push(x, (H - 1) * W + x);
+  for (let y = 0; y < H; y++) stack.push(y * W, y * W + W - 1);
+  while (stack.length) {
+    const i = stack.pop();
+    if (seen[i] || !dark(i)) continue;
+    seen[i] = 1;
+    data[i * 4 + 3] = 0;
+    const x = i % W, y = (i / W) | 0;
+    if (x > 0) stack.push(i - 1);
+    if (x < W - 1) stack.push(i + 1);
+    if (y > 0) stack.push(i - W);
+    if (y < H - 1) stack.push(i + W);
+  }
+  return sharp(data, { raw: info });
+}
+
+/** Rend transparente la couleur de fond `hex` (bord adouci, débordement de couleur atténué). */
+async function chromaKey(img, hex) {
+  const k = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const NEAR = 70, FAR = 150; // distance RVB : en dessous transparent, au-delà opaque
+  for (let i = 0; i < data.length; i += 4) {
+    const d = Math.hypot(data[i] - k[0], data[i + 1] - k[1], data[i + 2] - k[2]);
+    if (d >= FAR) continue;
+    const a = d <= NEAR ? 0 : (d - NEAR) / (FAR - NEAR);
+    data[i + 3] = Math.round(255 * a);
+    // Atténue le liseré de la couleur clé sur les pixels de bord.
+    for (let ch = 0; ch < 3; ch++) if (k[ch] > 128) data[i + ch] = Math.round(data[i + ch] * (0.6 + 0.4 * a));
+  }
+  return sharp(data, { raw: info });
+}
+
+for (const p of process.argv.slice(2)) await slice(p);
+
+codex
+J’utilise le skill imagegen pour créer les trois illustrations, en reprenant les références du jeu et le fond de détourage demandé.
+codex
+Les références montrent des contours presque noirs, des matériaux chauds et des accents dorés. Les trois générations sont lancées avec des surfaces vierges destinées aux éléments affichés par le jeu.
+codex
+Les trois images sont vierges et ne présentent ni texte ni symbole visible. Je passe au découpage et au contrôle de la transparence des PNG et des WebP.
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a2490a-d63b-7272-b28e-3613089655ca/exec-bb5d133d-2acb-4098-bf68-aa478755556f.png art/planches/livre-ouvert.png
+cp /home/datch/.codex/generated_images/01a2490a-d63b-7272-b28e-3613089655ca/exec-da8219ce-c9f7-4433-9c3b-bcf136585ec4.png art/planches/livre-page.png
+cp /home/datch/.codex/generated_images/01a2490a-d63b-7272-b28e-3613089655ca/exec-3c398aa3-7ea8-413c-b49a-ec1b7585bcbe.png art/planches/livre-onglet.png
+node -e 'const fs=require(\"fs\"); for (const [name,size,id] of [[\"livre-ouvert\",2048,\"livre_ouvert\"],[\"livre-page\",1024,\"livre_page\"],[\"livre-onglet\",256,\"livre_onglet\"]]) fs.writeFileSync("'`art/planches/${name}.json`,JSON.stringify({cols:1,rows:1,dir:"ui",key:"#ff00ff",square:false,inset:0,trim:true,webSize:size,cards:[id]})+"'"\\n\")'
+node slice-art.mjs art/planches/livre-ouvert.png art/planches/livre-page.png art/planches/livre-onglet.png
+node - <<'NODE'
+const sharp=require('sharp');
+(async()=>{for(const n of ['livre_ouvert','livre_page','livre_onglet']) for(const ext of ['png','webp']) {const p="'`art/${ext==='"'png'?'ui':'web'}/"'${n}.${ext}`;const {data,info}=await sharp(p).ensureAlpha().raw().toBuffer({resolveWithObject:true});let clear=0,magenta=0;for(let i=0;i<data.length;i+=4){if(data[i+3]===0)clear++;if(data[i+3]>16&&data[i]>180&&data[i+2]>180&&data[i+1]<65)magenta++} console.log(p,info.width,info.height,'"'transparent',clear,'magenta opaque/semi',magenta)}})();
+NODE" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 2230ms:
+art/planches/livre-ouvert.png : 1586×992, bandes détectées
+  livre_ouvert         1586×992 px  (x 0, y 0)
+art/planches/livre-page.png : 1086×1448, bandes détectées
+  livre_page           1086×1448 px  (x 0, y 0)
+art/planches/livre-onglet.png : 793×1983, bandes détectées
+  livre_onglet         793×1983 px  (x 0, y 0)
+art/ui/livre_ouvert.png 1561 928 transparent 75314 magenta opaque/semi 0
+art/web/livre_ouvert.webp 2048 1218 transparent 127160 magenta opaque/semi 41
+art/ui/livre_page.png 1046 1403 transparent 40396 magenta opaque/semi 0
+art/web/livre_page.webp 1024 1373 transparent 32106 magenta opaque/semi 48
+art/ui/livre_onglet.png 677 1928 transparent 80954 magenta opaque/semi 0
+art/web/livre_onglet.webp 256 729 transparent 9268 magenta opaque/semi 8
+
+exec
+/bin/bash -lc "node - <<'NODE'
+const sharp=require('sharp');(async()=>{for(const n of ['livre_ouvert','livre_page','livre_onglet']) {const {data}=await sharp("'`art/web/${n}.webp`).ensureAlpha().raw().toBuffer({resolveWithObject:true});let max=0,full=0;for(let i=0;i<data.length;i+=4)if(data[i]>180&&data[i+2]>180&&data[i+1]<65){max=Math.max(max,data[i+3]);if(data[i+3]>128)full++}console.log(n,{max,full})}})()
+NODE
+git status --short -- art/planches/livre-ouvert.png art/planches/livre-page.png art/planches/livre-onglet.png art/planches/livre-ouvert.json art/planches/livre-page.json art/planches/livre-onglet.json art/ui/livre_ouvert.png art/ui/livre_page.png art/ui/livre_onglet.png art/web/livre_ouvert.webp art/web/livre_page.webp art/web/livre_onglet.webp' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 153ms:
+livre_ouvert { max: 31, full: 0 }
+livre_page { max: 54, full: 0 }
+livre_onglet { max: 24, full: 0 }
+?? art/planches/livre-onglet.json
+?? art/planches/livre-onglet.png
+?? art/planches/livre-ouvert.json
+?? art/planches/livre-ouvert.png
+?? art/planches/livre-page.json
+?? art/planches/livre-page.png
+?? art/ui/livre_onglet.png
+?? art/ui/livre_ouvert.png
+?? art/ui/livre_page.png
+?? art/web/livre_onglet.webp
+?? art/web/livre_ouvert.webp
+?? art/web/livre_page.webp
+
+codex
+Les trois éléments ont été générés avec l’outil intégré, puis découpés avec leurs manifestes :
+
+- [Livre ouvert](/home/datch/projects/Crépuscule/jeu-cartes/art/ui/livre_ouvert.png)
+- [Page](/home/datch/projects/Crépuscule/jeu-cartes/art/ui/livre_page.png)
+- [Onglet](/home/datch/projects/Crépuscule/jeu-cartes/art/ui/livre_onglet.png)
+
+Les PNG détourés et leurs versions WebP sont présents. Les PNG ont un fond transparent et aucun pixel magenta visible détecté. Les WebP présentent quelques pixels magenta très peu opaques sur les bords, dus à la compression.
+
+Pour **livre_ouvert**, rectangles utiles approximatifs, en pourcentage de l’image finale détourée, depuis le coin supérieur gauche :
+
+- Page gauche : **x 8–46 %, y 10–85 %**
+- Page droite : **x 54–92 %, y 10–85 %**
+
+FINI-LIVRE
+tokens used
+23,357
+Les trois éléments ont été générés avec l’outil intégré, puis découpés avec leurs manifestes :
+
+- [Livre ouvert](/home/datch/projects/Crépuscule/jeu-cartes/art/ui/livre_ouvert.png)
+- [Page](/home/datch/projects/Crépuscule/jeu-cartes/art/ui/livre_page.png)
+- [Onglet](/home/datch/projects/Crépuscule/jeu-cartes/art/ui/livre_onglet.png)
+
+Les PNG détourés et leurs versions WebP sont présents. Les PNG ont un fond transparent et aucun pixel magenta visible détecté. Les WebP présentent quelques pixels magenta très peu opaques sur les bords, dus à la compression.
+
+Pour **livre_ouvert**, rectangles utiles approximatifs, en pourcentage de l’image finale détourée, depuis le coin supérieur gauche :
+
+- Page gauche : **x 8–46 %, y 10–85 %**
+- Page droite : **x 54–92 %, y 10–85 %**
+
+FINI-LIVRE

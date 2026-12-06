@@ -1,0 +1,3 @@
+500 cartes, 1 planches (planche-x5-fix1) ; à générer : planche-x5-fix1
+planche-x5-fix1 : code 0, image OK (102 s)
+Terminé

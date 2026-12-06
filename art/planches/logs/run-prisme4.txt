@@ -1,0 +1,17 @@
+prisme-alexis : code 0, OK (82 s)
+prisme-alexis : découpée
+prisme-mignons : code 0, OK (83 s)
+prisme-mignons : découpée
+prisme-etienne : code 0, OK (97 s)
+prisme-etienne : découpée
+cadres-prisme-1 : code 0, OK (62 s)
+cadres-prisme-1 : découpée
+cadres-prisme-2 : code 0, OK (62 s)
+cadres-prisme-2 : découpée
+cadres-prisme-3 : code 0, OK (61 s)
+cadres-prisme-3 : découpée
+cadres-prisme-5 : code 0, OK (53 s)
+cadres-prisme-5 : découpée
+cadres-prisme-4 : code 0, OK (60 s)
+cadres-prisme-4 : découpée
+Terminé

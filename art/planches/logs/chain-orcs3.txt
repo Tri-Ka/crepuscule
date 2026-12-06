@@ -1,0 +1,18 @@
+art/planches/histoire-orcs.png : 1536×1024, bandes détectées
+  hist_orcs_intro1     488×301 px  (x 14, y 11)
+  hist_orcs_intro2     491×301 px  (x 523, y 11)
+  hist_orcs_intro3     489×301 px  (x 1035, y 11)
+  hist_orcs_scene1     488×326 px  (x 14, y 328)
+  hist_orcs_scene2     491×326 px  (x 523, y 328)
+  hist_orcs_scene3     489×326 px  (x 1035, y 328)
+  hist_orcs_scene4     488×342 px  (x 14, y 671)
+  hist_orcs_epilogue   491×342 px  (x 523, y 671)
+  couv_hist_orcs       489×342 px  (x 1035, y 671)
+art/planches/histoire-orcs-2.png : 1536×1024, bandes détectées
+  tr_hist_orcs_1       479×477 px  (x 19, y 19)
+  tr_hist_orcs_2       474×477 px  (x 531, y 19)
+  tr_hist_orcs_3       479×477 px  (x 1038, y 19)
+  tr_hist_orcs_4       479×476 px  (x 19, y 529)
+  tr_hist_orcs_5       474×476 px  (x 531, y 529)
+  tr_hist_orcs_reserve 479×476 px  (x 1038, y 529)
+TOUT-FINI

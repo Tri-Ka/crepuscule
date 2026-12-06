@@ -1,0 +1,10 @@
+humains|un royaume médiéval : château aux bannières bleu et or, village, champs dorés, ciel orangé et violet|bleu nuit très sombre
+orcs|un camp de guerre orc : totems grossiers, tentes de peaux, canyon rouge, fumées, ciel rouge sang|brun-rouge très sombre
+squelettes|un cimetière hanté : cryptes, pierres tombales, arbres morts, brume et lueurs vert spectral, grande lune|vert-gris nuit très sombre
+elfes|une forêt enchantée : arbres géants, lucioles, lanternes, lueurs turquoise, rivière|vert forêt très sombre
+nains|des montagnes et une forge naine : portes de pierre sculptées, cheminées, lueur de lave, pics enneigés|gris ardoise et ambre très sombre
+demons|un paysage infernal : rivières de lave, forteresse à pointes, rochers noirs, ciel de braises|rouge sang très sombre
+fees|une clairière féerique : champignons géants lumineux, fleurs, lucioles, lune rose, couleurs pastel|violet-rose nuit très sombre
+sauriens|une jungle et un temple-pyramide saurien : lianes, fougères, marais, soleil couchant vert et or|vert jade très sombre
+pirates|une crique pirate : galion aux voiles noires, île, palmiers, mer au soleil couchant|bleu océan très sombre
+dragons|des volcans et pics rocheux : silhouette de dragon au loin dans le ciel, trésor doré qui luit dans une grotte|pourpre et or très sombre

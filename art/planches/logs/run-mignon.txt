@@ -1,0 +1,3 @@
+mignon-sans-chien : code 0, OK (75 s)
+mignon-sans-chien : découpée
+Terminé

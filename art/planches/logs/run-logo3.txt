@@ -1,0 +1,3 @@
+logo-eclipse : code 0, OK (57 s)
+logo-eclipse : découpée
+Terminé

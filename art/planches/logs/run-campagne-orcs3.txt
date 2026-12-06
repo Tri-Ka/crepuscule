@@ -1,0 +1,930 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.172.0
+--------
+workdir: /home/datch/projects/Crépuscule/jeu-cartes
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a248c4-83af-7c70-b3ff-e89a4fa50418
+--------
+user
+Projet « Crépuscule ». Campagne Orcs « Les Cendres de la steppe » (src/game/faction-stories.ts, hist_orcs_1..5). Décision utilisateur : les Orcs n’affrontent QUE des humains et des elfes (l’Alliance), rien d’autre. Les chapitres 3 (na_brunhilde, mercenaires nains) et 4 (fe_titania, fées) doivent redevenir des adversaires HUMAIN et ELFE : chapitre 3 = h_fleche (ou h_brandon), chapitre 4 = el_ilyra (ou el_faelar) — évite de réutiliser h_aube et el_sylwen déjà aux chapitres 1-2. Réécris répliques, pitchs, scènes, decks adverses et tout passage mentionnant nains/fées (intro, épilogue), FR + EN, épique et cohérent, sans spoil dans titres/pitchs. Mets à jour art/prompts/histoire-orcs.txt (toutes les cases qui montraient nains ou fées) et art/prompts/histoire-orcs-2.txt (trophées 3 et 4, motifs humains/elfes). Vérifie node build-web.mjs et npm run check. Ne déploie rien, ne touche pas à server/. Dernière ligne : FINI-ORCS-3.
+
+codex
+Je vais examiner la campagne et ses prompts d’illustration, puis remplacer les adversaires et vérifier la cohérence des deux langues avant de lancer les contrôles demandés.
+exec
+/bin/bash -lc "rg -n 'hist_orcs_|na_brunhilde|fe_titania|nain|nains|fée|fées|dwarf|dwarves|fair' src/game/faction-stories.ts art/prompts/histoire-orcs*.txt" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+art/prompts/histoire-orcs-2.txt:12:3. Sources : coupe d’eau entourée de braises et marteau nain.
+art/prompts/histoire-orcs-2.txt:13:4. Marche : pont, bâton de guérisseur et ailes de fée.
+art/prompts/histoire-orcs.txt:11:6. Sources sauvées, chamane orque et mercenaire naine Brunhilde auprès des canons retirés, ordres scellés du Paladin découverts.
+art/prompts/histoire-orcs.txt:12:7. Horde franchissant le pont, guérisseurs orcs et fées soignant les blessés elfes et humains.
+src/game/faction-stories.ts:30: { id:'hist_orcs_1', title:L('La route des survivants','The Survivors’ Road'), pitch:L('Ouvrez un passage aux familles prises dans la steppe en feu.','Open a path for the families trapped in the burning steppe.'), foe:'h_aube', trophy:'tr_hist_orcs_1', reward:{gems:100},
+src/game/faction-stories.ts:31: before:[line('h_aube',L('La croisade ne laissera aucune horde derrière elle.','The crusade will leave no horde behind.')),line(O,L('Derrière moi, il y a des enfants. Écarte-toi.','There are children behind me. Stand aside.')),line('h_aube',L('Vos armes ont porté la guerre chez nous.','Your weapons brought war to our lands.')),line(O,L('Et les tiens brûlent nos foyers. Regarde-les !','And yours are burning our homes. Look at them!')),line('h_aube',L('Je ne peux désobéir à l’Alliance.','I cannot disobey the Alliance.'))], win:line('h_aube',L('Emmène-les. Je ne tirerai pas sur des enfants.','Take them. I will not fire on children.')), lose:line('h_aube',L('La route est fermée.','The road is closed.')), scene:narration('hist_orcs_scene1',L('Les survivants franchissent le ravin. Une chamane recueille les cendres des foyers perdus ; elle jure de retrouver chaque clan dispersé.','The survivors cross the ravine. A shaman gathers ashes from lost hearths; she vows to find every scattered clan.')) },
+src/game/faction-stories.ts:32: { id:'hist_orcs_2', title:L('Les pierres du vent','The Wind Stones'), pitch:L('Défendez le rassemblement des clans contre les éclaireurs de l’Alliance.','Defend the gathering clans against Alliance scouts.'), foe:'el_sylwen', trophy:'tr_hist_orcs_2', reward:{pack:true},
+src/game/faction-stories.ts:33: before:[line('el_sylwen',L('Vos clans se réunissent ici. Nous ne les laisserons pas frapper les premiers.','Your clans gather here. We will not let them strike first.')),line(O,L('Ils arrivent avec leurs blessés, pas leurs béliers.','They come with their wounded, not their battering rams.')),line('el_sylwen',L('La steppe brûlera tant que la guerre durera.','The steppe will burn as long as war lasts.')),line(O,L('Alors aide-nous à éteindre les feux.','Then help us put out the fires.')),line('el_sylwen',L('Je protège mon peuple. Passe si tu le peux.','I protect my people. Pass if you can.'))], win:line('el_sylwen',L('Je vois vos blessés. Que les miens se replient.','I see your wounded. My people will withdraw.')), lose:line('el_sylwen',L('Les pierres ne protégeront pas votre rassemblement.','The stones will not protect your gathering.')), scene:narration('hist_orcs_scene2',L('Autour des pierres, les clans se rallient. La chamane lit dans les cendres une carte des feux : ils convergent vers les sources de la steppe.','Around the stones, the clans rally. The shaman reads a map of fires in the ashes: they converge on the steppe’s springs.')) },
+src/game/faction-stories.ts:34: { id:'hist_orcs_3', title:L('Les sources assiégées','The Besieged Springs'), pitch:L('Reprenez les sources avant que les feux ne coupent la dernière eau.','Retake the springs before the fires cut off the last water.'), foe:'na_brunhilde', trophy:'tr_hist_orcs_3', reward:{gems:100,card:'o_gardienne_braises'},
+src/game/faction-stories.ts:35: before:[line('na_brunhilde',L('L’Alliance a payé mes mercenaires pour tenir ces sources. Nos canons ne reculeront pas.','The Alliance paid my mercenaries to hold these springs. Our cannons will not retreat.')),line(O,L('Derrière tes canons, les clans meurent de soif. Laisse-nous atteindre l’eau.','Behind your cannons, the clans are dying of thirst. Let us reach the water.')),line('na_brunhilde',L('On m’a promis une guerre contre des guerriers, pas contre des familles.','I was promised a war against warriors, not families.')),line(O,L('Regarde la steppe brûler et décide ce que vaut ton or.','Watch the steppe burn and decide what your gold is worth.')),line('na_brunhilde',L('Je tiens encore mon contrat. Viens donc chercher l’eau !','I still hold to my contract. Come and claim the water!'))], win:line('na_brunhilde',L('Le Paladin nous a trompés. Ses ordres scellés prévoient de détruire les sources, avec ses soldats et les elfes autour.','The Paladin deceived us. His sealed orders call for destroying the springs, with his soldiers and the elves around them.')), lose:line('na_brunhilde',L('Les sources restent sous la garde de mes mercenaires.','The springs remain under my mercenaries’ guard.')), scene:narration('hist_orcs_scene3',L('Brunhilde montre les ordres du Paladin et retire ses canons. La chamane sauve les sources ; la horde marche vers le bastion pour arrêter la croisade.','Brunhilde shows them the Paladin’s orders and withdraws her cannons. The shaman saves the springs; the horde marches toward the stronghold to stop the crusade.')) },
+src/game/faction-stories.ts:36: { id:'hist_orcs_4', title:L('La marche des clans','The March of the Clans'), pitch:L('Franchissez les lignes de l’Alliance pour atteindre son bastion.','Break through the Alliance lines to reach its stronghold.'), foe:'fe_titania', trophy:'tr_hist_orcs_4', reward:{pack:true},
+src/game/faction-stories.ts:37: before:[line('fe_titania',L('Les elfes sont nos alliés. Mes fées protégeront leurs blessés sur ce pont.','The elves are our allies. My fairies will protect their wounded on this bridge.')),line(O,L('Le Paladin vous a condamnés avec nous. Voici ses ordres.','The Paladin condemned you along with us. Here are his orders.')),line('fe_titania',L('Son sceau… Mais si je vous laisse passer, qui protégera les miens ?','His seal… But if I let you pass, who will protect my people?')),line(O,L('Laisse passer nos guérisseurs. Ensuite, juge nos actes.','Let our healers through. Then judge our actions.')),line('fe_titania',L('Alors montre-moi que tes clans savent épargner.','Then show me that your clans know mercy.'))], win:line('fe_titania',L('Vos guérisseurs ont sauvé nos alliés. Le bastion est devant vous.','Your healers saved our allies. The stronghold lies ahead.')), lose:line('fe_titania',L('Mes fées garderont ce pont.','My fairies will hold this bridge.')), scene:narration('hist_orcs_scene4',L('Les guérisseurs orcs et les fées soignent les blessés elfes et humains. Les clans franchissent le pont ; au-delà, le bastion du Paladin domine les plaines.','Orc healers and fairies tend the wounded elves and humans. The clans cross the bridge; beyond it, the Paladin’s stronghold towers over the plains.')) },
+src/game/faction-stories.ts:38: { id:'hist_orcs_5', title:L('Le bastion de l’aube','The Dawn Citadel'), pitch:L('Brisez la croisade au cœur de son bastion.','Break the crusade at the heart of its stronghold.'), foe:'h_paladin', heart:12, trophy:'tr_hist_orcs_5', reward:{gems:100,card:'o_etendard_cendres',title:true},
+src/game/faction-stories.ts:42: intro:[narration('hist_orcs_intro1',L('Les bannières humaines et elfes couvrent l’horizon. Leur Alliance a juré d’exterminer les orcs et de brûler la steppe.','Human and elven banners fill the horizon. Their Alliance has sworn to exterminate the orcs and burn the steppe.')),narration('hist_orcs_intro2',L('Les clans sont surpris et dispersés. Derrière les guerriers en déroute, les familles fuient des foyers en flammes.','The clans are caught unprepared and scattered. Behind the retreating warriors, families flee burning homes.')),narration('hist_orcs_intro3',L('Une chamane des cendres rassemble les survivants. Il faut ouvrir la route, unir les clans et défendre ce qui peut encore l’être.','A shaman of ashes gathers the survivors. The road must be opened, the clans united, and what remains defended.'))],
+src/game/faction-stories.ts:43: epilogue:[narration('hist_orcs_epilogue',L('Le Paladin tombe. Ses soldats et les elfes apprennent le prix qu’il voulait leur faire payer ; la croisade se défait.','The Paladin falls. His soldiers and the elves learn the price he intended them to pay; the crusade falls apart.')),narration('hist_orcs_epilogue',L('Les clans rentrent à travers les terres brûlées. La chamane rend aux foyers les cendres des disparus ; aux sources sauvées, la steppe recommence à vivre.','The clans return across burned lands. The shaman returns the ashes of the dead to their hearths; by the saved springs, the steppe begins to live again.')),narration('hist_orcs_epilogue',L('La chamane prend place parmi les héros. Un guerrier plante son étendard dans la terre : il tombe sur son pied. Les clans rient enfin.','The shaman takes her place among the heroes. A warrior plants his banner in the earth: it falls on his foot. At last the clans laugh.'))] };
+
+exec
+/bin/bash -lc "rg -n 'hist_orcs_[34]|na_brunhilde|fe_titania' src art/prompts/histoire-orcs*.txt; cat art/prompts/histoire-orcs.txt; cat art/prompts/histoire-orcs-2.txt; rg -n \"h_fleche|el_ilyra\" src/game" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+src/cards/names-en.ts:409:  na_brunhilde: 'Brunhilde, the Smith',
+src/cards/rarity.ts:91:  na_gyrocoptere: 'legendaire', na_roi_montagne: 'legendaire', na_machine_siege: 'legendaire', na_brunhilde: 'legendaire', na_durgan: 'legendaire', na_colosse: 'legendaire', na_reine_runes: 'legendaire', na_grand_canon: 'legendaire',
+src/challenges.ts:42:  C('orcs', 1, L('Les dompteurs', 'The Tamers'), L('Loups, sangliers et rats géants : la ménagerie de guerre.', 'Wolves, boars and giant rats: the war menagerie.'), ['bete', 'chaman'], 'na_brunhilde'),
+src/challenges.ts:66:  C('dragons', 1, L('Les chevaucheurs', 'The Riders'), L('Dragonniers et wyvernes, maîtres du ciel.', 'Dragon riders and wyverns, masters of the sky.'), ['dragonnier', 'wyverne'], 'fe_titania'),
+src/cards/fees.ts:240:  { id: 'fe_titania', faction: 'fees', name: L('Titania', 'Titania'), title: L('Reine des fées', 'Queen of the Fairies'),
+src/heroes.ts:58:  { id: 'na_brunhilde', faction: 'nains', name: L('Brunhilde', 'Brunhilde'), title: L('Maîtresse de forge', 'Forge Mistress'),
+src/campaign-decks.ts:18:  na_brunhilde: ["na_arbaletrier_novice","na_forgeronne_aube","na_recrue","na_s_trempe","na_tete_dure","na_arbaletriere","na_brancardier","na_garde_pierre","na_guerrier","na_guerrier","na_guetteuse","na_s_marteau","na_s_tournee","na_arbaletrier_lourd","na_artificiere","na_artificiere","na_canon_vapeur","na_golem_tonneau","na_mortier","na_runiste_feu","na_runiste_feu","na_s_wagonnet","na_tireuse_vitriol","na_golem_solaire","na_ingenieur","na_mineur_chef","na_runiste_tonnerre","na_tavernier","na_canonniere","na_thane"],
+src/campaign-decks.ts:24:  fe_titania: ["fe_coccinelle","fe_fee_fleurs","fe_feu_follet","fe_grillon","fe_s_mauvais_oeil","fe_s_saupoudrage","fe_fee_brumes","fe_fee_marais","fe_fee_marais","fe_fee_rosee","fe_fee_rosee","fe_korrigane_danseuse","fe_luciole_reine","fe_papillon_azur","fe_s_rosee","fe_farfadet_acrobate","fe_farfadet_acrobate","fe_fee_guetteuse","fe_hibou_sage","fe_nuee_lucioles","fe_nuee_lucioles","fe_s_bal_lutins","fe_s_grand_malefice","fe_fee_vengeresse","fe_lutin_passe_passe","fe_marraine_bonne","fe_s_banquet_fees","fe_vieux_lutin_sage","fe_roi_voleurs","fe_troupeau_lucioles"],
+src/challenge-decks.ts:17:  nains_1: { hero: "na_brunhilde", heart: 10, mana: 0, win: 0.43, cards: ["na_s_etincelle","na_s_rune_pierre","na_tireur_dimanche","na_arbaletriere","na_guetteuse","na_s_geyser","na_s_poudre","na_s_tournee","na_s_tournee","na_souffle_grisou","na_artificiere","na_canon_leger","na_canon_vapeur","na_s_boucliers_runiques","na_s_grisou","na_sentinelle","na_arb_remparts","na_dynamiteur","na_ingenieur","na_ingenieur","na_ottilie","na_s_barrage","na_s_gaz","na_s_gaz","na_s_mur_boucliers","na_s_coulee","na_s_coulee","na_s_forge_ancestrale","na_thordin","na_grand_canon"] },
+src/challenge-decks.ts:23:  fees_1: { hero: "fe_titania", heart: 4, mana: 0, win: 0.45, cards: ["fe_bourgeon","fe_papillon_nuit","fe_s_conte_du_soir","fe_s_pied_de_nez","fe_s_pied_de_nez","fe_s_saupoudrage","fe_hanneton","fe_hanneton","fe_korrigan","fe_korrigan","fe_korrigane_danseuse","fe_papillon_azur","fe_s_ronde_lutins","fe_s_ronde_lutins","fe_korrigan_forge","fe_korrigan_forge","fe_papillon_geant","fe_papillon_geant","fe_s_nuee_fees","fe_korrigan_ancien","fe_korrigan_ancien","fe_papillon_hypnotique","fe_reine_champignons","fe_reine_champignons","fe_s_envol_papillons","fe_s_retour_maison","fe_reine_abeilles","fe_grand_papillon","fe_mere_champignons","fe_s_voile_nuit"] },
+src/game/campaign.ts:187:  na_brunhilde: {
+src/game/campaign.ts:371:  na_brunhilde: { ctx: L('Brunhilde forge une armure immense pour un client qu’elle n’a jamais vu. Les mesures sont arrivées par lettre, sous un sceau noir.', 'Brunhilde is forging huge armour for a client she has never seen. The measurements came by letter, under a black seal.'),
+src/game/campaign.ts:449:  na_brunhilde: [['Brunhilde démonte l’armure immense. Gravés à l’intérieur du casque : un soleil éteint, et une couronne d’étoiles.', '« Cette armure n’est pas faite pour se battre, dit-elle. Elle est faite pour régner. »'],
+src/game/scenes/Boot.ts:35:const TROPHY_ART = [...allStories().flatMap(s => s.chapters.map(c => c.trophy)), 'tr_h_aube', 'tr_h_brandon', 'tr_h_fleche', 'tr_o_grok', 'tr_o_zog', 'tr_o_vipere', 'tr_sq_mortifer', 'tr_sq_ombrelle', 'tr_sq_osric', 'tr_el_sylwen', 'tr_el_faelar', 'tr_el_ilyra', 'tr_na_durgan', 'tr_na_brunhilde', 'tr_na_helga', 'tr_de_malva', 'tr_de_azrak', 'tr_de_vesper', 'tr_fe_morgane', 'tr_fe_titania', 'tr_fe_pic', 'tr_sa_sssak', 'tr_sa_vieille_ecaille', 'tr_sa_ixa', 'tr_pi_barbe_grise', 'tr_pi_anne', 'tr_pi_borgne', 'tr_dr_cendrine', 'tr_dr_gruk', 'tr_dr_vorlag', 'tr_x_eclipse', 'tr_x_reflet', 'tr_cache'];
+src/game/scenes/Boot.ts:38:const DECOR = [...FACTIONS.map((f) => `pack_${f.id}`), 'pack_mystere', 'pack_cadeau', 'gemme_verte', 'gemmes_tas', 'i_cadeau', 'mode_solo', 'mode_campagne', 'couv_camp1', 'couv_camp2', 'mode_multi', 'mode_defi', 'i_vaincu', 'i_verrou', 'i_recompense', 'carte_humains', 'carte_humains_l', 'carte_orcs', 'carte_orcs_l', 'carte_squelettes', 'carte_squelettes_l', 'carte_elfes', 'carte_elfes_l', 'carte_nains', 'carte_nains_l', 'carte_demons', 'carte_demons_l', 'histoire_ciel', 'histoire_lettres', 'histoire_guerre', 'histoire_fils', 'histoire_ombre', 'histoire_aube', 'indice_lettre', 'indice_fil', 'indice_bocal', 'scene_h_aube', 'scene_h_brandon', 'scene_h_fleche', 'scene_o_grok', 'scene_o_zog', 'scene_o_vipere', 'scene_sq_mortifer', 'scene_sq_ombrelle', 'scene_sq_osric', 'scene_el_sylwen', 'scene_el_faelar', 'scene_el_ilyra', 'scene_na_durgan', 'scene_na_brunhilde', 'scene_na_helga', 'scene_de_malva', 'scene_de_azrak', 'scene_de_vesper', 'royaume_humains', 'royaume_orcs', 'royaume_squelettes', 'royaume_elfes', 'royaume_nains', 'royaume_demons', 'histoire_tour', 'histoire_fete', 'histoire_champion', 'cadre_vide', 'fond_campagne', 'fond_campagne_l', 'fond_eclipse', 'fond_eclipse_l', 'i_chronique', 'i_soleil_noir', 'medaille_champion', 'i_combat', 'i_parchemin', 'i_etoile', 'fond_menu', 'plateau_jour', 'plateau_nuit', 'fond_menu_l', 'plateau_jour_l', 'plateau_nuit_l', 'logo', 'fin_coupe', 'fin_crane', 'fx_lune', 'fx_soleil', 'fx_brume_a', 'fx_brume_b', 'fx_eclair', 'fx_eclair_b', 'fx_orage', 'fx_nuage', 'fx_chariot', 'fx_eclipse', 'fx_rayon', 'fx_flamme', 'fx_cavalier', 'fx_piece', 'fx_bourse', 'royaume_humains_2', 'royaume_humains_3', 'eveil_h_aube', 'indice_h_aube', 'chap_h_aube_1', 'chap_h_aube_2', 'eveil_h_brandon', 'chap_h_brandon_1', 'chap_h_brandon_2', 'eveil_h_fleche', 'chap_h_fleche_1', 'chap_h_fleche_2', 'libre_humains', 'royaume_orcs_2', 'royaume_orcs_3', 'eveil_o_grok', 'indice_o_grok', 'chap_o_grok_1', 'chap_o_grok_2', 'eveil_o_zog', 'indice_o_zog', 'chap_o_zog_1', 'chap_o_zog_2', 'eveil_o_vipere', 'indice_o_vipere', 'chap_o_vipere_1', 'chap_o_vipere_2', 'libre_orcs', 'royaume_squelettes_2', 'royaume_squelettes_3', 'eveil_sq_mortifer', 'indice_sq_mortifer', 'chap_sq_mortifer_1', 'chap_sq_mortifer_2', 'eveil_sq_ombrelle', 'chap_sq_ombrelle_1', 'chap_sq_ombrelle_2', 'eveil_sq_osric', 'indice_sq_osric', 'chap_sq_osric_1', 'chap_sq_osric_2', 'libre_squelettes', 'royaume_elfes_2', 'royaume_elfes_3', 'eveil_el_sylwen', 'indice_el_sylwen', 'chap_el_sylwen_1', 'chap_el_sylwen_2', 'eveil_el_faelar', 'indice_el_faelar', 'chap_el_faelar_1', 'chap_el_faelar_2', 'eveil_el_ilyra', 'indice_el_ilyra', 'chap_el_ilyra_1', 'chap_el_ilyra_2', 'libre_elfes', 'royaume_nains_2', 'royaume_nains_3', 'eveil_na_durgan', 'indice_na_durgan', 'chap_na_durgan_1', 'chap_na_durgan_2', 'eveil_na_brunhilde', 'indice_na_brunhilde', 'chap_na_brunhilde_1', 'chap_na_brunhilde_2', 'eveil_na_helga', 'indice_na_helga', 'chap_na_helga_1', 'chap_na_helga_2', 'libre_nains', 'royaume_demons_2', 'royaume_demons_3', 'eveil_de_malva', 'indice_de_malva', 'chap_de_malva_1', 'chap_de_malva_2', 'eveil_de_azrak', 'indice_de_azrak', 'chap_de_azrak_1', 'chap_de_azrak_2', 'eveil_de_vesper', 'indice_de_vesper', 'chap_de_vesper_1', 'chap_de_vesper_2', 'libre_demons', 'nav_boutique', 'nav_collection', 'nav_classement', 'nav_historique', 'nav_regles', 'nav_tutoriel', 'nav_quetes', 'i_sac_gemmes', 'nav_installer', 'cadre_heros_humains', 'cadre_heros_orcs', 'cadre_heros_squelettes', 'cadre_heros_elfes', 'cadre_heros_nains', 'cadre_heros_demons', 'cadre_heros_fees', 'cadre_heros_sauriens', 'cadre_heros_pirates', 'cadre_heros_dragons', 'nav_profil', 'i_haut_fait', 'fond_profil', 'fond_profil_l', 'med_bronze', 'med_argent', 'med_or', 'med_verrou', ...BADGE_ART, ...TROPHY_ART, ...CAMP2];
+src/game/faction-stories.ts:34: { id:'hist_orcs_3', title:L('Les sources assiégées','The Besieged Springs'), pitch:L('Reprenez les sources avant que les feux ne coupent la dernière eau.','Retake the springs before the fires cut off the last water.'), foe:'na_brunhilde', trophy:'tr_hist_orcs_3', reward:{gems:100,card:'o_gardienne_braises'},
+src/game/faction-stories.ts:35: before:[line('na_brunhilde',L('L’Alliance a payé mes mercenaires pour tenir ces sources. Nos canons ne reculeront pas.','The Alliance paid my mercenaries to hold these springs. Our cannons will not retreat.')),line(O,L('Derrière tes canons, les clans meurent de soif. Laisse-nous atteindre l’eau.','Behind your cannons, the clans are dying of thirst. Let us reach the water.')),line('na_brunhilde',L('On m’a promis une guerre contre des guerriers, pas contre des familles.','I was promised a war against warriors, not families.')),line(O,L('Regarde la steppe brûler et décide ce que vaut ton or.','Watch the steppe burn and decide what your gold is worth.')),line('na_brunhilde',L('Je tiens encore mon contrat. Viens donc chercher l’eau !','I still hold to my contract. Come and claim the water!'))], win:line('na_brunhilde',L('Le Paladin nous a trompés. Ses ordres scellés prévoient de détruire les sources, avec ses soldats et les elfes autour.','The Paladin deceived us. His sealed orders call for destroying the springs, with his soldiers and the elves around them.')), lose:line('na_brunhilde',L('Les sources restent sous la garde de mes mercenaires.','The springs remain under my mercenaries’ guard.')), scene:narration('hist_orcs_scene3',L('Brunhilde montre les ordres du Paladin et retire ses canons. La chamane sauve les sources ; la horde marche vers le bastion pour arrêter la croisade.','Brunhilde shows them the Paladin’s orders and withdraws her cannons. The shaman saves the springs; the horde marches toward the stronghold to stop the crusade.')) },
+src/game/faction-stories.ts:36: { id:'hist_orcs_4', title:L('La marche des clans','The March of the Clans'), pitch:L('Franchissez les lignes de l’Alliance pour atteindre son bastion.','Break through the Alliance lines to reach its stronghold.'), foe:'fe_titania', trophy:'tr_hist_orcs_4', reward:{pack:true},
+src/game/faction-stories.ts:37: before:[line('fe_titania',L('Les elfes sont nos alliés. Mes fées protégeront leurs blessés sur ce pont.','The elves are our allies. My fairies will protect their wounded on this bridge.')),line(O,L('Le Paladin vous a condamnés avec nous. Voici ses ordres.','The Paladin condemned you along with us. Here are his orders.')),line('fe_titania',L('Son sceau… Mais si je vous laisse passer, qui protégera les miens ?','His seal… But if I let you pass, who will protect my people?')),line(O,L('Laisse passer nos guérisseurs. Ensuite, juge nos actes.','Let our healers through. Then judge our actions.')),line('fe_titania',L('Alors montre-moi que tes clans savent épargner.','Then show me that your clans know mercy.'))], win:line('fe_titania',L('Vos guérisseurs ont sauvé nos alliés. Le bastion est devant vous.','Your healers saved our allies. The stronghold lies ahead.')), lose:line('fe_titania',L('Mes fées garderont ce pont.','My fairies will hold this bridge.')), scene:narration('hist_orcs_scene4',L('Les guérisseurs orcs et les fées soignent les blessés elfes et humains. Les clans franchissent le pont ; au-delà, le bastion du Paladin domine les plaines.','Orc healers and fairies tend the wounded elves and humans. The clans cross the bridge; beyond it, the Paladin’s stronghold towers over the plains.')) },
+src/game/campaign2-data.ts:22:  fe_titania: {
+src/game/campaign2-data.ts:149:  fe_titania: { ctx: L('Titania n’a regardé son éclat qu’une seule nuit : il lui a montré un royaume endormi, paisible, parfait. Depuis, elle saupoudre ses fées de poudre de sommeil. Les fées ronflent et la reine sourit.', 'Titania looked into her shard for a single night: it showed her a sleeping kingdom, peaceful, perfect. Since then she sprinkles her fairies with sleeping dust. The fairies snore and the queen smiles.'),
+src/game/campaign2-data.ts:177:  fe_titania: [['Dans le palais-fleur, les fées bâillent, s’étirent et se réveillent une à une. Titania les compte, soulagée : il en manque une, la plus lève-tard, qui dort encore.', 'La reine te glisse une fiole de poudre de rêve : « Pour les nuits où tu rêveras mal. Mais pas pour tes jours. »'],
+Génère une seule planche 3×3 pour « Les Cendres de la steppe », à enregistrer dans art/planches/histoire-orcs.png. Ne génère aucun texte, lettre, chiffre ou bulle. Neuf cases paysage 3:2 égales, bandes noires uniformes entre les cases et sur le pourtour, décor jusqu'aux bords.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Fil rouge visuel : steppe orque incendiée, bannières des clans rouge sombre et os, sources d’eau, cendres et ciel violet et ambre ; la chamane porte un collier de braises et un bâton noueux. Personnages cartoon aux grosses têtes, courageux et expressifs.
+
+De gauche à droite puis de haut en bas :
+1. Armées humaines et elfes sur l’horizon, steppe menacée.
+2. Familles orques fuient des foyers en flammes, guerriers en déroute.
+3. Chamane des cendres rassemble les survivants.
+4. Passage du ravin, chamane recueillant les cendres.
+5. Clans unis aux pierres du vent, carte des feux dans les cendres.
+6. Sources sauvées, chamane orque et mercenaire naine Brunhilde auprès des canons retirés, ordres scellés du Paladin découverts.
+7. Horde franchissant le pont, guérisseurs orcs et fées soignant les blessés elfes et humains.
+8. Clans rentrant aux sources, steppe renaissante.
+9. Couverture épique : horde unie face au bastion et au ciel de cendres.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier. Ne crée ni ne modifie aucun autre fichier.
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style des icônes de la référence art/planches/badges-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/histoire-orcs-2.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 75 % de la hauteur de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants (même rendu que la référence).
+
+Ce sont des TROPHÉES PERSONNALISÉS, un par chapitre de la campagne des Orcs « Les Cendres de la steppe ». Chaque trophée : une coupe ou une statuette en or et bronze, posée sur un socle de bois sombre et de métal doré, avec une petite plaque vierge (sans inscription); le haut du trophée représente en sculpture dorée le motif du chapitre indiqué. Les socles ont tous la même taille et la même hauteur de base, pour être alignés sur une étagère. Chaque trophée doit être immédiatement reconnaissable et différent des autres, avec une touche de la couleur de la faction (émail, gemmes, ruban).
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. Passage du ravin : bouclier protégeant une famille.
+2. Pierres du vent : menhir et cor des clans.
+3. Sources : coupe d’eau entourée de braises et marteau nain.
+4. Marche : pont, bâton de guérisseur et ailes de fée.
+5. Bastion : bannière orque devant une tour brisée.
+6. Réserve : bâton de chamane et flamme.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.
+src/game/faction-stories.ts:21: { id:'hist_humains_4', pitch:L('Les elfes marchent enfin. Reste à rentrer à Hautemure avant que ses remparts ne tombent.','The elves march at last. Now get back to Hautemure before its walls fall.'), reward:{pack:true}, trophy:'tr_hist_humains_4', title:L('Le chemin du retour','The road back'), foe:'h_fleche',
+src/game/faction-stories.ts:22: before:[line('h_fleche',L('Arrête ! Le général Varn ordonne ton arrestation.','Stop! General Varn orders your arrest.')),line(H,L('Je reviens avec les elfes. La ville a besoin de nous !','I return with the elves. The city needs us!')),line('h_fleche',L('Il dit que tu as vendu Hautemure aux morts.','He says you sold Hautemure to the dead.')),line(H,L('Regarde ces ordres : son sceau porte la même cendre que les cadavres.','Look at those orders: his seal bears the same ash as the corpses.')),line('h_fleche',L('Varn est un héros. Je ne te laisserai pas le salir !','Varn is a hero. I will not let you slander him!'))], win:line('h_fleche',L('Le pacte… J’ai vu Varn traiter avec une liche. Il veut le trône !','The pact… I saw Varn bargain with a lich. He wants the throne!')), lose:line('h_fleche',L('Pardonne-moi. Je dois obéir au général.','Forgive me. I must obey the general.')), scene:narration('hist_humains_scene4',L('Flèche révèle le plan : Varn a livré les défenses à la liche pour régner sur les ruines. Ensemble, ils courent vers Hautemure ; ses remparts brûlent déjà.','Arrow reveals the plan: Varn surrendered the defenses to the lich to rule over the ruins. Together they race to Hautemure; its walls are already burning.')) },
+src/game/scenes/Boot.ts:35:const TROPHY_ART = [...allStories().flatMap(s => s.chapters.map(c => c.trophy)), 'tr_h_aube', 'tr_h_brandon', 'tr_h_fleche', 'tr_o_grok', 'tr_o_zog', 'tr_o_vipere', 'tr_sq_mortifer', 'tr_sq_ombrelle', 'tr_sq_osric', 'tr_el_sylwen', 'tr_el_faelar', 'tr_el_ilyra', 'tr_na_durgan', 'tr_na_brunhilde', 'tr_na_helga', 'tr_de_malva', 'tr_de_azrak', 'tr_de_vesper', 'tr_fe_morgane', 'tr_fe_titania', 'tr_fe_pic', 'tr_sa_sssak', 'tr_sa_vieille_ecaille', 'tr_sa_ixa', 'tr_pi_barbe_grise', 'tr_pi_anne', 'tr_pi_borgne', 'tr_dr_cendrine', 'tr_dr_gruk', 'tr_dr_vorlag', 'tr_x_eclipse', 'tr_x_reflet', 'tr_cache'];
+src/game/scenes/Boot.ts:38:const DECOR = [...FACTIONS.map((f) => `pack_${f.id}`), 'pack_mystere', 'pack_cadeau', 'gemme_verte', 'gemmes_tas', 'i_cadeau', 'mode_solo', 'mode_campagne', 'couv_camp1', 'couv_camp2', 'mode_multi', 'mode_defi', 'i_vaincu', 'i_verrou', 'i_recompense', 'carte_humains', 'carte_humains_l', 'carte_orcs', 'carte_orcs_l', 'carte_squelettes', 'carte_squelettes_l', 'carte_elfes', 'carte_elfes_l', 'carte_nains', 'carte_nains_l', 'carte_demons', 'carte_demons_l', 'histoire_ciel', 'histoire_lettres', 'histoire_guerre', 'histoire_fils', 'histoire_ombre', 'histoire_aube', 'indice_lettre', 'indice_fil', 'indice_bocal', 'scene_h_aube', 'scene_h_brandon', 'scene_h_fleche', 'scene_o_grok', 'scene_o_zog', 'scene_o_vipere', 'scene_sq_mortifer', 'scene_sq_ombrelle', 'scene_sq_osric', 'scene_el_sylwen', 'scene_el_faelar', 'scene_el_ilyra', 'scene_na_durgan', 'scene_na_brunhilde', 'scene_na_helga', 'scene_de_malva', 'scene_de_azrak', 'scene_de_vesper', 'royaume_humains', 'royaume_orcs', 'royaume_squelettes', 'royaume_elfes', 'royaume_nains', 'royaume_demons', 'histoire_tour', 'histoire_fete', 'histoire_champion', 'cadre_vide', 'fond_campagne', 'fond_campagne_l', 'fond_eclipse', 'fond_eclipse_l', 'i_chronique', 'i_soleil_noir', 'medaille_champion', 'i_combat', 'i_parchemin', 'i_etoile', 'fond_menu', 'plateau_jour', 'plateau_nuit', 'fond_menu_l', 'plateau_jour_l', 'plateau_nuit_l', 'logo', 'fin_coupe', 'fin_crane', 'fx_lune', 'fx_soleil', 'fx_brume_a', 'fx_brume_b', 'fx_eclair', 'fx_eclair_b', 'fx_orage', 'fx_nuage', 'fx_chariot', 'fx_eclipse', 'fx_rayon', 'fx_flamme', 'fx_cavalier', 'fx_piece', 'fx_bourse', 'royaume_humains_2', 'royaume_humains_3', 'eveil_h_aube', 'indice_h_aube', 'chap_h_aube_1', 'chap_h_aube_2', 'eveil_h_brandon', 'chap_h_brandon_1', 'chap_h_brandon_2', 'eveil_h_fleche', 'chap_h_fleche_1', 'chap_h_fleche_2', 'libre_humains', 'royaume_orcs_2', 'royaume_orcs_3', 'eveil_o_grok', 'indice_o_grok', 'chap_o_grok_1', 'chap_o_grok_2', 'eveil_o_zog', 'indice_o_zog', 'chap_o_zog_1', 'chap_o_zog_2', 'eveil_o_vipere', 'indice_o_vipere', 'chap_o_vipere_1', 'chap_o_vipere_2', 'libre_orcs', 'royaume_squelettes_2', 'royaume_squelettes_3', 'eveil_sq_mortifer', 'indice_sq_mortifer', 'chap_sq_mortifer_1', 'chap_sq_mortifer_2', 'eveil_sq_ombrelle', 'chap_sq_ombrelle_1', 'chap_sq_ombrelle_2', 'eveil_sq_osric', 'indice_sq_osric', 'chap_sq_osric_1', 'chap_sq_osric_2', 'libre_squelettes', 'royaume_elfes_2', 'royaume_elfes_3', 'eveil_el_sylwen', 'indice_el_sylwen', 'chap_el_sylwen_1', 'chap_el_sylwen_2', 'eveil_el_faelar', 'indice_el_faelar', 'chap_el_faelar_1', 'chap_el_faelar_2', 'eveil_el_ilyra', 'indice_el_ilyra', 'chap_el_ilyra_1', 'chap_el_ilyra_2', 'libre_elfes', 'royaume_nains_2', 'royaume_nains_3', 'eveil_na_durgan', 'indice_na_durgan', 'chap_na_durgan_1', 'chap_na_durgan_2', 'eveil_na_brunhilde', 'indice_na_brunhilde', 'chap_na_brunhilde_1', 'chap_na_brunhilde_2', 'eveil_na_helga', 'indice_na_helga', 'chap_na_helga_1', 'chap_na_helga_2', 'libre_nains', 'royaume_demons_2', 'royaume_demons_3', 'eveil_de_malva', 'indice_de_malva', 'chap_de_malva_1', 'chap_de_malva_2', 'eveil_de_azrak', 'indice_de_azrak', 'chap_de_azrak_1', 'chap_de_azrak_2', 'eveil_de_vesper', 'indice_de_vesper', 'chap_de_vesper_1', 'chap_de_vesper_2', 'libre_demons', 'nav_boutique', 'nav_collection', 'nav_classement', 'nav_historique', 'nav_regles', 'nav_tutoriel', 'nav_quetes', 'i_sac_gemmes', 'nav_installer', 'cadre_heros_humains', 'cadre_heros_orcs', 'cadre_heros_squelettes', 'cadre_heros_elfes', 'cadre_heros_nains', 'cadre_heros_demons', 'cadre_heros_fees', 'cadre_heros_sauriens', 'cadre_heros_pirates', 'cadre_heros_dragons', 'nav_profil', 'i_haut_fait', 'fond_profil', 'fond_profil_l', 'med_bronze', 'med_argent', 'med_or', 'med_verrou', ...BADGE_ART, ...TROPHY_ART, ...CAMP2];
+src/game/campaign.ts:132:  h_fleche: {
+src/game/campaign.ts:177:  el_ilyra: {
+src/game/campaign.ts:349:  h_fleche: { ctx: L('Chaque nuit, Maître Flèche tire sur une lueur violette dans le ciel. Ses carreaux passent au travers. Il commence à croire que cette lueur, c’est toi.', 'Every night, Master Arrow shoots at a violet glimmer in the sky. His bolts pass right through. He is starting to think that glimmer is you.'),
+src/game/campaign.ts:367:  el_ilyra: { ctx: L('La reine Ilyra a fermé la forêt après un rêve. Une voix lui promettait l’éternité. Depuis, elle ne se réveille presque plus.', 'Queen Ilyra closed the forest after a dream. A voice promised her eternity. Since then, she barely wakes.'),
+src/game/campaign.ts:427:  h_fleche: [['Les villageois sortent sur la place et regardent enfin le ciel sans trembler. Un chat s’endort au pied du clocher.', 'Maître Flèche pointe l’horizon : « Là-bas aussi, des fils brillent. Ils remontent tous au même endroit. Va. »'],
+src/game/campaign.ts:445:  el_ilyra: [['Les racines se retirent et les portes de la forêt se rouvrent. Les elfes sortent en plissant les yeux, comme après un très long sommeil.', 'Ilyra se souvient de la voix de son rêve. Elle ne promettait pas l’éternité aux elfes. Elle se la promettait à elle-même.'],
+
+exec
+/bin/bash -lc "rg -n 'CAMPAIGN_DECK|campaignDeck|campaign-decks|h_fleche:|el_ilyra:' src/campaign-decks.ts src/game/faction-stories.ts src/game/scenes; rg --files -g 'AGENTS.md'" in /home/datch/projects/Crépuscule/jeu-cartes
+ exited 1 in 0ms:
+src/campaign-decks.ts:4:export const CAMPAIGN_DECKS: Record<string, string[]> = {
+src/campaign-decks.ts:7:  h_fleche: ["h_archer_novice","h_cuistot","h_moinillon","h_moinillon","h_porte_lanterne","h_s_soin","h_bibliothecaire","h_bretteur","h_clerc","h_clerc","h_colombophile","h_s_barricade","h_s_fleches","h_s_fleches","h_s_serment","h_s_fortification","h_s_jugement","h_sergent","h_tireur","h_aumonier","h_baliste","h_bastion","h_bastion","h_lancier_joute","h_pyromancienne","h_s_releve","h_archimage","h_archipretre","h_tireur_curare","h_archange"],
+src/campaign-decks.ts:16:  el_ilyra: ["el_apprentie_archere","el_frondeuse","el_frondeuse","el_pousse","el_s_seve_vive","el_souche","el_archere_brumes","el_daguet","el_dresseuse","el_panthere","el_s_bourrasque","el_semeuse","el_arc_long","el_archere_lune","el_archere_lune","el_flutiste","el_s_benediction","el_s_songe","el_gardienne_sources","el_grande_druidesse","el_grande_druidesse","el_licorne","el_maitre_archer","el_veneur","el_meute","el_s_appel_foret","el_archere_legendaire","el_elandra","el_sylvaine","el_zephyrine"],
+
+codex
+Les decks de campagne sont associés à l’identifiant du héros : les nouveaux adversaires disposent déjà de decks humains et elfes. Je conserve cette association et adapte le récit autour de Flèche et d’Ilyra.
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('src/game/faction-stories.ts')
+s=p.read_text()
+a=s.index(\" { id:'hist_orcs_3'\")
+b=s.index(\" { id:'hist_orcs_5'\",a)
+s=s[:a]+''' { id:'hist_orcs_3', title:L('Les sources assiégées','The Besieged Springs'), pitch:L('Reprenez les sources avant que les feux ne coupent la dernière eau.','Retake the springs before the fires cut off the last water.'), foe:'h_fleche', trophy:'tr_hist_orcs_3', reward:{gems:100,card:'o_gardienne_braises'},
+ before:[line('h_fleche',L('Mes archers tiennent les sources au nom de l’Alliance. Aucun clan ne passera.','My archers hold the springs in the name of the Alliance. No clan will pass.')),line(O,L('Derrière tes flèches, nos familles meurent de soif. Laisse-nous atteindre l’eau.','Behind your arrows, our families are dying of thirst. Let us reach the water.')),line('h_fleche',L('On m’a ordonné de contenir vos guerriers, pas de condamner vos enfants.','I was ordered to contain your warriors, not condemn your children.')),line(O,L('Alors regarde la steppe brûler et choisis ce que tu défends.','Then look at the burning steppe and choose what you defend.')),line('h_fleche',L('Je ne céderai pas les sources sans combattre. En garde "'!'"','I will not yield the springs without a fight. Stand ready"'!'"'))], win:line('h_fleche',L('Le Paladin nous a trompés. Ses ordres scellés prévoient de détruire les sources, avec ses soldats et les elfes autour.','The Paladin deceived us. His sealed orders call for destroying the springs, with his soldiers and the elves around them.')), lose:line('h_fleche',L('Mes archers garderont les sources.','My archers will hold the springs.')), scene:narration('hist_orcs_scene3',L('Flèche montre les ordres du Paladin et retire ses archers. La chamane sauve les sources ; la horde marche vers le bastion pour arrêter la croisade.','Arrow shows them the Paladin’s orders and withdraws his archers. The shaman saves the springs; the horde marches toward the stronghold to stop the crusade.')) },
+ { id:'hist_orcs_4', title:L('La marche des clans','The March of the Clans'), pitch:L('Franchissez les lignes de l’Alliance pour atteindre son bastion.','Break through the Alliance lines to reach its stronghold.'), foe:'el_ilyra', trophy:'tr_hist_orcs_4', reward:{pack:true},
+ before:[line('el_ilyra',L('Ce pont protège nos blessés et ceux de nos alliés humains. Mes elfes le défendront.','This bridge shields our wounded and those of our human allies. My elves will defend it.')),line(O,L('Le Paladin vous a condamnés avec nous. Voici ses ordres.','The Paladin condemned you along with us. Here are his orders.')),line('el_ilyra',L('Son sceau… Mais si je vous laisse passer, qui protégera les miens ?','His seal… But if I let you pass, who will protect my people?')),line(O,L('Laisse passer nos guérisseurs. Ensuite, juge nos actes.','Let our healers through. Then judge our actions.')),line('el_ilyra',L('Alors montre-moi que tes clans savent épargner.','Then show me that your clans know mercy.'))], win:line('el_ilyra',L('Vos guérisseurs ont sauvé les nôtres. Le bastion est devant vous.','Your healers have saved our people. The stronghold lies ahead.')), lose:line('el_ilyra',L('Mes elfes garderont ce pont.','My elves will hold this bridge.')), scene:narration('hist_orcs_scene4',L('Les guérisseurs orcs et elfes soignent les blessés des deux peuples et leurs alliés humains. Les clans franchissent le pont ; au-delà, le bastion du Paladin domine les plaines.','Orc and elven healers tend the wounded of both peoples and their human allies. The clans cross the bridge; beyond it, the Paladin’s stronghold towers over the plains.')) },
+''' + s[b:]
+p.write_text(s)
+p=Path('art/prompts/histoire-orcs.txt'); s=p.read_text().replace('chamane orque et mercenaire naine Brunhilde auprès des canons retirés','chamane orque et archer humain Flèche auprès des archers retirés').replace('guérisseurs orcs et fées soignant les blessés elfes et humains','guérisseurs orcs et elfes soignant les blessés orcs, elfes et humains'); p.write_text(s)
+p=Path('art/prompts/histoire-orcs-2.txt'); s=p.read_text().replace('coupe d’eau entourée de braises et marteau nain','coupe d’eau entourée de braises et arc humain').replace('pont, bâton de guérisseur et ailes de fée','pont, bâton de guérisseur et feuille elfique'); p.write_text(s)
+PY
+node build-web.mjs" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 2516ms:
+dist/index.html : 2439 Ko (Phaser)
+dist/admin.html : 450 Ko (admin)
+dist/art : 2896 images, 159761 Ko
+dist/art/m : 2148 illustrations téléphone (0 refaites), 92282 Ko
+dist/regles.html : 27 Ko (règles)
+dist/regles-en.html : 26 Ko (règles)
+dist/art/son : 73 sons, 26992 Ko
+
+exec
+/bin/bash -lc 'git diff --stat && git diff -- src/game/faction-stories.ts art/prompts/histoire-orcs.txt art/prompts/histoire-orcs-2.txt' in /home/datch/projects/Crépuscule/jeu-cartes
+exec
+/bin/bash -lc 'npm run check' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 323ms:
+
+> jeu-cartes@0.1.0 check
+> node src/check.ts
+
+humains: 204 cartes (167 créatures, 37 sorts) — créatures par coût 1..6 : 19 36 40 27 25 20
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Novice de l'ordre      coût 1  puissance 6.0  écart +3.0
+    Garde de la cité       coût 2  puissance 7.0  écart +2.0
+    Clerc de guerre        coût 2  puissance 8.0  écart +3.0
+    Vieux soldat           coût 2  puissance 7.0  écart +2.0
+    Infirmier              coût 2  puissance 7.3  écart +2.3
+    Cavalier               coût 3  puissance 10.5  écart +3.5
+    Invocatrice            coût 3  puissance 11.0  écart +4.0
+    Phalange               coût 3  puissance 9.0  écart +2.0
+    Garde royal            coût 4  puissance 12.8  écart +3.8
+    Paladin                coût 4  puissance 12.5  écart +3.5
+    Champion de l'aube     coût 5  puissance 15.0  écart +4.0
+    Éclaireur              coût 1  puissance 6.0  écart +3.0
+    Sentinelle             coût 1  puissance 6.0  écart +3.0
+    Arbalétrier            coût 2  puissance 7.0  écart +2.0
+    Sœur hospitalière      coût 2  puissance 8.0  écart +3.0
+    Lancier                coût 2  puissance 6.8  écart +1.8
+    Moine guerrier         coût 3  puissance 8.8  écart +1.8
+    Chapelain              coût 3  puissance 11.0  écart +4.0
+    Éclaireuse montée      coût 3  puissance 15.0  écart +8.0
+    Inquisiteur            coût 4  puissance 12.0  écart +3.0
+    Pyromancienne          coût 4  puissance 11.0  écart +2.0
+    Bastion vivant         coût 4  puissance 14.0  écart +5.0
+    Maître espion          coût 3  puissance 10.5  écart +3.5
+    Grande guérisseuse     coût 4  puissance 12.3  écart +3.3
+    Chevaucheur de griffon coût 5  puissance 17.0  écart +6.0
+    Sainte guerrière       coût 5  puissance 18.5  écart +7.5
+    Lumière de l'aube      coût 5  puissance 15.5  écart +4.5
+    La Reine               coût 6  puissance 19.0  écart +6.0
+    Mage suprême           coût 6  puissance 11.0  écart -2.0
+    Le Chevalier solaire   coût 6  puissance 15.0  écart +2.0
+    Le Grand Veneur        coût 5  puissance 13.0  écart +2.0
+    Odon, archimage de la Tour coût 5  puissance 13.0  écart +2.0
+    Sainte Aurore, la Main d'or coût 5  puissance 13.5  écart +2.5
+    Brunehilde, la Porte-Bannière coût 6  puissance 15.5  écart +2.5
+    Théodric, le Roi-Soleil coût 6  puissance 16.0  écart +3.0
+    Bateleur de foire      coût 1  puissance 5.0  écart +2.0
+    Allumeur de réverbères coût 2  puissance 7.0  écart +2.0
+    Tailleur de pierre     coût 2  puissance 8.0  écart +3.0
+    Diseuse de bonne aventure coût 2  puissance 7.5  écart +2.5
+    Hercule de foire       coût 3  puissance 9.0  écart +2.0
+    Maître verrier         coût 3  puissance 9.0  écart +2.0
+    Dompteuse de la ménagerie coût 5  puissance 14.0  écart +3.0
+    Aldric, le Haut-Paladin coût 6  puissance 17.0  écart +4.0
+    Valeria, Lame du soleil coût 5  puissance 13.0  écart +2.0
+    Le Défenseur de Hautemure coût 6  puissance 17.5  écart +4.5
+orcs: 201 cartes (163 créatures, 38 sorts) — créatures par coût 1..6 : 19 35 36 30 24 19
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Aboyeur                coût 1  puissance 5.6  écart +2.6
+    Grunt                  coût 2  puissance 7.8  écart +2.8
+    Pillard                coût 2  puissance 7.0  écart +2.0
+    Loup des cendres       coût 2  puissance 8.3  écart +3.3
+    Enragé                 coût 2  puissance 7.0  écart +2.0
+    Chaman du clan         coût 2  puissance 9.0  écart +4.0
+    Lanceur de javelots    coût 2  puissance 8.0  écart +3.0
+    Nid de gobelins        coût 2  puissance 8.1  écart +3.1
+    Brute                  coût 3  puissance 10.3  écart +3.3
+    Cavalier de loups      coût 3  puissance 9.0  écart +2.0
+    Chef de guerre         coût 3  puissance 9.0  écart +2.0
+    Assassin gobelin       coût 3  puissance 10.5  écart +3.5
+    Hurleur                coût 3  puissance 11.5  écart +4.5
+    Berserker              coût 3  puissance 11.5  écart +4.5
+    Écraseur               coût 3  puissance 9.3  écart +2.3
+    Ogre                   coût 4  puissance 13.0  écart +4.0
+    Bombardier gobelin     coût 5  puissance 8.0  écart -3.0
+    Matriarche             coût 4  puissance 11.0  écart +2.0
+    Troll des cavernes     coût 5  puissance 14.0  écart +3.0
+    Détrousseur gobelin    coût 2  puissance 7.8  écart +2.8
+    Rat des tranchées      coût 1  puissance 5.0  écart +2.0
+    Saccageur              coût 2  puissance 13.3  écart +8.3
+    Sorcière des marais    coût 2  puissance 7.5  écart +2.5
+    Porte-crâne            coût 2  puissance 8.0  écart +3.0
+    Éclaireur loup         coût 2  puissance 7.0  écart +2.0
+    Chaman de sang         coût 2  puissance 8.0  écart +3.0
+    Guerrier des os        coût 3  puissance 9.3  écart +2.3
+    Chevaucheur de sanglier coût 3  puissance 9.5  écart +2.5
+    Brute cuirassée        coût 3  puissance 9.5  écart +2.5
+    Chef de clan           coût 4  puissance 11.5  écart +2.5
+    Géant des collines     coût 4  puissance 11.5  écart +2.5
+    Alpha de la meute      coût 4  puissance 16.5  écart +7.5
+    Mammouth de guerre     coût 5  puissance 15.0  écart +4.0
+    Berserker ancien       coût 5  puissance 18.0  écart +7.0
+    Wyrm des cendres       coût 5  puissance 14.0  écart +3.0
+    Gorr, roi des Orcs     coût 6  puissance 16.0  écart +3.0
+    Grand-mère Os          coût 6  puissance 11.0  écart -2.0
+    Titan de fer           coût 6  puissance 16.5  écart +3.5
+    Zogga la Vipère        coût 6  puissance 15.5  écart +2.5
+    Snik, roi des chapardeurs coût 3  puissance 9.0  écart +2.0
+    Mogra Deux-Gourdins    coût 4  puissance 11.0  écart +2.0
+    Mère Bâton, la chamane coût 5  puissance 13.0  écart +2.0
+    Vashka, reine des wargs coût 5  puissance 14.0  écart +3.0
+    Borgnak Mange-Tout     coût 6  puissance 15.0  écart +2.0
+    Zarakh, chef de la Grande Horde coût 6  puissance 16.0  écart +3.0
+    Grakka, la Mâchoire d'or coût 6  puissance 15.5  écart +2.5
+    Zlik, le Gobelin cousu d'or coût 6  puissance 16.5  écart +3.5
+    Cochon de bât          coût 1  puissance 5.8  écart +2.8
+    Chameau grincheux      coût 2  puissance 7.5  écart +2.5
+    Gobelin parieur        coût 2  puissance 8.1  écart +3.1
+    Forgeronne à l'enclume coût 3  puissance 9.5  écart +2.5
+    Rhino de guerre        coût 4  puissance 12.0  écart +3.0
+    Cuirassier rouillé     coût 4  puissance 11.5  écart +2.5
+    Krull, Briseur de chaînes coût 4  puissance 11.0  écart +2.0
+    Ghazra, la Forge-d'acier coût 5  puissance 13.0  écart +2.0
+    Ogre lutteur           coût 5  puissance 14.0  écart +3.0
+    Golem de ferraille     coût 6  puissance 15.0  écart +2.0
+    Rrok, le Rhino-Tonnerre coût 6  puissance 15.0  écart +2.0
+    Gazbag, le Grand Bricoleur coût 6  puissance 15.0  écart +2.0
+    Ulgrom l'Invaincu      coût 6  puissance 15.0  écart +2.0
+    Gromm, le Mammouth des steppes coût 6  puissance 15.5  écart +2.5
+    Shaka, chamane des ancêtres coût 5  puissance 13.0  écart +2.0
+    Gorbag Cogne-Tout      coût 6  puissance 15.0  écart +2.0
+squelettes: 202 cartes (163 créatures, 39 sorts) — créatures par coût 1..6 : 19 34 35 30 21 24
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Chauve-souris vampire  coût 1  puissance 5.0  écart +2.0
+    Guerrier squelette     coût 2  puissance 6.8  écart +1.8
+    Acolyte de l’ombre     coût 2  puissance 7.0  écart +2.0
+    Zombie                 coût 2  puissance 7.3  écart +2.3
+    Chevalier noir         coût 3  puissance 8.8  écart +1.8
+    Sorcier squelette      coût 3  puissance 9.0  écart +2.0
+    Banshee                coût 3  puissance 10.0  écart +3.0
+    Ossuaire               coût 3  puissance 9.1  écart +2.1
+    Maîtresse des nuées    coût 3  puissance 10.0  écart +3.0
+    Colosse d’os           coût 4  puissance 12.9  écart +3.9
+    Faucheur               coût 4  puissance 15.0  écart +6.0
+    Chevalière spectrale   coût 4  puissance 14.0  écart +5.0
+    Chevalier de la mort   coût 5  puissance 14.1  écart +3.1
+    Abomination            coût 5  puissance 13.0  écart +2.0
+    Le Roi squelette       coût 6  puissance 16.0  écart +3.0
+    Titan des ossuaires    coût 6  puissance 22.4  écart +9.4
+    Rat crevé              coût 1  puissance 6.7  écart +3.7
+    Main rampante          coût 1  puissance 6.0  écart +3.0
+    Porte-cierge noir      coût 1  puissance 5.0  écart +2.0
+    Feu fatuel             coût 1  puissance 6.0  écart +3.0
+    Lancier d’os           coût 2  puissance 6.8  écart +1.8
+    Croque-mort            coût 2  puissance 6.6  écart +1.6
+    Archer maudit          coût 2  puissance 7.5  écart +2.5
+    Chien squelette        coût 2  puissance 7.0  écart +2.0
+    Garde de la crypte     coût 3  puissance 12.3  écart +5.3
+    Vampire noble          coût 3  puissance 9.0  écart +2.0
+    Cavalier spectral      coût 3  puissance 9.5  écart +2.5
+    Prêtre des morts       coût 3  puissance 9.5  écart +2.5
+    Baron vampire          coût 4  puissance 17.0  écart +8.0
+    Golem de chair         coût 4  puissance 12.0  écart +3.0
+    Bourreau squelette     coût 4  puissance 15.8  écart +6.8
+    Oracle des ombres      coût 4  puissance 11.5  écart +2.5
+    Cavalerie des morts    coût 5  puissance 17.0  écart +6.0
+    Reine vampire          coût 5  puissance 19.0  écart +8.0
+    Le Comte Sanguin       coût 6  puissance 24.5  écart +11.5
+    Gardien des portes     coût 6  puissance 15.5  écart +2.5
+    Esprit des anciens rois coût 6  puissance 16.5  écart +3.5
+    Nécropole vivante      coût 6  puissance 21.5  écart +8.5
+    Madame Os, couturière  coût 3  puissance 9.0  écart +2.0
+    Gaspard, fantôme du grenier coût 4  puissance 11.6  écart +2.6
+    Velvetine, duchesse vampire coût 5  puissance 13.0  écart +2.0
+    Midas, les Os d’or     coût 5  puissance 14.6  écart +3.6
+    Sire Rouille, chevalier éternel coût 6  puissance 15.9  écart +2.9
+    Morbius, marionnettiste des âmes coût 6  puissance 15.0  écart +2.0
+    Grimaldus, seigneur de l’ossuaire coût 6  puissance 15.5  écart +2.5
+    Aurélius, le Vampire d’or coût 6  puissance 16.5  écart +3.5
+    Mariachi squelette     coût 2  puissance 7.0  écart +2.0
+    Poney squelette        coût 2  puissance 7.0  écart +2.0
+    Veuve joyeuse          coût 2  puissance 6.8  écart +1.8
+    Videur du caveau       coût 3  puissance 9.0  écart +2.0
+    Vampire dentiste       coût 4  puissance 12.0  écart +3.0
+    Troll squelette        coût 4  puissance 11.3  écart +2.3
+    Doña Catrina, reine du carnaval coût 6  puissance 16.0  écart +3.0
+    Orphéon, la Trompette d’or coût 6  puissance 16.0  écart +3.0
+    Sépulcre, le Grand Comptable coût 6  puissance 15.0  écart +2.0
+    Cauchemare, jument de minuit coût 6  puissance 15.5  écart +2.5
+    Le Nécromant éternel   coût 6  puissance 15.5  écart +2.5
+    Le Pharaon d’or        coût 6  puissance 21.4  écart +8.4
+    Nosfe-TriKa            coût 6  puissance 18.0  écart +5.0
+    Le Grand Liche         coût 6  puissance 16.0  écart +3.0
+elfes: 201 cartes (162 créatures, 39 sorts) — créatures par coût 1..6 : 19 32 34 32 24 21
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Fauconnière            coût 1  puissance 5.5  écart +2.5
+    Rôdeur                 coût 2  puissance 7.3  écart +2.3
+    Gardien du bosquet     coût 2  puissance 7.0  écart +2.0
+    Danseuse de lames      coût 2  puissance 11.5  écart +6.5
+    Chanteur de lune       coût 2  puissance 7.0  écart +2.0
+    Sylvain                coût 3  puissance 10.3  écart +3.3
+    Lame de lune           coût 3  puissance 9.0  écart +2.0
+    Veilleuse des cimes    coût 3  puissance 9.5  écart +2.5
+    Ancien des forêts      coût 4  puissance 11.0  écart +2.0
+    Chasseresse            coût 4  puissance 12.5  écart +3.5
+    Licorne                coût 4  puissance 13.0  écart +4.0
+    Tréant millénaire      coût 5  puissance 15.5  écart +4.5
+    Ilyra, reine des elfes coût 6  puissance 16.0  écart +3.0
+    Cœur de la forêt       coût 6  puissance 18.0  écart +5.0
+    Chouette messagère     coût 1  puissance 7.3  écart +4.3
+    Cueilleuse de baies    coût 1  puissance 6.0  écart +3.0
+    Racine griffue         coût 1  puissance 6.0  écart +3.0
+    Pisteur                coût 2  puissance 8.5  écart +3.5
+    Dryade                 coût 2  puissance 9.0  écart +4.0
+    Gardienne des clairières coût 2  puissance 7.0  écart +2.0
+    Panthère des ombres    coût 2  puissance 7.0  écart +2.0
+    Sanglier des bois      coût 2  puissance 8.3  écart +3.3
+    Sentinelle de chêne    coût 3  puissance 11.0  écart +4.0
+    Maître des bêtes       coût 3  puissance 12.0  écart +5.0
+    Chamane des fleurs     coût 3  puissance 10.0  écart +3.0
+    Lame du vent           coût 3  puissance 12.5  écart +5.5
+    Ours des montagnes     coût 3  puissance 9.8  écart +2.8
+    Flûtiste des bois      coût 3  puissance 9.0  écart +2.0
+    Cerf blanc             coût 4  puissance 13.5  écart +4.5
+    Bosquet sacré          coût 4  puissance 13.0  écart +4.0
+    Gardien millénaire     coût 5  puissance 14.5  écart +3.5
+    Cheffe de meute        coût 5  puissance 17.5  écart +6.5
+    Phénix sylvestre       coût 6  puissance 18.5  écart +5.5
+    Le Roi Cerf            coût 6  puissance 15.0  écart +2.0
+    L’Arbre-Monde          coût 6  puissance 19.5  écart +6.5
+    Vipère des fougères    coût 2  puissance 7.5  écart +2.5
+    Blaireau grincheux     coût 3  puissance 9.0  écart +2.0
+    Saule pleureur         coût 4  puissance 11.0  écart +2.0
+    Sylas, Murmureur des bêtes coût 4  puissance 11.0  écart +2.0
+    Liriel, Harpiste d’or  coût 4  puissance 11.5  écart +2.5
+    Hêtre-soldat           coût 5  puissance 13.0  écart +2.0
+    Pucelin, roi des farfadets coût 5  puissance 13.0  écart +2.0
+    Mémé Racine            coût 5  puissance 13.5  écart +2.5
+    Le Cerf-Lune           coût 5  puissance 13.5  écart +2.5
+    Solenne, Druidesse d’or coût 6  puissance 15.5  écart +2.5
+    Cèpe farceur           coût 1  puissance 5.8  écart +2.8
+    Goupil le malin        coût 2  puissance 7.0  écart +2.0
+    Marcassin fonceur      coût 2  puissance 7.0  écart +2.0
+    Licorneau              coût 3  puissance 9.0  écart +2.0
+    Élan bourru            coût 4  puissance 11.0  écart +2.0
+    Chêne-lanterne         coût 4  puissance 11.0  écart +2.0
+    Laie furibonde         coût 5  puissance 13.0  écart +2.0
+    Sylvaine, gardienne d’Éternelune coût 6  puissance 16.5  écart +3.5
+    L’Arbre-Ancien         coût 6  puissance 17.5  écart +4.5
+nains: 201 cartes (163 créatures, 38 sorts) — créatures par coût 1..6 : 21 30 36 29 23 24
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Mineur                 coût 1  puissance 5.8  écart +2.8
+    Guerrier nain          coût 2  puissance 8.5  écart +3.5
+    Forgeron               coût 2  puissance 8.5  écart +3.5
+    Foreur                 coût 2  puissance 8.0  écart +3.0
+    Brasseur               coût 2  puissance 8.0  écart +3.0
+    Brise-fer              coût 3  puissance 9.0  écart +2.0
+    Prospecteur            coût 3  puissance 10.3  écart +3.3
+    Le Roi sous la Montagne coût 6  puissance 15.0  écart +2.0
+    Ancêtre de pierre      coût 6  puissance 15.5  écart +2.5
+    Lanterneuse            coût 1  puissance 7.5  écart +4.5
+    Jeune hache            coût 1  puissance 9.0  écart +6.0
+    Fondeur                coût 2  puissance 7.5  écart +2.5
+    Pousse-wagon           coût 2  puissance 7.0  écart +2.0
+    Tunnelier              coût 2  puissance 7.3  écart +2.3
+    Vétéran têtu           coût 3  puissance 10.0  écart +3.0
+    Garde de fer           coût 3  puissance 9.0  écart +2.0
+    Bijoutier              coût 3  puissance 10.5  écart +3.5
+    Tueur de trolls        coût 3  puissance 14.5  écart +7.5
+    Canon lourd            coût 4  puissance 11.5  écart +2.5
+    Golem de fer           coût 5  puissance 14.5  écart +3.5
+    Colosse de granit      coût 6  puissance 15.5  écart +2.5
+    La Reine des runes     coût 6  puissance 9.0  écart -4.0
+    Tête-dure              coût 1  puissance 5.5  écart +2.5
+    Barbe-Tressée          coût 2  puissance 7.0  écart +2.0
+    Mère Pinte, l’aubergiste coût 3  puissance 10.0  écart +3.0
+    Barbe-Grise            coût 4  puissance 11.0  écart +2.0
+    Ottilie, Reine des arbalètes coût 4  puissance 11.5  écart +2.5
+    Double canon           coût 5  puissance 13.0  écart +2.0
+    Brokk Barbe-de-Cuivre  coût 5  puissance 14.0  écart +3.0
+    Gondebald, le Grand Orfèvre coût 5  puissance 14.5  écart +3.5
+    La Forteresse ambulante coût 6  puissance 15.5  écart +2.5
+    Valda, Reine des Profondeurs coût 6  puissance 16.0  écart +3.0
+    Le Grand Foreur        coût 6  puissance 15.5  écart +2.5
+    Ragnhild Barbe-d’Or    coût 6  puissance 16.5  écart +3.5
+    Veuve vengeresse       coût 2  puissance 7.3  écart +2.3
+    Pilote d’essai         coût 2  puissance 7.0  écart +2.0
+    Scaphandrier des galeries coût 3  puissance 9.5  écart +2.5
+    Banquier du clan       coût 4  puissance 11.5  écart +2.5
+    Maître Cliquetis, le Grand Horloger coût 6  puissance 15.5  écart +2.5
+    Gardien du coffre-fort coût 6  puissance 15.0  écart +2.0
+    Ignar, la Forge vivante coût 6  puissance 18.0  écart +5.0
+    Le Roi des trésors     coût 6  puissance 18.0  écart +5.0
+    Le Colosse des runes   coût 6  puissance 15.5  écart +2.5
+demons: 201 cartes (163 créatures, 38 sorts) — créatures par coût 1..6 : 21 31 34 30 22 25
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Larve de feu           coût 1  puissance 5.4  écart +2.4
+    Chien des enfers       coût 1  puissance 5.0  écart +2.0
+    Démon mineur           coût 2  puissance 8.0  écart +3.0
+    Molosse                coût 2  puissance 7.0  écart +2.0
+    Succube                coût 2  puissance 8.5  écart +3.5
+    Démon cornu            coût 3  puissance 9.5  écart +2.5
+    Écorcheur              coût 3  puissance 9.5  écart +2.5
+    Démon des fosses       coût 4  puissance 13.0  écart +4.0
+    Cerbère                coût 4  puissance 11.0  écart +2.0
+    Gargouille             coût 4  puissance 15.5  écart +6.5
+    Colosse de soufre      coût 5  puissance 13.0  écart +2.0
+    Le Seigneur des abîmes coût 6  puissance 15.0  écart +2.0
+    Titan de lave          coût 6  puissance 15.3  écart +2.3
+    Espion ailé            coût 1  puissance 5.8  écart +2.8
+    Brute infernale        coût 2  puissance 7.5  écart +2.5
+    Enragé des abîmes      coût 2  puissance 11.5  écart +6.5
+    Harpie                 coût 2  puissance 7.0  écart +2.0
+    Tourmenteur            coût 3  puissance 9.0  écart +2.0
+    Golem de magma         coût 3  puissance 10.8  écart +3.8
+    Chasseur d’âmes        coût 3  puissance 9.3  écart +2.3
+    Cauchemar              coût 3  puissance 10.5  écart +3.5
+    Garde de lave          coût 3  puissance 9.5  écart +2.5
+    Éventreur              coût 4  puissance 15.5  écart +6.5
+    Faucheur infernal      coût 4  puissance 11.5  écart +2.5
+    Seigneur des flammes   coût 5  puissance 14.8  écart +3.8
+    Le Prince des ténèbres coût 6  puissance 15.0  écart +2.0
+    Malva, grande sorcière coût 6  puissance 9.0  écart -4.0
+    Molosse baveux         coût 3  puissance 8.9  écart +1.9
+    Videur infernal        coût 3  puissance 9.0  écart +2.0
+    Gueule de l’enfer      coût 4  puissance 11.0  écart +2.0
+    Kerbi, chiot de Cerbère coût 4  puissance 11.0  écart +2.0
+    Zagzag, roi des diablotins coût 4  puissance 11.4  écart +2.4
+    Méphisto, marchand d’âmes coût 5  puissance 13.0  écart +2.0
+    Asmodée, prince des pactes coût 5  puissance 14.5  écart +3.5
+    Le Léviathan de lave   coût 6  puissance 15.5  écart +2.5
+    Vortigern, l’Ouvreur de portails coût 6  puissance 15.5  écart +2.5
+    Lucifuge, l’Étoile déchue coût 6  puissance 15.5  écart +2.5
+    Démoniste stagiaire    coût 1  puissance 5.0  écart +2.0
+    Guichetier des enfers  coût 2  puissance 7.0  écart +2.0
+    Rôtisseur des enfers   coût 4  puissance 11.3  écart +2.3
+    Bélial, Grand Gratte-papier coût 4  puissance 12.0  écart +3.0
+    Hydre de magma         coût 5  puissance 13.0  écart +2.0
+    Belzébuth, Seigneur des mouches coût 5  puissance 13.0  écart +2.0
+    Colosse de cendres     coût 6  puissance 16.0  écart +3.0
+    Pazuzu, Vent de minuit coût 6  puissance 15.0  écart +2.0
+    Abaddon, Maître des feux d'artifice coût 6  puissance 15.0  écart +2.0
+    Moloch, le Brasier affamé coût 6  puissance 15.5  écart +2.5
+    Satanas, le Grand Directeur coût 6  puissance 16.5  écart +3.5
+    Baal, dévoreur de mondes coût 6  puissance 17.0  écart +4.0
+    Nyx, mère des cauchemars coût 5  puissance 13.0  écart +2.0
+    Mammon, démon de l’or  coût 6  puissance 16.0  écart +3.0
+fees: 201 cartes (163 créatures, 38 sorts) — créatures par coût 1..6 : 22 35 38 30 22 16
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Farfadet ronchon       coût 1  puissance 5.0  écart +2.0
+    Pixie endormie         coût 1  puissance 1.3  écart -1.8
+    Abeille piqueuse       coût 1  puissance 5.0  écart +2.0
+    Korrigan               coût 2  puissance 7.5  écart +2.5
+    Fée guérisseuse        coût 2  puissance 8.0  écart +3.0
+    Lutin grincheux        coût 2  puissance 7.5  écart +2.5
+    Chrysalide             coût 2  puissance 7.0  écart +2.0
+    Fée de cristal         coût 3  puissance 10.0  écart +3.0
+    Pixie ivre             coût 3  puissance 3.5  écart -3.5
+    Vieille fée            coût 3  puissance 10.0  écart +3.0
+    Clochette, porte-bonheur coût 3  puissance 9.0  écart +2.0
+    Papillon hypnotique    coût 4  puissance 6.5  écart -2.5
+    Sorcière aux lutins    coût 4  puissance 11.0  écart +2.0
+    Reine des champignons  coût 4  puissance 11.0  écart +2.0
+    Korrigan ancien        coût 4  puissance 6.5  écart -2.5
+    Fée vengeresse         coût 4  puissance 7.0  écart -2.0
+    Sorcier lutin          coût 5  puissance 13.0  écart +2.0
+    Fée des cauchemars     coût 5  puissance 8.5  écart -2.5
+    La Reine des papillons coût 5  puissance 13.0  écart +2.0
+    Grand-duc des brumes   coût 5  puissance 13.0  écart +2.0
+    Chef de bande          coût 5  puissance 13.0  écart +2.0
+    Dame blanche           coût 5  puissance 8.0  écart -3.0
+    La Reine des abeilles  coût 5  puissance 14.0  écart +3.0
+    La Reine de la Clairière coût 6  puissance 11.0  écart -2.0
+    La Mère des champignons coût 6  puissance 17.0  écart +4.0
+    La Licorne astrale     coût 6  puissance 18.5  écart +5.5
+    La Dame du lac         coût 6  puissance 21.5  écart +8.5
+    Dame des saisons       coût 6  puissance 18.0  écart +5.0
+    Dragon des lucioles    coût 6  puissance 16.0  écart +3.0
+    Ver luisant            coût 1  puissance 5.3  écart +2.3
+    Guêpe teigneuse        coût 2  puissance 7.5  écart +2.5
+    Bourdon pataud         coût 2  puissance 7.0  écart +2.0
+    Grillon crieur de foire coût 3  puissance 9.0  écart +2.0
+    Mante religieuse       coût 4  puissance 11.5  écart +2.5
+    Le Vieux Bolet, doyen des champignons coût 6  puissance 15.1  écart +2.1
+    Séléna, la fée des marées de lune coût 6  puissance 15.0  écart +2.0
+sauriens: 201 cartes (164 créatures, 37 sorts) — créatures par coût 1..6 : 23 36 37 29 22 17
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Grenouillette venimeuse coût 1  puissance 5.0  écart +2.0
+    Salamandreau           coût 1  puissance 5.0  écart +2.0
+    Iguanon somnolent      coût 1  puissance 5.0  écart +2.0
+    Lézard frileux         coût 1  puissance 5.0  écart +2.0
+    Grenouille à dards     coût 2  puissance 8.0  écart +3.0
+    Tortue cuirassée       coût 2  puissance 7.5  écart +2.5
+    Dormeur du marais      coût 2  puissance 7.3  écart +2.3
+    Caméléon embusqué      coût 2  puissance 7.5  écart +2.5
+    Salamandre dorée       coût 2  puissance 7.0  écart +2.0
+    Chaman de la boue      coût 2  puissance 9.0  écart +4.0
+    Gardien du nénuphar    coût 2  puissance 7.5  écart +2.5
+    Sentinelle écaillée    coût 2  puissance 7.0  écart +2.0
+    Pondeuse du marais     coût 2  puissance 7.0  écart +2.0
+    Apothicaire des vases  coût 2  puissance 7.5  écart +2.5
+    Lézard de sieste       coût 2  puissance 8.0  écart +3.0
+    Serpent des roseaux    coût 2  puissance 7.0  écart +2.0
+    Vieil écailleux        coût 2  puissance 7.3  écart +2.3
+    Batracien-tambour      coût 2  puissance 7.0  écart +2.0
+    Croco somnolent        coût 2  puissance 7.3  écart +2.3
+    Chasseur du matin      coût 2  puissance 7.0  écart +2.0
+    Œuf sacré              coût 2  puissance 8.6  écart +3.6
+    Grenouille toxique     coût 3  puissance 9.0  écart +2.0
+    Chaman du couchant     coût 3  puissance 11.0  écart +4.0
+    Lézard cuirassé        coût 3  puissance 9.0  écart +2.0
+    Dormeur géant          coût 3  puissance 10.3  écart +3.3
+    Tortue ancienne        coût 3  puissance 9.5  écart +2.5
+    Mère pondeuse          coût 3  puissance 10.0  écart +3.0
+    Iguane des rochers     coût 3  puissance 8.8  écart +1.8
+    Vipère d'eau           coût 3  puissance 9.5  écart +2.5
+    Apothicaire écailleux  coût 3  puissance 13.5  écart +6.5
+    Rôdeur de vase         coût 3  puissance 8.8  écart +1.8
+    Couveur d'œufs         coût 3  puissance 9.0  écart +2.0
+    Tisseuse de brume      coût 3  puissance 9.0  écart +2.0
+    Crapaud géant          coût 3  puissance 9.3  écart +2.3
+    Chaman de la pluie     coût 3  puissance 10.5  écart +3.5
+    Lézard du soleil       coût 3  puissance 9.0  écart +2.0
+    Dresseur de grenouilles coût 3  puissance 11.0  écart +4.0
+    Gardien de la carapace coût 4  puissance 11.5  écart +2.5
+    Cracheur de venin      coût 4  puissance 11.0  écart +2.0
+    Chaman du marais       coût 4  puissance 13.0  écart +4.0
+    Basilic des roseaux    coût 4  puissance 12.0  écart +3.0
+    Colosse assoupi        coût 4  puissance 12.5  écart +3.5
+    Serpent géant          coût 4  puissance 13.0  écart +4.0
+    Caméléon maître        coût 4  puissance 12.0  écart +3.0
+    Lézard au grand bouclier coût 4  puissance 12.5  écart +3.5
+    Salamandre royale      coût 4  puissance 12.0  écart +3.0
+    Mère croco             coût 4  puissance 13.0  écart +4.0
+    Rôdeur des brumes      coût 4  puissance 11.0  écart +2.0
+    Apothicaire en chef    coût 4  puissance 20.5  écart +11.5
+    Chef de guerre saurien coût 4  puissance 11.0  écart +2.0
+    Géant lent             coût 4  puissance 11.8  écart +2.8
+    Grenouille reine       coût 4  puissance 18.0  écart +9.0
+    Lézard de la tempête   coût 4  puissance 11.0  écart +2.0
+    Vieux sage saurien     coût 4  puissance 15.0  écart +6.0
+    Roi des moustiques     coût 4  puissance 12.0  écart +3.0
+    Tortue guerrière       coût 5  puissance 13.5  écart +2.5
+    Cracheur royal         coût 5  puissance 13.0  écart +2.0
+    Grand chaman           coût 5  puissance 20.0  écart +9.0
+    Hydre du marais        coût 5  puissance 16.5  écart +5.5
+    Gardien du nid         coût 5  puissance 16.5  écart +5.5
+    Basilic vert           coût 5  puissance 16.0  écart +5.0
+    Géant du marécage      coût 5  puissance 14.8  écart +3.8
+    Lézard de l'aube       coût 5  puissance 14.5  écart +3.5
+    Serpent cracheur       coût 5  puissance 14.0  écart +3.0
+    Croco ancien           coût 5  puissance 14.0  écart +3.0
+    Maître des poisons     coût 5  puissance 16.0  écart +5.0
+    Capitaine des marais   coût 5  puissance 13.5  écart +2.5
+    Sentinelle du lac      coût 5  puissance 16.0  écart +5.0
+    Mamie croco            coût 5  puissance 22.5  écart +11.5
+    Ancien endormi         coût 5  puissance 15.5  écart +4.5
+    Crocodile-roi          coût 6  puissance 17.0  écart +4.0
+    Tortue-monument        coût 6  puissance 16.5  écart +3.5
+    Chamane ancestral      coût 6  puissance 19.0  écart +6.0
+    Titan endormi          coût 6  puissance 17.8  écart +4.8
+    Hydre venimeuse        coût 6  puissance 19.5  écart +6.5
+    Le Roi du Marécage     coût 6  puissance 21.0  écart +8.0
+    Anaya, la Grande Tortue coût 6  puissance 25.0  écart +12.0
+    Kuxa, Chamane du Soleil coût 6  puissance 25.0  écart +12.0
+    Le Basilic doré        coût 6  puissance 23.0  écart +10.0
+    Le Caïman ancestral    coût 6  puissance 17.3  écart +4.3
+    L'Hydre de brume       coût 6  puissance 25.0  écart +12.0
+    Ixara, Reine de la Mue coût 6  puissance 26.5  écart +13.5
+    Grenouille à cymbales  coût 1  puissance 5.0  écart +2.0
+    Petit sarbacanier      coût 1  puissance 5.5  écart +2.5
+    Bébé tortue            coût 1  puissance 5.5  écart +2.5
+    Caméléon farceur       coût 2  puissance 7.0  écart +2.0
+    Couveuse distraite     coût 2  puissance 7.0  écart +2.0
+    Tortue des vases       coût 2  puissance 8.5  écart +3.5
+    Ronfleur des berges    coût 2  puissance 7.8  écart +2.8
+    Pêcheur au harpon      coût 3  puissance 10.5  écart +3.5
+    Croco nourrice         coût 3  puissance 8.6  écart +1.6
+    Ronfleuse du bayou     coût 3  puissance 8.8  écart +1.8
+    Mama Gloups, reine des têtards coût 3  puissance 10.5  écart +3.5
+    Alligator videur       coût 4  puissance 13.0  écart +4.0
+    Cracheur à deux gosiers coût 4  puissance 12.5  écart +3.5
+    Sorcière de la tourbe  coût 4  puissance 12.0  écart +3.0
+    Tortue à tambour       coût 4  puissance 11.0  écart +2.0
+    Lézard-lanterne        coût 4  puissance 11.0  écart +2.0
+    Croco en bouée         coût 4  puissance 11.0  écart +2.0
+    Matrone des nids       coût 4  puissance 15.0  écart +6.0
+    Zazou, le Caméléon fantôme coût 4  puissance 13.0  écart +4.0
+    Caïman passeur         coût 5  puissance 15.5  écart +4.5
+    Cracheur en pluie      coût 5  puissance 14.5  écart +3.5
+    Tortue-îlot            coût 5  puissance 14.5  écart +3.5
+    Varan lutteur          coût 5  puissance 14.0  écart +3.0
+    Bouldo, l'Ermite des tourbières coût 5  puissance 18.5  écart +7.5
+    Mégadile               coût 6  puissance 14.8  écart +1.8
+    Tlaloka, Mère des Pluies coût 6  puissance 23.5  écart +10.5
+    Gromph, le Crapaud-Montagne coût 6  puissance 24.0  écart +11.0
+    Ombok, le Dieu-Crocodile coût 6  puissance 24.5  écart +11.5
+    Le Grand Croc          coût 6  puissance 15.0  écart +2.0
+pirates: 201 cartes (163 créatures, 38 sorts) — créatures par coût 1..6 : 22 35 37 28 23 18
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Baril de rhum          coût 1  puissance 4.8  écart +1.8
+    Fier-à-bras            coût 2  puissance 8.0  écart +3.0
+    Matelot spectral       coût 2  puissance 2.8  écart -2.3
+    Quartier-maître        coût 3  puissance 9.0  écart +2.0
+    Maître-queux           coût 3  puissance 9.0  écart +2.0
+    Matelot de l'équipage  coût 3  puissance 9.5  écart +2.5
+    Capitaine des mousses  coût 3  puissance 9.0  écart +2.0
+    Anne la Rouge          coût 3  puissance 12.0  écart +5.0
+    Flibustier vétéran     coût 4  puissance 11.0  écart +2.0
+    Canonnier de la grand-cale coût 4  puissance 12.5  écart +3.5
+    Chef d'abordage        coût 4  puissance 12.0  écart +3.0
+    Pilleur de la Couronne coût 4  puissance 14.0  écart +5.0
+    Charpentier de marine  coût 4  puissance 12.0  écart +3.0
+    Vigie du Vautour       coût 4  puissance 12.5  écart +3.5
+    Capitaine de flotte    coût 4  puissance 13.0  écart +4.0
+    Boucanier géant        coût 4  puissance 11.0  écart +2.0
+    Maître canonnier       coût 4  puissance 13.0  écart +4.0
+    Équipage au complet    coût 4  puissance 15.5  écart +6.5
+    Maître-cuistot         coût 4  puissance 12.0  écart +3.0
+    Mutin                  coût 4  puissance 11.5  écart +2.5
+    Marin pillard          coût 4  puissance 12.0  écart +3.0
+    Duelliste du capitaine coût 4  puissance 11.0  écart +2.0
+    Perroquet vengeur      coût 4  puissance 13.1  écart +4.1
+    Corsaire du roi        coût 4  puissance 11.5  écart +2.5
+    Rhumier fou            coût 4  puissance 13.5  écart +4.5
+    Capitaine corsaire     coût 5  puissance 14.5  écart +3.5
+    Canonnier géant        coût 5  puissance 17.0  écart +6.0
+    Mousquetaire légendaire coût 5  puissance 14.5  écart +3.5
+    Sirène des tempêtes    coût 5  puissance 14.0  écart +3.0
+    Équipage fantôme       coût 5  puissance 8.8  écart -2.3
+    Maître pillard         coût 5  puissance 14.5  écart +3.5
+    Bosco en chef          coût 5  puissance 15.0  écart +4.0
+    Cogneur du pont        coût 5  puissance 13.0  écart +2.0
+    Meneur des mutins      coût 5  puissance 15.5  écart +4.5
+    Calmar de compagnie    coût 5  puissance 13.0  écart +2.0
+    Maître d'abordage      coût 5  puissance 14.0  écart +3.0
+    Trésorier de la flotte coût 5  puissance 15.0  écart +4.0
+    Lieutenant de la flotte coût 5  puissance 15.5  écart +4.5
+    Pirate de sang royal   coût 5  puissance 15.0  écart +4.0
+    Canonnier spectral     coût 5  puissance 9.3  écart -1.8
+    Sirène des abysses     coût 5  puissance 16.5  écart +5.5
+    Roi des flibustiers    coût 5  puissance 13.5  écart +2.5
+    Amiral des flibustiers coût 6  puissance 18.5  écart +5.5
+    Roi des canonniers     coût 6  puissance 20.0  écart +7.0
+    Sirène royale          coût 6  puissance 19.5  écart +6.5
+    Capitaine de légende   coût 6  puissance 19.5  écart +6.5
+    Abordeur du Cœur       coût 6  puissance 17.5  écart +4.5
+    Grand pillard          coût 6  puissance 18.0  écart +5.0
+    Bosco général          coût 6  puissance 18.0  écart +5.0
+    Colosse des mers       coût 6  puissance 15.0  écart +2.0
+    Le Galion maudit       coût 6  puissance 11.0  écart -2.0
+    Roi des chasseurs de trésors coût 6  puissance 20.0  écart +7.0
+    Perroquet géant        coût 6  puissance 22.5  écart +9.5
+    Corsaire maudit        coût 6  puissance 15.5  écart +2.5
+    Requin apprivoisé      coût 2  puissance 8.0  écart +3.0
+    Sirène des lagons      coût 2  puissance 8.0  écart +3.0
+    Plongeuse d'épaves     coût 3  puissance 8.8  écart +1.8
+    Chanteur de shanties   coût 3  puissance 9.5  écart +2.5
+    Perle, la sirène pickpocket coût 3  puissance 9.0  écart +2.0
+    Tenancier de Tortuga   coût 4  puissance 11.0  écart +2.0
+    Murène des récifs      coût 4  puissance 11.5  écart +2.5
+    Écumeur des brumes     coût 4  puissance 11.0  écart +2.0
+    Perceur de coffres     coût 4  puissance 12.0  écart +3.0
+    Bombardier de la baie  coût 4  puissance 13.0  écart +4.0
+    Sirène des épaves      coût 4  puissance 11.0  écart +2.0
+    Jojo, le Singe-Capitaine coût 4  puissance 12.0  écart +3.0
+    Mama Rhum, reine de Tortuga coût 5  puissance 15.0  écart +4.0
+    Tortue-île             coût 5  puissance 15.0  écart +4.0
+    Maître artificier      coût 5  puissance 14.0  écart +3.0
+    Parrain de la contrebande coût 5  puissance 14.5  écart +3.5
+    Baleinier              coût 5  puissance 14.5  écart +3.5
+    Coffre du mort         coût 5  puissance 13.5  écart +2.5
+    Grand-Mère Kraken      coût 6  puissance 18.0  écart +5.0
+    Capitaine Doublon      coût 6  puissance 18.5  écart +5.5
+    Galion de contrebande  coût 6  puissance 17.3  écart +4.3
+    Taverne flottante      coût 6  puissance 17.0  écart +4.0
+    Bartholomé Grand-Chapeau, terreur des mers coût 6  puissance 18.5  écart +5.5
+dragons: 201 cartes (163 créatures, 38 sorts) — créatures par coût 1..6 : 22 35 37 28 24 17
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Kobold pyromane        coût 1  puissance 5.6  écart +2.6
+    Kobold empoisonneur    coût 1  puissance 5.0  écart +2.0
+    Kobold solitaire       coût 1  puissance 5.0  écart +2.0
+    Œuf de dragon          coût 2  puissance 6.6  écart +1.6
+    Drakeau solitaire      coût 2  puissance 8.0  écart +3.0
+    Œuf doré               coût 2  puissance 7.8  écart +2.8
+    Wyverne venimeuse      coût 2  puissance 7.0  écart +2.0
+    Jeune drake            coût 2  puissance 7.0  écart +2.0
+    Pipo le Malin          coût 2  puissance 9.8  écart +4.8
+    Dragonnet écarlate     coût 3  puissance 9.0  écart +2.0
+    Œuf géant              coût 3  puissance 8.6  écart +1.6
+    Kobold démolisseur     coût 3  puissance 8.8  écart +1.8
+    Wyverne vipérine       coût 3  puissance 9.0  écart +2.0
+    Drake solitaire        coût 3  puissance 10.0  écart +3.0
+    Kobold trésorier       coût 3  puissance 9.8  écart +2.8
+    Kobold infiltré        coût 3  puissance 10.5  écart +3.5
+    Dragon de cendre       coût 3  puissance 10.0  écart +3.0
+    Dragonne farouche      coût 3  puissance 10.0  écart +3.0
+    Coffre piégé           coût 3  puissance 9.3  écart +2.3
+    Dragon émeraude        coût 3  puissance 9.5  écart +2.5
+    Œuf ancestral          coût 3  puissance 18.7  écart +11.7
+    Drake des cendres      coût 4  puissance 11.0  écart +2.0
+    Œuf doré géant         coût 4  puissance 14.2  écart +5.2
+    Drake alpha            coût 4  puissance 13.5  écart +4.5
+    Roi de la mine         coût 4  puissance 11.0  écart +2.0
+    Dragon émeraude ancien coût 4  puissance 12.0  écart +3.0
+    Dragon de bronze       coût 4  puissance 11.5  écart +2.5
+    Ysmène, Chevaucheuse de braise coût 4  puissance 11.5  écart +2.5
+    Wyverne ancienne       coût 4  puissance 11.5  écart +2.5
+    Drake incandescent     coût 4  puissance 11.0  écart +2.0
+    Dragonne mère          coût 4  puissance 13.0  écart +4.0
+    Dragon écarlate        coût 5  puissance 13.0  écart +2.0
+    Wyverne reine          coût 5  puissance 13.0  écart +2.0
+    Vieux dragon solitaire coût 5  puissance 19.0  écart +8.0
+    Dragon de cristal      coût 5  puissance 13.0  écart +2.0
+    Mère des dragons       coût 5  puissance 19.0  écart +8.0
+    Dragon du trésor       coût 5  puissance 16.0  écart +5.0
+    Chevaucheur de dragon  coût 5  puissance 13.5  écart +2.5
+    Drake colossal         coût 5  puissance 13.5  écart +2.5
+    Dragon de foudre       coût 5  puissance 13.0  écart +2.0
+    Dragon à deux têtes    coût 5  puissance 13.5  écart +2.5
+    Maître des dragonniers coût 5  puissance 15.5  écart +4.5
+    Roi des kobolds        coût 5  puissance 16.0  écart +5.0
+    Dragon gardien         coût 5  puissance 13.5  écart +2.5
+    Dragon du volcan       coût 5  puissance 18.0  écart +7.0
+    Dragon noir ancestral  coût 6  puissance 17.0  écart +4.0
+    Dragon à l’auréole     coût 6  puissance 21.0  écart +8.0
+    Reine des dragons      coût 6  puissance 24.0  écart +11.0
+    Drake de lave          coût 6  puissance 15.0  écart +2.0
+    Dragon de tempête      coût 6  puissance 10.3  écart -2.8
+    Dragon du trésor antique coût 6  puissance 18.0  écart +5.0
+    Colosse d'écailles     coût 6  puissance 16.5  écart +3.5
+    Dragon primordial      coût 6  puissance 19.0  écart +6.0
+    Seigneur kobold        coût 6  puissance 18.0  écart +5.0
+    Dragon du crépuscule   coût 6  puissance 17.5  écart +4.5
+    Kobold prêteur sur gages coût 2  puissance 7.8  écart +2.8
+    Œuf de wyverne         coût 2  puissance 6.9  écart +1.9
+    Drakeau de givre       coût 2  puissance 7.0  écart +2.0
+    Dragonnière messagère  coût 2  puissance 7.0  écart +2.0
+    Wyverne sauvage        coût 2  puissance 8.0  écart +3.0
+    Coffre bavard          coût 2  puissance 6.8  écart +1.8
+    Dragon avare           coût 3  puissance 9.5  écart +2.5
+    Dragon ermite          coût 3  puissance 10.0  écart +3.0
+    Kobold goûteur         coût 3  puissance 9.5  écart +2.5
+    Zigouille, prince des cambrioleurs coût 3  puissance 13.3  écart +6.3
+    Wyverne couveuse       coût 4  puissance 11.9  écart +2.9
+    Dragon des glaciers    coût 4  puissance 12.0  écart +3.0
+    Dragon bougon          coût 4  puissance 12.0  écart +3.0
+    Dragon-pie             coût 4  puissance 12.0  écart +3.0
+    Dragon d'acide         coût 5  puissance 15.0  écart +4.0
+    Cheffe d'escadrille    coût 5  puissance 16.0  écart +5.0
+    Dragon collectionneur  coût 5  puissance 16.0  écart +5.0
+    Sélène, Lance-Comète   coût 5  puissance 16.5  écart +5.5
+    Pactole, le Dragon-Banquier coût 6  puissance 20.0  écart +7.0
+    Vermifax, l'Ermite du pic coût 6  puissance 20.0  écart +7.0
+    Grand-mère Coquille    coût 6  puissance 18.0  écart +5.0
+    Tricéphale, le Dragon aux trois souffles coût 6  puissance 19.0  écart +6.0
+    Le Wyrm des origines   coût 6  puissance 15.5  écart +2.5
+OK
+
+ succeeded in 519ms:
+ art/curseurs/web/hotspots.json  |    2 +-
+ art/decor/_vide.png             |  Bin 332487 -> 365750 bytes
+ art/decor/fond_menu_l.png       |  Bin 2541691 -> 1952142 bytes
+ art/decor/logo.png              |  Bin 2499895 -> 705350 bytes
+ art/decor/pack_humains.png      |  Bin 1056811 -> 951332 bytes
+ art/decor/pack_mystere.png      |  Bin 1098154 -> 1103508 bytes
+ art/decor/pack_orcs.png         |  Bin 1100063 -> 992462 bytes
+ art/decor/src/fond_menu_l.png   |  Bin 1927539 -> 1952142 bytes
+ art/fonts/LICENCE.md            |    2 +
+ art/humains/h_s_benediction.png |  Bin 387133 -> 423687 bytes
+ art/prompts/avatars.mjs         |    9 +-
+ art/prompts/cadres-marges.mjs   |    2 +-
+ art/prompts/fenetres.mjs        |    4 +-
+ art/son/CREDITS.md              |   60 +-
+ art/son/armor.wav               |  Bin 66194 -> 44220 bytes
+ art/son/arrow.wav               |  Bin 5746 -> 47706 bytes
+ art/son/arrow2.wav              |  Bin 9976 -> 0 bytes
+ art/son/bless.wav               |  Bin 18888 -> 174158 bytes
+ art/son/buff.wav                |  Bin 9752 -> 9786 bytes
+ art/son/card.wav                |  Bin 10576 -> 10610 bytes
+ art/son/chime.wav               |  Bin 4902 -> 4936 bytes
+ art/son/click.wav               |  Bin 2338 -> 2372 bytes
+ art/son/death.wav               |  Bin 34722 -> 75048 bytes
+ art/son/draw.wav                |  Bin 11024 -> 11058 bytes
+ art/son/eclat_rare.mp3          |  Bin 170425 -> 87165 bytes
+ art/son/fanfare_legendaire.mp3  |  Bin 99385 -> 85910 bytes
+ art/son/gong.wav                |  Bin 78806 -> 0 bytes
+ art/son/heal.wav                |  Bin 22970 -> 120056 bytes
+ art/son/heart.wav               |  Bin 19108 -> 19142 bytes
+ art/son/hit.wav                 |  Bin 40706 -> 24334 bytes
+ art/son/hit2.wav                |  Bin 17714 -> 17748 bytes
+ art/son/hit3.wav                |  Bin 27958 -> 27992 bytes
+ art/son/lose.wav                |  Bin 38980 -> 39014 bytes
+ art/son/magic.wav               |  Bin 37042 -> 37076 bytes
+ art/son/magic2.wav              |  Bin 31488 -> 31522 bytes
+ art/son/musique_bataille.mp3    |  Bin 3158907 -> 0 bytes
+ art/son/musique_bataille2.mp3   |  Bin 4438172 -> 2939132 bytes
+ art/son/musique_bataille4.mp3   |  Bin 4541169 -> 2948745 bytes
+ art/son/musique_bataille5.mp3   |  Bin 4140346 -> 0 bytes
+ art/son/musique_bataille6.mp3   |  Bin 3649662 -> 0 bytes
+ art/son/musique_bataille7.mp3   |  Bin 4577532 -> 0 bytes
+ art/son/musique_bataille8.mp3   |  Bin 3390527 -> 0 bytes
+ art/son/musique_defaite.mp3     |  Bin 6541073 -> 81963 bytes
+ art/son/musique_menu.mp3        |  Bin 2596640 -> 0 bytes
+ art/son/musique_menu10.mp3      |  Bin 2402054 -> 0 bytes
+ art/son/musique_menu2.mp3       |  Bin 9446112 -> 1969466 bytes
+ art/son/musique_menu3.mp3       |  Bin 5206482 -> 3388856 bytes
+ art/son/musique_menu4.mp3       |  Bin 5548500 -> 3309861 bytes
+ art/son/musique_menu5.mp3       |  Bin 3428144 -> 2684176 bytes
+ art/son/musique_menu6.mp3       |  Bin 3067863 -> 0 bytes
+ art/son/musique_menu7.mp3       |  Bin 2538309 -> 0 bytes
+ art/son/musique_menu8.mp3       |  Bin 2630678 -> 0 bytes
+ art/son/musique_menu9.mp3       |  Bin 3256781 -> 0 bytes
+ art/son/musique_victoire.mp3    |  Bin 519985 -> 160528 bytes
+ art/son/nope.wav                |  Bin 8824 -> 8858 bytes
+ art/son/pack.wav                |  Bin 39828 -> 39862 bytes
+ art/son/place.wav               |  Bin 24414 -> 24448 bytes
+ art/son/poison.wav              |  Bin 24252 -> 44178 bytes
+ art/son/rage.wav                |  Bin 23942 -> 141198 bytes
+ art/son/swing.wav               |  Bin 10468 -> 10502 bytes
+ art/son/swing2.wav              |  Bin 12372 -> 12406 bytes
+ art/son/turn.wav                |  Bin 32492 -> 174900 bytes
+ art/web/_vide.webp              |  Bin 758 -> 598 bytes
+ art/web/fond_menu_l.webp        |  Bin 138628 -> 157932 bytes
+ art/web/gemme_cout.webp         |  Bin 22428 -> 27504 bytes
+ art/web/h_s_benediction.webp    |  Bin 27164 -> 43802 bytes
+ art/web/logo.webp               |  Bin 96616 -> 130768 bytes
+ art/web/pack_demons.webp        |  Bin 48490 -> 45146 bytes
+ art/web/pack_elfes.webp         |  Bin 50506 -> 45848 bytes
+ art/web/pack_humains.webp       |  Bin 49478 -> 48796 bytes
+ art/web/pack_mystere.webp       |  Bin 68130 -> 47216 bytes
+ art/web/pack_nains.webp         |  Bin 51464 -> 47190 bytes
+ art/web/pack_orcs.webp          |  Bin 50928 -> 48996 bytes
+ art/web/pack_squelettes.webp    |  Bin 52312 -> 46776 bytes
+ build-web.mjs                   |   57 +-
+ make-cursors.mjs                |    2 +-
+ server/index.mjs                |  115 ++-
+ server/journal.mjs              |   47 ++
+ server/mail.mjs                 |   64 +-
+ slice-art.mjs                   |    7 +-
+ src/admin/main.ts               |   68 +-
+ src/admin/style.css             |    4 +
+ src/agents.ts                   |  133 +++-
+ src/cards/cycle.ts              |   12 +
+ src/cards/demons.ts             |    2 +-
+ src/cards/demons4.ts            |    2 +-
+ src/cards/humains.ts            |    4 +-
+ src/cards/index.ts              |   36 +-
+ src/cards/legendes.ts           |   32 +
+ src/cards/names-en.ts           |   10 +
+ src/cards/orcs4.ts              |    2 +-
+ src/cards/rarity.ts             |   38 +-
+ src/cards/squelettes.ts         |    2 +-
+ src/engine.ts                   |   64 +-
+ src/factions.ts                 |    4 +
+ src/game/account.ts             |  120 ++-
+ src/game/audio.ts               |   95 ++-
+ src/game/card.ts                |  184 +++--
+ src/game/collection.ts          |   43 +-
+ src/game/decks-ui.ts            |   24 +-
+ src/game/frame-inset.ts         |    4 +-
+ src/game/friends.ts             |   42 +-
+ src/game/glossary.ts            |   30 +-
+ src/game/main.ts                |   16 +-
+ src/game/online.ts              |   50 +-
+ src/game/profile.ts             |   24 +-
+ src/game/scenes/Boot.ts         |   80 +-
+ src/game/scenes/Deck.ts         |  197 +++--
+ src/game/scenes/Factions.ts     |   48 +-
+ src/game/scenes/Heroes.ts       |   60 +-
+ src/game/scenes/Menu.ts         |  388 ++++++---
+ src/game/scenes/Play.ts         | 1643 +++++++++++++++++++++++++++++++--------
+ src/game/scenes/Shop.ts         |  156 ++--
+ src/game/session.ts             |    4 +
+ src/game/state.ts               |   10 +-
+ src/game/trophies.ts            |   35 +-
+ src/game/ui-dom.ts              |   55 +-
+ src/game/ui.ts                  |  542 ++++++++++++-
+ src/heroes.ts                   |   32 +-
+ src/regles/regles-en.html       |   16 +-
+ src/regles/regles.html          |   16 +-
+ src/sim.ts                      |    3 +-
+ src/types.ts                    |    9 +-
+ src/web/frames.ts               |  560 ++++++++++++-
+ src/web/install.html            |   32 +-
+ 125 files changed, 4323 insertions(+), 979 deletions(-)
+
+codex
+La campagne orque oppose désormais Flèche au chapitre 3 et Ilyra au chapitre 4, avec leurs decks de campagne humain et elfe existants. Les dialogues et scènes FR/EN, ainsi que les deux prompts d’illustration, ont été adaptés.
+
+`node build-web.mjs` et `npm run check` ont réussi. Aucun déploiement effectué.
+
+FINI-ORCS-3
+tokens used
+25,734
+La campagne orque oppose désormais Flèche au chapitre 3 et Ilyra au chapitre 4, avec leurs decks de campagne humain et elfe existants. Les dialogues et scènes FR/EN, ainsi que les deux prompts d’illustration, ont été adaptés.
+
+`node build-web.mjs` et `npm run check` ont réussi. Aucun déploiement effectué.
+
+FINI-ORCS-3

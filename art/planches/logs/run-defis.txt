@@ -1,0 +1,7 @@
+mode-defi : code 0, OK (43 s)
+mode-defi : découpée
+fullart-defis-1 : code 0, OK (94 s)
+fullart-defis-1 : découpée
+fullart-defis-2 : code 0, OK (123 s)
+fullart-defis-2 : découpée
+Terminé
