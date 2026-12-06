@@ -16,6 +16,10 @@ export interface SavedGame {
   oppFaction: Faction;
   log: string[];
   online?: OnlineInfo;
+  /** Combat de campagne : héros adverse (difficulté, récompense). */
+  campaign?: string;
+  /** défi en cours (id de src/challenges.ts) */
+  challenge?: string;
 }
 
 export function saveGame(s: SavedGame) {

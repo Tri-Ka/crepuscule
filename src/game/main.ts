@@ -2,12 +2,17 @@
 // Surface de jeu : 1080×1920 (portrait), mise à l'échelle de l'écran en gardant les proportions.
 import * as Phaser from 'phaser';
 import { Boot, Preload } from './scenes/Boot.ts';
+import { ArtLoader } from './art-loader.ts';
 import { DeckScene } from './scenes/Deck.ts';
 import { HeroScene } from './scenes/Heroes.ts';
 import { ShopScene } from './scenes/Shop.ts';
 import { MenuScene } from './scenes/Menu.ts';
 import { FactionScene } from './scenes/Factions.ts';
 import { PlayScene } from './scenes/Play.ts';
+import { ModeScene } from './scenes/Modes.ts';
+import { ChallengeScene } from './scenes/Challenges.ts';
+import { ProfileScene } from './scenes/Profile.ts';
+import { CampaignScene } from './scenes/Campaign.ts';
 import { H, LAND, RES, W } from './ui.ts';
 import { reloadSoundPref, revealSound, sfx, unlockAudio } from './audio.ts';
 import { initAccount } from './account.ts';
@@ -16,6 +21,8 @@ import { startFriends } from './friends.ts';
 import { state } from './state.ts';
 import { domButtons } from './ui-dom.ts';
 import { reloadCollection } from './collection.ts';
+import { reloadStats } from './stats.ts';
+import { setProfileOpener } from './profile-link.ts';
 
 let gameRef: Phaser.Game | null = null;
 /** Le canevas reprend toute la fenêtre (taille lue au démarrage parfois fausse, fenêtre agrandie, onglet revenu…). */
@@ -25,6 +32,7 @@ const refit = () => { const g = gameRef; if (!g) return; g.scale.getParentBounds
 async function start() {
 await initAccount();
 reloadCollection();
+reloadStats();
 reloadSoundPref();
 // textes rendus à la résolution réelle (sinon flous une fois agrandis)
 const factory = Phaser.GameObjects.GameObjectFactory.prototype as unknown as { text: (...a: unknown[]) => Phaser.GameObjects.Text };
@@ -42,10 +50,16 @@ const game = new Phaser.Game({
   // la mauvaise texture (trous rectangulaires dans les cartes, où l'on voyait le plateau)
   // mipmaps : les grandes illustrations restent nettes (pas de crénelage) quand elles sont réduites dans les grilles
   render: { maxTextures: 1, mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
-  scene: [Boot, Preload, MenuScene, FactionScene, HeroScene, DeckScene, ShopScene, PlayScene],
+  scene: [Boot, Preload, ArtLoader, MenuScene, ModeScene, ChallengeScene, CampaignScene, FactionScene, HeroScene, DeckScene, ShopScene, PlayScene, ProfileScene],
 });
 
 gameRef = game;
+// profil d'un autre joueur (Classement, amis) : ouvert par-dessus l'écran courant, retour à l'accueil
+setProfileOpener((pseudo) => {
+  if (game.scene.isActive('play')) return;
+  const cur = game.scene.getScenes(true).find((s) => s.scene.key !== 'artloader');
+  (cur ?? game.scene.getScene('menu')).scene.start('profil', { pseudo, back: 'menu' });
+});
 // mise à l'échelle forcée au démarrage : certains navigateurs donnent une taille de fenêtre provisoire au tout début
 for (const ms of [0, 100, 400, 1200, 3000]) setTimeout(refit, ms);
 // filet de sécurité : si la zone de jeu change de taille sans événement (onglet ouvert en arrière-plan, fenêtre

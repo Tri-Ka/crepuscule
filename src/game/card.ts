@@ -2,9 +2,10 @@
 // icônes de mots-clés, lueur d'état, verso (dos de carte) pour les retournements.
 import * as Phaser from 'phaser';
 import { RANGED_TAGS } from '../engine.ts';
+import { needArt } from './art-loader.ts';
 import { CARD_BY_ID } from '../cards/index.ts';
 import { RARITY_GEM } from '../cards/rarity.ts';
-import { FULL_ART, FULL_GOLD } from '../cards/legendes.ts';
+import { FULL_ART, FULL_GOLD, FULL_PRISM } from '../cards/legendes.ts';
 import { FACTION } from '../factions.ts';
 import type { Card, Effect } from '../types.ts';
 import { FRAMES } from '../web/frames.ts';
@@ -19,7 +20,7 @@ export const frameScale = (key: string): [number, number] => {
 };
 // bandeau de nom des cadres de plateau (% du cadre ; parchemin clair mesuré au centre) : il n'est pas à la même
 // hauteur selon la faction (plus bas chez les Squelettes)
-const PLATE_NAME: Record<string, [number, number]> = { cadre_h_plateau: [85.2, 93.3], cadre_o_plateau: [86.7, 93.1], cadre_sq_plateau: [89.6, 95.5], cadre_el_plateau: [85.4, 92.1], cadre_na_plateau: [86.2, 92.2], cadre_de_plateau: [84.3, 90.4] };
+export const PLATE_NAME: Record<string, [number, number]> = { cadre_h_plateau: [85.2, 93.3], cadre_o_plateau: [86.7, 93.1], cadre_sq_plateau: [89.6, 95.5], cadre_el_plateau: [85.4, 92.1], cadre_na_plateau: [86.2, 92.2], cadre_de_plateau: [84.3, 90.4], cadre_fe_plateau: [82.4, 88.7], cadre_sa_plateau: [80.2, 87.4], cadre_pi_plateau: [84.6, 91.4], cadre_dr_plateau: [83, 89.3] };
 const plateName = (key: string) => {
   const b = PLATE_NAME[key]; if (!b) return undefined;
   const sy = frameScale(key)[1], Y = (p: number) => 50 + (p - 50) * sy;
@@ -36,22 +37,31 @@ const FR = (key: string): (typeof FRAMES)[string] | undefined => {
     win: f.win && { left: X(f.win.left), top: Y(f.win.top), width: f.win.width * sx, height: f.win.height * sy },
     text: f.text && { ...v(f.text), ...(f.text.name ? { name: v(f.text.name) } : {}) } });
 };
+/** Médaillon de type (vue complète) : même place et même taille sur toutes les cartes (aucun cadre n'a de logement dessiné). */
+const medSpot = (_key: string, w: number, h: number) => ({ tx: -w / 2 + w * 0.31, ty: -h / 2 + h * 0.105, td: w * 0.13, R: 1.22 });
 import { L } from '../i18n.ts';
 import { textLines, type TextLine } from '../cards/helpers.ts';
 import { fit, FONT, FONT_BODY, H as GH, RES, tween, W as GW } from './ui.ts';
 
 export const RATIO = 4 / 3;
+/** Cartes prismatiques : taille (largeur, hauteur, en multiples de la carte) et décalage vertical (fraction de la carte)
+ *  de leur cadre de diamant, pour que ses bords tombent exactement là où tombent ceux du cadre d'or (mesuré sur
+ *  art/ui/cadre_prisme_*.png : leurs marges transparentes sont plus larges). L'illustration couvre alors toute la carte. */
+const PRISM_FIT: Record<string, [number, number, number]> = {'h': [1.218, 1.292, -0.0166], 'o': [1.22, 1.273, -0.012], 'sq': [1.195, 1.202, -0.0134], 'el': [1.254, 1.166, 0.0055], 'na': [1.208, 1.191, -0.0145], 'de': [1.192, 1.171, 0.0067], 'fe': [1.192, 1.18, -0.0044], 'sa': [1.191, 1.182, -0.0115], 'pi': [1.19, 1.227, -0.0093], 'dr': [1.191, 1.208, 0.0004], '': [1.212, 1.212, -0.0038]};
 
 /** Textures de reflet (créées une fois) : bandes diagonales qui se répètent, défilées sur la carte. */
+const PRISM_GAP = 2;
 function ensureFoil(scene: Phaser.Scene) {
   if (scene.textures.exists('foil_leg')) return;
   for (const [key, stops] of [
     ['foil_leg', ['rgba(255,80,80,0)', 'rgba(255,210,90,.9)', 'rgba(120,255,160,.7)', 'rgba(110,170,255,.8)', 'rgba(220,120,255,.7)', 'rgba(255,80,80,0)']],
     ['foil_rare', ['rgba(120,170,255,0)', 'rgba(170,215,255,.85)', 'rgba(255,255,255,.9)', 'rgba(120,170,255,0)']],
     ['foil_glare', ['rgba(255,255,255,0)', 'rgba(255,255,255,.55)', 'rgba(255,255,255,0)']],
+    ['foil_prism', ['rgba(255,255,255,0)', 'rgba(255,120,160,.7)', 'rgba(255,240,140,.85)', 'rgba(255,255,255,1)', 'rgba(120,255,220,.85)', 'rgba(120,160,255,.8)', 'rgba(220,140,255,.7)', 'rgba(255,255,255,0)']],
     ['foil_gold', ['rgba(255,200,80,0)', 'rgba(255,230,140,.9)', 'rgba(255,255,220,1)', 'rgba(255,200,80,.8)', 'rgba(255,200,80,0)']],
   ] as const) {
-    const t = scene.textures.createCanvas(key, 600, 400);
+    // prismatique : texture 2 × plus large, la bande puis du vide → une pause entre deux passages du reflet
+    const t = scene.textures.createCanvas(key, key === 'foil_prism' ? PRISM_GAP * 600 : 600, 400);
     if (!t) continue;
     const ctx = t.getContext();
     const g = ctx.createLinearGradient(0, 0, 600, 400);
@@ -71,9 +81,17 @@ const TAG_FR: Record<string, string> = {
 };
 /** Cadre selon la faction, le type et la rareté (classique / rare / légendaire) ; plateau : cadre compact unique. */
 /** Cadres dont le cimier déborde dans la fenêtre d'illustration (légendaires, sauf les Nains : arche sans cimier). */
-const CREST = /^cadre_(h|o|sq|el|de)_(creature|sort)_leg$/;
+const CREST = /^cadre_(h|o|sq|el|de|fe|sa|pi|dr)_(creature|sort)_leg$/;
 /** Illustrations dont la tête passe sous le cimier : on les descend de cette fraction de la fenêtre (les autres ne bougent pas). */
 const ART_DROP: Record<string, number> = { h_grand_maitre: 0.17 };
+/** Fond d'attente d'une illustration pas encore chargée : dégradé sombre du crépuscule. */
+function artWaitKey(scene: Phaser.Scene) {
+  if (!scene.textures.exists('art_attente')) {
+    const t = scene.textures.createCanvas('art_attente', 16, 16);
+    if (t) { const x = t.getContext(), g = x.createLinearGradient(0, 0, 0, 16); g.addColorStop(0, '#3a2a55'); g.addColorStop(1, '#1a1426'); x.fillStyle = g; x.fillRect(0, 0, 16, 16); t.refresh(); }
+  }
+  return 'art_attente';
+}
 const frameOf = (c: Card, compact: boolean) => `cadre_${FACTION[c.faction].prefix}_${compact ? 'plateau' : `${c.kind === 'spell' ? 'sort' : 'creature'}${c.rarity === 'rare' ? '_rare' : c.rarity === 'legendaire' ? '_leg' : ''}`}`;
 
 const statStyle = (size: number): Phaser.Types.GameObjects.Text.TextStyle => ({ fontFamily: FONT, fontSize: `${size}px`, color: '#ffffff', stroke: '#000000', strokeThickness: Math.round(size * 0.18) });
@@ -265,11 +283,13 @@ function statIcons(text: string) {
   });
   return { str, icons };
 }
+/** Ajustement du nom de carte selon la police de la faction : w = largeur permise, h = hauteur (taille) permise. */
+const NAME_FIT: Record<string, { w: number; h: number }> = { Kavoon: { w: 0.86, h: 1 }, 'Jolly Lodger': { w: 1, h: 1.3 } };
 let measureCtx: CanvasRenderingContext2D | null = null;
 /** Ligne de règle prête à poser : icône de tête, texte avec emplacements SLOT, icônes de ces emplacements. */
 interface RuleRow { pip: Pip | null; str: string; icons: string[] }
 
-export interface CardOpts { compact?: boolean; faceDown?: boolean; still?: boolean; /** sans badges ATQ / PV (défausse) */ noStats?: boolean }
+export interface CardOpts { compact?: boolean; faceDown?: boolean; still?: boolean; /** sans badges ATQ / PV (défausse) */ noStats?: boolean; /** présentoir du profil : ni coût, ni ATQ / PV, ni médaillon */ bare?: boolean }
 
 export class CardView extends Phaser.GameObjects.Container {
   readonly card: Card;
@@ -293,6 +313,9 @@ export class CardView extends Phaser.GameObjects.Container {
   private zzz: Phaser.GameObjects.Image | null = null;
   private zzzHalo: Phaser.GameObjects.Graphics | null = null;
   private costTxt?: Phaser.GameObjects.Text;
+  /** icônes en relief (coût, type, ATQ, PV) : détachées de la carte quand on la fait pivoter */
+  private pops: Phaser.GameObjects.GameObject[] = [];
+  private pop<T extends Phaser.GameObjects.GameObject>(o: T): T { this.pops.push(o); return o; }
   /** Marques Jour / Nuit (soleil ou lune + bonus) : allumées quand le moment est actif. */
   private cycleMarks: { img: Phaser.GameObjects.Image; txt: Phaser.GameObjects.Text; when: 'day' | 'night'; s0: number; bg?: Phaser.GameObjects.Graphics; extra?: Phaser.GameObjects.Text[] }[] = [];
   private sleepVeil = false;
@@ -312,7 +335,7 @@ export class CardView extends Phaser.GameObjects.Container {
     const c = this.card, hw = w / 2, hh = this.cardH / 2;
     const frameKey = frameOf(c, this.compact);
     // légende « pleine illustration » (vue complète) : l'image couvre toute la carte, sans cadre de faction
-    const full = !this.compact && FULL_ART.has(c.id), gold = full && FULL_GOLD.has(c.id);
+    const full = !this.compact && FULL_ART.has(c.id), prism = full && FULL_PRISM.has(c.id), gold = full && !prism && FULL_GOLD.has(c.id);
     const win = full ? { left: 0, top: 0, width: 100, height: 100 } : FR(frameKey)?.win ?? { left: 8, top: 7, width: 84, height: this.compact ? 76 : 46 };
 
     // Illustration recadrée « cover » dans la fenêtre. On découpe un cadre (frame) de la texture plutôt que setCrop :
@@ -321,23 +344,30 @@ export class CardView extends Phaser.GameObjects.Container {
     // cadres légendaires à cimier (soleil, crâne, fleur, cornes) : le cimier mord sur le haut de la fenêtre et cacherait
     // la tête du personnage ; l'illustration descend donc d'autant, et la bande libérée (sous le cimier) reprend le ciel
     // de l'image, étiré
+    // (prismatiques : leurs illustrations laissent le haut au ciel, sous la crête de diamant du cadre)
     const dy = !full && CREST.test(frameKey) ? wh0 * (ART_DROP[c.id] ?? 0) : 0, wh = wh0 - dy;
-    const tex = scene.textures.get(c.id);
-    const src = tex.getSourceImage() as { width: number; height: number };
     const fname = full ? 'fen_full' : `fen_${frameKey}`;
-    if (!tex.has(fname)) {
-      const s = Math.max(ww / src.width, wh / src.height);
-      const cw = Math.min(src.width, ww / s), ch = Math.min(src.height, wh / s);
-      tex.add(fname, 0, Math.round((src.width - cw) / 2), Math.round((src.height - ch) * (full ? 0 : dy ? 0.15 : 0.3)), Math.round(cw), Math.round(ch));
-    }
-    const art = scene.add.image(-hw + (w * win.left) / 100 + ww / 2, -hh + (this.cardH * win.top) / 100 + dy + wh / 2, c.id, fname).setDisplaySize(ww, wh);
+    const art = scene.add.image(-hw + (w * win.left) / 100 + ww / 2, -hh + (this.cardH * win.top) / 100 + dy + wh / 2, artWaitKey(scene)).setDisplaySize(ww, wh);
     this.art = art;
-    let sky: Phaser.GameObjects.Image | null = null;
-    if (dy) {
-      const f = tex.get(fname), skyName = `${fname}_ciel`;
-      if (!tex.has(skyName)) tex.add(skyName, 0, f.cutX, f.cutY, f.cutWidth, Math.max(2, Math.round(f.cutHeight * 0.03)));
-      sky = scene.add.image(art.x, -hh + (this.cardH * win.top) / 100 + dy / 2 + 1, c.id, skyName).setDisplaySize(ww, dy + 2);
-    }
+    const sky: Phaser.GameObjects.Image | null = dy ? scene.add.image(art.x, -hh + (this.cardH * win.top) / 100 + dy / 2 + 1, artWaitKey(scene)).setDisplaySize(ww, dy + 2) : null;
+    // illustration : tout de suite si elle est déjà chargée, sinon dès qu'elle arrive (src/game/art-loader.ts)
+    const paint = () => {
+      if (!art.scene || !scene.textures.exists(c.id)) return;
+      const tex = scene.textures.get(c.id);
+      const src = tex.getSourceImage() as { width: number; height: number };
+      if (!tex.has(fname)) {
+        const sc = Math.max(ww / src.width, wh / src.height);
+        const cw = Math.min(src.width, ww / sc), ch = Math.min(src.height, wh / sc);
+        tex.add(fname, 0, Math.round((src.width - cw) / 2), Math.round((src.height - ch) * (full ? 0 : dy ? 0.15 : 0.3)), Math.round(cw), Math.round(ch));
+      }
+      art.setTexture(c.id, fname).setDisplaySize(ww, wh);
+      if (sky) {
+        const f = tex.get(fname), skyName = `${fname}_ciel`;
+        if (!tex.has(skyName)) tex.add(skyName, 0, f.cutX, f.cutY, f.cutWidth, Math.max(2, Math.round(f.cutHeight * 0.03)));
+        sky.setTexture(c.id, skyName).setDisplaySize(ww, dy + 2);
+      }
+    };
+    needArt(scene, c.id, paint);
 
     const [fsx, fsy] = full ? [1, 1] : frameScale(frameKey), FW = w * fsx, FH = this.cardH * fsy;
     this.frame = full ? scene.add.image(0, 0, frameKey).setDisplaySize(w, this.cardH).setAlpha(0) : scene.add.image(0, 0, frameKey).setDisplaySize(FW, FH);
@@ -346,28 +376,37 @@ export class CardView extends Phaser.GameObjects.Container {
     const rar = c.rarity ?? 'commune', leg = rar === 'legendaire', rare = rar === 'rare';
     const parts: Phaser.GameObjects.GameObject[] = [];
     // pleine illustration : le cadre visible est le cadre ornementé (agrandi de 13 %), c'est lui qui donne la silhouette du halo
-    const fullKey = gold ? 'cadre_or' : 'cadre_legende';
+    const prismKey = `cadre_prisme_${FACTION[c.faction].prefix}`;
+    const pf: [number, number, number] = prism ? PRISM_FIT[FACTION[c.faction].prefix] ?? PRISM_FIT[''] : [1.13, 1.13, -0.012];
+    const fullKey = prism ? (scene.textures.exists(prismKey) ? prismKey : 'cadre_prisme') : gold ? 'cadre_or' : 'cadre_legende';
     const haloOn = rare || leg;
     if (haloOn && (!full || scene.textures.exists(fullKey))) {   // rare : halo bleu saphir ; légendaire : halo d'or, plus large, qui respire
       // silhouettes du cadre lui-même, teintées, de plus en plus grandes et transparentes : la lueur épouse la forme
       // exacte de chaque cadre (drapés, encoches…) au lieu d'un rectangle qui dépasserait dans les creux
-      const [sk, sw, sh, sy] = full ? [fullKey, w * 1.13, this.cardH * 1.13, -this.cardH * 0.012] : [frameKey, FW, FH, 0];
+      const [sk, sw, sh, sy] = full ? [fullKey, w * pf[0], this.cardH * pf[1], this.cardH * pf[2]] : [frameKey, FW, FH, 0];
       const sil = (grow: number, color: number, alpha: number) => scene.add.image(0, sy, sk).setDisplaySize(sw + grow * 2, sh + grow * 2)
         .setTint(color).setTintMode(Phaser.TintModes.FILL).setAlpha(alpha);
       const col = leg ? 0xffb020 : 0x3d8bff;
       const edge = scene.add.container(0, 0, ([[0.05, 0.12], [0.039, 0.16], [0.029, 0.22], [0.02, 0.3], [0.011, 0.42], [0.004, 0.6]] as const).map(([g, a]) => sil(w * g * (leg ? 1.35 : 1), col, a)));
       parts.push(edge);
       if (leg && !opts.still) scene.tweens.add({ targets: edge, alpha: { from: 1, to: 0.55 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      // prismatique : le halo fait le tour de l'arc-en-ciel (chaque couche décalée : la bordure chatoie comme un diamant)
+      if (prism) {
+        const layers = edge.list as Phaser.GameObjects.Image[];
+        const paintHue = (h: number) => layers.forEach((im, k) => im.setTint(Phaser.Display.Color.HSVToRGB(((h + k * 0.07) % 1 + 1) % 1, 0.55, 1).color));
+        paintHue(0);
+        if (!opts.still) scene.tweens.addCounter({ from: 0, to: 1, duration: 3200, repeat: -1, onUpdate: (t) => { if (edge.active) paintHue(t.getValue() ?? 0); } });
+      }
     }
     if (sky) parts.push(sky);
     parts.push(art, this.frame);
     if (full) {
       // voile en bas pour le texte (sombre ; ambré sur les cartes d'or), puis le cadre ornementé dessiné par-dessus
-      const fx = scene.add.graphics(), veil = gold ? 0x3a2200 : 0x05060a;
+      const fx = scene.add.graphics(), veil = prism ? 0x0a1230 : gold ? 0x3a2200 : 0x05060a;
       fx.fillGradientStyle(veil, veil, veil, veil, 0, 0, gold ? 0.75 : 0.88, gold ? 0.75 : 0.88).fillRect(-hw, -hh + this.cardH * 0.5, w, this.cardH * 0.5);
       parts.push(fx);
       // cadre agrandi : sa bordure et sa couronne débordent autour de la carte au lieu de mordre sur l'illustration
-      if (scene.textures.exists(fullKey)) parts.push(scene.add.image(0, -this.cardH * 0.012, fullKey).setDisplaySize(w * 1.13, this.cardH * 1.13));
+      if (scene.textures.exists(fullKey)) parts.push(scene.add.image(0, this.cardH * pf[2], fullKey).setDisplaySize(w * pf[0], this.cardH * pf[1]));
     }
 
     // Nom sur le ruban, texte dans l'encart.
@@ -375,8 +414,10 @@ export class CardView extends Phaser.GameObjects.Container {
     const band = full ? { top: 54, bottom: 64 } : !this.compact ? FR(frameKey)?.text?.name : plateName(frameKey);
     const nameTop = band ? band.top / 100 : this.compact ? 0.843 : 0.558, nameH = band ? (band.bottom - band.top) / 100 : this.compact ? 0.086 : 0.09;
     const nameW = w * (this.compact ? 0.5 : full ? 0.98 : 0.78), nameY = -hh + this.cardH * (nameTop + nameH / 2);
-    const name = scene.add.text(0, nameY, c.name, { fontFamily: `"${FACTION[c.faction].font}", ${FONT}`, fontStyle: 'bold', fontSize: '10px', color: gold ? '#fff3c0' : full ? '#ffd96a' : '#3a2410', align: 'center', ...(full ? { stroke: '#2a1400', strokeThickness: Math.max(2, Math.round(w * 0.018)) } : {}) }).setOrigin(0.5);   // nom dans la zone sculptée du cadre, comme sur les cartes standard
-    fit(name, nameW * 0.9, this.cardH * nameH * (full ? 0.85 : 1.12), Math.round(w * (this.compact ? 0.085 : full ? 0.1 : 0.08)), 6);   // boîte du texte ≈ hauteur des lettres : elle peut remplir le bandeau
+    const name = scene.add.text(0, nameY, c.name, { fontFamily: `"${FACTION[c.faction].font}", ${FONT}`, fontStyle: 'bold', fontSize: '10px', color: prism ? '#f2fbff' : gold ? '#fff3c0' : full ? '#ffd96a' : '#3a2410', align: 'center', ...(full ? { stroke: prism ? '#14204a' : '#2a1400', strokeThickness: Math.max(2, Math.round(w * 0.018)) } : {}) }).setOrigin(0.5);   // nom dans la zone sculptée du cadre, comme sur les cartes standard
+    // correctifs par police : Kavoon déborde de sa largeur mesurée (lettres à crochets), Jolly Lodger est haute et étroite
+    const tune = NAME_FIT[FACTION[c.faction].font] ?? { w: 1, h: 1 };
+    fit(name, nameW * 0.9 * tune.w, this.cardH * nameH * (full ? 0.85 : 1.12) * tune.h, Math.round(w * (this.compact ? 0.085 : full ? 0.1 : 0.08) * tune.h), 6);   // boîte du texte ≈ hauteur des lettres : elle peut remplir le bandeau
     parts.push(name);
     if (!this.compact) {
       // encart de texte mesuré sur chaque cadre (art/prompts/fenetres.mjs) : le type en italique en haut, les mots-clés
@@ -447,11 +488,24 @@ export class CardView extends Phaser.GameObjects.Container {
     if (!this.compact && c.collectible) parts.push(scene.add.image(0, hh - this.cardH * 0.035, RARITY_GEM[rar]).setDisplaySize(w * 0.15, w * 0.15));
 
     // Gemme de coût (cartes jouables, vue complète).
-    if (!this.compact && c.collectible) {
+    if (opts.bare) opts = { ...opts, noStats: true };
+    if (!this.compact && c.collectible && !opts.bare) {
       const gs = w * 0.31;
-      parts.push(scene.add.image(-hw + gs * 0.27, -hh + gs * 0.33, 'gemme_cout').setDisplaySize(gs, gs * 1.02));
-      this.costTxt = scene.add.text(-hw + gs * 0.27, -hh + gs * 0.38, String(c.cost), statStyle(Math.round(w * 0.15))).setOrigin(0.5);
-      parts.push(this.costTxt);
+      parts.push(this.pop(scene.add.image(-hw + gs * 0.27, -hh + gs * 0.33, 'gemme_cout').setDisplaySize(gs, gs)));
+      this.costTxt = scene.add.text(-hw + gs * 0.27, -hh + gs * 0.335, String(c.cost), statStyle(Math.round(w * 0.15))).setOrigin(0.5);
+      parts.push(this.pop(this.costTxt));
+    }
+
+    // Sort : badge violet à l'étoile à la place de l'ATQ, et baguette dans le médaillon du haut (vue complète),
+    // pour le distinguer d'un coup d'œil d'une créature
+    if (c.kind === 'spell' && !opts.noStats && scene.textures.exists('badge_sort')) {
+      const bs = w * (this.compact ? 0.31 : 0.28);
+      parts.push(this.pop(scene.add.image(-hw + bs * 0.26, hh - bs * 0.22, 'badge_sort').setDisplaySize(bs, bs)));
+      if (!this.compact && scene.textures.exists('i_baguette')) {
+        const { td, tx, ty, R } = medSpot(frameKey, w, this.cardH);
+        if (scene.textures.exists('medaillon')) parts.push(this.pop(scene.add.image(tx, ty, 'medaillon').setDisplaySize(td * R, td * R)));
+        parts.push(this.pop(scene.add.image(tx, ty, 'i_baguette').setDisplaySize(td * 0.98, td * 0.98)));
+      }
     }
 
     // Badges ATQ / PV.
@@ -462,25 +516,25 @@ export class CardView extends Phaser.GameObjects.Container {
       const fs = Math.round(w * (this.compact ? 0.17 : 0.14));
       // badge d'attaque = rôle : orange aux épées croisées (corps à corps), vert à l'arc (tir : à distance, sans riposte)
       const ranged = c.tags.some((t) => RANGED_TAGS.includes(t));
-      parts.push(scene.add.image(-hw + bs * 0.26, by, ranged ? 'badge_tir' : 'badge_atq').setDisplaySize(bs, bs));
+      parts.push(this.pop(scene.add.image(-hw + bs * 0.26, by, ranged ? 'badge_tir' : 'badge_atq').setDisplaySize(bs, bs)));
       // type dans le médaillon du cadre (vue complète) : arc = à distance, épée et hache = corps à corps
       const gs0 = w * 0.31;
       if (!this.compact) {
         // type d'attaque (arc = tir, épée et hache = corps à corps) : médaillon doré sur le bord haut,
         // juste à droite de la gemme de coût, au même endroit sur toutes les cartes
         // position et taille FIXES, identiques sur toutes les cartes ; médaillon doré unique (art/web/medaillon.webp)
-        const td = w * 0.13, tx = -hw + w * 0.31, ty = -hh + this.cardH * 0.105, key = 'medaillon', R = 1.22;
-        if (scene.textures.exists(key)) parts.push(scene.add.image(tx, ty, key).setDisplaySize(td * R, td * R));
-        parts.push(scene.add.image(tx, ty, ranged ? 'i_tir' : 'i_melee').setDisplaySize(td * 0.98, td * 0.98));
+        const { td, tx, ty, R } = medSpot(frameKey, w, this.cardH), key = 'medaillon';
+        if (scene.textures.exists(key)) parts.push(this.pop(scene.add.image(tx, ty, key).setDisplaySize(td * R, td * R)));
+        parts.push(this.pop(scene.add.image(tx, ty, ranged ? 'i_tir' : 'i_melee').setDisplaySize(td * 0.98, td * 0.98)));
       }
-      parts.push(scene.add.image(hw - bs * 0.26, by + bs * 0.06, 'badge_pv').setDisplaySize(bs * 0.98, bs * 0.9));   // un peu plus bas : la pointe du cœur alourdit le bas, sinon il paraît trop haut   // cœur, un peu plus large que haut
+      parts.push(this.pop(scene.add.image(hw - bs * 0.26, by + bs * 0.06, 'badge_pv').setDisplaySize(bs * 0.98, bs * 0.9)));   // un peu plus bas : la pointe du cœur alourdit le bas, sinon il paraît trop haut   // cœur, un peu plus large que haut
       this.atkTxt = scene.add.text(-hw + bs * 0.26, by, String(c.atk), statStyle(fs)).setOrigin(0.5);
       this.hpTxt = scene.add.text(hw - bs * 0.26, by + bs * 0.03, String(c.hp), statStyle(fs)).setOrigin(0.5);
-      parts.push(this.atkTxt);
+      parts.push(this.pop(this.atkTxt));
       // Armure : bouclier posé sur la goutte de PV (bien visible), masqué tant que la créature n'en a pas
       this.armorIcon = scene.add.image(hw - bs * 0.26, by - bs * 0.02, 'i_armure').setDisplaySize(bs * 1.3, bs * 1.3).setVisible(false);
-      parts.push(this.armorIcon);
-      parts.push(this.hpTxt);   // le chiffre reste au-dessus du bouclier
+      parts.push(this.pop(this.armorIcon));
+      parts.push(this.pop(this.hpTxt));   // le chiffre reste au-dessus du bouclier
       // Jour / Nuit : petites icônes collées au badge concerné (ATQ à gauche, PV à droite), côté intérieur de la carte,
       // empilées vers le haut s'il y en a deux ; « +1 » vert ou « −1 » rouge juste à côté (vue réduite : icône seule)
       for (const st of ['atk', 'hp'] as const) {
@@ -519,14 +573,14 @@ export class CardView extends Phaser.GameObjects.Container {
     if ((c.rarity === 'legendaire' || c.rarity === 'rare') && !opts.still) {
       const leg = c.rarity === 'legendaire';
       ensureFoil(scene);
-      const sheen = scene.add.tileSprite(0, 0, w * 0.92, this.cardH * 0.95, gold ? 'foil_gold' : leg ? 'foil_leg' : 'foil_rare').setBlendMode('ADD').setAlpha(gold ? 0.6 : leg ? 0.38 : 0.22);
+      const sheen = scene.add.tileSprite(0, 0, w * 0.92, this.cardH * 0.95, prism ? 'foil_prism' : gold ? 'foil_gold' : leg ? 'foil_leg' : 'foil_rare').setBlendMode('ADD').setAlpha(prism ? 0.55 : gold ? 0.6 : leg ? 0.38 : 0.22);
       sheen.tileScaleX = sheen.tileScaleY = w / 300;
       parts.splice(parts.indexOf(this.frame) + 1, 0, sheen);   // sur l'illustration et le cadre, sous badges et textes
       this.sheen = sheen;
-      scene.tweens.add({ targets: sheen, tilePositionX: { from: 0, to: 600 }, duration: leg ? 2600 : 4200, repeat: -1, delay: Math.random() * 1500 });
+      scene.tweens.add({ targets: sheen, tilePositionX: { from: 0, to: prism ? PRISM_GAP * 600 : 600 }, duration: prism ? 3000 * PRISM_GAP : leg ? 2600 : 4200, repeat: -1, delay: Math.random() * 1500 });
       if (leg) {
-        for (let k = 0; k < 5; k++) {
-          const st = scene.add.image((Math.random() - 0.5) * w * 0.8, (Math.random() - 0.5) * this.cardH * 0.85, 'spark').setBlendMode('ADD').setTint(0xfff0b0).setDisplaySize(w * 0.12, w * 0.12).setAlpha(0);
+        for (let k = 0; k < (prism ? 9 : 5); k++) {
+          const st = scene.add.image((Math.random() - 0.5) * w * 0.8, (Math.random() - 0.5) * this.cardH * 0.85, 'spark').setBlendMode('ADD').setTint(prism ? [0xffffff, 0xbff4ff, 0xfff2b8, 0xffc8f0][k % 4] : 0xfff0b0).setDisplaySize(w * 0.12, w * 0.12).setAlpha(0);
           parts.push(st);
           scene.tweens.add({ targets: st, alpha: { from: 0, to: 0.95 }, scale: { from: st.scale * 0.4, to: st.scale * 1.2 }, duration: 520, yoyo: true, repeat: -1, delay: Math.random() * 2400, repeatDelay: 900 + Math.random() * 1800,
             onRepeat: () => st.setPosition((Math.random() - 0.5) * w * 0.8, (Math.random() - 0.5) * this.cardH * 0.85) });
@@ -550,6 +604,7 @@ export class CardView extends Phaser.GameObjects.Container {
     const texts = rich.map((r) => scene.add.text(0, 0, r.str, style).setOrigin(0, 0.5));
     let fs = start, is = 0, pad = 0, gap = 0, heights: number[] = [];
     const anyPip = rich.some((r) => r.pip);
+    const leadSlot = (i: number) => rich[i].str.startsWith(SLOT);
     for (;;) {
       is = Math.round(fs * 1.2); pad = is * 0.2; gap = fs * 0.16;
       // sans icône d'effet, la ligne prend toute la largeur (pas de retrait vide à gauche)
@@ -571,13 +626,22 @@ export class CardView extends Phaser.GameObjects.Container {
       const p = rich[i].pip;
       if (p) out.push(pipIcon(scene, p, is, false).setPosition(x0 + is / 2, iy));
       // aucune icône de tête dans tout le bloc : lignes centrées (chaque ligne enroulée aussi) ; sinon, alignées sur le texte des autres
-      if (anyPip) t.setPosition(x0 + is + pad, cy);
+      // ligne sans icône d'effet qui commence par des icônes de stats (« ⚔+1 ❤+1 aux autres alliés ») : ses icônes
+      // prennent la colonne des icônes d'effet, pour que toutes les lignes partent du même bord
+      if (anyPip) t.setPosition(!p && leadSlot(i) ? x0 + is / 2 - this.slotW(t) * 0.45 : x0 + is + pad, cy);
       else t.setAlign('center').setOrigin(0.5, 0.5).setPosition(0, cy);
       out.push(t);
       if (rich[i].icons.length) out.push(...this.inlineIcons(t, rich[i].icons, fs));
       y += heights[i] + gap;
     });
     return out;
+  }
+
+  /** Largeur d'un emplacement d'icône (SLOT) dans la police du texte `t`. */
+  private slotW(t: Phaser.GameObjects.Text) {
+    measureCtx ??= document.createElement('canvas').getContext('2d');
+    measureCtx!.font = (t.style as unknown as { _font: string })._font;
+    return measureCtx!.measureText(SLOT).width;
   }
 
   /** Pose les icônes de stats sur les emplacements SLOT du texte `t` (origine 0 / 0,5, aligné à gauche). */
@@ -778,7 +842,8 @@ export class CardView extends Phaser.GameObjects.Container {
     glare.tileScaleX = glare.tileScaleY = w / 300;
     this.front.addAt(glare, this.front.getIndex(this.frame) + 1);
     // texture de rendu (marge pour le liseré et les badges qui débordent), à la résolution de l'écran
-    const R = RES, MW = w * 1.3, MH = h * 1.2, key = `tilt_${Math.random().toString(36).slice(2)}`;
+    const big = !this.compact && FULL_PRISM.has(this.card.id);   // prismatique : couronne et halo débordent bien plus haut
+    const R = RES, MW = w * (big ? 1.5 : 1.3), MH = h * (big ? 1.45 : 1.2), key = `tilt_${Math.random().toString(36).slice(2)}`;
     const dt = scene.textures.addDynamicTexture(key, Math.ceil(MW * R), Math.ceil(MH * R));
     if (!dt) return this;
     const N = 12, verts: number[] = [], idx: number[] = [];
@@ -790,6 +855,30 @@ export class CardView extends Phaser.GameObjects.Container {
     const mesh = scene.add.mesh2d(this.x, this.y, key, verts, idx, true).setDepth(this.depth);
     mesh.buildOrderedIndices(1, true);
     const zone = scene.add.zone(this.x, this.y, w, h).setDepth(this.depth + 1).setInteractive({ useHandCursor: true });
+    // icônes en relief (coût, type, ATQ, PV) : elles restent DANS la carte (même perspective qu'elle), mais leurs socles
+    // reçoivent une tranche de quelques millimètres (couches sombres décalées vers le bas à droite : lumière en haut à
+    // gauche) et une ombre portée ; selon l'angle, chaque icône glisse un peu au-dessus de son ombre (parallaxe)
+    const LIFT = w * 0.045, NL = 5, ex = w * 0.009, ey = w * 0.013;
+    const BASES = new Set(['gemme_cout', 'medaillon', 'badge_atq', 'badge_tir', 'badge_pv', 'badge_sort']);
+    const pops = this.pops.filter((o) => o.active && this.front.exists(o)) as (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[];
+    const items = pops.map((o) => {
+      const it = { o, bx: o.x, by: o.y, sh: null as Phaser.GameObjects.Image | null, layers: [] as Phaser.GameObjects.Image[] };
+      if (o instanceof Phaser.GameObjects.Image && BASES.has(o.texture.key)) {
+        const copy = (tint: number, a: number) => scene.add.image(o.x, o.y, o.texture.key, o.frame.name).setScale(o.scaleX, o.scaleY).setTint(tint).setTintMode(Phaser.TintModes.FILL).setAlpha(a);
+        it.sh = copy(0x000000, 0.4);
+        for (let l = 0; l < NL; l++) it.layers.push(copy(Phaser.Display.Color.GetColor(0x1a + ((0x5a - 0x1a) * l) / (NL - 1), 0x12 + ((0x44 - 0x12) * l) / (NL - 1), 0x08 + ((0x26 - 0x08) * l) / (NL - 1)), 1));
+        this.front.addAt([it.sh, ...it.layers], this.front.getIndex(o));   // sous l'icône
+      }
+      return it;
+    });
+    const placePops = (ax: number, ay: number) => {
+      const dx = LIFT * Math.sin(ay), dy = -LIFT * Math.sin(ax);   // décalage de l'icône au-dessus de son socle
+      for (const it of items) {
+        it.o.setPosition(it.bx + dx, it.by + dy);
+        it.sh?.setPosition(it.bx + ex * 2.4, it.by + ey * 2.4).setVisible(it.o.visible);
+        it.layers.forEach((im, l) => { const t = (NL - l) / NL; im.setPosition(it.bx + dx + ex * t, it.by + dy + ey * t).setVisible(it.o.visible); });
+      }
+    };
     // épaisseur (≈ 3 mm sur une vraie carte) : tranche dessinée couche par couche derrière la carte
     const edge = scene.add.graphics().setPosition(this.x, this.y).setDepth(this.depth - 0.5);
     const rar = this.card.rarity ?? 'commune';
@@ -825,6 +914,7 @@ export class CardView extends Phaser.GameObjects.Container {
       glare.tilePositionX = -ay * 420 + ax * 120; glare.tilePositionY = ax * 300;
       if (this.sheen) this.sheen.tilePositionY = ax * 200;
       // rendu de la carte dans la texture
+      placePops(ax, ay);
       this.front.setScale(R);
       dt.clear(); dt.draw(this.front, (MW * R) / 2, (MH * R) / 2); dt.render();
       this.front.setScale(1);
@@ -924,7 +1014,7 @@ export class CardView extends Phaser.GameObjects.Container {
 
 const KW_NAME: Record<string, string> = { raid: L('Raid', 'Charge'), venin: L('Venin', 'Venom'), perforant: L('Perforant', 'Piercing'), armure: L('Armure', 'Armor'), rempart: L('Rempart', 'Bulwark') };
 const KW_HELP: Record<string, string> = {
-  raid: L('attaque dès son arrivée', 'attacks as soon as it arrives'), venin: L('empoisonne ce qu’il blesse : −1 PV par tour pendant 3 tours', 'poisons what it wounds: −1 HP per turn for 3 turns'), perforant: L('l’excédent de dégâts touche le Cœur', 'excess damage hits the Heart'),
+  raid: L('attaque dès son arrivée', 'attacks as soon as it arrives'), venin: L('empoisonne ce qu’il blesse : −1 PV par tour pendant 3 tours', 'poisons what it wounds: −1 HP per turn for 3 turns'), perforant: L('l’excédent de dégâts traverse : la carte derrière, puis le Cœur', 'excess damage goes through: the card behind, then the Heart'),
   armure: L('absorbe entièrement le prochain dégât', 'fully absorbs the next damage'), rempart: L('doit être attaqué en premier', 'must be attacked first'),
 };
 
@@ -954,7 +1044,7 @@ export function showPreview(scene: Phaser.Scene, id: string, depth = 1000): () =
  *  elle est sélectionnée, les emplacements s'allument, on peut la poser directement).
  *  L'aperçu se ferme aussi au prochain appui n'importe où (sans bloquer ce geste) et si le système annule le
  *  toucher (appui long sur tablette : iOS / Android envoient souvent « touchcancel » au lieu du relâchement). */
-export function tapOrHold(obj: Phaser.GameObjects.GameObject, id: () => string, onTap: (afterHold?: boolean) => void, holdMs = 380, tapAfterHold = false) {
+export function tapOrHold(obj: Phaser.GameObjects.GameObject, id: () => string, onTap: (afterHold?: boolean) => void, holdMs = 380, tapAfterHold = false, preview?: () => () => void) {
   const scene = obj.scene;
   let timer: Phaser.Time.TimerEvent | null = null;
   let close: (() => void) | null = null;
@@ -962,7 +1052,7 @@ export function tapOrHold(obj: Phaser.GameObjects.GameObject, id: () => string, 
   const shut = () => { if (close) { close(); close = null; } };
   obj.on('pointerdown', (p: Phaser.Input.Pointer) => {
     down = true; moved = false; start = { x: p.worldX, y: p.worldY };
-    timer = scene.time.delayedCall(holdMs, () => { if (down && !moved) close = showPreview(scene, id()); });
+    timer = scene.time.delayedCall(holdMs, () => { if (down && !moved) close = preview ? preview() : showPreview(scene, id()); });
   });
   obj.on('pointermove', (p: Phaser.Input.Pointer) => { if (down && Math.hypot(p.worldX - start.x, p.worldY - start.y) > 14) { moved = true; timer?.remove(); shut(); } });
   const end = (tap: boolean) => {

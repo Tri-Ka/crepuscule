@@ -1,7 +1,8 @@
 // Trophées et classement (parties en ligne) : paliers de rang, valeur « déjà vue » pour animer le compteur de
 // l'accueil, et fenêtre « Classement » (top 100, ta place, progression vers le palier suivant).
 import { account, call } from './account.ts';
-import { shield } from './ui-dom.ts';
+import { pauseGame, resumeGame, shield } from './ui-dom.ts';
+import { openPlayerProfile } from './profile-link.ts';
 import { L, P } from '../i18n.ts';
 
 export interface Tier { id: string; name: string; min: number; color: string }
@@ -25,14 +26,9 @@ export const markTrophiesSeen = (n: number) => { try { localStorage.setItem(SEEN
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 const CSS = `
-#classement{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(8,9,14,.78);font-family:Nunito,system-ui,sans-serif}
-#classement .box{position:relative;isolation:isolate;width:min(560px,calc(100vw - 32px));max-height:92vh;display:flex;flex-direction:column;box-sizing:border-box;
-  border:34px solid transparent;border-image:url(art/amis_cadre.webp) 105 fill stretch;padding:4px 8px;color:#efe8d8;box-shadow:0 18px 40px rgba(0,0,0,.6)}
-#classement .box::before{content:'';position:absolute;inset:-6px;background:#151a26;border-radius:6px;z-index:-1}
-#classement h2{display:flex;align-items:center;justify-content:center;gap:10px;font:400 32px 'Lilita One',system-ui;margin:0 0 10px;color:#f0c24b}
-#classement h2 img{width:44px;height:44px}
+#classement{--cm-w:560px}
 #classement .moi{display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px;background:linear-gradient(#232a3a,#1a1f2c);border:2px solid #6b4a26;margin-bottom:10px}
-#classement .moi img{width:84px;height:84px;flex:none;filter:drop-shadow(0 4px 6px #0008)}
+#classement .moi img{width:84px;height:84px;flex:none}
 #classement .moi .t{flex:1;min-width:0}
 #classement .rang{font:400 26px 'Lilita One',system-ui}
 #classement .tr{display:flex;align-items:center;gap:6px;font:400 22px 'Lilita One',system-ui;color:#ffe08a}
@@ -44,6 +40,7 @@ const CSS = `
 #classement .list{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:120px}
 #classement .row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid #2a2418;font-weight:900}
 #classement .row.me{background:#3a2c12;border-radius:10px;border-bottom-color:transparent}
+#classement .row[data-prof]{cursor:pointer}#classement .row[data-prof]:hover{background:#2a2418;border-radius:10px}
 #classement .row .n{width:38px;text-align:right;font:400 20px 'Lilita One',system-ui;color:#b3ab98;flex:none}
 #classement .row.top1 .n{color:#ffd700}#classement .row.top2 .n{color:#d8dde6}#classement .row.top3 .n{color:#d98a4e}
 #classement .row img.e{width:34px;height:34px;flex:none}
@@ -55,7 +52,7 @@ const CSS = `
 #classement .onglets button.on{color:#3b2604;background:linear-gradient(#ffe08a,#e2a92f);box-shadow:inset 0 -3px 0 #a9701c}
 #classement .moi img{cursor:pointer}
 #classement .ligue{display:flex;align-items:center;gap:12px;padding:8px 10px;margin:4px 0;border-radius:14px;background:#1a1f2c;border:2px solid #2a2418}
-#classement .ligue img{width:60px;height:60px;flex:none;filter:drop-shadow(0 3px 4px #0008)}
+#classement .ligue img{width:60px;height:60px;flex:none}
 #classement .ligue .lt{flex:1;min-width:0}
 #classement .ligue .ln{font:400 24px 'Lilita One',system-ui;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #classement .ligue .ici{font:800 12px Nunito,system-ui;color:#3b2604;background:#f0c24b;border-radius:8px;padding:2px 7px}
@@ -63,25 +60,25 @@ const CSS = `
 #classement .ligue .v{display:flex;align-items:center;gap:4px;font:400 22px 'Lilita One',system-ui;color:#ffe08a}
 #classement .ligue .v img{width:24px;height:24px;filter:none}
 #classement .ligue.cur{border-color:#f0c24b;background:linear-gradient(#3a2c12,#2a2010);box-shadow:0 0 14px #f0c24b55}
-#classement .ligue.lock img{filter:grayscale(.85) brightness(.6)}
+#classement .ligue.lock img{opacity:.4}
 #classement .ligue.lock .ln{opacity:.6}
 #classement .vide,#classement .note{color:#9a927f;font-style:italic;text-align:center;padding:10px;font-size:14px}
-#classement .fermer{margin-top:12px;padding:10px 14px;border:0;border-radius:12px;font:400 20px 'Lilita One',system-ui;cursor:pointer;color:#efe8d8;
-  background:linear-gradient(#5a6070,#3a3f4c);box-shadow:inset 0 -3px 0 #262a33,0 3px 0 #11141b}`;
+`;
 
 /** Fenêtre « Classement ». */
 export async function openRanking(startTab?: 'joueurs' | 'ligues') {
   if (document.getElementById('classement')) return;
   const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'classement'; document.body.appendChild(wrap);
+  const wrap = document.createElement('div'); wrap.id = 'classement'; wrap.className = 'cm'; document.body.appendChild(wrap);
   shield(wrap);
-  const close = () => { wrap.remove(); css.remove(); window.removeEventListener('keydown', onKey); };
+  pauseGame();
+  const close = () => { if (!wrap.isConnected) return; wrap.remove(); css.remove(); window.removeEventListener('keydown', onKey); resumeGame(); };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
   window.addEventListener('keydown', onKey);
   wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
-  wrap.innerHTML = `<div class="box"><h2><img src="art/i_classement.webp" alt="">${L('Classement', 'Leaderboard')}</h2><div class="corps"><div class="vide">${L('Chargement…', 'Loading…')}</div></div>
-    <button class="fermer">${L('Fermer', 'Close')}</button></div>`;
-  (wrap.querySelector('.fermer') as HTMLElement).addEventListener('click', close);
+  wrap.innerHTML = `<div class="box"><h2><img src="art/i_classement.webp" alt="">${L('Classement', 'Leaderboard')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="corps"><div class="vide">${L('Chargement…', 'Loading…')}</div></div>
+    <button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
+  wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
   const body = wrap.querySelector('.corps') as HTMLElement;
   body.style.cssText = 'display:flex;flex-direction:column;min-height:0;flex:1';
   const r = await call('ranking').catch(() => null);
@@ -97,7 +94,7 @@ export async function openRanking(startTab?: 'joueurs' | 'ligues') {
       <div class="barre"><i style="width:${pct}%"></i></div>
       <div class="suiv">${nx ? L(`Encore ${nx.min - me.trophies} trophées pour ${nx.name}`, `${nx.min - me.trophies} more ${P(nx.min - me.trophies, '', '', 'trophy', 'trophies')} to reach ${nx.name}`) : L('Ligue la plus haute atteinte', 'Top league reached')}</div></div></div>
     <div class="onglets"><button data-o="joueurs" class="on">${L('Joueurs', 'Players')}</button><button data-o="ligues">${L('Ligues', 'Leagues')}</button></div>
-    <div class="list" data-p="joueurs">${top.length ? top.map((x, i) => `<div class="row ${x.pseudo === account.pseudo ? 'me' : ''} ${i < 3 ? `top${i + 1}` : ''}">
+    <div class="list" data-p="joueurs">${top.length ? top.map((x, i) => `<div class="row ${x.pseudo === account.pseudo ? 'me' : ''} ${i < 3 ? `top${i + 1}` : ''}" data-prof="${esc(x.pseudo)}" role="button" tabindex="0" title="${L(`Voir le profil de ${esc(x.pseudo)}`, `See ${esc(x.pseudo)}’s profile`)}">
       <span class="n">${i + 1}</span><img class="e" src="art/rang_${tierOf(x.trophies).id}.webp" alt=""><span class="p">${esc(x.pseudo)}</span>
       <span class="v"><img src="art/i_trophee.webp" alt="">${x.trophies}</span></div>`).join('') : `<div class="vide">${L('Personne n’est encore classé.', 'Nobody is ranked yet.')}</div>`}</div>
     <div class="list" data-p="ligues" hidden>${[...TIERS].reverse().map((x) => {
@@ -115,5 +112,7 @@ export async function openRanking(startTab?: 'joueurs' | 'ligues') {
   };
   body.querySelectorAll<HTMLElement>('[data-o]').forEach((b) => b.addEventListener('click', () => show(b.dataset.o!)));
   (body.querySelector('.moi img') as HTMLElement).addEventListener('click', () => show('ligues'));
+  // toucher un joueur : son profil (hauts faits, trophées)
+  body.querySelectorAll<HTMLElement>('[data-prof]').forEach((r) => r.addEventListener('click', () => { close(); openPlayerProfile(r.dataset.prof!); }));
   if (startTab) show(startTab);
 }

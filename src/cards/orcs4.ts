@@ -115,7 +115,7 @@ export const ORCS4 = [
   // la chamane chasse à coups de bâton toute la piétaille ennemie
   c('mere_baton', 'Mère Bâton, la chamane', 5, 4, 4, { tags: ['chaman'], onPlay: [{ t: 'bounceAllEnemies', maxCost: 2 }] }),
   c('vashka', 'Vashka, reine des wargs', 5, 4, 4, { tags: ['bete'], kw: ['raid'], onPlay: [{ t: 'summon', id: sid('louveteau'), n: 1 }] }),
-  s('pluie_haches', 'Pluie de haches', 5, 'none', [{ t: 'hitAllEnemies', n: 2 }, { t: 'hurtHeart', n: 1 }]),
+  s('pluie_haches', 'Pluie de haches', 6, 'none', [{ t: 'hitAllEnemies', n: 2 }, { t: 'hurtHeart', n: 1 }]),
 
   // ----- 6 -----
   c('bouldok', 'Bouldok, le Colosse des cavernes', 6, 6, 7, { tags: ['brute'], kw: ['rempart'] }),

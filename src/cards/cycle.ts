@@ -9,6 +9,16 @@ import { CYCLE_SQUELETTES4 } from './squelettes4.ts';
 import { CYCLE_ELFES4 } from './elfes4.ts';
 import { CYCLE_NAINS4 } from './nains4.ts';
 import { CYCLE_DEMONS4 } from './demons4.ts';
+import { CYCLE_HUMAINS5 } from './humains5.ts';
+import { CYCLE_ORCS5 } from './orcs5.ts';
+import { CYCLE_SQUELETTES5 } from './squelettes5.ts';
+import { CYCLE_ELFES5 } from './elfes5.ts';
+import { CYCLE_NAINS5 } from './nains5.ts';
+import { CYCLE_DEMONS5 } from './demons5.ts';
+import { CYCLE_FEES2 } from './fees2.ts';
+import { CYCLE_SAURIENS2 } from './sauriens2.ts';
+import { CYCLE_PIRATES2 } from './pirates2.ts';
+import { CYCLE_DRAGONS2 } from './dragons2.ts';
 
 type Cyc = ['atk' | 'hp', number, 'day' | 'night'];
 export const CARD_CYCLE: Record<string, Cyc> = {
@@ -59,6 +69,8 @@ export const CARD_CYCLE: Record<string, Cyc> = {
   de_lanceur_flammes: ['atk', 1, 'day'],
   // extension « 4 »
   ...CYCLE_HUMAINS4, ...CYCLE_ORCS4, ...CYCLE_SQUELETTES4, ...CYCLE_ELFES4, ...CYCLE_NAINS4, ...CYCLE_DEMONS4,
+  // extension « 5 »
+  ...CYCLE_HUMAINS5, ...CYCLE_ORCS5, ...CYCLE_SQUELETTES5, ...CYCLE_ELFES5, ...CYCLE_NAINS5, ...CYCLE_DEMONS5, ...CYCLE_FEES2, ...CYCLE_SAURIENS2, ...CYCLE_PIRATES2, ...CYCLE_DRAGONS2,
 };
 
 /** Cartes à double effet : un bonus d'un côté du cycle, un malus de l'autre (créatures très liées au soleil ou à la lune). */

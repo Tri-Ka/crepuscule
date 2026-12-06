@@ -89,6 +89,53 @@ export function stats(days = 14) {
   return { since, perDay, totals, active: active.size };
 }
 
+/** Compteurs de parties d'un joueur tirés du journal (toutes ses parties déclarées ou jouées en ligne), pour son
+ *  profil : parties, victoires, défaites, en ligne, série record, victoires par faction et par héros, victoires éclair. */
+export function playerGameStats(pseudo) {
+  const key = keyOf(pseudo), list = [];
+  scan((e) => { if (e.type === 'game' && String(e.pseudo ?? '').toLowerCase() === key) list.push(e); });
+  const s = { games: 0, wins: 0, losses: 0, onlineWins: 0, bestStreak: 0, fastWins: 0, factionWins: {}, heroWins: {} };
+  let streak = 0;
+  for (const e of list.reverse()) {   // du plus ancien au plus récent (séries)
+    s.games++;
+    if (e.result === 'victoire') {
+      s.wins++; streak++; s.bestStreak = Math.max(s.bestStreak, streak);
+      if (e.mode === 'en ligne') s.onlineWins++;
+      if (e.faction) s.factionWins[e.faction] = (s.factionWins[e.faction] ?? 0) + 1;
+      if (e.hero) s.heroWins[e.hero] = (s.heroWins[e.hero] ?? 0) + 1;
+      if (Number(e.turns) <= 6 && e.reason === 'cœur') s.fastWins++;
+    } else { if (e.result === 'défaite') s.losses++; streak = 0; }
+  }
+  return s;
+}
+
+/** Campagne : parties contre chaque héros (adversaire) sur tout le journal — jouées, gagnées / perdues par le joueur,
+ *  joueurs distincts, dernière partie. */
+export function campaignStats() {
+  const by = {};
+  scan((e) => {
+    if (e.type !== 'game' || !e.campaign || !e.oppHero) return;
+    const h = (by[e.oppHero] ??= { hero: e.oppHero, faction: e.oppFaction, played: 0, wins: 0, losses: 0, draws: 0, players: new Set(), last: e.at });
+    h.played++;
+    if (e.result === 'victoire') h.wins++; else if (e.result === 'défaite') h.losses++; else h.draws++;
+    if (e.pseudo) h.players.add(String(e.pseudo).toLowerCase());
+  });
+  return Object.values(by).map((h) => ({ ...h, players: h.players.size }));
+}
+
+/** Mode Défi : bilan par défi (id de src/challenges.ts), sur tout le journal. */
+export function challengeStats() {
+  const by = {};
+  scan((e) => {
+    if (e.type !== 'game' || !e.challenge) return;
+    const h = (by[e.challenge] ??= { id: e.challenge, played: 0, wins: 0, losses: 0, draws: 0, players: new Set(), winners: new Set(), last: e.at });
+    h.played++;
+    if (e.result === 'victoire') { h.wins++; if (e.pseudo) h.winners.add(String(e.pseudo).toLowerCase()); } else if (e.result === 'défaite') h.losses++; else h.draws++;
+    if (e.pseudo) h.players.add(String(e.pseudo).toLowerCase());
+  });
+  return Object.values(by).map((h) => ({ ...h, players: h.players.size, winners: h.winners.size }));
+}
+
 /** Tous les événements d'un type, du plus ancien au plus récent (migrations). */
 export function eventsAsc(type) {
   const out = [];

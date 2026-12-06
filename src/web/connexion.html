@@ -1,0 +1,57 @@
+<!-- Connexion obligatoire : avant de lancer le jeu (window.crepBoot, voir build-web.mjs), on vérifie qu'internet répond
+     (version.txt sans cache, 6 s max). Sinon : écran « Connexion internet requise », nouvel essai au retour du réseau
+     (événement online), toutes les 5 s, ou au bouton « Réessayer ». Insérée par build-web.mjs au début de <body>. -->
+<style>
+#crep-net{position:fixed;inset:0;z-index:1001;display:none;align-items:center;justify-content:center;background:#0b0d14;font-family:'Lilita One',system-ui}
+#crep-net.on{display:flex}
+#crep-net .box{width:min(86vw,420px);box-sizing:border-box;padding:26px 22px 22px;border-radius:24px;text-align:center;color:#f3ead8;
+  background:linear-gradient(#1d2231,#131722);border:4px solid #f0c24b;box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 0 2px #5a4310}
+#crep-net .ico{font-size:54px;line-height:1;margin-bottom:8px}
+#crep-net h2{margin:0 0 8px;font-weight:400;font-size:28px;color:#f0c24b}
+#crep-net p{margin:0 0 18px;font:700 16px/1.4 'Nunito',system-ui;color:#d8cfbd}
+#crep-net button{display:block;width:100%;padding:14px;border:0;border-radius:16px;font:400 23px 'Lilita One',system-ui;color:#3b2604;
+  background:linear-gradient(#ffd96a,#e9a21f);box-shadow:inset 0 -4px 0 #a8650c,0 4px 0 #3b2604}
+#crep-net button:disabled{opacity:.6}
+</style>
+<div id="crep-net" role="dialog" aria-modal="true"><div class="box"><div class="ico">📡</div><h2></h2><p></p><button type="button"></button></div></div>
+<script>
+(function () {
+  var el = document.getElementById('crep-net'), en = document.documentElement.lang === 'en';
+  el.querySelector('h2').textContent = en ? 'Internet connection required' : 'Connexion internet requise';
+  el.querySelector('p').textContent = en ? 'Crépuscule needs the internet to load (account, saves, online duels). Turn on Wi-Fi or mobile data: the game starts as soon as the connection is back.'
+    : 'Crépuscule a besoin d’internet pour se charger (compte, sauvegardes, duels en ligne). Active le Wi-Fi ou les données mobiles : le jeu se lance dès que la connexion revient.';
+  var btn = el.querySelector('button'), label = en ? 'Try again' : 'Réessayer';
+  btn.textContent = label;
+  var waiting = null, timer = 0;
+  function probe() {
+    return new Promise(function (ok) {
+      if (navigator.onLine === false) { ok(false); return; }
+      var done = false, t = setTimeout(function () { if (!done) { done = true; ok(false); } }, 6000);
+      fetch('version.txt?net=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!done) { done = true; clearTimeout(t); ok(r.ok); } })
+        .catch(function () { if (!done) { done = true; clearTimeout(t); ok(false); } });
+    });
+  }
+  function check() {
+    if (!waiting) return;
+    btn.disabled = true; btn.textContent = en ? 'Checking…' : 'Vérification…';
+    probe().then(function (ok) {
+      btn.disabled = false; btn.textContent = label;
+      if (!ok || !waiting) return;
+      var go = waiting; waiting = null; clearInterval(timer);
+      el.className = '';
+      go();
+    });
+  }
+  btn.onclick = check;
+  addEventListener('online', check);
+  /** Lance go() une fois internet joignable (tout de suite si c'est déjà le cas). */
+  window.crepNeedNet = function (go) {
+    probe().then(function (ok) {
+      if (ok) { go(); return; }
+      waiting = go; el.className = 'on';
+      clearInterval(timer); timer = setInterval(check, 5000);
+    });
+  };
+})();
+</script>

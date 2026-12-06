@@ -15,6 +15,7 @@
 // Lancement : node server/index.mjs   (PORT et IP lus dans l'environnement ; alwaysdata les fournit)
 
 import http from 'node:http';
+import zlib from 'node:zlib';
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
@@ -24,7 +25,7 @@ import { applyAction, cloneState, mulberry32, mulligan, newGame } from '../src/e
 import { isValidDeck } from '../src/sim.ts';
 import { CARD_BY_ID } from '../src/cards/index.ts';
 import { HERO_BY_ID } from '../src/heroes.ts';
-import { eventsAsc, initJournal, logEvent, playerTotals, readEvents, stats } from './journal.mjs';
+import { campaignStats, challengeStats, eventsAsc, playerGameStats, initJournal, logEvent, playerTotals, readEvents, stats } from './journal.mjs';
 import { codeMail, initMail, mailEnabled, sendMail } from './mail.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +33,9 @@ const DIST = path.join(ROOT, 'dist');
 const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
 const USERS = path.join(DATA, 'users');
 const ROOMS = path.join(DATA, 'rooms');
+const SAVES = path.join(DATA, 'saves');   // historique des sauvegardes : DATA_DIR/saves/<pseudo>/<date>.json
 mkdirSync(USERS, { recursive: true });
+mkdirSync(SAVES, { recursive: true });
 mkdirSync(ROOMS, { recursive: true });
 initJournal(DATA);
 initMail(DATA);
@@ -58,6 +61,20 @@ const fileOf = (pseudo) => path.join(USERS, `${encodeURIComponent(keyOf(pseudo))
 
 function readUser(pseudo) {
   try { return JSON.parse(readFileSync(fileOf(pseudo), 'utf8')); } catch { return null; }
+}
+/** Garde une copie de la sauvegarde d'un compte avant de la remplacer (au plus une toutes les 10 min, les 60 dernières) :
+ *  une sauvegarde écrasée par erreur se retrouve dans DATA_DIR/saves/<pseudo>/. */
+function keepSaveHistory(u) {
+  if (!u.save || !Object.keys(u.save).length) return;
+  const dir = path.join(SAVES, String(u.pseudo).toLowerCase().replace(/[^a-z0-9_-]/g, '_'));
+  try {
+    mkdirSync(dir, { recursive: true });
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+    const last = files[files.length - 1];
+    if (last && Date.now() - statSync(path.join(dir, last)).mtimeMs < 10 * 60_000) return;
+    writeFileSync(path.join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}.json`), JSON.stringify({ ver: u.saveVer ?? 0, savedAt: u.savedAt ?? null, save: u.save }));
+    for (const f of files.slice(0, Math.max(0, files.length + 1 - 60))) rmSync(path.join(dir, f), { force: true });
+  } catch { /* l'historique ne doit jamais bloquer une sauvegarde */ }
 }
 function writeUser(u) {
   const f = fileOf(u.pseudo), tmp = `${f}.tmp`;
@@ -233,7 +250,7 @@ async function api(req, res, route) {
     writeUser(u);
     logEvent(route, u.pseudo, { ip, device: deviceOf(req) });
     if (code) mailCode(req, u, 'verify', u.email, code);
-    return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save });
+    return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save, ver: u.saveVer ?? 0 });
   }
 
   // ----- inscription : pseudo / adresse libres ? (vérifié pendant la saisie) -----
@@ -271,7 +288,7 @@ async function api(req, res, route) {
     const secret = newToken(u);
     touch(u, req); writeUser(u);
     logEvent('recover', u.pseudo, { ip, device: deviceOf(req), by: 'email' });
-    return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save });
+    return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save, ver: u.saveVer ?? 0 });
   }
 
   // ----- mot de passe oublié : question secrète -----
@@ -296,7 +313,7 @@ async function api(req, res, route) {
     const secret = newToken(u);
     touch(u, req); writeUser(u);
     logEvent('recover', u.pseudo, { ip, device: deviceOf(req) });
-    return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save });
+    return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save, ver: u.saveVer ?? 0 });
   }
 
   const auth = userFromAuth(req);
@@ -307,16 +324,25 @@ async function api(req, res, route) {
     touch(u, req);
     writeUser(u);
     logEvent('session', u.pseudo, { ip, device: deviceOf(req) });
-    return send(res, 200, { ...me(u), trophies: u.trophies ?? 0, save: u.save });
+    return send(res, 200, { ...me(u), trophies: u.trophies ?? 0, save: u.save, ver: u.saveVer ?? 0 });
   }
+  // pouls du jeu (toutes les 20 s) : version actuelle de la sauvegarde ; plus récente que la sienne, le jeu la recharge
+  if (route === 'ver') return send(res, 200, { ver: u.saveVer ?? 0 });
   if (route === 'event' && req.method === 'POST') return clientEvent(req, res, u);
   if (route === 'save' && req.method === 'PUT') {
-    const { save } = await readBody(req);
+    // la sauvegarde du serveur est la seule qui compte : on n'accepte une nouvelle version que si elle part de la
+    // version actuelle (`ver`). Un onglet ou un appareil resté sur une version plus ancienne (ou un ancien client sans
+    // `ver`) est refusé (409) et doit recharger : il ne peut plus écraser une progression plus récente.
+    const { save, ver } = await readBody(req);
     if (!save || typeof save !== 'object' || JSON.stringify(save).length > MAX_SAVE) return send(res, 400, { error: tr(req, 'Sauvegarde invalide.', 'Invalid save.') });
+    const cur = u.saveVer ?? 0;
+    if (ver !== cur) return send(res, 409, { error: tr(req, 'Ta progression a changé ailleurs (autre onglet ou appareil).', 'Your progress changed elsewhere (another tab or device).'), ver: cur });
+    keepSaveHistory(u);
     u.save = save;
+    u.saveVer = cur + 1;
     u.savedAt = new Date().toISOString();
     writeUser(u);
-    return send(res, 200, { ok: true });
+    return send(res, 200, { ok: true, ver: u.saveVer });
   }
   // ----- amis : liste, demandes, présence, invitations en duel -----
   if (route === 'friends' && req.method === 'POST') {
@@ -437,6 +463,19 @@ async function api(req, res, route) {
     mailCode(req, u, 'verify', e, code);
     return send(res, 200, me(u));
   }
+  // profil public d'un joueur (hauts faits, trophées de campagne) : compteurs, héros battus, cartes possédées
+  if (route === 'profile' && req.method === 'GET') {
+    const who = readUser(String(new URL(req.url, 'http://x').searchParams.get('pseudo') ?? ''));
+    if (!who || who.banned) return send(res, 404, { error: tr(req, 'Joueur introuvable.', 'Player not found.') });
+    const sv = who.save ?? {}, st = parse(sv['crepuscule.stats'], null);
+    if (st) delete st.seen;
+    const beaten = { ...(parse(sv['crepuscule.campagne'], {})?.beaten ?? {}), ...(parse(sv['crepuscule.campagne2'], {})?.beaten ?? {}) };
+    return send(res, 200, { pseudo: who.pseudo, trophies: who.trophies ?? 0, created: who.created ?? null, friends: (who.friends ?? []).length,
+      stats: st, journal: playerGameStats(who.pseudo), history: parse(sv[HIST], []), beaten, owned: parse(sv[COLL], null)?.owned ?? {},
+      showcase: typeof sv['crepuscule.vitrine'] === 'string' ? sv['crepuscule.vitrine'].slice(0, 80) : null,
+      title: typeof sv['crepuscule.titre'] === 'string' ? sv['crepuscule.titre'].slice(0, 40) : null,
+      challenges: parse(sv['crepuscule.defis'], {})?.won ?? {} });
+  }
   if (route === 'ranking' && req.method === 'GET') {
     const all = getRanking(), pos = all.findIndex((x) => x.pseudo === u.pseudo);
     return send(res, 200, { top: all.slice(0, 100), total: all.length, me: { pseudo: u.pseudo, trophies: u.trophies ?? 0, best: u.bestTrophies ?? 0, rank: pos >= 0 ? pos + 1 : null } });
@@ -490,12 +529,19 @@ async function clientEvent(req, res, u) {
     const cards = (Array.isArray(b.cards) ? b.cards : []).slice(0, 10).filter((c) => CARD_BY_ID[c?.id])
       .map((c) => ({ id: c.id, rarity: str(c.rarity, 12), isNew: !!c.isNew }));
     ev = { kind: str(b.kind, 20), price: int(b.price), ...(b.daily ? { daily: true } : {}), cards, gemsAfter: int(b.gemsAfter) };
+  } else if (b.type === 'quest') {
+    ev = { kind: str(b.kind, 20), gems: int(b.gems), gemsAfter: int(b.gemsAfter) };
   } else if (b.type === 'sell') {
     if (!CARD_BY_ID[b.card]) return send(res, 400, { error: tr(req, 'Carte inconnue.', 'Unknown card.') });
     ev = { card: b.card, price: int(b.price), gemsAfter: int(b.gemsAfter) };
+  } else if (b.type === 'gift') {
+    if (!CARD_BY_ID[b.card]) return send(res, 400, { error: tr(req, 'Carte inconnue.', 'Unknown card.') });
+    ev = { card: b.card, reason: str(b.reason, 20) };
   }
   if (!ev) return send(res, 400, { error: tr(req, 'Événement inconnu.', 'Unknown event.') });
-  const trophies = b.type === 'game' ? botTrophies(u, ev) : null;
+  if (b.type === 'game' && b.campaign) ev.campaign = true;
+  if (b.type === 'game' && typeof b.challenge === 'string') ev.challenge = b.challenge.slice(0, 40);
+  const trophies = b.type === 'game' && !b.campaign && !b.challenge ? botTrophies(u, ev) : null;   // campagne et défis : pas de trophées
   if (trophies) ev.trophies = trophies.delta;
   logEvent(b.type, u.pseudo, ev);
   return send(res, 200, { ok: true, trophies });
@@ -611,6 +657,8 @@ function logRoomEnd(r) {
 //   GET  /api/admin/user?pseudo=          → {user: fiche, totals: bilan tiré du journal}
 //   GET  /api/admin/events?type=&pseudo=&offset=&limit= → {events: [une page], total}   (10 par page par défaut, 100 au plus)
 //   GET  /api/admin/stats                 → compteurs des 14 derniers jours
+//   GET  /api/admin/campaign              → {heroes: [par héros de campagne : parties, victoires, défaites, joueurs]}
+//   GET  /api/admin/challenges            → {challenges: [par défi : parties, victoires, défaites, joueurs, vainqueurs]}
 //   POST /api/admin/role     {pseudo, role: 'admin'|'joueur'}
 //   POST /api/admin/ban      {pseudo, banned: bool, reason?}
 //   POST /api/admin/kick     {pseudo}            ferme toutes ses sessions
@@ -664,6 +712,8 @@ async function adminApi(req, res, route, admin, url) {
         limit: Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 10)),
       }));
     }
+    if (route === 'campaign') return send(res, 200, { heroes: campaignStats() });
+    if (route === 'challenges') return send(res, 200, { challenges: challengeStats() });
     if (route === 'stats') {
       const users = allUsers();
       return send(res, 200, { ...stats(14), accounts: users.length, admins: users.filter(isAdmin).length, banned: users.filter((u) => u.banned).length });
@@ -703,8 +753,10 @@ async function adminApi(req, res, route, admin, url) {
     if (!coll) return send(res, 409, { error: 'Ce compte n’a pas encore de sauvegarde.' });
     const before = coll.gems;
     coll.gems = n;
+    keepSaveHistory(u);
     u.save[COLL] = JSON.stringify(coll);
-    u.save[STAMP] = String(Date.now());   // la sauvegarde du compte devient la plus récente
+    u.save[STAMP] = String(Date.now());
+    u.saveVer = (u.saveVer ?? 0) + 1;      // nouvelle version : un jeu ouvert sur l'ancienne est refusé et recharge celle-ci
     if (!self) u.tokens = [];              // le joueur se reconnecte et recharge cette sauvegarde
     writeUser(u); note('gemmes', { before, after: n });
   } else if (route === 'delete') {
@@ -796,6 +848,8 @@ function makeRoom(u, deck, hero) {
   return r;
 }
 
+const EMOTES = ['salut', 'bravo', 'merci', 'oups', 'wow', 'grr', 'attends', 'hein'];
+
 async function roomApi(req, res, route, u, url) {
   if (route === 'prepare' && req.method === 'POST') {
     // l'invité a accepté et prépare son armée : l'invitation reste valable, l'hôte est prévenu
@@ -854,7 +908,8 @@ async function roomApi(req, res, route, u, url) {
     const v = Number(url.searchParams.get('v') ?? -1);
     if (r.status === 'mulligan' && Date.now() - r.mullAt > 90_000) { endMulligan(r, true); saveRoom(r); }
     checkTurnClock(r);   // serveur redémarré entre-temps : le tour dépassé est fini ici
-    if (r.version <= v) {
+    const e = Number(url.searchParams.get('e') ?? -1);   // dernière émote vue : une nouvelle émote réveille aussi l'attente
+    if (r.version <= v && (r.emoteN ?? 0) <= e) {
       await new Promise((resolve) => { const l = waiters.get(code) ?? []; l.push(resolve); waiters.set(code, l); setTimeout(resolve, 20000); });
     }
     const out = pub(r, u.pseudo);
@@ -862,7 +917,21 @@ async function roomApi(req, res, route, u, url) {
     if (v < 1 && r.start) out.start = r.start;              // état initial (après mulligans)
     out.actions = r.actions.slice(Math.max(0, v - 1));       // coups joués depuis la version v
     out.from = Math.max(1, v);
+    out.emotes = r.emotes ?? [];
     return send(res, 200, out);
+  }
+  if (route === 'emote' && req.method === 'POST') {
+    // émote (bulle « Bien joué ! »…) : n'entre pas dans les coups ; 1 toutes les 2,5 s par joueur
+    const { id } = await readBody(req);
+    if (!EMOTES.includes(id) || r.status !== 'playing' || seat === null) return send(res, 400, { error: tr(req, 'Émote refusée.', 'Emote refused.') });
+    const now = Date.now();
+    r.emoteAt ??= [0, 0];
+    if (now - r.emoteAt[seat] < 2500) return send(res, 429, { error: tr(req, 'Doucement !', 'Easy there!') });
+    r.emoteAt[seat] = now;
+    r.emoteN = (r.emoteN ?? 0) + 1;
+    r.emotes = [...(r.emotes ?? []).slice(-5), { seat, id, n: r.emoteN }];
+    saveRoom(r);
+    return send(res, 200, { ok: true });
   }
   if (route === 'cancel' && req.method === 'POST') {
     if (r.status !== 'waiting' || r.players[0].pseudo !== u.pseudo) return send(res, 409, { error: tr(req, 'Impossible d’annuler.', 'Can’t cancel.') });
@@ -898,13 +967,29 @@ function serveStatic(req, res, urlPath) {
   if (/^\/[a-z-]+$/.test(rel) && existsSync(path.join(DIST, `${rel}.html`))) rel = `${rel}.html`;   // adresses courtes : /regles, /admin
   const file = path.normalize(path.join(DIST, rel));
   if (!file.startsWith(DIST) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404); return res.end('Introuvable'); }
-  const ext = path.extname(file).toLowerCase();
-  res.writeHead(200, {
-    'Content-Type': MIME[ext] ?? 'application/octet-stream',
-    'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=604800',
-  });
+  const ext = path.extname(file).toLowerCase(), st = statSync(file);
+  // ETag : une page déjà en cache n'est pas retéléchargée (le jeu fait 2,4 Mo) tant qu'elle n'a pas changé
+  const etag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+  const head = { 'Content-Type': MIME[ext] ?? 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=604800', ETag: etag, Vary: 'Accept-Encoding' };
+  if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
+  // texte (page, scripts, données) compressé en brotli ou gzip, gardé en mémoire tant que le fichier ne change pas
+  const enc = String(req.headers['accept-encoding'] ?? ''), algo = /\bbr\b/.test(enc) ? 'br' : /\bgzip\b/.test(enc) ? 'gzip' : '';
+  if (algo && COMPRESSIBLE.has(ext) && st.size > 1024) {
+    const key = `${file}|${algo}`;
+    let hit = ZCACHE.get(key);
+    if (!hit || hit.etag !== etag) {
+      const raw = readFileSync(file);
+      const body = algo === 'br' ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }) : zlib.gzipSync(raw, { level: 9 });
+      ZCACHE.set(key, hit = { etag, body });
+    }
+    res.writeHead(200, { ...head, 'Content-Encoding': algo, 'Content-Length': hit.body.length });
+    return res.end(hit.body);
+  }
+  res.writeHead(200, { ...head, 'Content-Length': st.size });
   createReadStream(file).pipe(res);
 }
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt', '.webmanifest']);
+const ZCACHE = new Map();
 
 try { migrateTrophies(); } catch (e) { console.error('migration trophées :', e?.message ?? e); }
 

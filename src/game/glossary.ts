@@ -4,7 +4,7 @@
 import { L } from '../i18n.ts';
 import { shield } from './ui-dom.ts';
 import { CONFIG } from '../config.ts';
-import { LOSS_GEMS, PACK_PRICE, REFUND, WIN_GEMS } from './collection.ts';
+import { PACK_PRICE, REFUND, WIN_GEMS } from './collection.ts';
 
 interface Term { name: string; icon?: string; text: string }
 const C = CONFIG;
@@ -42,14 +42,14 @@ const SECTIONS: [string, Term[]][] = [
     { name: L('Rempart', 'Bulwark'), icon: 'i_rempart', text: L('Doit être abattu avant les autres créatures, au corps à corps comme au tir : en 1re ligne, avant toutes les autres (2e ligne comprise) ; en 2e ligne, avant les autres de la 2e ligne. Sur n’importe quelle ligne, il protège le Cœur : tant qu’il est en jeu, personne ne peut viser le Cœur.', 'Must be taken down before other creatures, by melee and ranged attacks alike: in the front row, before all others (back row included); in the back row, before the other back-row ones. In either row, it guards the Heart: while it is in play, nobody can target the Heart.') },
     { name: L('Armure', 'Armor'), icon: 'i_armure', text: L('Absorbe entièrement le prochain dégât reçu, puis disparaît.', 'Fully absorbs the next damage taken, then disappears.') },
     { name: L('Venin / poison', 'Venom / poison'), icon: 'badge_poison', text: L(`Empoisonne : −1 PV par tour pendant ${C.POISON_TURNS} tours. Sans effet sur une créature en Armure.`, `Poisons: −1 HP per turn for ${C.POISON_TURNS} turns. No effect on a creature with Armor.`) },
-    { name: L('Perforant', 'Piercing'), icon: 'i_perforant', text: L('Si l’attaque dépasse les PV de la cible, le surplus touche le Cœur adverse (1 PV).', 'If the attack exceeds the target’s HP, the excess hits the enemy Heart (1 HP).') },
+    { name: L('Perforant', 'Piercing'), icon: 'i_perforant', text: L('Si l’attaque dépasse les PV de la cible, le surplus traverse : il frappe la créature de 2e ligne juste derrière, puis, s’il en reste, le Cœur adverse (1 PV). Une Armure arrête le coup.', 'If the attack exceeds the target’s HP, the excess goes through: it hits the back-row creature right behind, then, if any is left, the enemy Heart (1 HP). Armor stops it.') },
     { name: L('À l’entrée', 'On play'), text: L('Effet déclenché quand la carte est posée.', 'Effect triggered when the card is played.') },
     { name: L('À la mort', 'On death'), icon: 'i_mort', text: L('Effet déclenché quand la créature meurt.', 'Effect triggered when the creature dies.') },
     { name: L('Invoquer', 'Summon'), icon: 'i_amis', text: L('Faire apparaître une créature qui n’est pas dans le deck (recrue, diablotin, loup…), à côté de celle qui l’invoque.', 'Bring in a creature that isn’t in the deck (recruit, imp, wolf…), next to the one summoning it.') },
     { name: L('Renvoi en main', 'Return to hand'), icon: 'i_renvoi', text: L('Une créature ennemie retourne dans la main de son propriétaire : elle quitte le plateau et perd ses bonus et ses blessures. Une créature invoquée (hors deck) disparaît.', 'An enemy creature goes back to its owner’s hand: it leaves the board and loses its buffs and wounds. A summoned creature (not from a deck) just vanishes.') },
     { name: L('Défausse forcée', 'Forced discard'), icon: 'i_defausse', text: L('Au début de son prochain tour, l’adversaire choisit une carte de sa main et la jette dans sa défausse.', 'At the start of their next turn, your opponent picks a card from their hand and throws it into their discard pile.') },
     { name: L('Malédiction (−ATQ)', 'Curse (−ATK)'), text: L('Retire de l’attaque à une créature ennemie.', 'Lowers an enemy creature’s attack.') },
-    { name: L('Sort', 'Spell'), icon: 'i_sort', text: L('Carte à effet immédiat, qui ne reste pas sur le plateau. Certains se jouent sur une cible.', 'A card with an instant effect that doesn’t stay on the board. Some are played on a target.') },
+    { name: L('Sort', 'Spell'), icon: 'badge_sort', text: L('Carte à effet immédiat, qui ne reste pas sur le plateau. Certains se jouent sur une cible.', 'A card with an instant effect that doesn’t stay on the board. Some are played on a target.') },
   ]],
   [L('Tours et héros', 'Turns and heroes'), [
     { name: L('Pouvoir du héros', 'Hero power'), text: L('Chaque héros a un pouvoir, utilisable une fois par tour contre de la Lueur, en touchant son portrait.', 'Each hero has a power, usable once per turn for some Glimmer, by tapping their portrait.') },
@@ -65,7 +65,7 @@ const SECTIONS: [string, Term[]][] = [
   [L('Collection', 'Collection'), [
     { name: L('Raretés', 'Rarities'), icon: 'gemme_legendaire', text: L('Classique (gris), rare (bleu, liseré bleu), légendaire (or, liseré doré). Dans un pack : 70 % classique, 27 % rare, 3 % légendaire ; la 5e carte est au moins rare. Parmi les légendaires, la légende illustrée est plus rare, la légende d’or plus rare encore.', 'Classic (gray), rare (blue, blue trim), legendary (gold, golden trim). In a pack: 70% classic, 27% rare, 3% legendary; the 5th card is at least rare. Among legendaries, the full-art legend is rarer, and the golden legend rarer still.') },
     { name: L('Deck', 'Deck'), text: L(`${C.DECK_SIZE} cartes d'une seule faction, autant d'exemplaires d'une carte classique que tu en possèdes, 2 au plus pour une rare, 1 pour une légendaire.`, `${C.DECK_SIZE} cards from a single faction: as many copies of a classic card as you own, 2 at most for a rare, 1 for a legendary.`) },
-    { name: L('Gemmes', 'Gems'), icon: 'gemme_cout', text: L(`La monnaie : +${WIN_GEMS} par victoire, +${LOSS_GEMS} par défaite. Un pack coûte ${PACK_PRICE}.`, `The currency: +${WIN_GEMS} per victory, +${LOSS_GEMS} per defeat. A pack costs ${PACK_PRICE}.`) },
+    { name: L('Gemmes', 'Gems'), icon: 'gemme_verte', text: L(`La monnaie : +${WIN_GEMS} par victoire, rien en cas de défaite. Un pack coûte ${PACK_PRICE}.`, `The currency: +${WIN_GEMS} per victory, nothing for a defeat. A pack costs ${PACK_PRICE}.`) },
     { name: L('Pack mystère', 'Mystery pack'), icon: 'pack_mystere', text: L('5 cartes tirées dans toutes les factions mélangées.', '5 cards drawn from all factions mixed together.') },
     { name: L('Revente', 'Selling'), text: L(`Les exemplaires en trop se revendent depuis la fiche de la carte (${REFUND.commune} pour une classique, ${REFUND.rare} une rare, ${REFUND.legendaire} une légendaire, 150 une légende illustrée, 400 une légende d’or) ; on garde toujours le dernier exemplaire.`, `Extra copies can be sold from the card’s detail view (${REFUND.commune} for a classic, ${REFUND.rare} for a rare, ${REFUND.legendaire} for a legendary, 150 for a full-art legend, 400 for a golden legend); you always keep the last copy.`) },
     { name: L('Légende pleine illustration', 'Full-art legend'), text: L('Deux légendaires par faction au design spécial : l’illustration couvre toute la carte. Plus rare qu’une légendaire standard.', 'Two legendaries per faction with a special design: the art covers the whole card. Rarer than a standard legendary.') },
@@ -75,16 +75,10 @@ const SECTIONS: [string, Term[]][] = [
 ];
 
 const CSS = `
-#lexique{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(8,9,14,.75);font-family:Nunito,system-ui,sans-serif}
-#lexique .box{box-sizing:border-box;width:min(680px,calc(100vw - 32px));max-height:90vh;display:flex;flex-direction:column;border-radius:22px;background:#141822;border:6px solid #6b4a26;
-  box-shadow:0 0 0 3px #2a1a0c,0 0 0 6px #b98a4a,0 18px 50px rgba(0,0,0,.7);color:#efe8d8;overflow:hidden}
-#lexique .head{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}
-#lexique h2{flex:1;font:400 30px 'Lilita One',system-ui;margin:0;color:#f0c24b}
-#lexique .x{border:0;background:#3a3f4c;color:#efe8d8;font:400 22px 'Lilita One',system-ui;width:42px;height:42px;border-radius:50%;cursor:pointer}
-#lexique input{margin:0 18px 10px;padding:11px 14px;border-radius:12px;border:3px solid #4a3a22;background:#0b0d14;color:#f3ead8;font:800 17px Nunito,system-ui;outline:none}
-#lexique input:focus{border-color:#f0c24b}
-#lexique .list{overflow-y:auto;padding:0 18px 18px;-webkit-overflow-scrolling:touch}
-#lexique h3{font:400 21px 'Lilita One',system-ui;color:#d8b0ff;margin:16px 0 6px;border-bottom:2px solid #3a3020;padding-bottom:4px}
+#lexique{--cm-w:680px}
+#lexique .box{height:100%}
+#lexique input{margin:0 4px 6px}
+#lexique h3{color:#d8b0ff}
 #lexique .t{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
 #lexique .t img{width:40px;height:40px;object-fit:contain;flex:none}
 #lexique .t .i{width:40px;flex:none}
@@ -96,10 +90,10 @@ const CSS = `
 export function openGlossary() {
   if (document.getElementById('lexique')) return;
   const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'lexique';
+  const wrap = document.createElement('div'); wrap.id = 'lexique'; wrap.className = 'cm';
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-  wrap.innerHTML = `<div class="box"><div class="head"><h2>${L('Lexique', 'Glossary')}</h2><button class="x" aria-label="${L('Fermer', 'Close')}">✕</button></div>
-    <input type="search" placeholder="${L('Chercher un terme…', 'Search for a term…')}" autocomplete="off"><div class="list"></div></div>`;
+  wrap.innerHTML = `<div class="box"><h2>${L('Lexique', 'Glossary')}</h2><button class="x" aria-label="${L('Fermer', 'Close')}"></button>
+    <input type="search" placeholder="${L('Chercher un terme…', 'Search for a term…')}" autocomplete="off"><div class="list"></div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
   document.body.appendChild(wrap);
   const list = wrap.querySelector('.list') as HTMLElement, input = wrap.querySelector('input') as HTMLInputElement;
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -116,7 +110,7 @@ export function openGlossary() {
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
   window.addEventListener('keydown', onKey);
   wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
-  (wrap.querySelector('.x') as HTMLElement).addEventListener('click', close);
+  wrap.querySelectorAll('.x, [data-a=close2]').forEach((b) => b.addEventListener('click', close));
   input.addEventListener('input', draw);
   // la fenêtre HTML ne doit pas laisser passer les touchers au jeu en dessous
   shield(wrap);

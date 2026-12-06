@@ -10,11 +10,13 @@ const { creature: c, spell: s, summoned: x, sid } = builder('humains');
 const RECRUE = x('recrue', 'Recrue', 1, 1, { tags: ['soldat'] });
 const CHIEN = x('chien', 'Chien de guerre', 2, 1, { tags: ['chien'], kw: ['raid'] });
 const ESPRIT = x('esprit', 'Esprit gardien', 1, 1, { tags: ['esprit'], kw: ['armure'] });
+const POULE = x('poule', 'Poule guerrière', 1, 1, { tags: ['soldat'] });   // celle du Fermier : mêmes stats que la Recrue
 
 export const HUMAINS = [
   RECRUE,
   CHIEN,
   ESPRIT,
+  POULE,
   // ----- valeur 1 -----
   c('milicien', 'Milicien', 1, 1, 1, { tags: ['soldat'], scaling: [atk(1, { c: 'adjTag', tag: 'soldat' })] }),
   c('novice', "Novice de l'ordre", 1, 1, 2, { tags: ['clerc'], onPlay: [{ t: 'buffAdjacent', atk: 0, hp: 1 }], scaling: [atk(1, { c: 'day' })] }),
@@ -27,7 +29,7 @@ export const HUMAINS = [
   c('clerc', 'Clerc de guerre', 2, 2, 2, { tags: ['clerc'], onPlay: [{ t: 'draw', n: 1 }, { t: 'buffAdjacent', atk: 0, hp: 1 }] }),
   c('ecuyer', 'Écuyer', 2, 2, 2, { tags: ['soldat'], kw: ['raid'] }),
   c('porte_bouclier', 'Porte-bouclier', 2, 0, 1, { tags: ['soldat'], kw: ['armure', 'rempart'] }),
-  c('fermier', 'Fermier', 2, 1, 2, { tags: ['paysan'], onPlay: [{ t: 'summon', id: sid('recrue'), n: 1 }], scaling: [atk(1, { c: 'day' })] }),
+  c('fermier', 'Fermier', 2, 1, 2, { tags: ['paysan'], onPlay: [{ t: 'summon', id: sid('poule'), n: 1 }], scaling: [atk(1, { c: 'day' })] }),
   c('maitre_chien', 'Maître-chien', 2, 1, 1, { tags: ['soldat'], onPlay: [{ t: 'summon', id: sid('chien'), n: 1 }] }),
   c('vieux_soldat', 'Vieux soldat', 2, 2, 1, { tags: ['soldat'], onDeath: [{ t: 'draw', n: 1 }, { t: 'summon', id: sid('recrue'), n: 1 }] }),
   c('heraut', 'Héraut', 3, 1, 2, { tags: ['clerc'], onPlay: [{ t: 'buffAllies', atk: 1, hp: 0 }, { t: 'draw', n: 1 }] }),

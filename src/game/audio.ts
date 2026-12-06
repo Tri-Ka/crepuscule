@@ -6,34 +6,50 @@
 import { scheduleSync } from './account.ts';
 
 const BASE = 'art/son/';
+/** Numéro de version du site : un son modifié n'est jamais resservi depuis le cache. */
+const VQ = typeof window !== 'undefined' && (window as unknown as { CREP_V?: string }).CREP_V ? `?v=${(window as unknown as { CREP_V: string }).CREP_V}` : '';
 const KEY = 'crepuscule.son';
-let enabled = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } })();
+/** Son : 'on' (tout), 'sfx' (bruitages seuls, musique coupée), 'off' (rien). */
+export type SoundMode = 'on' | 'sfx' | 'off';
+const readMode = (): SoundMode => { try { const v = localStorage.getItem(KEY); return v === 'off' || v === 'sfx' ? v : 'on'; } catch { return 'on'; } };
+let mode: SoundMode = readMode();
+let enabled = mode !== 'off', musicEnabled = mode === 'on';   // bruitages / musique
 export const soundOn = () => enabled;
+export const soundMode = () => mode;
 /** Relit la préférence (après chargement de la sauvegarde d'un compte). */
-export function reloadSoundPref() { try { enabled = localStorage.getItem(KEY) !== 'off'; } catch { /* ignoré */ } }
+export function reloadSoundPref() { mode = readMode(); enabled = mode !== 'off'; musicEnabled = mode === 'on'; }
 
 // ---------- bruitages ----------
 
-const NAMES = ['click', 'nope', 'card', 'draw', 'place', 'turn', 'swing', 'swing2', 'hit', 'hit2', 'hit3', 'poison', 'heart', 'death',
-  'heal', 'bless', 'buff', 'chime', 'armor', 'rage', 'lose', 'gong', 'pack', 'arrow', 'arrow2', 'magic', 'magic2'];
+const NAMES = ['click', 'tic', 'nope', 'card', 'draw', 'place', 'turn', 'swing', 'swing2', 'hit', 'hit2', 'hit3', 'poison', 'heart', 'death',
+  'heal', 'bless', 'buff', 'chime', 'armor', 'rage', 'lose', 'huee', 'dechirure', 'gemme', 'gemmes', 'splat', 'applaudissements', 'pack', 'arrow', 'arrow_sec', 'arrow_h1', 'arrow_h2', 'arrow_h3', 'arrow_h4', 'arrow_m1', 'arrow_m2', 'arrow_m3', 'nuit', 'magic', 'magic2',
+  'page', 'page2', 'page3', 'astre',   // page tournée (narration), carillon à vent (passage Jour / Nuit)
+  // un son par événement (enregistrements CC0, voir art/son/CREDITS.md)
+  'death2', 'death3', 'thud', 'canon', 'poing', 'medaille', 'glace',
+  'evt_brouillard', 'evt_cieux', 'evt_brulee', 'evt_aube', 'evt_marche', 'evt_convoi', 'evt_charge', 'evt_eclipse'];
 /** Variantes : un nom joue l'une de ses prises au hasard (moins répétitif). */
 /** Sons de révélation (CC0, OpenGameArt : voir art/son/CREDITS.md), en mp3. */
 const MP3 = ['fanfare_legendaire', 'eclat_rare'];
-const VARIANTS: Record<string, string[]> = { n1: ['chime'], n2: ['chime'], n3: ['chime'], n4: ['chime'], n5: ['chime'], n6: ['chime'], boom: ['gong'], halo: ['bless'], eclat: ['magic'], hover: ['draw'], press: ['click'], swing: ['swing', 'swing2'], hit: ['hit', 'hit2', 'hit3'], arrow: ['arrow', 'arrow2'], magic: ['magic', 'magic2'] };
-/** Volume de chaque bruitage (les prises sont normalisées). */
-const VOL: Record<string, number> = { fanfare_legendaire: 0.8, eclat_rare: 0.7, n1: 0.5, n2: 0.5, n3: 0.5, n4: 0.55, n5: 0.55, n6: 0.6, boom: 0.75, halo: 0.6, eclat: 0.5, hover: 0.12, press: 0.16, click: 0.4, nope: 0.4, card: 0.55, draw: 0.5, place: 0.7, turn: 0.45, swing: 0.5, hit: 0.6, poison: 0.55,
-  heart: 0.8, death: 0.5, pack: 0.7, arrow: 0.75, magic: 0.55, heal: 0.5, bless: 0.65, buff: 0.4, chime: 0.4, armor: 0.35, rage: 0.75, lose: 0.6, gong: 0.55 };
+const VARIANTS: Record<string, string[]> = { n1: ['chime'], n2: ['chime'], n3: ['chime'], n4: ['chime'], n5: ['chime'], n6: ['chime'], halo: ['bless'], eclat: ['magic'], hover: ['tic'], hover_carte: ['draw'], press: ['click'], swing: ['swing', 'swing2'], hit: ['hit', 'hit2', 'hit3'], arrow: ['arrow', 'arrow_h1', 'arrow_h2', 'arrow_h3', 'arrow_h4'], arrow_humain: ['arrow', 'arrow_h1', 'arrow_h2', 'arrow_h3', 'arrow_h4'], arrow_monstre: ['arrow_m1', 'arrow_m2', 'arrow_m3'], arrow_coeur: ['heart'], death: ['death', 'death2', 'death3'], magic: ['magic', 'magic2'], page: ['page', 'page2', 'page3'], astre_nuit: ['nuit'],
+  evt_e_brouillard: ['evt_brouillard'], evt_e_pluie_fleches: ['evt_cieux'], evt_e_terre_brulee: ['evt_brulee'], evt_e_aube: ['evt_aube'],
+  evt_e_marche_noir: ['evt_marche'], evt_e_convoi: ['evt_convoi'], evt_e_charge: ['evt_charge'], evt_e_eclipse: ['evt_eclipse'] };
+/** Volume des bruitages. Tous les fichiers sont nivelés à la même sonie (−16 LUFS en pointe, voir art/son/CREDITS.md) :
+ *  un seul volume, discret (ce sont des bruits de jeu, pas de quoi couvrir la musique). Seuls le survol et l'appui,
+ *  très fréquents, sont plus bas. */
+const SFX_VOL = 0.32;
+// sons courts d'interface (sélection, clic) : leur attaque sèche sonne plus fort que leur loudness mesurée, on les baisse
+const VOL: Record<string, number> = { hover: 0.1, hover_carte: 0.1, press: 0.15, card: 0.2, click: 0.2, nope: 0.25 };
 
-/** Hauteur fixée (1 = d'origine) : la cloche d'événement, jouée plus grave, sonne comme un gong. */
-const RATE: Record<string, number> = { fanfare_legendaire: 1, eclat_rare: 1, n1: 1, n2: 1.25, n3: 1.5, n4: 2, n5: 2.5, n6: 3, boom: 0.42, halo: 0.9, eclat: 1.1, gong: 0.55, hover: 1.5, press: 1.7, click: 1.2 };
+/** Hauteur fixée (1 = d'origine). */
+const RATE: Record<string, number> = { huee: 1, dechirure: 1, applaudissements: 1, astre: 1, evt_e_brouillard: 1, evt_e_pluie_fleches: 1, evt_e_terre_brulee: 1, evt_e_aube: 1, evt_e_marche_noir: 1, evt_e_convoi: 1, evt_e_charge: 1, evt_e_eclipse: 1, astre_nuit: 1, fanfare_legendaire: 1, eclat_rare: 1, n1: 1, n2: 1.25, n3: 1.5, n4: 2, n5: 2.5, n6: 3, halo: 0.9, eclat: 1.1, hover: 1.5, press: 1.7, click: 1.2 };
 
 let ctx: AudioContext | null = null;
 let bus: GainNode;
 const raw: Record<string, Promise<ArrayBuffer>> = {};
 const buffers: Record<string, AudioBuffer> = {};
 
-// téléchargement dès le chargement de la page (léger : ~670 Ko), décodage une fois le contexte créé
-if (typeof window !== 'undefined') for (const n of [...NAMES, ...MP3]) raw[n] = fetch(`${BASE}${n}.${MP3.includes(n) ? 'mp3' : 'wav'}`).then((r) => r.arrayBuffer()).catch(() => new ArrayBuffer(0));
+// téléchargement dès le chargement de la page (léger : ~1 Mo), décodage aussitôt (contexte créé au chargement, voir plus bas)
+if (typeof window !== 'undefined') for (const n of [...NAMES, ...MP3]) raw[n] = fetch(`${BASE}${n}.mp3${VQ}`).then((r) => r.arrayBuffer()).catch(() => new ArrayBuffer(0));
 
 function initCtx() {
   if (ctx) return;
@@ -45,9 +61,12 @@ function initCtx() {
   bus.connect(ctx.destination);
   for (const n of [...NAMES, ...MP3]) void raw[n].then((b) => (b.byteLength ? ctx!.decodeAudioData(b.slice(0)) : null)).then((buf) => { if (buf) buffers[n] = buf; }).catch(() => undefined);
 }
+// contexte créé dès le chargement (il reste « suspendu », muet, jusqu'au premier geste) : les sons sont décodés tout de
+// suite, et prêts dès le premier toucher (sinon la main distribuée juste après le premier clic restait muette)
+if (typeof window !== 'undefined') initCtx();
 
 const last: Record<string, number> = {};
-const IMPACTS = ['hit', 'arrow', 'magic', 'heart'];
+const IMPACTS = ['hit', 'poing', 'arrow', 'arrow_humain', 'arrow_monstre', 'arrow_coeur', 'magic', 'heart'];
 export function sfx(name: string, delay = 0) {
   if (!enabled || !ctx || ctx.state !== 'running') return;
   const takes = VARIANTS[name] ?? [name];
@@ -63,15 +82,15 @@ export function sfx(name: string, delay = 0) {
   src.buffer = buf;
   src.playbackRate.value = RATE[name] ?? 0.94 + Math.random() * 0.12;   // légère variation de hauteur (sauf hauteur fixée)
   const g = ctx.createGain();
-  g.gain.value = VOL[name] ?? 0.5;
+  g.gain.value = VOL[name] ?? SFX_VOL;
   src.connect(g).connect(bus);
   src.start(now + delay);
 }
 
 /** Bruitage associé à une image d'effet (voir ui.fx). */
 export const FX_SOUND: Record<string, string> = {
-  fx_entaille: 'hit', fx_poison: 'poison', fx_explosion: 'heart', fx_soin: 'heal', fx_renfort: 'buff',
-  fx_armure: 'armor', fx_lumiere: 'chime', fx_poussiere: 'place', fx_impact: 'death',
+  fx_entaille: 'hit', fx_poison: 'splat', fx_explosion: 'heart', fx_soin: 'heal', fx_renfort: 'buff',
+  fx_armure: 'armor', fx_lumiere: 'chime', fx_poussiere: 'place', fx_impact: 'hit',
 };
 
 // ---------- musique ----------
@@ -79,15 +98,19 @@ export const FX_SOUND: Record<string, string> = {
 type Track = 'menu' | 'battle' | 'victory' | 'defeat';
 /** Plusieurs morceaux par ambiance : enchaînés dans un ordre mélangé, sans répéter le même deux fois de suite. */
 const FILES: Record<Track, string[]> = {
-  // menus : morceaux doux (marché, taverne, campagne) ; bataille : orchestre rythmé, percussions, chœurs
-  menu: ['musique_menu', 'musique_menu2', 'musique_menu3', 'musique_menu4', 'musique_menu5', 'musique_menu6', 'musique_menu7', 'musique_menu8', 'musique_menu9', 'musique_menu10'],
-  battle: ['musique_bataille', 'musique_bataille2', 'musique_bataille4', 'musique_bataille5', 'musique_bataille6', 'musique_bataille7', 'musique_bataille8'],
+  // bande-son originale (générée avec Suno) : menus doux (taverne, château, forêt…) ; bataille orchestrale rythmée
+  menu: ['musique_menu1', 'musique_menu2', 'musique_menu3', 'musique_menu4', 'musique_menu5'],
+  battle: ['musique_bataille1', 'musique_bataille2', 'musique_bataille3', 'musique_bataille4'],
   victory: ['musique_victoire'],
   defeat: ['musique_defaite'],
 };
 const shuffled = (l: string[]) => l.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 let order: string[] = [];
-const MUSIC_VOL = 0.4;
+/** Musique de fond bien en retrait, encore plus basse pendant les combats (les bruitages priment). */
+const MUSIC_VOL = 0.1, MUSIC_VOL_COMBAT = 0.035;
+/** Jingles de fin (victoire / défaite) : courts, ils doivent s'entendre par-dessus les bruitages. */
+const JINGLE_VOL = 0.4;
+const musicVol = () => (wanted === 'battle' ? MUSIC_VOL_COMBAT : wanted === 'victory' || wanted === 'defeat' ? JINGLE_VOL : MUSIC_VOL);
 let wanted: Track | null = null;
 let el: HTMLAudioElement | null = null;
 let idx = 0;
@@ -103,15 +126,21 @@ function fade(a: HTMLAudioElement, to: number, ms: number, done?: () => void) {
 }
 
 function startTrack() {
-  if (!wanted || !enabled) return;
+  if (!wanted || !musicEnabled) return;
   const list = order.length ? order : FILES[wanted];
-  const a = new Audio(`${BASE}${list[idx % list.length]}.mp3`);
+  const a = new Audio(`${BASE}${list[idx % list.length]}.mp3${VQ}`);
   a.preload = 'auto';
   a.loop = list.length === 1 && wanted !== 'victory' && wanted !== 'defeat';
   a.volume = 0;
-  a.onended = () => { if (el === a && wanted !== 'victory' && wanted !== 'defeat') { idx++; el = null; startTrack(); } };
+  a.onended = () => {
+    if (el !== a) return;
+    el = null;
+    // jingle de fin : joué une fois, puis plus rien (sinon le prochain toucher, via unlockAudio, le relançait)
+    if (wanted === 'victory' || wanted === 'defeat') { wanted = null; return; }
+    idx++; startTrack();
+  };
   el = a;
-  void a.play().then(() => fade(a, MUSIC_VOL, 1500)).catch(() => { /* pas encore de geste : réessayé au prochain toucher */ });
+  void a.play().then(() => fade(a, musicVol(), wanted === 'victory' || wanted === 'defeat' ? 150 : 1500)).catch(() => { /* pas encore de geste : réessayé au prochain toucher */ });
 }
 
 function stopCurrent(ms = 900) {
@@ -136,17 +165,19 @@ export const music = {
 export function unlockAudio() {
   initCtx();
   if (ctx && ctx.state === 'suspended') void ctx.resume();
-  if (enabled && wanted && (!el || el.paused)) { if (el) { void el.play().then(() => fade(el!, MUSIC_VOL, 1200)).catch(() => undefined); } else startTrack(); }
+  if (musicEnabled && wanted && (!el || el.paused)) { if (el) { void el.play().then(() => fade(el!, musicVol(), 1200)).catch(() => undefined); } else startTrack(); }
 }
 
-export function toggleSound(): boolean {
-  enabled = !enabled;
-  try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* ignoré */ }
+/** Bouton son : tout → musique coupée (bruitages gardés) → tout coupé → tout. Renvoie le nouveau réglage. */
+export function cycleSound(): SoundMode {
+  mode = mode === 'on' ? 'sfx' : mode === 'sfx' ? 'off' : 'on';
+  enabled = mode !== 'off'; musicEnabled = mode === 'on';
+  try { localStorage.setItem(KEY, mode); } catch { /* ignoré */ }
   scheduleSync();
   initCtx();
   if (ctx) bus.gain.setTargetAtTime(enabled ? 0.9 : 0, ctx.currentTime, 0.05);
-  if (enabled) unlockAudio(); else stopCurrent(300);
-  return enabled;
+  if (musicEnabled) unlockAudio(); else stopCurrent(300);
+  return mode;
 }
 
 // Écran éteint, app réduite ou onglet caché : on coupe la musique et les bruitages ; au retour, on reprend.
@@ -157,7 +188,7 @@ if (typeof document !== 'undefined') {
       if (ctx && ctx.state === 'running') void ctx.suspend();
     } else {
       if (ctx && ctx.state === 'suspended') void ctx.resume();
-      if (enabled && wanted) { if (el) void el.play().catch(() => undefined); else startTrack(); }
+      if (musicEnabled && wanted) { if (el) void el.play().catch(() => undefined); else startTrack(); }
     }
   };
   document.addEventListener('visibilitychange', onHide);

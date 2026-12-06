@@ -49,9 +49,10 @@
   var mobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
   var installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches || navigator.standalone;
   var quiet = false;
-  try { quiet = Date.now() < Number(localStorage.getItem('crep-install-later') || 0); } catch (e) { /* stockage refusé */ }
+  // « Plus tard » ne vaut que pour cette visite (onglet) ; après une installation, on laisse tranquille 30 jours
+  try { quiet = !!sessionStorage.getItem('crep-install-later') || Date.now() < Number(localStorage.getItem('crep-installed-until') || 0); } catch (e) { /* stockage refusé */ }
   window.crepGate = mobile && !installed && !quiet;
-  if (!window.crepGate) return;
+  var help = false;   // ouverte depuis le bouton « Installer » du menu (le jeu tourne déjà)
   var ios = /iPhone|iPad|iPod/i.test(ua) || /Macintosh/.test(ua);
   var T = {
     ask: ['Installe Crépuscule', 'Joue en plein écran, avec l\'icône du jeu sur ton téléphone. C\'est gratuit et ça prend deux secondes.', '',
@@ -75,30 +76,45 @@
     var t = T[m], o = en ? 3 : 0;
     el.className = 'on m-' + m;
     q('h2').textContent = t[o]; q('p').textContent = t[o + 1]; q('.steps').innerHTML = t[o + 2];
-    q('.later').textContent = m === 'done' ? (en ? 'Play here anyway' : 'Jouer ici quand même') : (en ? 'Later, play in the browser' : 'Plus tard, jouer dans le navigateur');
+    q('.later').textContent = help ? (en ? 'Close' : 'Fermer') : m === 'done' ? (en ? 'Play here anyway' : 'Jouer ici quand même') : (en ? 'Later, play in the browser' : 'Plus tard, jouer dans le navigateur');
   }
   function later(days) {
-    try { localStorage.setItem('crep-install-later', String(Date.now() + days * 864e5)); } catch (e) { /* ignoré */ }
+    try { localStorage.setItem('crep-installed-until', String(Date.now() + days * 864e5)); } catch (e) { /* ignoré */ }
   }
   function done() { if (el.className.indexOf('m-wait') >= 0) { later(30); mode('done'); } }
   q('.later').onclick = function () {
-    if (el.className.indexOf('m-done') < 0) later(3);
+    if (el.className.indexOf('m-done') < 0) { try { sessionStorage.setItem('crep-install-later', '1'); } catch (e) { /* ignoré */ } }
     el.className = '';
+    if (help) { help = false; return; }
     window.crepGate = false;
     if (window.crepBoot) window.crepBoot();
   };
   q('.go').onclick = function () {
     var ev = window.crepInstall;
+    // la fenêtre du navigateur ne s'ouvre qu'une fois par événement : après un refus, instructions à la main
+    window.crepInstall = null; dispatchEvent(new Event('crep-install'));
     if (!ev) { mode('manual'); return; }
-    ev.prompt();
+    try { ev.prompt(); } catch (e) { mode('manual'); return; }
+    // certains téléphones n'ouvrent rien sans erreur : sans réponse, on montre les instructions (sous la fenêtre
+    // du navigateur si elle est bien ouverte ; une acceptation plus tard passe quand même en « Installation… »)
+    var answered = false;
+    setTimeout(function () { if (!answered) mode('manual'); }, 2500);
     ev.userChoice.then(function (c) {
-      if (c.outcome !== 'accepted') return;
-      window.crepInstall = null;
+      answered = true;
+      if (c.outcome !== 'accepted') { mode(ios ? 'ios' : 'manual'); return; }
       mode('wait');
       setTimeout(done, 10000); // si « appinstalled » n'arrive jamais
     });
   };
   addEventListener('appinstalled', function () { setTimeout(done, 300); });
+  // bouton « Installer » du menu : fenêtre du navigateur si elle est encore disponible, sinon les instructions
+  window.crepInstallHelp = function () {
+    help = true;
+    var ev = window.crepInstall;
+    if (ev && !ios) { mode('ask'); q('.go').onclick(); }
+    else mode(ios ? 'ios' : 'manual');
+  };
+  if (!window.crepGate) return;
   mode(ios ? 'ios' : 'ask');
 })();
 </script>

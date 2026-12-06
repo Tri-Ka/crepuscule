@@ -35,7 +35,7 @@ fs.writeFileSync(`${DST}/hotspots.json`, JSON.stringify(hot));
 
 // Version « doigt appuyé » des mains (bouton enfoncé) : la main s'enfonce vers le bout du doigt (réduite à 86 %,
 // collée au même point actif), un peu assombrie, avec trois petits traits d'impact dorés autour du bout du doigt.
-const HANDS = ['cur_defaut', 'cur_humains', 'cur_orcs', 'cur_squelettes', 'cur_elfes', 'cur_nains', 'cur_demons'];
+const HANDS = ['cur_defaut', 'cur_humains', 'cur_orcs', 'cur_squelettes', 'cur_elfes', 'cur_nains', 'cur_demons', 'cur_fees', 'cur_sauriens', 'cur_pirates', 'cur_dragons'];
 for (const id of HANDS) {
   if (!hot[id]) continue;
   const [hx, hy] = hot[id], K = 0.86, s = Math.round(SIZE * K);

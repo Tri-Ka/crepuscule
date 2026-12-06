@@ -1,6 +1,7 @@
 // Amis (version en ligne) : présence (signe de vie toutes les 12 s), liste d'amis avec un rond vert s'ils sont en
 // ligne, demandes d'ami, défi en duel ; et la fenêtre « X t'invite à un duel » quand on n'est pas en pleine partie.
 
+import { openPlayerProfile } from './profile-link.ts';
 import { L } from '../i18n.ts';
 import { shield } from './ui-dom.ts';
 import { account, call } from './account.ts';
@@ -48,17 +49,15 @@ export function startFriends(isInGame: () => boolean, start: (code: string) => v
 // ---------- fenêtres ----------
 
 const CSS = `
-.amisui.modal,#invit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(8,9,14,.75);font-family:Nunito,system-ui,sans-serif}
-.amisui .box,#invit .box{box-sizing:border-box;width:min(480px,calc(100vw - 32px));max-height:90vh;display:flex;flex-direction:column;padding:20px 22px;border-radius:22px;background:#141822;border:6px solid #6b4a26;
-  box-shadow:0 0 0 3px #2a1a0c,0 0 0 6px #b98a4a,0 18px 50px rgba(0,0,0,.7);color:#efe8d8;text-align:center}
-.amisui h2,#invit h2{font:400 30px 'Lilita One',system-ui;margin:0 0 12px;color:#f0c24b}
+#amis{--cm-w:480px}#invit{--cm-w:440px}
+.amisui.modal .box,#invit .box{text-align:center}
 .amisui h3{font:400 19px 'Lilita One',system-ui;margin:14px 0 6px;color:#d8b0ff;text-align:left}
 .amisui .add{display:flex;gap:8px}
 .amisui .moncode{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font:800 15px Nunito,system-ui;color:#b3ab98}
 .amisui .moncode .code{font:400 22px 'Lilita One',system-ui;letter-spacing:2px;color:#f0c24b;user-select:all}
 .amisui .moncode button{padding:6px 12px;font-size:15px}
-.amisui input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:3px solid #4a3a22;background:#0b0d14;color:#f3ead8;font:800 16px Nunito,system-ui;outline:none}
-.amisui input:focus{border-color:#f0c24b}
+.amisui input{flex:1;min-width:0;height:54px;box-sizing:border-box;padding:0 6px;outline:none;background:none;border-radius:0;border:15px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 15px;color:#f3ead8;caret-color:#f0c24b;font:800 16px Nunito,system-ui}
+.amisui input:focus{filter:drop-shadow(0 0 6px rgba(240,194,75,.7))}
 .amisui button,#invit button{padding:10px 14px;border:0;border-radius:12px;font:400 18px 'Lilita One',system-ui;cursor:pointer;color:#3b2604;
   background:linear-gradient(#ffe08a,#e2a92f);box-shadow:inset 0 -3px 0 #a9701c,0 3px 0 #3b2604}
 .amisui button.alt,#invit button.alt{background:linear-gradient(#5a6070,#3a3f4c);color:#efe8d8;box-shadow:inset 0 -3px 0 #262a33,0 3px 0 #11141b}
@@ -79,24 +78,24 @@ const CSS = `
 #invit .btns{display:flex;gap:10px;justify-content:center}
 #amis-side{position:fixed;z-index:9;display:flex;font-family:Nunito,system-ui,sans-serif}
 /* habillage du panneau (art/planches/amis-ui) : cadre de bois ferré, bandeau de titre, rangées d'ardoise, icônes */
-#amis-side .box,.amisui.modal .box{border:34px solid transparent!important;border-image:url(art/amis_cadre.webp) 105 fill stretch!important;background:none!important;box-shadow:0 18px 40px rgba(0,0,0,.6)!important;padding:4px 6px!important}
-#amis-side .box::before,.amisui.modal .box::before{content:'';position:absolute;inset:-6px;background:#151a26;border-radius:6px;z-index:-1}
-#amis-side .box,.amisui.modal .box{position:relative;isolation:isolate}
-.amisui h2{background:url(art/amis_bandeau.webp) center/100% 100% no-repeat;color:#4a2a08!important;text-shadow:0 1px 0 #ffe9b0;text-align:center!important;padding:12px 0 14px;margin:-26px -10px 10px!important;font-size:28px!important}
+#amis-side .box{position:relative;isolation:isolate;display:flex;flex-direction:column;border:40px solid transparent!important;border-image:url(art/panneau.webp) 90 fill round!important;background:none!important;
+  box-shadow:none!important;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6));padding:34px 0 0!important;color:#efe8d8;text-align:center;overflow:visible}
+#amis-side .box>h2{position:absolute;left:50%;top:-66px;transform:translateX(-50%);box-sizing:border-box;width:max-content;min-width:200px;max-width:calc(100% + 30px);height:70px;margin:0!important;
+  display:flex;align-items:center;justify-content:center;padding:0 4px 9px;border:solid transparent;border-width:0 52px;border-image:url(art/ruban_nom.webp) 0 96 fill / 0 52px stretch;
+  font:400 28px/1 'Lilita One',system-ui!important;color:#3a2412!important;text-shadow:0 1px 0 #ffe9b0aa;white-space:nowrap;background:none}
 .amisui h3{display:flex;align-items:center;gap:8px;color:#f0c24b!important;font-size:18px!important;border-bottom:2px solid #3a3020;padding-bottom:4px}
 .amisui h3::before{content:'';width:26px;height:26px;flex:none;background:center/contain no-repeat}
 .amisui h3.rec::before{background-image:url(art/i_ami_ajout.webp)}
 .amisui h3.amis::before{background-image:url(art/i_ami_duel.webp)}
 .amisui h3.env::before{background-image:url(art/i_ami_attente.webp)}
-.amisui .row{border:14px solid transparent;border-image:url(art/amis_rangee.webp) 40 fill stretch;border-bottom:14px solid transparent!important;margin:6px 0;padding:0 4px!important;min-height:30px}
+.amisui .row{border:14px solid transparent;border-image:url(art/amis_rangee.webp) 40 fill round;border-bottom:14px solid transparent!important;margin:6px 0;padding:0 4px!important;min-height:30px}
 .amisui .add button{padding-left:42px!important;background:url(art/i_ami_ajout.webp) 8px center/26px no-repeat,linear-gradient(#ffe08a,#e2a92f)!important}
 .amisui [data-duel]{padding-left:38px!important;background:url(art/i_ami_duel.webp) 6px center/26px no-repeat,linear-gradient(#ffe08a,#e2a92f)!important}
 .amisui [data-duel]:disabled{background:url(art/i_ami_duel.webp) 6px center/26px no-repeat,linear-gradient(#5a6070,#3a3f4c)!important;color:#9a927f!important}
 .amisui .st.wait::before{content:'';display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:4px;background:url(art/i_ami_attente.webp) center/contain no-repeat}
 .amisui .empty{font-style:italic}
 .amisui{font-family:Nunito,system-ui,sans-serif}
-#amis-side .box{width:100%;max-height:none;height:100%;box-sizing:border-box;padding:16px 16px;border-width:5px}
-#amis-side h2{font-size:26px;margin-bottom:8px;text-align:left}
+#amis-side .box{width:100%;max-height:none;height:100%;box-sizing:border-box}
 #amis-side .list{flex:1}
 #amis-side .moncode{gap:6px;font-size:14px}
 #amis-side .moncode .code{font-size:20px;letter-spacing:1px}
@@ -123,7 +122,7 @@ function shell(id: string) {
 
 /** Défie un ami : on passe par le choix de faction, de héros et de deck ; le défi part du bouton du deck. */
 export function challenge(pseudo: string, _say: (t: string, ok?: boolean) => void, closeList: () => void = () => undefined) {
-  state.duel = { to: pseudo };
+  state.duel = { to: pseudo }; state.mode = 'multi'; state.campaign = '';
   closeList();
   openArmy();
 }
@@ -160,20 +159,20 @@ export async function sendDuel(deck: string[], hero: string): Promise<string | n
 export function openFriends() {
   if (document.getElementById('amis')) return;
   const { wrap, close } = shell('amis');
-  wrap.className = 'amisui modal';
-  wrap.innerHTML = `<div class="box"><h2>${L('Amis', 'Friends')}</h2>
+  wrap.className = 'amisui modal cm';
+  wrap.innerHTML = `<div class="box"><h2>${L('Amis', 'Friends')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button>
     <div class="moncode">${L('Ton code :', 'Your code:')} <b class="code">…</b> <button type="button" class="alt copy">${L('Copier', 'Copy')}</button></div>
     <form class="add" autocomplete="off"><input name="p" placeholder="${L('Code d’ami', 'Friend code')}" title="${L('Le code à 5 caractères de ton ami (ex. K7QM2)', 'Your friend’s 5-character code (e.g. K7QM2)')}" maxlength="8" autocapitalize="characters" spellcheck="false"><button type="submit" title="${L('Ajouter', 'Add')}">${L('Ajouter', 'Add')}</button></form>
-    <div class="msg"></div><div class="list"></div>
-    <button class="alt" data-a="close" style="margin-top:12px">${L('Fermer', 'Close')}</button></div>`;
+    <div class="msg"></div><div class="list"></div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
   const ui = friendsUI(wrap, () => closeAll());
   const closeAll = () => { ui.destroy(); close(); };
-  (wrap.querySelector('[data-a=close]') as HTMLElement).addEventListener('click', closeAll);
+  wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', closeAll));
   wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) closeAll(); });
 }
 
 /** Panneau « Amis » permanent (accueil, grand écran), posé sur le jeu à l'endroit donné par `rect` (coordonnées écran). */
-export function mountFriendsPanel(rect: () => { left: number; top: number; width: number; height: number }) {
+/** `shown()` : le panneau n'apparaît que si la scène qui l'a posé est bien celle à l'écran (sinon il est masqué). */
+export function mountFriendsPanel(rect: () => { left: number; top: number; width: number; height: number }, shown: () => boolean = () => true) {
   let css = document.getElementById('amis-css') as HTMLStyleElement | null;
   if (!css) { css = document.createElement('style'); css.id = 'amis-css'; css.textContent = CSS; document.head.appendChild(css); }
   const wrap = document.createElement('div'); wrap.id = 'amis-side'; wrap.className = 'amisui'; document.body.appendChild(wrap);
@@ -185,7 +184,7 @@ export function mountFriendsPanel(rect: () => { left: number; top: number; width
   const place = () => { const r = rect(); Object.assign(wrap.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` }); };
   // se recale sur le jeu (caméra posée après la création de la scène, redimensionnement, rotation)
   let raf = 0;
-  const loop = () => { place(); raf = requestAnimationFrame(loop); };
+  const loop = () => { place(); wrap.style.visibility = shown() ? '' : 'hidden'; raf = requestAnimationFrame(loop); };
   loop();
   const ui = friendsUI(wrap, () => undefined);
   return () => { ui.destroy(); cancelAnimationFrame(raf); wrap.remove(); };
@@ -221,6 +220,7 @@ function friendsUI(wrap: HTMLElement, closeList: () => void) {
     h += friends.length ? friends.map((f) => `<div class="row ami${open === f.pseudo ? ' open' : ''}" data-open="${esc(f.pseudo)}" role="button" tabindex="0" title="${esc(f.pseudo)}"><span class="dot ${f.inGame ? 'game' : f.online ? 'on' : ''}"></span>
         <span class="name">${esc(f.pseudo)}<br><span class="st">${f.inGame ? L('en partie', 'in a game') : f.online ? L('en ligne', 'online') : L('hors ligne', 'offline')}</span></span><span class="chev">▾</span>
         <div class="acts"><button data-duel="${esc(f.pseudo)}" title="${L(`Défier ${esc(f.pseudo)}`, `Challenge ${esc(f.pseudo)}`)}" ${f.online && !f.inGame ? '' : 'disabled'}>${L('Défier', 'Challenge')}</button>
+        <button class="alt" data-prof="${esc(f.pseudo)}" title="${L(`Voir le profil de ${esc(f.pseudo)}`, `See ${esc(f.pseudo)}’s profile`)}">${L('Profil', 'Profile')}</button>
         <button class="alt" data-rem="${esc(f.pseudo)}" title="${L(`Retirer ${esc(f.pseudo)} de tes amis`, `Remove ${esc(f.pseudo)} from your friends`)}">${L('Retirer', 'Remove')}</button></div></div>`).join('')
       : `<div class="empty">${L('Aucun ami pour l’instant : ajoute un joueur avec son code d’ami.', 'No friends yet: add a player with their friend code.')}</div>`;
     if (outgoing.length) h += `<h3 class="env">${L('Demandes envoyées', 'Requests sent')} (${outgoing.length})</h3>` + outgoing.map((p) => `<div class="row"><span class="name">${esc(p)}<br><span class="st wait">${L('en attente de réponse', 'waiting for a reply')}</span></span><button class="alt x" data-rem="${esc(p)}" title="${L('Annuler', 'Cancel')}">✕</button></div>`).join('');
@@ -228,6 +228,7 @@ function friendsUI(wrap: HTMLElement, closeList: () => void) {
     list.querySelectorAll<HTMLElement>('[data-acc]').forEach((b) => b.addEventListener('click', () => void act('accept', b.dataset.acc!)));
     list.querySelectorAll<HTMLElement>('[data-ref]').forEach((b) => b.addEventListener('click', () => void act('refuse', b.dataset.ref!)));
     list.querySelectorAll<HTMLElement>('[data-rem]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (confirm(L(`Retirer ${b.dataset.rem} ?`, `Remove ${b.dataset.rem}?`))) void act('remove', b.dataset.rem!); }));
+    list.querySelectorAll<HTMLElement>('[data-prof]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); closeList(); openPlayerProfile(b.dataset.prof!); }));
     list.querySelectorAll<HTMLElement>('[data-duel]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); void challenge(b.dataset.duel!, say, closeList); }));
     // clic sur un ami : déplie ses actions (Défier, Retirer) ; un seul ouvert à la fois
     list.querySelectorAll<HTMLElement>('[data-open]').forEach((r) => {
@@ -248,7 +249,7 @@ function friendsUI(wrap: HTMLElement, closeList: () => void) {
 /** « X t'invite à un duel » : Accepter (avec le deck de la dernière faction jouée) ou Refuser. */
 function showInvite(from: string, code: string) {
   if (document.getElementById('invit')) return;
-  const { wrap, close } = shell('invit');
+  const { wrap, close } = shell('invit'); wrap.className = 'cm';
   wrap.innerHTML = `<div class="box"><h2>${L('Invitation en duel', 'Duel invitation')}</h2><div class="who">${esc(from)}</div>
     <div class="note">${L('t’invite à une partie. En acceptant, tu choisis ta faction, ton héros et ton deck.', 'invites you to a game. If you accept, you’ll pick your faction, hero and deck.')}</div><div class="note msg"></div>
     <div class="btns"><button class="alt" data-a="no">${L('Refuser', 'Decline')}</button><button data-a="yes">${L('Accepter', 'Accept')}</button></div></div>`;
@@ -258,7 +259,7 @@ function showInvite(from: string, code: string) {
   (wrap.querySelector('[data-a=yes]') as HTMLElement).addEventListener('click', async () => {
     // choix de la faction, du héros et du deck, puis « Accepter » depuis l'écran du deck
     clearTimeout(expire); close();
-    state.duel = { code, from };
+    state.duel = { code, from }; state.mode = 'multi'; state.campaign = '';
     void call('room/prepare', 'POST', { code }).catch(() => null);
     // signe de vie tant que le choix dure : l'invitation reste valable et l'hôte voit « a accepté, choisit son armée »
     const beat = setInterval(() => { if (state.duel?.code !== code) { clearInterval(beat); return; } void call('room/prepare', 'POST', { code }).catch(() => null); }, 15_000);

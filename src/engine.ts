@@ -143,7 +143,7 @@ function beginTurn(g: GameState, doDraw: boolean) {
       log(L(`  ${card(c.cardId).name} grandit (+${gr.amount} ${gr.stat === 'atk' ? 'ATQ' : 'PV'})`, `  ${card(c.cardId).name} grows (+${gr.amount} ${gr.stat === 'atk' ? 'ATK' : 'HP'})`));
     }
   }
-  p.maxMana = Math.min(CONFIG.MAX_MANA, p.maxMana + 1);
+  p.maxMana = Math.min(p.manaCap ?? CONFIG.MAX_MANA, p.maxMana + 1);
   // coup de pouce du 2e joueur : Lueur en plus à ses SECOND_TURNS premiers tours (tours globaux 1, 3, …)
   p.mana = p.maxMana + (g.active === 1 && g.turn < 2 * CONFIG.SECOND_TURNS ? CONFIG.SECOND_FIRST_TURN : 0);
   for (const c of p.board) c.attacked = false;
@@ -200,7 +200,7 @@ function startRound(g: GameState) {
   log(L(`Événement : ${EVENTS[e].name}`, `Event: ${EVENTS[e].name}`));
   if (e === 'e_pluie_fleches') { for (const s of [0, 1] as Side[]) for (const c of g.players[s].board) if (c.row === 0) dealDamage(c, 1); cleanup(g); }
   if (e === 'e_convoi') { draw(g, 0, 1); draw(g, 1, 1); }
-  if (e === 'e_aube') for (const p of g.players) p.heart = Math.min(CONFIG.HEART, p.heart + 1);
+  if (e === 'e_aube') for (const p of g.players) p.heart = Math.min(p.maxHeart ?? CONFIG.HEART, p.heart + 1);
 }
 
 // ---------- statistiques dynamiques ----------
@@ -337,7 +337,7 @@ export const isArcher = (c: Creature) => card(c.cardId).tags.includes('archer');
 export const isRanged = (c: Creature) => card(c.cardId).tags.some((t) => RANGED_TAGS.includes(t));
 /** Tags des tireurs : ils attaquent depuis la 2e ligne et ne subissent pas de riposte.
  *  Archers et mages (Humains) ; chamans et lanceurs — javelots, pétards, bombes (Orcs). */
-export const RANGED_TAGS = ['archer', 'mage', 'chaman', 'lanceur', 'sorcier', 'druide', 'arbaletrier', 'artilleur', 'runiste', 'demoniste'];
+export const RANGED_TAGS = ['archer', 'mage', 'chaman', 'lanceur', 'sorcier', 'druide', 'arbaletrier', 'artilleur', 'runiste', 'demoniste', 'fee', 'cracheur', 'canonnier', 'mousquetaire', 'dragonnier'];
 
 /** Contexte d'un effet : `self` = créature source (peut être déjà morte : sa ligne et son emplacement restent connus), `target` = cible d'un sort. */
 interface Ctx {
@@ -407,8 +407,9 @@ function runEffect(g: GameState, side: Side, e: Effect, ctx: Ctx = {}) {
   const foe = g.players[foeSide];
   switch (e.t) {
     case 'healHeart':
-      if (me.heart < CONFIG.HEART) log(`  ${L('Cœur', 'Heart')} J${side + 1} +${Math.min(e.n, CONFIG.HEART - me.heart)}`);
-      me.heart = Math.min(CONFIG.HEART, me.heart + e.n);
+      const hmax = me.maxHeart ?? CONFIG.HEART;
+      if (me.heart < hmax) log(`  ${L('Cœur', 'Heart')} J${side + 1} +${Math.min(e.n, hmax - me.heart)}`);
+      me.heart = Math.min(hmax, me.heart + e.n);
       break;
     case 'hurtHeart':
       hurtHeart(g, foeSide, e.n);
@@ -554,9 +555,14 @@ function cleanup(g: GameState) {
 
 /** Endormie (effet de sommeil, épuisée par le Jour / la Nuit, ou diurne / nocturne qui dort) : pour l'affichage « zzz ». */
 export function isAsleep(g: GameState, c: Creature): boolean {
-  const def = card(c.cardId);
   if (c.sleepUntil !== undefined && g.turn <= c.sleepUntil) return true;
-  return !!def.sleeps && (def.sleeps === 'day' ? isDay(g) : !isDay(g)) && !ev(g, 'e_eclipse');
+  return cycleAsleep(g, c);
+}
+
+/** Diurne qui dort de Nuit / nocturne qui dort de Jour (sauf Éclipse, ou réveillée par une attaque pendant cette phase). */
+function cycleAsleep(g: GameState, c: Creature): boolean {
+  const def = card(c.cardId);
+  return !!def.sleeps && (def.sleeps === 'day' ? isDay(g) : !isDay(g)) && !ev(g, 'e_eclipse') && c.wokePhase !== Math.floor(g.turn / 2);
 }
 
 export function isReady(g: GameState, c: Creature, side: Side = g.active): boolean {
@@ -566,8 +572,7 @@ export function isReady(g: GameState, c: Creature, side: Side = g.active): boole
   // Brouillard : aucun tir, sur aucune ligne
   if (isRanged(c) && ev(g, 'e_brouillard')) return false;
   const canFromRow = c.row === 0 || isRanged(c) || !me.board.some((x) => x.row === 0 && x.slot === c.slot);
-  if (c.sleepUntil !== undefined && g.turn <= c.sleepUntil) return false;
-  if (def.sleeps && (def.sleeps === 'day' ? isDay(g) : !isDay(g)) && !ev(g, 'e_eclipse')) return false;   // diurne / nocturne qui dort
+  if (isAsleep(g, c)) return false;   // sommeil d'un effet, ou diurne / nocturne qui dort
   return !c.attacked && canFromRow && (c.summonedTurn !== g.turn || def.keywords.includes('raid') || ev(g, 'e_charge')) && statsOf(g, side, c).atk > 0;
 }
 
@@ -657,6 +662,26 @@ export function legalActions(g: GameState, withRepositioning = true): Action[] {
   return out;
 }
 
+/** Perforant : trajet de l'excédent d'une attaque (avant de l'appliquer). Rien si la cible a une Armure ou si le coup
+ *  ne la tue pas. Cible en 1re ligne : l'excédent touche d'abord la créature de 2e ligne de la même colonne (`backDmg`
+ *  dégâts) ; s'il en reste après elle (et qu'elle n'a pas d'Armure), ou s'il n'y a personne derrière, le Cœur perd 1 PV. */
+export function piercePath(g: GameState, side: Side, attacker: number, target: number | 'heart'): { back?: Creature; backDmg: number; heart: boolean } | null {
+  if (target === 'heart') return null;
+  const a = g.players[side].board[attacker], foeSide = other(side), d = g.players[foeSide].board[target];
+  if (!a || !d || !card(a.cardId).keywords.includes('perforant') || d.armor) return null;
+  const atk = statsOf(g, side, a).atk, dRemain = statsOf(g, foeSide, d).hp - d.damage;
+  let over = atk - Math.max(0, dRemain);
+  if (over <= 0) return null;
+  const back = d.row === 0 ? g.players[foeSide].board.find((x) => x.row === 1 && x.slot === d.slot) : undefined;
+  let backDmg = 0;
+  if (back) {
+    const bRemain = statsOf(g, foeSide, back).hp - back.damage;
+    backDmg = over;
+    over = back.armor ? 0 : over - Math.max(0, bRemain);
+  }
+  return { back, backDmg, heart: over > 0 };
+}
+
 function doAttack(g: GameState, attacker: number, target: number | 'heart') {
   const side = g.active;
   const me = g.players[side];
@@ -677,14 +702,29 @@ function doAttack(g: GameState, attacker: number, target: number | 'heart') {
     const aArmor = a.armor;
     const dArmor = d.armor;
     log(`  ${ad.name} (${as.atk}/${as.hp - a.damage}) ${L('attaque', 'attacks')} ${dd.name} (${ds.atk}/${dRemain})`);
-    // une attaque à distance (archers, mages, chamans, lanceurs) ne subit pas de riposte
-    const riposte = !(CONFIG.RANGED_SAFE && isRanged(a));
+    // une attaque à distance (archers, mages, chamans, lanceurs) ne subit pas de riposte ; une créature endormie
+    // non plus (elle dort), mais le coup la réveille
+    const asleep = isAsleep(g, d);
+    const pierce = piercePath(g, side, attacker, target);   // calculé avant les dégâts
+    const riposte = !(CONFIG.RANGED_SAFE && isRanged(a)) && !asleep;
     dealDamage(d, as.atk);
     if (riposte) dealDamage(a, ds.atk);
+    if (asleep) {
+      d.sleepUntil = undefined; d.wokePhase = Math.floor(g.turn / 2);
+      if (d.damage < ds.hp) log(L(`  ${dd.name} se réveille en sursaut`, `  ${dd.name} wakes with a start`));
+    }
     // Venin : la cible est empoisonnée (sauf Armure) ; elle perd des PV au début des prochains tours de son camp
     if (ad.keywords.includes('venin') && !dArmor && as.atk > 0) d.poison = CONFIG.POISON_TURNS;
     if (riposte && dd.keywords.includes('venin') && !aArmor && ds.atk > 0) a.poison = CONFIG.POISON_TURNS;
-    if (ad.keywords.includes('perforant') && !dArmor && as.atk > dRemain) hurtHeart(g, foeSide, 1); // l'excédent perce jusqu'au Cœur
+    // Perforant : l'excédent traverse la cible, touche la créature de 2e ligne juste derrière, puis le Cœur s'il en reste
+    const pp = pierce;
+    if (pp) {
+      if (pp.back) {
+        log(L(`  ${ad.name} transperce jusqu'à ${card(pp.back.cardId).name} (${pp.backDmg})`, `  ${ad.name} pierces through to ${card(pp.back.cardId).name} (${pp.backDmg})`));
+        dealDamage(pp.back, pp.backDmg);
+      }
+      if (pp.heart) hurtHeart(g, foeSide, 1);
+    }
   }
   cleanup(g);
 }

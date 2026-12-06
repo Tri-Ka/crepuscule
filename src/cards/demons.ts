@@ -49,7 +49,7 @@ export const DEMONS = [
   c('cerbere', 'Cerbère', 4, 4, 4, { tags: ['bete'], kw: ['raid'] }),
   c('bourreau', 'Bourreau', 4, 4, 4, { tags: ['demon'], kw: ['perforant'] }),
   c('gargouille', 'Gargouille', 4, 3, 5, { tags: ['demon'], kw: ['rempart'] }),
-  s('flammes_enfer', 'Flammes de l’enfer', 4, 'none', [{ t: 'hitAllEnemies', n: 2 }]),
+  s('flammes_enfer', 'Flammes de l’enfer', 5, 'none', [{ t: 'hitAllEnemies', n: 2 }]),
 
   // ----- 5 -----
   c('demon_aile', 'Démon ailé', 5, 5, 4, { tags: ['demon'], kw: ['raid'] }),

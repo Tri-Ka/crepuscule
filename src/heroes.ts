@@ -3,6 +3,10 @@
 
 import type { Effect, Faction } from './types.ts';
 import { L } from './i18n.ts';
+import { HEROES_FEES } from './cards/fees.ts';
+import { HEROES_SAURIENS } from './cards/sauriens.ts';
+import { HEROES_PIRATES } from './cards/pirates.ts';
+import { HEROES_DRAGONS } from './cards/dragons.ts';
 
 export interface HeroPower {
   name: string;
@@ -21,6 +25,7 @@ export interface Hero {
   name: string;
   title: string;
   power: HeroPower;
+  hidden?: boolean;
 }
 
 export const HEROES: Hero[] = [
@@ -43,7 +48,7 @@ export const HEROES: Hero[] = [
   { id: 'sq_osric', faction: 'squelettes', name: L('Sire Osric', 'Sir Osric'), title: L('Chevalier mort', 'Dead Knight'),
     power: { name: L('Fauchage', 'Reaping'), text: L('Détruit une créature ennemie à 1 PV ou moins', 'Destroy an enemy creature with 1 HP or less'), cost: 2, target: 'enemy', effects: [{ t: 'killTargetIfHpLE', n: 1 }], fx: 'shot' } },
   { id: 'el_sylwen', faction: 'elfes', name: L('Sylwen', 'Sylwen'), title: L('Archère des cimes', 'Treetop Archer'),
-    power: { name: L('Tir lunaire', 'Moonshot'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 6, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'shot' } },
+    power: { name: L('Tir lunaire', 'Moonshot'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'shot' } },
   { id: 'el_faelar', faction: 'elfes', name: L('Faelar', 'Faelar'), title: L('Druide', 'Druid'),
     power: { name: L('Sève', 'Sap'), text: L('Soigne 2 PV à un allié', 'Heal an ally for 2 HP'), cost: 4, target: 'ally', effects: [{ t: 'healTarget', n: 2 }], fx: 'bless' } },
   { id: 'el_ilyra', faction: 'elfes', name: L('Ilyra', 'Ilyra'), title: L('Reine des elfes', 'Elf Queen'),
@@ -60,7 +65,39 @@ export const HEROES: Hero[] = [
     power: { name: L('Fureur infernale', 'Infernal Fury'), text: L('+2/+1 à un allié', '+2/+1 to an ally'), cost: 2, target: 'ally', effects: [{ t: 'buffTarget', atk: 2, hp: 1 }], fx: 'rage' } },
   { id: 'de_vesper', faction: 'demons', name: L('Vesper', 'Vesper'), title: L('Reine des succubes', 'Succubus Queen'),
     power: { name: L('Vague de feu', 'Wave of Fire'), text: L('1 dégât à toutes les créatures ennemies', '1 damage to all enemy creatures'), cost: 5, target: 'none', effects: [{ t: 'hitAllEnemies', n: 1 }], fx: 'summon' } },
+  // nouvelles factions : héros déclarés dans leur fichier de cartes
+  ...HEROES_FEES, ...HEROES_SAURIENS, ...HEROES_PIRATES, ...HEROES_DRAGONS,
 ];
 
-export const HERO_BY_ID: Record<string, Hero> = Object.fromEntries(HEROES.map((h) => [h.id, h]));
+export const HIDDEN_HEROES: Hero[] = [{ id: 'h_varn_repenti', faction: 'humains', hidden: true, name: L('Varn repenti', 'Varn the Redeemed'), title: L('Général en quête de rédemption', 'General seeking redemption'),
+  power: { name: L('Ombre disciplinée', 'Disciplined Shadow'), text: L('−1 ATQ à une créature ennemie et pioche une carte', '−1 ATK to an enemy creature and draw a card'), cost: 3, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 1 }, { t: 'draw', n: 1 }], fx: 'curse' } },
+  { id: 'o_chamane_cendres', faction: 'orcs', hidden: true, name: L('Chamane des cendres', 'Ash Shaman'), title: L('Voix des esprits libérés', 'Voice of the Freed Spirits'), power: { name: L('Braise vivante', 'Living Ember'), text: L('+1/+1 à un allié et +1 PV au Cœur', '+1/+1 to an ally and +1 HP to your Heart'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 1 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
+  { id: 'sq_general', faction: 'squelettes', hidden: true, name: L('Général des tombes', 'General of Graves'), title: L('Chef de la légion', 'Commander of the Legion'), power: { name: L('Ordre funèbre', 'Grave Command'), text: L('−1 ATQ à une créature ennemie et +1 PV au Cœur', '−1 ATK to an enemy creature and +1 HP to your Heart'), cost: 2, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 1 }, { t: 'healHeart', n: 1 }], fx: 'curse' } },
+  { id: 'na_runa', faction: 'nains', hidden: true, name: L('Runa', 'Runa'), title: L('Graveuse de runes', 'Rune Carver'), power: { name: L('Rune de résistance', 'Rune of Endurance'), text: L('+2 PV à un allié et +1 PV au Cœur', '+2 HP to an ally and +1 HP to your Heart'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 0, hp: 2 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
+  { id: 'el_aelune', faction: 'elfes', hidden: true, name: L('Aélune', 'Aelune'), title: L('Messagère des dragons', 'Dragon Emissary'), power: { name: L('Souffle partagé', 'Shared Breath'), text: L('+1 PV à un allié et +1 PV au Cœur', '+1 HP to an ally and +1 HP to your Heart'), cost: 2, target: 'ally', effects: [{ t: 'buffTarget', atk: 0, hp: 1 }, { t: 'healHeart', n: 1 }], fx: 'bless' } }];
+
+/** Boss final secret de la campagne (après les 18 héros) : deck mêlant les six peuples. Hors des listes de choix
+ *  (HEROES, HEROES_OF) ; sa « faction » (démons) sert au moteur pour ses Gardes et au décor. */
+export const BOSS: Hero = { id: 'x_eclipse', faction: 'demons', name: L('L’Éclipse', 'The Eclipse'), title: L('Maîtresse du Crépuscule', 'Mistress of the Twilight'),
+  power: { name: L('Éclipse', 'Eclipse'), text: L('2 dégâts à une créature ennemie, pioche une carte', '2 damage to an enemy creature, draw a card'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }, { t: 'draw', n: 1 }], fx: 'curse' } };
+
+/** Boss final de la campagne 2 « Les Éclats » (après les 12 héros des quatre peuples lointains) : le reflet laissé par
+ *  l'Éclipse brisée. Hors des listes de choix ; sa « faction » (fées) sert au moteur pour ses Gardes et au décor. */
+export const BOSS2: Hero = { id: 'x_reflet', faction: 'fees', name: L('Le Reflet de l’Éclipse', 'The Eclipse’s Reflection'), title: L('Silhouette de miroir brisé', 'Silhouette of Broken Mirror'),
+  power: { name: L('Reflet', 'Reflection'), text: L('Renvoie une créature ennemie dans la main adverse, pioche une carte', 'Return an enemy creature to its owner’s hand, draw a card'), cost: 4, target: 'enemy', effects: [{ t: 'bounceTarget' }, { t: 'draw', n: 1 }], fx: 'curse' } };
+
+export const VARN: Hero = { id: 'h_varn', faction: 'humains', name: L('Général Varn', 'General Varn'), title: L('Traître de Hautemure', 'Traitor of Hautemure'), power: HEROES[1].power };
+
+export const PALADIN: Hero = { id: 'h_paladin', faction: 'humains', name: L('Haut-Paladin Solmar', 'High Paladin Solmar'), title: L('Chef de la croisade', 'Leader of the Crusade'), power: HEROES[0].power };
+
+export const ARCHIMAGE: Hero = { id: 'h_archimage', faction: 'humains', name: L('Archimage Malrec', 'Archmage Malrec'), title: L('Maître des sceaux', 'Master of Seals'), power: { name: L('Sceau arcanique', 'Arcane Seal'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'curse' } };
+
+export const ZYRATHIEL: Hero = { id: 'dr_zyrathiel', faction: 'dragons', name: L('Zyrathiel', 'Zyrathiel'), title: L('Dragon ancestral', 'Ancestral Dragon'), power: { name: L('Feu ancien', 'Ancient Fire'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'shot' } };
+
+export const THAROK: Hero = { id: 'de_tharok', faction: 'demons', name: L('Tharok', 'Tharok'), title: L('La Chose sous la montagne', 'The Thing Beneath the Mountain'), power: { name: L('Faim des profondeurs', 'Hunger of the Deep'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'curse' } };
+
+export const HERO_BY_ID: Record<string, Hero> = Object.fromEntries([...HEROES, ...HIDDEN_HEROES, BOSS, BOSS2, VARN, PALADIN, ARCHIMAGE, ZYRATHIEL, THAROK].map((h) => [h.id, h]));
 export const HEROES_OF = (f: Faction) => HEROES.filter((h) => h.faction === f);
+
+/** Héros proposés au joueur, y compris les silhouettes encore verrouillées. */
+export const PLAYABLE_HEROES_OF = (f: Faction) => [...HEROES_OF(f), ...HIDDEN_HEROES.filter(h => h.faction === f)];

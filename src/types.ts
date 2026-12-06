@@ -1,6 +1,8 @@
 // Types partagés du jeu. Aucune dépendance : Node 22 exécute le TypeScript directement.
 
-export type Faction = 'humains' | 'orcs' | 'squelettes' | 'elfes' | 'nains' | 'demons';
+export type Faction = 'humains' | 'orcs' | 'squelettes' | 'elfes' | 'nains' | 'demons' | 'fees' | 'sauriens' | 'pirates' | 'dragons';
+/** Les six peuples d'origine (campagne 1 « Crépuscule »). */
+export const ORIGINAL_FACTIONS = ['humains', 'orcs', 'squelettes', 'elfes', 'nains', 'demons'] as const;
 /** Rareté : « commune » s'affiche « Classique ». */
 export type Rarity = 'commune' | 'rare' | 'legendaire';
 export type Keyword = 'raid' | 'venin' | 'perforant' | 'armure' | 'rempart';
@@ -113,6 +115,8 @@ export interface Creature {
   poison?: number;
   /** Endormie : n'attaque pas tant que le tour global est ≤ cette valeur (sommeil infligé par un effet). */
   sleepUntil?: number;
+  /** Réveillée par une attaque : la créature diurne / nocturne ne dort plus pendant cette phase (floor(tour / 2)). */
+  wokePhase?: number;
   /** PV « prêtés » par le cycle Jour / Nuit pour ne pas mourir au changement : repris au changement suivant. */
   cycleDebt?: number;
 }
@@ -138,6 +142,9 @@ export interface Player {
   powered: boolean;
   mana: number;
   maxMana: number;
+  /** Campagne : PV max du Cœur et Lueur max de ce joueur, s'ils diffèrent des réglages (CONFIG.HEART, CONFIG.MAX_MANA). */
+  maxHeart?: number;
+  manaCap?: number;
   dead: number;
   played: number;
   /** Défausse : cartes mortes (créatures du deck) et sorts joués, dans l'ordre (la dernière à la fin). */

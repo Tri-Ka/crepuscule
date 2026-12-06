@@ -86,3 +86,7 @@ button.plus{margin-top:12px}
 .pager button{padding:7px 13px}
 .pager button:disabled{opacity:.35;cursor:default;filter:none}
 .charge{opacity:.55;transition:opacity .15s}
+td.ok,b.ok{color:var(--vert)}td.ko,b.ko{color:var(--rouge)}p.doux{color:var(--doux);margin:-6px 0 16px}
+
+/* page Défis : trait entre deux peuples */
+tr.sep td { border-top: 2px solid #4a3a22; }

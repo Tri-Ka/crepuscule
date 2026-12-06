@@ -7,6 +7,7 @@ import type { Agent } from './agents.ts';
 import type { Faction } from './types.ts';
 import { CARD_BY_ID } from './cards/index.ts';
 import { maxCopies } from './cards/rarity.ts';
+import { EXCLUSIVE } from './cards/defis.ts';
 
 export interface Deck {
   faction: Faction;
@@ -28,7 +29,7 @@ export function isValidDeck(d: Deck): boolean {
 /** Deck au hasard parmi les cartes disponibles (`pool` : exemplaires possédés ; à défaut, toute la faction). */
 export function randomDeck(faction: Faction, rng: Rng, pool?: Record<string, number>): Deck {
   const copies: string[] = [];
-  for (const c of CARDS_OF[faction]) for (let k = 0; k < Math.min(maxCopies(c.id), pool ? pool[c.id] ?? 0 : 2); k++) copies.push(c.id);
+  for (const c of CARDS_OF[faction]) if (!EXCLUSIVE.has(c.id)) for (let k = 0; k < Math.min(maxCopies(c.id), pool ? pool[c.id] ?? 0 : 2); k++) copies.push(c.id);
   return { faction, cards: shuffle(copies, rng).slice(0, CONFIG.DECK_SIZE) };
 }
 

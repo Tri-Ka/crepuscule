@@ -1,27 +1,30 @@
 // Collection du joueur (sauvegardée dans le navigateur) : gemmes, exemplaires possédés, ouverture de packs.
 // Départ : les 20 cartes de base de chaque faction en 2 exemplaires et de quoi ouvrir un pack.
 
+import { EXCLUSIVE } from '../cards/defis.ts';
 import { CARD_BY_ID, CARDS_OF } from '../cards/index.ts';
 import { editionOf, maxCopies, rarityOf, rarityRank, type Edition } from '../cards/rarity.ts';
 import type { Faction, Rarity } from '../types.ts';
 import { FACTION_IDS } from '../factions.ts';
 import { report, scheduleSync } from './account.ts';
+import type { QuestDay, QuestWeek } from './quests.ts';
+import { bumpStat } from './stats.ts';
 
 const KEY = 'crepuscule.collection';
 export const PACK_PRICE = 100;
 export const PACK_SIZE = 5;
-export const WIN_GEMS = 50, LOSS_GEMS = 10;
+export const WIN_GEMS = 50, LOSS_GEMS = 0;   // perdre (ou capituler) ne rapporte rien
 /** Prix de revente d'un exemplaire (fiche de la carte, dans le deck). */
 export const REFUND: Record<Rarity, number> = { commune: 5, rare: 15, legendaire: 60 };
 /** Chances d'une carte de pack par rareté (%). La 5e carte est au moins rare. */
 const WEIGHTS: [Rarity, number][] = [['commune', 70], ['rare', 27], ['legendaire', 3]];
 /** Parmi les légendaires tirées, chances de chaque édition (%) : une illustrée ou une or est plus rare, carte par carte, qu'une légendaire standard. */
-const EDITIONS: [Edition, number][] = [['standard', 84], ['illustree', 12], ['or', 4]];
+const EDITIONS: [Edition, number][] = [['standard', 83], ['illustree', 12], ['or', 4], ['prisme', 1]];
 /** Revente des légendaires selon l'édition. */
-const REFUND_ED: Record<Edition, number> = { standard: 60, illustree: 150, or: 400 };
+const REFUND_ED: Record<Edition, number> = { standard: 60, illustree: 150, or: 400, prisme: 1000 };
 
 /** daily : jour (local, « AAAA-MM-JJ ») du dernier cadeau journalier ouvert. */
-interface Save { gems: number; owned: Record<string, number>; seen: Record<string, boolean>; daily?: string }
+interface Save { gems: number; owned: Record<string, number>; seen: Record<string, boolean>; daily?: string; quests?: QuestDay; weekly?: QuestWeek; /** packs gagnés (campagne) pas encore ouverts */ pending?: PackKind[] }
 
 function starter(): Save {
   const owned: Record<string, number> = {};
@@ -44,7 +47,7 @@ function load(): Save {
 export const collection = load();
 export const saveCollection = () => { try { localStorage.setItem(KEY, JSON.stringify(collection)); } catch { /* ignoré */ } scheduleSync(); };
 /** Relit la collection (après chargement de la sauvegarde d'un compte). */
-export function reloadCollection() { const s = load(); collection.gems = s.gems; collection.owned = s.owned; collection.seen = s.seen; collection.daily = s.daily; }
+export function reloadCollection() { const s = load(); collection.gems = s.gems; collection.owned = s.owned; collection.seen = s.seen; collection.daily = s.daily; collection.quests = s.quests; collection.weekly = s.weekly; collection.pending = s.pending; }
 
 export const owned = (id: string) => collection.owned[id] ?? 0;
 /** Exemplaires utilisables dans un deck (possédés, dans la limite de la rareté). */
@@ -53,6 +56,31 @@ export const poolOf = (f: Faction) => Object.fromEntries(CARDS_OF[f].map((c) => 
 export const ownedCount = (f: Faction) => CARDS_OF[f].filter((c) => owned(c.id) > 0).length;
 
 export function addGems(n: number) { collection.gems += n; saveCollection(); }
+
+/** Packs gagnés en attente d'ouverture (récompenses de campagne) : ils attendent dans la boutique. */
+export const pendingPacks = (): PackKind[] => collection.pending ?? [];
+export function addPendingPack(kind: PackKind) { (collection.pending ??= []).push(kind); saveCollection(); }
+/** Ouvre le pack en attente n° i (gratuit) : ses cartes rejoignent la collection. */
+export function openPendingPack(i: number, rng: () => number = Math.random): { kind: PackKind; cards: PackCard[] } | null {
+  const list = collection.pending ?? [], kind = list[i];
+  if (kind === undefined) return null;
+  list.splice(i, 1);
+  const cards = openPack(kind, rng, 0) ?? [];
+  saveCollection();
+  return { kind, cards };
+}
+
+/** Carte légendaire offerte (récompense de campagne) : une de la faction, de préférence pas encore possédée. */
+export function grantLegendary(f: Faction, rng: () => number = Math.random): string | null {
+  const all = CARDS_OF[f].filter((c) => !c.basic && !EXCLUSIVE.has(c.id) && rarityOf(c.id) === 'legendaire');
+  const fresh = all.filter((c) => owned(c.id) === 0), pool = fresh.length ? fresh : all;
+  if (!pool.length) return null;
+  const c = pool[Math.floor(rng() * pool.length)];
+  collection.owned[c.id] = owned(c.id) + 1;
+  saveCollection();
+  report('gift', { card: c.id, reason: 'campaign' });
+  return c.id;
+}
 
 export interface PackCard { id: string; rarity: Rarity; isNew: boolean; extra: boolean }
 
@@ -64,7 +92,7 @@ export type PackKind = Faction | typeof MYSTERY;
 export function openPack(f: PackKind, rng: () => number = Math.random, price = PACK_PRICE, daily = false): PackCard[] | null {
   if (collection.gems < price) return null;
   collection.gems -= price;
-  const pool = (f === MYSTERY ? FACTION_IDS.flatMap((x) => CARDS_OF[x]) : CARDS_OF[f]).filter((c) => !c.basic);
+  const pool = (f === MYSTERY ? FACTION_IDS.flatMap((x) => CARDS_OF[x]) : CARDS_OF[f]).filter((c) => !c.basic && !EXCLUSIVE.has(c.id));
   const out: PackCard[] = [];
   for (let i = 0; i < PACK_SIZE; i++) {
     let r: Rarity = 'commune';
@@ -87,6 +115,7 @@ export function openPack(f: PackKind, rng: () => number = Math.random, price = P
   // les légendaires en dernier : la meilleure carte se révèle à la fin
   out.sort((a, b) => rarityRank(a.id) - rarityRank(b.id));
   saveCollection();
+  bumpStat('packs');
   report('pack', { kind: f, price, ...(daily ? { daily: true } : {}), cards: out.map((c) => ({ id: c.id, rarity: c.rarity, isNew: c.isNew })), gemsAfter: collection.gems });
   return out;
 }
@@ -104,6 +133,7 @@ export function msToNextDaily() {
 export function claimDaily(): PackCard[] | null {
   if (!dailyReady()) return null;
   collection.daily = dayKey();
+  bumpStat('daily');
   return openPack(MYSTERY, Math.random, 0, true);
 }
 
@@ -120,6 +150,7 @@ export function sellOne(id: string): boolean {
   collection.owned[id] = owned(id) - 1;
   collection.gems += sellPrice(id);
   saveCollection();
+  bumpStat('sold');
   report('sell', { card: id, price: sellPrice(id), gemsAfter: collection.gems });
   return true;
 }

@@ -87,12 +87,12 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
 <main>
 <div class="hero">
   <img src="art/logo.webp" alt="Crépuscule">
-  <p>A dueling card game: six factions, a two-row board, and one single goal: bring down the enemy hero's Heart.</p>
+  <p>A dueling card game: ten factions, a two-row board, and one single goal: bring down the enemy hero's Heart.</p>
 </div>
 
 <section id="but">
   <h2><img src="art/i_coeur.webp" alt="">The goal</h2>
-  <p>Each player is a <strong>hero</strong> from one faction (Humans, Orcs, Skeletons, Elves, Dwarves, Demons) and plays a deck of <strong>{{DECK}} cards</strong> from that faction.</p>
+  <p>Each player is a <strong>hero</strong> from one faction (Humans, Orcs, Skeletons, Elves, Dwarves, Demons, Fairies, Saurians, Pirates, Dragons) and plays a deck of <strong>{{DECK}} cards</strong> from that faction.</p>
   <p>Your hero has a <strong>Heart of {{HEART}} HP</strong>. The first player whose Heart drops to 0 loses. To reach it, you'll have to open a <a href="#coeur">breach</a> in the enemy ranks.</p>
   <div class="encart">At the start, each player already has <strong>{{ROW}} Guards (1/1)</strong> in the front row: they protect your Heart while you set up your army. They don't attack on the very first turn.</div>
 </section>
@@ -198,7 +198,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
 <section id="combat">
   <h2><img src="art/i_melee.webp" alt="">Combat</h2>
   <div class="deux">
-    <div class="mot"><img src="art/i_melee.webp" alt=""><div><b>Melee</b>Orange badge. Targets the enemy front row and back-row creatures that are <strong>exposed</strong> (nobody in front of them). The target <strong>retaliates</strong>: it deals its damage back to the attacker. From your back row, it only attacks if the slot in front of it is free.</div></div>
+    <div class="mot"><img src="art/i_melee.webp" alt=""><div><b>Melee</b>Orange badge. Targets the enemy front row and back-row creatures that are <strong>exposed</strong> (nobody in front of them). The target <strong>retaliates</strong>: it deals its damage back to the attacker, unless it is <strong>asleep</strong> (the hit then wakes it up). From your back row, it only attacks if the slot in front of it is free.</div></div>
     <div class="mot"><img src="art/i_tir.webp" alt=""><div><b>Ranged</b>Blue badge: archers, mages, shamans, druids, warlocks, gunners… Attacks from either row, targets <strong>both rows</strong>, but not through a Bulwark (see that keyword), and <strong>never takes retaliation</strong>.</div></div>
   </div>
   <h3>Picking a target</h3>
@@ -233,7 +233,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
     <div class="mot"><img src="art/i_rempart.webp" alt=""><div><b>Bulwark</b>In melee and at range alike, it must be taken down before the others: in the front row, before every other creature, back row included; in the back row, before the other back-row creatures. When you attack, the creatures it protects turn gray. In either row, it protects the Heart: as long as it's in play, nobody can target the Heart, in melee or at range, even through a breach.</div></div>
     <div class="mot"><img src="art/i_armure.webp" alt=""><div><b>Armor</b>Fully absorbs the next damage, then disappears. A shield shows over its HP.</div></div>
     <div class="mot"><img src="art/i_venin.webp" alt=""><div><b>Venom</b>Poisons whatever it wounds: −1 HP per turn for {{POISON}} turns (unless it has Armor).</div></div>
-    <div class="mot"><img src="art/i_perforant.webp" alt=""><div><b>Piercing</b>If the attack exceeds the target's HP, the excess hits the enemy Heart (1 HP).</div></div>
+    <div class="mot"><img src="art/i_perforant.webp" alt=""><div><b>Piercing</b>If the attack exceeds the target's HP, the excess goes through: it hits the back-row creature right behind, then, if any is left, the enemy Heart (1 HP). Armor stops it.</div></div>
     <div class="mot"><img src="art/i_sommeil.webp" alt=""><div><b>Asleep</b>Played this turn: it only attacks next turn.</div></div>
   </div>
   <h3>Common effects</h3>
@@ -244,7 +244,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
     <tr><td><strong>Neighbors</strong></td><td>the creatures right to the left and right, in the same row.</td></tr>
     <tr><td><strong>The strongest</strong></td><td>the enemy creature with the most ATK (the leftmost one if tied). Only “On death” effects hit the strongest: when a creature enters play, you pick the target.</td></tr>
     <tr><td><strong>Poison</strong></td><td>−1 HP per turn for {{POISON}} turns. A poisoned creature gets a green veil and bubbles.</td></tr>
-    <tr><td><strong>Put to sleep</strong></td><td>the target doesn't attack on its next turn ("z"s float over it).</td></tr>
+    <tr><td><strong>Put to sleep</strong></td><td>the target doesn't attack on its next turn ("z"s float over it). While asleep it doesn't retaliate, but being attacked wakes it up.</td></tr>
     <tr><td><strong>Draw</strong></td><td>takes cards from your deck.</td></tr>
     <tr><td><strong>Return / Bring back</strong></td><td>your last dead creatures leave the discard pile: to your hand, or straight onto the board.</td></tr>
   </table>
@@ -261,7 +261,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
   <h2><img src="art/i_nuit.webp" alt="">Day, night and events</h2>
   <p><strong>Day</strong> and <strong>night</strong> switch after every full turn (shown at the top right). Some cards get bonuses by day, others by night: their art turns golden when the bonus is active.</p>
   <p>If a day or night penalty would drop a creature to 0 HP, it doesn't die: it is <strong>exhausted</strong> and falls asleep until its next turn. It doesn't get that HP back when the cycle turns.</p>
-  <p>Some creatures <strong>grow</strong>: for every Day (or Night) spent on the board, they permanently gain +1 ATK or +1 HP. Others <strong>sleep by Day</strong> (or by Night): they don't attack during that phase, except during an eclipse, and are stronger than the rest to make up for it.</p>
+  <p>Some creatures <strong>grow</strong>: for every Day (or Night) spent on the board, they permanently gain +1 ATK or +1 HP. Others <strong>sleep by Day</strong> (or by Night): they don't attack or retaliate during that phase, except during an eclipse or if an attack wakes them up, and are stronger than the rest to make up for it.</p>
   <p>Every third round, a <strong>battle event</strong> changes a rule: fog that stops all ranged attacks, wrath of the heavens, supply convoy, eclipse, all-out charge… Its card shows up big, then tucks away into a badge you can check anytime.</p>
 </section>
 
@@ -269,7 +269,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
   <h2><img src="art/gemme_cout.webp" alt="">Deck, collection and shop</h2>
   <p>Your deck has <strong>{{DECK}} cards</strong> from a single faction. You start with 2 copies of each of the 20 starter cards of every faction; the others come from <strong>packs</strong>.</p>
   <ul>
-    <li><strong>Gems</strong>: +{{WIN}} per victory, +{{LOSS}} per defeat.</li>
+    <li><strong>Gems</strong>: +{{WIN}} per victory, nothing for a defeat (or a surrender).</li>
     <li><strong>Pack</strong> ({{PACK}} gems): 5 cards from the faction of your choice, at least one of them rare. The <strong>mystery pack</strong> mixes every faction.</li>
     <li><strong>Card sheet</strong>: tap a card in the deck screen to see it big (spin it with your finger), add it, remove it or <strong>sell</strong> a spare copy (5, 15 or 60 gems). Your last copy can never be sold.</li>
   </ul>
@@ -286,7 +286,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
   <p>A game in progress is saved: reload the page and you'll pick up right where you left off. The flag at the top lets you <strong>surrender</strong> (the game counts as a defeat).</p>
 </section>
 </main>
-<footer>Crépuscule · game rules<br><small>Music (OpenGameArt): RandomMind, emmama, Spring Spring, Kistol, Cethiel, Joth, DST (CC0); Marcus Rasseli "The Battle", Matthew Pablo "Wasteland Showdown" and "Woodland Fantasy", marcelofg55 "Medieval Rondo" (CC-BY 3.0).</small></footer>
+<footer>Crépuscule · game rules<br><small>Original music made for Crépuscule.</small></footer>
 <script>
 // ouverte depuis le jeu (fenêtre intégrée) : « Back to the game » ferme la fenêtre au lieu de recharger la page
 if (window.parent !== window) document.getElementById('fermer').addEventListener('click', (e) => { e.preventDefault(); window.parent.postMessage('fermer-regles', '*'); });

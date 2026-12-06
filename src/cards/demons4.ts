@@ -110,7 +110,7 @@ export const DEMONS4 = [
   c('mephisto', 'Méphisto, marchand d’âmes', 5, 4, 4, { tags: ['demon'], onPlay: [{ t: 'draw', n: 2 }] }),
   c('belphegor', 'Belphégor le Paresseux', 5, 7, 8, { tags: ['demon'], kw: ['rempart'], sleeps: 'day' }),
   c('asmodee', 'Asmodée, prince des pactes', 5, 4, 4, { tags: ['demon'], onPlay: [{ t: 'draw', n: 1 }, { t: 'hurtHeart', n: 1 }] }),
-  s('eruption', 'Éruption', 5, 'none', [{ t: 'hitAllEnemies', n: 2 }, { t: 'hurtHeart', n: 1 }]),
+  s('eruption', 'Éruption', 6, 'none', [{ t: 'hitAllEnemies', n: 2 }, { t: 'hurtHeart', n: 1 }]),
 
   // ----- 6 -----
   c('grand_cornu', 'Le Grand Cornu', 6, 6, 6, { tags: ['demon'], kw: ['perforant'] }),

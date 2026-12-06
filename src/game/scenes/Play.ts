@@ -1,23 +1,38 @@
+import { storyForChapter, storyChapter, storyWon, winStory } from '../faction-stories.ts';
 // Partie contre le bot. Le moteur (src/engine.ts) fait les règles ; cette scène dessine l'état et anime ce qui change.
 // Zones (portrait) : barre adverse · 2e ligne adverse · 1re ligne adverse · consigne · ta 1re ligne · ta 2e ligne · ta barre · boutons · main.
 import * as Phaser from 'phaser';
-import { lookaheadAgent } from '../../agents.ts';
+import { lookaheadAgent, tacticianAgent } from '../../agents.ts';
 import { CARD_BY_ID, CARDS_OF } from '../../cards/index.ts';
 import { CONFIG } from '../../config.ts';
-import { applyAction, isAimed, attackTargets, autoMulligan, costOf, currentEvent, EVENTS, freeSlots, isAsleep, isDay, isRanged, isReady, heroOf, legalActions, mulligan, newGame, pushTarget, slotFree, RANGED_TAGS, roundOf, setLogger, statsOf, supplyCost, handStats, mulberry32 } from '../../engine.ts';
+import { applyAction, piercePath, isAimed, attackTargets, autoMulligan, costOf, currentEvent, EVENTS, freeSlots, isAsleep, isDay, isRanged, isReady, heroOf, legalActions, mulligan, newGame, pushTarget, slotFree, RANGED_TAGS, roundOf, setLogger, statsOf, supplyCost, handStats, mulberry32 } from '../../engine.ts';
 import { randomDeck } from '../../sim.ts';
-import { HERO_BY_ID, HEROES_OF } from '../../heroes.ts';
+import { HERO_BY_ID, HEROES_OF, PLAYABLE_HEROES_OF } from '../../heroes.ts';
 import { L, EN } from '../../i18n.ts';
 import { FACTION, FACTION_IDS } from '../../factions.ts';
+import { framedHero } from './Heroes.ts';
 import type { Action, Card, Faction, GameState } from '../../types.ts';
 import { CardView, RATIO, showPreview, tapOrHold } from '../card.ts';
 import { music, sfx } from '../audio.ts';
 import { account, call, report } from '../account.ts';
 import { addHistory, clearGame, loadGame, saveGame, type OnlineInfo, setHistoryTrophies } from '../session.ts';
-import { addGems, collection, LOSS_GEMS, WIN_GEMS } from '../collection.ts';
-import { jitter, state } from '../state.ts';
-import {
-  banner, button, cover, soundButton, fit, floatNum, FONT, FONT_BODY, fx, H, LAND, ms, OX, OY, panel, pill, reducedMotion, roundButton, shake, sparks, text, tween, W, wait, type Button, helpButton , optionsButtons } from '../ui.ts';
+import { addGems, addPendingPack, collection, grantLegendary, LOSS_GEMS, pendingPacks, WIN_GEMS, type PackKind } from '../collection.ts';
+import { CHALLENGE_BY_ID } from '../../challenges.ts';
+import { openBattleLog } from '../battle-log.ts';
+import { freeForBattle, LAZY_ON, loadLazy } from '../lazy-art.ts';
+import { elemOf, type Elem } from '../elements.ts';
+import { impact, shoot, type Victim } from '../projectiles.ts';
+/** Peuples dont les créatures crient comme des monstres (voix des impacts de flèche). */
+const MONSTRES = new Set(['orcs', 'squelettes', 'demons', 'sauriens', 'dragons']);
+const victimOf = (cardId: string): Victim => (MONSTRES.has(CARD_BY_ID[cardId]?.faction ?? '') ? 'monstre' : 'humain');
+import { setupOf, winChallenge, type ChallengeReward } from '../challenges.ts';
+import { NARRATOR, campOf, contextLines, endLine, epilogueOf, foeDeck, foeOf, introLines, isBossId, LEVELS, markSeen as markStory, wasSeen, winAgainst, type Line } from '../campaign.ts';
+import { dialogue } from '../dialogue.ts';
+import { recordGame } from '../stats.ts';
+import { gainedSince, medalOf, snapshot as badgeSnapshot, type Badge } from '../achievements.ts';
+import { bump, bumpEnd, questText, setHardOk, type Quest } from '../quests.ts';
+import { jitter, pickFaction, state } from '../state.ts';
+import { banner, button, cover, mat, modal, type ModalWin, softShadow, fit, floatNum, flyGems, FONT, FONT_BODY, fx, H, helpButton, LAND, modalIn, modalOut, ms, optionsButtons, OX, OY, panel, pill, reducedMotion, roundButton, shake, soundButton, sparks, text, tween, type Button, W, wait } from '../ui.ts';
 
 type Side = 0 | 1;
 /** Main : chaque exemplaire a sa clé « id#n » (n-ième exemplaire de la carte dans la main). */
@@ -30,28 +45,43 @@ interface Snap { side: Side; cardId: string; atk: number; max: number; left: num
 // ----- mise en page -----
 // Portrait (téléphone) : tout en colonne. Paysage (ordinateur) : barres de joueur à gauche, plateau au centre,
 // boutons et détail de la carte survolée à droite, main en bas.
-const BOARD_CW = LAND ? 116 : 150, HAND_CW = LAND ? 180 : 210, PILE_CW = 96, SHOW_CW = LAND ? 330 : 420;
+const BOARD_CW = LAND ? 116 : 150, HAND_CW = LAND ? 180 : 210, PILE_CW = LAND ? 128 : 112, SHOW_CW = LAND ? 330 : 420;
 const SLOT_STEP = BOARD_CW + (LAND ? 30 : 44);
 const CX = W / 2;   // centre du plateau
 const GLIM = 92;   // icône de Lueur à côté du Cœur (ordinateur)
 const Y = LAND
-  ? { top: 60, oppBar: 250, oppHero: 66, oppBack: 207, oppFront: 368, hint: 476, meFront: 584, meBack: 745, meHero: 885, meBar: 700, buttons: 0, hand: 1060 }
+  ? { top: 60, oppBar: 340, oppHero: 66, oppBack: 207, oppFront: 368, hint: 476, meFront: 584, meBack: 745, meHero: 885, meBar: 778, buttons: 0, hand: 1060 }
   : { top: 82 + OY * 0.3, oppBar: 222 + OY * 0.5, oppBack: 450 + OY * 0.7, oppFront: 660 + OY * 0.85, hint: 795 + OY, meFront: 930 + OY * 1.15, meBack: 1140 + OY * 1.3, oppHero: 0, meHero: 0, meBar: 1345 + OY * 1.5, buttons: 1505 + OY * 1.6, hand: 1725 + OY * 1.8 };
 /** Position d'un emplacement : 1re ligne (row 0) côté centre, 2e ligne (row 1) côté joueur. */
 const slotX = (slot: number) => CX + (slot - (CONFIG.ROW_SIZE - 1) / 2) * SLOT_STEP;
 const rowY = (mine: boolean, row: number) => (mine ? (row === 0 ? Y.meFront : Y.meBack) : (row === 0 ? Y.oppFront : Y.oppBack));
 /** Barre de joueur : centre et largeur. */
 const BAR = LAND ? { x: 295 + OX * 0.5, w: 550, h: 300 } : { x: W / 2, w: 1040, h: 210 };
-const DISCARD_X = BAR.x - BAR.w / 2 + (LAND ? 90 : 80), DECK_X = BAR.x + BAR.w / 2 - (LAND ? 90 : 120);
+/** Hauteur des compteurs ronds des piles (au-dessus du bouton Piocher sur ordinateur). */
+const BADGE_DY = LAND ? 0.5 : 0.62;
+const DISCARD_X = BAR.x - BAR.w / 2 + (LAND ? 115 : 80), DECK_X = BAR.x + BAR.w / 2 - (LAND ? 130 : 120);
+/** Ordinateur : mes piles remontées dans le tapis (place du bouton « Piocher » sous la pioche), celles de l'adversaire
+ *  (sans bouton) un peu descendues, loin du titre. */
+const pileDY = (mine: boolean) => (LAND ? (mine ? -18 : 26) : 0);
 const OPP_HAND = LAND ? { x: CX + SLOT_STEP + BOARD_CW / 2 + 130, y: Y.oppBack - 20 } : { x: W / 2 + 220, y: Y.oppBar + 10 };   // portrait : relatif au centre (tablette plus large)
 /** Colonne de droite (paysage) : boutons et détail de carte. */
 const RIGHT_X = W - 290 - OX * 0.5;
 /** Bandeau de consigne. */
 /** Paysage : colonne de gauche, entre les deux barres (2 lignes). Portrait : entre les fronts, seulement pendant une sélection. */
-const HINT = LAND ? { x: 295 + OX * 0.5, y: 475, w: 540, h: 120, size: 27 } : { x: 615 + OX, y: 795 + OY, w: 880, h: 62, size: 30 };
+const HINT = LAND ? { x: 295 + OX * 0.5, y: 560, w: 540, h: 120, size: 27 } : { x: 615 + OX, y: 795 + OY, w: 880, h: 62, size: 30 };
 const D = { slot: 1, board: 10, bar: 20, pile: 30, hand: 100, lifted: 400, fly: 600 };
 
 /** Ligne du journal du moteur : J1/J2 → Toi/Adv. (en anglais, « You » demande le verbe sans -s : « You play »). */
+/** Créatures qui se battent à mains nues (poings, coups de tête, prises : d'après leur illustration, triées le 2026-12-05) : leur coup au corps à corps fait le bruit d'un poing. */
+const BARE_HANDS = new Set([
+  'de_brute', 'de_colosse_cendres', 'de_colosse_soufre', 'de_damne', 'de_golem_magma', 'de_moloch', 'de_titan_lave', 'de_videur',
+  'fe_geant_collines', 'fe_geant_mousses', 'fe_geant_ronfleur', 'fe_korrigan_tumulus', 'h_bastion', 'h_garde', 'h_hercule', 'na_colosse',
+  'na_colosse_runes', 'na_golem_charbon', 'na_golem_cuivre', 'na_golem_fer', 'na_golem_runique', 'na_golem_solaire', 'na_golem_tonneau', 'na_tete_dure',
+  'o_belier', 'o_bouldok', 'o_brute', 'o_brute_tatouee', 'o_champion_fosse', 'o_enrage', 'o_geant', 'o_gorbag',
+  'o_jeune_brute', 'o_krull', 'o_ogre_lutteur', 'o_titan', 'o_troll', 'pi_bagarreur_taverne', 'pi_cogneur_pont', 'pi_mutins_masse',
+  'pi_videur', 'sa_alligator_videur', 'sa_iguane_bagarreur', 'sa_varan_lutteur', 'sq_gardien_portes', 'sq_golem_chair', 'sq_golem_os', 'sq_golem_tombes',
+  'sq_momie', 'sq_pestifere', 'sq_titan_os', 'sq_videur', 'sq_zombie',
+]);
 const YOU_VERB: Record<string, string> = { plays: 'play', moves: 'move', recalls: 'recall', resupplies: 'resupply', swaps: 'swap', is: 'are', dies: 'die' };
 function whoSays(m: string, me: number): string {
   return m.replace(/J([12])(?: (\w+))?/g, (_all, n: string, verb?: string) => {
@@ -96,12 +126,20 @@ export class PlayScene extends Phaser.Scene {
   /** Compteur posé sur chaque défausse (elle se touche pour voir les cartes jouées / perdues). */
   private graveBadge: Phaser.GameObjects.Container[] = [];
   /** Fenêtre « Défausse » ouverte (null : fermée). */
-  private graveUi: { objs: Phaser.GameObjects.GameObject[]; side: Side; key: string; scroll: number; zoom: (() => void) | null; off: () => void } | null = null;
+  private graveUi: { m: ModalWin; side: Side; key: string; zoom: (() => void) | null; off: () => void; deck?: boolean } | null = null;
 
   private bgDay!: Phaser.GameObjects.Image;
   private bgNight!: Phaser.GameObjects.Image;
   private turnTxt!: Phaser.GameObjects.Text;
-  private phasePill!: ReturnType<typeof pill>;
+  /** petit ciel en haut (à la place d'une étiquette « Jour / Nuit ») : soleil ou lune dans ses halos */
+  private sky!: Phaser.GameObjects.Container;
+  private skyAstre: Phaser.GameObjects.Image | null = null;
+  private skyGlow!: Phaser.GameObjects.Image;
+  private skyHalos: Phaser.GameObjects.Image[] = [];
+  private skyRays!: Phaser.GameObjects.Graphics;
+  private skyWord!: Phaser.GameObjects.Text;
+  private skyClouds: Phaser.GameObjects.Image[] = [];
+  private skyIdle: Phaser.Tweens.Tween | null = null;
   private statusPill!: ReturnType<typeof pill>;
   private hint!: Phaser.GameObjects.Text;
   private hintBg!: Phaser.GameObjects.Graphics;
@@ -110,11 +148,16 @@ export class PlayScene extends Phaser.Scene {
   private btnEnd!: Button;
   private btnCancel!: Button;
   private btnCast!: Button;
+  /** Défausse imposée : jette la carte choisie (toucher une carte la sélectionne seulement : pas de défausse par erreur). */
+  private btnDiscard!: Button;
   private btnRecall!: Button;
   private inserts: Phaser.GameObjects.GameObject[] = [];
   private overlay: Phaser.GameObjects.GameObject[] = [];
-  private infoCard: CardView | null = null;
+  private infoCard: Phaser.GameObjects.Container | null = null;
   private supplyTxt!: Phaser.GameObjects.Text;
+  private supplyIcon!: Phaser.GameObjects.Image;
+  private supplyBtn: Button | null = null;
+  private supplyBtnIcon: Phaser.GameObjects.Image | null = null;
   private eventBadge: Phaser.GameObjects.Container | null = null;
   private eventShown: string | null = null;
   private infoId = '';
@@ -123,14 +166,32 @@ export class PlayScene extends Phaser.Scene {
 
   /** Partie en ligne en cours (null : contre l'ordinateur) ; `resume` : reprendre la partie sauvegardée. */
   private online: OnlineInfo | null = null;
+  /** Émotes en ligne : dernière vue (-1 : pas encore synchronisé), bulles affichées, adversaire coupé, dernier envoi. */
+  private emoteSeen = -1;
+  private emoteBubble: [Phaser.GameObjects.Container | null, Phaser.GameObjects.Container | null] = [null, null];
+  private emoteMute = false;
+  private emoteSentAt = 0;
+  private emoteMenu: Phaser.GameObjects.GameObject[] = [];
   /** Partie guidée (tutoriel) : scénario écrit, une étape à la fois. */
   private tuto = false;
   private tutoStep = 0;
   private tutoUi: Phaser.GameObjects.GameObject[] = [];
   /** Une carte de la main est en train d'être glissée (curseur poing fermé). */
   private dragCur = false;
+  /** Flèche de visée (comme dans les jeux de cartes à collectionner) : de la créature qui attaque vers le pointeur. */
+  private aimGfx!: Phaser.GameObjects.Graphics;
+  /** Panneau « sens interdit » au bout de la flèche : la case ou la carte survolée n'accepte pas ce coup. */
+  private noEntry: Phaser.GameObjects.Image | null = null;
+  private aimDown: { uid: number; x: number; y: number } | null = null;
+  private aimDrag = false;
+  private aimPushing = false;
+  /** désélection : la flèche se rétracte vers sa base au lieu de disparaître d'un coup */
+  private aimRetract: { sx: number; sy: number; fx: number; fy: number; t0: number } | null = null;   // aperçu de poussée lancé par la flèche de pose (pas par un glisser)
+  private aimPtr = { x: 0, y: 0 };
+  /** bout de la flèche (lissé : il glisse vers la cible au lieu d'y sauter), dernière image dessinée, mire */
+  private aimEnd: { x: number; y: number; t: number; key: string; since: number } | null = null;
   /** Repère doré (cercle + flèche) : il suit chaque sous-étape (carte, puis emplacement, puis cible…). */
-  private tutoPtr: { ring: Phaser.GameObjects.Arc; arrow: Phaser.GameObjects.Triangle; at: string } | null = null;
+  private tutoPtr: { ring: Phaser.GameObjects.Shape; arrow: Phaser.GameObjects.Triangle; at: string } | null = null;
   /** Portrait de chaque héros (centre, rayon) : l'anneau du temps de tour s'y dessine. */
   private avatarAt: { x: number; y: number; r: number; gx: number; gy: number }[] = [];
   /** Temps par tour (en ligne) : fin du tour en cours (horloge locale) et camp concerné. */
@@ -145,36 +206,80 @@ export class PlayScene extends Phaser.Scene {
   /** Date de la partie dans l'historique (pour y noter les trophées). */
   private histDate = '';
   private botReport: Promise<{ ok: boolean; data: Record<string, unknown> } | null> | null = null;
-  private start: { resume?: boolean; code?: string } = {};
+  private start: { resume?: boolean; code?: string; opp?: string; campaign?: string; challenge?: string } = {};
+  /** défi : récompense de la 1re victoire */
+  private chReward: ChallengeReward | null = null;
   private recorded = false;
-  init(data: { resume?: boolean; code?: string; tuto?: boolean }) { this.start = data ?? {}; this.tuto = !!data?.tuto; this.tutoStep = 0; }
+  /** Récompense de campagne gagnée par cette partie (première victoire contre ce héros). */
+  /** paliers des hauts faits au début de la partie (annoncer ceux gagnés à la fin) */
+  private badges0: Record<string, number> = {};
+  private campReward: { faction: PackKind; n: number; legendary: string | null } | null = null;
+  private gainGems = 0;
+  /** Campagne : mot de fin du héros adverse (avant le panneau de fin) : pas encore dit, en cours, dit. */
+  private endTalk: 0 | 1 | 2 = 0;
+  init(data: { resume?: boolean; code?: string; tuto?: boolean; opp?: string; campaign?: string; challenge?: string }) { this.start = data ?? {}; this.tuto = !!data?.tuto; this.tutoStep = 0; }
 
   // =====================================================================================================
   // Mise en place
   // =====================================================================================================
   create() {
-    this.creatures = new Map(); this.hand = new Map(); this.prev = new Map(); this.discard = [[], []]; this.graveBadge = []; this.graveUi = null; this.infoCard = null; this.infoId = ''; this.eventBadge = null; this.eventShown = null;
+    this.emoteSeen = -1; this.emoteBubble = [null, null]; this.emoteMenu = []; this.creatures = new Map(); this.hand = new Map(); this.prev = new Map(); this.discard = [[], []]; this.graveBadge = []; this.graveUi = null; this.infoCard = null; this.infoId = ''; this.eventBadge = null; this.eventShown = null;
     this.known = [new Set(), new Set()]; this.oppHandShown = 0; this.inserts = []; this.overlay = [];
-    this.prevHeart = null; this.prevDay = null; this.selHand = null; this.selAtt = null; this.selMove = null; this.selPower = false; this.rewarded = false; this.recalling = new Set(); this.busy = true; this.botRunning = false;
+    this.prevHeart = null; this.prevDay = null; this.selHand = null; this.selAtt = null; this.selMove = null; this.selPower = false; this.rewarded = false; this.campReward = null; this.chReward = null; this.badges0 = badgeSnapshot(); this.endTalk = 0; this.recalling = new Set(); this.busy = true; this.botRunning = false;
     this.cameras.main.fadeIn(250, 5, 6, 10);
-    this.events.once('shutdown', () => { this.closeGrave(); delete document.body.dataset.cur; });   // hors bataille : gantelet doré
+    this.events.once('shutdown', () => { this.closeGrave(true); delete document.body.dataset.cur; });   // hors bataille : gantelet doré
     this.dragCur = false;
     music.play('battle');
     this.input.dragDistanceThreshold = 16;
+    // flèche de visée : un clic sur une créature prête puis la souris (ordinateur), ou glisser depuis elle (partout)
+    this.aimGfx = this.add.graphics().setDepth(D.fly + 5);
+    this.noEntry = this.textures.exists('interdit') ? this.add.image(0, 0, 'interdit').setDisplaySize(64, 64).setDepth(D.fly + 6).setVisible(false) : null;
+    this.aimDown = null; this.aimDrag = false;
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      this.aimPtr = { x: p.worldX, y: p.worldY };
+      const d = this.aimDown;
+      if (d && p.isDown && !this.aimDrag && Math.hypot(p.worldX - d.x, p.worldY - d.y) > 16) {
+        const c = this.g.players[this.me].board.find((x) => x.uid === d.uid);
+        if (c && !this.busy && !this.aimPlace && this.g.active === this.me && this.g.winner === null && isReady(this.g, c)) {
+          this.selHand = null; this.selMove = null; this.selPower = false; this.selAtt = d.uid; this.aimDrag = true; void this.refresh();
+        } else this.aimDown = null;
+      }
+    });
+    this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      this.aimDown = null;
+      // clic dans le vide (rien de cliquable dessous) : on désélectionne, la flèche disparaît
+      if (!this.aimDrag && !over.length && !this.busy && !this.tuto && !this.aimPlace && !this.mustDiscard()
+        && (this.selAtt !== null || this.selHand !== null || this.selMove !== null || this.selPower)
+        && ![...this.hand.values()].some((v) => v.meta.dragging || v.meta.dragged)) {
+        if (this.retractAim()) this.onomatopoeia(p.worldX, p.worldY);
+        this.selAtt = null; this.selHand = null; this.selMove = null; this.selPower = false;
+        void this.refresh();
+        return;
+      }
+      if (!this.aimDrag) return;
+      if (this.busy || this.selAtt === null) { this.aimDrag = false; return; }
+      const t = this.aimTargetAt(p.worldX, p.worldY);
+      if (t) { this.aimDrag = false; this.attack(t.target); return; }
+      // lâché dans le vide : rien ne se passe, la flèche se rembobine vers la créature
+      this.retractAim();
+      this.aimDrag = false;
+      this.selAtt = null; void this.refresh();
+    });
+    this.events.on('update', () => this.drawAim());
 
     this.bgDay = cover(this, 'plateau_jour', -20);
     this.bgNight = cover(this, 'plateau_nuit', -19).setAlpha(0);
     this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.25).setDepth(-18);
 
     // haut d'écran
-    this.online = null; this.recorded = false; this.botReport = null; this.clockUi = null; this.clockSide = null; this.avatarAt = []; this.eventCardClose = null; this.gReal = null;
+    this.online = null; this.recorded = false; this.botReport = null; this.clockUi = null; this.clockSide = null; this.skyAstre = null; this.skyIdle = null; this.avatarAt = []; this.eventCardClose = null; this.gReal = null;
     // ← : retour au menu (la partie reste sauvegardée et reprend au prochain lancement) ; drapeau : capituler
     roundButton(this, 72, Y.top, '←', () => { this.busy = true; this.scene.start('menu'); }).setDepth(D.bar);
     roundButton(this, LAND ? 550 : W - 72, LAND ? Y.top : Y.top + 130, '⚑', () => this.askConcede()).setDepth(D.bar).setScale(0.75);
     if (LAND) optionsButtons(this, 450, Y.top, { scale: 0.75, depth: D.bar, gap: 100 / 0.75 });
     else optionsButtons(this, 182, Y.top, { scale: 0.75, depth: D.bar });
     this.turnTxt = text(this, LAND ? 150 : 360, Y.top, '', 46).setOrigin(0, 0.5).setDepth(D.bar);
-    this.phasePill = pill(this, LAND ? RIGHT_X - 130 : W - 360, Y.top, '').setDepth(D.bar);
+    this.buildSky(LAND ? RIGHT_X - 175 : W - 410, Y.top);   // astre à gauche, mot à droite
     this.statusPill = pill(this, LAND ? RIGHT_X + 130 : W - 130, Y.top, '').setDepth(D.bar);
 
     // emplacements de plateau
@@ -189,23 +294,35 @@ export class PlayScene extends Phaser.Scene {
     this.hint = text(this, HINT.x, HINT.y, '', HINT.size, '#f0c24b', { align: 'center', wordWrap: LAND ? { width: HINT.w - 36 } : undefined }).setDepth(D.bar).setInteractive();
     this.hint.on('pointerup', () => this.showLog());
     this.turnTxt.setInteractive({ useHandCursor: true }).on('pointerup', () => this.showLog());   // journal de la partie
+    // bouton du journal de bataille (parchemin) : à côté du drapeau
+    const lb = roundButton(this, LAND ? 650 : W - 72, LAND ? Y.top : Y.top + 250, '', () => this.showLog()).setDepth(D.bar).setScale(0.75);
+    lb.add(this.add.image(0, -2, 'i_parchemin').setDisplaySize(78, 78));
 
     // main : tablette
-    const tab = this.add.image(CX, Y.hand + (LAND ? 70 : 120), 'tablette_main').setDepth(D.hand - 5);
-    tab.setScale((LAND ? 1240 : 1100) / tab.width, (LAND ? 200 : 300) / tab.height);
+    // le tapis de jeu du peuple du joueur sous la main
+    mat(this, CX, Y.hand + (LAND ? 70 : 120), LAND ? 1240 : 1100, LAND ? 200 : 300, this.textures.exists(`tapis_${state.faction}`) ? `tapis_${state.faction}` : 'tapis').setDepth(D.hand - 5);
 
     // boutons
     const bp = LAND
-      ? { cancel: [RIGHT_X, 850, 360], cast: [RIGHT_X, 730, 360], end: [RIGHT_X, 610, 420] }
+      ? { cancel: [RIGHT_X, 930, 360], cast: [RIGHT_X, 810, 360], end: [RIGHT_X, 690, 420] }
       : { cancel: [180 + OX, Y.buttons, 310], cast: [520 + OX, Y.buttons, 330], end: [860 + OX, Y.buttons, 400] };
-    this.btnCancel = button(this, bp.cancel[0], bp.cancel[1], bp.cancel[2], L('Annuler', 'Cancel'), () => { this.selHand = null; this.selAtt = null; this.selMove = null; this.selPower = false; this.refresh(); }).setDepth(D.bar);
+    this.btnCancel = button(this, bp.cancel[0], bp.cancel[1], bp.cancel[2], L('Annuler', 'Cancel'), () => { this.retractAim(); this.selHand = null; this.selAtt = null; this.selMove = null; this.selPower = false; this.refresh(); }).setDepth(D.bar);
     this.btnCast = button(this, bp.cast[0], bp.cast[1], bp.cast[2], L('Lancer', 'Cast'), () => { if (this.selHand) this.playCard(this.selHand, {}); }, true).setDepth(D.bar);
     this.btnRecall = button(this, bp.cast[0], bp.cast[1], bp.cast[2], L(`Rappeler · ${CONFIG.RECALL_COST}`, `Recall · ${CONFIG.RECALL_COST}`), () => this.recallSelected()).setDepth(D.bar);
     this.btnEnd = button(this, bp.end[0], bp.end[1], bp.end[2], L('Fin', 'End'), () => this.endPhase(), true).setDepth(D.bar);
-    [this.btnCancel, this.btnCast, this.btnRecall, this.btnEnd].forEach((b) => b.setVisible(false));   // affichés au 1er rendu
+    this.btnDiscard = button(this, bp.cast[0], bp.cast[1], bp.cast[2], L('Jeter', 'Discard'), () => this.discardSelected(), true).setDepth(D.bar);
+    [this.btnCancel, this.btnCast, this.btnDiscard, this.btnRecall, this.btnEnd].forEach((b) => b.setVisible(false));   // affichés au 1er rendu
     if (LAND) this.buildInfoPanel();
 
     this.startGame();
+  }
+
+  /** Défi : la faction du deck imposé sert de décor et de cadres le temps de la partie (le deck du joueur n'est pas touché). */
+  private challengeFaction(f: Faction) {
+    const prev = state.faction;
+    if (prev === f) return;
+    state.faction = f;
+    this.events.once('shutdown', () => { state.faction = prev; });
   }
 
   private startGame() {
@@ -213,23 +330,46 @@ export class PlayScene extends Phaser.Scene {
     const saved = this.start.resume ? loadGame() : null;
     if (saved) { this.restore(saved); return; }
     if (this.start.code) { void this.startOnline(this.start.code); return; }
-    // 1 contre 1 : la faction adverse est tirée au hasard parmi toutes (miroir possible : Orcs contre Orcs)
-    this.oppFaction = FACTION_IDS[Math.floor(state.rng() * FACTION_IDS.length)];
-    const oppDeck = randomDeck(this.oppFaction, state.rng).cards;   // l'adversaire pioche dans toute sa faction
+    // adversaire : héros de la campagne (deck et difficulté à lui), héros choisi (solo), ou tiré au hasard parmi toutes
+    // les factions (miroir possible : Orcs contre Orcs)
+    if (!state.deck.length) pickFaction(state.faction);   // filet : jamais de partie avec un deck vide
+    const story = storyChapter(this.start.campaign);
+    const foe = this.start.campaign && !story ? foeOf(this.start.campaign) : null;
+    // défi : deck et héros imposés des deux côtés (src/challenges.ts), Cœur et Lueur de l'adversaire réglés au simulateur
+    const ch = this.start.challenge ? CHALLENGE_BY_ID[this.start.challenge] : null, cs = ch ? setupOf(ch.id) : null;
+    if (ch && cs) this.challengeFaction(ch.faction);
+    const myDeck = cs ? cs.cards : state.deck, myHero = cs ? cs.hero : state.hero;
+    const chosen = story ? story.foe : ch ? ch.foe : foe ? foe.hero : this.start.opp && HERO_BY_ID[this.start.opp] ? this.start.opp : '';
+    this.oppFaction = chosen ? HERO_BY_ID[chosen].faction : FACTION_IDS[Math.floor(state.rng() * FACTION_IDS.length)];
+    const fd = story ? foeDeck(story.foe) : ch ? foeDeck(ch.foe) : foe ? foeDeck(foe.hero) : [];
+    const oppDeck = fd.length === CONFIG.DECK_SIZE ? fd : randomDeck(this.oppFaction, state.rng).cards;   // hors campagne : toute sa faction
     this.me = state.rng() < 0.5 ? 0 : 1;
-    const oh = HEROES_OF(this.oppFaction), oppHero = oh[Math.floor(state.rng() * oh.length)].id;
-    this.g = newGame(this.me === 0 ? state.deck : oppDeck, this.me === 0 ? oppDeck : state.deck, state.rng,
-      this.me === 0 ? [state.hero, oppHero] : [oppHero, state.hero]);
+    const oh = HEROES_OF(this.oppFaction), oppHero = chosen || oh[Math.floor(state.rng() * oh.length)].id;
+    this.g = newGame(this.me === 0 ? myDeck : oppDeck, this.me === 0 ? oppDeck : myDeck, state.rng,
+      this.me === 0 ? [myHero, oppHero] : [oppHero, myHero]);
+    if (story) { const op = this.g.players[1 - this.me]; if (story.heart) op.heart = op.maxHeart = story.heart; if (story.mana) op.manaCap = CONFIG.MAX_MANA + story.mana; }
+    if (cs) {
+      const op = this.g.players[1 - this.me];
+      op.heart = op.maxHeart = cs.heart;
+      if (cs.mana) op.manaCap = CONFIG.MAX_MANA + cs.mana;
+    }
+    if (foe) {
+      // campagne : Cœur plus solide ; héros 3 et boss : Lueur maximum 7 au lieu de 6
+      const lv = LEVELS[foe.level], op = this.g.players[1 - this.me];
+      op.heart = op.maxHeart = lv.heart;
+      if (lv.mana) op.manaCap = CONFIG.MAX_MANA + lv.mana;
+    }
     this.log = [this.me === 0 ? L('Tu commences.', 'You go first.') : L("L'adversaire commence.", 'Your opponent goes first.')];
     autoMulligan(this.g, (1 - this.me) as Side, state.rng);
     this.buildBars();
-    this.showMulligan(() => {
+    const intro = story ? (done: () => void) => dialogue(this, story.before.map(l => l.who === 'h_brandon' ? { ...l, who: state.hero, me: true } : l), done) : foe ? (done: () => void) => { const first = !wasSeen(`ctx_${foe.hero}`, campOf(foe.hero)); if (first) markStory(`ctx_${foe.hero}`, campOf(foe.hero)); dialogue(this, [...(first ? contextLines(foe.hero) : []), ...introLines(foe.hero, state.hero)], done); } : (done: () => void) => done();
+    intro(() => this.showMulligan(() => {
       void this.refresh().then(() => {
         banner(this, L(`Jour · ${this.me === 0 ? 'Tu commences !' : "L'adversaire commence"}`, `Day · ${this.me === 0 ? 'You go first!' : 'Opponent goes first'}`), 'i_jour');
         this.busy = false;
         void this.botLoop();
       });
-    });
+    }));
   }
 
   // =====================================================================================================
@@ -237,19 +377,29 @@ export class PlayScene extends Phaser.Scene {
   // =====================================================================================================
   private static TUTO: { text: string; extra?: boolean; cont?: boolean; at?: string; zones?: string[]; skip?: (g: GameState, me: Side) => boolean; allow?: (a: Action, g: GameState, me: Side) => boolean; enter?: (g: GameState, me: Side) => void }[] = [
     { text: L('Bienvenue sur le champ de bataille ! Ton but : détruire le Cœur adverse (en haut). Ici, il ne lui reste que 2 PV.', 'Welcome to the battlefield! Your goal: destroy the enemy Heart (at the top). Here, it only has 2 HP left.'), cont: true, at: 'coeurAdv' },
-    { text: L('Tu joues tes cartes avec la Lueur ★ (1 au premier tour, une de plus à chaque tour). Pose l’Archer novice en 2e ligne : en arrivant, il tire sur la créature ennemie de ton choix.', `You pay for your cards with Glimmer ★ (1 on the first turn, one more each turn). Place the ${CARD_BY_ID.h_archer_novice.name} in the back row: when it arrives, it shoots the enemy creature of your choice.`), at: 'main:h_archer_novice', zones: ['main:h_archer_novice', 'videsMoi1'],
+    { text: L('En bas, c’est ton Cœur à toi. S’il tombe à 0 PV, tu as perdu : protège-le !', 'At the bottom is your own Heart. If it drops to 0 HP, you lose: protect it!'), cont: true, at: 'coeurMoi' },
+    { text: L(`Voici ta Lueur ★ : elle paie tes cartes. Une de plus à chaque tour (${CONFIG.MAX_MANA} au plus), rechargée à chaque tour : dépense-la, elle ne se garde pas.`, `This is your Glimmer ★: it pays for your cards. One more each turn (${CONFIG.MAX_MANA} at most), refilled every turn: spend it, it doesn’t carry over.`), cont: true, at: 'lueur' },
+    { text: L('Lis une carte : en haut à gauche, son coût en Lueur. En bas, son ATQ (les dégâts qu’elle inflige) et ses PV (à 0, elle meurt). Le médaillon du haut : épée = corps à corps, arc = tir.', 'Reading a card: top left, its Glimmer cost. At the bottom, its ATK (the damage it deals) and its HP (at 0, it dies). The top medallion: sword = melee, bow = ranged.'), cont: true, at: 'carte:h_archer_novice' },
+    { text: L('Ton camp a 2 lignes. La 1re ligne, devant, encaisse les coups : au corps à corps, l’ennemi ne peut frapper que la 1re ligne… ou une créature de 2e ligne qui n’a personne devant elle.', 'Your side has 2 rows. The front row takes the hits: in melee, the enemy can only strike the front row… or a back-row creature with nobody in front of it.'), cont: true, at: 'ligne1' },
+    { text: L('La 2e ligne, derrière, est l’abri des tireurs : ils tirent de là sur n’importe quelle cible, sans subir de riposte. Astuce : un tireur caché derrière un de tes Gardes est intouchable au corps à corps !', 'The back row is the shooters’ shelter: from there they hit any target and take no retaliation. Tip: a shooter hidden behind one of your Guards can’t be reached in melee!'), cont: true, at: 'ligne2' },
+    { text: L('À toi : pose l’Archer novice en 2e ligne, derrière un Garde. En arrivant, il tire sur la créature ennemie de ton choix.', `Your move: place the ${CARD_BY_ID.h_archer_novice.name} in the back row, behind a Guard. When it arrives, it shoots the enemy creature of your choice.`), at: 'main:h_archer_novice', zones: ['main:h_archer_novice', 'videsMoi1'],
       allow: (a, g, me) => a.type === 'play' && g.players[me].hand[a.handIdx] === 'h_archer_novice' && a.row === 1 && a.slot !== CONFIG.ROW_SIZE - 1 },
     { text: L('Une créature qui vient d’arriver dort (zzz) : elle attaquera au prochain tour. Tes Gardes aussi dorment au tout premier tour. Termine ton tour.', 'A creature that just arrived is asleep (zzz): it will attack next turn. Your Guards are asleep on the very first turn too. End your turn.'), at: 'fin', zones: ['fin'], allow: (a) => a.type === 'endTurn' },
-    { text: L('À toi ! Attaque au corps à corps : touche ton Garde entouré d’or, puis le Garde adverse. Les deux se rendent les coups (riposte).', 'Your turn! Melee attack: tap your Guard circled in gold, then the enemy Guard. Both hit each other (retaliation).'), at: 'monGarde', zones: ['mesMelee', 'ennemis'],
+    { text: L('Aïe, l’orc a attaqué ! Un de ses Gardes a abattu le tien à droite : sa carte part à la défausse. Ta colonne de droite est vide, c’est une brèche : un autre Garde en a profité pour frapper ton Cœur (−1 PV).', 'Ouch, the orc attacked! One of their Guards took down yours on the right: its card goes to the discard pile. Your right column is now empty, that’s a breach: another Guard used it to hit your Heart (−1 HP).'), cont: true, at: 'coeurMoi', extra: true,
+      skip: (g, me) => g.players[me].heart >= PlayScene.tutoHeart0 },
+    { text: L('La nuit est tombée ! Le Jour et la Nuit alternent à chaque tour complet : c’est indiqué ici, en haut.', 'Night has fallen! Day and Night alternate every full round: it’s shown here, at the top.'), cont: true, at: 'cycle' },
+    { text: L('Certaines cartes changent selon le moment : le Grunt que l’orc vient de poser gagne +1 ATQ la nuit. Quand son bonus est actif, l’image de la carte se dore.', `Some cards change with the time: the ${CARD_BY_ID.o_grunt.name} the orc just played gets +1 ATK at night. When its bonus is active, the card’s picture turns golden.`), cont: true, at: 'grunt',
+      skip: (g, me) => !g.players[1 - me].board.some((c) => c.cardId === 'o_grunt') },
+    { text: L('À toi ! Attaque au corps à corps : touche ton Garde entouré d’or, puis le Garde adverse. Les deux se rendent les coups (riposte) : regarde toujours si ta créature survit à la riposte avant d’attaquer.', 'Your turn! Melee attack: tap your Guard circled in gold, then the enemy Guard. Both hit each other (retaliation): always check that your creature survives the retaliation before attacking.'), at: 'monGarde', zones: ['mesMelee', 'ennemis'],
       allow: (a, g, me) => a.type === 'attack' && typeof a.target === 'number' && !isRanged(g.players[me].board[a.attacker]) },
-    { text: L('Ton Archer est un tireur (badge bleu) : il tire depuis la 2e ligne sur n’importe quelle cible, sans riposte. Abats le dernier Garde.', 'Your Archer is a ranged unit (blue badge): it shoots from the back row at any target, with no retaliation. Take down the last Guard.'), at: 'archer', zones: ['archer', 'ennemis'],
+    { text: L('Ton Archer est un tireur (badge bleu) : il tire depuis la 2e ligne sur n’importe quelle cible, sans riposte. Abats le Grunt avant qu’il ne frappe fort cette nuit.', `Your Archer is a ranged unit (blue badge): it shoots from the back row at any target, with no retaliation. Take down the ${CARD_BY_ID.o_grunt.name} before it hits hard tonight.`), at: 'archer', zones: ['archer', 'ennemis'],
       allow: (a, g, me) => a.type === 'attack' && typeof a.target === 'number' && isRanged(g.players[me].board[a.attacker]) },
     { text: L('Ton héros a un pouvoir, une fois par tour. Touche le portrait de Dame Aube, puis ton Garde qui n’a pas encore attaqué : +1/+1.', `Your hero has a power, once per turn. Tap ${HERO_BY_ID.h_aube.name}’s portrait, then your Guard that hasn’t attacked yet: +1/+1.`), at: 'portrait', zones: ['portrait', 'mesMeleeLibres'],
       allow: (a, g, me) => a.type === 'power' && a.idx !== undefined && !!g.players[me].board[a.idx] && !g.players[me].board[a.idx].attacked && !isRanged(g.players[me].board[a.idx]) },
     { text: L('Chez l’adversaire, une colonne entière (1re et 2e ligne) est vide : c’est une brèche ! Son Cœur est à portée : frappe-le avec ton Garde renforcé. Chaque coup retire 1 PV.', 'On your opponent’s side, a whole column (front and back row) is empty: that’s a breach! Their Heart is in reach: hit it with your boosted Guard. Each hit takes 1 HP.'), at: 'coeurAdv', zones: ['mesMeleeLibres', 'coeurAdv'],
       allow: (a) => a.type === 'attack' && a.target === 'heart' },
     { text: L('Plus personne ne peut agir et plus de Lueur : termine ton tour.', 'Nobody can act and you’re out of Glimmer: end your turn.'), at: 'fin', zones: ['fin'], allow: (a) => a.type === 'endTurn' },
-    { text: L('L’orc a posé une Brute avec Rempart (le petit mur) : tant qu’un Rempart est là, personne ne peut viser le Cœur. Il faut l’abattre d’abord. (Lueur bonus pour ce tutoriel.)', `The orc played a ${CARD_BY_ID.o_brute.name} with Bulwark (the little wall): while a Bulwark stands, nobody can target the Heart. You have to take it down first. (Bonus Glimmer for this tutorial.)`), cont: true, at: 'rempart',
+    { text: L('L’orc a posé une Brute avec Rempart (le petit mur) et un Cogneur. Tant qu’un Rempart est là, il protège les autres créatures et le Cœur : il faut l’abattre d’abord. (Lueur bonus pour ce tutoriel.)', `The orc played a ${CARD_BY_ID.o_brute.name} with Bulwark (the little wall) and a ${CARD_BY_ID.o_cogneur.name}. While a Bulwark stands, it protects the other creatures and the Heart: you have to take it down first. (Bonus Glimmer for this tutorial.)`), cont: true, at: 'rempart',
       enter: (g, me) => { g.players[me].mana = 6; } },
     { text: L('Les sorts agissent tout de suite. Lance le Javelot sur la Brute (3 dégâts).', `Spells take effect right away. Cast the ${CARD_BY_ID.h_s_javelot.name} on the ${CARD_BY_ID.o_brute.name} (3 damage).`), at: 'main:h_s_javelot', zones: ['main:h_s_javelot', 'ennemis', 'lancer'],
       allow: (a, g, me) => a.type === 'play' && g.players[me].hand[a.handIdx] === 'h_s_javelot' },
@@ -262,6 +412,9 @@ export class PlayScene extends Phaser.Scene {
     { text: L('Plus de cartes utiles ? Le Ravitaillement fait piocher 1 carte pour 2 Lueur, une fois par tour. Touche ta pioche.', 'Out of useful cards? Supply draws 1 card for 2 Glimmer, once per turn. Tap your deck.'), at: 'pioche', zones: ['pioche'], allow: (a) => a.type === 'supply' },
     { text: L('La voie est libre : achève le Cœur adverse avec une créature qui peut encore attaquer !', 'The way is clear: finish off the enemy Heart with a creature that can still attack!'), at: 'coeurAdv', allow: () => true },
   ];
+
+  /** PV de mon Cœur au début du tutoriel (pour savoir si l'orc l'a frappé). */
+  private static tutoHeart0 = 0;
 
   /** Première colonne vide chez moi (brèche), ou undefined. */
   private static tutoBreach(g: GameState, me: Side) { const b = g.players[me].board; return Array.from({ length: CONFIG.ROW_SIZE }, (_, i) => i).find((i) => !b.some((c) => c.slot === i)); }
@@ -312,20 +465,41 @@ export class PlayScene extends Phaser.Scene {
     const g = this.g;
     g.events = [];
     g.players[0].hand = ['h_archer_novice', 'h_s_javelot', 'h_milicien'];
-    g.players[1].hand = ['o_brute', 'o_grunt', 'o_gobelin'];
+    g.players[1].hand = ['o_brute', 'o_grunt', 'o_cogneur'];
     g.players[1].heart = 2;
-    g.players[0].board = g.players[0].board.filter((c) => c.slot !== CONFIG.ROW_SIZE - 1);   // colonne de droite vide : à boucher plus tard
+    PlayScene.tutoHeart0 = g.players[0].heart;
     this.log = [L('Partie guidée.', 'Guided game.')];
     this.buildBars();
     this.tutoBlocker();
     void this.refresh().then(() => { this.busy = false; this.tutoShow(); });
   }
 
-  /** L'adversaire du tutoriel : ne fait rien, sauf poser sa Brute (Rempart) à son 2e tour. */
+  /** L'adversaire du tutoriel : à son 1er tour, un Garde frappe mon Cœur par la colonne vide ; à son 2e tour, il pose sa Brute (Rempart). */
   private tutoOpp(): Action {
     const g = this.g, opp = g.players[1 - this.me];
+    if (g.turn === 1) {
+      const mine = g.players[this.me].board, R = CONFIG.ROW_SIZE - 1;
+      const acts = legalActions(g, false);
+      // un Garde abat mon Garde de droite (colonne sans 2e ligne) : la colonne se vide, c'est une brèche
+      const kill = acts.find((a) => a.type === 'attack' && typeof a.target === 'number' && mine[a.target]?.slot === R && mine[a.target]?.row === 0 && !mine.some((c) => c.slot === R && c.row === 1));
+      if (kill) return kill;
+      // un autre Garde en profite pour frapper mon Cœur
+      const hit = g.players[this.me].heart >= PlayScene.tutoHeart0 && acts.find((a) => a.type === 'attack' && a.target === 'heart');
+      if (hit) return hit;
+    }
+    // puis un Grunt (bonus de nuit) en 2e ligne, derrière un Garde encore debout
+    const gi = opp.hand.indexOf('o_grunt');
+    if (g.turn === 1 && gi >= 0) {
+      const sl = opp.board.find((c) => c.row === 0 && !opp.board.some((x) => x.row === 1 && x.slot === c.slot))?.slot;
+      if (sl !== undefined) { opp.mana = Math.max(opp.mana, 2); return { type: 'play', handIdx: gi, row: 1, slot: sl }; }
+    }
     const i = opp.hand.indexOf('o_brute');
-    if (g.turn >= 3 && i >= 0 && !opp.board.some((c) => c.row === 0 && c.slot === 1)) return { type: 'play', handIdx: i, row: 0, slot: 1 };
+    // 2e tour : une seule Brute (Rempart) au centre, puis un Cogneur sans effet à côté (le Rempart le protège)
+    const free = [1, 0, 2].find((sl) => !opp.board.some((c) => c.row === 0 && c.slot === sl));
+    const hasBrute = opp.board.some((c) => c.cardId === 'o_brute');
+    if (g.turn === 3 && !hasBrute && i >= 0 && free !== undefined) { opp.mana = Math.max(opp.mana, costOf(g, 'o_brute')); return { type: 'play', handIdx: i, row: 0, slot: free }; }
+    const k = opp.hand.indexOf('o_cogneur');
+    if (g.turn === 3 && hasBrute && k >= 0 && free !== undefined) { opp.mana = Math.max(opp.mana, costOf(g, 'o_cogneur')); return { type: 'play', handIdx: k, row: 0, slot: free }; }
     return { type: 'endTurn' };
   }
 
@@ -344,7 +518,7 @@ export class PlayScene extends Phaser.Scene {
   private tutoNext() {
     this.tutoStep++;
     // étape qui attend le tour suivant : on patiente pendant le tour adverse
-    const wait = () => { if (!this.scene.isActive() || this.g.winner !== null) return; if (this.g.active !== this.me || this.busy) { this.time.delayedCall(300, wait); return; } this.tutoShow(); };
+    const wait = () => { if (!this.scene.isActive() || this.g.winner !== null) return; if (this.g.active !== this.me || this.busy || Date.now() < this.cycleUntil) { this.time.delayedCall(300, wait); return; } this.tutoShow(); };
     this.tutoUi.forEach((o) => o.destroy()); this.tutoUi = [];
     this.tutoPoint();
     wait();
@@ -374,10 +548,26 @@ export class PlayScene extends Phaser.Scene {
     const ring = this.add.circle(0, 0, 1).setVisible(false);
     const n = text(this, -bw / 2 + 160, -bh / 2 + 34, L(`Tutoriel · ${num}/${tot}`, `Tutorial · ${num}/${tot}`), 24, '#f0c24b').setOrigin(0, 0.5);
     const tx = this.add.text(-bw / 2 + 160, -bh / 2 + 60, st.text, { fontFamily: FONT_BODY, fontStyle: '800', fontSize: LAND ? '25px' : '32px', color: '#f3ead8', wordWrap: { width: bw - 190 }, lineSpacing: 4 }).setOrigin(0, 0);
-    fit(tx, bw - 190, bh - (st.cont ? 140 : 80), LAND ? 25 : 32, 16);
+    fit(tx, bw - 190, bh - (st.cont ? 154 : 80), LAND ? 25 : 32, 16);
     box.add([bg, ring, av, n, tx]);
     if (st.cont) {
-      const b = button(this, bw / 2 - 150, bh / 2 - 46, 240, L('Continuer', 'Continue'), () => this.tutoNext(), true, 80);
+      // bouton plat, assorti au cadre doré de la bulle (le bouton principal se tasse à cette petite taille)
+      const BW = 230, BH = 64;
+      const g = this.add.graphics();
+      const draw = (hover: boolean) => {
+        g.clear();
+        g.fillStyle(0x000000, 0.35).fillRoundedRect(-BW / 2 + 3, -BH / 2 + 5, BW, BH, 18);
+        g.fillStyle(hover ? 0xffd774 : 0xf0c24b, 1).fillRoundedRect(-BW / 2, -BH / 2, BW, BH, 18);
+        g.fillStyle(0xffffff, hover ? 0.28 : 0.18).fillRoundedRect(-BW / 2 + 6, -BH / 2 + 5, BW - 12, BH * 0.4, 12);
+        g.lineStyle(3, 0x6b4708, 1).strokeRoundedRect(-BW / 2, -BH / 2, BW, BH, 18);
+      };
+      draw(false);
+      const lbl = this.add.text(0, 0, L('Continuer ▸', 'Continue ▸'), { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '30px', color: '#2a1a04' }).setOrigin(0.5);
+      fit(lbl, BW - 30, BH - 10, 30, 16);
+      const b = this.add.container(bw / 2 - BW / 2 - 24, bh / 2 - BH / 2 - 20, [g, lbl]).setSize(BW, BH).setInteractive({ useHandCursor: true });
+      b.on('pointerover', () => { draw(true); this.tweens.add({ targets: b, scale: 1.05, duration: 100 }); });
+      b.on('pointerout', () => { draw(false); this.tweens.add({ targets: b, scale: 1, duration: 100 }); });
+      b.on('pointerup', () => { sfx('click'); this.tutoNext(); });
       box.add(b);
     }
     box.setAlpha(0); this.tweens.add({ targets: box, alpha: 1, y: { from: by + 20, to: by }, duration: 250, ease: 'Cubic.out' });
@@ -386,7 +576,7 @@ export class PlayScene extends Phaser.Scene {
   }
 
   /** Où toucher maintenant : dépend de l'étape ET de ce qui est déjà sélectionné. */
-  private tutoWhere(): { x: number; y: number; r: number } | null {
+  private tutoWhere(): { x: number; y: number; r: number; rw?: number; rh?: number } | null {
     const st = PlayScene.TUTO[this.tutoStep];
     const g = this.g;
     if (!st || g.winner !== null) return null;
@@ -399,7 +589,7 @@ export class PlayScene extends Phaser.Scene {
     const t = this.validTargets();
     const targetsOf = opp.board.filter((c) => t.creatures.has(c.uid)).concat(me.board.filter((c) => t.creatures.has(c.uid)));
     // cible à privilégier : le Rempart s'il y en a un (c'est lui qu'il faut abattre), sinon la première
-    const bestTarget = () => at(targetsOf.find((c) => CARD_BY_ID[c.cardId].keywords.includes('rempart')) ?? targetsOf[0]);
+    const bestTarget = () => at(targetsOf.find((c) => CARD_BY_ID[c.cardId].keywords.includes('rempart')) ?? (st.at === 'archer' ? targetsOf.find((c) => c.cardId === 'o_grunt') : undefined) ?? targetsOf[0]);
     const heart = () => this.tutoTarget('coeurAdv');
     const breach = Array.from({ length: CONFIG.ROW_SIZE }, (_, i) => i).find((i) => !me.board.some((c) => c.slot === i));
     if (this.aimPlace || this.selPower) return bestTarget();
@@ -433,25 +623,42 @@ export class PlayScene extends Phaser.Scene {
   private tutoPoint() {
     if (!this.tuto) return;
     const w = this.tutoWhere();
-    const key = w ? `${Math.round(w.x)},${Math.round(w.y)},${Math.round(w.r)}` : '';
+    const key = w ? `${Math.round(w.x)},${Math.round(w.y)},${Math.round(w.r)},${Math.round(w.rw ?? 0)}` : '';
     if (this.tutoPtr && this.tutoPtr.at === key) return;
     if (this.tutoPtr) { this.tweens.killTweensOf([this.tutoPtr.ring, this.tutoPtr.arrow]); this.tutoPtr.ring.destroy(); this.tutoPtr.arrow.destroy(); this.tutoPtr = null; }
     if (!w) return;
-    const ring = this.add.circle(w.x, w.y, w.r).setStrokeStyle(8, 0xffd75a).setDepth(1490);
-    const arrow = this.add.triangle(w.x, w.y - w.r - 40, 0, 0, 56, 0, 28, 40, 0xffd75a).setStrokeStyle(4, 0x3b2604).setDepth(1491);
-    this.tweens.add({ targets: ring, scale: { from: 1, to: 1.12 }, alpha: { from: 1, to: 0.55 }, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    // cercle sur un élément, ou cadre sur toute une ligne (rw × rh)
+    const ring = (w.rw ? this.add.rectangle(w.x, w.y, w.rw, w.rh ?? w.rw) : this.add.circle(w.x, w.y, w.r)).setStrokeStyle(8, 0xffd75a).setDepth(1490);
+    if (w.rw) (ring as Phaser.GameObjects.Rectangle).setFillStyle(0xffd75a, 0.1);
+    const top = w.rw ? (w.rh ?? w.rw) / 2 : w.r;
+    const arrow = this.add.triangle(w.x, w.y - top - 40, 0, 0, 56, 0, 28, 40, 0xffd75a).setStrokeStyle(4, 0x3b2604).setDepth(1491);
+    this.tweens.add({ targets: ring, scale: { from: 1, to: w.rw ? 1.03 : 1.12 }, alpha: { from: 1, to: 0.55 }, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.tweens.add({ targets: arrow, y: arrow.y - 18, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.tutoPtr = { ring, arrow, at: key };
   }
 
   /** Position de ce que la guide montre. */
-  private tutoTarget(at?: string): { x: number; y: number; r: number } | null {
+  private tutoTarget(at?: string): { x: number; y: number; r: number; rw?: number; rh?: number } | null {
     if (!at) return null;
     const g = this.g, me = g.players[this.me], opp = g.players[1 - this.me];
     const cv = (v?: Phaser.GameObjects.Container) => (v ? { x: v.x, y: v.y, r: Math.max(80, BOARD_CW * 0.75) } : null);
     if (this.aimPlace && at.startsWith('main:')) { const c = opp.board[0]; return cv(c ? this.creatures.get(c.uid) : undefined); }   // carte posée : le repère passe sur les cibles
     if (at.startsWith('main:')) { const id = at.slice(5); const k = [...this.hand.keys()].find((x) => cid(x) === id); return cv(k ? this.hand.get(k) : undefined); }
     if (at === 'coeurAdv') { const h = this.bars[1 - this.me]?.heartIcon; return h ? { x: h.x, y: h.y, r: 70 } : null; }
+    if (at === 'coeurMoi') { const h = this.bars[this.me]?.heartIcon; return h ? { x: h.x, y: h.y, r: 70 } : null; }
+    // carte montrée en grand dans l'aperçu (ordinateur) ; sur téléphone, sa carte en main
+    if (at.startsWith('carte:')) {
+      if (!LAND) return this.tutoTarget(`main:${at.slice(6)}`);
+      this.setInfo(at.slice(6));
+      return { x: RIGHT_X, y: 330, r: 0, rw: 330, rh: 470 };
+    }
+    if (at === 'lueur') { const m = this.bars[this.me]?.mana; return m ? { x: m.x, y: m.y, r: 75 } : null; }
+    if (at === 'ligne1' || at === 'ligne2') {   // toute une ligne de mon camp : cadre arrondi au lieu du cercle
+      const x0 = slotX(0), x1 = slotX(CONFIG.ROW_SIZE - 1);
+      return { x: (x0 + x1) / 2, y: rowY(true, at === 'ligne1' ? 0 : 1), r: 0, rw: x1 - x0 + BOARD_CW * 1.25, rh: BOARD_CW * 1.55 };
+    }
+    if (at === 'grunt') { const c = opp.board.find((x) => x.cardId === 'o_grunt'); return cv(c ? this.creatures.get(c.uid) : undefined); }
+    if (at === 'cycle') return { x: this.sky.x, y: this.sky.y, r: 110 };
     if (at === 'portrait') { const a = this.avatarAt[this.me]; return a ? { x: a.x, y: a.y, r: a.r + 16 } : null; }
     if (at === 'fin') return { x: this.btnEnd.x, y: this.btnEnd.y, r: 120 };
     if (at === 'pioche') { const d = this.bars[this.me]?.deck; return d ? { x: d.x, y: d.y, r: 90 } : null; }
@@ -467,12 +674,18 @@ export class PlayScene extends Phaser.Scene {
   private restore(sv: NonNullable<ReturnType<typeof loadGame>>) {
     if (sv.online) { void this.startOnline(sv.online.code); return; }   // en ligne : le serveur fait foi
     this.g = sv.g; this.me = sv.me; this.oppFaction = sv.oppFaction; this.log = sv.log; this.online = null;
+    if (sv.campaign) this.start.campaign = sv.campaign;
+    if (sv.challenge && CHALLENGE_BY_ID[sv.challenge]) { this.start.challenge = sv.challenge; this.challengeFaction(CHALLENGE_BY_ID[sv.challenge].faction); this.begin(L('Partie reprise', 'Game resumed')); return; }
+    // page rechargée en pleine partie : le deck et le héros du joueur ne sont pas en mémoire ; on les recharge, sinon
+    // « Rejouer » relancerait une partie avec un deck vide
+    const mine = sv.g.players[sv.me];
+    if (state.faction !== mine.faction || !state.deck.length) pickFaction(mine.faction);
+    state.hero = mine.hero;
     this.begin(L('Partie reprise', 'Game resumed'));
   }
 
   /** Affiche le plateau puis lance l'adversaire (ordinateur ou joueur en ligne). */
   private begin(msg: string) {
-    if (this.online) this.time.addEvent({ delay: 100, loop: true, callback: () => this.tickClock() });
     this.buildBars();
     void this.refresh().then(() => {
       banner(this, `${isDay(this.g) ? L('Jour', 'Day') : L('Nuit', 'Night')} · ${msg}`, isDay(this.g) ? 'i_jour' : 'i_nuit');
@@ -514,9 +727,10 @@ export class PlayScene extends Phaser.Scene {
   private async onlineLoop() {
     const g = this.g, on = this.online!;
     while (this.game0() === g && this.scene.isActive() && g.winner === null) {
-      const r = await call(`room/state?code=${on.code}&v=${on.version}`).catch(() => null);
+      const r = await call(`room/state?code=${on.code}&v=${on.version}&e=${Math.max(0, this.emoteSeen)}`).catch(() => null);
       if (this.game0() !== g || !this.scene.isActive()) return;
       if (!r?.ok) { await wait(this, 2000); continue; }
+      this.takeEmotes((r.data.emotes ?? []) as { seat: number; id: string; n: number }[]);
       // coup n° k de la réponse = version from + k + 1 ; déjà vu (version ≤ la mienne) : ignoré
       const acts = (r.data.actions ?? []) as { seat: number; action: Action | { type: 'concede' } }[];
       const from = Number(r.data.from ?? on.version);
@@ -539,25 +753,187 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  // ----- Émotes (parties en ligne) : petites bulles au-dessus du héros -----
+  private static EMOTES: { id: string; text: string }[] = [
+    { id: 'salut', text: L('Salut !', 'Hello!') }, { id: 'bravo', text: L('Bien joué !', 'Well played!') },
+    { id: 'merci', text: L('Merci !', 'Thanks!') }, { id: 'oups', text: L('Oups…', 'Oops…') },
+    { id: 'wow', text: L('Waouh !', 'Wow!') }, { id: 'grr', text: L('Grrr !', 'Grrr!') },
+    { id: 'attends', text: L('Attends…', 'Hold on…') }, { id: 'hein', text: L('Hein ?', 'Huh?') },
+  ];
+
+  /** Émotes reçues : à la première synchro on ne rejoue pas les anciennes ; ensuite, celles de l'adversaire s'affichent. */
+  private takeEmotes(list: { seat: number; id: string; n: number }[]) {
+    const top = list.reduce((m, e) => Math.max(m, e.n), 0);
+    if (this.emoteSeen < 0) { this.emoteSeen = top; return; }
+    for (const e of list) if (e.n > this.emoteSeen && e.seat !== this.me && !this.emoteMute) this.showEmote(e.seat as Side, e.id);
+    this.emoteSeen = Math.max(this.emoteSeen, top);
+  }
+
+  /** Bulle au-dessus (ou à côté) du portrait du héros, 2,6 s. */
+  private showEmote(side: Side, id: string) {
+    const em = PlayScene.EMOTES.find((x) => x.id === id), a = this.avatarAt[side];
+    if (!em || !a) return;
+    this.emoteBubble[side]?.destroy();
+    const mine = side === this.me;
+    const key = `emote_${heroOf(this.g.players[side]).faction}_${id}`;   // émotes de la faction du joueur
+    if (this.textures.exists(key)) {
+      // autocollant illustré (la chouette), avec son petit mot dessous
+      const S = LAND ? 190 : 220;
+      const im = this.add.image(0, 0, key); im.setScale(S / Math.max(im.width, im.height));
+      const t = this.add.text(0, S / 2 + 6, em.text, { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '28px', color: '#fff3d6', stroke: '#0b0d14', strokeThickness: 6 }).setOrigin(0.5, 0);
+      fit(t, S + 60, 40, 28, 16); t.setWordWrapWidth(null as unknown as number);
+      const x = LAND ? a.x + (mine ? -1 : 1) * 0 : a.x + a.r + 40 + S / 2, y = LAND ? (mine ? a.y - a.r - S / 2 - 50 : a.y + a.r + S / 2 + 20) : a.y - 20;
+      const c = this.add.container(x, y, [im, t]).setDepth(1300).setScale(0.2).setAlpha(0);
+      this.emoteBubble[side] = c;
+      sfx('click');
+      this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 300, ease: 'Back.out' });
+      this.tweens.add({ targets: c, alpha: 0, scale: 0.8, delay: 2800, duration: 300, onComplete: () => { if (this.emoteBubble[side] === c) this.emoteBubble[side] = null; c.destroy(); } });
+      return;
+    }
+    const t = this.add.text(0, 0, em.text, { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '34px', color: '#2a1a04' }).setOrigin(0.5);
+    fit(t, 300, 50, 34, 18); t.setWordWrapWidth(null as unknown as number);
+    const bw = t.width + 48, bh = 74;
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.3).fillRoundedRect(-bw / 2 + 3, -bh / 2 + 5, bw, bh, 24);
+    g.fillStyle(0xfff3d6, 1).fillRoundedRect(-bw / 2, -bh / 2, bw, bh, 24).lineStyle(4, 0x6b4708, 1).strokeRoundedRect(-bw / 2, -bh / 2, bw, bh, 24);
+    // pointe vers le portrait (ordinateur : bulle au-dessus pour moi, au-dessous pour l'adversaire ; téléphone : à droite)
+    const tipDown = LAND ? mine : false;
+    if (LAND) { const y0 = tipDown ? bh / 2 - 2 : -bh / 2 + 2, y1 = tipDown ? bh / 2 + 20 : -bh / 2 - 20; g.fillStyle(0xfff3d6, 1).fillTriangle(-14, y0, 14, y0, 0, y1); }
+    else g.fillStyle(0xfff3d6, 1).fillTriangle(-bw / 2 + 2, -12, -bw / 2 + 2, 12, -bw / 2 - 20, 0);
+    const x = LAND ? a.x : a.x + a.r + 30 + bw / 2, y = LAND ? (mine ? a.y - a.r - 60 : a.y + a.r + 60) : a.y;
+    const c = this.add.container(x, y, [g, t]).setDepth(1300).setScale(0.4).setAlpha(0);
+    this.emoteBubble[side] = c;
+    sfx('click');
+    this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 220, ease: 'Back.out' });
+    this.tweens.add({ targets: c, alpha: 0, delay: 2600, duration: 300, onComplete: () => { if (this.emoteBubble[side] === c) this.emoteBubble[side] = null; c.destroy(); } });
+  }
+
+  /** Bouton « bulle » (parties en ligne) : ouvre le choix des émotes. */
+  private emoteButton() {
+    // près de son héros : ordinateur, au bout de la rangée (après Lueur et sablier) ; téléphone, en badge sur le portrait
+    const a = this.avatarAt[this.me];
+    const x = LAND ? a.gx + 170 : a.x + a.r * 0.82, y = LAND ? a.y : a.y - a.r * 0.78;
+    const b = roundButton(this, x, y, '', () => this.toggleEmoteMenu(x, y)).setDepth(D.bar + 6).setScale(LAND ? 0.75 : 0.62);
+    const g = this.add.graphics();   // bulle dessinée (pas d'emoji : police de secours sur téléphone)
+    // contour sombre épais (comme les autres icônes des boutons ronds), puis la bulle claire
+    const o = 5;
+    g.fillStyle(0x0b0d14, 1).fillRoundedRect(-30 - o, -26 - o, 60 + 2 * o, 40 + 2 * o, 14 + o).fillTriangle(-14 - o * 1.4, 10, 4 + o * 1.6, 10, -20 - o * 0.6, 30 + o * 1.6);
+    g.fillStyle(0xf3ead8, 1).fillRoundedRect(-30, -26, 60, 40, 14).fillTriangle(-14, 12, 4, 12, -20, 30);
+    g.fillStyle(0x3b2604, 1).fillCircle(-14, -6, 5).fillCircle(0, -6, 5).fillCircle(14, -6, 5);
+    b.add(g);
+  }
+
+  private toggleEmoteMenu(bx: number, by: number) {
+    if (this.emoteMenu.length) { this.emoteMenu.forEach((o) => o.destroy()); this.emoteMenu = []; return; }
+    const mf = heroOf(this.g.players[this.me]).faction;
+    const art = PlayScene.EMOTES.every((e) => this.textures.exists(`emote_${mf}_${e.id}`));
+    if (art) { this.emoteStickerMenu(bx, by); return; }
+    const cols = 2, BW = 260, BH = 78, GAP = 14, rows = Math.ceil(PlayScene.EMOTES.length / cols);
+    const pw = cols * BW + (cols + 1) * GAP, ph = (rows + 1) * BH + (rows + 2) * GAP;
+    const px = Phaser.Math.Clamp(bx, pw / 2 + 16, W - pw / 2 - 16), py = by - 70 - ph / 2;   // s'ouvre au-dessus du bouton
+    const close = () => { this.emoteMenu.forEach((o) => o.destroy()); this.emoteMenu = []; };
+    const shield = this.add.zone(0, 0, W, H).setOrigin(0, 0).setDepth(1349).setInteractive();
+    shield.on('pointerup', close);
+    const bg = this.add.graphics().setDepth(1350);
+    bg.fillStyle(0x161b27, 0.97).fillRoundedRect(px - pw / 2, py - ph / 2, pw, ph, 22).lineStyle(4, 0xf0c24b, 1).strokeRoundedRect(px - pw / 2, py - ph / 2, pw, ph, 22);
+    const items: Phaser.GameObjects.GameObject[] = [shield, bg];
+    const chip = (cx: number, cy: number, w: number, label: string, color: number, fn: () => void) => {
+      const g = this.add.graphics();
+      g.fillStyle(color, 1).fillRoundedRect(-w / 2, -BH / 2, w, BH, 18).lineStyle(3, 0x6b4708, 1).strokeRoundedRect(-w / 2, -BH / 2, w, BH, 18);
+      const t = this.add.text(0, 0, label, { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '30px', color: '#2a1a04' }).setOrigin(0.5);
+      fit(t, w - 24, BH - 14, 30, 14);
+      const c = this.add.container(cx, cy, [g, t]).setSize(w, BH).setDepth(1351).setInteractive({ useHandCursor: true });
+      c.on('pointerover', () => this.tweens.add({ targets: c, scale: 1.05, duration: 90 }));
+      c.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, duration: 90 }));
+      c.on('pointerup', fn);
+      items.push(c);
+    };
+    PlayScene.EMOTES.forEach((em, i) => {
+      const r = Math.floor(i / cols), k = i % cols;
+      chip(px - pw / 2 + GAP + BW / 2 + k * (BW + GAP), py - ph / 2 + GAP + BH / 2 + r * (BH + GAP), BW, em.text, 0xf0c24b, () => { close(); this.sendEmote(em.id); });
+    });
+    chip(px, py + ph / 2 - GAP - BH / 2, pw - 2 * GAP, this.emoteMute ? L('Afficher ses émotes', 'Show their emotes') : L('Masquer ses émotes', 'Hide their emotes'), 0x8a8270, () => { this.emoteMute = !this.emoteMute; close(); });
+    this.emoteMenu = items;
+  }
+
+  /** Choix des émotes illustrées : une roue d'autocollants autour d'un rond central « Masquer ses émotes » (celles de l'adversaire). */
+  private emoteStickerMenu(bx: number, by: number) {
+    const n = PlayScene.EMOTES.length, R = LAND ? 245 : 300, S = LAND ? 150 : 180, C = LAND ? 86 : 104;
+    const ext = R + S / 2 + 24;   // rayon total (autocollant + libellé)
+    const cx = Phaser.Math.Clamp(bx, ext + 10, W - ext - 10), cy = Phaser.Math.Clamp(by - R - 30, ext + 10, by - 40);
+    const close = () => { this.emoteMenu.forEach((o) => o.destroy()); this.emoteMenu = []; };
+    const shield = this.add.zone(0, 0, W, H).setOrigin(0, 0).setDepth(1349).setInteractive();
+    shield.on('pointerup', close);
+    const bg = this.add.graphics().setDepth(1350);
+    bg.fillStyle(0x000000, 0.35).fillRect(0, 0, W, H);
+    bg.fillStyle(0x161b27, 0.92).fillCircle(cx, cy, ext).lineStyle(4, 0xf0c24b, 1).strokeCircle(cx, cy, ext);
+    bg.lineStyle(2, 0xf0c24b, 0.35).strokeCircle(cx, cy, R);
+    const items: Phaser.GameObjects.GameObject[] = [shield, bg];
+    const mf = heroOf(this.g.players[this.me]).faction;
+    PlayScene.EMOTES.forEach((em, i) => {
+      const ang = -Math.PI / 2 + (i * Math.PI * 2) / n;
+      const x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * R;
+      const im = this.add.image(0, -8, `emote_${mf}_${em.id}`); im.setScale((S * 0.9) / Math.max(im.width, im.height));
+      const t = this.add.text(0, S / 2 - 4, em.text, { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '22px', color: '#f3ead8', stroke: '#0b0d14', strokeThickness: 5 }).setOrigin(0.5);
+      fit(t, S + 10, 30, 22, 12); t.setWordWrapWidth(null as unknown as number);
+      const c = this.add.container(cx, cy, [im, t]).setSize(S, S + 20).setDepth(1351).setInteractive({ useHandCursor: true }).setScale(0.3).setAlpha(0);
+      this.tweens.add({ targets: c, x, y, scale: 1, alpha: 1, duration: 260, delay: i * 25, ease: 'Back.out' });
+      c.on('pointerover', () => this.tweens.add({ targets: c, scale: 1.12, duration: 90 }));
+      c.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, duration: 90 }));
+      c.on('pointerup', () => { close(); this.sendEmote(em.id); });
+      items.push(c);
+    });
+    // centre : couper / réactiver les émotes de l'adversaire
+    const g = this.add.graphics();
+    g.fillStyle(this.emoteMute ? 0x3a6b3a : 0x5a5446, 1).fillCircle(0, 0, C).lineStyle(4, 0xf0c24b, 1).strokeCircle(0, 0, C);
+    const mt = this.add.text(0, 0, this.emoteMute ? L('Afficher\nses émotes', 'Show their\nemotes') : L('Masquer\nses émotes', 'Hide their\nemotes'), { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '24px', color: '#f3ead8', align: 'center' }).setOrigin(0.5);
+    fit(mt, C * 1.6, C * 1.2, 24, 12);
+    const m = this.add.container(cx, cy, [g, mt]).setSize(C * 2, C * 2).setDepth(1351).setInteractive({ useHandCursor: true });
+    m.on('pointerover', () => this.tweens.add({ targets: m, scale: 1.06, duration: 90 }));
+    m.on('pointerout', () => this.tweens.add({ targets: m, scale: 1, duration: 90 }));
+    m.on('pointerup', () => { this.emoteMute = !this.emoteMute; close(); });
+    items.push(m);
+    this.emoteMenu = items;
+  }
+
+  private sendEmote(id: string) {
+    if (Date.now() - this.emoteSentAt < 2500) { sfx('nope'); return; }
+    this.emoteSentAt = Date.now();
+    this.showEmote(this.me, id);
+    if (this.online) { void call(`room/emote?code=${this.online.code}`, 'POST', { id }).catch(() => null); return; }
+    // contre l'ordinateur : il répond souvent, avec les émotes de sa race
+    const REPLY: Record<string, string[]> = {
+      salut: ['salut'], bravo: ['merci'], merci: ['salut', 'bravo'], oups: ['wow', 'bravo'],
+      wow: ['bravo', 'wow'], grr: ['grr', 'oups', 'hein'], attends: ['attends', 'hein'], hein: ['hein', 'oups'],
+    };
+    if (this.emoteMute || this.g.winner !== null || Math.random() > 0.7) return;
+    const opp = (1 - this.me) as Side, r = REPLY[id] ?? ['salut'];
+    this.time.delayedCall(1100 + Math.random() * 900, () => { if (!this.emoteMute && this.scene.isActive()) this.showEmote(opp, r[Math.floor(Math.random() * r.length)]); });
+  }
+
+
   /** Sauvegarde de la partie (reprise après rechargement). */
   private persist() {
     if (!this.g || this.tuto) return;
     if (this.g.winner !== null) { clearGame(); return; }
-    saveGame({ g: this.g, me: this.me, oppFaction: this.oppFaction, log: this.log.slice(-60), online: this.online ?? undefined });
+    saveGame({ g: this.g, me: this.me, oppFaction: this.oppFaction, log: this.log.slice(-400), online: this.online ?? undefined, campaign: this.start.campaign, challenge: this.start.challenge });
   }
 
   /** Capituler : confirmation, puis défaite immédiate. */
   private askConcede() {
     if (this.overlay.length || !this.g || this.g.winner !== null) return;
-    const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x05060a, 0.75).setDepth(1100).setInteractive();
-    const bg = panel(this, W / 2, H / 2, 760, 420).setDepth(1101);
-    const t = text(this, W / 2, H / 2 - 110, L('Capituler ?', 'Surrender?'), 70, '#ff8a80').setDepth(1102);
-    const sub = text(this, W / 2, H / 2 - 20, L('La partie compte comme une défaite.', 'The game counts as a defeat.'), 32, '#d8cfbd').setDepth(1102);
-    fit(sub, 660, 50, 32, 18);
-    const yes = button(this, W / 2 - 170, H / 2 + 100, 300, L('Capituler', 'Surrender'), () => { this.closeOverlay(); void this.concede(); }).setDepth(1102);
-    const no = button(this, W / 2 + 170, H / 2 + 100, 300, L('Continuer', 'Continue'), () => this.closeOverlay(), true).setDepth(1102);
-    dim.on('pointerup', () => this.closeOverlay());
-    this.overlay = [dim, bg, t, sub, yes, no];
+    // fenêtre commune (ui.modal) : ruban « Capituler ? », explication, Capituler / Continuer
+    const m = modal(this, {
+      w: 780, h: 440, depth: 1100, veilAlpha: 0.75, title: L('Capituler ?', 'Surrender?'),
+      buttons: [
+        { label: L('Capituler', 'Surrender'), fn: () => { m.close(); void this.concede(); }, primary: true, w: 300 },
+      ],
+      onClose: () => { if (this.overlay === m.objs) this.overlay = []; },
+    });
+    const sub = text(this, W / 2, m.body.y + m.body.h / 2, L('La partie compte comme une défaite.', 'The game counts as a defeat.'), 32, '#d8cfbd', { align: 'center' });
+    fit(sub, m.body.w - 20, m.body.h - 10, 32, 18);
+    m.add(sub);
+    this.overlay = m.objs;
   }
   private async concede() {
     if (this.online) await call(`room/act?code=${this.online.code}`, 'POST', { action: { type: 'concede' } }).catch(() => null);
@@ -618,7 +994,8 @@ export class PlayScene extends Phaser.Scene {
    *  sablier en badge (rouge et tremblant à la fin), secondes affichées et tic-tac les 10 dernières secondes. */
   private tickClock() {
     const g = this.g;
-    if (!this.online || !g || g.winner !== null || !this.avatarAt.length) { this.clockUi?.ring.clear(); this.clockUi?.glass.setVisible(false); this.clockUi?.secs.setVisible(false); return; }
+    // contre l'ordinateur : pas de chrono (personne n'attend), seulement en ligne
+    if (this.tuto || !this.online || !g || g.winner !== null || !this.avatarAt.length) { this.clockUi?.ring.clear(); this.clockUi?.glass.setVisible(false); this.clockUi?.secs.setVisible(false); return; }
     if (this.clockSide !== g.active) { this.clockSide = g.active; this.turnEndsAt = Date.now() + 60_000; }   // tour changé ici : 60 s, recalé au prochain message du serveur
     if (!this.clockUi) {
       this.clockUi = { ring: this.add.graphics().setDepth(D.bar + 1.5), glass: this.add.image(0, 0, 'i_sablier').setDepth(D.bar + 5),
@@ -642,72 +1019,105 @@ export class PlayScene extends Phaser.Scene {
 
   /** Passage Jour / Nuit : plein écran, le temps de la bascule. Nuit : grande lune et nappes de brume qui envahissent
    *  l'écran ; Jour : grand soleil aux rayons tournants et halos de lumière dorée. Puis tout se dissipe. */
-  private cycleTransition(day: boolean) {
-    if (reducedMotion) return;
-    const D0 = 1800, items: Phaser.GameObjects.GameObject[] = [];
-    this.cycleUntil = Date.now() + 2900;
-    this.botHoldUntil = Math.max(this.botHoldUntil, Date.now() + 4300);   // + les « +1 / −1 » jour / nuit sur les cartes
-    const veil = this.add.rectangle(W / 2, H / 2, W, H, day ? 0xffc870 : 0x0a0e2a, 0).setDepth(D0).setBlendMode(day ? 'ADD' : 'NORMAL');
-    items.push(veil);
-    this.tweens.add({ targets: veil, fillAlpha: day ? 0.1 : 0.22, duration: 600, yoyo: true, hold: 900, ease: 'Sine.inOut' });
-    const S = Math.min(W, H) * (LAND ? 0.3 : 0.34), cy = H * 0.42;
-    const glow = this.add.image(W / 2, cy, 'spark').setTint(day ? 0xffd070 : 0x9ab8ff).setBlendMode('ADD').setDisplaySize(S * 1.8, S * 1.8).setAlpha(0).setDepth(D0 + 1);
-    items.push(glow);
-    this.tweens.add({ targets: glow, alpha: day ? 0.55 : 0.45, duration: 700, yoyo: true, hold: 900 });
-    // ronde des astres : l'un se couche sur un arc vers la droite, l'autre se lève par la gauche, en tournant sur eux-mêmes.
-    // Le cercle passe exactement par le centre (W/2, cy) en haut de sa course ; les arcs commencent et finissent hors écran.
-    const ox = W / 2, oy = H * (LAND ? 1.05 : 0.95), R = oy - cy;
-    const pos = (deg: number) => { const r = (deg * Math.PI) / 180; return { x: ox + R * Math.cos(r), y: oy + R * Math.sin(r) }; };
-    /** Premier angle (en descendant vers la droite) où un astre de taille `size` est entièrement sorti de l'écran. */
-    const offAngle = (size: number) => {
-      for (let a = -90; a < 90; a++) { const p = pos(a); if (p.x - size * 0.75 > W || p.y - size * 0.75 > H) return a; }
-      return 90;
-    };
-    const along = (img: Phaser.GameObjects.Image, from: number, to: number, spin: number) => {
-      const place = (deg: number) => { const p = pos(deg); img.setPosition(p.x, p.y); };
-      place(from);
-      this.tweens.addCounter({ from, to, duration: 2200, ease: 'Sine.inOut', onUpdate: (t) => place(t.getValue() ?? to) });
-      this.tweens.add({ targets: img, angle: spin, duration: 2200, ease: 'Sine.inOut' });
-    };
-    const rising = day ? 'fx_soleil' : 'fx_lune', setting = day ? 'fx_lune' : 'fx_soleil';
-    if (this.textures.exists(rising)) {
-      const up = this.add.image(0, 0, rising).setDisplaySize(S, S).setDepth(D0 + 3);
-      items.push(up);
-      along(up, -180 - offAngle(S), -90, day ? 60 : -40);   // part de hors écran à gauche, finit pile au centre
-      this.tweens.add({ targets: up, alpha: 0, duration: 600, delay: 2300 });
-      glow.setPosition(W / 2, cy);
+  private static SKY = LAND ? 92 : 104;
+
+  private buildSky(x: number, y: number) {
+    const S = PlayScene.SKY;
+    this.sky = this.add.container(x, y).setDepth(D.bar);
+    this.skyGlow = this.add.image(0, 0, 'spark').setBlendMode('ADD').setDisplaySize(S * 1.9, S * 1.9).setAlpha(0.5);
+    this.sky.add(this.skyGlow);
+    // halos : deux couches de lumière qui respirent à contretemps, et des rayons doux qui tournent (soleil)
+    this.skyHalos = [0, 1].map((k) => {
+      const h = this.add.image(0, 0, 'spark').setBlendMode('ADD').setDisplaySize(S * (2.6 + k * 0.9), S * (2.6 + k * 0.9)).setAlpha(0.3);
+      this.tweens.add({ targets: h, alpha: { from: 0.15, to: 0.45 - k * 0.12 }, scale: h.scale * 1.08, duration: 1700 + k * 700, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: k * 600 });
+      return h;
+    });
+    this.skyRays = this.add.graphics().setBlendMode('ADD');
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2, r = S * 1.05, sp = 0.13;
+      this.skyRays.fillStyle(0xfff0c0, 0.16).fillTriangle(0, 0, Math.cos(a - sp) * r, Math.sin(a - sp) * r, Math.cos(a + sp) * r, Math.sin(a + sp) * r);
     }
-    if (this.textures.exists(setting)) {
-      const down = this.add.image(0, 0, setting).setDisplaySize(S * 0.8, S * 0.8).setAlpha(0.9).setDepth(D0 + 3);
-      items.push(down);
-      along(down, -90, offAngle(S * 0.8), day ? -40 : 60);   // part du centre, sort entièrement de l'écran à droite
+    this.tweens.add({ targets: this.skyRays, angle: 360, duration: 24000, repeat: -1 });
+    this.sky.addAt([...this.skyHalos, this.skyRays], 0);
+    // nuages de nuit, devant la lune, qui dérivent doucement (cachés le jour)
+    this.skyClouds = [];
+    if (this.textures.exists('fx_nuage')) for (const [cx, cy, k, sz] of [[-S * 0.5, S * 0.24, 0, 0.5], [S * 0.42, S * 0.3, 1, 0.42]] as const) {
+      const c = this.add.image(cx, cy, 'fx_nuage').setDisplaySize(S * sz * 1.25, S * sz).setTint(0x8f9ccc).setVisible(false);
+      this.skyClouds.push(c);
+      this.tweens.add({ targets: c, x: cx + (k ? -1 : 1) * S * 0.12, duration: 3200 + k * 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
-    if (day) {
-      // halos de lumière : rayons qui balaient l'écran, éclats dorés
-      for (let i = 0; i < 6; i++) {
-        const ray = this.add.rectangle(W / 2, cy, W * 1.1, S * 0.1, 0xfff0b0, 0).setBlendMode('ADD').setAngle(i * 30).setDepth(D0 + 2);
-        items.push(ray);
-        this.tweens.add({ targets: ray, fillAlpha: 0.1, angle: i * 30 + 40, duration: 1300, yoyo: true, ease: 'Sine.inOut' });
-      }
-      for (let i = 0; i < 3; i++) this.time.delayedCall(200 + i * 300, () => sparks(this, W / 2 + (Math.random() - 0.5) * S, cy + (Math.random() - 0.5) * S * 0.6, 0xffe08a, 14, 500));
-      sfx('chime');
-    } else {
-      // brume : nappes qui glissent depuis les bords et recouvrent l'écran
-      for (let i = 0; i < 4; i++) {
-        const k = i % 2 ? 'fx_brume_b' : 'fx_brume_a';
-        if (!this.textures.exists(k)) break;
-        const fromLeft = i % 2 === 0, y = H * (0.2 + i * 0.2), w = W * (0.6 + Math.random() * 0.25);
-        const m = this.add.image(fromLeft ? -w / 2 : W + w / 2, y, k).setDisplaySize(w, w * 0.45).setAlpha(0).setDepth(D0 + (i % 3 === 0 ? 4 : 2)).setFlipX(!fromLeft);
-        items.push(m);
-        this.tweens.add({ targets: m, x: W / 2 + (fromLeft ? -1 : 1) * W * 0.25, alpha: 0.45, duration: 1200, delay: i * 90, ease: 'Sine.out' });
-        this.tweens.add({ targets: m, x: fromLeft ? W * 0.75 : W * 0.25, alpha: 0, duration: 1100, delay: 1500 + i * 60, ease: 'Sine.in' });
-      }
-      sfx('magic');
-    }
-    this.time.delayedCall(3000, () => items.forEach((o) => o.destroy()));
+    this.sky.add(this.skyClouds);
+    // le mot, à droite de l'astre
+    this.skyWord = text(this, S * 0.62, 2, '', 40, '#ffe08a', { fontFamily: FONT, stroke: '#1a0a00', strokeThickness: 7 }).setOrigin(0, 0.5);
+    this.sky.add(this.skyWord);
   }
 
-  /** Animation plein écran d'un événement de bataille, jouée après sa carte et AVANT que ses effets n'arrivent. */
+  /** Astre et teintes du petit ciel (sans animation de passage). */
+  private setSky(day: boolean, anim = false) {
+    const S = PlayScene.SKY, key = day ? 'fx_soleil' : 'fx_lune';
+    if (this.skyAstre?.texture.key === key) return;
+    this.skyAstre?.destroy(); this.skyIdle?.remove();
+    this.skyGlow.setTint(day ? 0xffd070 : 0x9ab8ff).setAlpha(day ? 0.55 : 0.4);
+    this.skyHalos.forEach((h) => h.setTint(day ? 0xffc860 : 0x8fb0ff));
+    this.skyRays.setVisible(day);
+    if (!anim) this.skyClouds.forEach((c) => c.setVisible(!day).setAlpha(1));   // pendant le passage, cycleTransition les fait entrer / sortir
+    this.skyWord.setText(day ? L('Jour', 'Day') : L('Nuit', 'Night')).setColor(day ? '#ffe08a' : '#c3ccff');
+    fit(this.skyWord, 150, 50, 40, 20);
+    if (!this.textures.exists(key)) { this.skyAstre = null; return; }
+    this.skyAstre = this.add.image(0, 0, key).setDisplaySize(S, S);
+    this.sky.addAt(this.skyAstre, this.sky.getIndex(this.skyClouds[0] ?? this.skyWord));   // devant les halos, derrière les nuages
+    this.skyIdle = day ? this.tweens.add({ targets: this.skyAstre, angle: 360, duration: 30000, repeat: -1 })
+      : this.tweens.add({ targets: this.skyAstre, y: -4, angle: 6, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  }
+
+  /** Passage Jour / Nuit, dans le petit ciel du haut : l'ancien astre se couche derrière les nuages, le nouveau se
+   *  lève dans un halo et une onde de lumière. */
+  private cycleTransition(day: boolean) {
+    this.cycleUntil = Date.now() + 1500;
+    this.botHoldUntil = Math.max(this.botHoldUntil, Date.now() + 3000);   // + les « +1 / −1 » jour / nuit sur les cartes
+    sfx(day ? 'astre' : 'astre_nuit');   // carillon à vent, plus grave la nuit
+    const old = this.skyAstre;
+    this.skyAstre = null; this.skyIdle?.remove(); this.skyIdle = null;
+    if (reducedMotion) { old?.destroy(); this.setSky(day); return; }
+    const S = PlayScene.SKY, tint = day ? 0xffd070 : 0x9ab8ff, sx = this.sky.x, sy = this.sky.y;
+    // l'ancien astre plonge et s'éteint
+    if (old) this.tweens.add({ targets: old, y: S * 0.55, alpha: 0, angle: old.angle + (day ? -40 : 40), duration: 550, ease: 'Sine.in', onComplete: () => old.destroy() });
+    // le mot s'efface, puis revient (réécrit par setSky) avec un petit rebond
+    this.tweens.add({ targets: this.skyWord, alpha: 0, duration: 200, onComplete: () => this.tweens.add({ targets: this.skyWord, alpha: 1, scale: { from: 1.3, to: 1 }, duration: 450, delay: 150, ease: 'Back.out' }) });
+    // les halos s'éteignent puis se rallument dans la couleur de la nouvelle phase
+    this.skyRays.setVisible(false);
+    // nuages : ils arrivent avec la nuit, s'en vont avec le jour
+    this.skyClouds.forEach((c, k) => {
+      if (day) this.tweens.add({ targets: c, alpha: 0, duration: 450, onComplete: () => c.setVisible(false).setAlpha(1) });
+      else { c.setVisible(true).setAlpha(0); this.tweens.add({ targets: c, alpha: 1, duration: 600, delay: 400 + k * 120 }); }
+    });
+    this.tweens.add({ targets: this.skyGlow, alpha: 0, duration: 250, onComplete: () => {
+      this.skyGlow.setTint(tint); this.skyHalos.forEach((h) => h.setTint(day ? 0xffc860 : 0x8fb0ff));
+      this.tweens.add({ targets: this.skyGlow, alpha: { from: 1, to: day ? 0.55 : 0.4 }, duration: 900 });
+    } });
+    // onde de lumière
+    const ring = this.add.graphics({ x: sx, y: sy }).setDepth(D.bar + 1).setBlendMode('ADD');
+    this.tweens.addCounter({ from: 0, to: 1, duration: 700, delay: 350, ease: 'Sine.out', onUpdate: (t) => {
+      const k = t.getValue() ?? 1;
+      ring.clear().lineStyle(5 * (1 - k) + 1, tint, 0.8 * (1 - k)).strokeCircle(0, 0, S * (0.45 + k * 0.9));
+    }, onComplete: () => ring.destroy() });
+    // le nouvel astre se lève en tournant
+    this.time.delayedCall(250, () => {
+      if (!this.scene.isActive()) return;
+      this.setSky(day, true);
+      const a = this.skyAstre;
+      if (!a) return;
+      this.skyIdle?.pause();
+      const sc = a.scale;
+      a.setPosition(0, S * 0.6).setScale(sc * 0.4).setAlpha(0).setAngle(day ? -90 : 40);
+      this.tweens.add({ targets: a, y: 0, scale: sc, alpha: 1, angle: 0, duration: 650, ease: 'Back.out', onComplete: () => this.skyIdle?.resume() });
+      this.time.delayedCall(350, () => sparks(this, sx, sy, day ? 0xffe08a : 0xc3ccff, 10, 320));
+    });
+  }
+
+
+
+  /** Animation plein écran d'un événement de bataille, jouée avant sa carte et AVANT que ses effets n'arrivent. */
   private eventFx(id: string): Promise<void> {
     if (reducedMotion || !this.scene.isActive()) return Promise.resolve();
     const D0 = 1800, items: Phaser.GameObjects.GameObject[] = [];
@@ -750,7 +1160,6 @@ export class PlayScene extends Phaser.Scene {
             sfx(i % 2 ? 'hit' : 'magic');
           });
         });
-        sfx('gong');
         T = 1000 + spots.length * 170 + 900;
         break;
       }
@@ -793,7 +1202,6 @@ export class PlayScene extends Phaser.Scene {
         this.tweens.add({ targets: e, alpha: 1, scale: e.scale * 2.5, angle: 40, duration: 1300, ease: 'Sine.out' });
         this.tweens.add({ targets: g1, alpha: 0.7, duration: 700, yoyo: true, hold: 700, delay: 400 });
         this.tweens.add({ targets: e, alpha: 0, duration: 500, delay: 1800 });
-        sfx('gong');
         T = 2400;
         break;
       }
@@ -801,7 +1209,8 @@ export class PlayScene extends Phaser.Scene {
         // une lumière dorée descend sur chaque Cœur
         veil(0xffd890, 0.14, 1300, true);
         for (const s of [0, 1]) {
-          const a = this.avatarAt[s]; if (!a) continue;
+          const hi = this.bars[s]?.heartIcon; if (!hi) continue;
+          const a = { x: hi.x, y: hi.y, r: 60 };   // sur le Cœur, pas sur le portrait
           const r = img('fx_rayon', a.x, a.y + a.r * 0.6, U * 0.42, D0 + 2).setOrigin(0.5, 1).setAlpha(0).setBlendMode('ADD');
           r.setScale(r.scaleX * 0.6, r.scaleY);
           this.tweens.add({ targets: r, alpha: 0.85, duration: 600, yoyo: true, hold: 800, ease: 'Sine.inOut' });
@@ -872,8 +1281,9 @@ export class PlayScene extends Phaser.Scene {
     for (const side of [0, 1] as Side[]) {
       const mine = side === this.me;
       const y = mine ? Y.meBar : Y.oppBar;
-      panel(this, BAR.x, y, BAR.w, BAR.h).setDepth(D.bar - 1);
       const faction = mine ? state.faction : this.oppFaction;
+      // tapis de jeu du peuple de ce joueur (repli : tapis commun)
+      mat(this, BAR.x, y, BAR.w, BAR.h, this.textures.exists(`tapis_${faction}`) ? `tapis_${faction}` : 'tapis').setDepth(D.bar - 1);
       // Héros : avatar (toucher le sien = pouvoir), ses cœurs juste à côté (paysage : dessous), Lueur en bas.
       const hero = heroOf(this.g.players[side]);
       // paysage : le héros trône au centre, au-dessus (adversaire) ou au-dessous (toi) du plateau, ses cœurs à sa droite,
@@ -886,12 +1296,13 @@ export class PlayScene extends Phaser.Scene {
       const hs = LAND ? 96 : 104, room = hs;
       const cy = LAND ? hy : y - 10, my = LAND ? y + 100 : y + 58;
       const hcx = LAND ? CX + AD / 2 + 30 + hs / 2 : BAR.x - 60;
-      if (LAND) text(this, BAR.x, y - 100, mine ? L('Toi', 'You') : L('Adversaire', 'Opponent'), 30, '#b3ab98').setDepth(D.bar);
+      // titre centré entre la défausse et la pioche (qui ont grossi), réduit s'il le faut pour ne pas les toucher
+      if (LAND) { const tl = text(this, (DISCARD_X + DECK_X) / 2, y - 100, mine ? L('Toi', 'You') : L('Adversaire', 'Opponent'), 30, '#b3ab98').setDepth(D.bar); const room = DECK_X - DISCARD_X - PILE_CW - 50; if (tl.width > room) tl.setScale(room / tl.width); }
       text(this, LAND ? CX - AD / 2 - 22 : hcx, LAND ? hy - 18 : y - 76, mine ? hero.name : this.online ? `${this.online.opp} · ${hero.name}` : L(`${hero.name} (adv.)`, `${hero.name} (opp.)`), LAND ? 30 : 28, '#e8d9b8').setOrigin(LAND ? 1 : 0.5, 0.5).setDepth(D.bar);
       if (LAND) text(this, CX - AD / 2 - 22, hy + 20, L(`${hero.power.name} · ${hero.power.cost} Lueur`, `${hero.power.name} · ${hero.power.cost} Glimmer`), 22, '#f0c24b').setOrigin(1, 0.5).setDepth(D.bar);
       const heartIcon = this.add.container(hcx, cy).setDepth(D.bar);
       const hearts = [this.add.image(0, 0, 'i_coeur').setDisplaySize(hs, hs)];
-      const heartTxt = text(this, 0, -2, String(CONFIG.HEART), Math.round(hs * 0.42));
+      const heartTxt = text(this, 0, -2, String(this.g.players[side].heart), Math.round(hs * 0.42));
       heartIcon.add([...hearts, heartTxt]);
       heartIcon.setData('txt', heartTxt);
       // panneau danger : une brèche (colonne vide sur les deux lignes) laisse ce Cœur à portée d'attaque
@@ -901,14 +1312,17 @@ export class PlayScene extends Phaser.Scene {
       // Lueur : à droite du Cœur (là où le regard se pose déjà), une icône avec le chiffre dessus
       const mana = this.add.container(hcx + hs / 2 + 16 + GLIM / 2, cy).setDepth(D.bar);
       const manaTxt = text(this, 0, my, '', 40, '#ffd070').setOrigin(0, 0.5).setDepth(D.bar);
-      text(this, DISCARD_X, y + 2, L('défausse', 'discard'), 20, '#776f60').setDepth(D.pile - 1);
-      this.add.rectangle(DISCARD_X, y, PILE_CW, PILE_CW * 4 / 3).setStrokeStyle(3, 0xffffff, 0.15).setDepth(D.pile - 2);
+      const py = y + pileDY(mine);
+      text(this, DISCARD_X, py + 2, L('défausse', 'discard'), 22, '#776f60').setDepth(D.pile - 1);
+      this.add.rectangle(DISCARD_X, py, PILE_CW, PILE_CW * 4 / 3).setStrokeStyle(3, 0xffffff, 0.15).setDepth(D.pile - 2);
       {
         // défausse touchable : ouvre la liste des cartes jouées / perdues ; un compteur rond (comme un bouton) le montre
-        const dz = this.add.zone(DISCARD_X, y, PILE_CW + 24, PILE_CW * 1.6).setInteractive({ useHandCursor: true }).setDepth(D.pile + 21);
-        const bd = 58, bx = DISCARD_X + PILE_CW * 0.46, by = y + PILE_CW * 0.62;   // coin bas droit, comme le compteur de la pioche
+        const dz = this.add.zone(DISCARD_X, py, PILE_CW + 24, PILE_CW * 1.6).setInteractive({ useHandCursor: true }).setDepth(D.pile + 21);
+        const bd = 58, bx = DISCARD_X + PILE_CW * 0.46, by = py + PILE_CW * BADGE_DY;   // coin bas droit, comme le compteur de la pioche
         const num = text(this, 0, -2, '0', 30);
-        const badge = this.add.container(bx, by, [this.add.image(0, 0, 'bouton_rond').setDisplaySize(bd, bd), num]).setDepth(D.pile + 60).setVisible(false);
+        // pastille de la défausse : une flaque de sang (les cartes mortes) ; repli sur le bouton rond
+        const puddle = this.textures.exists('flaque_sang') ? this.add.image(0, 2, 'flaque_sang').setDisplaySize(bd * 1.3, bd * 1.3) : this.add.image(0, 0, 'bouton_rond').setDisplaySize(bd, bd);
+        const badge = this.add.container(bx, by, [puddle, num]).setDepth(D.pile + 60).setVisible(false);
         badge.setData('txt', num);
         this.graveBadge[side] = badge;
         const hover = (on: boolean) => {
@@ -919,13 +1333,29 @@ export class PlayScene extends Phaser.Scene {
         dz.on('pointerout', () => hover(false));
         dz.on('pointerup', () => { hover(false); this.openGrave(side); });
       }
-      const deck = this.add.container(DECK_X, y).setDepth(D.pile);
-      const deckN = text(this, DECK_X + 44, y + 66, '', 26).setDepth(D.pile + 20);
+      const deck = this.add.container(DECK_X, py).setDepth(D.pile);
+      // compteur de la pioche : même pastille ronde que la défausse, même coin
+      const deckN = text(this, 0, -2, '', 30);
+      this.add.container(DECK_X + PILE_CW * 0.46, py + PILE_CW * BADGE_DY, [this.add.image(0, 0, 'bouton_rond').setDisplaySize(58, 58), deckN]).setDepth(D.pile + 20);
       if (mine) {
         // Ravitaillement : toucher sa pioche pour piocher (coût en Lueur, une fois par tour)
-        this.supplyTxt = text(this, DECK_X, y - (LAND ? 100 : 88), '', 26, '#ffd070').setDepth(D.pile + 20);
-        const z = this.add.zone(DECK_X, y, PILE_CW + 40, PILE_CW * 1.6).setInteractive({ useHandCursor: true }).setDepth(D.pile + 21);
-        z.on('pointerup', () => this.supply());
+        this.supplyTxt = text(this, DECK_X, y - 96, '', 28, '#ffd070').setDepth(D.pile + 20).setVisible(!LAND);
+        // icône de Lueur à côté du coût : piocher se paie en Lueur
+        this.supplyIcon = this.add.image(DECK_X, this.supplyTxt.y, 'i_lueur').setDisplaySize(40, 40).setDepth(D.pile + 20).setVisible(false);
+        if (LAND) {
+          // ordinateur : un vrai bouton « Piocher · coût ★ » sous la pioche
+          const bw = 300, bh = 84, sc = 0.66;
+          this.supplyBtn = button(this, DECK_X, py + PILE_CW * 2 / 3 + 14 + (bh * sc) / 2, bw, '', () => this.supply(), true, bh).setScale(sc).setDepth(D.pile + 22);
+          this.supplyBtn.add(this.supplyBtnIcon = this.add.image(0, -2, 'i_lueur').setDisplaySize(46, 46));
+        }
+        const z = this.add.zone(DECK_X, py, PILE_CW + 40, PILE_CW * 1.6).setInteractive({ useHandCursor: true }).setDepth(D.pile + 21);
+        // ordinateur : cliquer la pioche montre les cartes qui restent (on pioche avec le bouton) ;
+        // téléphone : toucher pioche quand c'est possible (sinon montre les cartes qui restent), appui long les montre toujours
+        if (LAND) z.on('pointerup', () => this.openGrave(this.me, 0, true));
+        else tapOrHold(z, () => '', () => {
+          const g = this.g, can = g.active === this.me && g.winner === null && legalActions(g, false).some((a) => a.type === 'supply');
+          if (can) this.supply(); else this.openGrave(this.me, 0, true);
+        }, 380, false, () => { this.openGrave(this.me, 0, true); return () => undefined; });
         z.on('pointerover', () => this.tweens.add({ targets: deck, scale: 1.1, duration: 100 }));
         z.on('pointerout', () => this.tweens.add({ targets: deck, scale: 1, duration: 100 }));
       }
@@ -933,13 +1363,16 @@ export class PlayScene extends Phaser.Scene {
       const pw = hero.power;
       const glow = this.add.image(0, 0, 'spark').setDisplaySize(AD * 1.75, AD * 1.75).setTint(FACTION[faction].glow).setBlendMode('ADD').setAlpha(0);
       const medal = this.add.image(0, 0, `avatar_${hero.id}`).setDisplaySize(AD, AD);
-      const gem = this.add.image(AD * 0.38, AD * 0.36, 'gemme_cout').setDisplaySize(AD * 0.36, AD * 0.37);
-      const cost = text(this, AD * 0.38, AD * 0.37, String(pw.cost), AD * 0.21);
+      // coût du pouvoir : en bas à droite du portrait, sauf mon héros sur ordinateur (en haut : la main est juste dessous)
+      const gy = LAND && mine ? -0.36 : 0.36;
+      const gem = this.add.image(AD * 0.38, AD * gy, 'gemme_cout').setDisplaySize(AD * 0.36, AD * 0.36);
+      const cost = text(this, AD * 0.38, AD * (gy + 0.01), String(pw.cost), AD * 0.21);
       const parts: Phaser.GameObjects.GameObject[] = [glow, medal, gem, cost];
       if (!LAND) parts.push(text(this, 0, AD * 0.56, pw.name, 22, '#f0c24b'));
       const power = this.add.container(apos.x, apos.y, parts).setDepth(D.bar + 2).setSize(AD, AD).setInteractive({ useHandCursor: true });
       power.setData('glow', glow).setData('medal', medal);
-      power.on('pointerup', () => (mine ? this.onPower() : this.onHeart(side)));
+      // tap : pouvoir (le sien) ou attaque du Cœur (l'adversaire) ; appui long : fiche du pouvoir en grand
+      tapOrHold(power, () => '', () => (mine ? this.onPower() : this.onHeart(side)), 380, false, () => this.showPowerSheet(side));
       power.on('pointerover', () => { this.tweens.add({ targets: power, scale: 1.08, duration: 100 }); if (LAND) this.setPowerInfo(side); });
       power.on('pointerout', () => this.tweens.add({ targets: power, scale: 1, duration: 100 }));
       // zone tactile des cœurs (attaque directe)
@@ -948,20 +1381,42 @@ export class PlayScene extends Phaser.Scene {
       this.bars[side] = { hearts, heartIcon, mana, manaTxt, deck, deckN, zone, power };
     }
     this.oppHand = this.add.container(OPP_HAND.x, OPP_HAND.y).setDepth(D.pile);
+    if (!this.tuto) {   // en ligne et contre l'ordinateur (pas dans le tutoriel) : émotes ; chrono de 60 s par tour en ligne seulement
+      this.emoteButton();
+      this.time.addEvent({ delay: 100, loop: true, callback: () => this.tickClock() });
+    }
   }
 
   /** Paysage : cadre de détail à droite, qui montre en grand la carte survolée ou touchée. */
+  private infoMat: Phaser.GameObjects.Image | null = null;
+  private infoMatF = '';
+  /** « Survole une carte… » : caché dès que le cadre montre quelque chose (la fiche du pouvoir n'a pas de fond opaque). */
+  private infoPh: Phaser.GameObjects.Text | null = null;
   private buildInfoPanel() {
-    panel(this, RIGHT_X, 330, 400, 440).setDepth(D.bar - 1);
-    text(this, RIGHT_X, 330, L('Survole une carte\npour la voir en grand', 'Hover over a card\nto see it up close'), 30, '#8a8270', { align: 'center' }).setDepth(D.bar);
+    this.infoMat = null; this.infoMatF = '';
+    this.setInfoMat(state.faction);
+    this.infoPh = text(this, RIGHT_X, 400, L('Survole une carte\npour la voir en grand', 'Hover over a card\nto see it up close'), 30, '#8a8270', { align: 'center' }).setDepth(D.bar);
+  }
+
+  /** Tapis du cadre de détail : celui du peuple de la carte (ou du héros) montrée, en fondu. */
+  private setInfoMat(faction: string | undefined) {
+    if (this.infoPh && this.infoId) this.infoPh.setVisible(false);
+    if (!faction || faction === this.infoMatF) return;
+    this.infoMatF = faction;
+    const key = this.textures.exists(`tapis_${faction}`) ? `tapis_${faction}` : 'tapis';
+    const old = this.infoMat, m = mat(this, RIGHT_X, 400, 400, 440, key).setDepth(D.bar - 1).setAlpha(old ? 0 : 1);
+    if (old) { this.tweens.add({ targets: m, alpha: 1, duration: ms(160) }); this.tweens.add({ targets: old, alpha: 0, duration: ms(160), onComplete: () => old.destroy() }); }
+    this.infoMat = m;
   }
 
   private setInfo(id: string) {
     if (!LAND || id === this.infoId) return;
     this.infoId = id;
+    this.setInfoMat(CARD_BY_ID[id]?.faction);
     const old = this.infoCard;
     if (old) this.tweens.add({ targets: old, alpha: 0, duration: 100, onComplete: () => old.destroy() });
-    const v = new CardView(this, id, 290).setPosition(RIGHT_X, 330).setDepth(D.bar + 2).setAlpha(0).setScale(0.92);
+    const v = new CardView(this, id, 270).setPosition(RIGHT_X, 397).setDepth(D.bar + 2).setAlpha(0).setScale(0.92);
+    v.addAt(softShadow(this, 0, 10, v.cardW * 0.96, v.cardH * 0.96, 22), 0);   // ombre portée sur le tapis
     this.tweens.add({ targets: v, alpha: 1, scale: 1, duration: ms(140) });
     this.infoCard = v;
   }
@@ -969,7 +1424,20 @@ export class PlayScene extends Phaser.Scene {
   // =====================================================================================================
   // Rendu : synchronise l'affichage avec l'état et anime les changements
   // =====================================================================================================
+  /** Téléphone : en début de partie, libère la mémoire graphique (décors des autres écrans, cartes hors partie) et
+   *  charge les émotes des deux camps. Une seule fois par partie. */
+  private memDone: GameState | null = null;
+  private freeMem() {
+    if (!LAZY_ON || !this.g || this.memDone === this.g) return;
+    this.memDone = this.g;
+    freeForBattle(this, new Set(JSON.stringify(this.g).match(/[a-z]{1,2}_[a-z0-9_]+/g) ?? []));
+    const fs = [...new Set(this.g.players.map((p) => heroOf(p).faction))];
+    loadLazy(this, [...fs.flatMap((f) => PlayScene.EMOTES.map((e) => `emote_${f}_${e.id}`)), ...fs.map((f) => `cadre_heros_${f}`)]);   // cadres de portrait : fiche du pouvoir
+    this.load.start();
+  }
+
   private refresh(): Promise<void> {
+    this.freeMem();
     const g = this.g;
     // visée annulée (autre carte, bouton Annuler, coup joué, tour fini) : le fantôme disparaît
     if (this.aimPlace && (this.selHand !== this.aimPlace.key || g.active !== this.me)) this.clearAim();
@@ -1003,14 +1471,17 @@ export class PlayScene extends Phaser.Scene {
       g.players[side].board.forEach((c, idx) => {
         const s = cur.get(c.uid)!;
         let v = this.creatures.get(c.uid);
-        const x = slotX(c.slot), y = rowY(side === this.me, c.row);
+        // créature poussée par une carte posée qui attend sa cible : elle laisse déjà la place
+        const sh = side === this.me ? this.aimShift(c) : null;
+        const x = slotX(sh?.slot ?? c.slot), y = rowY(side === this.me, sh?.row ?? c.row);
         if (!v) {
           v = new CardView(this, c.cardId, BOARD_CW, { compact: true }).setPosition(x, y).setDepth(D.board).setInteractive({ useHandCursor: true });
           v.meta = { uid: c.uid, side };
           const uid = c.uid;
           tapOrHold(v, () => c.cardId, () => { this.setInfo(c.cardId); this.onCreature(uid); });
+          if (side === this.me) v.on('pointerdown', (p: Phaser.Input.Pointer) => { this.aimDown = { uid, x: p.worldX, y: p.worldY }; });
           const view = v;
-          v.on('pointerover', () => { this.setInfo(c.cardId); if (!view.meta.busy) { view.setDepth(D.board + 3); this.tweens.add({ targets: view, scale: 1.08, duration: ms(110), ease: 'Sine.out' }); } });
+          v.on('pointerover', () => { this.setInfo(c.cardId); sfx('hover_carte'); if (!view.meta.busy) { view.setDepth(D.board + 3); this.tweens.add({ targets: view, scale: 1.08, duration: ms(110), ease: 'Sine.out' }); } });
           v.on('pointerout', () => { if (!view.meta.busy) { view.setDepth(D.board); this.tweens.add({ targets: view, scale: this.selAtt === uid || this.selMove === uid ? 1.07 : 1, duration: ms(110) }); } });
           this.creatures.set(c.uid, v);
           if (c.uid === this.pendingUid) v.setAlpha(0);
@@ -1053,7 +1524,7 @@ export class PlayScene extends Phaser.Scene {
         // changements depuis le rendu précédent
         const before = this.prev.get(c.uid);
         if (before) {
-          if (s.left < before.left) { floatNum(this, v.x, v.y - 40, s.left - before.left); this.hitShake(v); fx(this, this.hitFx, v.x, v.y, BOARD_CW * 1.2); }
+          if (s.left < before.left) { floatNum(this, v.x, v.y - 40, s.left - before.left); this.hitShake(v); if (this.hitFx) fx(this, this.hitFx, v.x, v.y, BOARD_CW * 1.2); }
           else if (s.left > before.left && s.max === before.max) { floatNum(this, v.x, v.y - 40, s.left - before.left); fx(this, 'fx_soin', v.x, v.y, BOARD_CW * 1.25); }
           // croissance (début de manche) : comptée à part du bonus Jour / Nuit
           const grown = phaseFlipped ? s.buff - before.buff : 0;
@@ -1113,8 +1584,21 @@ export class PlayScene extends Phaser.Scene {
       if (side === this.me) {
         const can = g.active === this.me && g.winner === null && legalActions(g, false).some((a) => a.type === 'supply');
         this.supplyTxt.setText(can ? L(`Piocher · ${supplyCost(g)}`, `Draw · ${supplyCost(g)}`) : '').setAlpha(1);
-        if (can && !this.supplyTxt.getData('pulse')) this.supplyTxt.setData('pulse', this.tweens.add({ targets: this.supplyTxt, alpha: 0.45, duration: 650, yoyo: true, repeat: -1 }));
+        // texte + icône de Lueur centrés ensemble au-dessus de la pioche
+        // (le groupe reste dans le tapis : décalé vers la gauche s'il dépasserait le bord droit)
+        const iw = 40, gap = 6, tw = this.supplyTxt.width, gw = tw + gap + iw;
+        const gx = Math.min(DECK_X, BAR.x + BAR.w / 2 - 34 - gw / 2), x0 = gx - gw / 2;
+        this.supplyTxt.setX(x0 + tw / 2);
+        this.supplyIcon.setPosition(x0 + tw + gap + iw / 2, this.supplyTxt.y).setVisible(can && !LAND).setAlpha(1);   // ordinateur : c'est le bouton qui porte l'icône
+        if (can && !this.supplyTxt.getData('pulse')) this.supplyTxt.setData('pulse', this.tweens.add({ targets: [this.supplyTxt, this.supplyIcon], alpha: 0.45, duration: 650, yoyo: true, repeat: -1 }));
         if (!can && this.supplyTxt.getData('pulse')) { (this.supplyTxt.getData('pulse') as Phaser.Tweens.Tween).remove(); this.supplyTxt.setData('pulse', null); }
+        if (this.supplyBtn && this.supplyBtnIcon) {
+          // libellé + icône de Lueur centrés ensemble sur le bouton ; grisé quand on ne peut pas piocher
+          this.supplyBtn.setLabel(L(`Piocher · ${supplyCost(g)}`, `Draw · ${supplyCost(g)}`)).setEnabled(can);
+          const lbl = this.supplyBtn.list[2] as Phaser.GameObjects.Text, iw = 46, gap = 10;
+          lbl.setX(-(iw + gap) / 2);
+          this.supplyBtnIcon.setX(lbl.x + lbl.displayWidth / 2 + gap + iw / 2);
+        }
       }
       // pouvoir : brille s'il est utilisable, s'éteint une fois utilisé ou trop cher
       {
@@ -1124,9 +1608,8 @@ export class PlayScene extends Phaser.Scene {
         medal.setTint(pp.powered || (g.active === side && !ready) ? 0x6a6458 : 0xffffff);
         b.power.setAlpha(pp.powered ? 0.6 : 1);
         const armed = side === this.me && this.selPower;
-        const hitMe = targets.heart && side !== this.me;   // Cœur adverse attaquable : halo rouge sur l'avatar
-        glow.setTint(hitMe ? 0xff3020 : FACTION[pp.faction].glow);
-        if ((ready && side === this.me) || armed || hitMe) {
+        glow.setTint(FACTION[pp.faction].glow);   // Cœur attaquable : c'est le Cœur qui pulse, pas le portrait
+        if ((ready && side === this.me) || armed) {
           if (!glow.getData('pulse')) glow.setData('pulse', this.tweens.add({ targets: glow, alpha: { from: 0.25, to: armed ? 1 : 0.7 }, duration: armed ? 300 : 700, yoyo: true, repeat: -1 }));
         } else if (glow.getData('pulse')) { (glow.getData('pulse') as Phaser.Tweens.Tween).remove(); glow.setData('pulse', null).setAlpha(0); }
         b.power.setScale(armed ? 1.12 : 1);
@@ -1149,14 +1632,14 @@ export class PlayScene extends Phaser.Scene {
     const myTurn = g.active === this.me && g.winner === null;
     const tn = Math.floor(g.turn / 2) + 1;
     this.turnTxt.setText(`${L('Tour', 'Turn')} ${tn}${CONFIG.MAX_TURNS_EACH ? `/${CONFIG.MAX_TURNS_EACH}` : ''}`).setColor(CONFIG.MAX_TURNS_EACH && tn >= CONFIG.MAX_TURNS_EACH - 1 ? '#ff8a7a' : '#f3ead8');
-    this.phasePill.set(day ? L('☀ Jour', '☀ Day') : L('☾ Nuit', '☾ Night'), day ? '#ffe08a' : '#c3ccff');
-    if (phaseFlipped) { sfx('chime'); this.tweens.add({ targets: this.phasePill, angle: 360, duration: ms(700), onComplete: () => this.phasePill.setAngle(0) }); }
+    if (!phaseFlipped) this.setSky(day);   // au changement, c'est cycleTransition qui fait passer les astres
     this.statusPill.set(myTurn ? L('À toi', 'Your turn') : L('Adversaire', 'Opponent'), myTurn ? '#a8f0bd' : '#f6e7cc');
     this.setHint(this.hintText());
     const sel = this.selHand ? CARD_BY_ID[cid(this.selHand)] : null;
     this.btnEnd.setVisible(myTurn).setLabel(L('Fin du tour', 'End turn'));
     this.btnCancel.setVisible(myTurn && (this.selHand !== null || this.selAtt !== null || this.selMove !== null || this.selPower));
-    this.btnCast.setVisible(myTurn && !!sel && sel.kind === 'spell' && sel.target === 'none');
+    this.btnCast.setVisible(myTurn && !!sel && sel.kind === 'spell' && sel.target === 'none' && !this.mustDiscard());
+    this.btnDiscard.setVisible(myTurn && !!this.selHand && this.mustDiscard());
     const moving = this.selMove !== null ? g.players[this.me].board.find((c) => c.uid === this.selMove) : undefined;
     this.btnRecall.setVisible(myTurn && !sel && !!moving && CARD_BY_ID[moving.cardId].collectible)
       .setEnabled(g.players[this.me].mana >= CONFIG.RECALL_COST);
@@ -1301,6 +1784,7 @@ export class PlayScene extends Phaser.Scene {
           this.setInfo(cid(view.meta.key as string));
           if (view.meta.dragging || view.meta.flying || this.selHand === view.meta.key) return;
           view.setDepth(D.lifted - 1);
+          sfx('hover_carte');   // petit glissement de carte, comme au survol des cartes de la boutique
           this.tweens.add({ targets: view, y: (view.meta.hy as number) - 70, scale: 1.12, angle: 0, duration: ms(130), ease: 'Sine.out' });
         });
         v.on('pointerout', () => {
@@ -1335,11 +1819,11 @@ export class PlayScene extends Phaser.Scene {
       if (isNew && !this.known[this.me].has(id)) {
         // pioche : part du tas, se retourne en route
         const deck = this.bars[this.me].deck;
-        sfx('draw', i * 0.08);
         v.setPosition(deck.x, deck.y).setScale(PILE_CW / HAND_CW).setAngle(jitter(i) * 20).setDepth(D.fly + i);
         const delay = drawIdx++ * 150;
         jobs.push((async () => {
           await wait(this, delay);
+          sfx('draw');   // chaque carte a son glissement, au moment où elle part vers la main (une à une, comme l'animation)
           await Promise.all([tween(this, { targets: v, x: target.x, y: target.y - 80, angle: target.angle, scale: 1, duration: ms(420), ease: 'Cubic.out' }), wait(this, 140).then(() => v!.flip(false))]);
           await tween(this, { targets: v, y: target.y, duration: ms(160), ease: 'Back.out' });
           v!.setDepth(D.hand + i);
@@ -1417,7 +1901,7 @@ export class PlayScene extends Phaser.Scene {
     if (g.winner !== null) return '';
     if (g.active !== this.me) return LAND ? this.lastMsg || L("Tour de l'adversaire…", 'Opponent’s turn…') : '';
     const me = g.players[this.me];
-    if (this.mustDiscard()) { const n = me.discardDue ?? 1; return L(`Défausse imposée : touche ${n > 1 ? `les ${n} cartes` : 'la carte'} de ta main que tu jettes.`, `Forced discard: tap the card${n > 1 ? `s (${n})` : ''} you throw away from your hand.`); }
+    if (this.mustDiscard()) { const n = me.discardDue ?? 1; return L(`L’adversaire t’oblige à défausser ${n > 1 ? `${n} cartes` : 'une carte'} : touche celle que tu jettes, puis « Jeter ».`, `Your opponent forces you to discard ${n > 1 ? `${n} cards` : 'a card'}: tap the one you throw away, then “Discard”.`); }
     if (this.aimPlace) { const c = CARD_BY_ID[cid(this.aimPlace.key)]; return L(`${c.name} arrive : choisis la cible de son effet (créature ennemie en surbrillance).`, `${c.name} arrives: pick the target of its effect (highlighted enemy creature).`); }
     if (this.selHand) {
       const c = CARD_BY_ID[cid(this.selHand)];
@@ -1517,7 +2001,8 @@ export class PlayScene extends Phaser.Scene {
     const occ = spot?.push ? me.board.find((c) => c.row === spot.row && c.slot === spot.slot) : undefined;
     if (this.pushPreview && this.pushPreview.uid !== occ?.uid) {
       const v = this.creatures.get(this.pushPreview.uid);
-      if (v) this.tweens.add({ targets: v, x: this.pushPreview.x, y: this.pushPreview.y, duration: ms(140) });
+      // l'aperçu du décalage peut encore être en cours : on l'arrête, sinon il finit APRÈS le retour et la carte reste décalée
+      if (v) { this.tweens.killTweensOf(v); this.tweens.add({ targets: v, x: this.pushPreview.x, y: this.pushPreview.y, duration: ms(140) }); }
       this.pushPreview = null;
     }
     if (occ && spot?.push && this.pushPreview && this.pushPreview.dir !== spot.push) {   // même créature, autre sens : on la replace d'abord
@@ -1531,6 +2016,7 @@ export class PlayScene extends Phaser.Scene {
         this.pushPreview = { uid: occ.uid, x: v.x, y: v.y, dir: spot.push };
         const to = spot.push === 'v' ? { y: rowY(true, occ.row) + (rowY(true, 1 - occ.row) - rowY(true, occ.row)) * 0.55 } : { x: slotX(spot.slot + spot.push * 0.55) };
         this.tweens.add({ targets: v, ...to, duration: ms(160), ease: 'Sine.out' });
+        sfx('hover_carte');   // la créature en place glisse pour faire de la place
       }
     }
   }
@@ -1554,7 +2040,8 @@ export class PlayScene extends Phaser.Scene {
     const key = () => v.meta.key as string;
     tapOrHold(v, () => cid(key()), (afterHold) => {
       if (this.busy || v.meta.dragged) return;
-      if (this.mustDiscard()) { if (!afterHold) this.run({ type: 'discard', handIdx: handIndexOf(this.g.players[this.me].hand, key()) }); return; }
+      // défausse imposée : toucher choisit la carte (ou la reprend), le bouton « Jeter » confirme
+      if (this.mustDiscard()) { if (!afterHold) { this.selHand = this.selHand === key() ? null : key(); sfx(this.selHand ? 'card' : 'click'); void this.refresh(); } return; }
       const g = this.g;
       const can = g.active === this.me && g.winner === null && costOf(g, cid(key())) <= g.players[this.me].mana;
       if (afterHold && !can) return;   // simple consultation de la carte : rien à faire
@@ -1667,6 +2154,59 @@ export class PlayScene extends Phaser.Scene {
   private setPowerInfo(side: Side = this.me) {
     const h = heroOf(this.g.players[side]), pw = h.power;
     this.setHint(L(`${h.name} · ${pw.name} (${pw.cost} Lueur, 1×/tour) : ${pw.text}`, `${h.name} · ${pw.name} (${pw.cost} Glimmer, 1×/turn): ${pw.text}`));
+    // ordinateur : la fiche du pouvoir dans le cadre de détail (à la place de la carte survolée)
+    const id = `pouvoir:${side}`;
+    if (!LAND || this.infoId === id) return;
+    this.infoId = id;
+    this.setInfoMat(heroOf(this.g.players[side]).faction);
+    const old = this.infoCard;
+    if (old) this.tweens.add({ targets: old, alpha: 0, duration: 100, onComplete: () => old.destroy() });
+    const v = this.powerSheet(side, 360, 410, false).setPosition(RIGHT_X, 400).setDepth(D.bar + 2).setAlpha(0).setScale(0.92);
+    this.tweens.add({ targets: v, alpha: 1, scale: 1, duration: ms(140) });
+    this.infoCard = v;
+  }
+
+  /** Fiche du pouvoir d'un héros : portrait, nom, pouvoir, coût, effet, « une fois par tour ». */
+  private powerSheet(side: Side, w: number, h: number, border = true): Phaser.GameObjects.Container {
+    const hero = heroOf(this.g.players[side]), pw = hero.power, mine = side === this.me;
+    const top = -h / 2, pad = border ? h * 0.05 : 0;
+    // téléphone : posée sur un panneau de bois ; ordinateur : directement sur le tapis du cadre de détail
+    const parts: Phaser.GameObjects.GameObject[] = border ? [panel(this, 0, 0, w, h)] : [];
+    // portrait dans le cadre ornementé du peuple (comme au choix du héros), gemme du coût sur le coin du cadre
+    const fw = Math.min(w * 0.55, h * 0.4), fh = fw * 1.1, py = top + pad + fh / 2;
+    parts.push(...framedHero(this, hero, 0, py, fw));
+    const gs = fw * 0.3;
+    parts.push(this.add.image(fw * 0.4, py + fh * 0.36, 'gemme_cout').setDisplaySize(gs, gs), text(this, fw * 0.4, py + fh * 0.37, String(pw.cost), Math.round(gs * 0.58)));
+    let y = top + pad + fh + 4;
+    const name = text(this, 0, y, hero.name, Math.round(h * 0.07), FACTION[hero.faction].color).setOrigin(0.5, 0);
+    fit(name, w - 40, h * 0.09, Math.round(h * 0.07), 14); name.setWordWrapWidth(null as unknown as number);
+    y += name.height + 2;
+    // nom du pouvoir sur un ruban de parchemin (étiré par le milieu : les bouts enroulés gardent leur forme)
+    const rsrc = this.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
+    const rh = h * 0.15, k = rh / rsrc.height, rw = Math.min(w * 0.92, Math.max(rsrc.width * k, w * 0.8));
+    const rib = this.add.nineslice(0, y + rh / 2, 'ruban_nom', undefined, rw / k, rsrc.height, rsrc.width * 0.3, rsrc.width * 0.3, 0, 0).setScale(k);
+    const pname = this.add.text(0, y + rh * 0.42, pw.name, { fontFamily: FONT, fontSize: `${Math.round(rh * 0.42)}px`, color: '#3a2412' }).setOrigin(0.5);
+    fit(pname, rw - rsrc.width * 0.42 * k, rh * 0.5, Math.round(rh * 0.42), 12);
+    parts.push(rib, pname);
+    y += rh + 2;
+    const fsz = Math.round(h * 0.05);
+    const foot = text(this, 0, h / 2 - pad, mine ? L(`${pw.cost} Lueur · 1 fois par tour · touche ton portrait`, `${pw.cost} Glimmer · once per turn · tap your portrait`) : L(`${pw.cost} Lueur · 1 fois par tour`, `${pw.cost} Glimmer · once per turn`), fsz, '#b3ab98').setOrigin(0.5, 1);
+    fit(foot, w - 36, h * 0.13, fsz, 12); foot.setAlign('center');
+    const bsz = Math.round(h * 0.07);
+    const body = this.add.text(0, y, pw.text, { fontFamily: FONT_BODY, fontStyle: '800', fontSize: `${bsz}px`, color: '#efe8d8', align: 'center', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5, 0);
+    fit(body, w - 44, h / 2 - pad - foot.height - 6 - y, bsz, 14);
+    parts.push(name, body, foot);
+    return this.add.container(0, 0, parts);
+  }
+
+  /** Téléphone (appui long sur un portrait) : la fiche du pouvoir en grand, jusqu'au relâchement. */
+  private showPowerSheet(side: Side): () => void {
+    const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x05060a, 0.78).setDepth(1200).setAlpha(0);
+    const sw = Math.min(W * 0.84, 760), sh = sw * 1.12;
+    const v = this.powerSheet(side, sw, sh).setPosition(W / 2, H * 0.42).setDepth(1201).setAlpha(0).setScale(0.7);
+    this.tweens.add({ targets: dim, alpha: 1, duration: 140 });
+    this.tweens.add({ targets: v, alpha: 1, scale: 1, duration: 200, ease: 'Back.out' });
+    return () => this.tweens.add({ targets: [dim, v], alpha: 0, duration: 120, onComplete: () => { dim.destroy(); v.destroy(); } });
   }
 
   private supply() {
@@ -1702,21 +2242,46 @@ export class PlayScene extends Phaser.Scene {
   private gReal: GameState | null = null;
   private game0() { return this.gReal ?? this.g; }
   private eventCardClose: (() => void) | null = null;   // carte d'événement affichée (une seule à la fois)
-  private revealEvent(id: string, auto: boolean): Promise<void> {
+  /** Illustration de l'événement, son nom sur un ruban de parchemin et son effet en dessous, par-dessus l'animation plein écran.
+   *  Renvoie la fonction qui le range (il file vers la pastille de l'événement). */
+  private eventTitle(id: string): () => Promise<void> {
+    const ev = EVENTS[id], src = this.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
+    const rh = LAND ? 120 : 130, k = rh / src.height, rw = LAND ? 620 : Math.min(W * 0.86, 700);
+    const rib = this.add.nineslice(0, 0, 'ruban_nom', undefined, rw / k, src.height, src.width * 0.3, src.width * 0.3, 0, 0).setScale(k);
+    const name = this.add.text(0, -rh * 0.08, ev.name, { fontFamily: FONT, fontSize: `${Math.round(rh * 0.42)}px`, color: '#3a2412' }).setOrigin(0.5);
+    fit(name, rw - src.width * 0.42 * k, rh * 0.5, Math.round(rh * 0.42), 14);
+    const desc = this.add.text(0, rh * 0.62, ev.text, { fontFamily: FONT_BODY, fontStyle: '800', fontSize: '34px', color: '#efe8d8', align: 'center', stroke: '#000', strokeThickness: 6, wordWrap: { width: rw * 0.95 } }).setOrigin(0.5, 0);
+    fit(desc, rw * 0.95, 110, 34, 16);
+    // l'illustration de l'événement au-dessus, sans cadre de bois : ombre douce et liseré doré ; le ruban mord sur son bas
+    const iw = LAND ? 300 : Math.min(W * 0.6, 420), iy = -rh * 0.35 - iw / 2;
+    const shadow = softShadow(this, 0, iy + 10, iw, iw, 12);
+    const img = this.add.image(0, iy, this.textures.exists(id) ? id : 'spark').setDisplaySize(iw, iw);
+    const edge = this.add.rectangle(0, iy, iw + 6, iw + 6).setStrokeStyle(4, 0xf0c24b, 0.95);
+    const c = this.add.container(CX, LAND ? 470 : H * 0.42, [shadow, img, edge, rib, name, desc]).setDepth(1900).setScale(0.4).setAlpha(0);
+    this.tweens.add({ targets: c, alpha: 1, scale: 1, duration: ms(320), ease: 'Back.out' });
+    return () => new Promise<void>((resolve) => {
+      const p = this.badgePos();
+      this.tweens.add({ targets: c, x: p.x, y: p.y, scale: 0.15, alpha: 0, duration: ms(420), ease: 'Cubic.in', onComplete: () => { c.destroy(); resolve(); } });
+    });
+  }
+
+  private revealEvent(id: string, auto: boolean, silent = false): Promise<void> {
     if (this.eventCardClose) { this.eventCardClose(); if (!auto) return Promise.resolve(); }   // déjà ouverte : un 2e clic la range
     return new Promise((resolve) => {
       const w = LAND ? 420 : 560;
-      const bg = panel(this, 0, 0, w, w * 1.25);
+      // cadre allongé vers le bas (haut inchangé) : la description tient sur deux lignes sans toucher la bordure
+      const bg = panel(this, 0, w * 0.075, w, w * 1.4);
       // illustration dans la fenêtre du cadre (bordure de bois ≈ 9 % de chaque côté), avec un liseré doré
       const iw = w * 0.68, iy = -w * 0.17;
       const img = this.add.image(0, iy, id).setDisplaySize(iw, iw);
       const edge = this.add.rectangle(0, iy, iw + 6, iw + 6).setStrokeStyle(3, 0xf0c24b, 0.9);
       const t1 = text(this, 0, w * 0.32, EVENTS[id].name, Math.round(w * 0.085), '#f0c24b');
-      const t2 = text(this, 0, w * 0.46, EVENTS[id].text, Math.round(w * 0.055), '#efe8d8', { align: 'center', wordWrap: { width: w * 0.84 } });
+      const t2 = text(this, 0, w * 0.5, EVENTS[id].text, Math.round(w * 0.055), '#efe8d8', { align: 'center', wordWrap: { width: w * 0.84 } });
+      fit(t2, w * 0.8, w * 0.2, Math.round(w * 0.055), 12);
       const head = text(this, 0, -w * 0.69, L('Événement', 'Event'), Math.round(w * 0.06), '#b3ab98');
-      const c = this.add.container(CX, LAND ? 520 : H * 0.45, [bg, img, edge, t1, t2, head]).setDepth(990).setScale(0.3, 0.3).setAlpha(0).setSize(w, w * 1.25).setInteractive();
+      const c = this.add.container(CX, LAND ? 520 : H * 0.45, [bg, img, edge, t1, t2, head]).setDepth(990).setScale(0.3, 0.3).setAlpha(0).setSize(w, w * 1.4).setInteractive();
       sparks(this, c.x, c.y, 0xd8b0ff, 30, 600);
-      sfx('gong');
+      if (!silent) sfx(`evt_${id}`);
       this.tweens.add({ targets: c, alpha: 1, scaleX: 1, scaleY: 1, angle: { from: -8, to: 0 }, duration: ms(380), ease: 'Back.out' });
       let closed = false;
       const close = () => {
@@ -1768,9 +2333,24 @@ export class PlayScene extends Phaser.Scene {
     if (hv) { this.tweens.killTweensOf(hv); hv.setVisible(false); }
     this.tweens.add({ targets: ghost, x, y, duration: reducedMotion ? 0 : ms(220), ease: 'Cubic.out', onComplete: () => { if (!reducedMotion) fx(this, 'fx_poussiere', x, y + ghost.cardH * 0.3, BOARD_CW * 1.3); } });
     this.aimPlace = { key, row, slot, push, ghost };
+    // emplacement occupé : la créature en place glisse tout de suite sur sa nouvelle case (comme une fois la carte jouée)
+    this.pushPreview = null;
+    const occ = push ? this.g.players[this.me].board.find((c) => c.row === row && c.slot === slot) : undefined;
+    const sh = occ ? this.aimShift(occ) : null, ov = occ ? this.creatures.get(occ.uid) : undefined;
+    if (sh && ov) { this.tweens.killTweensOf(ov); this.tweens.add({ targets: ov, x: slotX(sh.slot), y: rowY(true, sh.row), duration: reducedMotion ? 0 : ms(200), ease: 'Cubic.out' }); }
     this.selHand = key; this.selAtt = null; this.selMove = null; this.selPower = false;
     sfx('place');
     void this.refresh().then(() => { if (this.tuto && this.aimPlace) this.tutoShow(); });
+  }
+
+  /** Pendant la visée d'un effet d'entrée posé sur un emplacement occupé : où la créature déjà là est poussée. */
+  private aimShift(c: { row: 0 | 1; slot: number }): { row: 0 | 1; slot: number } | null {
+    const a = this.aimPlace;
+    if (!a?.push || c.row !== a.row || c.slot !== a.slot) return null;
+    const me = this.g.players[this.me];
+    if (a.push === 'v') return slotFree(me, 1 - a.row, a.slot) ? { row: (1 - a.row) as 0 | 1, slot: a.slot } : null;
+    const to = pushTarget(me, a.row, a.slot, a.push);
+    return to === null ? null : { row: a.row, slot: to };
   }
 
   /** Visée abandonnée : la carte revient dans la main. `played` : le coup part, la carte est déjà à sa place. */
@@ -1790,6 +2370,13 @@ export class PlayScene extends Phaser.Scene {
   }
 
   /** Défausse imposée par l'adversaire : à faire avant toute autre action. */
+  private discardSelected() {
+    if (!this.selHand || !this.mustDiscard()) return;
+    const handIdx = handIndexOf(this.g.players[this.me].hand, this.selHand);
+    this.selHand = null;
+    if (handIdx >= 0) this.run({ type: 'discard', handIdx });
+  }
+
   private mustDiscard() {
     const g = this.g, me = g.players[this.me];
     return g.active === this.me && g.winner === null && !!me.discardDue && me.hand.length > 0;
@@ -1821,7 +2408,173 @@ export class PlayScene extends Phaser.Scene {
     v.destroy();
   }
 
+  /** Cible valable sous le pointeur pendant la visée : créature ennemie en surbrillance, ou le Cœur (portrait / cœurs). */
+  private aimTargetAt(x: number, y: number): { target: number | 'heart'; x: number; y: number; ally?: boolean } | null {
+    const t = this.validTargets(), opp = (1 - this.me) as Side;
+    let hit: { target: number | 'heart'; x: number; y: number; ally?: boolean } | null = null;
+    for (const side of [opp, this.me]) this.g.players[side].board.forEach((c, idx) => {
+      const v = this.creatures.get(c.uid);
+      if (!hit && v && t.creatures.has(c.uid) && v.getBounds().contains(x, y)) hit = { target: idx, x: v.x, y: v.y, ally: side === this.me };
+    });
+    if (!hit && t.heart) {
+      const b = this.bars[opp];
+      if (b.power.getBounds().contains(x, y) || b.zone.getBounds().contains(x, y)) hit = { target: 'heart', x: b.heartIcon.x, y: b.heartIcon.y };   // on vise le Cœur, pas le portrait
+    }
+    return hit;
+  }
+
+  /** Désélection : la flèche affichée repart vers sa base en un éclair (rien si aucune flèche n'était visible). */
+  private retractAim(): boolean {
+    const src = this.aimSource(), end = this.aimEnd;
+    if (!src || !end || (!LAND && !this.aimDrag)) return false;
+    this.aimRetract = { sx: src.x, sy: src.y, fx: end.x, fy: end.y, t0: this.time.now };
+    return true;
+  }
+
+  /** Clic dans le vide avec une flèche : une petite onomatopée de BD surgit là où on a cliqué. */
+  private onomatopoeia(x: number, y: number) {
+    const words = [L('Rien !', 'Nothing!'), L('Raté !', 'Missed!'), L('Aïe !', 'Ouch!'), L('Oups !', 'Oops!'), L('Pouf !', 'Poof!'), L('Dans le vent !', 'Whiff!')];
+    const w = words[Math.floor(Math.random() * words.length)];
+    x = Math.max(180, Math.min(W - 180, x)); y = Math.max(120, Math.min(H - 60, y));   // jamais coupée par le bord
+    const t = text(this, x, y, w, 46, '#ffe08a').setDepth(D.fly + 6).setStroke('#24120a', 10).setAngle(Math.random() * 16 - 8).setScale(0.3);
+    this.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.out' });
+    this.tweens.add({ targets: t, y: y - 70, alpha: 0, delay: 380, duration: 420, ease: 'Sine.in', onComplete: () => t.destroy() });
+  }
+
+  /** D'où part la flèche de visée : la créature qui attaque, le portrait (pouvoir), le sort choisi en main, ou la
+   *  créature qui vient d'être posée et attend la cible de son effet. Rien si aucune cible n'est à choisir. */
+  private aimSource(): { x: number; y: number } | null {
+    if (this.selAtt !== null) { const v = this.creatures.get(this.selAtt); return v ? { x: v.x, y: v.y - 20 } : null; }
+    if (this.aimPlace) return { x: this.aimPlace.ghost.x, y: this.aimPlace.ghost.y - 20 };
+    if (this.selPower && heroOf(this.g.players[this.me]).power.target !== 'none') { const pw = this.bars[this.me].power; return { x: pw.x, y: pw.y }; }
+    if (this.selHand) {
+      const c = CARD_BY_ID[cid(this.selHand)], v = this.hand.get(this.selHand);
+      if (((c.kind === 'spell' && c.target !== 'none') || c.kind === 'creature') && v && !v.meta.dragging) return { x: v.x, y: v.y - 40 };
+    }
+    return null;
+  }
+
+  /** Le pointeur est sur le plateau (une créature, une case, un portrait) sans cible valide : le coup n'y est pas possible. */
+  private blockedAt(x: number, y: number): boolean {
+    for (const v of this.creatures.values()) if (v.active && v.getBounds().contains(x, y)) return true;
+    const hw = BOARD_CW / 2 + 6, hh = (BOARD_CW * 4 / 3) / 2 + 6;
+    for (const mine of [true, false]) for (const row of [0, 1]) for (let sl = 0; sl < CONFIG.ROW_SIZE; sl++)
+      if (Math.abs(x - slotX(sl)) < hw && Math.abs(y - rowY(mine, row)) < hh) return true;
+    return this.bars.some((b) => b.power.getBounds().contains(x, y));
+  }
+
+  /** Pose d'une créature choisie en main : emplacement libre visé (la flèche s'y accroche). */
+  private placeTargetAt(x: number, y: number): { x: number; y: number; place: true } | null {
+    if (!this.selHand || this.aimPlace || CARD_BY_ID[cid(this.selHand)].kind !== 'creature') return null;
+    const f = this.spotAt(x, y);
+    return f ? { x: slotX(f.slot), y: rowY(true, f.row), place: true } : null;
+  }
+
+  /** Dessine la flèche de visée : une courbe de chevrons dorés qui défilent, rouge avec une mire quand elle vise une cible. */
+  private drawAim() {
+    const gx = this.aimGfx;
+    if (!gx) return;
+    gx.clear();
+    this.noEntry?.setVisible(false);
+    const was = this.aimEnd; this.aimEnd = null;
+    // pose d'une créature choisie en main (ordinateur) : survoler une créature en place montre où elle sera poussée
+    const hv = this.selHand ? this.hand.get(this.selHand) : undefined;
+    const placing = LAND && !this.busy && !this.aimPlace && this.g.active === this.me && this.g.winner === null && !!this.selHand && CARD_BY_ID[cid(this.selHand)].kind === 'creature' && !!hv && !hv.meta.dragging;
+    if (placing) { this.previewPush(this.spotAt(this.aimPtr.x, this.aimPtr.y)); this.aimPushing = true; }
+    else if (this.aimPushing) { this.aimPushing = false; if (!hv?.meta.dragging) this.previewPush(null); }
+    const now = this.time.now;
+    const live = this.busy || this.g.active !== this.me || this.g.winner !== null || (!LAND && !this.aimDrag) ? null : this.aimSource();
+    let src = live, ex = this.aimPtr.x, ey = this.aimPtr.y, t: ReturnType<typeof this.aimTargetAt> | ReturnType<typeof this.placeTargetAt> = null;
+    const r = this.aimRetract;
+    if (r && (live || this.busy || now - r.t0 >= 90)) this.aimRetract = null;   // fini, ou une nouvelle visée commence
+    else if (r) { const e = ((now - r.t0) / 90) ** 2; src = { x: r.sx, y: r.sy }; ex = r.fx + (r.sx - r.fx) * e; ey = r.fy + (r.sy - r.fy) * e; }
+    if (!src) return;
+    if (src === live) t = this.aimTargetAt(ex, ey) ?? this.placeTargetAt(ex, ey);
+    // le bout de la flèche reste sous le pointeur (pas de saut vers la cible) ; la cible survolée a sa mire
+    const key = t ? `${t.x},${t.y}` : '';
+    const since = was && was.key === key ? was.since : now;
+    // rien à faire ici (carte adverse sous une créature à poser, case pleine, cible non valide) : sens interdit
+    if (!t && src === live && this.noEntry && this.blockedAt(ex, ey)) {
+      this.noEntry.setPosition(ex + 34, ey - 34).setVisible(true);
+    }
+    if (key && src === live && was?.key !== key && !this.pushPreview) sfx('hover');   // la mire se pose sur une nouvelle cible : petit déclic (glissement si une créature se pousse)
+    this.aimEnd = { x: ex, y: ey, t: now, key, since };
+    const x0 = src.x, y0 = src.y;
+    const dist = Math.hypot(ex - x0, ey - y0);
+    if (dist < 60) return;
+    // couleurs : face, tranche (dessous en relief), reflet — or neutre, rouge ennemi, vert allié, or pâle pour poser
+    // attaque ou sort de poison : flèche vert acide (vert venin, plus jaune que le vert « allié ») dès qu'elle vise un ennemi
+    const srcId = this.selAtt !== null ? this.g.players[this.me].board.find((c) => c.uid === this.selAtt)?.cardId : this.selHand && !this.aimPlace ? cid(this.selHand) : undefined;
+    const venom = !!srcId && (['poison', 'crachat', 'fleche_poison'].includes(elemOf(srcId)) || CARD_BY_ID[srcId]?.keywords.includes('venin'));
+    const pal = !t ? [0xffc23a, 0xa05a0a, 0xfff2b8] : 'place' in t ? [0xf6cf55, 0x94650e, 0xfff6d0] : t.ally ? [0x5ad66e, 0x1e7434, 0xd4ffd9]
+      : venom ? [0xa8e82a, 0x3f6a0c, 0xf0ffc0] : [0xff5038, 0x8c1a0e, 0xffc6b8];
+    const [col, side, light] = pal, ink = 0x24120a;
+    const mx = (x0 + ex) / 2, my = (y0 + ey) / 2 - Math.min(140, dist * 0.22);
+    const at = (k: number) => ({ x: (1 - k) ** 2 * x0 + 2 * (1 - k) * k * mx + k * k * ex, y: (1 - k) ** 2 * y0 + 2 * (1 - k) * k * my + k * k * ey });
+    const dir = (k: number) => { const a = at(Math.max(0, k - 0.01)), b = at(Math.min(1, k + 0.01)), l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / l, y: (b.y - a.y) / l }; };
+    // une forme (points en repère local : u le long de la flèche, v en travers) posée en k, taille s, décalée de (ox, oy)
+    const shape = (pts: number[][], k: number, s: number, sc: number, ox: number, oy: number, c: number, a = 1) => {
+      const p = at(k), d = dir(k);
+      gx.fillStyle(c, a);
+      gx.fillPoints(pts.map(([u, v]) => new Phaser.Math.Vector2(p.x + ox + (d.x * u - d.y * v) * s * sc, p.y + oy + (d.y * u + d.x * v) * s * sc)), true);
+    };
+    // relief en aplats : contour sombre, tranche décalée vers le bas, face, reflet clair sur la moitié haute
+    const solid = (pts: number[][], hi: number[][], k: number, s: number) => {
+      const depth = s * 0.22;
+      shape(pts, k, s, 1.16, 0, depth, ink, 0.9);
+      shape(pts, k, s, 1.16, 0, 0, ink, 0.9);
+      shape(pts, k, s, 1, 0, depth, side);
+      shape(pts, k, s, 1, 0, 0, col);
+      shape(hi, k, s, 1, 0, 0, light, 0.85);
+    };
+    const HEAD = [[1, 0], [-0.5, -1], [-0.22, 0], [-0.5, 1]];
+    const HEAD_HI = [[0.8, -0.08], [-0.34, -0.82], [-0.17, -0.08]];
+    // corps : un seul ruban qui s'étire de la source à la pointe (fin au départ, large au bout), en relief comme la pointe
+    const headK = 1 - 50 / dist, N = 28;
+    const band = (w0: number, w1: number, ox: number, oy: number, c: number, a: number, off = 0) => {
+      const L: Phaser.Math.Vector2[] = [], R: Phaser.Math.Vector2[] = [];
+      for (let i = 0; i <= N; i++) {
+        const k = (i / N) * headK, p = at(k), d = dir(k), n = { x: -d.y, y: d.x }, w = w0 + (w1 - w0) * (i / N);
+        const up = n.y <= 0 ? 1 : -1;   // côté « haut » de l'écran, pour le reflet
+        const a1 = off ? off * up * w : w / 2, a2 = off ? (off - 0.22) * up * w : -w / 2;
+        L.push(new Phaser.Math.Vector2(p.x + ox + n.x * a1, p.y + oy + n.y * a1));
+        R.push(new Phaser.Math.Vector2(p.x + ox + n.x * a2, p.y + oy + n.y * a2));
+      }
+      gx.fillStyle(c, a);
+      gx.fillPoints([...L, ...R.reverse()], true);
+    };
+    const W0 = 14, W1 = 38, depth = 7;
+    // base : un disque en relief d'où part la flèche (pas de pointe fine qui flotte sur la carte)
+    const b0 = at(0), BR = 22;
+    gx.fillStyle(ink, 0.9); gx.fillCircle(b0.x, b0.y + depth, BR + 5); gx.fillCircle(b0.x, b0.y, BR + 5);
+    gx.fillStyle(side, 1); gx.fillCircle(b0.x, b0.y + depth, BR);
+    band(W0 + 9, W1 + 10, 0, depth, ink, 0.9);
+    band(W0 + 9, W1 + 10, 0, 0, ink, 0.9);
+    band(W0, W1, 0, depth, side, 1);
+    band(W0, W1, 0, 0, col, 1);
+    band(W0, W1, 0, 0, light, 0.7, 0.36);   // reflet le long du bord haut
+    gx.fillStyle(col, 1); gx.fillCircle(b0.x, b0.y, BR);
+    gx.fillStyle(light, 0.8); gx.fillCircle(b0.x - BR * 0.25, b0.y - BR * 0.3, BR * 0.45);
+    gx.fillStyle(side, 1); gx.fillCircle(b0.x, b0.y + 2, BR * 0.32);
+    // quelques segments marqués, toujours en même nombre : ils s'allongent quand la flèche s'étire
+    gx.lineStyle(3, side, 0.75);
+    for (let i = 1; i <= 4; i++) {
+      const k = (i / 5) * headK, p = at(k), d = dir(k), n = { x: -d.y, y: d.x }, w = (W0 + (W1 - W0) * (i / 5)) / 2;
+      gx.lineBetween(p.x + n.x * w, p.y + n.y * w, p.x - n.x * w, p.y - n.y * w);
+    }
+    solid(HEAD, HEAD_HI, headK, 58);
+    if (t) {   // mire sur la cible
+      const grow = 1 - (1 - Math.min(1, (now - since) / 180)) ** 3;   // la mire se referme sur la cible
+      const pulse = (1 + 0.5 * (1 - grow)) * (1 + 0.06 * Math.sin(now / 90));
+      gx.lineStyle(12, ink, 0.85 * grow); gx.strokeCircle(t.x, t.y + 4, 62 * pulse);
+      gx.lineStyle(8, side, grow); gx.strokeCircle(t.x, t.y + 4, 62 * pulse);
+      gx.lineStyle(8, col, grow); gx.strokeCircle(t.x, t.y, 62 * pulse);
+      gx.lineStyle(3, light, 0.9 * grow); gx.strokeCircle(t.x, t.y - 2, 60 * pulse);
+    }
+  }
+
   private attack(target: number | 'heart') {
+    this.aimDrag = false; this.aimGfx?.clear();
     const att = this.g.players[this.me].board.findIndex((c) => c.uid === this.selAtt);
     if (att < 0) return;
     this.run({ type: 'attack', attacker: att, target });
@@ -1861,6 +2614,8 @@ export class PlayScene extends Phaser.Scene {
     setLogger((m) => lines.push(who(m)));
     applyAction(g, action);
     setLogger(null);
+    // nouveau tour : un séparateur, avant ce qui arrive en début de tour (pioche, poison…)
+    if (action.type === 'endTurn' && g.winner === null) this.log.push(`§${L('Tour', 'Turn')} ${Math.floor(g.turn / 2) + 1} · ${g.active === this.me ? L('à toi', 'you') : L('adversaire', 'opponent')}`);
     this.log.push(...lines);
     if (!this.online) this.persist();
     this.selHand = null;
@@ -1870,7 +2625,71 @@ export class PlayScene extends Phaser.Scene {
     return lines.join(' · ');
   }
 
+  /** Adversaire de vrai niveau pour les quêtes hardcore : en ligne, partie rapide, héros difficiles de la campagne (pas les défis). */
+  private hardFoe() { return !this.start.challenge && (!this.start.campaign || (foeOf(this.start.campaign)?.level ?? 0) >= 2); }
+
+  /** Joue un coup (animations comprises) et compte la progression des quêtes du jour. */
   private async perform(action: Action, isBot: boolean, dragged = false) {
+    const g = this.g, side = g.active, foe = g.players[1 - this.me];
+    const heart0 = foe.heart, uids0 = new Set(foe.board.map((c) => c.uid));
+    const mine = side === this.me && !this.tuto;
+    const kind = mine && action.type === 'play' ? CARD_BY_ID[g.players[side].hand[action.handIdx]]?.kind : undefined;
+    await this.performRaw(action, isBot, dragged);
+    if (this.tuto || this.game0() !== g) return;
+    setHardOk(this.hardFoe());
+    const done: Quest[] = [];
+    if (kind === 'creature') done.push(...bump('creatures'));
+    if (kind === 'spell') done.push(...bump('spells'));
+    if (mine && action.type === 'power') done.push(...bump('power'));
+    done.push(...bump('heart', Math.max(0, heart0 - foe.heart)));
+    done.push(...bump('kills', [...uids0].filter((u) => !foe.board.some((c) => c.uid === u)).length));
+    this.questToasts(done);
+  }
+
+  /** Bandeau « Haut fait » : médaille du palier gagné, nom du badge (après ceux des quêtes). */
+  private badgeToasts(list: { badge: Badge; tier: number }[], delay = 0) {
+    const TIER = [L('', ''), L('bronze', 'bronze'), L('argent', 'silver'), L('or', 'gold')];
+    list.slice(0, 4).forEach(({ badge, tier }, i) => this.time.delayedCall(delay + i * 2000, () => {
+      if (!this.scene.isActive()) return;
+      const med = medalOf(badge, tier), single = badge.steps.length === 1;
+      const label = single ? L(`Haut fait : ${badge.name}`, `Achievement: ${badge.name}`) : L(`Haut fait : ${badge.name} (${TIER[tier]})`, `Achievement: ${badge.name} (${TIER[tier]})`);
+      const t = this.add.text(0, 0, label, { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '30px', color: '#f3ead8' }).setOrigin(0, 0.5);
+      fit(t, W - 320, 44, 30, 16); t.setWordWrapWidth(null as unknown as number);
+      const D = 84, bw = t.width + D + 70, bh = 92, gr = this.add.graphics();
+      gr.fillStyle(0x1d1530, 0.96).fillRoundedRect(-bw / 2, -bh / 2, bw, bh, 26).lineStyle(4, 0xf0c24b, 1).strokeRoundedRect(-bw / 2, -bh / 2, bw, bh, 26);
+      const mx = -bw / 2 + 20 + D / 2;
+      const parts: Phaser.GameObjects.GameObject[] = [gr];
+      if (this.textures.exists(med)) parts.push(this.add.image(mx, 0, med).setDisplaySize(D, D));
+      if (this.textures.exists(`bd_${badge.id}`)) parts.push(this.add.image(mx, 0, `bd_${badge.id}`).setDisplaySize(D * 0.6, D * 0.6));
+      t.setX(mx + D / 2 + 18); parts.push(t);
+      const y = LAND ? 160 : Y.top + 130;
+      const c = this.add.container(W / 2, y - 40, parts).setDepth(1600).setAlpha(0);
+      sfx('medaille');
+      this.tweens.add({ targets: c, y, alpha: 1, duration: 300, ease: 'Back.out' });
+      this.tweens.add({ targets: c, alpha: 0, y: y - 30, delay: 3000, duration: 300, onComplete: () => c.destroy() });
+    }));
+  }
+
+  /** Petit bandeau « Quête accomplie » en haut de l'écran. */
+  private questToasts(list: Quest[], delay = 0) {
+    list.forEach((q, i) => this.time.delayedCall(delay + i * 1600, () => {
+      if (!this.scene.isActive()) return;
+      const t = this.add.text(0, 0, L(`Quête accomplie : ${questText(q)}  ·  +${q.gems}`, `Quest complete: ${questText(q)}  ·  +${q.gems}`), { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '30px', color: '#2a1a04' }).setOrigin(0.5);
+      fit(t, W - 260, 44, 30, 16); t.setWordWrapWidth(null as unknown as number);
+      const gem = this.add.image(t.width / 2 + 30, 0, 'gemme_verte').setDisplaySize(40, 41);
+      t.setX(-22);
+      gem.setX(t.width / 2 + 8);
+      const bw = t.width + 100, bh = 70, gr = this.add.graphics();
+      gr.fillStyle(0xf0c24b, 1).fillRoundedRect(-bw / 2, -bh / 2, bw, bh, 22).lineStyle(4, 0x6b4708, 1).strokeRoundedRect(-bw / 2, -bh / 2, bw, bh, 22);
+      const y = LAND ? 150 : Y.top + 120;
+      const c = this.add.container(W / 2, y - 40, [gr, t, gem]).setDepth(1600).setAlpha(0);
+      sfx('chime');
+      this.tweens.add({ targets: c, y, alpha: 1, duration: 260, ease: 'Back.out' });
+      this.tweens.add({ targets: c, alpha: 0, y: y - 30, delay: 2600, duration: 300, onComplete: () => c.destroy() });
+    }));
+  }
+
+  private async performRaw(action: Action, isBot: boolean, dragged = false) {
     const g = this.g;
     if (action.type === 'play') { await this.performPlay(action, isBot, dragged); return; }
     if (action.type === 'discard') { await this.performDiscard(action.handIdx); return; }
@@ -1879,29 +2698,23 @@ export class PlayScene extends Phaser.Scene {
       const side = g.active;
       const attacker = g.players[side].board[action.attacker];
       const av = attacker ? this.creatures.get(attacker.uid) : undefined;
-      this.hitFx = attacker && CARD_BY_ID[attacker.cardId].keywords.includes('venin') ? 'fx_poison' : 'fx_entaille';
-      // Cœur visé : l'avatar du héros adverse
-      const foeAv = this.bars[(1 - side) as Side].power;
-      let tx = foeAv.x, ty = foeAv.y;
+      const el: Elem = attacker ? elemOf(attacker.cardId) : 'physique';
+      // l'éclat du type est montré à l'impact : pas d'entaille en plus sur la cible (la riposte garde la sienne)
+      this.hitFx = el === 'physique' ? 'fx_entaille' : '';
+      // Cœur visé : l'icône du Cœur (jamais le portrait du héros)
+      const foeHeart = this.bars[(1 - side) as Side].heartIcon;
+      let tx = foeHeart.x, ty = foeHeart.y;
       if (action.target !== 'heart') { const tv = this.creatures.get(g.players[1 - side].board[action.target].uid); if (tv) { tx = tv.x; ty = tv.y; } }
+      const pp = piercePath(g, side, action.attacker, action.target);   // Perforant : trajet de l'excédent, avant le coup
       if (av && !reducedMotion && attacker && isRanged(attacker)) {
-        // tir : la créature recule d'un pas, le projectile part, la cible est touchée — pas de riposte
-        const ox = av.x, oy = av.y, tags = CARD_BY_ID[attacker.cardId].tags;
-        const col = tags.includes('mage') || tags.includes('runiste') ? 0x9fc8ff : tags.includes('chaman') ? 0xa0ff70 : tags.includes('lanceur') || tags.includes('artilleur') ? 0xffa040 : tags.includes('demoniste') ? 0xff4a30 : 0xfff0c0;
-        sfx(tags.some((t) => ['mage', 'chaman', 'runiste', 'demoniste'].includes(t)) ? 'chime' : 'swing');
+        // tir : la créature recule d'un pas, son projectile (flèche, boule de feu, éclat de glace…) part, la cible est
+        // touchée — pas de riposte
+        const ox = av.x, oy = av.y;
         await tween(this, { targets: av, y: oy + (ty > oy ? -14 : 14), scale: 1.06, duration: 110, ease: 'Sine.out' });
-        const shot = this.add.image(ox, oy, 'spark').setTint(col).setBlendMode('ADD').setDisplaySize(54, 54).setDepth(D.fly + 2);
-        const trail = this.add.particles(0, 0, 'spark', { follow: shot, speed: 20, lifespan: 260, scale: { start: 0.7, end: 0 }, alpha: { start: 0.9, end: 0 }, tint: col, blendMode: 'ADD', frequency: 12 }).setDepth(D.fly + 1);
-        const arc = { t: 0 }, mx = (ox + tx) / 2, my = Math.min(oy, ty) - 120;
         void tween(this, { targets: av, y: oy, scale: 1, duration: 200, ease: 'Back.out' });
-        await tween(this, { targets: arc, t: 1, duration: 300, ease: 'Sine.in', onUpdate: () => {
-          const t = arc.t, u = 1 - t;
-          shot.setPosition(u * u * ox + 2 * u * t * mx + t * t * tx, u * u * oy + 2 * u * t * my + t * t * ty);
-        } });
-        shot.destroy(); trail.stop(); this.time.delayedCall(300, () => trail.destroy());
-        sparks(this, tx, ty, col, 14);
-        sfx(action.target === 'heart' ? 'heart' : tags.includes('mage') || tags.includes('chaman') ? 'magic' : 'arrow');
-        shake(this, 0.002);
+        await shoot(this, el === 'physique' ? 'fleche' : el, ox, oy, tx, ty, BOARD_CW, 0, action.target === 'heart' ? 'coeur' : victimOf(g.players[1 - side].board[action.target].cardId));
+        if (action.target === 'heart') sfx('heart');
+        await this.pierceFx(pp, side, tx, ty);
         const msg = this.step(action);
         this.lastMsg = isBot ? msg || this.lastMsg : '';
         await this.refresh();
@@ -1914,9 +2727,10 @@ export class PlayScene extends Phaser.Scene {
         sfx('swing');
         await tween(this, { targets: av, x: ox + (tx - ox) * 0.25, y: oy + (ty - oy) * 0.25 - 20, angle: -6, scale: 1.12, duration: 130, ease: 'Sine.out' });
         await tween(this, { targets: av, x: ox + (tx - ox) * 0.72, y: oy + (ty - oy) * 0.72, angle: 4, duration: 110, ease: 'Cubic.in' });
-        sparks(this, tx, ty, 0xffe0a0, 16);
-        sfx(action.target === 'heart' ? 'heart' : 'hit');
-        shake(this, 0.003);
+        // coup de la créature : entaille, flammes, givre, poison… selon son type ; un coup de poing pour qui se bat à mains nues
+        impact(this, el, tx, ty, BOARD_CW, undefined, el === 'physique' && attacker && BARE_HANDS.has(attacker.cardId) ? 'poing' : undefined);
+        if (action.target === 'heart') sfx('heart');
+        await this.pierceFx(pp, side, tx, ty);
         const msg = this.step(action);   // toujours appliquer l'action (le message n'est affiché que pour le bot)
         this.lastMsg = isBot ? msg || this.lastMsg : '';
         const done = this.refresh();
@@ -1936,8 +2750,7 @@ export class PlayScene extends Phaser.Scene {
     let done: Promise<void>;
     if (newRound && pre && g.winner === null) {
       // Nouvelle manche avec événement, dans l'ordre et sans se presser : d'abord la fin de tour SANS l'événement
-      // (état intermédiaire, rejoué à part : le moteur est déterministe), la ronde des astres, la carte d'événement,
-      // son animation plein écran ; ensuite seulement ses effets (flèches, pioche, soin…) arrivent sur le plateau.
+      // (état intermédiaire, rejoué à part : le moteur est déterministe), la ronde des astres, l'animation plein écran puis sa carte ; ensuite seulement ses effets (flèches, pioche, soin…) arrivent sur le plateau.
       const id = currentEvent(g)!;
       pre.events = [];
       setLogger(null);
@@ -1947,8 +2760,12 @@ export class PlayScene extends Phaser.Scene {
       try {
         await this.refresh();
         while (Date.now() < this.cycleUntil && this.scene.isActive()) await wait(this, 100);   // après la lune / le soleil, bien visible
-        await this.revealEvent(id, true);
-        await this.eventFx(id);
+        // l'effet plein écran et, en même temps, son nom sur un ruban de parchemin (sans la carte) ; le ruban file
+        // ensuite vers la pastille de l'événement (qui rouvre la carte au toucher)
+        sfx(`evt_${id}`);
+        const title = this.eventTitle(id);
+        await Promise.all([this.eventFx(id), wait(this, ms(2200))]);
+        await title();
       } finally { this.g = g; this.gReal = null; }
       this.hitFx = id === 'e_pluie_fleches' && this.textures.exists('fx_impact') ? 'fx_impact' : 'fx_entaille';
       done = this.refresh();
@@ -1959,10 +2776,53 @@ export class PlayScene extends Phaser.Scene {
       const day = isDay(g);
       const left = CONFIG.MAX_TURNS_EACH ? CONFIG.MAX_TURNS_EACH - Math.floor(g.turn / 2) : 99;   // tours restants (celui-ci compris)
       const warn = left <= 2 ? (left === 1 ? L(' · Dernier tour !', ' · Last turn!') : L(' · Avant-dernier tour', ' · Second-to-last turn')) : '';
-      banner(this, `${day ? L('Jour', 'Day') : L('Nuit', 'Night')} · ${g.active === this.me ? L('À toi de jouer !', 'Your turn!') : L("Tour de l'adversaire", 'Opponent’s turn')}${warn}`, day ? 'i_jour' : 'i_nuit');
-      if (wasDay !== null && wasDay !== day) sparks(this, W / 2, H * 0.42, day ? 0xffd070 : 0x9fb0ff, 30, 700);
+      const turnOf = g.active, g0 = g;
+      // le bandeau du tour attend la fin de la bascule Jour / Nuit (lancée par le rafraîchissement) : une chose à la fois
+      void (async () => {
+        await wait(this, 60);
+        while (Date.now() < this.cycleUntil && this.scene.isActive()) await wait(this, 100);
+        if (!this.scene.isActive() || this.game0() !== g0 || g0.winner !== null || g0.active !== turnOf) return;
+        banner(this, `${day ? L('Jour', 'Day') : L('Nuit', 'Night')} · ${turnOf === this.me ? L('À toi de jouer !', 'Your turn!') : L("Tour de l'adversaire", 'Opponent’s turn')}${warn}`, day ? 'i_jour' : 'i_nuit');
+        if (wasDay !== null && wasDay !== day) sparks(this, W / 2, H * 0.42, day ? 0xffd070 : 0x9fb0ff, 30, 700);
+      })();
     }
     await done;
+  }
+
+  /** Perforant : un trait de lumière part de la cible, traverse jusqu'à la créature de 2e ligne derrière elle, puis jusqu'au
+   *  Cœur s'il reste de l'excédent ; s'il est arrêté (PV ou Armure de la créature de derrière), il s'éteint sur elle. */
+  private async pierceFx(pp: ReturnType<typeof piercePath>, side: Side, tx: number, ty: number) {
+    if (!pp || reducedMotion) return;
+    const pts = [{ x: tx, y: ty }];
+    if (pp.back) { const bv = this.creatures.get(pp.back.uid); if (bv) pts.push({ x: bv.x, y: bv.y }); }
+    if (pp.heart) { const hi = this.bars[(1 - side) as Side].heartIcon; pts.push({ x: hi.x, y: hi.y }); }
+    if (pts.length < 2) return;
+    const col = 0xff7a40;
+    const gfx = this.add.graphics().setDepth(D.fly + 2).setBlendMode('ADD');
+    const head = this.add.image(tx, ty, 'spark').setTint(col).setBlendMode('ADD').setDisplaySize(70, 70).setDepth(D.fly + 3);
+    const icon = this.textures.exists('i_perforant') ? this.add.image(tx, ty - 10, 'i_perforant').setDisplaySize(64, 64).setDepth(D.fly + 4) : null;
+    const draw = (upto: number, x: number, y: number) => {
+      gfx.clear();
+      for (const [w, c, al] of [[16, col, 0.3], [5, 0xffe6c0, 0.95]] as const) {
+        gfx.lineStyle(w, c, al); gfx.beginPath(); gfx.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k <= upto; k++) gfx.lineTo(pts[k].x, pts[k].y);
+        gfx.lineTo(x, y); gfx.strokePath();
+      }
+    };
+    sfx('arrow');
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], p = { t: 0 };
+      await tween(this, { targets: p, t: 1, duration: 190, ease: 'Sine.in', onUpdate: () => {
+        const x = a.x + (b.x - a.x) * p.t, y = a.y + (b.y - a.y) * p.t;
+        head.setPosition(x, y); draw(i - 1, x, y);
+      } });
+      const last = i === pts.length - 1;
+      sparks(this, b.x, b.y, last && !pp.heart ? 0xb0b0b0 : col, last && !pp.heart ? 10 : 14);
+      if (last && pp.heart) { sfx('heart'); shake(this, 0.003); } else sfx('hit');
+    }
+    head.destroy();
+    if (icon) void tween(this, { targets: icon, y: icon.y - 40, alpha: 0, duration: 500, ease: 'Sine.out' }).then(() => icon.destroy());
+    void tween(this, { targets: gfx, alpha: 0, duration: 350, delay: 120 }).then(() => gfx.destroy());
   }
 
   /** Pouvoir du héros : l'avatar s'anime, puis l'effet propre au pouvoir (orbe, carreau, poison, renfort). */
@@ -2027,7 +2887,7 @@ export class PlayScene extends Phaser.Scene {
     if (pw.fx === 'bless') await this.blessFx(tv, COL[0]);
     else if (pw.fx === 'rage') await this.rageFx(tv, COL[0]);
     else if (pw.fx === 'shot') { sparks(this, tv.x, tv.y, 0xffffff, 18, 520); shake(this, 0.004); }
-    else { sfx('poison'); fx(this, 'fx_poison', tv.x, tv.y, BOARD_CW * 1.5); sparks(this, tv.x, tv.y, COL[0], 22, 380); }
+    else { fx(this, 'fx_poison', tv.x, tv.y, BOARD_CW * 1.5); sparks(this, tv.x, tv.y, COL[0], 22, 380); }
     const buff = pw.effects.find((e) => e.t === 'buffTarget') as { atk: number; hp: number } | undefined;
     if (buff) {
       const gain = `+${buff.atk}/+${buff.hp}`;
@@ -2121,8 +2981,28 @@ export class PlayScene extends Phaser.Scene {
       if (!mine) { await v.flip(false); await wait(this, 600); } else await wait(this, 140);
     }
     // effets visibles d'un sort : positions prises avant l'action (les cibles peuvent mourir)
-    const spellFx = this.effectSpots(side, card, action.target?.idx);
+    const allFx = this.effectSpots(side, card, action.target?.idx);
+    // attaques (dégâts, poison, Cœur) : un projectile du type de la carte part d'elle vers chaque cible, AVANT que les
+    // dégâts ne s'affichent ; le reste (soin, renfort, armure…) s'affiche comme avant
+    const hits = allFx.filter((f) => f[3]), spellFx = allFx.filter((f) => !f[3]);
+    if (hits.length && !reducedMotion) {
+      const el = elemOf(id);
+      let from = { x: v.x, y: v.y };
+      if (card.kind === 'creature' && action.slot !== undefined) {
+        // la créature se pose d'abord à sa place, puis tire en arrivant
+        const px = slotX(action.slot), py = rowY(mine, action.row ?? 0);
+        await tween(this, { targets: v, x: px, y: py, angle: 0, scale: BOARD_CW / HAND_CW, duration: ms(260), ease: 'Cubic.in' });
+        fx(this, 'fx_poussiere', px, py + BOARD_CW * 0.4, BOARD_CW * 1.5);
+        from = { x: px, y: py };
+        await tween(this, { targets: v, y: py + (hits[0][2] > py ? -14 : 14), scale: (BOARD_CW / HAND_CW) * 1.06, duration: 110, ease: 'Sine.out' });
+        void tween(this, { targets: v, y: py, scale: BOARD_CW / HAND_CW, duration: 200, ease: 'Back.out' });
+      }
+      const foeF = heroOf(g.players[1 - side]).faction, hv = this.bars[(1 - side) as Side].heartIcon;
+      await Promise.all(hits.map(([, x, y], i) => shoot(this, el, from.x, from.y, x, y, BOARD_CW, i * 90, x === hv.x && y === hv.y ? 'coeur' : MONSTRES.has(foeF) ? 'monstre' : 'humain')));
+      this.hitFx = '';   // l'impact est déjà montré
+    }
     if (card.kind === 'creature') this.pendingUid = g.nextUid;
+    const graveBefore = (g.players[side].grave ?? []).filter((x) => x === id).length;
     const msg = this.step(action);
     this.lastMsg = isBot ? msg || this.lastMsg : '';
 
@@ -2140,7 +3020,15 @@ export class PlayScene extends Phaser.Scene {
         shake(this, 0.003);
         for (const [k, x, y] of spellFx.filter(([k]) => k !== 'fx_renfort')) fx(this, k, x, y, BOARD_CW * 1.3, 100);
         void this.refresh();
-      } else { v.destroy(); this.pendingUid = -1; void this.refresh(); }
+      } else {
+        // pas sur le plateau : renvoyée en main (la carte y retourne), ou morte dès son arrivée (effet adverse, malus
+        // de nuit qui la met à 0 PV…) : on la voit alors mourir et partir sur le tas de défausse, au lieu de s'évaporer
+        const uid = this.pendingUid;
+        this.pendingUid = -1;
+        if (g.bounced?.includes(uid)) { v.destroy(); void this.refresh(); }
+        else if ((g.players[side].grave ?? []).filter((x) => x === id).length > graveBefore) { v.meta.flying = 0; await this.dies(v, side); void this.refresh(); }
+        else { v.destroy(); void this.refresh(); }
+      }
       await done;
     } else {
       const done = this.refresh();
@@ -2151,18 +3039,19 @@ export class PlayScene extends Phaser.Scene {
   }
 
   /** Où montrer les effets d'une carte (sort ou effet d'entrée). */
-  private effectSpots(side: Side, card: Card, targetIdx?: number): [string, number, number][] {
-    const g = this.g, foe = (1 - side) as Side, out: [string, number, number][] = [];
+  private effectSpots(side: Side, card: Card, targetIdx?: number): [string, number, number, boolean][] {
+    const g = this.g, foe = (1 - side) as Side, out: [string, number, number, boolean][] = [];
     const at = (s: Side, i: number) => { const c = g.players[s].board[i]; const v = c && this.creatures.get(c.uid); return v ? [v.x, v.y] as const : null; };
     const all = (s: Side) => g.players[s].board.map((_, i) => at(s, i)).filter(Boolean) as (readonly [number, number])[];
-    const heart = (s: Side) => [this.bars[s].power.x, this.bars[s].power.y] as const;   // le héros (avatar)
+    const heart = (s: Side) => [this.bars[s].heartIcon.x, this.bars[s].heartIcon.y] as const;   // le Cœur (jamais le portrait)
     const tgt = targetIdx !== undefined ? at(card.kind === 'creature' || card.target === 'enemy' ? foe : side, targetIdx) : null;
-    const push = (k: string, p: readonly [number, number] | null) => { if (p) out.push([k, p[0], p[1]]); };
+    const ATK = ['fx_entaille', 'fx_poison', 'fx_explosion'];   // effets offensifs : montrés par un projectile
+    const push = (k: string, p: readonly [number, number] | null, atk = ATK.includes(k)) => { if (p) out.push([k, p[0], p[1], atk]); };
     for (const e of card.onPlay) {
       switch (e.t) {
         case 'hitTarget': case 'hitEnemy': push('fx_entaille', tgt); break;
         case 'poisonEnemy': push('fx_poison', tgt); break;
-        case 'killTargetIfHpLE': push(card.faction === 'humains' || card.faction === 'elfes' ? 'fx_lumiere' : 'fx_poison', tgt); break;
+        case 'killTargetIfHpLE': push(card.faction === 'humains' || card.faction === 'elfes' ? 'fx_lumiere' : 'fx_poison', tgt, true); break;
         case 'buffTarget': push('fx_renfort', tgt); break;
         case 'healTarget': push('fx_soin', tgt); break;
         case 'armorTarget': push('fx_armure', tgt); break;
@@ -2201,7 +3090,8 @@ export class PlayScene extends Phaser.Scene {
   private async dies(v: CardView, side: Side, poisoned = false) {
     v.setGlow(null).setDepth(D.fly);
     if (!reducedMotion) {
-      fx(this, poisoned ? 'fx_poison' : 'fx_impact', v.x, v.y, BOARD_CW * 1.2);
+      fx(this, poisoned ? 'fx_poison' : 'fx_impact', v.x, v.y, BOARD_CW * 1.2, 0, false);
+      sfx('death');   // cri de mort (3 prises au hasard)
       if (poisoned) sparks(this, v.x, v.y, 0x90ff50, 18, 320);
       sparks(this, v.x, v.y, 0xffb070, 20);
       await tween(this, { targets: v, angle: { from: -6, to: 6 }, scale: 1.08, duration: 70, yoyo: true, repeat: 2 });
@@ -2213,7 +3103,7 @@ export class PlayScene extends Phaser.Scene {
   /** Envoie une carte sur la défausse : elle y reste, posée de travers sur le tas. */
   private async toDiscard(side: Side, v: CardView) {
     const pile = this.discard[side];
-    const y = side === this.me ? Y.meBar : Y.oppBar;
+    const y = (side === this.me ? Y.meBar : Y.oppBar) + pileDY(side === this.me);
     const k = pile.length;
     const s = side * 5000 + k * 13;
     v.disableInteractive();
@@ -2231,7 +3121,7 @@ export class PlayScene extends Phaser.Scene {
     for (const side of [0, 1] as Side[]) {
       const grave = this.g.players[side].grave;
       if (!grave?.length || this.discard[side].length) continue;
-      const y = side === this.me ? Y.meBar : Y.oppBar;
+      const y = (side === this.me ? Y.meBar : Y.oppBar) + pileDY(side === this.me);
       grave.slice(-6).forEach((id, k) => {
         if (!CARD_BY_ID[id]) return;
         const s = side * 5000 + k * 13;
@@ -2290,134 +3180,106 @@ export class PlayScene extends Phaser.Scene {
   // =====================================================================================================
   // Défausse : liste des cartes jouées / perdues de chaque camp (la plus récente d'abord)
   // =====================================================================================================
-  private graveKey() { return this.g.players.map((p) => (p.grave ?? []).join(',')).join('|'); }
+  private graveKey() { return this.g.players.map((p) => (p.grave ?? []).join(',')).join('|') + `#${this.g.players[this.me].deck.length}`; }
 
   private refreshGrave() {
     const ui = this.graveUi;
-    if (ui && ui.key !== this.graveKey()) this.openGrave(ui.side, ui.scroll);
+    if (ui && ui.key !== this.graveKey()) this.openGrave(ui.side, ui.m.getScroll(), ui.deck);
   }
 
-  private closeGrave() {
+  /** Ferme la fenêtre de la défausse / pioche ; `instant` : sans animation (elle est aussitôt reconstruite). */
+  private closeGrave(instant = false) {
     const ui = this.graveUi;
     if (!ui) return;
     this.graveUi = null;
     ui.zoom?.();
     ui.off();
-    ui.objs.forEach((o) => o.destroy());
+    ui.m.close(instant);
   }
 
-  /** Fenêtre de la défausse : bascule Moi / Adversaire, cartes en grille défilante, toucher une carte l'agrandit.
-   *  Fermeture : croix, toucher à côté, Échap. Le jeu continue derrière (le bot peut jouer, la liste se met à jour). */
-  private openGrave(side: Side, scroll = 0) {
+  /** Défausse (ou pioche) : la fenêtre commune (ui.modal) — ruban de titre, bascule Moi / Adversaire, grille de cartes
+   *  qui défile (découpée net, barre de défilement, glisser, molette), toucher une carte l'agrandit. */
+  private openGrave(side: Side, scroll = 0, deck = false) {
     if (!this.g) return;
     const reopen = !!this.graveUi;
-    this.closeGrave();
+    this.closeGrave(true);
     if (!reopen) sfx('draw');
-    const g = this.g, objs: Phaser.GameObjects.GameObject[] = [];
+    const g = this.g;
     const D0 = 1100;
     const PW = LAND ? Math.min(W - 160, 1560) : W - 40, PH = LAND ? H - 70 : Math.min(H - 220, 2000);
-    const cx = W / 2, cy = LAND ? H / 2 : H / 2 + 20, top = cy - PH / 2, bot = cy + PH / 2;
-    const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x05060a, 0.78).setDepth(D0).setInteractive();
-    const bg = panel(this, cx, cy, PW, PH).setDepth(D0 + 1).setInteractive();   // avale les touchers dans le cadre
-    objs.push(dim, bg);
-    // titre et fermeture
-    const title = text(this, cx, top + 72, L('Défausse', 'Discard pile'), 58, '#f0c24b').setDepth(D0 + 4);
-    fit(title, PW - 340, 76, 58, 26);
-    const x = roundButton(this, cx + PW / 2 - 78, top + 72, '✕', () => this.time.delayedCall(0, () => this.closeGrave())).setDepth(D0 + 5).setScale(0.8);
-    objs.push(title, x);
+    const cx = W / 2, cy = LAND ? H / 2 + 20 : H / 2 + 30;   // le ruban dépasse du bord haut : un peu de place au-dessus
+    const nDeck = g.players[this.me].deck.length;
+    const m = modal(this, {
+      w: PW, h: PH - (LAND ? 40 : 20), cx, cy, depth: D0, veilAlpha: 0.78, scroll: true, scrollStart: scroll, animate: !reopen,
+      title: deck ? L('Ta pioche', 'Your deck') : L('Défausse', 'Discard pile'),
+      // pioche : seulement la sienne (celle de l'adversaire reste secrète), triée par coût : l'ordre de pioche ne se voit pas
+      subtitle: deck ? (nDeck > 1 ? L(`${nDeck} cartes restantes · ordre secret`, `${nDeck} cards left · order hidden`) : nDeck === 1 ? L('1 carte restante', '1 card left') : L('Plus aucune carte', 'No cards left')) : undefined,
+      headerH: deck ? 0 : 120,
+      footer: deck ? L('Touche une carte pour l’agrandir · triées par coût', 'Tap a card to enlarge it · sorted by cost') : L('Touche une carte pour l’agrandir · la plus récente d’abord', 'Tap a card to enlarge it · most recent first'),
+      escape: () => { if (this.graveUi?.zoom) { closeZoom(); return true; } return false; },
+      onClose: () => { if (this.graveUi?.m === m) { this.graveUi.zoom?.(); this.graveUi.off(); this.graveUi = null; } },
+    });
     // bascule Moi / Adversaire (le camp affiché est le bouton doré)
-    const tw = Math.min(400, (PW - 120) / 2), ty = top + 175;
-    for (const [i, s] of [[0, this.me], [1, (1 - this.me) as Side]] as const) {
-      const n = (g.players[s].grave ?? []).length;
-      const lbl = s === this.me ? L(`Moi · ${n}`, `You · ${n}`) : L(`Adversaire · ${n}`, `Opponent · ${n}`);
-      const b = button(this, cx + (i === 0 ? -1 : 1) * (tw / 2 + 12), ty, tw, lbl, () => { if (s !== side) { sfx('card'); this.time.delayedCall(0, () => this.openGrave(s)); } }, s === side, 92).setDepth(D0 + 4);
-      objs.push(b);
+    if (!deck) {
+      const tw = Math.min(400, (PW - 120) / 2), ty = m.headY + 56;
+      for (const [i, s] of [[0, this.me], [1, (1 - this.me) as Side]] as const) {
+        const n = (g.players[s].grave ?? []).length;
+        const lbl = s === this.me ? L(`Moi · ${n}`, `You · ${n}`) : L(`Adversaire · ${n}`, `Opponent · ${n}`);
+        m.track(button(this, cx + (i === 0 ? -1 : 1) * (tw / 2 + 12), ty, tw, lbl, () => { if (s !== side) { sfx('card'); this.time.delayedCall(0, () => this.openGrave(s)); } }, s === side, 92).setDepth(D0 + 4));
+      }
     }
     // grille
-    const ids = (g.players[side].grave ?? []).filter((id) => CARD_BY_ID[id]).slice().reverse();
-    const gap = LAND ? 30 : 28, cw = LAND ? 210 : Math.min(290, (PW - 150 - gap * 2) / 3);   // marge : badges qui débordent, barre de défilement
+    const ids = deck
+      ? g.players[this.me].deck.filter((id) => CARD_BY_ID[id]).slice().sort((a, b) => costOf(g, a) - costOf(g, b) || CARD_BY_ID[a].name.localeCompare(CARD_BY_ID[b].name))
+      : (g.players[side].grave ?? []).filter((id) => CARD_BY_ID[id]).slice().reverse();
+    const view = m.body;
+    const gap = LAND ? 30 : 28, cw = LAND ? 210 : Math.min(290, (view.w - 30 - gap * 2) / 3);   // marge : badges qui débordent
     const ch = cw * RATIO;
-    const view = { x: cx - PW / 2 + 40, y: ty + 80, w: PW - 80, h: bot - 140 - (ty + 80) };
     const cols = Math.max(1, Math.floor((view.w + gap) / (cw + gap)));
     const stepX = cw + gap, stepY = ch + gap + 8;
     const rows = Math.ceil(ids.length / cols);
-    const fullH = rows * stepY + 20;
-    const minScroll = Math.min(0, view.h - fullH);
-    const content = this.add.container(0, 0).setDepth(D0 + 2);
-    objs.push(content);
-    let moved = 0;
     ids.forEach((id, i) => {
       const col = i % cols, row = Math.floor(i / cols), inRow = Math.min(cols, ids.length - row * cols);
-      const px = cx + (col - (inRow - 1) / 2) * stepX, py = view.y + 14 + ch / 2 + row * stepY;
+      const px = view.x + view.w / 2 + (col - (inRow - 1) / 2) * stepX, py = view.y + m.pad + ch / 2 + row * stepY;
       const v = new CardView(this, id, cw, { still: true }).setPosition(px, py).setInteractive({ useHandCursor: true });
       v.on('pointerover', () => this.tweens.add({ targets: v, scale: 1.05, duration: 100 }));
       v.on('pointerout', () => this.tweens.add({ targets: v, scale: 1, duration: 100 }));
-      v.on('pointerup', () => { if (moved < 14 && this.graveUi && !this.graveUi.zoom) zoom(id); });
-      if (!reopen) { v.setAlpha(0); this.tweens.add({ targets: v, alpha: 1, duration: ms(220), delay: Math.min(i, 12) * 25 }); }
-      content.add(v);
+      v.on('pointerup', () => { if (!m.moved() && this.graveUi && !this.graveUi.zoom) zoom(id); });
+      if (!reopen) { v.setScale(0.9); this.tweens.add({ targets: v, scale: 1, duration: ms(220), delay: Math.min(i, 12) * 25, ease: 'Back.out' }); }
+      m.add(v);
     });
     if (!ids.length) {
-      const empty = text(this, cx, view.y + view.h * 0.35, side === this.me ? L('Aucune carte dans ta défausse pour l’instant.', 'No cards in your discard pile yet.') : L('Aucune carte dans la défausse adverse pour l’instant.', 'No cards in your opponent’s discard pile yet.'), 36, '#b3ab98', { align: 'center' }).setDepth(D0 + 3);
+      const empty = text(this, cx, view.y + view.h * 0.35, deck ? L('Ta pioche est vide.', 'Your deck is empty.') : side === this.me ? L('Aucune carte dans ta défausse pour l’instant.', 'No cards in your discard pile yet.') : L('Aucune carte dans la défausse adverse pour l’instant.', 'No cards in your opponent’s discard pile yet.'), 36, '#b3ab98', { align: 'center' }).setDepth(D0 + 3);
       fit(empty, view.w - 60, 140, 36, 20);
-      objs.push(empty);
+      m.track(empty);
     }
-    const hint = text(this, cx, bot - 70, L('Touche une carte pour l’agrandir · la plus récente d’abord', 'Tap a card to enlarge it · most recent first'), 28, '#b3ab98').setDepth(D0 + 4);
-    fit(hint, PW - 180, 40, 28, 16);
-    objs.push(hint);
-    // les cartes ne débordent pas de leur zone
-    // (pas de masque : sans WebGL il ne marche pas) — l'en-tête et le pied sont des panneaux opaques posés par-dessus la grille
-    objs.push(panel(this, cx, (top + view.y) / 2, PW, view.y - top).setDepth(D0 + 3).setInteractive(), panel(this, cx, (view.y + view.h + bot) / 2, PW, bot - view.y - view.h).setDepth(D0 + 3).setInteractive());
-    // défilement : glisser (doigt ou souris) et molette, dans la zone des cartes
-    let pos = Math.max(minScroll, Math.min(0, scroll)), held: number | null = null;
-    const apply = () => { content.y = pos; if (this.graveUi) this.graveUi.scroll = pos; };
-    const inView = (p: Phaser.Input.Pointer) => p.worldX > view.x - 30 && p.worldX < view.x + view.w + 30 && p.worldY > view.y && p.worldY < view.y + view.h;
-    const onDown = (p: Phaser.Input.Pointer) => { if (this.graveUi?.zoom) return; moved = 0; held = inView(p) ? p.worldY : null; };
-    const onMove = (p: Phaser.Input.Pointer) => {
-      if (held === null || !p.isDown) return;
-      const d = p.worldY - held; held = p.worldY; moved += Math.abs(d);
-      pos = Math.max(minScroll, Math.min(0, pos + d)); apply();
-    };
-    const onUp = () => { held = null; };
-    const onWheel = (_p: unknown, _o: unknown, _dx: number, dy: number) => { if (this.graveUi?.zoom) return; pos = Math.max(minScroll, Math.min(0, pos - dy)); apply(); };
-    const onKey = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (this.graveUi?.zoom) closeZoom(); else this.closeGrave(); };
-    this.input.on('pointerdown', onDown); this.input.on('pointermove', onMove); this.input.on('pointerup', onUp); this.input.on('wheel', onWheel);
-    window.addEventListener('keydown', onKey);
-    const off = () => { this.input.off('pointerdown', onDown); this.input.off('pointermove', onMove); this.input.off('pointerup', onUp); this.input.off('wheel', onWheel); window.removeEventListener('keydown', onKey); };
-    // barre de défilement discrète quand la liste dépasse
-    if (minScroll < 0) {
-      const track = this.add.rectangle(view.x + view.w + 18, view.y + view.h / 2, 8, view.h, 0xffffff, 0.08).setDepth(D0 + 3);
-      const thumbH = Math.max(60, (view.h * view.h) / fullH);
-      const thumb = this.add.rectangle(track.x, view.y + thumbH / 2, 8, thumbH, 0xf0c24b, 0.7).setDepth(D0 + 3);
-      objs.push(track, thumb);
-      const upd = () => { thumb.y = view.y + thumbH / 2 + (pos / minScroll) * (view.h - thumbH); };
-      const tick = () => { if (thumb.active) upd(); };
-      this.events.on('update', tick);
-      thumb.once('destroy', () => this.events.off('update', tick));
-    }
+    m.setScroll(view.y + m.pad + rows * stepY - gap - 8);
     // carte agrandie (fiche de la carte, comme l'appui long) ; toucher à côté ou Échap la referme
     let zoneClose: Phaser.GameObjects.Zone | null = null;
-    const closeZoom = () => { const ui = this.graveUi; ui?.zoom?.(); if (ui) ui.zoom = null; zoneClose?.destroy(); zoneClose = null; };
+    const closeZoom = () => { const ui = this.graveUi; ui?.zoom?.(); if (ui) ui.zoom = null; zoneClose?.destroy(); zoneClose = null; m.hide(false); };
     const zoom = (id: string) => {
       if (!this.graveUi) return;
       sfx('card');
       this.graveUi.zoom = showPreview(this, id, 1200);
+      m.hide(true);   // la grille découpée se dessine par-dessus tout : cachée pendant la fiche agrandie
       zoneClose = this.add.zone(0, 0, W, H).setOrigin(0, 0).setDepth(1199).setInteractive();
       zoneClose.on('pointerup', closeZoom);
     };
-    dim.on('pointerup', () => { if (moved < 14 && !this.graveUi?.zoom) this.closeGrave(); });
-    this.graveUi = { objs, side, key: this.graveKey(), scroll: pos, zoom: null, off: () => { off(); zoneClose?.destroy(); } };
-    apply();
+    this.graveUi = { m, side, key: this.graveKey(), zoom: null, off: () => { zoneClose?.destroy(); zoneClose = null; }, deck };
   }
 
   private async botLoop() {
     const g = this.g;
     if (this.botRunning) return;
     this.botRunning = true;
+    let first = true;   // 1er coup de son tour : une pause, le temps de voir que c'est à lui
     try {
       while (this.game0() === g && this.scene.isActive() && g.winner === null && g.active !== this.me) {
         while (Date.now() < Math.max(this.cycleUntil, this.botHoldUntil) && this.scene.isActive()) await wait(this, 150);   // toutes les animations finies
-        const a = this.tuto ? this.tutoOpp() : lookaheadAgent(g, state.rng);
-        await wait(this, a.type === 'endTurn' ? 350 : 550);
+        const a = this.tuto ? this.tutoOpp() : this.start.challenge ? lookaheadAgent(g, state.rng) : (!this.start.campaign || (foeOf(this.start.campaign)?.level ?? 0) >= 2 ? tacticianAgent : lookaheadAgent)(g, state.rng);
+        // tutoriel : chaque coup adverse bien visible ; sinon un rythme lisible (et un tour vide ne passe pas en un éclair)
+        await wait(this, (this.tuto ? (a.type === 'endTurn' ? 1200 : 2000) : a.type === 'endTurn' ? 700 : 800) + (first ? 900 : 0));
+        first = false;
         if (this.game0() !== g || !this.scene.isActive()) break;
         this.busy = true;
         await this.perform(a, true);
@@ -2432,17 +3294,11 @@ export class PlayScene extends Phaser.Scene {
   // =====================================================================================================
   // Écrans par-dessus : journal, fin de partie
   // =====================================================================================================
-  private closeOverlay() { this.overlay.forEach((o) => o.destroy()); this.overlay = []; }
+  private closeOverlay() { const o = this.overlay; this.overlay = []; modalOut(this, o); }
 
   private showLog() {
     if (this.overlay.length) return;
-    const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x05060a, 0.8).setDepth(1100).setInteractive();
-    const bg = panel(this, W / 2, H / 2, 980, 1300).setDepth(1101);
-    const t = this.add.text(W / 2, H / 2 - 600, this.log.slice(-26).join('\n'), { fontFamily: FONT_BODY, fontStyle: '800', fontSize: '30px', color: '#d8cfbd', lineSpacing: 4, wordWrap: { width: 880 } }).setOrigin(0.5, 0).setDepth(1102);
-    fit(t, 880, 1120, 30, 18);
-    const close = button(this, W / 2, H / 2 + 560, 400, L('Fermer', 'Close'), () => this.closeOverlay(), true).setDepth(1102);
-    dim.on('pointerup', () => this.closeOverlay());
-    this.overlay = [dim, bg, t, close];
+    openBattleLog(this.log);
   }
 
   private gameOver() {
@@ -2450,6 +3306,25 @@ export class PlayScene extends Phaser.Scene {
     if (this.overlay.length) return;
     if (this.tuto) { this.tutoUi.forEach((o) => o.destroy()); this.tutoUi = []; this.tutoPoint(); }   // la bulle du tutoriel s'efface
     const g = this.g;
+    // campagne : le héros adverse a le dernier mot (et, après l'Éclipse vaincue, l'épilogue), puis le panneau de fin
+    if (this.start.campaign && !this.online && this.endTalk !== 2) {
+      if (this.endTalk === 1) return;
+      const story = storyChapter(this.start.campaign);
+      const last = story ? (g.winner === this.me ? story.win : story.lose) : endLine(this.start.campaign, g.winner === this.me);
+      if (last) {
+        this.endTalk = 1;
+        // contre l'Éclipse : l'épilogue ; contre un héros, la suite de l'histoire se raconte au retour sur la carte du royaume
+        const won = g.winner === this.me;
+        const scene = story && won ? (story.scene ? [story.scene] : storyForChapter(story.id)?.epilogue) : undefined;
+        const unlocks = story && won && !storyWon(story.id) && storyForChapter(story.id)?.chapters.at(-1)?.id === story.id ? PLAYABLE_HEROES_OF(storyForChapter(story.id)!.faction).filter(h => h.hidden) : [];
+        const lines: Line[] = [last, ...(scene ? scene.map(l => ({ ...l, who: l.who === 'h_brandon' ? state.hero : l.who, img: l.img && !this.textures.exists(l.img) ? 'fond_menu' : l.img })) : []), ...(isBossId(this.start.campaign) && won ? epilogueOf(campOf(this.start.campaign)) : []), ...unlocks.map(h => ({ who: NARRATOR, img: 'fond_menu', text: L(`Nouveau héros : ${h.name}`, `New hero: ${h.name}`) }))];
+        const imageKeys = [...new Set((scene ?? []).flatMap(l => l.img ? [l.img] : []))];
+        const showEnd = () => { const illustrated = lines.map((l, n) => n > 0 && scene?.[n - 1]?.img && this.textures.exists(scene[n - 1].img!) ? { ...l, img: scene[n - 1].img } : l); this.time.delayedCall(700, () => dialogue(this, illustrated, () => { this.endTalk = 2; this.gameOver(); })); };
+        const missing = imageKeys.filter(key => !this.textures.exists(key));
+        if (missing.length) { const v = (globalThis as { CREP_V?: string }).CREP_V; this.load.setPath('art/'); missing.forEach(key => this.load.image(key, `${key}.webp${v ? `?v=${v}` : ''}`)); this.load.once('complete', showEnd); if (!this.load.isLoading()) this.load.start(); } else showEnd();
+        return;
+      }
+    }
     const won = g.winner === this.me, draw = g.winner === 'draw';
     const title = draw ? L('Égalité', 'Draw') : won ? L('Victoire !', 'Victory!') : L('Défaite', 'Defeat');
     const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x05060a, 0).setDepth(1100).setInteractive();
@@ -2461,9 +3336,37 @@ export class PlayScene extends Phaser.Scene {
     const why = g.endReason === 'cœur' ? L(`${won ? 'Cœur adverse détruit' : 'Ton Cœur est détruit'} · tour ${Math.ceil(g.turn / 2)}`, `${won ? 'Enemy Heart destroyed' : 'Your Heart was destroyed'} · turn ${Math.ceil(g.turn / 2)}`)
       : g.endReason === 'abandon' ? (won ? L('L’adversaire a capitulé', 'Your opponent surrendered') : L('Tu as capitulé', 'You surrendered')) : EN ? reasonEn(g.endReason ?? '') : g.endReason;
     const sub = text(this, 0, -40, why, 34, '#b3ab98', { align: 'center', wordWrap: { width: 720 } });
-    // gemmes gagnées (une seule fois par partie)
-    const gain = this.tuto ? 0 : draw ? LOSS_GEMS : won ? WIN_GEMS : LOSS_GEMS;   // partie guidée : aucune gemme
-    if (!this.rewarded) { this.rewarded = true; addGems(gain); }
+    // gemmes gagnées (une seule fois par partie) ; campagne : seulement la 1re victoire contre ce héros, avec un pack
+    // qui attend dans la boutique (ouvert tout de suite si on veut)
+    if (!this.rewarded) {
+      this.rewarded = true;
+      if (won && this.start.campaign) {
+        const story = storyChapter(this.start.campaign);
+        const sr = story ? winStory(story.id) : null;
+        if (sr) { this.chReward = sr; if (sr.pack || sr.card) this.campReward = { faction: storyForChapter(story!.id)!.faction, n: sr.pack ? 1 : 0, legendary: sr.card }; }
+        const r = story ? null : winAgainst(this.start.campaign);
+        if (r) { r.packs.forEach((k) => addPendingPack(k)); this.campReward = { faction: r.packs[0], n: r.packs.length, legendary: r.legendary ? grantLegendary(r.faction) : null }; }
+      }
+      if (won && this.start.challenge) {
+        const r = winChallenge(this.start.challenge);
+        if (r) { this.chReward = r; if (r.pack || r.card) this.campReward = { faction: r.pack ?? CHALLENGE_BY_ID[this.start.challenge].faction, n: r.pack ? 1 : 0, legendary: r.card }; }
+      }
+      this.gainGems = this.tuto ? 0 : (this.start.challenge || storyChapter(this.start.campaign)) ? (this.chReward?.gems ?? 0) : this.start.campaign ? (this.campReward ? WIN_GEMS : 0) : won ? WIN_GEMS : LOSS_GEMS;   // LOSS_GEMS = 0 : perdre ou capituler ne rapporte rien
+      addGems(this.gainGems);
+      // quêtes du jour : parties jouées / gagnées (pas le tutoriel)
+      if (!this.tuto) {
+        const f = heroOf(g.players[this.me]).faction;
+        const quit = !won && g.endReason === 'abandon';   // capituler ne compte pas comme une partie jouée (quête)
+        const me = g.players[this.me];
+        setHardOk(this.hardFoe());
+        const done = [...(quit ? [] : bump('play')), ...(won ? [...bump('win'), ...bump('winFaction', 1, f)] : []), ...(this.online ? bump('online') : []), ...(this.online && won ? bump('winOnline') : []),
+          ...(quit && !won ? bumpEnd({ won: false, heart: 0, heartMax: CONFIG.HEART, turns: 0, byHeart: false }) : bumpEnd({ won, heart: me.heart, heartMax: CONFIG.HEART, turns: Math.ceil(g.turn / 2), byHeart: g.endReason === 'cœur' }))];
+        this.questToasts(done, 1200);
+        recordGame({ result: draw ? 'égalité' : won ? 'victoire' : 'défaite', faction: f, hero: me.hero, online: !!this.online, turns: Math.ceil(g.turn / 2), heart: me.heart, heartMax: CONFIG.HEART, byHeart: g.endReason === 'cœur' });
+        this.badgeToasts(gainedSince(this.badges0), 1200 + done.length * 1600);
+      }
+    }
+    const gain = this.gainGems;
     if (this.tuto) { this.recorded = true; try { localStorage.setItem('crepuscule.tuto', '1'); } catch { /* ignoré */ } }
     if (!this.recorded) {
       this.recorded = true;
@@ -2474,38 +3377,80 @@ export class PlayScene extends Phaser.Scene {
       // contre l'ordinateur : déclarée au serveur (une partie en ligne y est notée directement)
       // (la réponse donne les trophées gagnés ou perdus contre l'ordinateur)
       if (!this.online && !this.tuto && account.online && account.pseudo) this.botReport = call('event', 'POST', { type: 'game', result: draw ? 'égalité' : won ? 'victoire' : 'défaite', faction: me.faction, hero: me.hero,
-        oppFaction: opp.faction, oppHero: opp.hero, turns: Math.ceil(g.turn / 2), reason: g.endReason, gems: gain }).catch(() => null);
+        oppFaction: opp.faction, oppHero: opp.hero, turns: Math.ceil(g.turn / 2), reason: g.endReason, gems: gain, ...(this.start.campaign ? { campaign: true } : {}), ...(this.start.challenge ? { challenge: this.start.challenge } : {}) }).catch(() => null);
       clearGame();
     }
-    const on = this.online, ranked = !!on || !!this.botReport;
-    const gy = ranked && !draw ? 20 : 40;
-    const gemImg = this.add.image(ranked && !draw ? -190 : -40, ranked && !draw ? 50 : gy, 'gemme_cout').setDisplaySize(64, 66).setAlpha(0);
-    const gemTxt = text(this, ranked && !draw ? -140 : 10, ranked && !draw ? 50 : gy, `+${gain}`, 44, '#d8b0ff').setOrigin(0, 0.5).setAlpha(0);
-    if (this.tuto) { gemImg.setVisible(false); gemTxt.setVisible(false); }   // partie guidée : pas de gemmes
-    // en ligne : trophées gagnés ou perdus (calculés par le serveur), affichés dès qu'ils arrivent
-    const trophyRow: Phaser.GameObjects.GameObject[] = [];
-    if (ranked && !draw) {
-      const cup = this.add.image(60, 50, won ? 'i_trophee' : 'i_trophee_perdu').setDisplaySize(60, 60).setAlpha(0);
-      const tt = text(this, 104, 50, '…', 44, won ? '#ffe08a' : '#ff9a8a').setOrigin(0, 0.5).setAlpha(0);
-      trophyRow.push(cup, tt);
+    const on = this.online, camp = this.start.campaign && !this.online ? foeOf(this.start.campaign) : null, cr = this.campReward;
+    const ranked = (!!on || !!this.botReport) && !camp && !this.start.campaign && !this.start.challenge && !draw;   // campagne et défis : pas de trophées   // campagne : pas de trophées
+    // récompenses : rien que des icônes et leur valeur, en une rangée ; elles s'envolent ensuite vers les compteurs du haut
+    type Chip = { icon: Phaser.GameObjects.Image; txt: Phaser.GameObjects.Text; w: number };
+    const chips: Chip[] = [];
+    const chip = (key: string, label: string, color: string, ih: number) => {
+      const icon = this.add.image(0, 40, key).setAlpha(0);
+      icon.setScale(ih / icon.height);
+      const txt = text(this, 0, 40, label, 48, color).setOrigin(0, 0.5).setAlpha(0);
+      const c = { icon, txt, w: icon.displayWidth + 14 + Math.max(70, txt.width) }; chips.push(c); return c;
+    };
+    const gemChip = gain > 0 ? chip('gemme_verte', `+${gain}`, '#8dff7a', 66) : null;
+    const cupChip = ranked ? chip(won ? 'i_trophee' : 'i_trophee_perdu', '…', won ? '#ffe08a' : '#ff9a8a', 62) : null;
+    const packChip = cr && cr.n > 0 && this.textures.exists(`pack_${cr.faction}`) ? chip(`pack_${cr.faction}`, `×${cr.n}`, '#ffd96a', 110) : null;
+    // héros 3 : la carte légendaire offerte, en petit (toucher pour l'agrandir)
+    if (cr?.legendary) {
+      const id = cr.legendary, LW = 96;
+      const v = new CardView(this, id, LW, { still: true }).setPosition(0, 40).setAlpha(0).setSize(LW, LW * RATIO);
+      v.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        // aperçu en grand ; un voile capte le toucher suivant (qu'il ne tombe pas sur un bouton dessous) et le ferme
+        const close = showPreview(this, id, 1300);
+        const veil = this.add.rectangle(W / 2, H / 2, W, H, 0, 0).setDepth(1500).setInteractive();   // au-dessus de la zone d'inclinaison de la carte
+        veil.once('pointerup', () => { veil.destroy(); close(); });
+      });
+      const txt = text(this, 0, 40, '×1', 48, '#ffb347').setOrigin(0, 0.5).setAlpha(0);
+      chips.push({ icon: v as unknown as Phaser.GameObjects.Image, txt, w: LW + 14 + Math.max(70, txt.width) });
+    }
+    const layout = () => {
+      const GAP = 60, tot = chips.reduce((t, c) => t + c.w, 0) + GAP * (chips.length - 1);
+      let x = -tot / 2;
+      for (const c of chips) { c.icon.setX(x + c.icon.displayWidth / 2); c.txt.setX(x + c.icon.displayWidth + 14); x += c.w + GAP; }
+    };
+    layout();
+    const chipObjs = chips.flatMap((c) => [c.icon, c.txt]);
+    // compteurs en haut de l'écran (au-dessus du voile) : les gemmes et les trophées y arrivent
+    const hud: Phaser.GameObjects.GameObject[] = [];
+    const counter = (x: number, key: string, value: number, color: string) => {
+      const ic = this.add.image(x, 62, key).setDepth(1103).setAlpha(0); ic.setScale(54 / ic.height).setData('s0', ic.scale);
+      const tx = text(this, x + 36, 62, String(value), 40, color).setOrigin(0, 0.5).setDepth(1103).setAlpha(0);
+      hud.push(ic, tx);
+      this.tweens.add({ targets: [ic, tx], alpha: 1, duration: 300, delay: 600 });
+      return { ic, tx };
+    };
+    const gemHud = gemChip ? counter(W - (cupChip && won ? 470 : 260), 'gemme_verte', collection.gems - gain, '#8dff7a') : null;
+    const cupHud = cupChip && won ? counter(W - 260, 'i_trophee', Math.max(0, account.trophies ?? 0), '#ffe08a') : null;
+    const fly = (c: Chip, hudc: { ic: Phaser.GameObjects.Image; tx: Phaser.GameObjects.Text }, total: number, from: number, tex: string, tint: number) => {
+      if (!c.icon.active) return;
+      const n = Math.max(1, Math.min(10, Math.round((total - from) / 10) || 1));
+      const sx = box.x + c.icon.x * box.scaleX, sy = box.y + c.icon.y * box.scaleY;
+      flyGems(this, sx, sy, hudc.ic.x, hudc.ic.y, n, (i) => {
+        if (!hudc.tx.active) return;
+        hudc.tx.setText(String(Math.round(from + ((total - from) * (i + 1)) / n)));
+        const s0 = hudc.ic.getData('s0') as number;
+        this.tweens.killTweensOf(hudc.ic);
+        this.tweens.add({ targets: hudc.ic, scale: { from: s0 * 1.35, to: s0 }, duration: 180 });
+      }, () => { if (hudc.tx.active) hudc.tx.setText(String(total)); }, 1104, tex, tint);
+    };
+    // en ligne / contre l'ordinateur : trophées gagnés ou perdus (calculés par le serveur), affichés dès qu'ils arrivent
+    if (cupChip) {
       const showT = (t: { delta: number; total: number; capped: boolean; bot?: boolean } | null) => {
-        if (!tt.active) return;
+        if (!cupChip.txt.active) return;
         if (t && this.histDate) setHistoryTrophies(this.histDate, t.delta);
-        if (!t) { tt.setText(L('Trophées : résultat indisponible', 'Trophies: result unavailable')); fit(tt, 560, 44, 34, 16); }
-        else if (t.delta === 0 && !won) { tt.setText('0'); tt.setColor('#b3ab98'); fit(tt, 560, 44, 34, 16); }
-        else if (t.capped) { tt.setText(L('Pas de trophées : plafond du jour contre l’ordinateur atteint', 'No trophies: daily cap vs. the Computer reached')); tt.setColor('#b3ab98'); fit(tt, 560, 44, 30, 14); }
-        else {
-          const sign = t.delta >= 0 ? '+' : '−';
-          account.trophies = t.total;
-          tt.setText(`${sign}${Math.abs(t.delta)}`);
-          this.tweens.add({ targets: [cup, tt], alpha: 1, duration: 300 });
-          this.tweens.add({ targets: cup, scale: { from: cup.scaleX * 1.7, to: cup.scaleX }, duration: 500, ease: 'Back.out' });
-          this.tweens.add({ targets: tt, scale: { from: 1.3, to: 1 }, duration: 400, ease: 'Back.out' });
-          sfx(t.delta >= 0 ? 'chime' : 'armor');
-          if (t.delta > 0) sparks(this, W / 2 + 60, H / 2 + 50, 0xffd070, 20, 380);
-          return;
-        }
-        this.tweens.add({ targets: [cup, tt], alpha: 1, duration: 300 });
+        if (!t) { cupChip.icon.setVisible(false); cupChip.txt.setVisible(false); return; }
+        const d = t.capped ? 0 : t.delta;
+        cupChip.txt.setText(`${d >= 0 ? '+' : '−'}${Math.abs(d)}`).setColor(d > 0 ? '#ffe08a' : d < 0 ? '#ff9a8a' : '#b3ab98');
+        this.tweens.add({ targets: [cupChip.icon, cupChip.txt], alpha: 1, duration: 300 });
+        this.tweens.add({ targets: cupChip.icon, scale: { from: cupChip.icon.scale * 1.7, to: cupChip.icon.scale }, duration: 500, ease: 'Back.out' });
+        const before = account.trophies ?? t.total - d;
+        account.trophies = t.total;
+        if (d > 0) { sfx('chime'); if (cupHud) this.time.delayedCall(500, () => fly(cupChip, cupHud, t.total, before, 'i_trophee', 0xffd070)); }
+        else if (cupHud) cupHud.tx.setText(String(t.total));
       };
       // le serveur note la fin de partie au dernier coup : on relit l'état du salon (quelques essais)
       const fetchT = async (tries: number) => {
@@ -2516,19 +3461,31 @@ export class PlayScene extends Phaser.Scene {
       };
       this.time.delayedCall(900, () => void fetchT(4));
     }
-    const by = ranked && !draw ? 170 : 140;
-    const again = button(this, -180, by, 320, L('Rejouer', 'Play again'), () => { this.closeOverlay(); if (this.online) this.scene.start('deck'); else this.scene.restart({}); }, true);
-    const menu = button(this, 180, by, 320, 'Menu', () => this.scene.start('menu'));
-    const box = this.add.container(W / 2, H / 2, [bg, t, sub, gemImg, gemTxt, ...trophyRow, again, menu]).setDepth(1101);
-    this.overlay = [dim, box];
+    const by = chips.length ? 170 : 130;
+    // campagne : « Ouvrir le pack » (s'il vient d'être gagné ; sinon il attend dans la boutique) ou « Rejouer »
+    const again = cr && cr.n > 0
+      ? button(this, -180, by, 320, cr.n > 1 ? L('Ouvrir les packs', 'Open the packs') : L('Ouvrir le pack', 'Open the pack'), () => this.scene.start('shop', { back: this.start.challenge ? 'defis' : 'campagne', openPending: pendingPacks().length - 1 }), true)
+      : button(this, -180, by, 320, L('Rejouer', 'Play again'), () => { this.closeOverlay(); if (this.online) this.scene.start('deck'); else this.scene.restart({ opp: this.start.opp, campaign: this.start.campaign, challenge: this.start.challenge }); }, true);
+    const chal = this.start.challenge ? CHALLENGE_BY_ID[this.start.challenge] : null;
+    if (this.chReward?.title) { sub.setText(`${sub.text}\n${L(`Titre gagné : ${this.chReward.title}`, `Title earned: ${this.chReward.title}`)}`).setColor('#ffe08a'); fit(sub, 740, 90, 34, 20); sub.setY(-82); t.setY(-178); }
+    const menu = storyChapter(this.start.campaign) ? button(this, 180, by, 320, L('Histoire', 'Story'), () => this.scene.start('campagne', { stories: true, storyList: true, storyFaction: storyForChapter(this.start.campaign)?.faction })) : chal ? button(this, 180, by, 320, L('Défis', 'Challenges'), () => this.scene.start('defis', { faction: chal.faction })) : camp ? button(this, 180, by, 320, L('Campagne', 'Campaign'), () => this.scene.start('campagne', camp.level === 3 ? { camp: campOf(camp.hero) } : { camp: campOf(camp.hero), faction: camp.faction })) : button(this, 180, by, 320, L('Accueil', 'Home'), () => this.scene.start('menu'), this.tuto);
+    if (this.tuto) { again.setVisible(false); menu.setX(0); }   // tutoriel : pas de « Rejouer », juste le retour à l'accueil
+    const box = this.add.container(W / 2, H / 2, [bg, t, sub, ...chipObjs, again, menu]).setDepth(1101);
+    this.overlay = [dim, box, ...hud];
     this.tweens.add({ targets: dim, fillAlpha: 0.75, duration: 300 });
     const gemsIn = (delay: number) => {
-      this.tweens.add({ targets: [gemImg, gemTxt], alpha: 1, duration: 300, delay });
-      this.tweens.add({ targets: gemImg, scaleX: { from: gemImg.scaleX * 1.6, to: gemImg.scaleX }, scaleY: { from: gemImg.scaleY * 1.6, to: gemImg.scaleY }, duration: 500, delay, ease: 'Back.out' });
+      const show = chips.filter((c) => c !== cupChip);
+      show.forEach((c, i) => {
+        this.tweens.add({ targets: [c.icon, c.txt], alpha: 1, duration: 300, delay: delay + i * 180 });
+        this.tweens.add({ targets: c.icon, scale: { from: c.icon.scale * 1.6, to: c.icon.scale }, duration: 500, delay: delay + i * 180, ease: 'Back.out' });
+      });
+      if (gemChip && gemHud) this.time.delayedCall(delay + 900, () => fly(gemChip, gemHud, collection.gems, collection.gems - gain, 'gemme_verte', 0x8dff7a));
+      if (packChip) this.tweens.add({ targets: packChip.icon, angle: { from: -4, to: 4 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: delay + 500 });
     };
     if (won) {
       // VICTOIRE : le panneau jaillit et rebondit, pluie de cotillons, gerbes dorées, titre qui pulse
       music.play('victory');
+      sfx('applaudissements', 0.2);   // la foule applaudit
       box.setScale(0.2).setAlpha(0);
       this.tweens.add({ targets: box, scale: 1, alpha: 1, duration: 700, ease: 'Elastic.out', easeParams: [1, 0.6] });
       this.tweens.add({ targets: t, scale: 1.08, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: 700 });
@@ -2536,10 +3493,14 @@ export class PlayScene extends Phaser.Scene {
       this.confetti();
       // la coupe tombe sur le panneau, halo doré qui tourne derrière, scintillements
       const rays = this.add.image(0, -390, 'spark').setTint(0xffd070).setBlendMode('ADD').setDisplaySize(560, 560).setAlpha(0);
-      const cup = this.add.image(0, -1200, 'fin_coupe').setDisplaySize(300, 300);
+      // campagne : le trophée du héros battu (art/web/tr_<héros>.webp) à la place de la coupe
+      const storyTrophy = storyChapter(this.start.campaign)?.trophy;
+      const trophy = storyTrophy && this.textures.exists(storyTrophy) ? storyTrophy : camp && this.textures.exists(`tr_${camp.hero}`) ? `tr_${camp.hero}` : null;
+      const cup = this.add.image(0, -1200, trophy ?? 'fin_coupe');
+      if (trophy) cup.setScale(340 / cup.height); else cup.setDisplaySize(300, 300);
       box.addAt(rays, 0); box.add(cup);
       this.tweens.add({ targets: cup, y: -390, duration: 650, delay: 250, ease: 'Bounce.out', onComplete: () => {
-        sfx('gong');
+        sfx('bless');
         this.tweens.add({ targets: rays, alpha: 0.85, duration: 300 });
         this.tweens.add({ targets: rays, angle: 360, duration: 6000, repeat: -1 });
         this.tweens.add({ targets: cup, y: -405, angle: { from: -3, to: 3 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -2562,7 +3523,7 @@ export class PlayScene extends Phaser.Scene {
         ],
       });
       this.time.delayedCall(520, () => {
-        sfx('heart'); sfx('death', 0.05);
+        sfx('heart'); sfx('death', 0.05); sfx('huee', 0.25);   // la foule hue
         shake(this, 0.018);
         fx(this, 'fx_poussiere', W / 2 - 330, H / 2 + 300, 260);
         fx(this, 'fx_poussiere', W / 2 + 330, H / 2 + 300, 260);
@@ -2573,14 +3534,12 @@ export class PlayScene extends Phaser.Scene {
       this.tweens.add({ targets: t, angle: -6, y: t.y + 10, duration: 900, delay: 1100, ease: 'Bounce.out' });
       gemsIn(1300);
       // le crâne s'écrase sur le panneau (et penche avec lui), un peu de fumée
-      const skull = this.add.image(0, -1400, 'fin_crane').setDisplaySize(280, 280).setAngle(-20);
+      // (posé SUR le bord haut du panneau, entièrement visible ; pas de fumée en boucle : elle rejouait un bruit de carte)
+      const skull = this.add.image(0, -1400, 'fin_crane').setDisplaySize(230, 230).setAngle(-20).setOrigin(0.5, 0.92);
       box.add(skull);
-      this.tweens.add({ targets: skull, y: -370, angle: 6, duration: 700, delay: 700, ease: 'Bounce.out', onComplete: () => {
-        sfx('death');
-        fx(this, 'fx_poussiere', box.x, box.y - 260, 300);
-        const smoke = () => { if (!skull.active) return; fx(this, 'fx_poussiere', box.x + (Math.random() - 0.5) * 160, box.y - 470, 120); this.time.delayedCall(1100, smoke); };
-        this.time.delayedCall(600, smoke);
-        this.tweens.add({ targets: skull, angle: 12, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.tweens.add({ targets: skull, y: -292, angle: 4, duration: 700, delay: 700, ease: 'Bounce.out', onComplete: () => {
+        sfx('thud');
+        this.tweens.add({ targets: skull, angle: 9, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       } });
     } else {
       box.setScale(0.6).setAlpha(0);

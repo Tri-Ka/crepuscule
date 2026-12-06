@@ -6,18 +6,11 @@ import { shield } from './ui-dom.ts';
 import { account, call } from './account.ts';
 
 const CSS = `
-#jouer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;background:radial-gradient(ellipse at center,rgba(40,22,60,.55),rgba(6,7,12,.85));
-  font-family:Nunito,system-ui,sans-serif;animation:jouer-in .18s ease-out}
+#jouer .box{text-align:center}
+#jouer{--cm-w:470px}
 @keyframes jouer-in{from{opacity:0}}
 @keyframes jouer-pop{from{transform:scale(.85) translateY(20px);opacity:0}60%{transform:scale(1.03)}}
 /* cadre de bois ferré (art/planches/amis-ui), fond d'ardoise nuit, bandeau de parchemin pour le titre */
-#jouer .box{position:relative;isolation:isolate;box-sizing:border-box;width:min(470px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:visible;
-  border:34px solid transparent;border-image:url(art/amis_cadre.webp) 105 fill stretch;padding:34px 14px 14px;
-  filter:drop-shadow(0 22px 40px rgba(0,0,0,.75));color:#efe8d8;text-align:center;animation:jouer-pop .32s cubic-bezier(.2,1.4,.4,1)}
-#jouer .box::before{content:'';position:absolute;inset:-8px;z-index:-1;border-radius:8px;
-  background:radial-gradient(ellipse at 50% 0%,rgba(150,90,200,.22),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(240,170,60,.10),transparent 55%),#141926}
-#jouer h2{position:absolute;left:50%;top:-58px;transform:translateX(-50%);box-sizing:border-box;width:max-content;min-width:min(300px,78%);max-width:calc(100% + 40px);margin:0;padding:15px 46px 19px;
-  background:url(art/amis_bandeau.webp) center/100% 100% no-repeat;font:400 32px/1 'Lilita One',system-ui;color:#4a2a08;text-shadow:0 1px 0 #ffe9b0;white-space:nowrap}
 /* boutons forgés : plaque d'or (principal) et de fer (secondaire), comme dans le jeu */
 #jouer button{display:block;width:100%;margin:8px 0;box-sizing:border-box;cursor:pointer;background:none;
   border:solid transparent;border-width:14px 26px;border-image:url(art/bouton_principal.webp) 34% 20% fill / 14px 26px;padding:2px 0;
@@ -29,6 +22,7 @@ const CSS = `
 #jouer .ic.bot{background-image:url(art/i_jouer_bot.webp)}
 #jouer .ic.creer{background-image:url(art/i_jouer_creer.webp)}
 #jouer .ic.cle{background-image:url(art/i_jouer_rejoindre.webp)}
+#jouer .ic.ami{background-image:url(art/i_amis.webp)}
 #jouer button.big span{display:flex;flex-direction:column;min-width:0}
 #jouer button.big b{font-weight:400;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #jouer button.big small{font:800 13px/1.2 Nunito,system-ui,sans-serif;color:#6a4310;text-shadow:none;margin-top:2px}
@@ -50,10 +44,8 @@ const CSS = `
 #jouer .err{min-height:22px;margin:6px 0 2px;color:#ff8a80;font-weight:800}
 #jouer .err:empty{min-height:0;margin:0}
 /* fermer : bouton rond de fer à croix, dans le coin du cadre */
-#jouer button.x{position:absolute;top:-50px;right:-50px;width:52px;height:52px;margin:0;padding:0;border:0;border-image:none;
-  background:url(art/jouer_fermer.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
-@media (max-width:420px){#jouer .box{border-width:26px;padding:30px 8px 4px}#jouer h2{top:-50px;font-size:28px}
-  #jouer button.big b{font-size:21px}#jouer .ic{width:46px;height:46px}#jouer button.x{top:-36px;right:-24px;width:44px;height:44px}#jouer h2{padding:13px 38px 17px}
+@media (max-width:420px){
+  #jouer button.big b{font-size:21px}#jouer .ic{width:46px;height:46px}
   #jouer .join button span{display:none}}`;
 
 /** Réduit la police d'un texte sur une ligne jusqu'à ce qu'il tienne dans sa zone (pseudo long, titre long). */
@@ -78,18 +70,18 @@ export async function cancelPending() {
 /** Fenêtre « en attente » : code à donner ; « Fermer » garde la partie (rappel dans le menu), « Annuler la partie » la supprime. */
 export function showWaiting(code: string, online: (code: string) => void, onEnd?: () => void, to?: string) {
   const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'jouer'; document.body.appendChild(wrap); shield(wrap);
+  const wrap = document.createElement('div'); wrap.id = 'jouer'; wrap.className = 'cm'; document.body.appendChild(wrap); shield(wrap);
   let closed = false;
   const close = () => { closed = true; wrap.remove(); css.remove(); };
   const who = to ? to.replace(/[&<>"]/g, '') : '';
   const head = to
     ? `<h2>${L('Invitation envoyée', 'Invitation sent')}</h2><div class="note">${L('En attente de la réponse de', 'Waiting for a reply from')}</div><div class="code" style="font-size:40px;letter-spacing:1px">${who}</div><div class="note etat">${L('L’invitation expire au bout de 2 minutes.', 'The invitation expires after 2 minutes.')}</div>`
     : `<h2>${L('Partie créée', 'Game created')}</h2><div class="note">${L('Donne ce code à ton adversaire :', 'Give this code to your opponent:')}</div><div class="code">${code}</div><div class="note">${L('En attente de son arrivée…', 'Waiting for them to arrive…')}</div>`;
-  wrap.innerHTML = `<div class="box">${head}
-    <button class="alt" data-a="close">${L('Fermer (la partie reste en attente)', 'Close (the game stays open)')}</button>
-    <button class="alt" data-a="cancel">${to ? L('Annuler l’invitation', 'Cancel the invitation') : L('Annuler la partie', 'Cancel the game')}</button></div>`;
+  wrap.innerHTML = `<div class="box"><button class="x" data-a="close" aria-label="${L('Fermer (la partie reste en attente)', 'Close (the game stays open)')}" title="${L('Fermer : la partie reste en attente', 'Close: the game stays open')}"></button>${head}
+    <button class="alt" data-a="cancel">${to ? L('Annuler l’invitation', 'Cancel the invitation') : L('Annuler la partie', 'Cancel the game')}</button>
+    <button class="alt fermer" data-a="close2">${L('Fermer (la partie reste en attente)', 'Close (the game stays open)')}</button></div>`;
   fitText(wrap.querySelector('.code')); fitText(wrap.querySelector('h2'));
-  (wrap.querySelector('[data-a=close]') as HTMLElement).addEventListener('click', close);
+  wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
   (wrap.querySelector('[data-a=cancel]') as HTMLElement).addEventListener('click', () => { close(); onEnd?.(); void cancelPending(); });
   void (async () => {
     while (!closed) {
@@ -119,10 +111,11 @@ export function showWaiting(code: string, online: (code: string) => void, onEnd?
 }
 
 /** Ouvre le choix ; `bot()` lance une partie contre l'ordinateur, `online(code)` une partie en ligne prête. */
-export function openPlayMenu(deck: string[], hero: string, bot: () => void, online: (code: string) => void) {
-  if (!account.online) { bot(); return; }   // pas de serveur (artifact) : contre l'ordinateur directement
+/** `bot` null : multijoueur seulement (pas de partie contre l'ordinateur) ; `invite` : bouton « Inviter un ami ». */
+export function openPlayMenu(deck: string[], hero: string, bot: (() => void) | null, online: (code: string) => void, invite?: () => void) {
+  if (!account.online) { bot?.(); return; }   // pas de serveur (artifact) : contre l'ordinateur directement
   const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'jouer'; document.body.appendChild(wrap); shield(wrap);
+  const wrap = document.createElement('div'); wrap.id = 'jouer'; wrap.className = 'cm'; document.body.appendChild(wrap); shield(wrap);
   let cancelled = false;
   const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
   const close = () => { cancelled = true; wrap.remove(); css.remove(); document.removeEventListener('keydown', esc); };
@@ -133,15 +126,18 @@ export function openPlayMenu(deck: string[], hero: string, bot: () => void, onli
 
   const home = () => {
     box(`<button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}" title="${L('Fermer', 'Close')}"></button>
-      <h2>${L('Jouer', 'Play')}</h2>
-      <button class="big" data-a="bot"><i class="ic bot"></i><span><b>${L('Contre l\'ordinateur', 'Vs. the Computer')}</b><small>${L('Partie immédiate, sans attendre', 'Instant game, no waiting')}</small></span></button>
-      <div class="sep">${L('En ligne, contre un ami', 'Online, vs. a friend')}</div>
+      <h2>${bot ? L('Jouer', 'Play') : L('Multijoueur', 'Multiplayer')}</h2>
+      ${bot ? `<button class="big" data-a="bot"><i class="ic bot"></i><span><b>${L('Contre l\'ordinateur', 'Vs. the Computer')}</b><small>${L('Partie immédiate, sans attendre', 'Instant game, no waiting')}</small></span></button>
+      <div class="sep">${L('En ligne, contre un ami', 'Online, vs. a friend')}</div>` : ''}
+      ${invite ? `<button class="big" data-a="invite"><i class="ic ami"></i><span><b>${L('Inviter un ami', 'Invite a friend')}</b><small>${L('Choisis-le dans ta liste d’amis', 'Pick them from your friends list')}</small></span></button>` : ''}
       <button class="big" data-a="create"><i class="ic creer"></i><span><b>${L('Créer une partie', 'Create a game')}</b><small>${L('Tu reçois un code à donner à ton ami', 'You get a code to give your friend')}</small></span></button>
       <div class="join"><input maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="${L('Code de la partie', 'Game code')}">
         <button class="alt" data-a="join" title="${L('Rejoindre avec ce code', 'Join with this code')}"><i class="ic cle"></i><span>${L('Rejoindre', 'Join')}</span></button></div>
-      <div class="err"></div>`);
-    on('[data-a=bot]', () => { close(); bot(); });
-    on('[data-a=close]', close);
+      <div class="err"></div>
+      <button class="alt fermer" data-a="close2">${L('Fermer', 'Close')}</button>`);
+    if (bot) on('[data-a=bot]', () => { close(); bot(); });
+    if (invite) on('[data-a=invite]', () => { close(); invite(); });
+    on('[data-a=close]', close); on('[data-a=close2]', close);
     on('[data-a=create]', () => void create());
     const input = wrap.querySelector('input') as HTMLInputElement;
     const join = async () => {

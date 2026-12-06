@@ -1,3 +1,4 @@
+import { heroUnlocked } from './faction-stories.ts';
 // État partagé entre les scènes : faction choisie, deck en cours (sauvegardé dans le navigateur).
 import { CARD_BY_ID, CARDS_OF } from '../cards/index.ts';
 import { CONFIG } from '../config.ts';
@@ -23,6 +24,10 @@ export const state = {
   browse: false,
   /** Duel entre amis en préparation : défi à envoyer (`to`) ou invitation à accepter (`code`, `from`). */
   duel: null as null | { to?: string; code?: string; from?: string },
+  /** Mode choisi dans « Jouer » : solo (contre l'ordinateur), campagne, multijoueur. */
+  mode: 'solo' as 'solo' | 'campagne' | 'multi' | 'defi',
+  /** Campagne : héros adverse choisi sur la feuille de campagne. */
+  campaign: '' as string,
   rng: mulberry32((Date.now() ^ 0x5bd1e995) >>> 0),
 };
 
@@ -34,6 +39,7 @@ export function loadDeck(f: Faction): string[] {
 }
 
 export function saveDeck() {
+  if (state.deck.length > CONFIG.DECK_SIZE) return;   // plus de 30 cartes : le deck n'est pas enregistré (on garde la dernière version valable)
   const b = loadBook(state.faction);
   b.list[b.cur].cards = [...state.deck];
   writeBook(state.faction, b);
@@ -116,6 +122,8 @@ export function deleteDeck(i: number) {
 
 /** Héros choisi pour une faction (sauvegardé). */
 export function pickHero(id: string) {
+  const hero = HERO_BY_ID[id];
+  if (!hero || hero.faction !== state.faction || !heroUnlocked(hero) || (!hero.hidden && !HEROES_OF(state.faction).includes(hero))) return;
   state.hero = id;
   try { localStorage.setItem(`duel-heros-${state.faction}`, id); } catch { /* ignoré */ }
   scheduleSync();
@@ -127,7 +135,7 @@ export function pickFaction(f: Faction) {
   try { localStorage.setItem('crepuscule.faction', f); } catch { /* ignoré */ }
   let h = '';
   try { h = localStorage.getItem(`duel-heros-${f}`) ?? ''; } catch { /* ignoré */ }
-  state.hero = HERO_BY_ID[h]?.faction === f ? h : HEROES_OF(f)[0].id;
+  state.hero = HERO_BY_ID[h]?.faction === f && heroUnlocked(HERO_BY_ID[h]) && (HEROES_OF(f).some(x => x.id === h) || HERO_BY_ID[h].hidden) ? h : HEROES_OF(f)[0].id;
   const b = upgradeBook(f);
   state.deck = [...b.list[b.cur].cards];
   // premier passage (aucun deck encore) : un deck aléatoire jouable, enregistré ; un deck en cours de construction reste tel quel

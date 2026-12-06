@@ -2,10 +2,14 @@
 // Utilise la session du jeu (même jeton dans le localStorage) et les routes /api/admin/* du serveur.
 // Vues (adresse après #) : tableau de bord (vide), joueurs, joueur/<pseudo>, journal.
 
+import { CHALLENGES, CHALLENGE_BY_ID, MIN_HEART } from '../challenges.ts';
+import { CHALLENGE_DECKS } from '../challenge-decks.ts';
 import { CARD_BY_ID } from '../cards/index.ts';
 import { RARITY_NAME, rarityOf } from '../cards/rarity.ts';
 import { FACTION } from '../factions.ts';
-import { HERO_BY_ID } from '../heroes.ts';
+import { BOSS, BOSS2, HERO_BY_ID, HEROES_OF } from '../heroes.ts';
+import { FACTION_IDS } from '../factions.ts';
+import { ORIGINAL_FACTIONS } from '../types.ts';
 import type { Faction, Rarity } from '../types.ts';
 
 const TOKEN = 'crepuscule.token';
@@ -51,13 +55,13 @@ const user = (p: string) => `<a href="#joueur/${encodeURIComponent(p)}">${esc(p)
 const TYPES: Record<string, string> = {
   register: 'Inscription', login: 'Connexion', session: 'Reprise de session', login_fail: 'Échec de connexion', logout: 'Déconnexion',
   email: 'Adresse e-mail changée', email_ok: 'E-mail confirmé', mail: 'E-mail envoyé', mail_fail: 'E-mail en échec', forgot: 'Mot de passe oublié', recover: 'Mot de passe retrouvé',
-  game: 'Partie', pack: 'Pack acheté', sell: 'Carte revendue', admin: 'Action admin',
+  game: 'Partie', pack: 'Pack acheté', sell: 'Carte revendue', gift: 'Carte offerte', admin: 'Action admin',
 };
 const GROUPS: Record<string, string[]> = {
   connexions: ['register', 'login', 'session', 'login_fail', 'logout', 'forgot', 'recover'],
   'e-mails': ['email', 'email_ok', 'mail', 'mail_fail'],
   parties: ['game'],
-  boutique: ['pack', 'sell'],
+  boutique: ['pack', 'sell', 'gift'],
   admin: ['admin'],
 };
 
@@ -80,11 +84,13 @@ function describe(e: Json): string {
     case 'login_fail':
       return `${e.banned ? 'compte suspendu' : 'mauvais mot de passe'} · ${esc(e.device ?? '')} · ${esc(e.ip ?? '')}`;
     case 'game':
-      return `${resultTag(e.result)} ${faction(e.faction)} (${hero(e.hero)}) contre ${e.opp ? `${user(e.opp)} · ` : 'l’ordinateur · '}${faction(e.oppFaction)} (${hero(e.oppHero)}) · ${esc(e.turns ?? '?')} tours${e.reason ? ` · ${esc(e.reason)}` : ''}${e.gems != null ? ` · +${esc(e.gems)} gemmes` : ''}`;
+      return `${resultTag(e.result)} ${faction(e.faction)} (${hero(e.hero)}) contre ${e.opp ? `${user(e.opp)} · ` : 'l’ordinateur · '}${faction(e.oppFaction)} (${hero(e.oppHero)}) · ${esc(e.turns ?? '?')} tours${e.reason ? ` · ${esc(e.reason)}` : ''}${e.gems != null ? ` · +${esc(e.gems)} gemmes` : ''}${e.challenge ? ` · <b>défi ${esc(CHALLENGE_BY_ID[e.challenge]?.title ?? e.challenge)}</b>` : e.campaign ? ' · campagne' : ''}`;
     case 'pack':
       return `Pack ${esc(packName(e.kind))}${e.daily ? ' · <b>cadeau du jour</b>' : ` · −${esc(e.price)} gemmes`} · ${(e.cards ?? []).map((c: Json) => `${cardName(c.id)} ${rarity(c.rarity)}${c.isNew ? ' <b class="neuf">nouvelle</b>' : ''}`).join(', ')}${e.gemsAfter != null ? ` · solde ${esc(e.gemsAfter)}` : ''}`;
     case 'sell':
       return `${cardName(e.card)} · +${esc(e.price)} gemmes${e.gemsAfter != null ? ` · solde ${esc(e.gemsAfter)}` : ''}`;
+    case 'gift':
+      return `${cardName(e.card)} offerte${e.reason === 'campaign' ? ' (campagne)' : ''}`;
     case 'admin':
       return `${esc(e.action)} par ${user(e.by)}${e.role ? ` → ${esc(e.role)}` : ''}${e.reason ? ` · « ${esc(e.reason)} »` : ''}${e.before !== undefined ? ` · ${esc(e.before)} → ${esc(e.after)} gemmes` : ''}`;
     default:
@@ -340,6 +346,58 @@ async function journal() {
   $('#qui').addEventListener('keydown', (e) => { if (e.key === 'Enter') list.reset(); });
 }
 
+// ---------- campagne : bilan par héros ----------
+// Chaque héros des deux campagnes, dans l'ordre (royaume, rang), même jamais affronté. Victoires / défaites : du point
+// de vue du joueur (« victoire » = le héros a été battu). Taux bas = héros difficile.
+
+async function campaign() {
+  setNav('campagne');
+  const { heroes } = await api('campaign');
+  const by: Record<string, Json> = Object.fromEntries((heroes as Json[]).map((h) => [h.hero, h]));
+  const RANK = ['★ Normal', '★★ Coriace', '★★★ Redoutable', 'Boss final'];
+  const block = (title: string, foes: { hero: string; faction: string; level: number }[]) => {
+    const rows = foes.map((f) => {
+      const h = by[f.hero] ?? { played: 0, wins: 0, losses: 0, draws: 0, players: 0 };
+      const rate = h.played ? Math.round((100 * h.wins) / h.played) : null;
+      const col = rate === null ? '' : rate < 25 ? 'ko' : rate > 60 ? 'ok' : '';
+      return `<tr><td>${hero(f.hero)}</td><td>${faction(f.faction)}</td><td>${esc(RANK[f.level])}</td><td>${esc(h.played)}</td>
+        <td class="ok">${esc(h.wins)}</td><td class="ko">${esc(h.losses)}</td><td><b class="${col}">${rate === null ? '—' : `${rate} %`}</b></td><td>${esc(h.players)}</td><td class="date">${h.last ? when(h.last) : '—'}</td></tr>`;
+    }).join('');
+    const tot = foes.reduce((t, f) => { const h = by[f.hero]; if (h) { t.p += h.played; t.w += h.wins; t.l += h.losses; } return t; }, { p: 0, w: 0, l: 0 });
+    return `<section class="carte"><h2>${esc(title)} · ${tot.p} parties · ${tot.w} victoires · ${tot.l} défaites</h2>
+      <table><thead><tr><th>Héros</th><th>Faction</th><th>Rang</th><th>Parties</th><th>Victoires</th><th>Défaites</th><th>% victoires</th><th>Joueurs</th><th>Dernière</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  };
+  // héros de chaque campagne, dans l'ordre des royaumes (comme dans le jeu : 3 par faction), puis le boss
+  const foesOf = (fs: readonly Faction[], boss: { id: string; faction: string }) => [...fs.flatMap((f) => HEROES_OF(f).map((h, i) => ({ hero: h.id, faction: f as string, level: i }))), { hero: boss.id, faction: boss.faction, level: 3 }];
+  const camp2 = FACTION_IDS.filter((f) => !(ORIGINAL_FACTIONS as readonly string[]).includes(f));
+  app().innerHTML = `<h1>Campagne</h1><p class="doux">Parties contre chaque héros, sur tout le journal. Victoires et défaites du point de vue du joueur.</p>
+    ${block('Campagne 1 · Crépuscule', foesOf(ORIGINAL_FACTIONS, BOSS))}${block('Campagne 2 · Les Éclats', foesOf(camp2, BOSS2))}`;
+}
+
+// ---------- défis : bilan par défi ----------
+// Les 30 défis, par peuple (normal, moyen, dur), même jamais joués. Victoires / défaites du point de vue du joueur ;
+// « réussi par » = joueurs différents qui l'ont gagné au moins une fois. Cible du réglage : 65 / 45 / 30 % (IA contre IA).
+
+async function challenges() {
+  setNav('defis');
+  const { challenges: list } = await api('challenges');
+  const by: Record<string, Json> = Object.fromEntries((list as Json[]).map((c) => [c.id, c]));
+  const DIFF = ['★ Normal', '★★ Moyen', '★★★ Dur'], TARGET = [65, 45, 30];
+  const tot = { p: 0, w: 0, l: 0 };
+  const rows = CHALLENGES.map((c) => {
+    const h = by[c.id] ?? { played: 0, wins: 0, losses: 0, draws: 0, players: 0, winners: 0 };
+    tot.p += h.played; tot.w += h.wins; tot.l += h.losses;
+    const rate = h.played ? Math.round((100 * h.wins) / h.played) : null, cs = CHALLENGE_DECKS[c.id];
+    const col = rate === null ? '' : rate < TARGET[c.diff] - 20 ? 'ko' : rate > TARGET[c.diff] + 20 ? 'ok' : '';
+    return `<tr${c.diff === 0 ? ' class="sep"' : ''}><td>${c.diff === 0 ? faction(c.faction) : ''}</td><td><b>${esc(c.title)}</b></td><td>${esc(DIFF[c.diff])}</td><td>${hero(cs?.hero ?? '')}</td><td>${hero(c.foe)}</td>
+      <td>${esc(cs ? Math.max(cs.heart, MIN_HEART[c.diff]) : '?')}${cs?.mana ? ' · +1 Lueur' : ''}</td><td>${esc(h.played)}</td><td class="ok">${esc(h.wins)}</td><td class="ko">${esc(h.losses)}</td>
+      <td title="cible du réglage : ${TARGET[c.diff]} %"><b class="${col}">${rate === null ? '—' : `${rate} %`}</b></td><td>${esc(h.players)}</td><td>${esc(h.winners)}</td><td class="date">${h.last ? when(h.last) : '—'}</td></tr>`;
+  }).join('');
+  app().innerHTML = `<h1>Défis</h1><p class="doux">Parties de chaque défi, sur tout le journal. Victoires (V) et défaites (D) du point de vue du joueur. Cible du réglage : 65 % en normal, 45 % en moyen, 30 % en dur (survoler le %). Réussi = joueurs différents qui l’ont gagné.</p>
+    <section class="carte"><h2>${tot.p} parties · ${tot.w} victoires · ${tot.l} défaites</h2>
+    <table><thead><tr><th>Peuple</th><th>Défi</th><th>Difficulté</th><th>Joueur</th><th>Adversaire</th><th>Cœur adv.</th><th>Parties</th><th>V</th><th>D</th><th>%</th><th>Joueurs</th><th>Réussi</th><th>Dernière</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+}
+
 // ---------- routeur ----------
 
 async function route() {
@@ -348,6 +406,8 @@ async function route() {
     if (h === 'joueurs') await players();
     else if (h.startsWith('joueur/')) await player(h.slice(7));
     else if (h === 'journal') await journal();
+    else if (h === 'campagne') await campaign();
+    else if (h === 'defis') await challenges();
     else await dashboard();
   } catch (e) {
     const err = e as Error & { status?: number };

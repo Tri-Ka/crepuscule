@@ -87,12 +87,12 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
 <main>
 <div class="hero">
   <img src="art/logo.webp" alt="Crépuscule">
-  <p>Un jeu de cartes en duel : six factions, un plateau de deux lignes, et un seul objectif, faire tomber le Cœur du héros adverse.</p>
+  <p>Un jeu de cartes en duel : dix factions, un plateau de deux lignes, et un seul objectif, faire tomber le Cœur du héros adverse.</p>
 </div>
 
 <section id="but">
   <h2><img src="art/i_coeur.webp" alt="">Le but du jeu</h2>
-  <p>Chaque joueur incarne un <strong>héros</strong> d'une faction (Humains, Orcs, Squelettes, Elfes, Nains, Démons) et joue avec un deck de <strong>{{DECK}} cartes</strong> de cette faction.</p>
+  <p>Chaque joueur incarne un <strong>héros</strong> d'une faction (Humains, Orcs, Squelettes, Elfes, Nains, Démons, Fées, Sauriens, Pirates, Dragons) et joue avec un deck de <strong>{{DECK}} cartes</strong> de cette faction.</p>
   <p>Ton héros a un <strong>Cœur de {{HEART}} PV</strong>. Le premier dont le Cœur tombe à 0 perd la partie. Pour l'atteindre, il faut ouvrir une <a href="#coeur">brèche</a> dans les rangs adverses.</p>
   <div class="encart">Au début, chaque joueur a déjà <strong>{{ROW}} Gardes 1/1</strong> en 1re ligne : ils protègent ton Cœur pendant que tu mets ton armée en place. Ils n'attaquent pas au tout premier tour.</div>
 </section>
@@ -198,7 +198,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
 <section id="combat">
   <h2><img src="art/i_melee.webp" alt="">Le combat</h2>
   <div class="deux">
-    <div class="mot"><img src="art/i_melee.webp" alt=""><div><b>Corps à corps</b>Badge orange. Vise la 1re ligne adverse et les créatures de 2e ligne <strong>à découvert</strong> (personne devant elles). La cible <strong>riposte</strong> : elle rend ses dégâts à l'attaquant. Depuis ta 2e ligne, n'attaque que si l'emplacement devant elle est libre.</div></div>
+    <div class="mot"><img src="art/i_melee.webp" alt=""><div><b>Corps à corps</b>Badge orange. Vise la 1re ligne adverse et les créatures de 2e ligne <strong>à découvert</strong> (personne devant elles). La cible <strong>riposte</strong> : elle rend ses dégâts à l'attaquant, sauf si elle <strong>dort</strong> (le coup la réveille alors). Depuis ta 2e ligne, n'attaque que si l'emplacement devant elle est libre.</div></div>
     <div class="mot"><img src="art/i_tir.webp" alt=""><div><b>Tir</b>Badge bleu : archers, mages, chamans, druides, démonistes, artilleurs… Attaque depuis n'importe quelle ligne, vise <strong>les deux lignes</strong>, mais pas à travers un Rempart (voir ce mot-clé), et ne subit <strong>jamais de riposte</strong>.</div></div>
   </div>
   <h3>Choisir une cible</h3>
@@ -233,7 +233,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
     <div class="mot"><img src="art/i_rempart.webp" alt=""><div><b>Rempart</b>Au corps à corps comme au tir, elle doit être abattue avant les autres : en 1re ligne, avant toutes les autres créatures, 2e ligne comprise ; en 2e ligne, avant les autres créatures de la 2e ligne. Quand tu attaques, les créatures qu'elle protège se grisent. Sur n'importe quelle ligne, elle protège le Cœur : tant qu'elle est en jeu, personne ne peut viser le Cœur, ni au corps à corps ni au tir, même par une brèche.</div></div>
     <div class="mot"><img src="art/i_armure.webp" alt=""><div><b>Armure</b>Absorbe entièrement le prochain dégât, puis disparaît. Un bouclier s'affiche sur ses PV.</div></div>
     <div class="mot"><img src="art/i_venin.webp" alt=""><div><b>Venin</b>Empoisonne ce qu'elle blesse : −1 PV par tour pendant {{POISON}} tours (sauf Armure).</div></div>
-    <div class="mot"><img src="art/i_perforant.webp" alt=""><div><b>Perforant</b>Si l'attaque dépasse les PV de la cible, le surplus touche le Cœur adverse (1 PV).</div></div>
+    <div class="mot"><img src="art/i_perforant.webp" alt=""><div><b>Perforant</b>Si l'attaque dépasse les PV de la cible, le surplus traverse : il frappe la créature de 2e ligne juste derrière, puis, s'il en reste, le Cœur adverse (1 PV). Une Armure arrête le coup.</div></div>
     <div class="mot"><img src="art/i_sommeil.webp" alt=""><div><b>Sommeil</b>Posée ce tour-ci : elle n'attaquera qu'au tour suivant.</div></div>
   </div>
   <h3>Effets courants</h3>
@@ -244,7 +244,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
     <tr><td><strong>Voisins</strong></td><td>les créatures juste à gauche et à droite, dans la même ligne.</td></tr>
     <tr><td><strong>La plus forte</strong></td><td>la créature ennemie qui a le plus d'ATQ (la plus à gauche en cas d'égalité). Seuls les effets « À la mort » visent la plus forte : à l'entrée d'une créature, c'est toi qui choisis la cible.</td></tr>
     <tr><td><strong>Empoisonne</strong></td><td>−1 PV par tour pendant {{POISON}} tours. Une créature empoisonnée se voile de vert et fait des bulles.</td></tr>
-    <tr><td><strong>Endort</strong></td><td>la cible n'attaque pas à son prochain tour (des « z » s'affichent sur elle).</td></tr>
+    <tr><td><strong>Endort</strong></td><td>la cible n'attaque pas à son prochain tour (des « z » s'affichent sur elle). Endormie, elle ne riposte pas, mais une attaque la réveille.</td></tr>
     <tr><td><strong>Pioche</strong></td><td>tire des cartes de ton deck.</td></tr>
     <tr><td><strong>Reprend en main / Ramène en jeu</strong></td><td>tes dernières créatures mortes quittent la défausse : vers ta main, ou directement sur le plateau.</td></tr>
   </table>
@@ -261,7 +261,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
   <h2><img src="art/i_nuit.webp" alt="">Jour, nuit et événements</h2>
   <p>Le <strong>jour</strong> et la <strong>nuit</strong> alternent à chaque tour complet (indiqué en haut à droite). Certaines cartes gagnent des bonus le jour, d'autres la nuit : leur image se dore quand le bonus est actif.</p>
   <p>Si un malus de jour ou de nuit devait faire tomber une créature à 0 PV, elle ne meurt pas : elle est <strong>épuisée</strong> et s'endort jusqu'à son prochain tour. Elle ne regagne pas ce PV quand le cycle tourne.</p>
-  <p>Certaines créatures <strong>grandissent</strong> : à chaque Jour (ou Nuit) passé sur le plateau, elles gagnent pour de bon +1 ATQ ou +1 PV. D'autres <strong>dorment le Jour</strong> (ou la Nuit) : elles n'attaquent pas pendant cette phase, sauf pendant une éclipse, et sont donc plus puissantes que les autres.</p>
+  <p>Certaines créatures <strong>grandissent</strong> : à chaque Jour (ou Nuit) passé sur le plateau, elles gagnent pour de bon +1 ATQ ou +1 PV. D'autres <strong>dorment le Jour</strong> (ou la Nuit) : elles n'attaquent pas et ne ripostent pas pendant cette phase, sauf pendant une éclipse ou si une attaque les réveille, et sont donc plus puissantes que les autres.</p>
   <p>Une manche sur trois, un <strong>événement de bataille</strong> change une règle : brouillard qui empêche tout tir, colère des cieux, convoi de ravitaillement, éclipse, charge générale… Sa carte s'affiche en grand, puis se range dans un badge consultable.</p>
 </section>
 
@@ -269,7 +269,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
   <h2><img src="art/gemme_cout.webp" alt="">Deck, collection et boutique</h2>
   <p>Ton deck compte <strong>{{DECK}} cartes</strong> d'une seule faction. Au départ, tu possèdes les 20 cartes de base de chaque faction en 2 exemplaires ; les autres s'obtiennent dans les <strong>packs</strong>.</p>
   <ul>
-    <li><strong>Gemmes</strong> : +{{WIN}} par victoire, +{{LOSS}} par défaite.</li>
+    <li><strong>Gemmes</strong> : +{{WIN}} par victoire, rien en cas de défaite (ni en capitulant).</li>
     <li><strong>Pack</strong> ({{PACK}} gemmes) : 5 cartes de la faction choisie, dont au moins une rare. Le <strong>pack mystère</strong> mélange toutes les factions.</li>
     <li><strong>Fiche de carte</strong> : touche une carte dans l'écran du deck pour la voir en grand (fais-la pivoter du doigt), l'ajouter, la retirer ou <strong>revendre</strong> un exemplaire en trop (5, 15 ou 60 gemmes). Le dernier exemplaire ne se revend jamais.</li>
   </ul>
@@ -286,7 +286,7 @@ footer{text-align:center;color:var(--doux);font-size:14px;padding:20px}
   <p>Une partie en cours est sauvegardée : en rechargeant la page, tu la retrouves. Le drapeau en haut permet de <strong>capituler</strong> (la partie compte comme une défaite).</p>
 </section>
 </main>
-<footer>Crépuscule · règles du jeu<br><small>Musiques (OpenGameArt) : RandomMind, emmama, Spring Spring, Kistol, Cethiel, Joth, DST (CC0) ; Marcus Rasseli « The Battle », Matthew Pablo « Wasteland Showdown » et « Woodland Fantasy », marcelofg55 « Medieval Rondo » (CC-BY 3.0).</small></footer>
+<footer>Crépuscule · règles du jeu<br><small>Musiques originales composées pour Crépuscule.</small></footer>
 <script>
 // ouverte depuis le jeu (fenêtre intégrée) : « Retour au jeu » ferme la fenêtre au lieu de recharger la page
 if (window.parent !== window) document.getElementById('fermer').addEventListener('click', (e) => { e.preventDefault(); window.parent.postMessage('fermer-regles', '*'); });

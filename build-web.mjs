@@ -3,6 +3,7 @@
 //   dist/art/       — les images, copiées depuis art/web/ (voir slice-art.mjs).
 import { build } from 'esbuild';
 import sharp from 'sharp';
+import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 
 async function bundle(entry) {
@@ -10,9 +11,12 @@ async function bundle(entry) {
   return out.outputFiles[0].text.replace(/<\/script>/gi, '<\\/script>');
 }
 mkdirSync('dist', { recursive: true });
+// numéro de cette version : images rechargées (?v=…) et appli installée prévenue d'une mise à jour (dist/version.txt)
+const VERSION = Date.now().toString(36);
+writeFileSync('dist/version.txt', VERSION);
 
 // polices des factions (art/fonts/<nom>.woff2 : Cinzel, Metal Mania, Creepster, Uncial Antiqua…)
-const FACTION_FONTS = [['Cinzel', 'cinzel', 700], ['Metal Mania', 'metal-mania', 400], ['Creepster', 'creepster', 400], ['Uncial Antiqua', 'uncial-antiqua', 400], ['Germania One', 'germania-one', 400], ['Pirata One', 'pirata-one', 400]]
+const FACTION_FONTS = [['Cinzel', 'cinzel', 700], ['Metal Mania', 'metal-mania', 400], ['Creepster', 'creepster', 400], ['Uncial Antiqua', 'uncial-antiqua', 400], ['Germania One', 'germania-one', 400], ['Pirata One', 'pirata-one', 400], ['Mystery Quest', 'mystery-quest', 400], ['Kavoon', 'kavoon', 400], ['Jolly Lodger', 'jolly-lodger', 400], ['Grenze Gotisch', 'grenze-gotisch', 700]]
   .map(([fam, file, w]) => `@font-face{font-family:'${fam}';src:url(art/fonts/${file}.woff2) format('woff2');font-weight:${w};font-display:block}`).join('\n');
 
 // curseurs de souris (make-cursors.mjs) : gantelet doré partout, curseur de la faction pendant la bataille
@@ -58,10 +62,10 @@ const game = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d14"><title>Crépuscule</title>
 <script>try{document.documentElement.lang=localStorage.getItem('crep-lang')||(/^fr/i.test(navigator.language)?'fr':'en')}catch(e){}</script>
-<meta name="description" content="Jeu de cartes de bataille gratuit : six factions, héros, jour et nuit. Joue contre l'ordinateur ou défie tes amis en ligne.">
+<meta name="description" content="Le soleil s'est figé. Dix-huit héros sont envoûtés. Toi seul vois les fils. Jeu de cartes gratuit, en solo ou contre tes amis.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Crépuscule"><meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Crépuscule — jeu de cartes de bataille">
-<meta property="og:description" content="Six factions, des héros, le jour et la nuit qui changent tout. Joue contre l'ordinateur ou défie tes amis en ligne, gratuitement.">
+<meta property="og:description" content="Le soleil s'est figé. Dix-huit héros sont envoûtés. Toi seul vois les fils. Jeu de cartes gratuit, en solo ou contre tes amis.">
 <meta property="og:url" content="https://crepuscule.alwaysdata.net/">
 <meta property="og:image" content="https://crepuscule.alwaysdata.net/art/partage.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crépuscule : une épée et une hache croisées devant un château et un camp orc">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://crepuscule.alwaysdata.net/art/partage.jpg">
@@ -71,8 +75,8 @@ ${APP_HEAD}
 @font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:block}
 ${FACTION_FONTS}html,body{margin:0;height:100%;background:#0b0d14;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #app{position:fixed;inset:0}canvas{display:block}${CURSOR_CSS}</style></head>
-<body>${readFileSync('src/web/install.html', 'utf8')}<div id="app"></div>${CURSOR_JS}<script>window.CREP_V='${Date.now().toString(36)}';</script><script type="text/plain" id="crep-game">${await bundle('src/game/main.ts')}</script>
-<script>window.crepBoot=function(){if(window.crepBooted)return;window.crepBooted=1;var s=document.createElement('script');s.textContent=document.getElementById('crep-game').textContent;document.body.appendChild(s)};if(!window.crepGate)crepBoot()</script></body></html>`;
+<body>${readFileSync('src/web/connexion.html', 'utf8')}${readFileSync('src/web/install.html', 'utf8')}<div id="app"></div>${CURSOR_JS}<script>window.CREP_V='${VERSION}';</script><script>(function(){var V=window.CREP_V,shown=0;function check(){if(shown||document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(/^[0-9a-z]{6,12}$/.test(t)&&t!==V)show()}).catch(function(){})}function show(){shown=1;var b=document.createElement('button');b.type='button';b.textContent=document.documentElement.lang==='en'?'New version · Update':'Nouvelle version · Mettre à jour';b.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;font:800 17px Nunito,sans-serif;color:#3b2604;background:linear-gradient(#ffe08a,#f0b52e);border:3px solid #3b2604;border-radius:14px;padding:10px 20px;box-shadow:0 4px 14px rgba(0,0,0,.55);cursor:pointer';b.onclick=function(){location.reload()};document.body.appendChild(b)}document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});setInterval(check,6e5)})()</script><script type="text/plain" id="crep-game">${await bundle('src/game/main.ts')}</script>
+<script>window.crepBoot=function(){if(window.crepBooted)return;window.crepBooted=1;crepNeedNet(function(){var s=document.createElement('script');s.textContent=document.getElementById('crep-game').textContent;document.body.appendChild(s)})};if(!window.crepGate)crepBoot()</script></body></html>`;
 writeFileSync('dist/index.html', game);
 console.log(`dist/index.html : ${(game.length / 1024).toFixed(0)} Ko (Phaser)`);
 
@@ -85,7 +89,7 @@ const admin = `<!DOCTYPE html>
 @font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
 ${readFileSync('src/admin/style.css', 'utf8')}</style></head>
 <body><header><span class="logo">Crépuscule<small>admin</small></span>
-<nav><a href="#" data-vue="accueil">Tableau de bord</a><a href="#joueurs" data-vue="joueurs">Joueurs</a><a href="#journal" data-vue="journal">Journal</a></nav>
+<nav><a href="#" data-vue="accueil">Tableau de bord</a><a href="#joueurs" data-vue="joueurs">Joueurs</a><a href="#campagne" data-vue="campagne">Campagne</a><a href="#defis" data-vue="defis">Défis</a><a href="#journal" data-vue="journal">Journal</a></nav>
 <a class="jeu" href="./">← Retour au jeu</a></header>
 <main id="vue"></main><script>${await bundle('src/admin/main.ts')}</script></body></html>`;
 writeFileSync('dist/admin.html', admin);
@@ -109,7 +113,31 @@ if (!existsSync(SRC)) {
   }
   for (const f of readdirSync(SRC).filter((f) => f.startsWith('favicon-') && f.endsWith('.png'))) copyFileSync(`${SRC}/${f}`, `${DST}/${f}`);   // icônes du site
   copyFileSync(`${SRC}/partage.jpg`, `${DST}/partage.jpg`);   // image d'aperçu des liens partagés (Open Graph)
+  for (const f of ['mail-banniere.jpg', 'mail-emblemes.png']) copyFileSync(`${SRC}/${f}`, `${DST}/${f}`);   // images des e-mails (server/mail.mjs)
   console.log(`dist/art : ${n} images, ${(total / 1024).toFixed(0)} Ko`);
+  // illustrations des cartes pour téléphone (dist/art/m/) : 512 px de large au lieu de 560 à 900 — jusqu’à 3 fois moins de
+  // mémoire graphique (le jeu en charge des centaines). Gardées en cache dans art/web-m/ (refaites si la source change).
+  {
+    const { ALL_CARDS } = await import('./src/cards/index.ts');
+    const MW = 512, CACHE = 'art/web-m';
+    mkdirSync(CACHE, { recursive: true }); mkdirSync(`${DST}/m`, { recursive: true });
+    let made = 0, nm = 0, mt = 0;
+    // + les émotes (affichées à ~220 px) : 256 px suffisent
+    const items = [...ALL_CARDS.map((c) => [c.id, MW]), ...readdirSync(SRC).filter((f) => f.startsWith('emote_') && f.endsWith('.webp')).map((f) => [f.slice(0, -5), 256])];
+    for (const [id, mw] of items) {
+      const c = { id };
+      const src = `${SRC}/${c.id}.webp`, out = `${CACHE}/${c.id}.webp`;
+      if (!existsSync(src)) continue;
+      if (!existsSync(out) || statSync(out).mtimeMs < statSync(src).mtimeMs) {
+        const m = await sharp(src).metadata();
+        if ((m.width ?? 0) > mw) await sharp(src).resize({ width: mw }).webp({ quality: 82, alphaQuality: 90 }).toFile(out);
+        else copyFileSync(src, out);
+        made++;
+      }
+      copyFileSync(out, `${DST}/m/${c.id}.webp`); nm++; mt += statSync(out).size;
+    }
+    console.log(`dist/art/m : ${nm} illustrations téléphone (${made} refaites), ${(mt / 1024).toFixed(0)} Ko`);
+  }
   // icônes de l'application installée : 192 px, et version « maskable » (Android la découpe en rond ou en carré
   // arrondi : emblème réduit dans la zone sûre, sur un fond violet nuit)
   await sharp(`${SRC}/favicon-512.png`).resize(192, 192).png().toFile(`${DST}/icon-192.png`);
@@ -153,6 +181,21 @@ if (existsSync('art/fonts')) {
 if (existsSync('art/son')) {
   mkdirSync('dist/art/son', { recursive: true });
   let total = 0, n = 0;
-  for (const f of readdirSync('art/son').filter((f) => /\.(wav|mp3)$/.test(f))) { copyFileSync(`art/son/${f}`, `dist/art/son/${f}`); total += statSync(`art/son/${f}`).size; n++; }
+  // bruitages : les .wav (originaux) sont encodés en .mp3 mono 96 kb/s (10 fois plus légers à télécharger au lancement),
+  // gardés en cache dans art/son-mp3/ (refaits si l'original change) ; les .mp3 sont copiés tels quels
+  mkdirSync('art/son-mp3', { recursive: true });
+  for (const f of readdirSync('art/son').filter((f) => /\.(wav|mp3)$/.test(f))) {
+    let src = `art/son/${f}`, out = f;
+    if (f.endsWith('.wav')) {
+      out = f.replace(/\.wav$/, '.mp3');
+      const c = `art/son-mp3/${out}`;
+      if (!existsSync(c) || statSync(c).mtimeMs < statSync(src).mtimeMs) {
+        const r = spawnSync('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-i', src, '-ac', '1', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '96k', c]);
+        if (r.status !== 0) throw new Error(`ffmpeg : ${src} ${r.stderr}`);
+      }
+      src = c;
+    }
+    copyFileSync(src, `dist/art/son/${out}`); total += statSync(src).size; n++;
+  }
   console.log(`dist/art/son : ${n} sons, ${(total / 1024).toFixed(0)} Ko`);
 }

@@ -13,7 +13,7 @@ const DARK = 28;        // luminance sous laquelle un pixel compte comme « band
 const LINE = 0.9;       // part de pixels sombres pour qu'une ligne/colonne soit une bande
 const INSET = 0.015;    // marge rognée dans chaque case, pour ne pas garder de liseré de bande
 
-const FACTION_DIR = { h: 'humains', o: 'orcs', n: 'nains', d: 'demons' };
+const FACTION_DIR = { h: 'humains', o: 'orcs', na: 'nains', de: 'demons', fe: 'fees', sa: 'sauriens', pi: 'pirates', dr: 'dragons' };
 
 /** Repère les cases le long d'un axe : segments entre les bandes sombres, sinon découpage régulier. */
 function cells(profile, n) {
@@ -40,7 +40,7 @@ function cells(profile, n) {
 async function slice(planche) {
   const manifest = JSON.parse(fs.readFileSync(planche.replace(/\.png$/, '.json'), 'utf8'));
   const { cols, rows, cards } = manifest;
-  if (cards.length !== cols * rows) throw new Error(`${planche} : ${cards.length} ids pour ${cols}×${rows} cases`);
+  if (cards.length > cols * rows) throw new Error(`${planche} : ${cards.length} ids pour ${cols}×${rows} cases`);
 
   const { data, info } = await sharp(planche).greyscale().raw().toBuffer({ resolveWithObject: true });
   const { width: W, height: H } = info;
@@ -66,6 +66,7 @@ async function slice(planche) {
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const id = cards[r * cols + c];
+      if (!id) continue;   // dernière rangée incomplète : cases vides
       const [x0, x1] = cx.segs[c];
       const [y0, y1] = cy.segs[r];
       let width = x1 - x0 + 1, height = y1 - y0 + 1;
@@ -74,7 +75,7 @@ async function slice(planche) {
       height = Math.floor(height * (1 - 2 * inset));
       const left = Math.round((x0 + x1 + 1 - width) / 2);
       const top = Math.round((y0 + y1 + 1 - height) / 2);
-      const dir = path.join('art', manifest.dir ?? FACTION_DIR[id[0]] ?? 'autres');
+      const dir = path.join('art', manifest.dir ?? FACTION_DIR[id.split('_')[0]] ?? 'autres');
       fs.mkdirSync(dir, { recursive: true });
       let cell = sharp(planche).extract({ left, top, width, height });
       if (manifest.key) cell = await chromaKey(cell, manifest.key);

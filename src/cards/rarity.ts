@@ -2,7 +2,7 @@
 // les autres s'obtiennent dans les packs. Exemplaires par deck : classiques : autant qu'on en possède ; rares : 2 ; légendaires : 1.
 
 import type { Rarity } from '../types.ts';
-import { FULL_ART, FULL_GOLD } from './legendes.ts';
+import { FULL_ART, FULL_GOLD, FULL_PRISM } from './legendes.ts';
 import { L } from '../i18n.ts';
 import { RARITY_HUMAINS3 } from './humains3.ts';
 import { RARITY_ORCS3 } from './orcs3.ts';
@@ -16,6 +16,22 @@ import { RARITY_SQUELETTES4 } from './squelettes4.ts';
 import { RARITY_ELFES4 } from './elfes4.ts';
 import { RARITY_NAINS4 } from './nains4.ts';
 import { RARITY_DEMONS4 } from './demons4.ts';
+import { RARITY_FEES } from './fees.ts';
+import { RARITY_HUMAINS5 } from './humains5.ts';
+import { RARITY_ORCS5 } from './orcs5.ts';
+import { RARITY_SQUELETTES5 } from './squelettes5.ts';
+import { RARITY_ELFES5 } from './elfes5.ts';
+import { RARITY_NAINS5 } from './nains5.ts';
+import { RARITY_DEMONS5 } from './demons5.ts';
+import { RARITY_FEES2 } from './fees2.ts';
+import { RARITY_SAURIENS2 } from './sauriens2.ts';
+import { RARITY_PIRATES2 } from './pirates2.ts';
+import { RARITY_DRAGONS2 } from './dragons2.ts';
+import { RARITY_SAURIENS } from './sauriens.ts';
+import { RARITY_PIRATES } from './pirates.ts';
+import { RARITY_DRAGONS } from './dragons.ts';
+import { RARITY_DEFIS } from './defis.ts';
+
 
 
 export const BASIC = new Set([
@@ -78,13 +94,19 @@ const R: Record<string, Rarity> = {
   de_seigneur_abimes: 'legendaire', de_titan_lave: 'legendaire', de_reine_succube: 'legendaire', de_dragon_infernal: 'legendaire', de_prince_tenebres: 'legendaire', de_devoreur: 'legendaire', de_malva: 'legendaire', de_wyrm_feu: 'legendaire',
   // Légendes pleine illustration
   h_valeria: 'legendaire', o_urzag: 'legendaire', sq_pharaon: 'legendaire', el_aurelia: 'legendaire', na_roi_tresors: 'legendaire', de_mammon: 'legendaire',
-  h_aldric: 'legendaire', h_griffon_royal: 'legendaire', o_krag: 'legendaire', o_shaka: 'legendaire', sq_necromant: 'legendaire', sq_reine_banshee: 'legendaire', el_sylvaine: 'legendaire', el_faucon_tempete: 'legendaire', na_ignar: 'legendaire', na_thordin: 'legendaire', de_baal: 'legendaire', de_nyx: 'legendaire',
+  h_aldric: 'legendaire', h_alexis: 'legendaire', sq_trika: 'legendaire', h_griffon_royal: 'legendaire', o_krag: 'legendaire', o_shaka: 'legendaire', sq_necromant: 'legendaire', sq_reine_banshee: 'legendaire', el_sylvaine: 'legendaire', el_faucon_tempete: 'legendaire', na_ignar: 'legendaire', na_thordin: 'legendaire', de_baal: 'legendaire', de_nyx: 'legendaire',
 };
 
 // extension « 3 » (decks de 30) : raretés déclarées dans chaque fichier de faction
 Object.assign(R, RARITY_HUMAINS3, RARITY_ORCS3, RARITY_SQUELETTES3, RARITY_ELFES3, RARITY_NAINS3, RARITY_DEMONS3);
 // extension « 4 » (150 cartes par faction)
 Object.assign(R, RARITY_HUMAINS4, RARITY_ORCS4, RARITY_SQUELETTES4, RARITY_ELFES4, RARITY_NAINS4, RARITY_DEMONS4);
+// nouvelles factions (fichier unique chacune)
+Object.assign(R, RARITY_FEES, RARITY_SAURIENS, RARITY_PIRATES, RARITY_DRAGONS);
+// extension « 5 » (50 cartes de plus par faction)
+Object.assign(R, RARITY_HUMAINS5, RARITY_ORCS5, RARITY_SQUELETTES5, RARITY_ELFES5, RARITY_NAINS5, RARITY_DEMONS5, RARITY_FEES2, RARITY_SAURIENS2, RARITY_PIRATES2, RARITY_DRAGONS2);
+// cartes exclusives du mode Défi
+Object.assign(R, RARITY_DEFIS);
 
 export const rarityOf = (id: string): Rarity => R[id] ?? 'commune';
 export const RARITY_NAME: Record<Rarity, string> = { commune: L('Classique', 'Classic'), rare: 'Rare', legendaire: L('Légendaire', 'Legendary') };
@@ -94,10 +116,10 @@ export const RARITY_GEM: Record<Rarity, string> = { commune: 'gemme_commune', ra
 /** Exemplaires autorisés dans un deck. */
 export const maxCopies = (id: string) => (rarityOf(id) === 'legendaire' ? 1 : rarityOf(id) === 'rare' ? 2 : Infinity);
 
-/** Édition d'une légendaire : standard, pleine illustration (plus rare) ou or (la plus rare). Même limite de deck (1). */
-export type Edition = 'standard' | 'illustree' | 'or';
-export const editionOf = (id: string): Edition => (FULL_GOLD.has(id) ? 'or' : FULL_ART.has(id) ? 'illustree' : 'standard');
-/** Rang de rareté complet : classique 0, rare 1, légendaire 2, légende illustrée 3, légende d'or 4. */
-export const rarityRank = (id: string) => { const r = rarityOf(id); return r === 'commune' ? 0 : r === 'rare' ? 1 : 2 + { standard: 0, illustree: 1, or: 2 }[editionOf(id)]; };
-export const RANK_NAME = L(['Classique', 'Rare', 'Légendaire', 'Légende illustrée', 'Légende d’or'], ['Classic', 'Rare', 'Legendary', 'Full-art legend', 'Golden legend']);
+/** Édition d'une légendaire : standard, pleine illustration (plus rare), or, puis prismatique (la plus rare). Même limite de deck (1). */
+export type Edition = 'standard' | 'illustree' | 'or' | 'prisme';
+export const editionOf = (id: string): Edition => (FULL_PRISM.has(id) ? 'prisme' : FULL_GOLD.has(id) ? 'or' : FULL_ART.has(id) ? 'illustree' : 'standard');
+/** Rang de rareté complet : classique 0, rare 1, légendaire 2, légende illustrée 3, légende d'or 4, prismatique 5. */
+export const rarityRank = (id: string) => { const r = rarityOf(id); return r === 'commune' ? 0 : r === 'rare' ? 1 : 2 + { standard: 0, illustree: 1, or: 2, prisme: 3 }[editionOf(id)]; };
+export const RANK_NAME = L(['Classique', 'Rare', 'Légendaire', 'Légende illustrée', 'Légende d’or', 'Prismatique'], ['Classic', 'Rare', 'Legendary', 'Full-art legend', 'Golden legend', 'Prismatic']);
 export const rarityLabel = (id: string) => RANK_NAME[rarityRank(id)];

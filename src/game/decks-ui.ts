@@ -7,21 +7,11 @@ import { addDeck, DECK_NAME_MAX, deleteDeck, deckPlayable, FR, loadBook, MAX_DEC
 import { shield } from './ui-dom.ts';
 
 const CSS = `
-#decks{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:radial-gradient(ellipse at center,rgba(40,22,60,.55),rgba(6,7,12,.85));
-  font-family:Nunito,system-ui,sans-serif;animation:decks-in .18s ease-out}
+#decks{--cm-w:520px}
 @keyframes decks-in{from{opacity:0}}
 @keyframes decks-pop{from{transform:scale(.85) translateY(20px);opacity:0}60%{transform:scale(1.03)}}
 /* même habillage que « Jouer » et « Amis » : cadre de bois ferré, fond d'ardoise nuit, bandeau de parchemin pour le titre */
-#decks .box{position:relative;isolation:isolate;box-sizing:border-box;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 70px);display:flex;flex-direction:column;
-  border:34px solid transparent;border-image:url(art/amis_cadre.webp) 105 fill stretch;padding:34px 12px 10px;margin-top:40px;
-  filter:drop-shadow(0 22px 40px rgba(0,0,0,.75));color:#efe8d8;animation:decks-pop .32s cubic-bezier(.2,1.4,.4,1)}
-#decks .box::before{content:'';position:absolute;inset:-8px;z-index:-1;border-radius:8px;
-  background:radial-gradient(ellipse at 50% 0%,rgba(150,90,200,.22),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(240,170,60,.10),transparent 55%),#141926}
-#decks h2{position:absolute;left:50%;top:-58px;transform:translateX(-50%);box-sizing:border-box;width:max-content;min-width:min(300px,78%);max-width:calc(100% + 40px);margin:0;padding:15px 46px 19px;
-  background:url(art/amis_bandeau.webp) center/100% 100% no-repeat;font:400 30px/1 'Lilita One',system-ui;color:#4a2a08;text-shadow:0 1px 0 #ffe9b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* fermer : bouton rond de fer à croix, dans le coin du cadre */
-#decks button.x{position:absolute;top:-50px;right:-50px;width:52px;height:52px;margin:0;padding:0;border:0;cursor:pointer;
-  background:url(art/jouer_fermer.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
 /* liste : une rangée d'ardoise par deck ; le deck courant brille d'or */
 #decks .list{overflow-y:auto;padding:2px 4px;margin:0 -4px;-webkit-overflow-scrolling:touch}
 #decks .row{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 0;padding:0 6px 0 14px;cursor:pointer;
@@ -48,8 +38,8 @@ const CSS = `
 #decks .acts button.danger.sure{color:#fff;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,80,60,.9)) sepia(.4) hue-rotate(-30deg) saturate(2)}
 #decks .acts button.main{flex-basis:100%;border-image-source:url(art/bouton_principal.webp);border-width:16px 26px;border-image-width:16px 26px;font-size:24px;color:#3b2604;text-shadow:0 1px 0 #ffe9a0aa}
 #decks .acts button:disabled{opacity:.45;cursor:default}
-@media (max-width:420px){#decks .box{border-width:26px;padding:30px 6px 4px}#decks h2{top:-50px;font-size:25px;padding:13px 38px 17px}
-  #decks button.x{top:-36px;right:-24px;width:44px;height:44px}#decks .acts button{font-size:16px;border-width:12px 14px;border-image-width:12px 14px}#decks .name{font-size:19px}}`;
+@media (max-width:420px){
+  #decks .acts button{font-size:16px;border-width:12px 14px;border-image-width:12px 14px}#decks .name{font-size:19px}}`;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -57,7 +47,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export function openDecks(onChange: () => void) {
   if (document.getElementById('decks')) return;
   const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'decks';
+  const wrap = document.createElement('div'); wrap.id = 'decks'; wrap.className = 'cm';
   document.body.appendChild(wrap);
   shield(wrap);
   let changed = false, editing = -1, sure = false;
@@ -69,7 +59,7 @@ export function openDecks(onChange: () => void) {
       const name = i === editing
         ? `<input maxlength="${DECK_NAME_MAX}" value="${esc(d.name)}" aria-label="${L('Nom du deck', 'Deck name')}">`
         : `<span class="name">${esc(d.name)}</span>`;
-      return `<div class="row${i === b.cur ? ' cur' : ''}" data-i="${i}" role="button">${name}<span class="n${ok ? ' ok' : ''}">${n}/${CONFIG.DECK_SIZE}</span></div>`;
+      return `<div class="row${i === b.cur ? ' cur' : ''}" data-i="${i}" role="button">${name}<span class="n${ok ? ' ok' : ''}"${n > CONFIG.DECK_SIZE ? ' style="color:#ff4a3a"' : ''}>${n}/${CONFIG.DECK_SIZE}</span></div>`;
     }).join('');
     const full = b.list.length >= MAX_DECKS;
     wrap.innerHTML = `<div class="box"><h2>${L(`Mes decks · ${esc(FR[state.faction])}`, `My ${esc(FR[state.faction])} decks`)}</h2><button class="x" aria-label="${L('Fermer', 'Close')}"></button>
@@ -80,7 +70,7 @@ export function openDecks(onChange: () => void) {
         <button data-a="rename">${L('Renommer', 'Rename')}</button>
         <button data-a="del" class="danger${sure ? ' sure' : ''}" ${b.list.length <= 1 ? 'disabled' : ''}>${sure ? L('Confirmer ?', 'Sure?') : L('Supprimer', 'Delete')}</button>
         <button data-a="ok" class="main">${L('Utiliser ce deck', 'Use this deck')}</button>
-      </div></div>`;
+      </div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
     if (full) wrap.querySelector('.acts')!.insertAdjacentHTML('beforebegin', `<div class="lim">${L(`${MAX_DECKS} decks au plus par faction.`, `Up to ${MAX_DECKS} decks per faction.`)}</div>`);
     const input = wrap.querySelector('input');
     if (input) {
@@ -97,7 +87,7 @@ export function openDecks(onChange: () => void) {
 
   wrap.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    if (t === wrap || t.closest('.x')) { close(); return; }
+    if (t === wrap || t.closest('.x, [data-a=close2]')) { close(); return; }
     if (t.closest('input')) return;
     const a = (t.closest('[data-a]') as HTMLElement | null)?.dataset.a;
     const b = loadBook(state.faction);

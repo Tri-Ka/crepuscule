@@ -1,12 +1,18 @@
 import { L, LANG, LANGS, setLang, type Lang } from '../i18n.ts';
 import { flagSvg } from './flags.ts';
-import { shield } from './ui-dom.ts';
+import { domCss, shield } from './ui-dom.ts';
 // Comptes joueurs (version en ligne, servie par server/index.mjs) : connexion (pseudo ou e-mail + mot de passe), inscription
 // (pseudo, e-mail confirmé par un code à 6 chiffres, mot de passe), mot de passe oublié (code par e-mail ou question secrète),
 // sauvegarde synchronisée avec le serveur. Sans serveur (artifact claude.ai, fichier local) : tout reste local.
 //
 // La sauvegarde = toutes les clés de jeu du localStorage (collection, decks, héros, son) ; le serveur la garde
-// dans le fichier JSON du compte. Au lancement : connexion, puis la sauvegarde du compte remplace l'état local.
+// dans le fichier JSON du compte. LA SAUVEGARDE DU SERVEUR EST LA SEULE QUI COMPTE :
+// - au lancement (et à la connexion), elle remplace toujours l'état local (jamais l'inverse) ;
+// - chaque envoi porte la version de départ (`ver`) : le serveur refuse (409) un envoi parti d'une version dépassée
+//   (autre onglet, autre appareil, ancien client) : ce jeu-là recharge alors tout seul la sauvegarde du serveur ;
+// - le pouls (20 s) compare aussi les versions : joué ailleurs entre-temps, le jeu recharge la sauvegarde à jour ;
+// - envoi refusé, serveur injoignable ou session expirée : le jeu se coupe (« connexion perdue ») et ne repart qu'en
+//   rechargeant la sauvegarde du serveur. Rien n'est gardé « en local » pour plus tard.
 
 const TOKEN = 'crepuscule.token';
 /** Date de la dernière modification de la sauvegarde (pour garder la plus récente entre appareils). */
@@ -16,7 +22,7 @@ const isGameKey = (k: string) => (k.startsWith('crepuscule.') && k !== TOKEN) ||
 export const account = { online: false, pseudo: '', role: 'joueur', secret: false, trophies: 0, email: '', emailOk: false, mail: false };
 
 /** Déclare au serveur ce qui se passe dans le navigateur (partie contre l'ordinateur, pack, revente) pour l'historique. */
-export function report(type: 'game' | 'pack' | 'sell', data: Record<string, unknown>) {
+export function report(type: 'game' | 'pack' | 'sell' | 'quest' | 'gift', data: Record<string, unknown>) {
   if (!account.online || !localStorage.getItem(TOKEN)) return;
   void call('event', 'POST', { type, ...data }).catch(() => undefined);
 }
@@ -26,6 +32,10 @@ function snapshot(): Record<string, string> {
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (isGameKey(k)) out[k] = localStorage.getItem(k)!; }
   return out;
 }
+/** Version de la sauvegarde du serveur sur laquelle repose l'état local. */
+let ver = 0;
+/** Sauvegarde du compte en place : les envois au serveur sont permis (pas avant : rien d'écrit au démarrage ne part). */
+let ready = false;
 function apply(save: Record<string, string> | null) {
   const keys: string[] = [];
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (isGameKey(k)) keys.push(k); }
@@ -52,35 +62,114 @@ export async function initAccount(): Promise<void> {
     const timer = setTimeout(() => ctl.abort(), 2500);
     const r = await fetch('api/ping', { signal: ctl.signal });
     clearTimeout(timer);
-    if (!r.ok) return;
-  } catch { return; }   // pas de serveur : jeu local (artifact)
+    if (!r.ok) throw new Error('ping');
+  } catch {
+    // pas de serveur : jeu local (artifact) ; mais un compte connecté sur ce navigateur ne joue jamais hors ligne
+    if (localStorage.getItem(TOKEN)) { lost('network'); await new Promise(() => undefined); }
+    return;
+  }
   account.online = true;
   if (localStorage.getItem(TOKEN)) {
     const r = await call('save').catch(() => null);
     if (r?.ok) {
       takeAccount(r.data); account.trophies = Number(r.data.trophies ?? 0);
-      // on garde la sauvegarde la plus récente : celle du compte (autre appareil) ou celle de ce navigateur
-      const remote = (r.data.save as Record<string, string>) ?? null;
-      const rt = Number(remote?.[STAMP] ?? 0), lt = Number(localStorage.getItem(STAMP) ?? 0);
-      if (remote && rt > lt) apply(remote); else scheduleSync();
+      // la sauvegarde du compte remplace toujours celle de ce navigateur
+      apply((r.data.save as Record<string, string>) ?? null);
+      ver = Number(r.data.ver ?? 0); ready = true; watchServer();
       return;
     }
+    if (!r || r.status >= 500) { lost('network'); await new Promise(() => undefined); }   // serveur en panne : pas de jeu hors ligne
     localStorage.removeItem(TOKEN);
   }
   await loginForm();
 }
 
 let timer: ReturnType<typeof setTimeout> | null = null;
-/** À appeler après chaque écriture de sauvegarde : envoi groupé au serveur (1,5 s plus tard). */
+let sending: Promise<void> | null = null, again = false, dead = false;
+/** À appeler après chaque écriture de sauvegarde : envoi groupé au serveur (1,5 s plus tard), un seul à la fois. */
 export function scheduleSync() {
   try { localStorage.setItem(STAMP, String(Date.now())); } catch { /* ignoré */ }
-  if (!account.online || !localStorage.getItem(TOKEN)) return;
+  if (!account.online || !ready || dead || !localStorage.getItem(TOKEN)) return;
   if (timer) clearTimeout(timer);
-  timer = setTimeout(() => { timer = null; void call('save', 'PUT', { save: snapshot() }).catch(() => undefined); }, 1500);
+  timer = setTimeout(() => { timer = null; void push(); }, 1500);
+}
+/** Envoie l'état local au serveur. Réseau coupé : 3 essais (2, 4, 8 s) puis « connexion perdue ». Refus : connexion perdue. */
+async function push(): Promise<void> {
+  if (sending) { again = true; return sending; }
+  sending = (async () => {
+    for (let tries = 0; ; tries++) {
+      const r = await call('save', 'PUT', { save: snapshot(), ver }).catch(() => null);
+      if (r?.ok) { ver = Number(r.data.ver ?? ver + 1); return; }
+      if (r && r.status === 409) return stale();
+      if (r && r.status === 401) return lost('session');
+      if (r && r.status < 500) return lost('network');
+      if (tries >= 3) return lost('network');
+      await new Promise((ok) => setTimeout(ok, 2000 * 2 ** tries));
+    }
+  })();
+  try { await sending; } finally { sending = null; }
+  if (again && !dead) { again = false; return push(); }
+}
+// onglet fermé ou quitté pendant l'attente de l'envoi groupé : on l'envoie tout de suite (la requête survit à la page)
+addEventListener('pagehide', () => {
+  if (!timer || !ready || dead) return;
+  clearTimeout(timer); timer = null;
+  const token = localStorage.getItem(TOKEN);
+  void fetch('api/save', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ save: snapshot(), ver }) }).catch(() => undefined);
+});
+/** Pouls (toutes les 20 s, et dès que l'onglet redevient visible) : le serveur répond-il, et la sauvegarde a-t-elle
+ *  changé ailleurs ? Deux silences de suite : connexion perdue. Version plus récente : on la recharge. */
+function watchServer() {
+  let miss = 0, next: ReturnType<typeof setTimeout> | null = null;
+  const beat = async () => {
+    if (next) { clearTimeout(next); next = null; }
+    if (dead) return;
+    const r = await call('ver').catch(() => null);
+    if (r?.status === 401) return lost('session');
+    // seule une vraie panne compte : pas de réponse (réseau coupé) ou erreur du serveur (5xx). Une réponse 4xx
+    // (route inconnue d'un serveur pas encore redémarré, par exemple) prouve que le serveur répond.
+    miss = !r || r.status >= 500 ? miss + 1 : 0;
+    if (miss >= 2) return lost('network');
+    if (r?.ok && Number(r.data.ver) > ver && !sending && !timer) return stale();
+    next = setTimeout(beat, document.hidden ? 60_000 : 20_000);
+  };
+  next = setTimeout(beat, 20_000);
+  window.addEventListener('online', () => void beat());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void beat(); });
+}
+/** La sauvegarde du serveur est plus récente que celle de ce jeu (joué ailleurs entre-temps) : on la recharge tout
+ *  seul (la page repart sur la sauvegarde du serveur), en attendant la fin d'une bataille en cours. */
+function stale() {
+  if (dead) return;
+  dead = true;
+  if (timer) { clearTimeout(timer); timer = null; }
+  const go = () => {
+    const g = (globalThis as { crepuscule?: { scene: { isActive: (k: string) => boolean } } }).crepuscule;
+    if (g?.scene.isActive('play')) setTimeout(go, 2000); else location.reload();
+  };
+  go();
+}
+/** Connexion au serveur perdue (ou sauvegarde changée ailleurs) : le jeu s'arrête, seul choix : recharger depuis le serveur. */
+function lost(why: 'network' | 'session') {
+  if (dead) return;
+  dead = true;
+  if (timer) { clearTimeout(timer); timer = null; }
+  (globalThis as { crepuscule?: { loop: { sleep: () => void } } }).crepuscule?.loop.sleep();
+  const text = why === 'session'
+      ? L('Ta session a expiré. Reconnecte-toi pour continuer.', 'Your session has expired. Log in again to continue.')
+      : L('Le serveur ne répond plus. Ta progression est enregistrée sur le serveur : reconnecte-toi dès que la connexion revient.', 'The server is not responding. Your progress is stored on the server: log in again once the connection is back.');
+  domCss();
+  const wrap = document.createElement('div'); wrap.id = 'perdu'; wrap.className = 'cm'; wrap.style.zIndex = '99';
+  wrap.innerHTML = `<div class="box" style="--cm-w:470px;text-align:center"><h2>${L('Connexion perdue', 'Connection lost')}</h2>
+    <div style="padding:8px 14px 4px;font:800 17px/1.4 Nunito,system-ui">${text}</div>
+    <button class="fermer" data-a="reload">${L('Se reconnecter', 'Reconnect')}</button></div>`;
+  document.body.appendChild(wrap); shield(wrap);
+  (wrap.querySelector('[data-a=reload]') as HTMLElement).addEventListener('click', () => location.reload());
 }
 
 export async function logout() {
-  if (timer) { clearTimeout(timer); timer = null; await call('save', 'PUT', { save: snapshot() }).catch(() => undefined); }
+  if (timer) { clearTimeout(timer); timer = null; }
+  if (ready && !dead) await push();
   await call('logout', 'POST').catch(() => undefined);
   localStorage.removeItem(TOKEN);
   location.reload();
@@ -187,10 +276,10 @@ function loginForm(start: Screen = 'login'): Promise<void> {
     const emb = (f: string) => `<img src="art/i_embleme_${f}.webp" alt="">`;
     wrap.innerHTML = `<div class="bienvenue">
       <img class="logo" src="art/logo.webp" alt="Crépuscule">
-      <h1>${L('Six peuples. Un duel. Un Cœur à abattre.', 'Six peoples. One duel. One Heart to bring down.')}</h1>
+      <h1>${L('Des peuples en guerre. Un duel. Un Cœur à abattre.', 'Peoples at war. One duel. One Heart to bring down.')}</h1>
       <div class="fan">${['humains', 'orcs', 'squelettes', 'elfes', 'nains', 'demons'].map((f) => `<img src="art/faction_${f}.webp" alt="">`).join('')}</div>
       <ul>
-        <li>${emb('humains')}${L('6 factions et près de 500 cartes illustrées', '6 factions and nearly 500 illustrated cards')}</li>
+        <li>${emb('humains')}${L('De nombreux peuples et des centaines de cartes illustrées', 'Many peoples and hundreds of illustrated cards')}</li>
         <li>${emb('orcs')}${L('Duels contre l\'ordinateur ou contre tes amis', 'Duel the Computer or your friends')}</li>
         <li>${emb('nains')}${L('Ouvre des packs et construis ton deck', 'Open packs and build your deck')}</li>
         <li>${emb('elfes')}${L('Gratuit, sans rien à installer', 'Free, nothing to install')}</li>
@@ -208,6 +297,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
       localStorage.setItem(TOKEN, String(d.token));
       takeAccount(d);
       apply((d.save as Record<string, string>) ?? null);   // nouveau compte : départ à zéro
+      ver = Number(d.ver ?? 0); ready = true; watchServer();
     };
     const inp = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
     const hint = (n: string, t: string, ok = false) => {

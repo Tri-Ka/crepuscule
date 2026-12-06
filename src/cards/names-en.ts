@@ -6,6 +6,7 @@ export const NAMES_EN: Record<string, string> = {
   h_x_recrue: 'Recruit',
   h_x_chien: 'War Dog',
   h_x_esprit: 'Guardian Spirit',
+  h_x_poule: 'War Hen',
   h_milicien: 'Militiaman',
   h_novice: 'Order Novice',
   h_archer_novice: 'Novice Archer',
@@ -88,6 +89,10 @@ export const NAMES_EN: Record<string, string> = {
   h_mage_supreme: 'Supreme Mage',
   h_x_garde: 'Realm Guard',
   h_aldric: 'Aldric, the High Paladin',
+  h_alexis: 'Alexis the Great',
+  sq_trika: 'Nosfe-TriKa',
+  sq_x_mignonne: 'Little Skeleton Girl',
+  sq_x_mignon: 'Little Skeleton Boy',
   h_griffon_royal: 'The Royal Griffin',
   h_valeria: 'Valeria, Blade of the Sun',
   // ----- Orcs -----
@@ -176,6 +181,8 @@ export const NAMES_EN: Record<string, string> = {
   o_titan: 'Iron Titan',
   o_x_garde: 'Orc Guard',
   o_krag: 'Krag the Slaughterer',
+  na_rempart_profondeurs: 'The Hammer of the Deeps', na_marteau_braise: 'The Ember Smith',
+  el_trait_astre: 'The Starshot', el_arc_aurore: 'The Dawn Bow', sq_serment_general: 'The Oath-Bearer', sq_gardienne_tombes: 'The Tomb Warden', h_passeuse_nuit: 'The Night Guide', o_etendard_cendres: 'The Crowned Khan', o_gardienne_braises: 'The Spirit Guardian',
   o_shaka: 'Shaka, Ancestor Shaman',
   o_urzag: 'Urzag, the Gold King',
   // ----- Squelettes / Skeletons -----
@@ -658,4 +665,8 @@ export const NAMES_EN: Record<string, string> = {
   de_s_grimoire: "Forbidden Grimoire",
   de_morphea: "Morphea the Dreamer",
   de_azgoth: "Azgoth the Ashen",
+  // ----- Exclusives du mode Défi / Challenge exclusives -----
+  h_defenseur_hautemure: 'The Defender of Hautemure', h_roi_archers: 'The Archer King', o_gorbag: 'Gorbag Smash-All', sq_grand_liche: 'The Great Lich', el_arbre_ancien: 'The Elder Tree',
+  na_colosse_runes: 'The Rune Colossus', de_archiduc: 'The Archduke of the Abyss', fe_oberonne: 'Oberonne, Queen of Dreams',
+  sa_grand_croc: 'The Great Jaw', pi_capitaine_fantome: 'The Ghost Captain', dr_wyrm_origines: 'The First Wyrm',
 };

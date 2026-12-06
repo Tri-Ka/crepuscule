@@ -15,17 +15,16 @@ const QUESTIONS = [
 ];
 
 const CSS = `
-#profil{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(8,9,14,.75);font-family:Nunito,system-ui,sans-serif}
-#profil .box{box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow-y:auto;padding:22px 24px;border-radius:22px;background:#141822;border:6px solid #6b4a26;
-  box-shadow:0 0 0 3px #2a1a0c,0 0 0 6px #b98a4a,0 18px 50px rgba(0,0,0,.7);color:#efe8d8;text-align:center}
-#profil h2{font:400 30px 'Lilita One',system-ui;margin:0 0 4px;color:#f0c24b}
+#profil .box{text-align:center}
+#profil{--cm-w:460px}
 #profil h3{font:400 21px 'Lilita One',system-ui;margin:18px 0 8px;color:#d8b0ff;text-align:left}
 #profil .who{color:#b3ab98;font-weight:800;margin-bottom:6px}
 #profil input,#profil select{width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 13px;border-radius:12px;border:3px solid #4a3a22;background:#0b0d14;color:#f3ead8;font:800 16px Nunito,system-ui;outline:none}
 #profil input:focus,#profil select:focus{border-color:#f0c24b}
-#profil button{width:100%;margin:4px 0;padding:12px;border:0;border-radius:14px;font:400 20px 'Lilita One',system-ui;cursor:pointer;color:#3b2604;
-  background:linear-gradient(#ffe08a,#e2a92f);box-shadow:inset 0 -4px 0 #a9701c,0 4px 0 #3b2604}
-#profil button.alt{background:linear-gradient(#5a6070,#3a3f4c);color:#efe8d8;box-shadow:inset 0 -4px 0 #262a33,0 4px 0 #11141b}
+#profil button:not(.x){display:block;width:100%;margin:8px 0;box-sizing:border-box;cursor:pointer;background:none;border-radius:0;box-shadow:none;
+  border:solid transparent;border-width:14px 26px;border-image:url(art/bouton_principal.webp) 34% 20% fill / 14px 26px;padding:2px 0;
+  font:400 20px/1.1 'Lilita One',system-ui;color:#3b2604;text-shadow:0 1px 0 #ffe9a0aa;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+#profil button.alt{border-image-source:url(art/bouton_secondaire.webp);color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.55)}
 #profil .msg{min-height:20px;font-weight:800;margin:2px 0 6px}
 #profil .ok{color:#8dff9a} #profil .ko{color:#ff8a80}
 #profil .cur{font-size:14px;color:#b3ab98;text-align:left;margin:-2px 0 8px}
@@ -43,7 +42,7 @@ const CSS = `
 #profil details form,#profil details .cur{padding:0 14px}
 #profil details form{padding-bottom:12px}
 #profil input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #0b0d14 inset;-webkit-text-fill-color:#f3ead8;caret-color:#f3ead8}
-@media (max-width:600px){#profil .box{padding:16px 16px;border-width:5px}#profil h2{font-size:26px}#profil summary{font-size:18px}#profil button{padding:10px;font-size:18px}}`;
+@media (max-width:600px){#profil summary{font-size:18px}#profil button:not(.x){font-size:18px}}`;
 
 /** Bloc « Adresse e-mail » : état, code de confirmation, ajout ou changement d'adresse. */
 function mailSection(open = false) {
@@ -72,8 +71,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export function openProfile(onChange?: () => void) {
   if (document.getElementById('profil')) return;
   const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'profil';
-  wrap.innerHTML = `<div class="box"><h2>${L('Mon compte', 'My account')}</h2><div class="who">${esc(account.pseudo)}</div>
+  const wrap = document.createElement('div'); wrap.id = 'profil'; wrap.className = 'cm';
+  wrap.innerHTML = `<div class="box"><h2>${L('Mon compte', 'My account')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="list"><div class="who">${esc(account.pseudo)}</div>
     ${mailSection()}
     <details><summary>${L('Changer de mot de passe', 'Change password')}</summary>
     <form data-f="pw" autocomplete="on">
@@ -94,13 +93,12 @@ export function openProfile(onChange?: () => void) {
     </form></details>
     <hr>
     ${account.role === 'admin' ? `<button class="alt" data-a="admin">${L('Espace admin', 'Admin area')}</button>` : ''}
-    <button class="alt" data-a="logout">${L('Se déconnecter', 'Log out')}</button>
-    <button class="alt" data-a="close">${L('Fermer', 'Close')}</button></div>`;
+    <button class="alt" data-a="logout">${L('Se déconnecter', 'Log out')}</button></div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
   document.body.appendChild(wrap);
   const close = () => { wrap.remove(); css.remove(); };
   wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
   shield(wrap);
-  (wrap.querySelector('[data-a=close]') as HTMLElement).addEventListener('click', close);
+  wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
   (wrap.querySelector('[data-a=logout]') as HTMLElement).addEventListener('click', () => void logout());
   wrap.querySelector('[data-a=admin]')?.addEventListener('click', () => { location.href = 'admin.html'; });
 

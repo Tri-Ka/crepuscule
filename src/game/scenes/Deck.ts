@@ -7,18 +7,22 @@ import type { Card } from '../../types.ts';
 import { maxCopies, rarityLabel, rarityRank } from '../../cards/rarity.ts';
 import { CONFIG } from '../../config.ts';
 import { randomDeck } from '../../sim.ts';
-import { CardView, tapOrHold } from '../card.ts';
-import { sfx } from '../audio.ts';
+import { CardView, showPreview, tapOrHold } from '../card.ts';
+import { music, sfx } from '../audio.ts';
 import { openPlayMenu } from '../online.ts';
-import { sendDuel } from '../friends.ts';
+import { chooseOpponent } from '../opponent.ts';
+import { HERO_BY_ID } from '../../heroes.ts';
+import { openFriends, sendDuel } from '../friends.ts';
 import { collection, isUnseen, markSeen, owned, ownedCount, poolOf, sellable, sellOne, sellPrice, usable } from '../collection.ts';
 import { deckName, deckPlayable, FR, saveDeck, state } from '../state.ts';
+import { RANGED_TAGS } from '../../engine.ts';
 import { decksCount, openDecks } from '../decks-ui.ts';
 import { L, P } from '../../i18n.ts';
-import { button, cover, dragScroll, fit, fitLine, H, LAND, OX, pill, roundButton, text, W, type Button, helpButton, footer, trimBar , optionsButtons, banner } from '../ui.ts';
+import { button, clipView, cover, dragScroll, fit, fitLine, H, LAND, OX, pill, roundButton, text, W, type Button, helpButton, footer, trimBar , optionsButtons, banner, scrollBar } from '../ui.ts';
 
 // Portrait : 4 colonnes (5 sur tablette) de grandes cartes sous un en-tête compact (titre, puis une rangée d'actions). Paysage : 10 colonnes sous une ligne d'en-tête.
-const COLS = LAND ? 10 : W >= 1300 ? 5 : 4, CW = LAND ? 150 : 220, GAP_X = (W - COLS * CW) / (COLS + 1), TOP = LAND ? 262 : 300, STEP_Y = CW * (4 / 3) + (LAND ? 56 : 60);
+// SB : colonne gardée à droite pour la barre de défilement (sur le fond sombre, à côté des cartes)
+const SB = 52, COLS = LAND ? 10 : W >= 1300 ? 5 : 4, CW = LAND ? 150 : 220, GAP_X = (W - SB - COLS * CW) / (COLS + 1), TOP = LAND ? 262 : 300, STEP_Y = CW * (4 / 3) + (LAND ? 56 : 60);
 const count = (id: string) => state.deck.filter((x) => x === id).length;
 /** Portrait : hauteur de la rangée d'actions (sous le titre). */
 const PROW_Y = 192;
@@ -29,12 +33,59 @@ const SORTS = [
   { id: 'atq', label: L('Attaque', 'Attack') }, { id: 'pv', label: L('PV', 'HP') }, { id: 'possedes', label: L('Possédées', 'Owned') },
 ] as const;
 type SortId = (typeof SORTS)[number]['id'];
+/** Sens naturel de chaque tri : le coût et le nom vont croissant, le reste du plus fort au plus faible ; le bouton ↑ / ↓ l'inverse. */
+const NATURAL_DOWN: SortId[] = ['rarete', 'atq', 'pv', 'possedes'];
+const sortUp = (id: SortId) => NATURAL_DOWN.includes(id) === (pref('inverse', '0') === '1');
+/** Filtre par type de carte (boutons) : toutes, corps à corps, tir (à distance), sorts. */
+const TYPES = [
+  { id: 'cac', label: L('Corps à corps', 'Melee') }, { id: 'tir', label: L('Tir', 'Ranged') }, { id: 'sort', label: L('Sorts', 'Spells') },
+] as const;
+type TypeId = (typeof TYPES)[number]['id'];
+/** Types cochés (gardés d'une visite à l'autre) ; tout coché par défaut. Rien de coché = tout montrer. */
+const typesOn = (): Set<TypeId> => new Set(pref('types', 'cac,tir,sort').split(',').filter((x) => TYPES.some((t) => t.id === x)) as TypeId[]);
 const pref = (k: string, d: string) => { try { return localStorage.getItem(`crepuscule.deck.${k}`) ?? d; } catch { return d; } };
 const setPref = (k: string, v: string) => { try { localStorage.setItem(`crepuscule.deck.${k}`, v); } catch { /* ignoré */ } };
 /** Recherche rapide (ordinateur) : gardée quand l'écran se redessine (tri, filtre), vidée en revenant d'un autre écran. */
 let search = '', keepSearch = false;
 const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const matches = (c: Card, q: string) => !q || norm(`${c.name} ${c.text} ${c.tags.join(' ')}`).includes(q);
+// recherche : nom, texte, types (archer, soldat…), et la famille : sort / créature, tir (à distance) / corps à corps
+const family = (c: Card) => c.kind === 'spell' ? 'sort sorts spell spells'
+  : `creature creatures ${c.tags.some((t) => RANGED_TAGS.includes(t)) ? 'tir tireur tireurs distance a distance ranged range shooter' : 'corps a corps corps-a-corps cac melee mêlée'}`;
+const ranged = (c: Card) => c.kind === 'creature' && c.tags.some((t) => RANGED_TAGS.includes(t));
+const melee = (c: Card) => c.kind === 'creature' && !ranged(c);
+const spell = (c: Card) => c.kind === 'spell', creature = (c: Card) => c.kind === 'creature';
+const FAMILY: Record<string, (c: Card) => boolean> = {
+  sort: spell, sorts: spell, spell, spells: spell, creature, creatures: creature,
+  tir: ranged, tireur: ranged, tireurs: ranged, distance: ranged, 'a distance': ranged, ranged, range: ranged,
+  'corps a corps': melee, 'corps-a-corps': melee, cac: melee, melee, 'au corps a corps': melee,
+};
+const hay = new Map<string, string>();
+const matches = (c: Card, q: string) => {
+  if (!q) return true;
+  // un mot de famille tout seul filtre par famille (sinon « sort » attraperait « sortie » dans les textes)
+  const fam = FAMILY[q];
+  if (fam) return fam(c);
+  let h = hay.get(c.id);
+  if (h === undefined) { h = norm(`${c.name} ${c.text} ${c.tags.join(' ')} ${family(c)}`); hay.set(c.id, h); }
+  return q.split(/\s+/).every((w) => h!.includes(w)) || h.includes(q);
+};
+
+/** Cartes invoquées par une carte (effets « summon », où qu'ils soient : entrée, mort, sort…). */
+function summonedBy(id: string): string[] {
+  const out = new Set<string>();
+  const walk = (o: unknown) => {
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    if (!o || typeof o !== 'object') return;
+    const r = o as Record<string, unknown>;
+    if (r.t === 'summon' && typeof r.id === 'string' && r.id !== id && CARD_BY_ID[r.id]) out.add(r.id);
+    Object.values(r).forEach(walk);
+  };
+  walk(CARD_BY_ID[id]);
+  return [...out];
+}
+
+/** Compteur du deck : vert à 30 pile, rouge au-delà (ni enregistré ni jouable), rosé en dessous. */
+const deckColor = (n: number) => (n === CONFIG.DECK_SIZE ? '#a8f0bd' : n > CONFIG.DECK_SIZE ? '#ff4a3a' : '#ffb4ab');
 
 export class DeckScene extends Phaser.Scene {
   private views = new Map<string, CardView>();
@@ -49,11 +100,13 @@ export class DeckScene extends Phaser.Scene {
   private grid!: Phaser.GameObjects.Container;
   private scrollY = 0;
   private dragged = () => false;
-  private gemTxt!: Phaser.GameObjects.Text;
   /** Fiche ouverte : la grille ne défile pas. */
   private detailOpen = false;
   /** Ordre de la grille (flèches de la fiche). */
   private order: string[] = [];
+  /** Aperçu (appui long) ou bannière affichés : la grille découpée (clipView, dessinée par-dessus tout) est cachée. */
+  private previewOpen = false;
+  private bannerUntil = 0;
 
   constructor() { super('deck'); }
 
@@ -61,6 +114,7 @@ export class DeckScene extends Phaser.Scene {
   private again(data?: object) { keepSearch = true; this.scene.restart(data); }
 
   create(data: { sortMenu?: boolean; typing?: boolean } = {}) {
+    music.play('menu');   // retour de bataille : fin du jingle
     if (!keepSearch) search = '';
     keepSearch = false;
     // frappe dans la recherche : pas de fondu ni d'apparition des cartes une à une
@@ -69,6 +123,8 @@ export class DeckScene extends Phaser.Scene {
     this.tags.clear();
     this.scrollY = 0;
     this.sortMenu = null;
+    this.previewOpen = false;
+    this.bannerUntil = 0;
     this.syncSort = () => {};
     // restart() sans données reprend les précédentes : le menu de tri ne se rouvre qu'à la demande
     const reopenSort = !!data.sortMenu;
@@ -92,27 +148,31 @@ export class DeckScene extends Phaser.Scene {
       z.on('pointerup', () => { sfx('click'); openDecks(() => this.again()); });
     }
     const duel = state.duel, duelLabel = duel ? (duel.to ? L(`Défier ${duel.to}`, `Challenge ${duel.to}`) : L(`Accepter ${duel.from}`, `Accept ${duel.from}`)) : '';
-    const playLabel = duel ? duelLabel : L('Jouer', 'Play');
+    const foe = state.mode === 'campagne' && state.campaign ? HERO_BY_ID[state.campaign] : null;
+    const playLabel = duel ? duelLabel : foe ? L(`Affronter ${foe.name}`, `Fight ${foe.name}`) : state.mode === 'multi' ? L('Jouer en ligne', 'Play online') : L('Jouer', 'Play');
     const onRandom = () => { state.deck = randomDeck(state.faction, state.rng, poolOf(state.faction)).cards; saveDeck(); this.refresh(true); };
     const onClear = () => { state.deck = []; saveDeck(); this.refresh(true); };
     const onPlay = async () => {
       if (!deckPlayable(state.faction, state.deck)) return;
       if (state.duel) {   // duel entre amis : le défi (ou l'acceptation) part avec ce deck et ce héros
         const err = await sendDuel(state.deck, state.hero);
-        if (err) banner(this, err);
+        if (err) { banner(this, err); this.bannerUntil = this.time.now + 1500; }
         return;
       }
-      const go = (data: { code?: string }) => { this.cameras.main.fadeOut(220, 5, 6, 10); this.time.delayedCall(230, () => this.scene.start('play', data)); };
-      openPlayMenu(state.deck, state.hero, () => go({}), (code) => go({ code }));
+      const go = (data: { code?: string; opp?: string; campaign?: string }) => { this.cameras.main.fadeOut(220, 5, 6, 10); this.time.delayedCall(230, () => this.scene.start('play', data)); };
+      if (foe) { go({ campaign: foe.id }); return; }   // campagne : le héros adverse est déjà choisi
+      if (state.mode === 'multi') { openPlayMenu(state.deck, state.hero, null, (code) => go({ code }), () => openFriends()); return; }
+      chooseOpponent((h) => go(h ? { opp: h } : {}));   // solo : adversaire choisi ou au hasard
     };
     if (LAND) {
       // paysage : tout l'en-tête sur une ligne
       const hy = 80;
       const count = pill(this, 680, 80, ''), avg = pill(this, 900, 80, '');
-      this.stats = (n, a) => { count.set(`${n}/${CONFIG.DECK_SIZE}`, n === CONFIG.DECK_SIZE ? '#a8f0bd' : '#ffb4ab'); avg.set(L(`coût moy. ${a}`, `avg. cost ${a}`)); };
-      button(this, W - 730, hy, 260, L('Aléatoire', 'Random'), onRandom);
-      button(this, W - 470, hy, 220, L('Vider', 'Clear'), onClear);
-      this.play = button(this, W - 180, hy, 320, playLabel, onPlay, true);
+      this.stats = (n, a) => { count.set(`${n}/${CONFIG.DECK_SIZE}`, deckColor(n)); avg.set(L(`coût moy. ${a}`, `avg. cost ${a}`)); };
+      button(this, W - 650, hy, 260, L('Aléatoire', 'Random'), onRandom);
+      button(this, W - 390, hy, 220, L('Vider', 'Clear'), onClear);
+      // la boutique en haut avec Aléatoire et Vider ; Jouer en bas à droite (fin du parcours, comme « Fin du tour »)
+      button(this, W - 150, hy, 220, L('Boutique', 'Shop'), () => this.scene.start('shop', { back: 'deck' }));
     } else {
       // portrait compact : une seule rangée sous le titre — Aléatoire (dé) et Vider (croix) en boutons ronds,
       // l'étiquette des compteurs, le bouton « Trier / filtrer » (menu déroulant) et le gros bouton Jouer
@@ -147,51 +207,60 @@ export class DeckScene extends Phaser.Scene {
       this.add.nineslice(sx, ry, 'etiquette', undefined, statW, lh, et.width * 0.25, et.width * 0.25, et.height * 0.4, et.height * 0.4);
       const nT = text(this, sx, ry - 14, '', 32), aT = text(this, sx, ry + 19, '', 20, '#d9cdb4');
       this.stats = (n, a) => {
-        nT.setText(`${n}/${CONFIG.DECK_SIZE}`).setColor(n === CONFIG.DECK_SIZE ? '#a8f0bd' : '#ffb4ab'); fitLine(nT, statW - 60, 32, 18);
+        nT.setText(`${n}/${CONFIG.DECK_SIZE}`).setColor(deckColor(n)); fitLine(nT, statW - 60, 32, 18);
         aT.setText(L(`coût moy. ${a}`, `avg. cost ${a}`)); fitLine(aT, statW - 64, 20, 12);
       };
       this.sortBtn = { x: mx + statW + gap + sortW / 2, y: ry, w: sortW, h: sh };
     }
     // collection : cartes obtenues, gemmes, accès à la boutique
-    const cy = LAND ? H - 46 : H - 70;
+    const cy = LAND ? H - 66 : H - 70;
     // pied : à gauche la collection et les gemmes, à droite (paysage) l'aide et la boutique
     const col = text(this, LAND ? 60 : 40, cy, L(`Collection : ${ownedCount(state.faction)}/${CARDS_OF[state.faction].length} cartes`, `Collection: ${ownedCount(state.faction)}/${CARDS_OF[state.faction].length} cards`), 30, '#b3ab98').setOrigin(0, 0.5);
-    const gx = col.x + col.width + 60;
-    this.add.image(gx, cy, 'gemme_cout').setDisplaySize(50, 52);
-    this.gemTxt = text(this, gx + 32, cy, String(collection.gems), 34, '#d8b0ff').setOrigin(0, 0.5);
-    if (LAND) helpButton(this, W - 190 - 150 - 60, cy).setScale(0.62);
+    if (LAND) helpButton(this, W - 230 - 200 - 60, cy).setScale(0.62);
     // bouton dessiné à sa taille normale puis réduit : ses ornements gardent leurs proportions (pas d'effet écrasé)
-    button(this, W - (LAND ? 190 : 170), cy, 400, L('Boutique', 'Shop'), () => this.scene.start('shop', { back: 'deck' }), true, 120).setScale(LAND ? 0.66 : 0.75);
+    if (LAND) this.play = button(this, W - 230, cy, 420, playLabel, onPlay, true, 120).setScale(0.88);
+    else button(this, W - 170, cy, 400, L('Boutique', 'Shop'), () => this.scene.start('shop', { back: 'deck' }), true, 120).setScale(0.75);
 
     // bandeaux fixes en haut et en bas ; la grille de cartes défile entre les deux (molette ou glisser)
-    const footH = LAND ? 104 : 140;
+    const footH = LAND ? 140 : 140;
     // en-tête et pied communs (barres de bois et d'or) ; la grille défile entre les deux
     this.add.rectangle(W / 2, (TOP - 24) / 2, W, TOP - 24, 0x0b0d14, 0.96).setDepth(8);
     trimBar(this, TOP - 24, LAND ? 46 : 56, 'haut', 8.5);
     footer(this, H - footH, 8);
     this.children.list.filter((o) => (o as unknown as { depth: number }).depth === 0 && o !== this.grid).forEach((o) => (o as unknown as { setDepth(d: number): void }).setDepth(9));
     this.grid = this.add.container(0, 0).setDepth(1);
+    // zone de la grille : entre les festons de la barre du haut et ceux du pied ; ce qui en sort est découpé net
+    const Y0 = TOP - 24 + (LAND ? 46 : 56) / 2, Y1 = H - footH - (LAND ? 52 : 64) / 2, PAD = 30;
+    const view = { x: 0, y: Y0, w: W - SB, h: Y1 - Y0 };
+    clipView(this, this.grid, view, () => this.detailOpen || !!this.sortMenu || this.previewOpen || this.time.now < this.bannerUntil);
     // barre de tri et case « débloquées seulement »
     const sortId = pref('tri', 'cout') as SortId, onlyOwned = pref('debloquees', '0') === '1';
     if (LAND) {
       // paysage : pastilles de tri et case « débloquées seulement » sur une ligne
       const by = TOP - 82, cyb = by;
       const fs = 28, ph = 48, padX = 16, gap = 12;
-      const label = text(this, 60, by, L('Trier :', 'Sort:'), 30, '#b3ab98').setOrigin(0, 0.5).setDepth(9);
-      const pills = SORTS.map((so) => {
-        const on = so.id === sortId;
-        const t = text(this, 0, by, so.label, fs, on ? '#3b2604' : '#efe8d8', on ? { stroke: '#ffe9a0', strokeThickness: 0 } : {}).setOrigin(0, 0.5).setDepth(10);   // texte foncé sans contour noir sur la pastille dorée
-        return { so, on, t, pw: t.width + padX * 2 };
-      });
-      let sx = 60 + label.width + 24;
-      for (const { so, on, t, pw } of pills) {
-        t.setX(sx + padX);
-        const bg = this.add.graphics().setDepth(9);
-        bg.fillStyle(on ? 0xf0c24b : 0x2a2f3c, 1).fillRoundedRect(sx, by - ph / 2, pw, ph, ph / 2).lineStyle(2, on ? 0xffe9a0 : 0x4a4f5c, 1).strokeRoundedRect(sx, by - ph / 2, pw, ph, ph / 2);
-        const hit = this.add.zone(sx + pw / 2, by, pw, ph + 10).setDepth(11).setInteractive({ useHandCursor: true });
-        hit.on('pointerup', () => { if (!on) { setPref('tri', so.id); sfx('click'); this.again(); } });
-        hit.on('pointerover', () => t.setScale(1.06)).on('pointerout', () => t.setScale(1));
-        sx += pw + gap;
+      // tri : menu déroulant (comme en portrait), puis le sens (croissant / décroissant)
+      const SW = 300, SH = 60;
+      this.sortBtn = { x: 60 + SW / 2, y: by, w: SW, h: SH };
+      this.sortToggle(sortId, onlyOwned);
+      if (reopenSort) this.openSortMenu(sortId, onlyOwned);
+      const up = sortUp(sortId);
+      roundButton(this, 60 + SW + 16 + 32, by, up ? '↑' : '↓', () => { setPref('inverse', pref('inverse', '0') === '1' ? '0' : '1'); sfx('click'); this.again(); }, 64).setDepth(10);
+      let sx = 60 + SW + 16 + 64 + 10;
+      // types de carte : cases à cocher (combinables)
+      const tOn = typesOn();
+      sx += 18;
+      for (const ty of TYPES) {
+        const on = tOn.has(ty.id), bs2 = 34, bx = sx + bs2 / 2;
+        const g = this.add.graphics().setDepth(9);
+        g.fillStyle(on ? 0xf0c24b : 0x0b0d14, 1).fillRoundedRect(bx - bs2 / 2, by - bs2 / 2, bs2, bs2, 7).lineStyle(3, 0xf0c24b, 1).strokeRoundedRect(bx - bs2 / 2, by - bs2 / 2, bs2, bs2, 7);
+        text(this, bx, by - 2, '✓', bs2 * 0.85, '#3b2604').setDepth(10).setVisible(on);
+        const t = text(this, bx + bs2 / 2 + 10, by, ty.label, 28, '#efe8d8').setOrigin(0, 0.5).setDepth(10);
+        const wTot = bs2 + 10 + t.width;
+        const hit = this.add.zone(sx + wTot / 2, by, wTot + 12, 56).setDepth(11).setInteractive({ useHandCursor: true });
+        hit.on('pointerup', () => { const n = typesOn(); if (n.has(ty.id)) n.delete(ty.id); else n.add(ty.id); setPref('types', [...n].join(',')); sfx('click'); this.again(); });
+        hit.on('pointerover', () => t.setScale(1.04)).on('pointerout', () => t.setScale(1));
+        sx += wTot + 22;
       }
       const bs = 40;
       const lb = text(this, 0, cyb, L('Débloquées seulement', 'Unlocked only'), 28, '#efe8d8').setOrigin(0, 0.5).setDepth(10);
@@ -218,12 +287,14 @@ export class DeckScene extends Phaser.Scene {
       possedes: (a, b) => owned(b.id) - owned(a.id) || a.cost - b.cost,
     };
     const q = LAND ? norm(search.trim()) : '';
-    const cards = CARDS_OF[state.faction].filter((c) => (!onlyOwned || owned(c.id) > 0) && matches(c, q)).sort(cmp[sortId]);
+    const tOn = typesOn(), typeOk = (c: Card) => !tOn.size || (spell(c) ? tOn.has('sort') : ranged(c) ? tOn.has('tir') : tOn.has('cac'));
+    const cards = CARDS_OF[state.faction].filter((c) => (!onlyOwned || owned(c.id) > 0) && typeOk(c) && matches(c, q)).sort(cmp[sortId]);
+    if (LAND && pref('inverse', '0') === '1') cards.reverse();   // sens inversé (bouton ↑ / ↓)
     if (!cards.length && q) text(this, W / 2, TOP + 120, L(`Aucune carte ne correspond à « ${search.trim()} ».`, `No card matches “${search.trim()}”.`), 32, '#9a927f').setDepth(2);
     else if (!cards.length) text(this, W / 2, TOP + 120, L('Aucune carte débloquée : ouvre des packs à la boutique.', 'No cards unlocked: open packs in the shop.'), 32, '#9a927f').setDepth(2);
     this.order = cards.map((c) => c.id);
     cards.forEach((c, i) => {
-      const x = GAP_X + CW / 2 + (i % COLS) * (CW + GAP_X), y = TOP + CW * (2 / 3) + Math.floor(i / COLS) * STEP_Y;
+      const x = GAP_X + CW / 2 + (i % COLS) * (CW + GAP_X), y = Y0 + PAD + CW * (2 / 3) + Math.floor(i / COLS) * STEP_Y;
       const v = new CardView(this, c.id, CW, { still: true }).setPosition(x, y).setInteractive({ useHandCursor: true }).setAlpha(0);
       this.grid.add(v);
       if (typing) v.setAlpha(1); else this.tweens.add({ targets: v, alpha: 1, duration: 250, delay: i * 12 });
@@ -231,7 +302,7 @@ export class DeckScene extends Phaser.Scene {
         if (this.dragged()) return;
         markSeen(c.id);
         this.detail(c.id);   // fiche en grand avec Ajouter / Retirer
-      });
+      }, 380, false, () => { this.previewOpen = true; const shut = showPreview(this, c.id); return () => { this.previewOpen = false; shut(); }; });
       v.on('pointerover', () => markSeen(c.id));
       // étiquette sous la carte : rareté, exemplaires dans le deck / possédés, « nouveau », verrou
       const tag = this.add.container(x, y + CW * (2 / 3) + 24);
@@ -241,17 +312,19 @@ export class DeckScene extends Phaser.Scene {
     });
     // défilement
     const rows = Math.ceil(cards.length / COLS);
-    const minY = Math.min(0, H - footH - 30 - (TOP + rows * STEP_Y));
-    // seules les cartes visibles sont dessinées (le reste de la grille est masqué pendant le défilement)
+    const fullH = PAD + rows * STEP_Y - 24 + PAD;   // dernière étiquette : 24 px au-dessus du pas suivant
+    const minY = Math.min(0, view.h - fullH);
+    // seules les cartes proches de la zone sont dessinées (économie : la découpe, elle, est faite par clipView)
     const cull = () => {
       for (const [id, v] of this.views) {
-        const sy = v.y + this.grid.y, on = sy > TOP - CW * 1.5 && sy < H + CW * 1.5;
+        const sy = v.y + this.grid.y, on = sy > Y0 - CW * 1.5 && sy < Y1 + CW * 1.5;
         v.setVisible(on); this.tags.get(id)?.setVisible(on);
       }
     };
     const sc = dragScroll(this, 'y', minY, (v) => { this.scrollY = v; this.grid.y = v; cull(); }, () => !this.detailOpen && !this.sortMenu);
     cull();
     this.dragged = () => sc.moved();
+    scrollBar(this, W - SB / 2 - 6, Y0 + 10, view.h - 20, view.h, fullH, minY, sc.get, sc.set, 9);
     this.refresh();
   }
 
@@ -323,7 +396,7 @@ export class DeckScene extends Phaser.Scene {
     this.closeSortMenu();
     const PW = Math.min(W - 40, 720), pad = 24, cols = 2, RH = 82, cg = 14;
     const cw = (PW - 2 * pad - cg) / cols, rows = Math.ceil(SORTS.length / cols);
-    const head = 54, sortH = rows * RH, cbH = 96, PH = pad + head + sortH + 20 + cbH + pad * 0.5;
+    const head = 54, sortH = rows * RH, cbH = LAND ? 0 : 96, PH = pad + head + sortH + (LAND ? pad * 0.5 : 20 + cbH + pad * 0.5);   // paysage : « Débloquées seulement » est déjà sur la barre
     const px = Math.min(W - 20 - PW / 2, Math.max(20 + PW / 2, this.sortBtn.x)), py = this.sortBtn.y + this.sortBtn.h / 2 + 14;
     const items: Phaser.GameObjects.GameObject[] = [];
     // voile : toucher en dehors du menu le referme
@@ -350,7 +423,8 @@ export class DeckScene extends Phaser.Scene {
       hit.on('pointerup', () => { sfx('click'); if (!on) setPref('tri', so.id); this.closeSortMenu(); this.again(); });
       items.push(g, t, hit);
     });
-    // séparateur puis case à cocher (le menu reste ouvert pour voir le changement)
+    // séparateur puis case à cocher (le menu reste ouvert pour voir le changement) ; pas en paysage (déjà sur la barre)
+    if (!LAND) {
     const sy = pad + head + sortH + 10;
     items.push(this.add.rectangle(0, sy, PW - 2 * pad, 2, 0x3a3020));
     const cyb = sy + 10 + cbH / 2, bs = 46, cbx = -PW / 2 + pad + bs / 2;
@@ -362,6 +436,7 @@ export class DeckScene extends Phaser.Scene {
     const zone = this.add.zone(0, cyb, PW - 2 * pad, cbH).setInteractive({ useHandCursor: true });
     zone.on('pointerup', () => { sfx('click'); setPref('debloquees', onlyOwned ? '0' : '1'); this.closeSortMenu(); this.again({ sortMenu: true }); });
     items.push(box, tick, lb, zone);
+    }
     this.sortMenu = this.add.container(px, py, items).setDepth(30).setAlpha(0);
     this.tweens.add({ targets: this.sortMenu, alpha: 1, duration: 140, ease: 'Cubic.out' });
     this.syncSort();
@@ -404,12 +479,30 @@ export class DeckScene extends Phaser.Scene {
     const prev = roundButton(this, W / 2 - ax, cy, '‹', () => go(-1)).setDepth(52);
     const next = roundButton(this, W / 2 + ax, cy, '›', () => go(1)).setDepth(52);
     objs.push(prev, next);
+    // cartes qu'elle invoque (hors collection, comme la Poule du Fermier) : montrées à côté, en petit
+    const kids = summonedBy(id);
+    const keep = 4 + (kids.length ? 1 + kids.length : 0);
+    if (kids.length) {
+      // paysage : colonne centrée sur la grande carte, qui tient dans sa hauteur ; portrait : rangée sous la fiche
+      const gap = LAND ? 44 : 24, bigH = cw * (4 / 3);
+      const sw = LAND ? Math.min(250, ((bigH - gap * (kids.length - 1)) / kids.length) * 0.75) : 210, sh = sw * (4 / 3);
+      const sx = LAND ? W / 2 + ax + 90 + sw / 2 : W / 2 - ((kids.length - 1) * (sw + gap)) / 2;
+      const sy = LAND ? cy - ((kids.length - 1) * (sh + gap)) / 2 : cy + cw * (2 / 3) + 520 + sh / 2;
+      const lbl = text(this, LAND ? sx : W / 2, sy - sh / 2 - 30, L('Invoque', 'Summons'), 30, '#f0c24b').setDepth(51);
+      objs.push(lbl);
+      kids.forEach((k, i) => {
+        const v = new CardView(this, k, sw).setDepth(51).setAlpha(0);
+        v.setPosition(LAND ? sx : sx + i * (sw + gap), LAND ? sy + i * (sh + gap) : sy);
+        this.tweens.add({ targets: v, alpha: 1, duration: 200, delay: 120 });
+        objs.push(v);
+      });
+    }
     const draw = () => {
-      objs.splice(4).forEach((o) => o.destroy());
-      const n = count(id), have = owned(id), use = usable(id), full = state.deck.length >= CONFIG.DECK_SIZE;
+      objs.splice(keep).forEach((o) => o.destroy());
+      const n = count(id), have = owned(id), use = usable(id), over = state.deck.length >= CONFIG.DECK_SIZE;
       const by = cy + cw * (2 / 3) + 70;
       const info = !have ? L('Pas encore obtenue : elle se trouve dans les packs de la boutique.', 'Not owned yet: you’ll find it in shop packs.')
-        : L(`Dans le deck : ${n} / ${use}   ·   possédées : ${have}${full && n < use ? '   ·   deck plein' : ''}`, `In deck: ${n} / ${use}   ·   owned: ${have}${full && n < use ? '   ·   deck full' : ''}`)
+        : L(`Dans le deck : ${n} / ${use}   ·   possédées : ${have}${over ? `   ·   deck : ${state.deck.length}/${CONFIG.DECK_SIZE}` : ''}`, `In deck: ${n} / ${use}   ·   owned: ${have}${over ? `   ·   deck: ${state.deck.length}/${CONFIG.DECK_SIZE}` : ''}`)
           + (have > use ? L(`\n(${use} au plus dans un deck, les autres se revendent)`, `\n(${use} max in a deck, sell the rest)`) : '');
       const t = text(this, W / 2, by, info, 34, have ? '#efe8d8' : '#ffb4ab').setDepth(51);
       fit(t, W * 0.86, 90, 34, 20);
@@ -418,7 +511,7 @@ export class DeckScene extends Phaser.Scene {
         const add = button(this, W / 2 + 190, by + 110, 340, L('Ajouter', 'Add'), () => {
           state.deck = [...state.deck, id]; sfx('place'); saveDeck(); this.refresh(); draw();
         }, true).setDepth(51);
-        add.setEnabled(n < use && !full);
+        add.setEnabled(n < use);   // plus de limite à l'ajout : au-delà de 30, compteur rouge, deck ni enregistré ni jouable
         const rem = button(this, W / 2 - 190, by + 110, 340, L('Retirer', 'Remove'), () => {
           const i = state.deck.lastIndexOf(id); state.deck = state.deck.filter((_, k) => k !== i); sfx('draw'); saveDeck(); this.refresh(); draw();
         }).setDepth(51);
@@ -429,9 +522,9 @@ export class DeckScene extends Phaser.Scene {
         // revente : jamais le dernier exemplaire (ni les 2 offerts d'une carte de base)
         const sell = button(this, W / 2 - 190, by + 240, 340, L(`Revendre · +${sellPrice(id)}`, `Sell · +${sellPrice(id)}`), () => {
           if (!sellOne(id)) return;
-          sfx('pack');
+          sfx('gemmes');
           while (count(id) > usable(id)) { const i = state.deck.lastIndexOf(id); state.deck = state.deck.filter((_, k) => k !== i); }
-          saveDeck(); this.gemTxt.setText(String(collection.gems)); this.refresh(); draw();
+          saveDeck(); this.refresh(); draw();
         }).setDepth(51);
         sell.setEnabled(sellable(id) > 0);
         objs.push(sell);

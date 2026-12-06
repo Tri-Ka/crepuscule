@@ -4,13 +4,30 @@ import * as Phaser from 'phaser';
 import type { Faction } from '../../types.ts';
 import { pickFaction, state } from '../state.ts';
 import { FACTION, FACTIONS } from '../../factions.ts';
+import { loadLazy } from '../lazy-art.ts';
+import { HERO_BY_ID } from '../../heroes.ts';
 import { FRAMES } from '../../web/frames.ts';
+import { PLATE_NAME } from '../card.ts';
 import { sfx } from '../audio.ts';
 import { L } from '../../i18n.ts';
-import { cover, dragScroll, fit, FONT, FONT_BODY, H, LAND, OY, roundButton, soundButton, text, W, helpButton, header, HEAD_Y , optionsButtons } from '../ui.ts';
+import { clipView, cover, dragScroll, fit, scrollBar, FONT, FONT_BODY, H, LAND, OY, roundButton, soundButton, text, W, helpButton, header, HEAD_Y , optionsButtons } from '../ui.ts';
 
 /** Marges vides de chaque cadre de faction [gauche, haut, droite, bas] (bord réel, hors cimier), en fraction de l'image. */
 const BODY: Record<string, [number, number, number, number]> = { h: [0, 0.004, 0, 0.002], o: [0, 0, 0, 0], sq: [0.008, 0.011, 0.008, 0], el: [0, 0, 0.003, 0], na: [0.011, 0.031, 0.011, 0], de: [0.011, 0.008, 0.011, 0.013] };
+
+/** Centre verticalement les lettres visibles (et non la boîte du texte) sur `y` : chaque police place ses lettres
+ *  différemment dans sa boîte (Creepster très haut, Pirata One plus bas…). Texte d'origine 0,5. */
+let inkCtx: CanvasRenderingContext2D | null = null;
+function inkCenter(t: Phaser.GameObjects.Text, y: number) {
+  inkCtx ??= document.createElement('canvas').getContext('2d');
+  if (!inkCtx) return;
+  inkCtx.font = (t.style as unknown as { _font: string })._font;
+  const m = inkCtx.measureText(t.text), asc = t.style.metrics?.ascent ?? m.fontBoundingBoxAscent;
+  const s = t.style.strokeThickness ?? 0;
+  // depuis le haut de la boîte : ligne de base à asc + s/2 ; milieu de l'encre à (descente − montée) / 2 de la base
+  const inkMid = asc + s / 2 + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;
+  t.setY(y - (inkMid - t.height / 2) * t.scaleY);
+}
 
 export class FactionScene extends Phaser.Scene {
   constructor() { super('factions'); }
@@ -18,14 +35,16 @@ export class FactionScene extends Phaser.Scene {
   private dragged = () => false;
 
   init(data: { next?: 'heros' | 'deck' }) { this.next = data?.next ?? 'heros'; }
+  preload() { loadLazy(this, FACTIONS.map((f) => `faction_${f.id}`)); }   // téléphone : chargées ici seulement
 
   create() {
     this.cameras.main.fadeIn(220, 5, 6, 10);
     cover(this, 'fond_menu');
     this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.35).setDepth(-9);
-    roundButton(this, 80, HEAD_Y, '←', () => this.scene.start('menu')).setDepth(45);
+    roundButton(this, 80, HEAD_Y, '←', () => this.scene.start(this.next === 'deck' ? 'menu' : state.mode === 'campagne' && state.campaign ? 'campagne' : 'modes', state.mode === 'campagne' && HERO_BY_ID[state.campaign] && state.campaign !== 'x_eclipse' && state.campaign !== 'x_reflet' ? { faction: HERO_BY_ID[state.campaign].faction } : {})).setDepth(45);
     optionsButtons(this, W - 80, HEAD_Y);
-    header(this, { title: this.next === 'deck' ? L('Collection', 'Collection') : L('Choisis ta faction', 'Pick your faction') });
+    const foe = state.mode === 'campagne' && state.campaign ? HERO_BY_ID[state.campaign] : null;
+    const HB = header(this, { title: this.next === 'deck' ? L('Collection', 'Collection') : foe ? L(`Ta faction contre ${foe.name}`, `Your faction vs. ${foe.name}`) : L('Choisis ta faction', 'Pick your faction') });
     const row = this.add.container(0, 0);
     if (LAND) {
       // paysage : une rangée qui défile horizontalement
@@ -52,15 +71,20 @@ export class FactionScene extends Phaser.Scene {
         upd();
       }
     } else {
-      // portrait : grille de 2 colonnes qui défile verticalement, sous un bandeau fixe
-      const COLS = W >= 1300 ? 3 : 2, GAP = 40, CW = (W - GAP * (COLS + 1)) / COLS, CH = CW * 4 / 3, STEP = CH + 120;
-      const top = 280 + OY * 0.3;
+      // portrait : grille de 2 colonnes qui défile verticalement sous l'en-tête, découpée net à sa zone (clipView) ;
+      // à droite, une colonne SB pour la barre de défilement
+      const SB = 52, PAD = 34;
+      const COLS = W >= 1300 ? 3 : 2, GAP = 40, CW = (W - SB - GAP * (COLS + 1)) / COLS, CH = CW * 4 / 3, STEP = CH + 120;
+      const view = { x: 0, y: HB, w: W - SB, h: H - HB };
+      const top = Math.max(280 + OY * 0.3, HB + PAD);
       FACTIONS.forEach((f, i) => row.add(this.faction(GAP + CW / 2 + (i % COLS) * (CW + GAP), top + CH / 2 + Math.floor(i / COLS) * STEP, f.id, CW, CH, i)));
       const rows = Math.ceil(FACTIONS.length / COLS);
-      const minY = Math.min(0, H - 40 - (top + rows * STEP));
+      const fullH = top - HB + (rows - 1) * STEP + CH + 100 + PAD;   // l'accroche (2 lignes) sous la dernière rangée
+      const minY = Math.min(0, view.h - fullH);
+      clipView(this, row, view);
       const sc = dragScroll(this, 'y', minY, (v) => { row.y = v; });
       this.dragged = () => sc.moved();
-      this.add.rectangle(W / 2, (top - 30) / 2, W, top - 30, 0x0b0d14, 0.85).setDepth(5);
+      scrollBar(this, W - SB / 2 - 6, view.y + 20, view.h - 40, view.h, fullH, minY, sc.get, sc.set, 9);
     }
   }
 
@@ -86,9 +110,13 @@ export class FactionScene extends Phaser.Scene {
     const art = this.add.image(wx, wy, key, fname).setDisplaySize(ww, wh);
     const frame = this.add.image(fx + fw / 2, fy + fh / 2, frameKey).setDisplaySize(fw, fh);
     // nom dans le bandeau de parchemin du cadre (sous la fenêtre)
-    const bandTop = fy + (fh * (win.top + win.height)) / 100, bandBot = ch / 2 - ch * 0.045;
+    // bandeau mesuré sur chaque cadre (PLATE_NAME, en % de l'image) ; à défaut, entre la fenêtre et le bas du cadre
+    const band = PLATE_NAME[frameKey];
+    const bandTop = band ? fy + (fh * band[0]) / 100 : fy + (fh * (win.top + win.height)) / 100;
+    const bandBot = band ? fy + (fh * band[1]) / 100 : ch / 2 - ch * 0.045;
     const t = this.add.text(0, (bandTop + bandBot) / 2, info.name, { fontFamily: `"${info.font}", ${FONT}`, fontStyle: 'bold', fontSize: `${Math.round(cw * 0.12)}px`, color: info.color, stroke: '#1a1208', strokeThickness: 7 }).setOrigin(0.5);
-    fit(t, ww - 30, (bandBot - bandTop) * 0.85, Math.round(cw * 0.12), 12);
+    fit(t, ww - 30, (bandBot - bandTop) * 1.7, Math.round(cw * 0.12), 12);   // la boîte (montantes, jambages, contour) est bien plus haute que les lettres
+    inkCenter(t, (bandTop + bandBot) / 2);
     // accroche alignée en haut (même ligne de départ pour toutes les factions, qu'elle tienne sur une ou deux lignes)
     const d = this.add.text(0, ch / 2 + 14, info.tagline, { fontFamily: FONT_BODY, fontStyle: '800', fontSize: `${Math.round(cw * 0.075)}px`, color: '#f3ead8', align: 'center', stroke: '#0b0d14', strokeThickness: 5 }).setOrigin(0.5, 0);
     fit(d, cw + 10, 84, Math.round(cw * 0.07), 12);   // deux lignes possibles : même taille pour toutes les factions
