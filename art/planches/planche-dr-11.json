@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "dr_s_incendie",
+    "dr_s_couvaison",
+    "dr_s_reveil",
+    "dr_s_cri_du_dragon",
+    "dr_dragonnier_maitre",
+    "dr_drake_pourpre",
+    "dr_wyverne_guerre",
+    "dr_drake_cendres",
+    "dr_gardien_couvee"
+  ]
+}

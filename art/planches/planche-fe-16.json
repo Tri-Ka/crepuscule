@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "fe_s_ronde_enchantee",
+    "fe_s_cercle_fees",
+    "fe_s_jour_envers",
+    "fe_s_lanterne_magique",
+    "fe_geant_collines",
+    "fe_reine_clairiere",
+    "fe_licorne_astrale",
+    "fe_marchand_sable",
+    "fe_dame_saisons"
+  ]
+}

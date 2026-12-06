@@ -1,0 +1,12 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "dr_dragon_noir_ancestral",
+    "dr_reine_dragons",
+    "dr_dragon_primordial"
+  ]
+}

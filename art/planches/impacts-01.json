@@ -1,0 +1,1 @@
+{ "cols": 3, "rows": 3, "dir": "effets", "key": "#ff00ff", "trim": true, "inset": 0.02, "webSize": 256, "cards": ["fx_brasier", "fx_givre", "fx_ombre", "fx_feuilles", "fx_arcane", "fx_foudre", "proj_balle", "proj_crachat", "proj_fleche_feu"] }

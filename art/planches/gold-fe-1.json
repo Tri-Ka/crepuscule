@@ -1,0 +1,12 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "fe_roi_korrigans",
+    "fe_grand_papillon",
+    "fe_dame_lac"
+  ]
+}

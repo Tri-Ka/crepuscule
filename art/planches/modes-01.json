@@ -1,0 +1,1 @@
+{ "cols": 3, "rows": 2, "dir": "decor", "key": "#ff00ff", "square": false, "inset": 0.02, "trim": true, "webSize": 512, "cards": ["mode_solo", "mode_campagne", "mode_multi", "i_vaincu", "i_verrou", "i_recompense"] }

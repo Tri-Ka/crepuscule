@@ -1,0 +1,12 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "pi_anne_rouge",
+    "pi_capitaine_corsaire",
+    "pi_flibustier_roi"
+  ]
+}

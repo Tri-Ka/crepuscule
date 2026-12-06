@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "dr_x_kobold",
+    "dr_x_dragonnet",
+    "dr_x_oeuf",
+    "dr_x_wyverneau",
+    "dr_x_tresor_vivant",
+    "dr_kobold",
+    "dr_kobold_pilleur",
+    "dr_kobold_torche",
+    "dr_kobold_comptable"
+  ]
+}

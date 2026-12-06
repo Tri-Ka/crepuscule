@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "fe_papillon_empereur",
+    "fe_libellule_geante",
+    "fe_vieux_lutin_sage",
+    "fe_fee_archere",
+    "fe_chat_rieur",
+    "fe_s_retour_maison",
+    "fe_s_envol_papillons",
+    "fe_s_cauchemar",
+    "fe_s_banquet_fees"
+  ]
+}

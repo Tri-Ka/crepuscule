@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "square": false,
+  "inset": 0.01,
+  "webSize": 560,
+  "cards": [
+    "fe_vieux_bolet",
+    "fe_selena",
+    "sa_tlaloka",
+    "sa_ombok",
+    "pi_doublon",
+    "pi_bartholome"
+  ]
+}

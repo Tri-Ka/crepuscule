@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "pi_vigie_novice",
+    "pi_apprenti_canonnier",
+    "pi_singe_chapardeur",
+    "pi_marmiton",
+    "pi_matelot_ivre",
+    "pi_novice_abordage",
+    "pi_mousquetaire_recrue",
+    "pi_coq_bord",
+    "pi_pirate_nuit"
+  ]
+}

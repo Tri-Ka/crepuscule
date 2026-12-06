@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "dr_oeuf_geant",
+    "dr_drake_cuivre",
+    "dr_kobold_demolisseur",
+    "dr_dragonnier_veteran",
+    "dr_wyverne_venin",
+    "dr_drake_solitaire",
+    "dr_kobold_marchand",
+    "dr_kobold_tresorier",
+    "dr_couveuse_royale"
+  ]
+}
