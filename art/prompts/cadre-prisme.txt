@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images : un cadre de carte pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadre-prisme.png (PNG PORTRAIT au format 3:4, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : un seul cadre qui occupe toute l'image. Le fond autour du cadre ET tout l'intérieur du cadre (grande fenêtre qui couvre presque toute la carte) sont un aplat uni MAGENTA PUR (#FF00FF) ; aucune teinte rose, violette ou magenta dans le cadre lui-même. Aucun texte.
+
+Cadre PRISMATIQUE (rareté au-dessus de la carte d'or) : bordure FINE mais très précieuse (environ 5 % de la largeur sur les côtés), seule la bordure est dessinée, l'intérieur reste magenta. Matière : CRISTAL taillé et ARGENT poli — facettes de diamant le long des bords, filet intérieur argenté, coins en volutes de cristal givré, une étoile de cristal à huit branches qui dépasse au centre du bord haut, un gros diamant taillé en brillant au centre du bord bas, petits diamants aux quatre coins. Couleurs : surtout blanc, argent et bleu glacier très clair, avec seulement de fins reflets irisés cyan, jaune et vert dans les facettes (PAS de rose ni de violet, réservés au fond). Éclats de lumière en étoile sur les facettes. Ce cadre doit être nettement différent des cadres en or du jeu.
+
+STYLE : cartoon de jeu mobile, contours sombres épais, ombrage doux, rendu brillant (références de style seulement : art/planches/cadres-leg.png).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

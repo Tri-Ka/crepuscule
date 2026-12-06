@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/planches/modes-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/campagne-01.png (PNG paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor de fond. Un seul sujet par case, occupant environ 80 % de la case, entièrement à l'intérieur. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ornements dorés, ambiance crépuscule (violet et ambre).
+
+Contenu, de gauche à droite puis de haut en bas :
+1. « Chronique » : un gros livre ancien ouvert, couverture de cuir violet à coins dorés, pages jaunies, une plume d'oie plantée dans un encrier, petites étincelles magiques dorées qui s'échappent des pages.
+2. « Soleil noir » : un emblème rond d'éclipse, disque noir cerclé d'une couronne de flammes dorées et de volutes violettes, monté sur un médaillon d'or.
+3. « Champion » : une grande médaille d'or au ruban violet et or, avec en relief un soleil et une lune réunis, entourée d'une couronne de laurier.
+4. « Combat » : deux épées croisées (une lame d'acier à garde dorée, une hache-épée orc rugueuse), petites étincelles au croisement.
+5. « Parchemin » : un rouleau de parchemin à moitié déroulé, fermé d'un ruban rouge et d'un sceau de cire rouge.
+6. « Étoile » : une étoile de difficulté dorée, épaisse et brillante, avec un petit éclat de feu sur une pointe.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

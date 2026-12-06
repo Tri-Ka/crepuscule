@@ -1,0 +1,11 @@
+Génère UNE image carrée (1:1) avec ton outil de génération d'images et enregistre-la exactement à art/planches/refait-h-archer-cheval.png.
+
+C'est l'illustration de la carte « Archer à cheval » (humains). Avant tout, OUVRE ET ÉTUDIE pour copier le style à l'identique : art/humains/h_chasseuse_primes.png, art/humains/h_astrologue.png, art/humains/h_porte_pavois.png (même planche), et l'actuelle art/humains/h_archer_cheval.png (à REFAIRE : l'archer y est assis à l'envers, l'arc est tenu n'importe comment, la flèche passe du mauvais côté de l'arc, et le cheval a une tête de vache).
+
+SUJET : un archer humain (cape bleue, tunique bleue à fleur de lys dorée, comme sur l'actuelle) au galop sur un petit cheval brun, vu de profil, cheval et cavalier allant VERS LA DROITE. L'archer est correctement assis, à califourchon, jambes de part et d'autre du cheval, buste tourné vers l'arrière (gauche) dans un tir « parthe » : son bras GAUCHE tendu vers la gauche tient l'arc par sa poignée, sa main DROITE tire la corde vers sa joue, la flèche repose sur l'arc et pointe vers la GAUCHE (en arrière, vers un ennemi hors cadre). Arc et corde anatomiquement cohérents (une seule corde, la flèche sur la corde, entre l'arc et la main qui tire). Son chapeau à plume s'envole derrière. Expression concentrée et un peu crâneuse (pas de cri). Le CHEVAL ressemble vraiment à un cheval (long chanfrein, naseaux, crinière, oreilles de cheval ; pas de museau rond de vache), regard affolé et comique, au galop avec un nuage de poussière.
+
+STYLE (impératif, celui des cartes du jeu) : cartoon comique type jeu mobile casual, grosses têtes, formes rondes, contours sombres épais, couleurs vives et saturées, ombrage doux, fond de château au crépuscule violet/ambre comme les autres cartes humaines. Aucun texte, aucun cadre, image pleine jusqu'aux bords.
+
+Regarde le résultat : si l'archer est à l'envers, si l'arc/la flèche sont incohérents ou si le cheval n'a pas une vraie tête de cheval, régénère (2 essais de plus maximum).
+Ensuite crée art/planches/refait-h-archer-cheval.json contenant exactement {"cols":1,"rows":1,"cards":["h_archer_cheval"]} et lance : source ~/.nvm/nvm.sh; node slice-art.mjs art/planches/refait-h-archer-cheval.png
+Vérifie que art/humains/h_archer_cheval.png et art/web/h_archer_cheval.webp ont été remplacés. Termine par une ligne seule : FINI-ARCHER

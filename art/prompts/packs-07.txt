@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Ouvre d'abord et regarde l'image de référence art/planches/packs-04.png et art/planches/packs-06.png : ce sont des sachets de cartes (« packs ») du jeu de cartes original « Crépuscule » ; reproduis EXACTEMENT leur style, leur format de sachet (emballage scellé en haut et en bas, bords dentelés), leur taille dans la case et leur finition. Enregistre l'image exactement à art/planches/packs-07.png (PNG paysage 2:1). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : 2 cases côte à côte de même taille, séparées par une bande NOIR PUR (#000000) droite, même bande sur le pourtour. Fond de chaque case : aplat uni MAGENTA PUR (#FF00FF), sans ombre portée. Aucune teinte rose ou magenta dans le sachet. Aucun texte, aucune lettre. La case de DROITE reste entièrement magenta, vide.
+
+Case de GAUCHE : le PACK MYSTÈRE. Il doit être GÉNÉRIQUE : aucun symbole, emblème, couleur ou créature d'une faction précise (pas de soleil, crâne, feuille, marteau, flamme, aile, ancre, dragon…), car de nouvelles factions pourront s'ajouter. Sachet bleu nuit profond et violet, parsemé de petites étoiles dorées et de poussière scintillante ; au centre, un grand POINT D'INTERROGATION doré lumineux qui flotte au-dessus d'un tourbillon de lumière cosmique (galaxie miniature), avec quelques cartes à jouer dos tourné qui s'en échappent en éventail ; un sceau de cire doré marqué d'une étoile ferme le sachet ; liseré et coins dorés.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives, ombrage doux, petit reflet brillant, exactement comme les références.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

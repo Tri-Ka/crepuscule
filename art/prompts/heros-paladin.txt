@@ -1,0 +1,5 @@
+Génère UNE SEULE image avec ton outil de génération d’images. Ouvre d’abord art/web/heros_h_aube.webp et art/web/heros_h_brandon.webp : reproduis leur style de portrait buste carré de héros cartoon de jeu mobile, contours sombres épais, couleurs vives et fond peint plein cadre. Enregistre exactement à art/planches/heros-paladin.png (PNG carré, plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Haut-Paladin Solmar, humain imposant en armure ivoire et or, bannière solaire, regard fanatique, bastion derrière lui. Ambiance grave et épique, expression cartoon lisible, aucun texte, lettre, chiffre ou cadre.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

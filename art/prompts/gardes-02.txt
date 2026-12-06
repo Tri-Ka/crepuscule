@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 4 illustrations de cartes pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/gardes-02.png (PNG carré, la plus grande résolution carrée disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 2 rangées, 4 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Chaque illustration reste dans sa case. Aucun texte, aucun cadre, aucun logo.
+
+Style (garde EXACTEMENT le rendu des références, ouvre-les d'abord : art/planches/gardes-01.png, art/humains/h_roi.png) : cartoon comique de jeu mobile casual, grosse tête, petit corps, contours sombres épais, couleurs vives, fond simple aux couleurs du crépuscule (violet et ambre), petit gag visuel.
+
+Les 4 gardes de départ (un petit soldat de base, humble et un peu ridicule), de gauche à droite puis de haut en bas :
+1. Lutin de garde (Fées) : minuscule lutin aux ailes de papillon, casque en coquille de noisette, lance en épine de rose, l'air très sérieux.
+2. Garde saurien : petit homme-lézard vert au bouclier en carapace de tortue, lance en bambou, langue qui dépasse.
+3. Matelot de garde (Pirates) : petit matelot en marinière rayée bleu et blanc, bonnet rouge, balai-brosse tenu comme une arme.
+4. Garde kobold (Dragons) : minuscule kobold à museau de lézard, casque de dragon beaucoup trop grand qui lui tombe sur les yeux, petite pique.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

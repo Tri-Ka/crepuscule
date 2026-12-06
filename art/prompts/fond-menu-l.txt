@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Enregistre-la exactement à art/planches/fond-menu-l.png (PNG PAYSAGE, même format que la référence, environ 16:9, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Référence (impératif, ouvre-la et regarde-la) : art/decor/fond_menu_l.png — le fond actuel du menu du jeu. Reproduis-la À L'IDENTIQUE : même cadrage, même composition, mêmes couleurs, même ciel violet et orange, même brume au centre, même château humain à gauche (tours, bannières bleues à fleur de lys dorée), même camp orc à droite (tours en bois, crânes, palissade, braseros, tente), mêmes débris au premier plan, même style cartoon.
+
+UNE SEULE CORRECTION : sur les remparts du château à gauche, il y a des lances plantées toutes seules, debout, dont les pointes flottent les unes au-dessus des autres. SUPPRIME TOUTES CES LANCES. À leur place, des remparts normaux : créneaux de pierre et murs, rien qui dépasse. Les remparts restent VIDES : aucun soldat, aucun personnage, aucune arme (c'est le calme avant la tempête).
+
+Pas de texte. Ne change rien d'autre.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

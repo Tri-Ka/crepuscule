@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations narratives pour la 2e campagne « Les Éclats » du jeu de cartes original « Crépuscule » (fantasy, dix peuples). Enregistre-la exactement à art/planches/camp2-hist-01.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille (chacune au format paysage 3:2), séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est une petite scène peinte qui remplit TOUTE sa case (décor jusqu'aux bords, pas de marge). Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Fil rouge visuel : des ÉCLATS DE MIROIR (fragments de verre argenté aux arêtes vives, reflets froids bleu-argent) qui montrent aux héros ce qu’ils désirent, et un ennemi caché suggéré seulement par une SILHOUETTE FAITE DE MIROIR BRISÉ. Ne montre jamais de visage net pour cette silhouette.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (planches existantes de la même histoire : même rendu, même palette).
+
+
+Contenu, de gauche à droite puis de haut en bas :
+1. Au sommet d’une tour d’obsidienne, un immense disque d’éclipse se brise comme un miroir en mille éclats scintillants qui s’envolent dans un ciel violet et ambre ; le soleil, au ras de l’horizon, reprend un peu de couleur.
+2. Une pluie d’éclats de miroir étincelants qui tombent comme des étoiles filantes, très loin, au-dessus d’une carte du monde déroulée dont les bords s’effilochent ; au-delà, quatre terres inconnues s’illuminent : une clairière rose, un marais vert, un archipel bleu, une montagne rouge.
+3. Quatre petites scènes réunies en une : une fée ravie qui admire son reflet dans un éclat accroché à une fleur, un lézard saurien dans le marais qui fixe un éclat planté dans la vase, un pirate sur une plage qui déterre un éclat du sable, un petit kobold qui tire un éclat d’un tas d’or sur le flanc d’un volcan.
+4. Gros plan sur un éclat de miroir accroché au cou d’un héros par un cordon ; dans l’éclat, un reflet doré montre ce qu’il désire (un trésor, une couronne, des applaudissements) ; les yeux du héros, très écarquillés, brillent d’un reflet argenté et avide.
+5. Un voyageur vu de dos devant une vieille borne-frontière couverte de lierre, au bord de la carte connue ; au-delà, un sentier mène vers quatre lueurs lointaines (rose, verte, bleue, rouge) sous un ciel violet ; très loin, une silhouette faite de miroir brisé, minuscule, observe.
+6. Après un duel gagné : un éclat de miroir qui se fend en étoile au cou d’un héros, le reflet doré à l’intérieur qui s’éteint ; le héros baisse les yeux, soudain très doux ; des étincelles argentées retombent en pluie.
+7. Une immense salle de miroirs brisés ; au centre, dans un grand cadre vide, une silhouette entièrement faite de verre brisé se redresse, cape de miroir, couronne de pointes, bras levés, sans visage net, des centaines d’éclats flottent autour d’elle et reflètent les quatre royaumes (rose, vert, bleu, rouge).
+8. La même salle vue de loin : un grand cadre doré vide sur un piédestal, douze éclats lumineux qui flottent en cercle devant lui, une silhouette de verre brisé à peine visible dans le cadre ; au premier plan, des marches menant au cadre, vues de dos.
+9. Douze éclats de miroir qui se rejoignent en l’air en un grand miroir ovale parfait et lisse, doré, qui rayonne d’une lumière blanche et chaude ; dans le miroir, des héros qui se regardent tels qu’ils sont, souriants, entourés de leurs amis.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/planches/modes-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/nav-01.png (PNG paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor de fond. Un seul sujet par case, occupant environ 80 % de la case, entièrement à l'intérieur. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ornements dorés, ambiance crépuscule (violet et ambre).
+
+Contenu, de gauche à droite puis de haut en bas (icônes de la barre de navigation du menu, elles doivent former une famille cohérente : même épaisseur de contour, même éclairage, même taille visuelle) :
+1. « Boutique » : un coffre au trésor ouvert, bois et ferrures dorées, débordant de gemmes vertes étincelantes.
+2. « Collection » : un éventail de trois cartes à jouer fantasy vues de face, dos violets ornés d'or, la carte du milieu légèrement relevée, petites étincelles.
+3. « Classement » : une grande coupe de trophée en or sur un socle, avec une petite couronne de laurier.
+4. « Historique » : un sablier ancien à montures dorées posé sur un rouleau de parchemin.
+5. « Règles » : un gros livre fermé à couverture bleu nuit et coins dorés, une loupe dorée posée en travers.
+6. « Tutoriel » : une petite chouette sage et souriante avec un chapeau de magicien violet étoilé, qui tient une baguette.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

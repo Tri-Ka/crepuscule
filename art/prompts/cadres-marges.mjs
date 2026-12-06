@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import sharp from 'sharp';
 const out = {}, body = {};
-for (const f of fs.readdirSync('art/web').filter((f) => /^cadre_(h|o|sq|el|na|de)_.*\.webp$/.test(f)).sort()) {
+for (const f of fs.readdirSync('art/web').filter((f) => /^cadre_(h|o|sq|el|na|de|fe|sa|pi|dr)_.*\.webp$/.test(f)).sort()) {
   const { data, info } = await sharp(`art/web/${f}`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, op = (x, y) => data[(y * W + x) * 4 + 3] > 128;
   // plus grand retrait des bords gauche / droit (sur la hauteur, coins exclus) et haut / bas (sur la largeur)

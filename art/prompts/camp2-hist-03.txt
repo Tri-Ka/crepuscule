@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations narratives pour la 2e campagne « Les Éclats » du jeu de cartes original « Crépuscule » (fantasy, dix peuples). Enregistre-la exactement à art/planches/camp2-hist-03.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille (chacune au format paysage 3:2), séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est une petite scène peinte qui remplit TOUTE sa case (décor jusqu'aux bords, pas de marge). Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Fil rouge visuel : des ÉCLATS DE MIROIR (fragments de verre argenté aux arêtes vives, reflets froids bleu-argent) qui montrent aux héros ce qu’ils désirent, et un ennemi caché suggéré seulement par une SILHOUETTE FAITE DE MIROIR BRISÉ. Ne montre jamais de visage net pour cette silhouette.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (planches existantes de la même histoire : même rendu, même palette).
+Apparence des héros (ouvre ces portraits et garde leurs traits, couleurs et costumes) : art/heros/heros_fe_morgane.png, art/heros/heros_fe_titania.png, art/heros/heros_fe_pic.png.
+
+Contenu, de gauche à droite puis de haut en bas :
+1. Morgane tient l’éclat fendu au creux de sa main avec un sourire apaisé, assise sur un champignon au crépuscule, une luciole posée sur l’épaule.
+2. La reine Titania sur un trône de pétales, un éclat de miroir au front qui lui montre un royaume entier endormi et parfait ; des fées ronflent partout, en pyjama, sur des feuilles ; la reine sourit, les yeux brillants d’argent.
+3. Titania qui s’étire et ouvre grand les yeux sur son trône de pétales ; l’éclat à son front se fend en étoile ; autour d’elle, des fées commencent à bâiller.
+4. Titania tremblante qui tient son éclat fendu à l’oreille, comme pour écouter ; dans le verre, une silhouette sans bouche, faite de reflets, murmure.
+5. Dans un palais-fleur, les fées se réveillent une à une, se frottent les yeux, s’étirent ; Titania les compte sur ses doigts, soulagée ; une seule fée dort encore sur une feuille.
+6. Titania tend une petite fiole de poudre de rêve brillante au spectateur, avec un clin d’œil, devant son palais-fleur au crépuscule.
+7. Pic le lutin sur une petite scène de théâtre, un éclat dans son chapeau et d’autres dans ses manches ; dans chaque éclat, un public immense l’applaudit ; la vraie salle est vide, deux fées endormies au premier rang.
+8. Pic qui ouvre son chapeau, surpris : un éclat fendu en étoile en tombe ; son éclat d’argent s’éteint dans ses yeux ; il rit de lui-même.
+9. Pic qui dépose sur une table plusieurs éclats de miroir côte à côte : leurs arêtes s’emboîtent comme un puzzle ; il montre du doigt la forme qu’ils dessinent.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

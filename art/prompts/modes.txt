@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/decor/pack_mystere.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule » (fantasy, six peuples : humains, orcs, squelettes, elfes, nains, démons). Enregistre-la exactement à art/planches/modes-01.png (PNG paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor de fond. Un seul sujet par case, occupant environ 80 % de la case, entièrement à l'intérieur. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ornements dorés, ambiance crépuscule (violet et ambre).
+
+Contenu, de gauche à droite puis de haut en bas :
+1. « Solo » : un chevalier humain trapu et souriant, épée levée, face à un mannequin d'entraînement en paille coiffé d'un casque d'orc cabossé, sur un petit socle de pierre.
+2. « Campagne » : une carte de guerre en parchemin déroulée, avec six petits drapeaux plantés de couleurs différentes (bleu, vert-brun, os, vert feuille, bronze, rouge), un chemin pointillé rouge qui les relie, et une boussole dorée posée dans un coin.
+3. « Multijoueur » : deux poings gantés qui s'entrechoquent au centre (un gantelet d'acier bleu et un gantelet de cuir vert), étincelles dorées à l'impact.
+4. « Vaincu » : un gros sceau de cire rouge vif, rond, avec une épée et une hache croisées en relief au centre, bords de cire irréguliers, un petit ruban doré dessous.
+5. « Verrouillé » : un cadenas ancien en fer sombre avec des ornements dorés et un trou de serrure lumineux ambre, posé de face.
+6. « Récompense » : un petit coffre au trésor ouvert, débordant de gemmes violettes et de quelques cartes à jouer au dos doré, lueur dorée.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images : l'illustration de couverture de la campagne « La Couronne brisée » du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/couv-hist-orcs.png. Ne crée ni ne modifie aucun autre fichier.
+
+Cadrage (impératif) : image PAYSAGE large (format 3:2, la plus grande résolution paysage disponible), une seule scène plein cadre, sans bordure, sans cadre, sans texte, sans titre, sans logo. Elle sera affichée recadrée en bandeau très large (environ 2,2 fois plus large que haute) : garde tout l'essentiel dans la bande horizontale centrale, rien d'important tout en haut ni tout en bas.
+
+Style (original, à ne pas copier d'un jeu existant) : cartoon comique de jeu mobile casual peint, contours sombres épais, formes rondes et rebondies, couleurs vives et saturées, ombrage doux, scène riche et détaillée comme une affiche de chapitre de livre d'histoire. Ouvre et regarde les images de référence art/web/fond_menu_l.webp et art/web/mode_campagne.webp pour le rendu et la palette.
+
+Sujet : Le Khan orc Grok lève la couronne reforgée d’Ourzak, anneaux d’or rouge à runes luisantes, au sommet d’une colline ; horde immense à ses pieds, cité de l’Alliance humains et elfes en flammes au loin, esprits orcs libérés de leurs chaînes dans le ciel. Les personnages ressemblent à leurs portraits : ouvre art/heros/heros_o_grok.png. Ouvre aussi art/planches/couv-camp1.png et art/planches/couv-camp2.png. Aucun symbole religieux réel, aucune étoile à six branches.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

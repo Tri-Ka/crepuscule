@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, dans EXACTEMENT le même style que l'image de référence art/planches/factions-01.png (ouvre-la et étudie-la avant de dessiner : chaque faction y a une posture et une attitude DIFFÉRENTES). Enregistre-la exactement à art/planches/factions-04.png (PNG paysage 4:3, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : 4 panneaux verticaux de même largeur côte à côte, séparés par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Dans chaque panneau, la scène occupe les deux tiers supérieurs, puis le bas se fond en un dégradé violet très sombre et uni (comme la référence). Aucun texte, aucun logo.
+
+Style : cartoon comique de jeu mobile casual, grosses têtes, contours sombres épais, couleurs vives, ciel de crépuscule violet et ambre, personnage principal grand et expressif, quelques personnages secondaires et un décor typique derrière.
+
+IMPÉRATIF — VARIÉTÉ : les 4 personnages principaux doivent avoir des postures, des cadrages, des angles et des expressions TOUS DIFFÉRENTS. Interdit : deux personnages le bras levé, deux personnages bouche grande ouverte qui crient ou rient, deux personnages de face dans la même pose. Un seul des quatre a la bouche ouverte.
+
+Les 4 panneaux, de gauche à droite :
+1. Fées : une reine des fées espiègle vue de trois quarts, ASSISE en tailleur sur un champignon géant lumineux, qui souffle doucement une poussière d'étoiles depuis la paume de sa main vers le spectateur, sourire en coin malicieux, un œil fermé (clin d'œil), ailes translucides de libellule, lutins endormis autour d'elle, clairière sous la lune, tons lilas, turquoise et or (pas de rose vif).
+2. Sauriens : un chef homme-lézard trapu, ACCROUPI de profil à demi tourné vers nous, en train de se prélasser sur un gros rocher chaud au soleil, les yeux mi-clos, air satisfait et sournois, langue fourchue qui dépasse, lance posée à côté de lui, crête et plumes colorées, un crocodile qui somnole et une grenouille venimeuse à ses pieds, marais avec nénuphars et ruines de temple de jungle, tons vert vif, turquoise et jaune.
+3. Pirates : un capitaine pirate bedonnant à tricorne et barbe tressée, PENCHÉ EN AVANT vers le spectateur, un pied sur un coffre au trésor ouvert, qui regarde dans une longue-vue tenue à deux mains (un œil collé à la longue-vue, l'autre plissé), bouche fermée en moue concentrée, perroquet sur le tricorne, matelots derrière qui hissent une voile, pont de navire, mer au crépuscule, tons bleu marine, rouge et laiton.
+4. Dragons : un grand dragon rouge rubis trapu, ENROULÉ sur un énorme tas d'or comme un chat jaloux, la tête posée sur ses pattes avant croisées, qui serre une couronne contre lui et lance un regard méfiant de côté au spectateur, une volute de fumée qui sort des naseaux, petits kobolds au casque trop grand qui tentent de chiper une pièce en douce, caverne ouverte sur un volcan, tons rouge, or et orange.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -4,8 +4,8 @@
 import fs from 'node:fs';
 import sharp from 'sharp';
 
-const IDS = ['h', 'o', 'sq', 'el', 'na', 'de'].flatMap((f) => ['creature', 'sort'].flatMap((k) => ['', '_rare', '_leg'].map((r) => `cadre_${f}_${k}${r}`)))
-  .concat(['cadre_h_plateau', 'cadre_o_plateau', 'cadre_sq_plateau', 'cadre_el_plateau', 'cadre_na_plateau', 'cadre_de_plateau']);
+const IDS = ['h', 'o', 'sq', 'el', 'na', 'de', 'fe', 'sa', 'pi', 'dr'].flatMap((f) => ['creature', 'sort'].flatMap((k) => ['', '_rare', '_leg'].map((r) => `cadre_${f}_${k}${r}`)))
+  .concat(['cadre_h_plateau', 'cadre_o_plateau', 'cadre_sq_plateau', 'cadre_el_plateau', 'cadre_na_plateau', 'cadre_de_plateau', 'cadre_fe_plateau', 'cadre_sa_plateau', 'cadre_pi_plateau', 'cadre_dr_plateau']);
 const out = {};
 for (const id of IDS) {
   const { data, info } = await sharp(`art/ui/${id}.png`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

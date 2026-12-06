@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, dans EXACTEMENT le même style que l'image de référence art/planches/heros-01.png (ouvre-la et étudie-la avant de dessiner) : une planche de 6 portraits de héros pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/heros-04.png (PNG paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Chaque portrait remplit sa case : cadrage buste, visage grand et bien centré dans le tiers supérieur, fond simple dégradé aux couleurs de la faction. Aucun texte, aucun logo.
+
+Style : cartoon comique de jeu mobile casual, grosse tête, contours sombres épais, couleurs vives, ombrage doux, expression très marquée, personnage original.
+
+Les 6 héros, de gauche à droite puis de haut en bas :
+1. Morgane, fée du mauvais œil : petite fée boudeuse aux ailes de papillon de nuit lilas, cheveux noirs en pétard, qui fait un clin d'œil maléfique d'où sort une étincelle violette, chaton noir ailé sur l'épaule.
+2. Titania, reine des fées : reine fée rayonnante aux grandes ailes irisées, couronne de fleurs, cheveux turquoise, qui souffle de la poussière dorée scintillante dans sa paume avec un sourire malicieux.
+3. Pic, lutin illusionniste : lutin espiègle au grand chapeau pointu étoilé et cape de magicien, qui fait disparaître une carte dans sa manche, sourire jusqu'aux oreilles.
+4. Sssak, chasseur de venin : homme-lézard vert vif à crête jaune, peinture de guerre, sarbacane en bambou à la main, langue fourchue qui dépasse, regard rusé.
+5. Vieille Écaille, gardienne du marais : très vieille tortue-saurienne ridée à carapace moussue, lunettes rondes, bâton noueux fleuri, qui se chauffe au soleil d'un air béat.
+6. Ixa, chamane de la mue : chamane lézard turquoise en parure de plumes et d'os, qui sort d'une vieille peau comme d'un manteau, mains lumineuses de soin vert.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

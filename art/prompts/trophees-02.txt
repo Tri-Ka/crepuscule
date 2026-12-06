@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style des icônes de la référence art/planches/badges-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/trophees-02.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 75 % de la hauteur de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants (même rendu que la référence).
+
+Ce sont des TROPHÉES PERSONNALISÉS, un par héros vaincu en campagne. Chaque trophée : une coupe ou une statuette en or et bronze, posée sur un socle de bois sombre et de métal doré, avec une petite plaque vierge (sans inscription) ; le haut du trophée représente en sculpture dorée le motif signature du héros indiqué (pour t'aider, son portrait est dans art/web/heros_<id>.webp ; ouvre ceux que tu veux). Les socles ont tous la même taille et la même hauteur de base, pour être alignés sur une étagère. Chaque trophée doit être immédiatement reconnaissable et différent des autres, avec une touche de la couleur de la faction (émail, gemmes, ruban).
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. Sylwen, archère des cimes elfe (portrait : art/web/heros_el_sylwen.webp) : un arc de lune et une flèche argentée.
+2. Faelar, druide elfe (portrait : art/web/heros_el_faelar.webp) : un bâton noueux où pousse une jeune pousse lumineuse.
+3. Ilyra, reine des elfes (portrait : art/web/heros_el_ilyra.webp) : un diadème de feuilles et un sceptre de cristal vert.
+4. Durgan, haut-roi nain (portrait : art/web/heros_na_durgan.webp) : une couronne massive et un marteau de guerre runique.
+5. Brunhilde, maîtresse de forge naine (portrait : art/web/heros_na_brunhilde.webp) : une enclume et un marteau de forge rougeoyant.
+6. Helga, canonnière naine (portrait : art/web/heros_na_helga.webp) : un petit mortier de bronze et des boulets.
+7. Malva, démoniste (portrait : art/web/heros_de_malva.webp) : un cercle d'invocation et une bougie à flamme verte.
+8. Azrak, seigneur des abîmes (portrait : art/web/heros_de_azrak.webp) : deux cornes noires et une épée de flammes.
+9. Vesper, reine des succubes (portrait : art/web/heros_de_vesper.webp) : un éventail de flammes et une petite couronne cornue.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

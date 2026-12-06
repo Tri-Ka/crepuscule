@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux cadres de carte pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-prisme-2.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : 2 cases PORTRAIT côte à côte au format 3:4, séparées par une bande NOIR PUR (#000000) droite, même bande noire sur le pourtour. Chaque cadre occupe toute sa case. Le fond autour du cadre ET tout l'intérieur du cadre (grande fenêtre qui couvre presque toute la carte) sont un aplat uni MAGENTA PUR (#FF00FF) ; aucune teinte rose, violette ou magenta dans les cadres eux-mêmes. Aucun texte.
+
+Ce sont des cadres PRISMATIQUES, la rareté la plus haute du jeu (au-dessus de l'or) : bordures FINES mais très précieuses (environ 5 % de la largeur sur les côtés), seule la bordure est dessinée, l'intérieur reste magenta. Matière commune aux deux : DIAMANT et CRISTAL taillé, facettes étincelantes, ARGENT poli ; couleurs surtout blanc, argent et bleu glacier très clair, avec de fins reflets irisés cyan, jaune et vert dans les facettes (PAS de rose ni de violet, réservés au fond) ; éclats de lumière en étoile. Aucun or. Chaque cadre porte le style de SA faction :
+1. Cadre prismatique SQUELETTES : crânes et os croisés en cristal, crâne couronné en diamant au centre du bord haut, cage thoracique de cristal au centre du bord bas, chandelles.
+2. Cadre prismatique ELFES : feuilles, lianes et branches de cristal, croissant de lune en diamant au centre du bord haut, fleur de cristal au centre du bord bas.
+
+STYLE : cartoon de jeu mobile, contours sombres épais, ombrage doux, rendu brillant. Référence de matière (le cadre prismatique générique déjà fait) : art/ui/cadre_prisme.png — même famille, mais motifs propres à chaque faction.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

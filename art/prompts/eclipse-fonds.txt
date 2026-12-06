@@ -1,0 +1,10 @@
+Génère 2 images avec ton outil de génération d'images (une image par fichier) pour le jeu de cartes original « Crépuscule », et enregistre chacune EXACTEMENT au chemin indiqué. Ne crée ni ne modifie aucun autre fichier.
+
+Style : cartoon comique de jeu mobile casual peint (même style que les images de référence art/web/fond_menu_l.webp et art/web/heros_h_aube.webp, ouvre-les pour les regarder), contours sombres épais, couleurs vives, ombrage doux, ambiance crépuscule violet et ambre. Ce sont des fonds d'écran : centre calme et sombre pour que du texte reste lisible par-dessus, détails sur les bords. Aucun texte, aucune lettre, aucun personnage, aucune interface dessinée.
+
+Sujet : le rebondissement final de la campagne. Le soleil devient noir : une immense éclipse solaire (disque noir cerclé d'une couronne de lumière dorée et de flammes violettes) domine un ciel violet presque nuit, au-dessus d'un paysage où l'on devine, au loin et en silhouettes, les six royaumes (un château, un campement orc, un cimetière, une forêt, une montagne-forge, un volcan). Des fils de lumière violette, comme ceux d'une marionnettiste, descendent de l'éclipse vers chaque royaume. Ambiance inquiétante mais toujours cartoon, pas gore.
+
+1. art/decor/src/fond_eclipse_l.png — PAYSAGE 16:9 (éclipse en haut au centre).
+2. art/decor/src/fond_eclipse.png — PORTRAIT 2:3 (éclipse en haut).
+
+À la fin, liste les 2 chemins écrits avec dimensions et taille.

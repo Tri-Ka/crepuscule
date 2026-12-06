@@ -1,0 +1,5 @@
+Génère UNE SEULE image avec ton outil de génération d'images (édition d'une image existante). Enregistre-la exactement à art/planches/prisme-etienne-haut.png (PNG PORTRAIT au format 3:4, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Image de départ (regarde-la) : art/ref/etienne-final.png. Refais EXACTEMENT la même illustration (mêmes personnages, mêmes poses, mêmes couleurs, même style, rien de changé), mais très LÉGÈREMENT décalée vers le bas : toute la scène descend d'environ 10 % seulement de la hauteur, et ces 10 % en haut sont complétés de façon continue par le ciel de nuit de la scène (pleine lune, chauves-souris, flèches gothiques du château, étoiles). IMPÉRATIF : les TROIS visages (le comte, la petite squelette blonde et le petit squelette) restent ENTIÈREMENT dans la MOITIÉ SUPÉRIEURE de l'image, bien visibles ; le visage de la petite squelette blonde doit se trouver au-dessus de 50 % de la hauteur. Le bas peut être un peu rogné. Aucun texte, aucun cadre.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images : le logo du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/logo-sans-armes.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Référence (impératif, ouvre-la et regarde-la) : art/decor/logo.png — le logo actuel. Garde À L'IDENTIQUE le mot « Crépuscule » (lettres de métal argenté biseauté, même police, même accent, orthographe exacte : C-r-é-p-u-s-c-u-l-e), même taille.
+
+SUPPRIME l'épée et la hache : plus aucune arme, plus aucune étincelle d'impact.
+
+DERRIÈRE le mot, une grande ÉCLIPSE TOTALE, vue de face, PARFAITEMENT RONDE (un cercle parfait, pas un ovale) : la lune est un disque VIOLET très sombre (violet nuit, avec un léger dégradé plus clair vers le bord et quelques cratères discrets, mais qui reste un disque plat et rond, pas une boule ni un œuf), bordé d'un fin anneau de lumière blanche éclatante ; juste autour, un HALO VIOLET lumineux (violet électrique, comme l'ambiance crépuscule du jeu), puis une couronne de flammes dorées et ambre régulières tout autour du cercle, et un petit éclat de lumière blanche sur le bord en haut à droite. Référence de l'éclipse du jeu pour les couleurs (regarde-la) : art/decor/fx_eclipse.png. Son diamètre fait environ 75 % de la hauteur du logo ; le mot passe devant, à peu près au tiers inférieur du disque. Ça doit se lire immédiatement comme une éclipse de soleil, rien qui fasse penser à un œuf.
+
+Fond : un aplat uni MAGENTA PUR (#FF00FF) partout autour du logo, sans dégradé, sans ombre portée, sans décor ; aucune teinte rose ou magenta dans le logo lui-même. Aucun autre texte.
+
+Style : cartoon de jeu mobile, contours sombres épais, rendu brillant, comme le logo actuel.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

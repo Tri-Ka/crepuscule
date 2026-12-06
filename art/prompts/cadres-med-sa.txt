@@ -1,0 +1,12 @@
+Génère UNE SEULE image avec ton outil de génération d'images : trois cadres de carte de CRÉATURE pour la faction des SAURIENS du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-med-sa.png (PNG PAYSAGE, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 1 rangée(s), cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Chaque cadre occupe toute sa case (de bord à bord) avec des coins légèrement arrondis. Le fond autour du cadre ET la FENÊTRE d'illustration sont un aplat uni MAGENTA PUR (#FF00FF) ; aucune teinte rose ou magenta dans les cadres. Aucun texte, aucune lettre. Le bandeau du nom et l'encart de texte sont du PARCHEMIN CLAIR, uni et VIDE (beige crème), bien lisible, comme sur les références.
+
+RÉFÉRENCE DE DISPOSITION (impérative) : ouvre art/planches/cadres-med-o.png (et, pour le niveau de finition, art/planches/cadres-04.png). Reprends EXACTEMENT la même géométrie : même format de carte, fenêtre d'illustration en haut occupant environ 55 % de la hauteur avec coins arrondis, bandeau de nom vierge juste dessous, grand encart de texte vierge en bas, ornement central en bas, et sur le bord HAUT, à environ 30 % de la largeur depuis la gauche, un petit MÉDAILLON ROND serti (anneau doré, diamètre ≈ 13 % de la largeur de la carte) dont le centre est un disque très sombre, uni et VIDE, à cheval sur la bordure haute et la fenêtre. Ne reprends PAS les matériaux ni les ornements de la référence : dessine un cadre NEUF dans les matériaux ci-dessous.
+
+Matériaux de la faction : bois sombre de mangrove aux racines noueuses, os, dents pointues, écailles vertes, pierre de temple de jungle moussue, plumes colorées accrochées aux coins.
+Ordre, de gauche à droite : 1. créature CLASSIQUE (sobre) ; 2. créature RARE : même base mais avec des incrustations de JADE vert translucide, plus de plumes et de dents ; 3. créature LÉGENDAIRE : or ancien et jade, crâne de saurien DORÉ (crocs, orbites sombres) au sommet, plumes dorées, écailles dorées.
+
+STYLE : cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux, finition et niveau de détail IDENTIQUES aux cadres de référence. Le cadre doit être entièrement original et propre à la faction (pas une simple recoloration de la référence : motifs, ornements et matériaux sont ceux de la faction).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

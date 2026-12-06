@@ -1,0 +1,18 @@
+Génère une seule planche 3×3 pour « La cloche et la digue », à enregistrer dans art/planches/histoire-humains.png. Ne génère aucun texte, lettre, chiffre ou bulle. Neuf cases paysage 3:2 égales, bandes noires uniformes entre les cases et sur le pourtour, décor jusqu'aux bords.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Références de style à ouvrir : art/planches/camp2-hist-01.png et art/planches/couv-camp1.png.
+Fil rouge visuel : Hautemure, forteresse humaine aux bannières bleu et or, assiégée par des orcs et des morts-vivants ; flammes, cendres, forêt elfique et ciel violet et ambre.
+
+Plans larges avec décors riches et détaillés plutôt que gros plans de bustes ; poses, actions, expressions et cadrages différents dans chaque case. Aucune pose, aucun cadrage ni aucune expression ne se répète d’une case à l’autre. Au plus une case avec un personnage qui crie. Aucun symbole religieux réel, aucune étoile à six branches.
+De gauche à droite puis de haut en bas :
+1. Hautemure encerclée de hordes orques et de morts-vivants, réfugiés derrière les murs.
+2. Remparts fissurés, défenseurs épuisés, général humain Varn respecté au milieu des soldats.
+3. Sortie nocturne : des volontaires ouvrent la porte pour laisser partir le héros.
+4. La brèche se referme, les volontaires résistent aux orcs sur les murs.
+5. Le héros traverse un champ de bataille où les morts retombent, forêt au loin.
+6. Les elfes rassemblent leurs archers dans la forêt tandis que le héros repart.
+7. Maître Flèche révèle la trahison ; Hautemure brûle à l'horizon.
+8. Les elfes et les défenseurs repoussent les assiégeants, aube sur la ville sauvée.
+9. Scène supplémentaire de fin : Dans la ville sauvée à l’aube, habitants et défenseurs reconstruisent ensemble les remparts tandis que les archers elfes repartent vers la forêt.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier. Ne crée ni ne modifie aucun autre fichier.

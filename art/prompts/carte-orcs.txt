@@ -1,0 +1,14 @@
+Génère 2 images avec ton outil de génération d'images (une image par fichier) pour le mode campagne du jeu de cartes original « Crépuscule », et enregistre chacune EXACTEMENT au chemin indiqué. Ne crée ni ne modifie aucun autre fichier.
+
+Style : cartoon comique de jeu mobile casual peint (même style que les images de référence art/web/fond_menu_l.webp et art/web/heros_h_aube.webp, ouvre-les pour les regarder), contours sombres épais, couleurs vives et saturées, ombrage doux, lumière de fin de journée.
+
+Sujet : une belle carte illustrée de le territoire des Orcs : steppe rocailleuse ocre et brune, canyons, totems d'os, feux de camp, fumées de guerre. Vue plongeante de 3/4, comme la carte de monde d'un jeu mobile où les niveaux se suivent le long d'un chemin. Un chemin de terre sinueux et bien visible, bordé de petites pierres, traverse la carte et relie trois lieux remarquables, chacun sur une petite esplanade dégagée :
+- lieu 1 : une arène de combat en pieux et peaux avec gros tambours de guerre (repaire de Grok le Furieux) ;
+- lieu 2 : un atelier gobelin bricolé en tôles rouillées, avec cheminées, engrenages et petites explosions comiques (repaire de Zog le Bricoleur) ;
+- lieu 3 : une hutte de chamane au bord d'un marais vert empoisonné, avec serpents et chaudrons fumants (repaire de Mère Vipère).
+Chaque lieu est bien distinct et lisible de loin. Aucun personnage, aucun texte, aucune lettre, aucun chiffre, aucune interface, aucun cadre ni bordure.
+
+1. art/decor/src/carte_orcs_l.png — PAYSAGE 16:9 (la plus grande résolution paysage disponible). Le chemin part du bas à gauche et monte vers le haut à droite : lieu 1 vers (20 % de la largeur, 70 % de la hauteur), lieu 2 vers le centre (50 %, 50 %), lieu 3 vers (80 %, 28 %).
+2. art/decor/src/carte_orcs.png — PORTRAIT 2:3. Le chemin part du bas et monte en lacets : lieu 1 vers (35 % de la largeur, 78 % de la hauteur), lieu 2 vers (65 %, 52 %), lieu 3 vers (40 %, 25 %).
+
+À la fin, liste les 2 chemins écrits avec dimensions et taille.

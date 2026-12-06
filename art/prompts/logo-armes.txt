@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Enregistre-la exactement à art/planches/logo-armes.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Référence (impératif, ouvre-la et regarde-la) : art/planches/old/logo-avant-eclipse.png — le logo du jeu. Reproduis À L'IDENTIQUE UNIQUEMENT les deux armes croisées : l'épée (garde dorée, pommeau à tête de lion, fusée bleue, lame d'acier) et la hache (manche en bois avec lanières de cuir, crâne et crocs suspendus, lame rouillée), mêmes formes, mêmes couleurs, même position, même taille, même croisement en X, avec la petite étincelle d'impact au croisement.
+
+SUPPRIME complètement le mot « Crépuscule » : AUCUNE lettre, aucun texte. Les parties des armes qui étaient cachées derrière le mot doivent être dessinées en entier (lames et manches continus).
+
+Fond : un aplat uni MAGENTA PUR (#FF00FF) partout, sans dégradé, sans ombre portée, sans décor ; aucune teinte rose ou magenta dans les armes.
+
+Style : cartoon de jeu mobile, contours sombres épais, rendu brillant, comme le logo actuel.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

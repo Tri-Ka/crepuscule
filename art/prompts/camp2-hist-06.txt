@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations narratives pour la 2e campagne « Les Éclats » du jeu de cartes original « Crépuscule » (fantasy, dix peuples). Enregistre-la exactement à art/planches/camp2-hist-06.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille (chacune au format paysage 3:2), séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est une petite scène peinte qui remplit TOUTE sa case (décor jusqu'aux bords, pas de marge). Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Fil rouge visuel : des ÉCLATS DE MIROIR (fragments de verre argenté aux arêtes vives, reflets froids bleu-argent) qui montrent aux héros ce qu’ils désirent, et un ennemi caché suggéré seulement par une SILHOUETTE FAITE DE MIROIR BRISÉ. Ne montre jamais de visage net pour cette silhouette.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (planches existantes de la même histoire : même rendu, même palette).
+Apparence des héros (ouvre ces portraits et garde leurs traits, couleurs et costumes) : art/heros/heros_sa_ixa.png, art/heros/heros_pi_barbe_grise.png, art/heros/heros_pi_anne.png, art/heros/heros_pi_borgne.png.
+
+Contenu, de gauche à droite puis de haut en bas :
+1. Dans une vieille peau de mue transparente, un petit éclat de miroir collé ; Ixa le tient entre deux doigts et le regarde avec sérieux.
+2. Au milieu du village, une immense peau de mue transparente ; des enfants sauriens la portent comme un manteau de fantôme en riant.
+3. Dans la peau abandonnée, un cordon d’argent qui monte vers le ciel comme le fil d’un cerf-volant très lointain.
+4. Le marais libéré : sauriens qui se prélassent au soleil et dorment à la nuit tombante dans des hamacs, lampions doux ; au loin, quelques éclats scintillent encore au-dessus d’autres terres.
+5. L’archipel des Pirates sous un ciel violet : port de bois, navires amarrés, pirates qui se disputent près d’un éclat tombé dans la rade, mouettes qui s’enfuient.
+6. Trois scènes réunies : Barbe-Grise qui contemple un galion d’or imaginaire sur son vieux rafiot qui prend l’eau, Anne la Rouge assise sur un coffre débordant de pièces qu’elle compte seule, le Borgne un éclat dans son bandeau qui tire au canon sur tout ce qu’il voit.
+7. Les mouettes qui désertent le port en bloc, en volée désordonnée, pendant que des équipages se disputent sur les quais pour un bout de verre scintillant.
+8. Barbe-Grise à la barre d’un vieux rafiot qui prend l’eau, son éclat de miroir au cou dans lequel il voit un galion d’or et cent vaisseaux ; son équipage affamé écope derrière lui.
+9. Barbe-Grise qui regarde le rafiot autour de lui, effaré, tricorne de travers ; l’éclat à son cou se fend en étoile.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

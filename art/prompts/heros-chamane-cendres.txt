@@ -1,0 +1,7 @@
+Génère UNE SEULE image avec ton outil de génération d’images. Ouvre d’abord art/web/heros_o_zog.webp et art/web/heros_h_brandon.webp : reproduis leur style de portrait buste carré de héros cartoon de jeu mobile, contours sombres épais, couleurs vives et fond peint plein cadre. Enregistre exactement à art/planches/heros-chamane-cendres.png (PNG carré, plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+STYLE (impératif) : cartoon comique de jeu mobile casual, personnages à GROSSE TÊTE et corps trapu, formes rondes et simples, contours sombres épais, couleurs vives en aplats avec ombrage simple, expressions très marquées et un peu comiques, petit gag visuel quand c’est possible, décors simplifiés lisibles, ciels crépuscule violet/ambre. INTERDIT : rendu réaliste, peinture détaillée, visages réalistes, anatomie réaliste, textures fines, éclairage cinématographique photoréaliste.
+
+Chamane des cendres, orque âgée au visage marqué, collier de braises, bâton noueux, regard résolu, steppe renaissante derrière elle. Ambiance grave et épique, expression cartoon lisible, aucun texte, lettre, chiffre ou cadre.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,13 @@
+Génère UNE SEULE image : une planche de trophées pour le jeu original « Crépuscule », à enregistrer dans art/planches/histoire-orcs-2.png (PNG carré, plus grande résolution disponible).
+
+Mise en page impérative : grille stricte de 3 colonnes × 2 rangées, 6 cases égales, séparées par une bande NOIR PUR (#000000) droite, avec la même bande sur le pourtour. Fond de CHAQUE case en aplat uni MAGENTA PUR (#FF00FF), sans dégradé, ombre portée ni décor. Un seul trophée centré par case, environ 75 % de sa hauteur, entièrement à l'intérieur avec marge. Aucune teinte rose ou magenta dans les sujets. Aucun texte, lettre ou chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, comme les icônes de art/planches/badges-01.png. Trophées personnalisés de « La Couronne brisée » : sculpture en or et bronze sur socle de bois sombre et métal doré, petite plaque vierge, socles de taille et hauteur identiques, accents rouge sombre et os.
+
+De gauche à droite puis de haut en bas :
+1. tr_hist_orcs_1 : anneau du baron sur coussin sculpté.
+2. tr_hist_orcs_2 : arbre d'argent calciné et flèche elfe.
+3. tr_hist_orcs_3 : porte de forteresse brisée et anneau du seigneur.
+4. tr_hist_orcs_4 : dague elfe et anneau corrompu aux volutes spectrales.
+5. tr_hist_orcs_5 : couronne reforgée sur le heaume du Haut-Paladin Solmar.
+6. tr_hist_orcs_reserve : casque orc, cor et anneau runique.

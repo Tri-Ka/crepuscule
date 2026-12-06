@@ -1,0 +1,10 @@
+Génère 2 images avec ton outil de génération d'images (une image par fichier) pour l'écran « Profil et hauts faits » du jeu de cartes original « Crépuscule » (fantasy, dix peuples), et enregistre chacune EXACTEMENT au chemin indiqué. Ne crée ni ne modifie aucun autre fichier.
+
+Style : cartoon comique de jeu mobile casual peint (même style que les images de référence art/web/fond_menu_l.webp et art/web/fond_campagne_l.webp, ouvre-les pour les regarder), contours sombres épais, couleurs vives, ombrage doux, ambiance crépuscule violet et ambre. Ce sont des fonds d'écran : on posera par-dessus une fiche de joueur et une grille de médailles, donc le centre doit rester calme, sombre et peu contrasté, les détails sur les bords. Aucun texte, aucune lettre, aucun personnage, aucune interface dessinée.
+
+Sujet : une salle des trophées dans une tour de château, le soir. Murs de pierre chaude, grandes bannières violettes et dorées suspendues, étagères de bois sombre chargées de coupes, de médailles sur coussins de velours, de boucliers accrochés, d'épées croisées, de petites statues de dragons et de fées, d'un coffre ouvert plein de gemmes vertes. Torches et chandeliers dorés aux bords, poussière dorée qui flotte dans la lumière. Le centre est un grand mur de pierre en pénombre douce.
+
+1. art/decor/src/fond_profil_l.png — PAYSAGE 16:9 (la plus grande résolution paysage disponible).
+2. art/decor/src/fond_profil.png — PORTRAIT 2:3 (même salle recomposée en hauteur, étagères sur les côtés et en bas).
+
+À la fin, liste les 2 chemins écrits avec dimensions et taille.

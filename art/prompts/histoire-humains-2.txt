@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style des icônes de la référence art/planches/badges-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/histoire-humains-2.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 75 % de la hauteur de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants (même rendu que la référence).
+
+Ce sont des TROPHÉES PERSONNALISÉS, un par chapitre de la campagne des Humains « Le Siège de Hautemure ». Chaque trophée : une coupe ou une statuette en or et bronze, posée sur un socle de bois sombre et de métal doré, avec une petite plaque vierge (sans inscription); le haut du trophée représente en sculpture dorée le motif du chapitre indiqué. Les socles ont tous la même taille et la même hauteur de base, pour être alignés sur une étagère. Chaque trophée doit être immédiatement reconnaissable et différent des autres, avec une touche de la couleur de la faction (émail, gemmes, ruban).
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. La sortie de nuit : une porte fortifiée ouverte sous un croissant de lune, une épée dressée.
+2. Les terres mortes : un casque brisé et une main squelettique sur un champ de bataille.
+3. La forêt fermée : un arc elfique et une branche feuillue entrelacés.
+4. Le retour et la trahison : une arbalète croisée avec un sceau royal fissuré.
+5. Les remparts en feu : une couronne devant un rempart en flammes, une chaîne brisée, rubans bleu nuit.
+6. Trophée de réserve : une tour de Hautemure et un bouclier.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

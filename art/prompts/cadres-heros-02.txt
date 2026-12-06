@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-heros-02.png (PNG CARRÉ 1:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+RÉFÉRENCE IMPÉRATIVE : ouvre art/planches/cadres-heros-01.png et reproduis exactement le même style, la même forme, les mêmes proportions et la même mise en page de cadre (cadre carré symétrique, fenêtre intérieure carrée ≈ 72 % de la largeur, ornement plus grand centré en haut, ornements aux quatre coins) mais avec de NOUVEAUX matériaux.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, même bande sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), et la fenêtre intérieure de chaque cadre est aussi MAGENTA PUR. Aucune teinte rose ou magenta dans les cadres. Aucun texte. Cadre centré, occupant environ 90 % de sa case.
+
+Cases 1 à 4 : des CADRES DE PORTRAIT de héros :
+1. Fées : bois clair de saule tressé de lianes fleuries roses et blanches, ailes de libellule translucides sur les côtés, cristaux lilas et turquoise aux quatre coins, petit champignon à pois et grand cristal turquoise en haut.
+2. Sauriens : bois de mangrove et pierre de temple de jungle moussue, os et dents aux coins, écailles vertes, plumes colorées, crâne de saurien en haut.
+3. Pirates : bois de navire goudronné cerclé de laiton, rivets de cuivre, cordages noués, gouvernail en haut, ancres aux coins, bleu marine et laiton.
+4. Dragons : pierre volcanique avec veines de lave orange, écailles rouge-orangé, cornes et griffes aux coins, tête de dragon cornue dorée en haut, touches d'or.
+
+Cases 5 à 9 : VIDES (aplat magenta uni).
+
+STYLE : cartoon de jeu mobile, contours sombres épais, aplats vifs, ombrage doux, identique à la référence.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images, dans EXACTEMENT le même style que l'image de référence art/planches/factions-01.png (ouvre-la et étudie-la avant de dessiner) : une planche de 4 illustrations verticales de factions pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/factions-03.png (PNG paysage 4:3, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : 4 panneaux verticaux de même largeur côte à côte, séparés par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Dans chaque panneau, la scène occupe les deux tiers supérieurs, puis le bas se fond en un dégradé violet très sombre et uni (comme la référence). Aucun texte, aucun logo.
+
+Style : cartoon comique de jeu mobile casual, grosses têtes, contours sombres épais, couleurs vives, ciel de crépuscule violet et ambre, personnage principal grand et expressif au centre, quelques personnages secondaires et un décor typique derrière.
+
+Les 4 panneaux, de gauche à droite :
+1. Fées : une reine des fées espiègle aux ailes translucides et à la baguette étoilée, entourée de lutins et de lucioles, champignons géants et fleurs lumineuses, clairière sous la lune, tons rose, lilas et turquoise.
+2. Sauriens : un chef homme-lézard trapu à crête colorée et parure de plumes, lance en bois levée, un crocodile et une grenouille venimeuse à ses pieds, marais ensoleillé avec nénuphars et roseaux, tons vert vif, turquoise et jaune.
+3. Pirates : un capitaine pirate bedonnant à tricorne et barbe tressée, sabre levé, perroquet sur l'épaule, matelots hilares derrière, pont de navire, voiles, coffre au trésor qui déborde, mer au crépuscule, tons bleu, rouge et or.
+4. Dragons : un grand dragon rouge rubis trapu et rond qui crache une flamme vers le ciel, perché sur un tas d'or, deux petits kobolds au casque trop grand qui l'acclament, montagne volcanique, tons rouge, or et orange.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

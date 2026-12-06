@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style des images de référence art/decor/mode_solo.png et art/decor/mode_campagne.png (ouvre-les pour les regarder) : une illustration pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/mode-defi.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Fond : un aplat uni MAGENTA PUR (#FF00FF) sur toute l'image, sans dégradé, sans ombre portée, sans décor ; la même bande NOIR PUR (#000000) fine et droite sur le pourtour. Un seul sujet, centré, occupant environ 80 % de l'image, entièrement à l'intérieur. Aucune teinte rose ou magenta dans le sujet. Aucun texte, aucune lettre, aucun chiffre.
+
+Sujet : « Défis » : un gant de chevalier en acier jeté au sol devant une pile de trois cartes à jouer au dos doré, éventail de cartes ; au-dessus, une petite couronne de laurier dorée avec trois étoiles (bronze, argent, or). Étincelles dorées.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ornements dorés, ambiance crépuscule (violet et ambre). Original.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

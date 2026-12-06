@@ -1,0 +1,14 @@
+Génère 2 images avec ton outil de génération d'images (une image par fichier) pour le mode campagne du jeu de cartes original « Crépuscule », et enregistre chacune EXACTEMENT au chemin indiqué. Ne crée ni ne modifie aucun autre fichier.
+
+Style : cartoon comique de jeu mobile casual peint (même style que les images de référence art/web/fond_menu_l.webp et art/web/heros_h_aube.webp, ouvre-les pour les regarder), contours sombres épais, couleurs vives et saturées, ombrage doux, lumière de fin de journée.
+
+Sujet : une belle carte illustrée du royaume des Sauriens : marais brumeux et chaud : lagune verte, racines de palétuviers, nénuphars géants, huttes sur pilotis, ponts de bois et de racines, temples de pierre moussue, soleil bas orangé. Vue plongeante de 3/4, comme la carte de monde d'un jeu mobile où les niveaux se suivent le long d'un chemin. Un chemin sinueux et bien visible, bordé de petites pierres, traverse la carte et relie trois lieux remarquables, chacun sur une petite esplanade dégagée :
+- lieu 1 : un affût de chasse dans les roseaux, plateforme de bois avec sarbacanes, crânes de proies et filets (repaire du chasseur Sssak) ;
+- lieu 2 : un grand rocher plat et chaud, baigné de soleil au milieu du marais, avec une hutte de pierre et des lézards qui dorment autour (repaire de Vieille Écaille) ;
+- lieu 3 : une cabane en spirale ornée de peaux de mue suspendues, fumée parfumée et pots de pommade (repaire d’Ixa la chamane).
+Chaque lieu est bien distinct et lisible de loin. Quelques éclats de miroir argentés plantés ici et là dans le décor. Aucun personnage, aucun texte, aucune lettre, aucun chiffre, aucune interface, aucun cadre ni bordure.
+
+1. art/decor/src/carte_sauriens_l.png — PAYSAGE 16:9 (la plus grande résolution paysage disponible). Le chemin part du bas à gauche et monte vers le haut à droite : lieu 1 vers (18 % de la largeur, 74 % de la hauteur), lieu 2 vers le centre (50 %, 50 %), lieu 3 vers (82 %, 28 %).
+2. art/decor/src/carte_sauriens.png — PORTRAIT 2:3. Le chemin part du bas et monte en lacets : lieu 1 vers (32 % de la largeur, 78 % de la hauteur), lieu 2 vers (68 %, 55 %), lieu 3 vers (38 %, 28 %).
+
+À la fin, liste les 2 chemins écrits avec dimensions et taille.

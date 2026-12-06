@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images : un élément d'interface pour le jeu de cartes original « Crépuscule » (médiéval-fantastique). Enregistre-la exactement à art/planches/presentoir.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Le fond est un aplat uni MAGENTA PUR (#FF00FF), sans aucune teinte rose ou magenta dans l'objet. Aucun texte.
+
+Objet : le SOCLE d'un présentoir de musée royal, vu de face, centré, qui occupe toute la largeur : un socle large et bas en bois sombre sculpté cerclé d'OR, avec un coussin de velours rouge bordeaux sur le dessus et une fente dorée au milieu où une carte à jouer viendra se poser debout (la carte elle-même N'EST PAS dessinée : laisser le dessus du coussin vide) ; deux petites griffes dorées de part et d'autre de la fente pour tenir la carte ; sur la face avant, une petite plaque dorée vierge (sans texte) entourée de volutes ; deux petites gemmes aux coins ; pieds en pattes de lion dorées. L'objet occupe le tiers inférieur de l'image ; tout le reste au-dessus est magenta.
+
+STYLE : cartoon de jeu mobile, contours sombres épais, ombrage doux, rendu brillant (références : art/ui/cadre_or.png, art/web/plaque_titre.webp).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

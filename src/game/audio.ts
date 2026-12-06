@@ -100,7 +100,7 @@ type Track = 'menu' | 'battle' | 'victory' | 'defeat';
 const FILES: Record<Track, string[]> = {
   // bande-son originale (générée avec Suno) : menus doux (taverne, château, forêt…) ; bataille orchestrale rythmée
   menu: ['musique_menu1', 'musique_menu2', 'musique_menu3', 'musique_menu4', 'musique_menu5'],
-  battle: ['musique_bataille1', 'musique_bataille2', 'musique_bataille3', 'musique_bataille4'],
+  battle: ['musique_bataille1', 'musique_bataille2', 'musique_bataille3', 'musique_bataille4', 'musique_bataille5'],
   victory: ['musique_victoire'],
   defeat: ['musique_defaite'],
 };

@@ -1,0 +1,18 @@
+Génère une seule planche 3×3 pour « La Couronne brisée », à enregistrer dans art/planches/histoire-orcs.png. Ne génère aucun texte, lettre, chiffre ou bulle. Neuf cases paysage 3:2 égales, bandes noires uniformes entre les cases et sur le pourtour, décor jusqu'aux bords.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Références de style à ouvrir : art/planches/camp2-hist-01.png et art/planches/couv-camp1.png.
+Fil rouge visuel : anneaux d'or rouge gravés de runes orques qui luisent, Couronne de Ourzak brisée puis reforgée, chaînes spectrales sur des esprits orcs, bannières orques rouge sombre et os ; la chamane porte un collier de braises et un bâton noueux.
+
+Plans larges avec décors riches et détaillés plutôt que gros plans de bustes ; poses, actions, expressions et cadrages différents dans chaque case. Aucune pose, aucun cadrage ni aucune expression ne se répète d’une case à l’autre. Au plus une case avec un personnage qui crie. Aucun symbole religieux réel, aucune étoile à six branches.
+De gauche à droite puis de haut en bas :
+1. intro1 : il y a mille ans, humains et elfes volent la Couronne brisée de Ourzak et forgent sept anneaux d'or rouge.
+2. intro2 : royaumes prospères de l'Alliance sous la lueur des anneaux, esprits orcs enchaînés et steppe mourante.
+3. intro3 : chamane des cendres et chefs orcs sous leurs bannières, Grok mène la horde en marche vers la guerre.
+4. scene1 : cité humaine mise à sac, Grok prend l'anneau du baron vaincu, esprit orc libéré, habitants fuyant.
+5. scene2 : Forêt d'argent incendiée, sanctuaires rasés, gardienne elfe vaincue, Grok prend son anneau.
+6. scene3 : porte de forteresse brisée, guerriers orcs tombés, Grok prend l'anneau du seigneur dans la cour, gardienne orque protège les blessés.
+7. scene4 : embuscade elfe défaite, reine et archives anciennes, Grok porte plusieurs anneaux luisants, esprits libérés et chamane inquiète.
+8. epilogue : dans une capitale en flammes, forgerons orcs reforgent la Couronne de Ourzak, esprits libres, chamane avertissant Grok.
+9. Scène supplémentaire de fin : Sur la steppe, les esprits orcs libres rejoignent les clans tandis que la chamane contemple la couronne reforgée au loin.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier. Ne crée ni ne modifie aucun autre fichier.

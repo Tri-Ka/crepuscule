@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations narratives pour la 2e campagne « Les Éclats » du jeu de cartes original « Crépuscule » (fantasy, dix peuples). Enregistre-la exactement à art/planches/camp2-hist-08.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille (chacune au format paysage 3:2), séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est une petite scène peinte qui remplit TOUTE sa case (décor jusqu'aux bords, pas de marge). Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Fil rouge visuel : des ÉCLATS DE MIROIR (fragments de verre argenté aux arêtes vives, reflets froids bleu-argent) qui montrent aux héros ce qu’ils désirent, et un ennemi caché suggéré seulement par une SILHOUETTE FAITE DE MIROIR BRISÉ. Ne montre jamais de visage net pour cette silhouette.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (planches existantes de la même histoire : même rendu, même palette).
+Apparence des héros (ouvre ces portraits et garde leurs traits, couleurs et costumes) : art/heros/heros_pi_borgne.png, art/heros/heros_dr_cendrine.png, art/heros/heros_dr_gruk.png, art/heros/heros_dr_vorlag.png.
+
+Contenu, de gauche à droite puis de haut en bas :
+1. Le Borgne qui retire l’éclat fendu de son bandeau, perplexe, le perroquet sur son épaule qui le regarde ; mèche éteinte.
+2. Le Borgne qui regarde à travers un éclat de miroir : derrière chaque reflet, une silhouette de verre brisé l’observe en silence ; il recule, la mèche tremblante.
+3. Le Borgne tire sur des bouteilles vides sur un rocher, et en rate neuf sur dix, ravi ; le perroquet applaudit des ailes.
+4. Au bord de la falaise, le Borgne pointe sa longue-vue vers l’horizon ; très loin, un éclat plus grand que les autres brille comme une étoile en plein jour.
+5. L’archipel libéré : pirates qui trinquent sur le port, butin partagé en tas égaux, perroquets qui chantent, navires pavoisés ; au loin, quelques éclats scintillent encore au-dessus d’autres terres.
+6. La montagne des Dragons sous un ciel violet : volcan fumant, rivières de lave, nids de pierre et d’or, dragonneaux qui se bousculent près d’une cheminée où scintille un éclat de miroir.
+7. Trois scènes réunies : Cendrine qui berce un gros œuf fumant, Gruk le kobold roi qui empile des pièces d’or jusqu’au plafond, Vorlag le grand dragon rouge perché seul au sommet de la montagne, fier, la poitrine gonflée.
+8. Des dragons et des kobolds qui convoitent chacun quelque chose (œuf, or, sommet), des éclats de miroir scintillants dans leurs griffes ; au loin, dans le ciel, personne ne regarde la lueur d’argent qui palpite.
+9. Cendrine qui berce un gros œuf fumant dans une grotte chaude, un éclat de miroir à ses pieds qui lui montre un œuf en train d’éclore en un dragon aussi grand qu’une montagne ; son dragonnet sur l’épaule la regarde, inquiet.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

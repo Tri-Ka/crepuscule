@@ -1,0 +1,5 @@
+Génère UNE SEULE image avec ton outil de génération d'images (édition d'une image existante). Enregistre-la exactement à art/planches/prisme-alexis-haut.png (PNG PORTRAIT au format 3:4, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Image de départ (regarde-la) : art/ref/alexis-final.png. Refais EXACTEMENT la même illustration (mêmes personnages, mêmes poses, mêmes couleurs, même style, rien de changé), mais DÉZOOMÉE vers le haut : toute la scène descend, la pointe de l épée levée commence à environ 22 % et la tête du chevalier vers 30 % de la hauteur de l'image au lieu d'être tout en haut, et le haut de l'image est complété de façon continue par le ciel de crépuscule orageux de la scène (nuages violets et ambre, fumée, bannières, tours du château). Le bas peut être un peu rogné. Aucun texte, aucun cadre.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

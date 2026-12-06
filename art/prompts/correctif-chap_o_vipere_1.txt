@@ -1,0 +1,12 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une illustration narrative pour le mode campagne du jeu de cartes original « Crépuscule » (fantasy). Format PAYSAGE 3:2 (par exemple 1536×1024). Enregistre-la exactement à art/planches/correctif-chap_o_vipere_1.png. Ne crée ni ne modifie aucun autre fichier.
+Une seule scène peinte qui remplit toute l'image, sans cadre ni bordure. Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d'histoire.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (même rendu, même palette).
+
+ANATOMIE (impératif, c'est la raison de cette planche : les versions précédentes avaient des personnages à trois bras) : chaque personnage a EXACTEMENT deux bras et deux mains, ni plus ni moins. Aucune main en trop, aucun bras qui sort de derrière un autre personnage. Préfère des poses simples et lisibles où l'on voit clairement d'où part chaque bras. Vérifie chaque personnage avant de finir.
+
+Scène :
+Uniquement des orcs et des gobelins (aucun autre peuple, aucun magicien, aucun personnage en robe). Le tambour sacré des orcs revenu sur son socle de pierre ; des orcs et gobelins dansent en ronde autour d'un grand feu de joie, bras levés (deux bras chacun, bien attachés aux épaules), sous un ciel figé au crépuscule.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,15 @@
+Génère une seule planche 3×3 pour « Les Profondeurs ». Ne génère aucun texte, lettre, chiffre ou bulle. Neuf cases paysage 3:2 égales, exactement trois colonnes et trois rangées alignées, bandes noires uniformes entre les cases et sur le pourtour, décor jusqu'aux bords de chaque case.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire, rendu peint, ombrage doux et profondeur, jamais réaliste ni en aplats.
+Fil rouge : Runa, vieille graveuse naine aux cheveux gris tressés ; Durgan roi à barbe rousse ; Brunhilde forgeronne rousse ; Helga canonnière ; démons cornus et sauriens verts. Ils ressemblent aux portraits du jeu.
+Aucune pose, aucun cadrage ni aucune expression ne se répète d'une case à l'autre. Varier silhouettes, gestes et distances. Au plus UNE case avec un personnage qui crie ; toutes les autres ont la bouche fermée. Aucun symbole religieux réel, aucune étoile à six branches ni pentagramme ; runes rondes et flammes.
+De gauche à droite puis de haut en bas :
+1. intro1 : plan extrêmement large de cité naine et greniers vides.
+2. intro2 : vue plongeante de mineurs creusant des galeries.
+3. intro3 : Runa accroupie et Brunhilde sauvent un mineur d’un démon.
+4. scene1 : gros plan de mains dégageant une pierre gravée.
+5. scene2 : panorama latéral, Helga en course protège des familles naines et sauriennes.
+6. scene3 : contre-plongée, forgerons défendant un pont contre des démons.
+7. scene4 : Runa assise lit les archives devant Brunhilde et Durgan.
+8. epilogue : Runa grave le sceau, Durgan retient la Chose derrière la brèche.
+9. vignette : Nains et Sauriens partagent un repas dans la cité retrouvée.

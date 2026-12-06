@@ -5,3 +5,5 @@ Sous-ensemble « latin » (accents français, œ, ·, ×, …) téléchargé dep
 - Polices des factions (Google Fonts, OFL 1.1, sous-ensemble latin) : `cinzel.woff2` (Cinzel, Humains), `metal-mania.woff2`
   (Metal Mania, Orcs), `creepster.woff2` (Creepster, Squelettes), `uncial-antiqua.woff2` (Uncial Antiqua, Elfes),
   `germania-one.woff2` (Germania One, Nains), `pirata-one.woff2` (Pirata One, Démons).
+- Nouvelles factions (même licence, sous-ensemble latin) : `mystery-quest.woff2` (Mystery Quest, Fées), `kavoon.woff2`
+  (Kavoon, Sauriens), `jolly-lodger.woff2` (Jolly Lodger, Pirates), `grenze-gotisch.woff2` (Grenze Gotisch 700, Dragons).

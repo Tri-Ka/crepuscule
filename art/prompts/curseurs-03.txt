@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de curseurs de souris pour le jeu de cartes original « Crépuscule ». Ne lis aucune image : tout est décrit ci-dessous. Enregistre-la exactement à art/planches/curseurs-03.png (PNG carré, la plus grande résolution carrée disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 2 rangées, 4 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul objet par case, occupant environ 75 % de la case, entièrement à l'intérieur. N'utilise aucune teinte rose ou magenta dans les objets (pour les fées, utilise du lilas bleuté et du turquoise, jamais de rose). Aucun texte.
+
+Ce sont des CURSEURS de souris : ils seront réduits à 32 pixels. Silhouette très forte et simple, contour sombre (brun-noir) épais et continu tout autour, peu de détails, couleurs vives. Orientation imposée : vue de dos, l'index tendu pointe EXACTEMENT vers le COIN HAUT-GAUCHE de la case (diagonale à 45°), le bout de l'index touche presque ce coin, le poignet part vers le bas-droite. Les autres doigts sont repliés. Même cadrage et même angle pour les 4 mains, comme une flèche de souris classique. Rien ne dépasse devant le bout de l'index.
+
+Style (original, à ne pas copier d'un jeu existant) : cartoon comique de jeu mobile casual, formes rondes et rebondies, aplats vifs avec ombrage doux et un petit reflet brillant.
+
+Contenu, lu de gauche à droite puis de haut en bas :
+1. Fées : petite main fine à la peau lilas bleuté, index pointé, bracelet de petites fleurs turquoise et une petite aile de libellule translucide bleu ciel au poignet.
+2. Sauriens : main écailleuse vert vif de lézard, index pointé terminé par une griffe ivoire, petites écailles dorées sur le dos, bracelet d'os et de dents.
+3. Pirates : main dans un gant de cuir brun usé, index pointé, manchette de chemise blanche à volant et une grosse bague en or avec une pierre bleue.
+4. Dragons : main griffue de dragon aux écailles orange et rouge braise, index pointé terminé par une griffe noire, petite rangée de piquants dorés sur le poignet.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

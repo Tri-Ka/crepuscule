@@ -1,0 +1,18 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/planches/nav-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/badges-01.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 70 % de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : exactement celui des icônes de la référence (même épaisseur de contour, même éclairage) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ambiance crépuscule. Ce sont des SYMBOLES de hauts faits (badges) qui seront posés au centre d'une médaille ronde : chaque sujet est un objet simple, lisible en petit, de silhouette compacte (à peu près aussi large que haut), SANS cercle, SANS médaille, SANS cadre autour.
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. « Première victoire » : une épée courte plantée droite dans une petite motte d'herbe, une étoile dorée qui scintille au pommeau.
+2. « Victoires » : une coupe dorée à deux anses, entourée d'une couronne de laurier vert.
+3. « Vétéran » : un bouclier rond en bois cerclé de fer, cabossé, avec deux flèches plantées dedans et un pansement en croix.
+4. « Duelliste » : deux épées croisées devant un petit globe bleu (le monde entier comme adversaire).
+5. « Série » : une flamme orange vif et vivace, joyeuse, avec trois petites étincelles autour.
+6. « Éclair » : un éclair jaune électrique en zigzag, avec un petit sablier qui s'envole à côté.
+7. « Sur le fil » : un cœur rouge fêlé, recousu par une grosse couture de fil, avec une goutte de sueur.
+8. « Libérateur » : un soleil noir entouré d'une couronne de flammes violettes, fendu en deux par une fissure lumineuse dorée.
+9. « Briseur de reflets » : un miroir à main ovale au cadre d'argent, dont la glace éclate en éclats argentés étincelants.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

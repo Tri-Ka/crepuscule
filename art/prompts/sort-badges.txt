@@ -1,0 +1,8 @@
+Génère UNE SEULE image avec ton outil de génération d'images : deux éléments d'interface pour le jeu de cartes original « Crépuscule ». Ouvre d'abord et regarde attentivement les images de référence art/web/badge_atq.webp, art/web/badge_tir.webp, art/web/badge_pv.webp, art/web/i_melee.webp et art/web/i_tir.webp : garde EXACTEMENT le même style, le même contour sombre épais, le même relief et la même taille relative. Enregistre l'image exactement à art/planches/sort-01.png (PNG paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 75 % de la case, entièrement à l'intérieur. N'utilise aucune teinte rose ou magenta dans les sujets (le violet doit tirer franchement vers le bleu-violet, pas vers le rose). Aucun texte, aucune lettre, aucun chiffre.
+
+1. Badge « sort » : même forme ronde et même relief que le badge d'attaque art/web/badge_atq.webp, mais en VIOLET-BLEU profond lumineux (améthyste) avec un liseré doré, et au centre une étoile magique dorée à quatre branches entourée d'un petit tourbillon d'étincelles bleu clair. Très lisible en tout petit.
+2. Icône « sort » : petite icône seule, même style que art/web/i_tir.webp et art/web/i_melee.webp : une baguette magique en bois doré dont le bout projette une étoile dorée et quelques étincelles bleu clair.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

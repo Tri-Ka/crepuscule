@@ -1,0 +1,19 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/planches/nav-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-heros-01.png (PNG CARRÉ 1:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, entièrement à l'intérieur. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ambiance crépuscule (violet et ambre).
+
+Cases 1 à 6 : des CADRES DE PORTRAIT de héros, vus de face, parfaitement symétriques gauche/droite. Chaque cadre est un cadre CARRÉ ornementé qui occupe environ 90 % de la case ; sa fenêtre intérieure est un carré VIDE rempli de MAGENTA PUR (#FF00FF) exactement comme le fond (le portrait sera placé dessous), et cette fenêtre occupe environ 72 % de la largeur du cadre. La bordure est épaisse mais régulière, avec un ornement plus grand centré en haut et des ornements aux quatre coins. Même forme et mêmes proportions pour les six cadres, seule la matière et la décoration changent :
+1. Humains : or poli et émail bleu roi, fleurs de lys dorées aux coins, petite couronne en haut.
+2. Orcs : bois brut sombre cerclé de fer rouillé, crocs et petits crânes d'os aux coins, crâne de bête cornu en haut, liens de cuir rouge.
+3. Squelettes : os blanc-ivoire assemblés et fer noir, petits crânes aux coins, crâne couronné aux orbites violettes lumineuses en haut.
+4. Elfes : bois clair vivant tressé de lianes et de feuilles vert vif, petites fleurs blanches aux coins, croissant de lune argenté en haut.
+5. Nains : pierre grise taillée et bronze riveté, runes géométriques (pas de lettres), petits marteaux croisés en haut.
+6. Démons : fer noir et obsidienne avec fissures de lave orange, petites cornes aux coins, tête de démon cornue en haut, flammes.
+
+Case 7 : une icône « installer l'application », dans la même famille que les icônes de la référence (même épaisseur de contour, même éclairage) : un petit smartphone violet foncé à bords dorés, vu de face, avec une grosse flèche dorée qui descend vers son écran ; occupe environ 80 % de la case.
+
+Cases 8 et 9 : laisse-les VIDES (aplat magenta uni).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

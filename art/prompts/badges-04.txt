@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/planches/nav-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/badges-04.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 2 rangées, 4 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 70 % de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : exactement celui des icônes de la référence (même épaisseur de contour, même éclairage) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ambiance crépuscule. Ce sont des SYMBOLES de hauts faits (badges) qui seront posés au centre d'une médaille ronde : chaque sujet est un objet simple, lisible en petit, de silhouette compacte (à peu près aussi large que haut), SANS cercle, SANS médaille, SANS cadre autour.
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. « Défieur » : un gantelet de chevalier en acier jeté au sol, avec une petite étincelle dorée.
+2. « Maître des défis » : une couronne de laurier dorée avec trois étoiles au-dessus (bronze, argent, or).
+3. « Champion d'un peuple » : un étendard de guerre planté, avec trois cartes à jouer au dos doré en éventail au pied du mât.
+4. « Titre » : un parchemin-ruban déroulé horizontalement, doré et bleu nuit, avec un petit sceau de cire rouge (le ruban reste vierge, sans écriture).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

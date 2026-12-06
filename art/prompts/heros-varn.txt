@@ -1,0 +1,5 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Ouvre d'abord art/web/heros_h_brandon.webp, art/web/heros_h_aube.webp et art/web/heros_sq_mortifer.webp : reproduis leur style de portrait buste carré de héros cartoon de jeu mobile, contours sombres épais, couleurs vives et fond peint plein cadre. Enregistre exactement à art/planches/heros-varn.png (PNG carré, plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Le Général Varn : humain d'âge mûr, général respecté devenu traître, silhouette trapue, grosse tête, visage marqué et regard déterminé. Armure humaine bleu nuit et or, manteau de général, une lueur spectrale violette révélant son pacte avec une liche. Derrière lui, les remparts de Hautemure en feu au crépuscule. Ambiance grave et épique, expression cartoon lisible, aucun texte, lettre, chiffre ou cadre.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

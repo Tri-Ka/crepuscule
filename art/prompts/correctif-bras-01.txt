@@ -1,0 +1,16 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations narratives pour le mode campagne du jeu de cartes original « Crépuscule » (fantasy). Enregistre-la exactement à art/planches/correctif-bras-01.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 1 rangée, 3 cases de même taille (chacune au format paysage 3:2), séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est une petite scène peinte qui remplit TOUTE sa case (décor jusqu'aux bords, pas de marge). Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d'histoire.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (même rendu, même palette).
+Apparence des héros (ouvre ces portraits et garde leurs traits, couleurs et costumes) : art/heros/heros_o_grok.png, art/heros/heros_fe_pic.png.
+
+ANATOMIE (impératif, c'est la raison de cette planche : les versions précédentes avaient des personnages à trois bras) : chaque personnage a EXACTEMENT deux bras et deux mains, ni plus ni moins. Aucune main en trop, aucun bras qui sort de derrière un autre personnage. Préfère des poses simples et lisibles où l'on voit clairement d'où part chaque bras. Vérifie chaque personnage avant de finir.
+
+Contenu, de gauche à droite :
+1. Grok (grand orc vert, coiffe à plumes et crâne sur l'épaule) debout sur un rocher devant toute la horde, l'air gêné : UNE main se gratte la nuque, l'AUTRE main est ouverte vers la horde comme pour avouer une faute. La horde orque est muette de stupeur ; un petit gobelin à lunettes laisse tomber sa cuillère. Ciel violet.
+2. Le tambour sacré des orcs revenu sur son socle de pierre ; des orcs et gobelins dansent en ronde autour d'un grand feu de joie, bras levés (deux bras chacun, bien attachés aux épaules), sous un ciel figé au crépuscule.
+3. Pic, le lutin illusionniste aux cheveux roux bouclés en robe violette étoilée, qui tient son chapeau de magicien retourné d'UNE main ; de l'AUTRE main, paume ouverte, il rattrape un éclat de miroir argenté fendu en étoile qui en tombe ; un dernier reflet argenté s'éteint dans ses yeux ; il rit de lui-même. Décor : rideaux violets d'un petit théâtre. (Fil rouge de cette scène : éclats de miroir argentés aux reflets bleu-argent.)
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

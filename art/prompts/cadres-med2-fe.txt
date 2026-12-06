@@ -1,0 +1,16 @@
+Génère UNE SEULE image avec ton outil de génération d'images : trois cadres de carte de CRÉATURE pour la faction des FÉES du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-med2-fe.png (PNG carré). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : image CARRÉE (la plus grande résolution carrée disponible), grille stricte de 2 colonnes × 2 rangées, 4 cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Le fond de chaque case est un aplat uni MAGENTA PUR (#FF00FF). Dans chaque case, UN cadre de carte au format PORTRAIT (hauteur ≈ 1,45 × largeur, comme une carte à jouer), CENTRÉ, qui occupe environ 85 % de la hauteur de la case, avec une MARGE MAGENTA bien visible tout autour (en haut, en bas, à gauche, à droite). IMPÉRATIF : AUCUN ornement (cimier, gemme, crâne, aile, ancre, griffe, plume, feuille…) ne touche ni ne dépasse le bord de sa case : tout le cadre, ornements compris, est ENTIER et entouré de magenta. La FENÊTRE d'illustration du cadre est aussi un aplat MAGENTA PUR ; aucune teinte rose ou magenta dans les cadres eux-mêmes. Aucun texte, aucune lettre.
+
+RÉFÉRENCE DE DISPOSITION (impérative) : ouvre art/planches/cadres-med-el.png (et, pour le niveau de finition, art/planches/cadres-04.png). Reprends EXACTEMENT la même géométrie : même format de carte, fenêtre d'illustration en haut occupant environ 55 % de la hauteur avec coins arrondis, bandeau de nom vierge juste dessous, grand encart de texte vierge en bas, ornement central en bas. AUCUN médaillon, AUCUN logement rond, AUCUN anneau ou disque vide nulle part sur le cadre (le jeu pose lui-même ses icônes par-dessus) : le bord haut est un ornement continu, propre. Ne reprends PAS les matériaux ni les ornements de la référence : dessine un cadre NEUF dans les matériaux ci-dessous.
+
+Matériaux de la faction : bois clair de saule (blanc crème et beige rosé) aux lignes souples, lianes fleuries, petites ailes translucides de libellule aux coins, petits champignons à pois et cristaux lilas et turquoise.
+Ne copie PAS le médaillon rond de la référence s'il y en a un.
+
+Ordre, lu de gauche à droite puis de haut en bas (case en haut à gauche, en haut à droite, en bas à gauche, en bas à droite) : 1. créature CLASSIQUE (sobre) ; 2. créature RARE : bois pâle argenté, fleurs lilas et cristaux turquoise plus nombreux, ailes de libellule irisées ; 3. créature LÉGENDAIRE : or lumineux, grandes ailes de libellule DORÉES déployées en haut, fleurs dorées, cristaux lilas et turquoise éclatants, lucioles.
+
+STYLE : cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux, finition et niveau de détail IDENTIQUES aux cadres de référence. Le cadre doit être entièrement original et propre à la faction (pas une simple recoloration de la référence : motifs, ornements et matériaux sont ceux de la faction).
+
+La 4e case (en bas à droite) reste entièrement MAGENTA, vide.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/planches/nav-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/badges-medailles.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 2 rangées, 4 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 80 % de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : exactement celui des icônes de la référence (même épaisseur de contour, même éclairage) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants.
+
+Ce sont quatre MÉDAILLES RONDES VIDES de haut fait, vues de face, parfaitement circulaires, toutes de la même forme et de la même taille : un large anneau orné (petits rivets, frise de feuilles de laurier en relief) autour d'un disque central lisse, sombre et uni (bleu nuit très foncé, presque noir), VIDE, sans aucun motif, où un symbole sera posé ensuite. Le disque central fait environ 65 % du diamètre. Pas de ruban, pas de cordon.
+1. Médaille en BRONZE (cuivre chaud, orangé).
+2. Médaille en ARGENT (argent froid, brillant).
+3. Médaille en OR (or éclatant, avec deux petites étoiles scintillantes sur l'anneau).
+4. Médaille VERROUILLÉE : en pierre grise terne et fissurée, mate, sans éclat.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

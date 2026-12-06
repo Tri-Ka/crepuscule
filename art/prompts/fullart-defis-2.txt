@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 6 illustrations « pleine carte » (full art) pour des cartes LÉGENDAIRES EXCLUSIVES du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/fullart-defis-2.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, avec la même bande noire sur le pourtour. Chaque illustration remplit toute sa case (scène complète avec décor, de bord à bord). Aucun texte, aucun cadre, aucun logo.
+
+Composition : ces images couvriront toute la carte ; le personnage principal occupe la MOITIÉ SUPÉRIEURE (tête bien visible en haut, pas coupée), et le TIERS INFÉRIEUR reste un décor plus calme et plus sombre (le texte de la carte s'y affiche). Ambiance épique, éclairage spectaculaire, mais dans le style du jeu.
+
+STYLE (impératif) — un ENTRE-DEUX entre les cartes ordinaires du jeu et une illustration épique. Ouvre et étudie ces références avant de dessiner : art/humains/h_aldric.png et art/orcs/o_shaka.png (le bon équilibre, à imiter en priorité), art/humains/h_roi.png et art/orcs/o_chef.png (le style des cartes ordinaires). Personnages CARTOON du jeu : grosse tête, corps trapu, formes rondes, expressions très marquées et un peu comiques, contours sombres nets. Mais rendu plus riche que les cartes ordinaires : volumes modelés, éclairage spectaculaire, reflets, particules lumineuses, décor détaillé mais lisible, ciel de crépuscule violet et ambre. Pas de rendu réaliste ni de proportions héroïques réalistes, pas de personnage minuscule perdu dans le décor : le personnage est GRAND, cadré en buste ou en pied, il occupe la moitié supérieure. Original, à ne copier d'aucun jeu existant.
+
+Contenu, lu de gauche à droite puis de haut en bas :
+1. « L'Archiduc des abîmes » (démon) : un grand démon rouge à cornes recourbées, cape de flammes, sourire arrogant, qui fait pleuvoir le feu d'une main ; diablotins qui s'agitent à ses pieds, lave et rochers noirs.
+2. « Obéronne, reine des songes » (fée) : une reine fée aux grandes ailes de papillon nacrées, couronne de fleurs et d'étoiles, qui souffle une poussière d'étoiles qui endort tout le monde ; des ennemis cartoon ronflent autour d'elle, lune et champignons.
+3. « Le Grand Croc » (saurien) : un crocodile géant en armure de bronze, gueule grande ouverte pleine de crocs dégoulinants de venin vert, qui surgit de la vase du marais ; nénuphars, grenouilles qui fuient.
+4. « Le Capitaine fantôme » (pirate) : un capitaine pirate fantôme bleu translucide, tricorne et longue barbe, sabre levé, à la proue d'un navire fantôme en lambeaux qui sort de la brume ; perroquet squelette sur l'épaule.
+5. « Le Wyrm des origines » (dragon) : un dragon gigantesque et très ancien, écailles couleur de roche et d'or, cornes immenses, qui déploie ses ailes au-dessus des montagnes en crachant un torrent de feu ; un petit kobold émerveillé au premier plan.
+6. Un grand trophée doré en forme de coupe, posé sur un socle de pierre, entouré de rubans et d'étoiles (case de réserve).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

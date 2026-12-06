@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images : l'illustration pleine carte d'une carte du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/prisme-etienne.png (PNG PORTRAIT au format 3:4, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+RÉFÉRENCE PRINCIPALE (regarde-la) : art/ref/etienne-style.png. Garde EXACTEMENT ce style de dessin, ces couleurs, cette richesse, cette composition (le comte au centre-droit avec son sceptre à crâne et sa couronne d'os, les deux enfants à gauche, la crypte gothique, la pleine lune, les chauves-souris, l'armée de squelettes derrière, la brume verte, les chandelles et les cercueils en bas). Aucun diamant, aucun cristal.
+
+Seulement DEUX changements :
+1. Ce sont des SQUELETTES (faction Squelettes) : le comte « Étienne von Minuit » est un squelette vampire — crâne osseux à la place du visage, orbites lumineuses, mâchoire de squelette avec deux crocs, mains et doigts en os, côtes visibles sous la cape — mais il garde ses cheveux bruns courts et sa BARBE brune courte (qui poussent sur le crâne) pour qu'on le reconnaisse, et sa tenue de la référence (cape noire à col vert sapin, pourpoint vert brodé, chaîne et médaillon à crâne). Les deux enfants sont aussi de PETITS SQUELETTES : la fillette garde ses cheveux blonds tirés en arrière et sa cape de fourrure blanche, le petit garçon ses cheveux châtain clair et son capuchon à oreilles de chauve-souris.
+2. Plus de sourires : on est EN BATAILLE. Le comte pousse un CRI DE GUERRE menaçant, sceptre brandi vers l'ennemi ; la petite squelette serre les poings d'un air farouche, le petit squelette tire la langue à l'ennemi d'un air bagarreur ; l'armée de squelettes derrière lève épées et lances.
+
+Personnages GRANDS dans la moitié supérieure, têtes bien visibles ; le tiers inférieur montre surtout la brume, les marches et les cercueils (du texte s'y posera).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

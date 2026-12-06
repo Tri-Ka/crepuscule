@@ -1,0 +1,12 @@
+Génère UNE SEULE image avec ton outil de génération d'images, dans EXACTEMENT le même style que l'image de référence art/planches/packs-02.png (ouvre-la et étudie-la avant de dessiner) : une planche de 4 paquets de cartes et 4 emblèmes de faction pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/packs-06.png (PNG paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 4 colonnes × 2 rangées, 8 cases de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre. Un seul objet par case, centré, occupant environ 75 % de la case, entièrement à l'intérieur. N'utilise aucune teinte rose vif ou magenta dans les objets (pour les Fées, préfère le lilas, le turquoise et l'or pâle). Aucun texte, aucune lettre.
+
+Rangée du haut : 4 paquets de cartes scellés (sachet à bords dentelés comme la référence, motif central de la faction) :
+1. Fées : sachet lilas et turquoise, papillon doré au centre, poussière scintillante.
+2. Sauriens : sachet vert vif et jaune en peau écailleuse, tête de lézard stylisée au centre, petites plumes.
+3. Pirates : sachet bleu marine et rouge, crâne à tricorne et sabres croisés dorés au centre, cordage.
+4. Dragons : sachet rouge rubis et or, tête de dragon dorée crachant une petite flamme au centre.
+Rangée du bas : 4 emblèmes en forme d'écu ou de médaillon (même esprit que les emblèmes de la référence), dans le même ordre : papillon de fée, tête de lézard, crâne pirate à tricorne, tête de dragon.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

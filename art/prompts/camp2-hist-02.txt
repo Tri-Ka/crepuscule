@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations narratives pour la 2e campagne « Les Éclats » du jeu de cartes original « Crépuscule » (fantasy, dix peuples). Enregistre-la exactement à art/planches/camp2-hist-02.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille (chacune au format paysage 3:2), séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est une petite scène peinte qui remplit TOUTE sa case (décor jusqu'aux bords, pas de marge). Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Fil rouge visuel : des ÉCLATS DE MIROIR (fragments de verre argenté aux arêtes vives, reflets froids bleu-argent) qui montrent aux héros ce qu’ils désirent, et un ennemi caché suggéré seulement par une SILHOUETTE FAITE DE MIROIR BRISÉ. Ne montre jamais de visage net pour cette silhouette.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (planches existantes de la même histoire : même rendu, même palette).
+Apparence des héros (ouvre ces portraits et garde leurs traits, couleurs et costumes) : art/heros/heros_fe_morgane.png, art/heros/heros_fe_titania.png, art/heros/heros_fe_pic.png.
+
+Contenu, de gauche à droite puis de haut en bas :
+1. Un grand banquet en plein air au lever du soleil, dix peuples attablés ensemble : humains, orcs, squelettes, elfes, nains, démons, fées, sauriens, pirates, petits dragons et kobolds, chopes levées ; une fée vole une cuillère à un pirate, un dragonnet souffle sur les bougies, un gobelin allume un feu d’artifice un peu trop gros.
+2. Une silhouette héroïque vue de dos au sommet d’une colline, qui lève un grand miroir doré réparé reflétant un soleil levant ; autour d’elle, dix drapeaux de dix peuples flottent au vent, une couronne de laurier dorée flotte au-dessus, cape au vent.
+3. Le royaume des Fées sous un ciel violet : une clairière aux champignons géants et aux lanternes-fleurs, de petites fées qui se regardent dans des éclats de verre posés partout, l’air jalouses ; un éclat scintille au sommet d’un champignon.
+4. Trois scènes réunies : Morgane qui lance un mauvais œil à une fée plus jolie qu’elle, la reine Titania qui saupoudre des fées endormies d’une poudre argentée, Pic qui cache des éclats dans ses manches et dans son chapeau.
+5. Des fées qui se regardent avec envie dans de petits éclats de miroir, chacune dans sa bulle de rêve ; au premier plan, un reflet d’argent qui passe dans leurs yeux ; un papillon s’enfuit.
+6. Morgane devant un grand champignon-coiffeuse, un éclat de miroir accroché au cou, dans lequel elle se voit couronnée plus belle fée du monde ; les autres fées, derrière elle, se cachent le visage.
+7. Morgane qui cligne des yeux, assise par terre, son éclat fendu en étoile ; un reflet doré s’éteint dans le verre ; les fées autour d’elle la regardent, bouche bée.
+8. Gros plan : un éclat de miroir fendu au creux d’une petite main de fée ; son revers est brut et tranchant, taillé dans un miroir immense dont on devine l’arête.
+9. Dans la clairière aux champignons, les fées rangent leurs miroirs de poche ; Morgane fait un compliment à une voisine, des pâquerettes s’évanouissent de surprise.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

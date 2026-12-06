@@ -1,0 +1,16 @@
+Génère une seule planche 3×3 pour « La Prison de lune ». Ne génère aucun texte, lettre, chiffre ou bulle. Neuf cases paysage 3:2 égales, exactement trois colonnes et trois rangées alignées, bandes noires uniformes entre les cases et sur le pourtour, décor jusqu'aux bords de chaque case.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Références de style à ouvrir : art/planches/camp2-hist-01.png et art/planches/couv-camp1.png.
+Fil rouge : Aélune, elfe aux cheveux bleu argent et manteau vert, Cendrine aux cheveux blancs et lunettes, tenant son œuf rouge ; Gruk kobold vert couronné ; Vorlag dragon rouge cornu. Ils ressemblent aux portraits du jeu. Lune fissurée, forêt elfe, arcs argentés et dragons.
+Aucune pose, aucun cadrage ni aucune expression ne se répète d'une case à l'autre. Varier les silhouettes, directions du regard, gestes et distances ; éviter les bustes de trois quarts. Au plus UNE case avec un personnage qui crie ; toutes les autres ont la bouche fermée. Aucun symbole religieux réel, aucune étoile à six branches ni pentagramme.
+Plans larges avec décors riches et détaillés plutôt que gros plans de bustes ; poses, actions, expressions et cadrages différents dans chaque case. Aucune pose, aucun cadrage ni aucune expression ne se répète d’une case à l’autre. Au plus une case avec un personnage qui crie. Aucun symbole religieux réel, aucune étoile à six branches.
+De gauche à droite puis de haut en bas :
+1. intro1 : plan extrêmement large de dos : les elfes minuscules enferment un immense dragon noir dans la lune.
+2. intro2 : vue plongeante sur la forêt sous une lune rouge fissurée, dragons en vol.
+3. intro3 : de profil, Aélune accroupie montre un chemin aux archers devant les ruines.
+4. scene1 : gros plan sur des mains dégageant un arc argenté parmi les nids abandonnés.
+5. scene2 : panorama latéral, archers en mouvement sauvant des familles dans la forêt en flammes.
+6. scene3 : Cendrine assise protège son œuf ; Aélune examine les archives, vue depuis une étagère.
+7. scene4 : contre-plongée, Gruk tend une page à Aélune et Cendrine sous le ciel rouge, expressions inquiètes.
+8. epilogue : plan calme rapproché : Aélune aux yeux voilés accueille un dragonnet sortant de l'œuf, Cendrine sourit.
+9. Scène supplémentaire de fin : À l’aube, Aélune et Cendrine regardent le dragonnet prendre son envol au-dessus de la forêt retrouvée.

@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations narratives pour la 2e campagne « Les Éclats » du jeu de cartes original « Crépuscule » (fantasy, dix peuples). Enregistre-la exactement à art/planches/camp2-hist-09.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille (chacune au format paysage 3:2), séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est une petite scène peinte qui remplit TOUTE sa case (décor jusqu'aux bords, pas de marge). Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Fil rouge visuel : des ÉCLATS DE MIROIR (fragments de verre argenté aux arêtes vives, reflets froids bleu-argent) qui montrent aux héros ce qu’ils désirent, et un ennemi caché suggéré seulement par une SILHOUETTE FAITE DE MIROIR BRISÉ. Ne montre jamais de visage net pour cette silhouette.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (planches existantes de la même histoire : même rendu, même palette).
+Apparence des héros (ouvre ces portraits et garde leurs traits, couleurs et costumes) : art/heros/heros_dr_cendrine.png, art/heros/heros_dr_gruk.png.
+
+Contenu, de gauche à droite puis de haut en bas :
+1. Cendrine qui cligne des yeux, son œuf contre elle ; l’éclat à ses pieds est fendu en étoile ; l’œuf se met à craquer.
+2. Un petit dragon tout rose qui vient d’éclore et tousse un minuscule éclat de verre ; Cendrine le recueille dans la paume de sa main, surprise ; coquille brisée.
+3. Le petit dragon éternue une volute de fumée ; Cendrine rit aux éclats, pleure un peu, rit encore, entourée de coquilles.
+4. Cendrine accroche un éclat de verre au cou du dragonnet comme un petit pendentif, en souriant tendrement.
+5. Gruk le kobold roi sur un tas d’or qui monte jusqu’au plafond d’une caverne, un éclat de miroir devant lui qui lui montre une montagne d’or encore plus grande ; il fouille d’un air avide les poches d’un de ses sujets.
+6. Gruk, couronne de travers, qui lâche une pièce d’or, surpris ; l’éclat devant lui se fend en étoile.
+7. Gruk qui consulte une longue liste griffonnée à côté de douze éclats de miroir alignés sur un coffre ; il a l’air sombre ; une ombre de verre brisé se dessine au fond de la caverne.
+8. Gruk ouvre ses coffres et distribue des pièces d’or à ses sujets kobolds stupéfaits ; il semble déjà hésiter à les reprendre.
+9. La porte ronde du trésor de Gruk, sur laquelle est accrochée une petite pancarte griffonnée (aucune lettre lisible, seulement des gribouillis) ; des kobolds font la queue poliment.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

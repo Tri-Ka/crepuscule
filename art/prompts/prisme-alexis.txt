@@ -1,0 +1,5 @@
+Génère UNE SEULE image avec ton outil de génération d'images (édition d'une image existante). Enregistre-la exactement à art/planches/prisme-alexis.png (PNG PORTRAIT au format 3:4, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Image de départ (regarde-la) : art/ref/alexis-archange.png. Refais EXACTEMENT la même illustration (même archange, même visage, même pose, mêmes ailes, même épée en flammes, même décor, même style), mais DÉZOOMÉE : l'archange est plus PETIT dans l'image, et il tient ENTIÈREMENT — pointe de l'épée enflammée, bouts des deux ailes et pieds compris — dans la zone située entre 14 % et 60 % de la hauteur de l'image, et entre 10 % et 90 % de la largeur. Le décor (ciel doré en haut, orcs qui fuient et orcs assommés en bas, chevaliers à l'horizon) s'agrandit autour pour remplir le reste. Aucun texte, aucun cadre.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

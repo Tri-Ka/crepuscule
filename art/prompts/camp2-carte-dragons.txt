@@ -1,0 +1,14 @@
+Génère 2 images avec ton outil de génération d'images (une image par fichier) pour le mode campagne du jeu de cartes original « Crépuscule », et enregistre chacune EXACTEMENT au chemin indiqué. Ne crée ni ne modifie aucun autre fichier.
+
+Style : cartoon comique de jeu mobile casual peint (même style que les images de référence art/web/fond_menu_l.webp et art/web/heros_h_aube.webp, ouvre-les pour les regarder), contours sombres épais, couleurs vives et saturées, ombrage doux, lumière de fin de journée.
+
+Sujet : une belle carte illustrée du royaume des Dragons : montagne volcanique : pics noirs et rouges, rivières de lave, cratère fumant, cavernes éclairées de braise, nids de pierre, ciel violet et ambre. Vue plongeante de 3/4, comme la carte de monde d'un jeu mobile où les niveaux se suivent le long d'un chemin. Un chemin sinueux et bien visible, bordé de petites pierres, traverse la carte et relie trois lieux remarquables, chacun sur une petite esplanade dégagée :
+- lieu 1 : une grotte-couvoir tiède avec un grand nid de pierre rempli d’œufs de dragons fumants, tachetés de rouge et d’or (repaire de Cendrine la dompteuse d’œufs) ;
+- lieu 2 : l’entrée ronde d’une caverne à trésor débordant d’or, de joyaux et de couronnes, avec des petites barricades de kobolds (repaire de Gruk le Rusé, roi des kobolds) ;
+- lieu 3 : le sommet du volcan, un grand trône de roche noire entouré de braises, avec la gueule d’une immense caverne luisante (repaire de Vorlag Cœur-de-braise, grand dragon).
+Chaque lieu est bien distinct et lisible de loin. Quelques éclats de miroir argentés plantés ici et là dans le décor. Aucun personnage, aucun texte, aucune lettre, aucun chiffre, aucune interface, aucun cadre ni bordure.
+
+1. art/decor/src/carte_dragons_l.png — PAYSAGE 16:9 (la plus grande résolution paysage disponible). Le chemin part du bas à gauche et monte vers le haut à droite : lieu 1 vers (18 % de la largeur, 76 % de la hauteur), lieu 2 vers le centre (50 %, 55 %), lieu 3 vers (82 %, 26 %).
+2. art/decor/src/carte_dragons.png — PORTRAIT 2:3. Le chemin part du bas et monte en lacets : lieu 1 vers (32 % de la largeur, 78 % de la hauteur), lieu 2 vers (68 %, 52 %), lieu 3 vers (40 %, 26 %).
+
+À la fin, liste les 2 chemins écrits avec dimensions et taille.

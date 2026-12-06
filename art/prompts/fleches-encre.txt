@@ -1,0 +1,16 @@
+Génère UNE image (outil de génération d'images), format paysage 2:1 (par ex. 1536×768), et enregistre-la exactement à art/planches/fleches-encre.png (écrase si elle existe).
+
+Contenu : deux flèches dessinées À LA MAIN à l'encre, comme tracées à la plume d'oie dans la marge d'un vieux livre de contes, pour tourner les pages.
+- Moitié GAUCHE de l'image : une flèche qui pointe vers la GAUCHE.
+- Moitié DROITE de l'image : une flèche qui pointe vers la DROITE.
+- Chaque flèche : un trait de plume souple et légèrement ondulé (petite courbe ou boucle élégante sur la hampe, pas une ligne droite de règle), épaisseur variable comme un vrai trait de plume (plein et délié), pointe en chevron calligraphié bien lisible, petites irrégularités et une ou deux minuscules gouttes d'encre. Les deux flèches sont tracées par la même main mais ne sont PAS le miroir exact l'une de l'autre.
+- Encre brun-noir très foncée (#2a160a à #4a2412), mate, opaque. Aucune autre couleur, aucun texte, aucune lettre, aucun cadre, aucune ombre portée, aucun papier.
+- Chaque flèche occupe environ 70 % de la largeur de sa moitié, centrée, bien séparée de l'autre, rien ne touche les bords.
+- FOND : magenta pur uni #ff00ff partout (il sera détouré), sans dégradé, sans texture, sans halo autour du trait.
+
+Regarde le résultat ; si le fond n'est pas magenta uni, si une flèche pointe du mauvais côté ou si c'est trop raide/mécanique, régénère (2 essais de plus maximum).
+Ensuite : crée art/planches/fleches-encre.json avec exactement
+{"cols":2,"rows":1,"dir":"ui","key":"#ff00ff","square":false,"inset":0,"trim":true,"webSize":512,"cards":["fleche_encre_g","fleche_encre_d"]}
+puis lance : source ~/.nvm/nvm.sh; node slice-art.mjs art/planches/fleches-encre.png
+Vérifie que art/ui/fleche_encre_g.png et art/ui/fleche_encre_d.png existent, ont un fond transparent et pas de frange magenta (si frange, signale-le).
+À la fin, résumé bref puis écris seul sur sa ligne : FINI-FLECHES

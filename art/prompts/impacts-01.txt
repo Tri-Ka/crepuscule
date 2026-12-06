@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style des images de référence art/planches/effets-01.png et art/planches/evfx.png (ouvre-les pour les regarder) : une planche d'effets pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/impacts-01.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets (les violets doivent être sombres et bleutés). Aucun texte, aucune lettre, aucun chiffre.
+
+Style : exactement celui des effets de la référence (même épaisseur de contour, mêmes couleurs vives) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, lueurs et reflets brillants. Ce sont des effets visuels de combat qui seront animés par-dessus des cartes : lisibles en petit, très contrastés.
+
+Les cases 1 à 6 sont des ÉCLATS D'IMPACT vus de face (explosion radiale, à peu près ronde, occupant environ 75 % de la case). Les cases 7 à 9 sont des PROJECTILES vus de profil qui volent VERS LA DROITE (avant à droite, traînée à gauche).
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. Impact de feu : gerbe de flammes orange et jaunes qui jaillit en étoile, escarbilles.
+2. Impact de glace : éclatement de cristaux de glace bleu clair en étoile, flocons et givre blanc.
+3. Impact d'ombre : explosion de fumée noire et violet sombre bleuté, petites flammes noires, quelques étincelles blanches.
+4. Impact de nature : explosion de feuilles vertes et de pétales jaunes, éclat de lumière verte au centre.
+5. Impact arcanique : cercle magique bleu électrique avec runes lumineuses qui éclate, étincelles cyan.
+6. Impact de foudre : éclair jaune-blanc en étoile, zigzags électriques bleutés autour.
+7. Balle de mousquet : petite bille de plomb grise avec un éclair de tir orange et un fin trait de fumée.
+8. Crachat acide : gros jet de bave verte et jaune visqueuse, gouttelettes.
+9. Flèche enflammée : flèche de bois à pointe de fer et empennage rouge, dont la pointe brûle d'une flamme orange.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

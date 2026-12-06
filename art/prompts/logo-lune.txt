@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images : le logo du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/logo-lune.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Référence (impératif, ouvre-la et regarde-la) : art/decor/logo.png — c'est le logo actuel. Garde-le À L'IDENTIQUE : le mot « Crépuscule » en lettres de métal argenté biseauté (même police, même accent, même orthographe exacte : C-r-é-p-u-s-c-u-l-e), l'épée au pommeau bleu et doré et la hache de barbare au crâne et aux crocs, croisées derrière le mot, même cadrage, même taille, mêmes couleurs.
+
+AJOUT : une grande LUNE en croissant, d'un blanc argenté légèrement violacé, lumineuse, avec quelques petites étoiles scintillantes autour, placée DERRIÈRE l'épée et la hache, centrée au-dessus du mot, un peu plus grande que le croisement des armes. Elle ne doit masquer ni les lettres ni les armes ; le logo reste lisible et équilibré.
+
+Fond : un aplat uni MAGENTA PUR (#FF00FF) partout autour du logo, sans dégradé, sans ombre portée, sans décor ; aucune teinte rose ou magenta dans le logo lui-même (la lumière reste dorée, ambre, argentée ou blanche). Aucun autre texte.
+
+Style : cartoon de jeu mobile, contours sombres épais, rendu brillant, comme le logo actuel.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

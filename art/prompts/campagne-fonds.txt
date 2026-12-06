@@ -1,0 +1,10 @@
+Génère 2 images avec ton outil de génération d'images (une image par fichier) pour l'écran « Campagne » du jeu de cartes original « Crépuscule » (fantasy, six peuples : humains, orcs, squelettes, elfes, nains, démons), et enregistre chacune EXACTEMENT au chemin indiqué. Ne crée ni ne modifie aucun autre fichier.
+
+Style : cartoon comique de jeu mobile casual peint (même style que les images de référence art/web/fond_menu_l.webp et art/web/heros_h_aube.webp, ouvre-les pour les regarder), contours sombres épais, couleurs vives, ombrage doux, ambiance crépuscule violet et ambre. Ce sont des fonds d'écran : on posera par-dessus une grille de cases, donc le centre doit rester calme et peu contrasté, les détails sur les bords. Aucun texte, aucune lettre, aucun personnage au premier plan, aucune interface dessinée.
+
+Sujet : une grande carte de guerre fantastique en vieux parchemin, posée sur une table de stratège en bois sombre, vue de dessus, éclairée par des bougies. Sur la carte, six royaumes peints : un château bleu et or (humains), un campement orc en pieux et peaux, un cimetière aux tombes violettes (squelettes), une forêt elfique émeraude, une montagne naine creusée de forges, un volcan démoniaque rougeoyant. Des chemins pointillés rouges relient les royaumes, de petites figurines de bois et des épingles à drapeau sont plantées dessus. Sur les bords de la table : bougies coulantes, une dague, une boussole dorée, des dés, une chope. Le ciel n'est pas visible ; la lumière est chaude au bord, plus sombre au centre.
+
+1. art/decor/src/fond_campagne_l.png — PAYSAGE 16:9 (la plus grande résolution paysage disponible).
+2. art/decor/src/fond_campagne.png — PORTRAIT 2:3 (même scène recomposée en hauteur, royaumes répartis de haut en bas).
+
+À la fin, liste les 2 chemins écrits avec dimensions et taille.

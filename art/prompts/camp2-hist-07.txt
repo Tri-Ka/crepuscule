@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations narratives pour la 2e campagne « Les Éclats » du jeu de cartes original « Crépuscule » (fantasy, dix peuples). Enregistre-la exactement à art/planches/camp2-hist-07.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille (chacune au format paysage 3:2), séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est une petite scène peinte qui remplit TOUTE sa case (décor jusqu'aux bords, pas de marge). Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Fil rouge visuel : des ÉCLATS DE MIROIR (fragments de verre argenté aux arêtes vives, reflets froids bleu-argent) qui montrent aux héros ce qu’ils désirent, et un ennemi caché suggéré seulement par une SILHOUETTE FAITE DE MIROIR BRISÉ. Ne montre jamais de visage net pour cette silhouette.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (planches existantes de la même histoire : même rendu, même palette).
+Apparence des héros (ouvre ces portraits et garde leurs traits, couleurs et costumes) : art/heros/heros_pi_barbe_grise.png, art/heros/heros_pi_anne.png, art/heros/heros_pi_borgne.png.
+
+Contenu, de gauche à droite puis de haut en bas :
+1. Barbe-Grise qui retourne un éclat de miroir : une carte marine y est gravée, avec une île en forme de cadre de miroir ; il suit le tracé du doigt.
+2. Barbe-Grise jette l’éclat par-dessus bord et regarde la mer, immense, belle et bleue ; son équipage rame vers le port en chantant.
+3. Une carte marine dépliée sur une table de cabine, couverte de petites îles ; l’une d’elles est dessinée comme un cadre vide au milieu des flots ; chandelle et compas.
+4. Anne la Rouge assise sur une montagne de coffres et de pièces, un éclat de miroir devant elle qui lui montre une pile d’or sans fin ; seule dans une grotte, elle compte, sans un ami à qui parler.
+5. Anne la Rouge qui regarde autour d’elle dans sa grotte au trésor, surprise de son silence ; l’éclat devant elle se fend en étoile.
+6. Un registre de pirate ouvert, douze lignes de noms et une note identique répétée en fin de ligne dans une écriture élégante (illisible, juste des arabesques) ; Anne le tient près d’une chandelle.
+7. Anne la Rouge rend le butin à des marchands et à des mouettes, en grommelant ; ses anciens amis pirates reviennent un à un.
+8. Anne la Rouge te tend son registre avec un air grave, devant un horizon marin où une île-cadre se devine.
+9. Le Borgne, un éclat de miroir coincé dans son bandeau, mèche à la main, qui tire au canon sur une mouette, un perroquet qui se plaint sur sa tête ; il a l’air ravi de voir de ses deux yeux.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

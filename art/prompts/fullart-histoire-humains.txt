@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 2 illustrations « pleine carte » (full art) pour des cartes EXCLUSIVES (récompenses de campagne) du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/fullart-histoire-humains.png (PNG, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases PORTRAIT au format 3:4 de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, avec la même bande noire sur le pourtour. Chaque illustration remplit toute sa case (scène complète avec décor, de bord à bord). Aucun texte, aucun cadre, aucun logo.
+
+Composition : ces images couvriront toute la carte ; le personnage principal occupe la MOITIÉ SUPÉRIEURE (tête bien visible en haut, pas coupée), et le TIERS INFÉRIEUR reste un décor plus calme et plus sombre (le texte de la carte s'y affiche). Ambiance de campagne dans le style du jeu.
+
+STYLE (impératif) : cartoon comique de jeu mobile casual, personnages à GROSSE TÊTE et corps trapu, formes rondes et simples, contours sombres épais, couleurs vives en aplats avec ombrage simple, expressions très marquées et un peu comiques, petit gag visuel quand c’est possible, décors simplifiés lisibles, ciels crépuscule violet/ambre. INTERDIT : rendu réaliste, peinture détaillée, visages réalistes, anatomie réaliste, textures fines, éclairage cinématographique photoréaliste.
+
+Contenu, de gauche à droite :
+1. « Le Défenseur de Hautemure » (h_defenseur_hautemure, humain, légendaire) : soldat trapu en armure bleu et or, grand bouclier levé pour protéger les réfugiés sur un rempart en feu ; archers elfes au loin.
+2. « La Passeuse de nuit » (h_passeuse_nuit, humaine, rare) : éclaireuse courageuse, lanterne voilée et cape sombre, guidant des réfugiés à travers une porte secrète de la forteresse assiégée, sous un ciel nocturne violet.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

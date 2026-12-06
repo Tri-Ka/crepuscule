@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images : le logo du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/logo-eclipse.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Référence (impératif, ouvre-la et regarde-la) : art/decor/logo.png — c'est le logo actuel. Garde-le À L'IDENTIQUE : le mot « Crépuscule » en lettres de métal argenté biseauté (même police, même accent, même orthographe exacte : C-r-é-p-u-s-c-u-l-e), l'épée au pommeau bleu et doré et la hache de barbare au crâne et aux crocs, croisées derrière le mot, même cadrage, même taille, mêmes couleurs.
+
+AJOUT : l'ÉCLIPSE du jeu, en GRAND ARRIÈRE-PLAN : un très grand disque centré derrière le croisement des armes, dont le diamètre fait environ 70 % de la hauteur du logo (bien plus grand que les armes croisées) ; tout le reste (lettres, épée, hache) passe DEVANT elle et en cache une partie, la couronne de flammes déborde tout autour, derrière le mot. Reprends la version précédente (regarde-la) : art/planches/old/logo-eclipse-v3.png — même taille d'éclipse, tout pareil, mais l'éclipse est LÉGÈREMENT PLUS HAUTE : son centre remonte d'environ 8 % de la hauteur du logo (elle dépasse un peu plus au-dessus des armes et un peu moins sous le mot). Reprends EXACTEMENT le dessin de l'éclipse existante (ouvre et regarde art/decor/fx_eclipse.png) : une lune sombre violet-noir avec des cratères, entourée d'une couronne de FLAMMES orange et jaunes en pointes, avec un petit éclat de lumière blanche sur le bord droit. Même style, mêmes couleurs. Elle est TOUJOURS derrière : elle ne masque jamais les lettres ni les armes ; le logo reste lisible.
+
+Fond : un aplat uni MAGENTA PUR (#FF00FF) partout autour du logo, sans dégradé, sans ombre portée, sans décor ; aucune teinte rose ou magenta dans le logo lui-même (la lumière reste dorée, ambre, argentée ou blanche). Aucun autre texte.
+
+Style : cartoon de jeu mobile, contours sombres épais, rendu brillant, comme le logo actuel.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

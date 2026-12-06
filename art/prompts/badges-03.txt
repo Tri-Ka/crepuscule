@@ -1,0 +1,18 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/planches/nav-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/badges-03.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 70 % de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : exactement celui des icônes de la référence (même épaisseur de contour, même éclairage) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ambiance crépuscule. Ce sont des SYMBOLES de hauts faits (badges) qui seront posés au centre d'une médaille ronde : chaque sujet est un objet simple, lisible en petit, de silhouette compacte (à peu près aussi large que haut), SANS cercle, SANS médaille, SANS cadre autour.
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. « Intouchable » : un casque de chevalier rutilant, sans une égratignure, avec un éclat de lumière qui ricoche dessus.
+2. « Massacre » : une hache de guerre à double lame plantée dans une souche, avec trois petites croix gravées sur le manche.
+3. « Sorcier » : un grimoire ouvert d'où s'échappe un tourbillon d'étincelles bleues et violettes.
+4. « Armée » : trois petits casques de soldats en rang serré, vus de face, alignés côte à côte.
+5. « Pouvoir héroïque » : un poing ganté de métal levé, entouré d'une aura dorée crépitante.
+6. « Amitié » : deux chopes de bois qui trinquent, la mousse qui déborde en éclaboussant.
+7. « Marchand » : une balance de marchand en laiton, une carte sur un plateau et une pile de gemmes vertes sur l'autre.
+8. « Trésor » : un coffre au trésor ouvert débordant de gemmes vertes étincelantes.
+9. « Héros de légende » : un heaume orné d'une haute plume rouge, posé sur un petit coussin de velours, avec une auréole d'étoiles.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

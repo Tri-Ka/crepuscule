@@ -1,0 +1,18 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/planches/nav-01.png (ouvre-la pour la regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/badges-02.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 70 % de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : exactement celui des icônes de la référence (même épaisseur de contour, même éclairage) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants, ambiance crépuscule. Ce sont des SYMBOLES de hauts faits (badges) qui seront posés au centre d'une médaille ronde : chaque sujet est un objet simple, lisible en petit, de silhouette compacte (à peu près aussi large que haut), SANS cercle, SANS médaille, SANS cadre autour.
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. « Conquérant » : un drapeau rouge à liseré doré planté au sommet d'une petite colline rocheuse.
+2. « Collectionneur » : un gros album de cartes relié de cuir, ouvert, d'où dépassent des cartes colorées.
+3. « Légendaire » : une carte à jouer entièrement dorée, dressée, nimbée de rayons et d'étincelles.
+4. « Ouvreur de packs » : un sachet de cartes déchiré en haut, d'où jaillissent des cartes et des confettis.
+5. « Touche-à-tout » : une roue de bois à dix rayons, chaque rayon peint d'une couleur différente, moyeu doré.
+6. « Fidèle » : une bannière verticale en tissu violet à franges dorées, suspendue à une hampe, frappée d'un cœur doré.
+7. « Quêtes » : une boussole ancienne en laiton ouverte, aiguille rouge, posée sur un petit bout de carte au trésor.
+8. « Assidu » : une lanterne dorée allumée, flamme chaude, avec un petit ruban de cadeau noué sur l'anse.
+9. « Grimpeur » : un pic de montagne enneigé avec, tout en haut, une petite couronne dorée qui brille.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

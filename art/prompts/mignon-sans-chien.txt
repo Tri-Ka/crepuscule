@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images : UNE illustration de carte du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/mignon-sans-chien.png (PNG CARRÉ, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+UNIVERS (impératif) : le jeu est MÉDIÉVAL-FANTASTIQUE (chevaliers, châteaux, magie). AUCUN ANACHRONISME : rien de moderne — ni casquette, ni t-shirt, ni short, ni baskets, ni sweat, ni pyjama, ni voiture, ni lunettes, ni pylône, ni canapé. Tout ce qui vient des photos est TRANSPOSÉ au Moyen Âge. Faction : Squelettes / morts-vivants, gothique.
+
+Photo de référence pour les VISAGES uniquement (regarde-la) : art/ref/etienne.png — un papa et ses deux enfants ; garde leurs traits reconnaissables en caricature cartoon tendre, mais ignore leurs vêtements et le décor moderne.
+
+Mise en page : une seule image CARRÉE, l'illustration remplit toute l'image de bord à bord. Aucun texte, aucun cadre, aucun logo.
+
+Référence de l'ancienne version (regarde-la) : art/planches/old/sq_x_mignon-chien.png — garde le MÊME personnage (même crâne, mêmes cheveux, même cape, même rire en tirant la langue, même style et mêmes couleurs), mais SANS AUCUN CHIEN ni animal : il est seul, debout sur ses deux jambes.
+
+Contenu : le petit squelette, un des deux « mignons » d'Étienne von Minuit, seigneur squelette (c'est un squelette : crâne, os, côtes, pas de peau) : tout petit squelette au crâne coiffé de cheveux châtain clair très courts, qui éclate de rire en tirant la langue, petite cape noire nouée de travers, qui court les bras en l'air, tout content ; cimetière de nuit, lanternes et chandelles, pleine lune.
+
+Personnage GRAND et centré, tête bien visible dans la moitié haute.
+
+STYLE (impératif) : les personnages CARTOON du jeu — grosse tête, formes rondes, contours épais, couleurs vives, expressions marquées et comiques, ambiance gothique mais tendre et drôle, jamais effrayante (références de style : art/web/sq_vampire.webp, art/humains/h_roi.png). Original, à ne copier d'aucun jeu existant.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

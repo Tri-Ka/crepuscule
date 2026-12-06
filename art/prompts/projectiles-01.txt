@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style des images de référence art/planches/effets-01.png et art/planches/evfx.png (ouvre-les pour les regarder) : une planche d'effets pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/projectiles-01.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets (les violets doivent être sombres et bleutés). Aucun texte, aucune lettre, aucun chiffre.
+
+Style : exactement celui des effets de la référence (même épaisseur de contour, mêmes couleurs vives) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, lueurs et reflets brillants. Ce sont des effets visuels de combat qui seront animés par-dessus des cartes : lisibles en petit, très contrastés.
+
+Ce sont des PROJECTILES vus de profil, qui volent tous VERS LA DROITE (la pointe ou l'avant à droite, la traînée à gauche), sujet allongé horizontalement occupant environ 80 % de la largeur de la case.
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. Boule de feu : cœur jaune-blanc éclatant, flammes orange et rouges, longue traînée de flammes et d'escarbilles vers la gauche.
+2. Éclat de glace : pic de cristal de glace bleu clair et blanc, pointu à droite, traînée de givre et de flocons vers la gauche.
+3. Projectile de poison : grosse goutte de poison vert acide bouillonnante, avec bulles, qui dégouline et laisse une traînée de gouttelettes vertes.
+4. Boulet de canon : boulet de fonte noir brillant, traînée de fumée grise et petites étincelles orange.
+5. Hachette de lancer : petite hache de guerre orque en bois et fer, qui tournoie (traits de vitesse courbes autour).
+6. Orbe arcanique : sphère d'énergie bleu électrique et cyan avec un petit symbole runique lumineux, traînée d'étincelles bleues.
+7. Orbe sacré : sphère de lumière dorée et blanche, rayons doux et petites étoiles, traînée dorée.
+8. Orbe d'ombre : sphère de fumée noire et violet sombre bleuté avec une petite tête de mort ricanante, flammes noires en traînée.
+9. Orbe de nature : boule de lumière verte entourée de feuilles qui tourbillonnent et d'une petite liane, traînée de feuilles.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

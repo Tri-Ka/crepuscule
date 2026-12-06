@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style de l'image de référence art/decor/pack_mystere.png (ouvre-la pour la regarder) : une planche d'icônes pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/gemmes-01.png (PNG paysage 2:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 2 colonnes × 1 rangée, 2 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée. Un seul sujet par case, occupant environ 80 % de la case, entièrement à l'intérieur. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte.
+
+Ce sont des ICÔNES de monnaie, réduites jusqu'à 40 pixels : silhouette très lisible, contour sombre épais et continu, peu de détails.
+
+Style : cartoon comique de jeu mobile casual, aplats vifs, facettes nettes, gros reflet blanc brillant, petite étincelle.
+
+Contenu :
+1. (gauche) Une seule GEMME VERT ÉMERAUDE taillée, vue de face, forme classique de diamant taillé (table plate en haut, pointe en bas), facettes bien visibles en plusieurs verts (du vert clair lumineux au vert profond), gros reflet blanc en haut à gauche, une petite étincelle blanche. Aucune monture, aucun cadre : la gemme seule.
+2. (droite) Un petit tas de cinq ou six gemmes vert émeraude taillées identiques à la case 1, empilées, avec deux étincelles.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

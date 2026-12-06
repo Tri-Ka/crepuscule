@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations narratives pour la 2e campagne « Les Éclats » du jeu de cartes original « Crépuscule » (fantasy, dix peuples). Enregistre-la exactement à art/planches/camp2-hist-05.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille (chacune au format paysage 3:2), séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque case est une petite scène peinte qui remplit TOUTE sa case (décor jusqu'aux bords, pas de marge). Aucun texte, aucune lettre, aucun chiffre, aucune bulle.
+
+Style : cartoon comique de jeu mobile casual (gros contours sombres, formes rondes, couleurs vives), mais dans une ambiance plus sombre et mystérieuse de crépuscule : ciels violets et ambre, ombres longues, lueurs violettes. Scènes riches et détaillées, comme des vignettes de livre d’histoire. Fil rouge visuel : des ÉCLATS DE MIROIR (fragments de verre argenté aux arêtes vives, reflets froids bleu-argent) qui montrent aux héros ce qu’ils désirent, et un ennemi caché suggéré seulement par une SILHOUETTE FAITE DE MIROIR BRISÉ. Ne montre jamais de visage net pour cette silhouette.
+Références de style à imiter (ouvre-les) : art/planches/histoire-02.png et art/planches/histoire-04.png (planches existantes de la même histoire : même rendu, même palette).
+Apparence des héros (ouvre ces portraits et garde leurs traits, couleurs et costumes) : art/heros/heros_sa_sssak.png, art/heros/heros_sa_vieille_ecaille.png, art/heros/heros_sa_ixa.png.
+
+Contenu, de gauche à droite puis de haut en bas :
+1. Sssak range ses fléchettes et mange un poisson avec bonheur ; les petits sauriens reviennent dans les roseaux, intrigués.
+2. Dans la vase, des centaines de lignes lumineuses tracées par les reflets, qui s’étirent toutes au-delà de l’horizon vers une lueur lointaine.
+3. Vieille Écaille assise sur le plus beau rocher du marais, inondé d’un soleil trop vif créé par un éclat posé à ses pieds ; les petits sauriens grelottent à l’ombre, tout autour.
+4. Vieille Écaille qui cligne des yeux, étonnée, sur son rocher ; l’éclat à ses pieds se fend en étoile et la lumière trop vive faiblit.
+5. Le rocher qui refroidit : des petites volutes de buée montent de l’éclat posé dessus ; Vieille Écaille, la main sur la pierre, comprend que l’éclat buvait la chaleur.
+6. Le rocher chaud ouvert à tous : petits sauriens entassés dessus en rang d’oignons, Vieille Écaille au milieu, les yeux fermés, enfin tranquille.
+7. Au bord du marais, le soleil se couche pour de bon ; Vieille Écaille sourit en regardant la nuit douce tomber, lucioles autour d’elle.
+8. Ixa très droite dans une peau craquelée et trop petite, face à un éclat de miroir où elle se voit parfaite et sans une rayure ; des morceaux de peau pendent, qu’elle fait semblant de ne pas remarquer.
+9. Ixa en train de muer d’un coup, soulagée, sa peau tombant autour d’elle ; l’éclat par terre est fendu en étoile.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

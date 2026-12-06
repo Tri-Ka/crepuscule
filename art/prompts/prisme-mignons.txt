@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de 2 illustrations de cartes du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/prisme-mignons.png (PNG PAYSAGE au format 2:1, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+UNIVERS (impératif) : le jeu est MÉDIÉVAL-FANTASTIQUE (chevaliers, châteaux, magie). AUCUN ANACHRONISME : rien de moderne — ni casquette, ni t-shirt, ni short, ni baskets, ni sweat, ni pyjama, ni voiture, ni lunettes, ni pylône, ni canapé. Tout ce qui vient des photos est TRANSPOSÉ au Moyen Âge. Faction : Squelettes / morts-vivants, gothique.
+
+Photo de référence pour les VISAGES uniquement (regarde-la) : art/ref/etienne.png — un papa et ses deux enfants ; garde leurs traits reconnaissables en caricature cartoon tendre, mais ignore leurs vêtements et le décor moderne.
+
+Mise en page (impératif) : 2 cases CARRÉES côte à côte de même taille, séparées par une bande NOIR PUR (#000000) bien droite, même bande noire sur le pourtour. Chaque illustration remplit toute sa case. Aucun texte, aucun cadre, aucun logo.
+
+Contenu, de gauche à droite (les deux « mignons » d'Étienne von Minuit, seigneur squelette : deux PETITS SQUELETTES cartoon adorables et drôles, faction Squelettes — ce sont des squelettes : crâne, os, côtes, pas de peau) :
+1. La petite squelette : crâne avec de longs cheveux BLONDS tirés en arrière et un petit nœud, orbites douces et sourire malicieux, petite robe noire en lambeaux et cape de fourrure blanche, qui fait semblant d'être terrifiante en levant ses mains d'os en griffes ; chauves-souris, pleine lune, crypte de nuit.
+2. Le petit squelette : tout petit squelette au crâne coiffé de cheveux châtain clair très courts, qui éclate de rire en tirant la langue, petite cape noire nouée de travers, qui court les bras en l'air en chevauchant un petit chien squelette ; cimetière de nuit, lanternes et chandelles.
+
+Personnage GRAND et centré, tête bien visible dans la moitié haute.
+
+STYLE (impératif) : les personnages CARTOON du jeu — grosse tête, formes rondes, contours épais, couleurs vives, expressions marquées et comiques, ambiance gothique mais tendre et drôle, jamais effrayante (références de style : art/web/sq_vampire.webp, art/humains/h_roi.png). Original, à ne copier d'aucun jeu existant.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

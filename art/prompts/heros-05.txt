@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, dans EXACTEMENT le même style que l'image de référence art/planches/heros-01.png (ouvre-la et étudie-la avant de dessiner) : une planche de 6 portraits de héros pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/heros-05.png (PNG paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Chaque portrait remplit sa case : cadrage buste, visage grand et bien centré dans le tiers supérieur, fond simple dégradé aux couleurs de la faction. Aucun texte, aucun logo.
+
+Style : cartoon comique de jeu mobile casual, grosse tête, contours sombres épais, couleurs vives, ombrage doux, expression très marquée, personnage original.
+
+Les 6 héros, de gauche à droite puis de haut en bas :
+1. Capitaine Barbe-Grise : vieux capitaine pirate bedonnant à grande barbe grise tressée, tricorne à plume, sabre levé, qui hurle « à l'abordage », longue-vue à la ceinture.
+2. Anne la Rouge, reine du pillage : pirate rousse aux cheveux au vent, foulard rouge, deux pistolets, qui tient un sac de butin débordant de cartes et de pièces, sourire carnassier.
+3. Le Borgne, maître canonnier : canonnier trapu au bandeau sur l'œil, visage noirci de poudre, mèche allumée à la main, assis sur un canon fumant, perroquet sur la tête.
+4. Cendrine, dompteuse d'œufs : jeune dompteuse en armure de cuir à écailles, lunettes d'aviatrice, qui berce un gros œuf de dragon fumant dans ses bras, un dragonnet sur l'épaule.
+5. Gruk le Rusé, roi des kobolds : minuscule kobold à museau de lézard, couronne trop grande et cape d'or, assis sur un tas de trésors, qui compte des pièces d'un air rusé.
+6. Vorlag Cœur-de-braise, grand dragon : tête et poitrail d'un énorme dragon rouge rubis trapu, cornes noires, cœur de braise qui luit sous les écailles, fumée aux naseaux, regard fier.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

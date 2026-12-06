@@ -1,0 +1,9 @@
+Génère UNE SEULE image : une planche de deux illustrations pleine carte pour « Crépuscule », à enregistrer dans art/planches/fullart-histoire-orcs.png (PNG, plus grande résolution disponible).
+
+Mise en page impérative : grille stricte de 2 colonnes × 1 rangée, 2 cases PORTRAIT 3:4 égales, bandes NOIR PUR (#000000) droites entre les cases et sur le pourtour. Chaque illustration remplit sa case de bord à bord. Aucun texte, cadre ou logo. Personnage principal grand dans la moitié supérieure, tête visible non coupée ; tiers inférieur calme et sombre pour le texte de carte.
+
+STYLE (impératif) : cartoon comique de jeu mobile casual, personnages à GROSSE TÊTE et corps trapu, formes rondes et simples, contours sombres épais, couleurs vives en aplats avec ombrage simple, expressions très marquées et un peu comiques, petit gag visuel quand c’est possible, décors simplifiés lisibles, ciels crépuscule violet/ambre. INTERDIT : rendu réaliste, peinture détaillée, visages réalistes, anatomie réaliste, textures fines, éclairage cinématographique photoréaliste.
+
+De gauche à droite :
+1. Le Khan couronné (o_etendard_cendres, légendaire) : Grok, grand chef orc trapu et avide, brandit la Couronne de Ourzak reforgée ; anneaux d'or rouge runiques luisants, horde et cité en flammes derrière lui.
+2. La Gardienne des esprits (o_gardienne_braises, rare) : guerrière orque au grand bouclier protège des guerriers blessés près d'une porte de forteresse brisée, esprits orcs libérés et braises autour d'elle.

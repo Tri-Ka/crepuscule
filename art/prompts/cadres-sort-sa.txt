@@ -1,0 +1,14 @@
+Génère UNE SEULE image avec ton outil de génération d'images : quatre cadres de carte pour la faction des SAURIENS du jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/cadres-sort-sa.png (PNG PAYSAGE, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 4 colonnes × 2 rangées, 8 cases PORTRAIT au format 3:4 de même taille (la planche est au format paysage 4:3, donc chaque case est nettement plus haute que large : ne déforme PAS les cadres, ils ont le même format de carte que dans la planche de référence), séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Chaque cadre occupe toute sa case (de bord à bord) avec des coins légèrement arrondis. Le fond autour du cadre ET la FENÊTRE d'illustration sont un aplat uni MAGENTA PUR (#FF00FF) ; aucune teinte rose ou magenta dans les cadres. Aucun texte, aucune lettre. Le bandeau du nom et l'encart de texte sont du PARCHEMIN CLAIR, uni et VIDE (beige crème), bien lisible, comme sur les références.
+
+RÉFÉRENCE DE DISPOSITION (impérative) : ouvre art/planches/cadres-04.png et regarde la rangée du bas (les trois cadres de SORT, fenêtre d'illustration en ARCHE au sommet, bandeau de nom vierge, grand encart de texte vierge) et le cadre COMPACT « plateau » (rangée du haut, 4e : fenêtre qui occupe presque toute la carte, fin bandeau de nom vierge en bas, aucun encart de texte, AUCUN médaillon). Reprends EXACTEMENT ces géométries (aucun médaillon rond sur les cadres de sort), mais avec des matériaux NEUFS propres à la faction, pas ceux de la référence.
+
+Rangée du HAUT : les 4 cadres ci-dessous. Rangée du BAS : 4 cases entièrement MAGENTA, vides.
+
+Matériaux de la faction : bois sombre de mangrove aux racines noueuses, os, dents pointues, écailles vertes, pierre de temple de jungle moussue, plumes colorées accrochées aux coins.
+Ordre, de gauche à droite : 1. SORT classique (sobre) ; 2. SORT rare : même base mais avec des incrustations de JADE vert translucide, plus de plumes et de dents ; 3. SORT légendaire : or ancien et jade, crâne de saurien DORÉ (crocs, orbites sombres) au sommet, plumes dorées, écailles dorées ; 4. cadre COMPACT de créature sur le plateau : bois de mangrove, écailles vertes et dents, bandeau du nom en parchemin clair.
+
+STYLE : cartoon de jeu mobile, contours noirs épais, aplats saturés, ombrage doux, finition et niveau de détail IDENTIQUES aux cadres de référence. Le cadre doit être entièrement original et propre à la faction (pas une simple recoloration de la référence : motifs, ornements et matériaux sont ceux de la faction).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

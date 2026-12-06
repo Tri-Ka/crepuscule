@@ -19,6 +19,7 @@ Téléchargés depuis OpenGameArt.org, convertis (bruitages : WAV mono 22 kHz, n
 ### Ajouts (2026-12-02) — morceaux longs
 - (ancien) `musique_defaite.mp3` — jingle de défaite généré avec Suno (suno.com) par l’auteur du jeu, enregistré puis coupé (9,4 s). Ancienne version (RandomMind, « Lament for a Warrior's Soul ») : art/planches/old/musique_defaite_lament.mp3
 - `musique_menu1.mp3` à `musique_menu5.mp3`, `musique_bataille1.mp3` à `musique_bataille4.mp3` — bande-son originale générée avec Suno (suno.com) par l’auteur du jeu, enregistrée puis découpée et normalisée (−16 LUFS). Anciennes musiques (RandomMind, emmama, Spring Spring, Kistol, Cethiel, Marcus Rasseli, Matthew Pablo, Joth, DST, marcelofg55) : art/planches/old/musiques/
+- `musique_bataille5.mp3` (2026-12-06) — musique de combat fournie par l’auteur du jeu (capture d’écoute dans Chrome). Réparée : 8 micro-coupures de capture (7,3 s, 28,1 s, 54,4 s, 76,2 s, 125,2 s, 125,3 s, 158,1 s, 189,3 s ; 2 à 73 ms) comblées par le même passage deux mesures plus tôt avec fondus de 6 ms ; silences de tête et de fin coupés ; nivelée à −16 LUFS (crête −1,7 dBTP). Capture d’origine : art/planches/sources-sons/musique_bataille5_capture.weba
 - `page.wav`, `page2.wav`, `page3.wav` (page tournée, narration) — « book flip sounds », Voltiment555, CC0 — https://opengameart.org/content/book-flip-sounds
 - `astre.wav` (passage Jour / Nuit, joué plus grave la nuit) — « Wind Chimes », pmiller, CC0 — https://opengameart.org/node/97378 (extrait de 3 s)
 
