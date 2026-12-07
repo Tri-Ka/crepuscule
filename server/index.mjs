@@ -15,7 +15,6 @@
 // Lancement : node server/index.mjs   (PORT et IP lus dans l'environnement ; alwaysdata les fournit)
 
 import http from 'node:http';
-import { randomInt } from 'node:crypto';
 // moteur du jeu (TypeScript lu directement par Node ≥ 22.18 / 24)
 import { applyAction, cloneState, mulberry32, mulligan, newGame } from '../src/engine.ts';
 import { isValidDeck } from '../src/sim.ts';
@@ -31,23 +30,14 @@ import { tr, send, readBody, ipOf, deviceOf } from './http/respond.mjs';
 import { createRateLimit } from './http/rate-limit.mjs';
 
 const repos = createRepos(undefined, DATA);
-const { save: saveService, profile, auth: authService } = createServices(repos);
+const { save: saveService, profile, auth: authService, friend: friendService } = createServices(repos, {
+  makeRoom, saveRoom, pub: (...args) => pub(...args), checkDeck: checkDeckCode,
+});
 initMail(DATA);
 
 // ---------- comptes ----------
 
 const PSEUDO_RE = /^[\p{L}\p{N}_-]{3,20}$/u;
-// ----- codes d'ami : 5 caractères (« K7QM2 »), sans caractères ambigus (0/O, 1/I/L), donné à chaque compte à la première demande -----
-const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const normCode = (s) => { const c = String(s).toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 5 ? c : ''; };
-function ensureCode(u) {
-  if (u.friendCode && repos.users.getByFriendCode(u.friendCode) === u.pseudo) return u.friendCode;
-  let c;
-  do c = normCode(Array.from({ length: 5 }, () => CODE_ABC[randomInt(CODE_ABC.length)]).join('')); while (repos.users.hasFriendCode(c));
-  u.friendCode = c; repos.users.save(u);
-  return c;
-}
-const codeTries = new Map();   // pseudo → essais de codes faux récents (anti devinette)
 /** Adresse publique du site utilisée dans les e-mails. */
 const siteOf = (req) => process.env.SITE_URL || `${req.headers['x-forwarded-proto'] ?? 'https'}://${req.headers.host}${BASE}`;
 
@@ -57,10 +47,6 @@ const tooMany = createRateLimit();
 // ---------- HTTP ----------
 
 const isAdmin = (u) => u.role === 'admin';
-
-// présence (dernier signe de vie, à l'accueil ou en partie) et invitations en duel : en mémoire seulement
-const presence = new Map(), invites = new Map();
-const ONLINE_MS = 40_000, INVITE_MS = 120_000;
 
 /** Traduit le résultat du service de comptes en réponse HTTP. */
 function sendAuthResult(req, res, result) {
@@ -121,6 +107,28 @@ function sendAuthResult(req, res, result) {
   return send(res, status, body);
 }
 
+/** Traduit les erreurs du service des amis en réponse HTTP. */
+function sendFriendResult(req, res, result) {
+  if (!result.error) return send(res, 200, result.data ?? result);
+  const pseudo = result.pseudo;
+  const errors = {
+    tries: [429, 'Trop d’essais, réessaie dans quelques minutes.', 'Too many tries, try again in a few minutes.'],
+    code: [404, 'Aucun joueur avec ce code.', 'No player with that code.'],
+    own_code: [400, 'C’est ton propre code.', 'That’s your own code.'],
+    pseudo: [404, 'Aucun joueur avec ce pseudo.', 'No player with that username.'],
+    no_request: [400, 'Pas de demande de ce joueur.', 'No request from this player.'],
+    too_many_requests: [400, 'Ce joueur a trop de demandes en attente.', 'This player has too many pending requests.'],
+    action: [400, 'Action inconnue.', 'Unknown action.'],
+    not_friend: [403, 'Ce joueur n’est pas dans tes amis.', 'This player isn’t one of your friends.'],
+    offline: [409, `${pseudo} n’est pas en ligne.`, `${pseudo} isn’t online.`],
+    in_game: [409, `${pseudo} est en pleine partie.`, `${pseudo} is in the middle of a game.`],
+    deck: [400, 'Deck invalide.', 'Invalid deck.'],
+    hero: [400, 'Héros invalide.', 'Invalid hero.'],
+  };
+  const [status, fr, en] = errors[result.error];
+  return send(res, status, { error: tr(req, fr, en) });
+}
+
 async function api(req, res, route) {
   const ip = ipOf(req);
   if (route === 'ping') return send(res, 200, { ok: true });
@@ -178,82 +186,9 @@ async function api(req, res, route) {
     return send(res, 200, result);
   }
   // ----- amis : liste, demandes, présence, invitations en duel -----
-  if (route === 'friends' && req.method === 'POST') {
-    const { where = 'menu' } = await readBody(req);
-    presence.set(u.pseudo, { at: Date.now(), where: where === 'game' ? 'game' : 'menu' });
-    const st = (p) => { const x = presence.get(p); const on = !!x && Date.now() - x.at < ONLINE_MS; return { pseudo: p, online: on, inGame: on && x.where === 'game' }; };
-    const inv = (invites.get(u.pseudo) ?? []).filter((i) => Date.now() - i.at < INVITE_MS && repos.rooms.get(i.code)?.status === 'waiting');
-    invites.set(u.pseudo, inv);
-    return send(res, 200, {
-      code: ensureCode(u),
-      friends: (u.friends ?? []).map(st).sort((a, b) => Number(b.online) - Number(a.online) || a.pseudo.localeCompare(b.pseudo)),
-      incoming: u.friendIn ?? [], outgoing: u.friendOut ?? [], invites: inv.map((i) => ({ from: i.from, code: i.code })),
-    });
-  }
-  if (route === 'friend' && req.method === 'POST') {
-    const { action = '', pseudo = '', code = '' } = await readBody(req);
-    // ajouter : uniquement par code d'ami (le pseudo sert ensuite à accepter, refuser, retirer)
-    let p = String(pseudo).trim();
-    if (action === 'add') {
-      const now = Date.now(), tries = (codeTries.get(u.pseudo) ?? []).filter((t) => now - t < 10 * 60_000);
-      if (tries.length >= 20) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans quelques minutes.', 'Too many tries, try again in a few minutes.') });
-      const c = normCode(code), owner = c ? repos.users.getByFriendCode(c) : undefined;
-      if (!owner) { codeTries.set(u.pseudo, [...tries, now]); return send(res, 404, { error: tr(req, 'Aucun joueur avec ce code.', 'No player with that code.') }); }
-      if (owner === u.pseudo) return send(res, 400, { error: tr(req, 'C’est ton propre code.', 'That’s your own code.') });
-      p = owner;
-    }
-    const t = PSEUDO_RE.test(p) ? repos.users.get(p) : null;
-    const add = (list, x) => [...new Set([...(list ?? []), x])], del = (list, x) => (list ?? []).filter((y) => y !== x);
-    if (!t && (action === 'remove' || action === 'refuse')) {   // compte supprimé entre-temps : on nettoie seulement chez soi
-      u.friends = del(u.friends, p); u.friendIn = del(u.friendIn, p); u.friendOut = del(u.friendOut, p); repos.users.save(u);
-      return send(res, 200, { ok: true });
-    }
-    if (!t || t.pseudo === u.pseudo) return send(res, 404, { error: tr(req, 'Aucun joueur avec ce pseudo.', 'No player with that username.') });
-    if (action === 'add' || action === 'accept') {
-      if ((u.friends ?? []).includes(t.pseudo)) return send(res, 200, { ok: true, state: 'ami', pseudo: t.pseudo });
-      if (action === 'accept' || (u.friendIn ?? []).includes(t.pseudo)) {
-        if (!(u.friendIn ?? []).includes(t.pseudo)) return send(res, 400, { error: tr(req, 'Pas de demande de ce joueur.', 'No request from this player.') });
-        u.friends = add(u.friends, t.pseudo); t.friends = add(t.friends, u.pseudo);
-        u.friendIn = del(u.friendIn, t.pseudo); t.friendOut = del(t.friendOut, u.pseudo);
-        u.friendOut = del(u.friendOut, t.pseudo); t.friendIn = del(t.friendIn, u.pseudo);
-        repos.users.save(u); repos.users.save(t);
-        return send(res, 200, { ok: true, state: 'ami', pseudo: t.pseudo });
-      }
-      if ((t.friendIn ?? []).length >= 50) return send(res, 400, { error: tr(req, 'Ce joueur a trop de demandes en attente.', 'This player has too many pending requests.') });
-      t.friendIn = add(t.friendIn, u.pseudo); u.friendOut = add(u.friendOut, t.pseudo);
-      repos.users.save(u); repos.users.save(t);
-      return send(res, 200, { ok: true, state: 'demande', pseudo: t.pseudo });
-    }
-    if (action === 'refuse' || action === 'remove') {
-      u.friends = del(u.friends, t.pseudo); t.friends = del(t.friends, u.pseudo);
-      u.friendIn = del(u.friendIn, t.pseudo); t.friendOut = del(t.friendOut, u.pseudo);
-      u.friendOut = del(u.friendOut, t.pseudo); t.friendIn = del(t.friendIn, u.pseudo);
-      repos.users.save(u); repos.users.save(t);
-      return send(res, 200, { ok: true });
-    }
-    return send(res, 400, { error: tr(req, 'Action inconnue.', 'Unknown action.') });
-  }
-  if (route === 'invite' && req.method === 'POST') {
-    const { pseudo = '', deck, hero } = await readBody(req);
-    const p = String(pseudo).trim();
-    if (!(u.friends ?? []).includes(p)) return send(res, 403, { error: tr(req, 'Ce joueur n’est pas dans tes amis.', 'This player isn’t one of your friends.') });
-    const x = presence.get(p);
-    if (!x || Date.now() - x.at >= ONLINE_MS) return send(res, 409, { error: tr(req, `${p} n’est pas en ligne.`, `${p} isn’t online.`) });
-    if (x.where === 'game') return send(res, 409, { error: tr(req, `${p} est en pleine partie.`, `${p} is in the middle of a game.`) });
-    const err = checkDeck(req, deck, hero); if (err) return send(res, 400, { error: err });
-    const room = makeRoom(u, deck, hero);
-    invites.set(p, [...(invites.get(p) ?? []).filter((i) => i.from !== u.pseudo), { from: u.pseudo, code: room.code, at: Date.now() }]);
-    repos.events.log('invite', u.pseudo, { to: p });
-    return send(res, 200, pub(room, u.pseudo));
-  }
-  if (route === 'decline' && req.method === 'POST') {
-    const { code = '' } = await readBody(req);
-    const c = String(code).toUpperCase();
-    const mine = (invites.get(u.pseudo) ?? []).find((i) => i.code === c);
-    invites.set(u.pseudo, (invites.get(u.pseudo) ?? []).filter((i) => i.code !== c));
-    const room = mine ? repos.rooms.get(c) : null;
-    if (room && room.status === 'waiting') { room.status = 'declined'; room.declinedBy = u.pseudo; saveRoom(room); }
-    return send(res, 200, { ok: true });
+  if (['friends', 'friend', 'invite', 'decline'].includes(route) && req.method === 'POST') {
+    const result = await friendService[route](u, await readBody(req));
+    return sendFriendResult(req, res, result);
   }
 
   // ----- compte : changer de mot de passe, question secrète -----
@@ -546,11 +481,18 @@ const pub = (r, pseudo) => {
     // temps restant du tour en cours (ms), pour l'affichage du sablier
     turnLeft: r.status === 'playing' && r.turnAt ? Math.max(0, TURN_MS - (Date.now() - r.turnAt)) : null };
 };
-function checkDeck(req, deck, hero) {
-  if (!Array.isArray(deck) || !deck.length || !CARD_BY_ID[deck[0]]) return tr(req, 'Deck invalide.', 'Invalid deck.');
+function checkDeckCode(deck, hero) {
+  if (!Array.isArray(deck) || !deck.length || !CARD_BY_ID[deck[0]]) return 'deck';
   const faction = CARD_BY_ID[deck[0]].faction;
-  if (!isValidDeck({ faction, cards: deck })) return tr(req, 'Deck invalide.', 'Invalid deck.');
-  if (!HERO_BY_ID[hero] || HERO_BY_ID[hero].faction !== faction) return tr(req, 'Héros invalide.', 'Invalid hero.');
+  if (!isValidDeck({ faction, cards: deck })) return 'deck';
+  if (!HERO_BY_ID[hero] || HERO_BY_ID[hero].faction !== faction) return 'hero';
+  return null;
+}
+
+function checkDeck(req, deck, hero) {
+  const error = checkDeckCode(deck, hero);
+  if (error === 'deck') return tr(req, 'Deck invalide.', 'Invalid deck.');
+  if (error === 'hero') return tr(req, 'Héros invalide.', 'Invalid hero.');
   return null;
 }
 
@@ -605,9 +547,7 @@ async function roomApi(req, res, route, u, url) {
     const { code = '' } = await readBody(req);
     const c = String(code).toUpperCase(), r = repos.rooms.get(c);
     if (!r || r.status !== 'waiting') return send(res, 404, { error: tr(req, 'Cette partie n’est plus disponible.', 'This game is no longer available.') });
-    const inv = (invites.get(u.pseudo) ?? []).find((i) => i.code === c);
-    if (!inv) return send(res, 403, { error: tr(req, 'Invitation introuvable.', 'Invitation not found.') });
-    inv.at = Date.now();
+    if (!await friendService.prepare(u.pseudo, c)) return send(res, 403, { error: tr(req, 'Invitation introuvable.', 'Invitation not found.') });
     const first = !r.preparing || r.preparing.pseudo !== u.pseudo || Date.now() - r.preparing.at >= 45_000;
     r.preparing = { pseudo: u.pseudo, at: Date.now() };
     if (first) saveRoom(r); else repos.rooms.cache(r);   // prévient l'hôte la première fois, ensuite simple signe de vie
