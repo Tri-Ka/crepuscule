@@ -1,0 +1,215 @@
+// Test de non-régression de l'API : lance le serveur sur un dossier de données vide (temporaire), joue un parcours
+// complet (comptes, sauvegarde, amis, profil, classement, partie en ligne, admin) et compare chaque réponse
+// (code HTTP + forme + valeurs stables) à l'instantané server/test/api-smoke.snap.json.
+//   node server/test/api-smoke.mjs            → compare à l'instantané (code de sortie 1 si différence)
+//   node server/test/api-smoke.mjs --update   → réécrit l'instantané
+// Les valeurs aléatoires (jetons, codes, dates, places) sont masquées : seul le comportement compte.
+
+import { spawn, execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { randomDeck } from '../../src/sim.ts';
+import { mulberry32 } from '../../src/engine.ts';
+import { HEROES } from '../../src/heroes.ts';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../..');
+const SNAP = path.join(HERE, 'api-smoke.snap.json');
+const UPDATE = process.argv.includes('--update');
+const DATA = mkdtempSync(path.join(tmpdir(), 'crepuscule-test-'));
+const PORT = 20000 + Math.floor(Math.random() * 20000);
+const BASE = `http://127.0.0.1:${PORT}`;
+
+const env = { ...process.env, DATA_DIR: DATA, PORT: String(PORT), IP: '127.0.0.1', SMTP_USER: '', SMTP_PASSWORD: '' };
+const srv = spawn(process.execPath, [path.join(ROOT, 'server/index.mjs')], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+let srvOut = '';
+srv.stdout.on('data', (d) => { srvOut += d; });
+srv.stderr.on('data', (d) => { srvOut += d; });
+
+const MASK = new Set(['token', 'code', 'at', 'created', 'lastSeen', 'lastIp', 'savedAt', 'turnLeft', 'seat', 'seats', 'hand', 'start', 'actions', 'winner', 'from', 'since', 'perDay', 'mullDone', 'last', 'version']);
+/** Forme stable d'une valeur : clés triées, valeurs aléatoires masquées. */
+function shape(v, k = '') {
+  if (MASK.has(k)) return v === null || v === undefined ? v : '<…>';
+  if (Array.isArray(v)) return v.map((x) => shape(x));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map((kk) => [kk, shape(v[kk], kk)]));
+  return v;
+}
+
+const steps = [];
+let ipN = 0;   // une adresse différente par appel : la limite de 10 essais par minute et par adresse ne gêne pas le parcours
+async function call(name, method, route, body, token, lang = 'fr') {
+  const r = await fetch(`${BASE}/api/${route}`, {
+    method, headers: { 'Content-Type': 'application/json', 'X-Lang': lang, 'X-Forwarded-For': `10.0.${ipN >> 8 & 255}.${++ipN & 255}`, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  let data = null;
+  try { data = await r.json(); } catch { /* vide */ }
+  steps.push({ name, status: r.status, body: shape(data) });
+  return { status: r.status, data };
+}
+
+async function waitUp() {
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(`${BASE}/api/ping`)).ok) return; } catch { /* pas encore */ }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`serveur muet :\n${srvOut}`);
+}
+
+const deckOf = (faction, seed) => randomDeck(faction, mulberry32(seed)).cards;
+const heroOf = (faction) => HEROES.find((h) => h.faction === faction).id;
+
+async function run() {
+  await waitUp();
+  await call('ping', 'GET', 'ping');
+  // ----- inscription / connexion -----
+  await call('available libre', 'POST', 'available', { pseudo: 'Alice', email: 'alice@test.fr' });
+  await call('register pseudo invalide', 'POST', 'register', { pseudo: 'a', email: 'x@test.fr', mdp: 'secret1' });
+  await call('register email invalide', 'POST', 'register', { pseudo: 'Alice', email: 'nope', mdp: 'secret1' });
+  await call('register mdp court', 'POST', 'register', { pseudo: 'Alice', email: 'alice@test.fr', mdp: '123' }, null, 'en');
+  const a = (await call('register Alice', 'POST', 'register', { pseudo: 'Alice', email: 'alice@test.fr', mdp: 'secret1' })).data;
+  await call('register pseudo pris', 'POST', 'register', { pseudo: 'alice', email: 'autre@test.fr', mdp: 'secret1' });
+  await call('register email pris', 'POST', 'register', { pseudo: 'Alice2', email: 'alice@test.fr', mdp: 'secret1' });
+  await call('available pris', 'POST', 'available', { pseudo: 'ALICE', email: 'alice@test.fr' });
+  const b = (await call('register Bob', 'POST', 'register', { pseudo: 'Bob', email: 'bob@test.fr', mdp: 'secret2' })).data;
+  await call('login faux mdp', 'POST', 'login', { pseudo: 'Alice', mdp: 'faux' });
+  await call('login par email', 'POST', 'login', { pseudo: 'alice@test.fr', mdp: 'secret1' });
+  let ta = (await call('login Alice', 'POST', 'login', { pseudo: 'Alice', mdp: 'secret1' })).data.token;
+  const tb = b.token;
+  await call('sans jeton', 'GET', 'save');
+  // limite d'essais : 11 connexions de la même adresse en moins d'une minute
+  for (let i = 0; i < 11; i++) {
+    const r = await fetch(`${BASE}/api/login`, { method: 'POST', headers: { 'X-Forwarded-For': '10.9.9.9' }, body: JSON.stringify({ pseudo: 'Alice', mdp: 'faux' }) });
+    if (i >= 9) steps.push({ name: `limite essai ${i + 1}`, status: r.status });
+  }
+  await call('jeton faux', 'GET', 'save', undefined, `Alice.${'0'.repeat(64)}`);
+  // ----- sauvegarde versionnée -----
+  await call('save GET', 'GET', 'save', undefined, ta);
+  await call('save PUT invalide', 'PUT', 'save', { save: 'x', ver: 0 }, ta);
+  const coll = JSON.stringify({ gems: 300, owned: { x: 1 }, seen: {} });
+  const hist = JSON.stringify([{ result: 'victoire' }, { result: 'défaite' }]);
+  await call('save PUT v0', 'PUT', 'save', { save: { 'crepuscule.collection': coll, 'crepuscule.historique': hist, 'crepuscule.titre': 'Le Brave' }, ver: 0 }, ta);
+  await call('save PUT périmé', 'PUT', 'save', { save: { 'crepuscule.collection': coll }, ver: 0 }, ta);
+  await call('save PUT v1', 'PUT', 'save', { save: { 'crepuscule.collection': coll, 'crepuscule.historique': hist, 'crepuscule.titre': 'Le Brave' }, ver: 1 }, ta);
+  await call('ver', 'GET', 'ver', undefined, ta);
+  await call('save GET après', 'GET', 'save', undefined, ta);
+  // ----- événements, trophées contre l'ordinateur -----
+  await call('event inconnu', 'POST', 'event', { type: 'nimporte' }, ta);
+  await call('event game victoire', 'POST', 'event', { type: 'game', result: 'victoire', faction: 'humains', hero: 'x', turns: 5 }, ta);
+  await call('event game trop tôt', 'POST', 'event', { type: 'game', result: 'victoire', faction: 'humains', turns: 5 }, ta);
+  await call('event game campagne', 'POST', 'event', { type: 'game', result: 'défaite', campaign: true, oppHero: 'h_x' }, ta);
+  await call('event sell carte inconnue', 'POST', 'event', { type: 'sell', card: 'zzz' }, ta);
+  await call('event quest', 'POST', 'event', { type: 'quest', kind: 'jour', gems: 20, gemsAfter: 320 }, ta);
+  // ----- compte -----
+  await call('account', 'GET', 'account', undefined, ta);
+  await call('secret mauvais mdp', 'POST', 'secret', { mdp: 'faux', question: 'Ville natale ?', answer: 'Lyon' }, ta);
+  await call('secret', 'POST', 'secret', { mdp: 'secret1', question: 'Ville natale ?', answer: 'Lyon' }, ta);
+  await call('question', 'POST', 'question', { pseudo: 'Alice' });
+  await call('question absente', 'POST', 'question', { pseudo: 'Bob' });
+  await call('recover mauvaise réponse', 'POST', 'recover', { pseudo: 'Alice', answer: 'Paris', mdp: 'nouveau1' });
+  ta = (await call('recover', 'POST', 'recover', { pseudo: 'Alice', answer: '  LYÔN ', mdp: 'nouveau1' })).data.token;
+  await call('ancien jeton fermé', 'GET', 'ver', undefined, a.token);
+  await call('password faux', 'POST', 'password', { old: 'faux', mdp: 'encore1' }, ta);
+  await call('password', 'POST', 'password', { old: 'nouveau1', mdp: 'encore1' }, ta);
+  await call('forgot', 'POST', 'forgot', { login: 'Alice' });
+  await call('reset code faux', 'POST', 'reset', { login: 'Alice', code: '000000', mdp: 'encore2' });
+  await call('verify faux', 'POST', 'verify', { code: '000000' }, ta);
+  await call('resend trop tôt', 'POST', 'resend', {}, ta);
+  await call('email changer', 'POST', 'email', { email: 'alice2@test.fr' }, ta);
+  await call('email pris', 'POST', 'email', { email: 'bob@test.fr' }, ta);
+  // ----- amis -----
+  const fa = (await call('friends Alice', 'POST', 'friends', { where: 'menu' }, ta)).data;
+  await call('friends Bob', 'POST', 'friends', { where: 'menu' }, tb);
+  await call('friend code inconnu', 'POST', 'friend', { action: 'add', code: '22222' }, tb);
+  await call('friend propre code', 'POST', 'friend', { action: 'add', code: fa.code }, ta);
+  await call('friend add', 'POST', 'friend', { action: 'add', code: fa.code }, tb);
+  await call('friends Alice demande', 'POST', 'friends', {}, ta);
+  await call('friend accept', 'POST', 'friend', { action: 'accept', pseudo: 'Bob' }, ta);
+  await call('friend accept de nouveau', 'POST', 'friend', { action: 'accept', pseudo: 'Bob' }, ta);
+  await call('friend action inconnue', 'POST', 'friend', { action: 'zut', pseudo: 'Bob' }, ta);
+  await call('friends Bob amis', 'POST', 'friends', {}, tb);
+  // ----- profil, classement -----
+  await call('profile', 'GET', 'profile?pseudo=Alice', undefined, tb);
+  await call('profile absent', 'GET', 'profile?pseudo=Personne', undefined, tb);
+  await call('ranking', 'GET', 'ranking', undefined, tb);
+  // ----- partie en ligne : invitation puis salon -----
+  const dA = deckOf('humains', 1), dB = deckOf('orcs', 2);
+  await call('invite deck invalide', 'POST', 'invite', { pseudo: 'Bob', deck: ['zzz'], hero: 'x' }, ta);
+  await call('invite pas ami', 'POST', 'invite', { pseudo: 'Personne', deck: dA, hero: heroOf('humains') }, ta);
+  const inv = (await call('invite', 'POST', 'invite', { pseudo: 'Bob', deck: dA, hero: heroOf('humains') }, ta)).data;
+  await call('friends Bob invitation', 'POST', 'friends', {}, tb);
+  await call('room prepare', 'POST', 'room/prepare', { code: inv.code }, tb);
+  await call('room join', 'POST', 'room/join', { code: inv.code, deck: dB, hero: heroOf('orcs') }, tb);
+  await call('room join déjà dedans', 'POST', 'room/join', { code: inv.code, deck: dB, hero: heroOf('orcs') }, tb);
+  await call('room mulligan A', 'POST', `room/mulligan?code=${inv.code}`, { idx: [] }, ta);
+  await call('room mulligan B', 'POST', `room/mulligan?code=${inv.code}`, { idx: [0] }, tb);
+  const st = (await call('room state', 'GET', `room/state?code=${inv.code}&v=0&e=-1`, undefined, ta)).data;
+  const sA = (await fetch(`${BASE}/api/room/state?code=${inv.code}&v=0&e=-1`, { headers: { Authorization: `Bearer ${ta}` } }).then((r) => r.json())).seat;
+  const [tActive, tOther] = sA === 0 ? [ta, tb] : [tb, ta];
+  await call('room act pas son tour', 'POST', `room/act?code=${inv.code}`, { action: { type: 'endTurn' }, v: st.version }, tOther);
+  await call('room act désync', 'POST', `room/act?code=${inv.code}`, { action: { type: 'endTurn' }, v: 99 }, tActive);
+  await call('room act endTurn', 'POST', `room/act?code=${inv.code}`, { action: { type: 'endTurn' }, v: st.version }, tActive);
+  await call('room emote refusée', 'POST', `room/emote?code=${inv.code}`, { id: 'zzz' }, ta);
+  await call('room emote', 'POST', `room/emote?code=${inv.code}`, { id: 'salut' }, ta);
+  await call('room emote trop vite', 'POST', `room/emote?code=${inv.code}`, { id: 'salut' }, ta);
+  await call('room concede', 'POST', `room/act?code=${inv.code}`, { action: { type: 'concede' }, v: 0 }, ta);   // Alice abandonne : trophées toujours pour Bob
+  await call('room state fin', 'GET', `room/state?code=${inv.code}&v=0&e=99`, undefined, tb);
+  await call('ranking après', 'GET', 'ranking', undefined, ta);
+  await call('room create puis cancel', 'POST', 'room/create', { deck: dA, hero: heroOf('humains') }, ta);
+  const c2 = steps.at(-1).body && (await call('room create 2', 'POST', 'room/create', { deck: dA, hero: heroOf('humains') }, ta)).data.code;
+  await call('room cancel par autre', 'POST', `room/cancel?code=${c2}`, {}, tb);
+  await call('room cancel', 'POST', `room/cancel?code=${c2}`, {}, ta);
+  await call('room join inconnu', 'POST', 'room/join', { code: 'ZZZZZ', deck: dB, hero: heroOf('orcs') }, tb);
+  await call('room sans compte', 'POST', 'room/create', {});
+  // ----- admin -----
+  await call('admin refusé', 'GET', 'admin/users', undefined, ta);
+  execFileSync(process.execPath, [path.join(ROOT, 'server/role.mjs'), 'Alice', 'admin'], { env, stdio: 'ignore' });
+  await call('admin users', 'GET', 'admin/users', undefined, ta);
+  await call('admin user', 'GET', 'admin/user?pseudo=Bob', undefined, ta);
+  await call('admin events', 'GET', 'admin/events?type=game&limit=5', undefined, ta);
+  await call('admin stats', 'GET', 'admin/stats', undefined, ta);
+  await call('admin campaign', 'GET', 'admin/campaign', undefined, ta);
+  await call('admin challenges', 'GET', 'admin/challenges', undefined, ta);
+  await call('admin gems sans save', 'POST', 'admin/gems', { pseudo: 'Bob', gems: 10 }, ta);
+  await call('admin gems', 'POST', 'admin/gems', { pseudo: 'Alice', gems: 999 }, ta);
+  await call('admin role soi', 'POST', 'admin/role', { pseudo: 'Alice', role: 'joueur' }, ta);
+  await call('admin ban', 'POST', 'admin/ban', { pseudo: 'Bob', banned: true, reason: 'test' }, ta);
+  await call('Bob banni', 'GET', 'ver', undefined, tb);
+  await call('login banni', 'POST', 'login', { pseudo: 'Bob', mdp: 'secret2' });
+  await call('admin unban', 'POST', 'admin/ban', { pseudo: 'Bob', banned: false }, ta);
+  await call('admin password', 'POST', 'admin/password', { pseudo: 'Bob', mdp: 'reset99' }, ta);
+  const tb2 = (await call('login Bob nouveau mdp', 'POST', 'login', { pseudo: 'Bob', mdp: 'reset99' })).data.token;
+  await call('admin kick', 'POST', 'admin/kick', { pseudo: 'Bob' }, ta);
+  await call('Bob éjecté', 'GET', 'ver', undefined, tb2);
+  await call('admin delete', 'POST', 'admin/delete', { pseudo: 'Bob' }, ta);
+  await call('admin inconnu', 'POST', 'admin/zut', { pseudo: 'Alice' }, ta);
+  // ----- fin -----
+  await call('logout', 'POST', 'logout', {}, ta);
+  await call('après logout', 'GET', 'ver', undefined, ta);
+  await call('route inconnue', 'GET', 'zut', undefined, ta);
+  const page = await fetch(`${BASE}/regles`);
+  steps.push({ name: 'statique /regles', status: page.status });
+  // ligne du journal : types notés dans l'ordre
+  const log = readFileSync(path.join(DATA, 'logs', `${new Date().toISOString().slice(0, 7)}.jsonl`), 'utf8').trim().split('\n').map((l) => JSON.parse(l).type);
+  steps.push({ name: 'journal', types: log });
+}
+
+let code = 0;
+try {
+  await run();
+  const out = JSON.stringify(steps, null, 1);
+  if (UPDATE || !existsSync(SNAP)) { writeFileSync(SNAP, `${out}\n`); console.log(`instantané écrit : ${steps.length} étapes`); }
+  else {
+    const ref = JSON.parse(readFileSync(SNAP, 'utf8'));
+    const diffs = [];
+    for (let i = 0; i < Math.max(ref.length, steps.length); i++) {
+      if (JSON.stringify(ref[i]) !== JSON.stringify(steps[i])) diffs.push(`#${i} ${ref[i]?.name ?? steps[i]?.name}\n  attendu : ${JSON.stringify(ref[i])}\n  obtenu  : ${JSON.stringify(steps[i])}`);
+    }
+    if (diffs.length) { console.error(`${diffs.length} différence(s) :\n${diffs.join('\n')}`); code = 1; }
+    else console.log(`OK : ${steps.length} étapes identiques`);
+  }
+} catch (e) { console.error(e); console.error(srvOut); code = 1; }
+finally { srv.kill(); rmSync(DATA, { recursive: true, force: true }); }
+process.exit(code);

@@ -1,0 +1,1448 @@
+[
+ {
+  "name": "ping",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "available libre",
+  "status": 200,
+  "body": {
+   "email": "free",
+   "pseudo": "free"
+  }
+ },
+ {
+  "name": "register pseudo invalide",
+  "status": 400,
+  "body": {
+   "error": "Pseudo : 3 à 20 lettres, chiffres, - ou _.",
+   "field": "pseudo"
+  }
+ },
+ {
+  "name": "register email invalide",
+  "status": 400,
+  "body": {
+   "error": "Cette adresse e-mail n’est pas valide.",
+   "field": "email"
+  }
+ },
+ {
+  "name": "register mdp court",
+  "status": 400,
+  "body": {
+   "error": "Password: at least 6 characters.",
+   "field": "mdp"
+  }
+ },
+ {
+  "name": "register Alice",
+  "status": 200,
+  "body": {
+   "email": "alice@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "token": "<…>",
+   "ver": 0
+  }
+ },
+ {
+  "name": "register pseudo pris",
+  "status": 409,
+  "body": {
+   "error": "Ce pseudo est déjà pris.",
+   "field": "pseudo"
+  }
+ },
+ {
+  "name": "register email pris",
+  "status": 409,
+  "body": {
+   "error": "Cette adresse a déjà un compte : connecte-toi, ou « Mot de passe oublié ».",
+   "field": "email"
+  }
+ },
+ {
+  "name": "available pris",
+  "status": 200,
+  "body": {
+   "email": "taken",
+   "pseudo": "taken"
+  }
+ },
+ {
+  "name": "register Bob",
+  "status": 200,
+  "body": {
+   "email": "bob@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Bob",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "token": "<…>",
+   "ver": 0
+  }
+ },
+ {
+  "name": "login faux mdp",
+  "status": 401,
+  "body": {
+   "error": "Pseudo ou mot de passe incorrect."
+  }
+ },
+ {
+  "name": "login par email",
+  "status": 200,
+  "body": {
+   "email": "alice@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "token": "<…>",
+   "ver": 0
+  }
+ },
+ {
+  "name": "login Alice",
+  "status": 200,
+  "body": {
+   "email": "alice@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "token": "<…>",
+   "ver": 0
+  }
+ },
+ {
+  "name": "sans jeton",
+  "status": 401,
+  "body": {
+   "error": "Session expirée : reconnecte-toi."
+  }
+ },
+ {
+  "name": "limite essai 10",
+  "status": 401
+ },
+ {
+  "name": "limite essai 11",
+  "status": 429
+ },
+ {
+  "name": "jeton faux",
+  "status": 401,
+  "body": {
+   "error": "Session expirée : reconnecte-toi."
+  }
+ },
+ {
+  "name": "save GET",
+  "status": 200,
+  "body": {
+   "email": "alice@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "trophies": 0,
+   "ver": 0
+  }
+ },
+ {
+  "name": "save PUT invalide",
+  "status": 400,
+  "body": {
+   "error": "Sauvegarde invalide."
+  }
+ },
+ {
+  "name": "save PUT v0",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "ver": 1
+  }
+ },
+ {
+  "name": "save PUT périmé",
+  "status": 409,
+  "body": {
+   "error": "Ta progression a changé ailleurs (autre onglet ou appareil).",
+   "ver": 1
+  }
+ },
+ {
+  "name": "save PUT v1",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "ver": 2
+  }
+ },
+ {
+  "name": "ver",
+  "status": 200,
+  "body": {
+   "ver": 2
+  }
+ },
+ {
+  "name": "save GET après",
+  "status": 200,
+  "body": {
+   "email": "alice@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "role": "joueur",
+   "save": {
+    "crepuscule.collection": "{\"gems\":300,\"owned\":{\"x\":1},\"seen\":{}}",
+    "crepuscule.historique": "[{\"result\":\"victoire\"},{\"result\":\"défaite\"}]",
+    "crepuscule.titre": "Le Brave"
+   },
+   "secret": false,
+   "trophies": 0,
+   "ver": 2
+  }
+ },
+ {
+  "name": "event inconnu",
+  "status": 400,
+  "body": {
+   "error": "Événement inconnu."
+  }
+ },
+ {
+  "name": "event game victoire",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "trophies": {
+    "bot": true,
+    "capped": false,
+    "delta": 5,
+    "total": 5
+   }
+  }
+ },
+ {
+  "name": "event game trop tôt",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "trophies": {
+    "bot": true,
+    "capped": false,
+    "delta": 0,
+    "total": 5
+   }
+  }
+ },
+ {
+  "name": "event game campagne",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "trophies": null
+  }
+ },
+ {
+  "name": "event sell carte inconnue",
+  "status": 400,
+  "body": {
+   "error": "Carte inconnue."
+  }
+ },
+ {
+  "name": "event quest",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "trophies": null
+  }
+ },
+ {
+  "name": "account",
+  "status": 200,
+  "body": {
+   "email": "alice@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "question": null,
+   "role": "joueur",
+   "secret": false,
+   "trophies": 5
+  }
+ },
+ {
+  "name": "secret mauvais mdp",
+  "status": 401,
+  "body": {
+   "error": "Mot de passe incorrect."
+  }
+ },
+ {
+  "name": "secret",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "question",
+  "status": 200,
+  "body": {
+   "question": "Ville natale ?"
+  }
+ },
+ {
+  "name": "question absente",
+  "status": 404,
+  "body": {
+   "error": "Pas de question secrète pour ce compte : contacte un admin."
+  }
+ },
+ {
+  "name": "recover mauvaise réponse",
+  "status": 401,
+  "body": {
+   "error": "Mauvaise réponse."
+  }
+ },
+ {
+  "name": "recover",
+  "status": 200,
+  "body": {
+   "email": "alice@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "role": "joueur",
+   "save": {
+    "crepuscule.collection": "{\"gems\":300,\"owned\":{\"x\":1},\"seen\":{}}",
+    "crepuscule.historique": "[{\"result\":\"victoire\"},{\"result\":\"défaite\"}]",
+    "crepuscule.titre": "Le Brave"
+   },
+   "secret": true,
+   "token": "<…>",
+   "ver": 2
+  }
+ },
+ {
+  "name": "ancien jeton fermé",
+  "status": 401,
+  "body": {
+   "error": "Session expirée : reconnecte-toi."
+  }
+ },
+ {
+  "name": "password faux",
+  "status": 401,
+  "body": {
+   "error": "Mot de passe actuel incorrect."
+  }
+ },
+ {
+  "name": "password",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "forgot",
+  "status": 200,
+  "body": {
+   "mail": false,
+   "ok": true
+  }
+ },
+ {
+  "name": "reset code faux",
+  "status": 410,
+  "body": {
+   "error": "Code périmé : demandes-en un nouveau.",
+   "field": "code"
+  }
+ },
+ {
+  "name": "verify faux",
+  "status": 401,
+  "body": {
+   "error": "Code incorrect."
+  }
+ },
+ {
+  "name": "resend trop tôt",
+  "status": 429,
+  "body": {
+   "error": "Code déjà envoyé : attends une minute avant d’en redemander un."
+  }
+ },
+ {
+  "name": "email changer",
+  "status": 200,
+  "body": {
+   "email": "alice2@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "role": "joueur",
+   "secret": true
+  }
+ },
+ {
+  "name": "email pris",
+  "status": 409,
+  "body": {
+   "error": "Cette adresse est déjà utilisée par un autre compte.",
+   "field": "email"
+  }
+ },
+ {
+  "name": "friends Alice",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "friends": [],
+   "incoming": [],
+   "invites": [],
+   "outgoing": []
+  }
+ },
+ {
+  "name": "friends Bob",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "friends": [],
+   "incoming": [],
+   "invites": [],
+   "outgoing": []
+  }
+ },
+ {
+  "name": "friend code inconnu",
+  "status": 404,
+  "body": {
+   "error": "Aucun joueur avec ce code."
+  }
+ },
+ {
+  "name": "friend propre code",
+  "status": 400,
+  "body": {
+   "error": "C’est ton propre code."
+  }
+ },
+ {
+  "name": "friend add",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "pseudo": "Alice",
+   "state": "demande"
+  }
+ },
+ {
+  "name": "friends Alice demande",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "friends": [],
+   "incoming": [
+    "Bob"
+   ],
+   "invites": [],
+   "outgoing": []
+  }
+ },
+ {
+  "name": "friend accept",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "pseudo": "Bob",
+   "state": "ami"
+  }
+ },
+ {
+  "name": "friend accept de nouveau",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "pseudo": "Bob",
+   "state": "ami"
+  }
+ },
+ {
+  "name": "friend action inconnue",
+  "status": 400,
+  "body": {
+   "error": "Action inconnue."
+  }
+ },
+ {
+  "name": "friends Bob amis",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "friends": [
+    {
+     "inGame": false,
+     "online": true,
+     "pseudo": "Alice"
+    }
+   ],
+   "incoming": [],
+   "invites": [],
+   "outgoing": []
+  }
+ },
+ {
+  "name": "profile",
+  "status": 200,
+  "body": {
+   "beaten": {},
+   "challenges": {},
+   "created": "<…>",
+   "friends": 1,
+   "history": [
+    {
+     "result": "victoire"
+    },
+    {
+     "result": "défaite"
+    }
+   ],
+   "journal": {
+    "bestStreak": 2,
+    "factionWins": {
+     "humains": 2
+    },
+    "fastWins": 0,
+    "games": 3,
+    "heroWins": {
+     "x": 1
+    },
+    "losses": 1,
+    "onlineWins": 0,
+    "wins": 2
+   },
+   "owned": {
+    "x": 1
+   },
+   "pseudo": "Alice",
+   "showcase": null,
+   "stats": null,
+   "stories": {},
+   "title": "Le Brave",
+   "trophies": 5
+  }
+ },
+ {
+  "name": "profile absent",
+  "status": 404,
+  "body": {
+   "error": "Joueur introuvable."
+  }
+ },
+ {
+  "name": "ranking",
+  "status": 200,
+  "body": {
+   "me": {
+    "best": 0,
+    "pseudo": "Bob",
+    "rank": null,
+    "trophies": 0
+   },
+   "top": [
+    {
+     "games": 0,
+     "pseudo": "Alice",
+     "trophies": 5
+    }
+   ],
+   "total": 1
+  }
+ },
+ {
+  "name": "invite deck invalide",
+  "status": 400,
+  "body": {
+   "error": "Deck invalide."
+  }
+ },
+ {
+  "name": "invite pas ami",
+  "status": 403,
+  "body": {
+   "error": "Ce joueur n’est pas dans tes amis."
+  }
+ },
+ {
+  "name": "invite",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "players": [
+    {
+     "faction": "humains",
+     "hero": "h_aube",
+     "pseudo": "Alice",
+     "seat": null
+    }
+   ],
+   "preparing": null,
+   "seat": null,
+   "status": "waiting",
+   "trophies": null,
+   "turnLeft": null,
+   "version": "<…>",
+   "winner": null
+  }
+ },
+ {
+  "name": "friends Bob invitation",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "friends": [
+    {
+     "inGame": false,
+     "online": true,
+     "pseudo": "Alice"
+    }
+   ],
+   "incoming": [],
+   "invites": [
+    {
+     "code": "<…>",
+     "from": "<…>"
+    }
+   ],
+   "outgoing": []
+  }
+ },
+ {
+  "name": "room prepare",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "room join",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "players": [
+    {
+     "faction": "humains",
+     "hero": "h_aube",
+     "pseudo": "Alice",
+     "seat": "<…>"
+    },
+    {
+     "faction": "orcs",
+     "hero": "o_grok",
+     "pseudo": "Bob",
+     "seat": "<…>"
+    }
+   ],
+   "preparing": null,
+   "seat": "<…>",
+   "status": "mulligan",
+   "trophies": null,
+   "turnLeft": null,
+   "version": "<…>",
+   "winner": null
+  }
+ },
+ {
+  "name": "room join déjà dedans",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "players": [
+    {
+     "faction": "humains",
+     "hero": "h_aube",
+     "pseudo": "Alice",
+     "seat": "<…>"
+    },
+    {
+     "faction": "orcs",
+     "hero": "o_grok",
+     "pseudo": "Bob",
+     "seat": "<…>"
+    }
+   ],
+   "preparing": null,
+   "seat": "<…>",
+   "status": "mulligan",
+   "trophies": null,
+   "turnLeft": null,
+   "version": "<…>",
+   "winner": null
+  }
+ },
+ {
+  "name": "room mulligan A",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "room mulligan B",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "room state",
+  "status": 200,
+  "body": {
+   "actions": "<…>",
+   "code": "<…>",
+   "emotes": [],
+   "from": "<…>",
+   "players": [
+    {
+     "faction": "humains",
+     "hero": "h_aube",
+     "pseudo": "Alice",
+     "seat": "<…>"
+    },
+    {
+     "faction": "orcs",
+     "hero": "o_grok",
+     "pseudo": "Bob",
+     "seat": "<…>"
+    }
+   ],
+   "preparing": null,
+   "seat": "<…>",
+   "start": "<…>",
+   "status": "playing",
+   "trophies": null,
+   "turnLeft": "<…>",
+   "version": "<…>",
+   "winner": null
+  }
+ },
+ {
+  "name": "room act pas son tour",
+  "status": 409,
+  "body": {
+   "error": "Ce n’est pas ton tour.",
+   "version": "<…>"
+  }
+ },
+ {
+  "name": "room act désync",
+  "status": 409,
+  "body": {
+   "error": "Désynchronisé.",
+   "version": "<…>"
+  }
+ },
+ {
+  "name": "room act endTurn",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "version": "<…>"
+  }
+ },
+ {
+  "name": "room emote refusée",
+  "status": 400,
+  "body": {
+   "error": "Émote refusée."
+  }
+ },
+ {
+  "name": "room emote",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "room emote trop vite",
+  "status": 429,
+  "body": {
+   "error": "Doucement !"
+  }
+ },
+ {
+  "name": "room concede",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "version": "<…>"
+  }
+ },
+ {
+  "name": "room state fin",
+  "status": 200,
+  "body": {
+   "actions": "<…>",
+   "code": "<…>",
+   "emotes": [
+    {
+     "id": "salut",
+     "n": 1,
+     "seat": "<…>"
+    }
+   ],
+   "from": "<…>",
+   "players": [
+    {
+     "faction": "humains",
+     "hero": "h_aube",
+     "pseudo": "Alice",
+     "seat": "<…>"
+    },
+    {
+     "faction": "orcs",
+     "hero": "o_grok",
+     "pseudo": "Bob",
+     "seat": "<…>"
+    }
+   ],
+   "preparing": null,
+   "seat": "<…>",
+   "start": "<…>",
+   "status": "done",
+   "trophies": {
+    "capped": false,
+    "delta": 30,
+    "total": 30
+   },
+   "turnLeft": null,
+   "version": "<…>",
+   "winner": "<…>"
+  }
+ },
+ {
+  "name": "ranking après",
+  "status": 200,
+  "body": {
+   "me": {
+    "best": 5,
+    "pseudo": "Alice",
+    "rank": 2,
+    "trophies": 5
+   },
+   "top": [
+    {
+     "games": 1,
+     "pseudo": "Bob",
+     "trophies": 30
+    },
+    {
+     "games": 1,
+     "pseudo": "Alice",
+     "trophies": 5
+    }
+   ],
+   "total": 2
+  }
+ },
+ {
+  "name": "room create puis cancel",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "players": [
+    {
+     "faction": "humains",
+     "hero": "h_aube",
+     "pseudo": "Alice",
+     "seat": null
+    }
+   ],
+   "preparing": null,
+   "seat": null,
+   "status": "waiting",
+   "trophies": null,
+   "turnLeft": null,
+   "version": "<…>",
+   "winner": null
+  }
+ },
+ {
+  "name": "room create 2",
+  "status": 200,
+  "body": {
+   "code": "<…>",
+   "players": [
+    {
+     "faction": "humains",
+     "hero": "h_aube",
+     "pseudo": "Alice",
+     "seat": null
+    }
+   ],
+   "preparing": null,
+   "seat": null,
+   "status": "waiting",
+   "trophies": null,
+   "turnLeft": null,
+   "version": "<…>",
+   "winner": null
+  }
+ },
+ {
+  "name": "room cancel par autre",
+  "status": 404,
+  "body": {
+   "error": "Partie introuvable."
+  }
+ },
+ {
+  "name": "room cancel",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "room join inconnu",
+  "status": 404,
+  "body": {
+   "error": "Aucune partie avec ce code."
+  }
+ },
+ {
+  "name": "room sans compte",
+  "status": 401,
+  "body": {
+   "error": "Connecte-toi pour jouer en ligne."
+  }
+ },
+ {
+  "name": "admin refusé",
+  "status": 403,
+  "body": {
+   "error": "Réservé aux admins."
+  }
+ },
+ {
+  "name": "admin users",
+  "status": 200,
+  "body": {
+   "users": [
+    {
+     "banned": null,
+     "cards": 1,
+     "created": "<…>",
+     "distinct": 1,
+     "email": "alice2@test.fr",
+     "emailOk": false,
+     "games": 2,
+     "gems": 300,
+     "lastIp": "<…>",
+     "lastSeen": "<…>",
+     "pseudo": "Alice",
+     "role": "admin",
+     "savedAt": "<…>",
+     "secret": true,
+     "sessions": 1,
+     "trophies": 5,
+     "wins": 1
+    },
+    {
+     "banned": null,
+     "cards": 0,
+     "created": "<…>",
+     "distinct": 0,
+     "email": "bob@test.fr",
+     "emailOk": false,
+     "games": 0,
+     "gems": null,
+     "lastIp": "<…>",
+     "lastSeen": "<…>",
+     "pseudo": "Bob",
+     "role": "joueur",
+     "savedAt": null,
+     "secret": false,
+     "sessions": 1,
+     "trophies": 30,
+     "wins": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "admin user",
+  "status": 200,
+  "body": {
+   "totals": {
+    "byType": {
+     "game": 1,
+     "register": 1
+    },
+    "games": {
+     "défaite": 0,
+     "online": 1,
+     "victoire": 1,
+     "égalité": 0
+    },
+    "spent": 0
+   },
+   "user": {
+    "banned": null,
+    "cards": 0,
+    "created": "<…>",
+    "decks": {},
+    "distinct": 0,
+    "email": "bob@test.fr",
+    "emailOk": false,
+    "games": 0,
+    "gems": null,
+    "history": [],
+    "lastIp": "<…>",
+    "lastSeen": "<…>",
+    "owned": {},
+    "pseudo": "Bob",
+    "role": "joueur",
+    "savedAt": null,
+    "secret": false,
+    "sessions": 1,
+    "tokens": [
+     {
+      "at": "<…>"
+     }
+    ],
+    "trophies": 30,
+    "wins": 0
+   }
+  }
+ },
+ {
+  "name": "admin events",
+  "status": 200,
+  "body": {
+   "events": [
+    {
+     "at": "<…>",
+     "code": "<…>",
+     "faction": "orcs",
+     "hero": "o_grok",
+     "mode": "en ligne",
+     "opp": "Alice",
+     "oppFaction": "humains",
+     "oppHero": "h_aube",
+     "pseudo": "Bob",
+     "reason": "abandon",
+     "result": "victoire",
+     "turns": 1,
+     "type": "game"
+    },
+    {
+     "at": "<…>",
+     "code": "<…>",
+     "faction": "humains",
+     "hero": "h_aube",
+     "mode": "en ligne",
+     "opp": "Bob",
+     "oppFaction": "orcs",
+     "oppHero": "o_grok",
+     "pseudo": "Alice",
+     "reason": "abandon",
+     "result": "défaite",
+     "turns": 1,
+     "type": "game"
+    },
+    {
+     "at": "<…>",
+     "campaign": true,
+     "faction": "",
+     "gems": null,
+     "hero": "",
+     "mode": "bot",
+     "oppFaction": "",
+     "oppHero": "h_x",
+     "pseudo": "Alice",
+     "reason": "",
+     "result": "défaite",
+     "turns": null,
+     "type": "game"
+    },
+    {
+     "at": "<…>",
+     "faction": "humains",
+     "gems": null,
+     "hero": "",
+     "mode": "bot",
+     "oppFaction": "",
+     "oppHero": "",
+     "pseudo": "Alice",
+     "reason": "",
+     "result": "victoire",
+     "trophies": 0,
+     "turns": 5,
+     "type": "game"
+    },
+    {
+     "at": "<…>",
+     "faction": "humains",
+     "gems": null,
+     "hero": "x",
+     "mode": "bot",
+     "oppFaction": "",
+     "oppHero": "",
+     "pseudo": "Alice",
+     "reason": "",
+     "result": "victoire",
+     "trophies": 5,
+     "turns": 5,
+     "type": "game"
+    }
+   ],
+   "total": 5
+  }
+ },
+ {
+  "name": "admin stats",
+  "status": 200,
+  "body": {
+   "accounts": 2,
+   "active": 2,
+   "admins": 1,
+   "banned": 0,
+   "perDay": "<…>",
+   "since": "<…>",
+   "totals": {
+    "email": 1,
+    "game": 5,
+    "invite": 1,
+    "login": 2,
+    "login_fail": 11,
+    "password": 1,
+    "quest": 1,
+    "recover": 1,
+    "recover_fail": 1,
+    "register": 2,
+    "secret": 1,
+    "session": 2
+   }
+  }
+ },
+ {
+  "name": "admin campaign",
+  "status": 200,
+  "body": {
+   "heroes": [
+    {
+     "draws": 0,
+     "faction": "",
+     "hero": "h_x",
+     "last": "<…>",
+     "losses": 1,
+     "played": 1,
+     "players": 1,
+     "wins": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "admin challenges",
+  "status": 200,
+  "body": {
+   "challenges": []
+  }
+ },
+ {
+  "name": "admin gems sans save",
+  "status": 409,
+  "body": {
+   "error": "Ce compte n’a pas encore de sauvegarde."
+  }
+ },
+ {
+  "name": "admin gems",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "user": {
+    "banned": null,
+    "cards": 1,
+    "created": "<…>",
+    "distinct": 1,
+    "email": "alice2@test.fr",
+    "emailOk": false,
+    "games": 2,
+    "gems": 999,
+    "lastIp": "<…>",
+    "lastSeen": "<…>",
+    "pseudo": "Alice",
+    "role": "admin",
+    "savedAt": "<…>",
+    "secret": true,
+    "sessions": 1,
+    "trophies": 5,
+    "wins": 1
+   }
+  }
+ },
+ {
+  "name": "admin role soi",
+  "status": 409,
+  "body": {
+   "error": "Tu ne peux pas te retirer le rôle admin."
+  }
+ },
+ {
+  "name": "admin ban",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "user": {
+    "banned": {
+     "at": "<…>",
+     "by": "Alice",
+     "reason": "test"
+    },
+    "cards": 0,
+    "created": "<…>",
+    "distinct": 0,
+    "email": "bob@test.fr",
+    "emailOk": false,
+    "games": 0,
+    "gems": null,
+    "lastIp": "<…>",
+    "lastSeen": "<…>",
+    "pseudo": "Bob",
+    "role": "joueur",
+    "savedAt": null,
+    "secret": false,
+    "sessions": 0,
+    "trophies": 30,
+    "wins": 0
+   }
+  }
+ },
+ {
+  "name": "Bob banni",
+  "status": 401,
+  "body": {
+   "error": "Session expirée : reconnecte-toi."
+  }
+ },
+ {
+  "name": "login banni",
+  "status": 403,
+  "body": {
+   "error": "Ce compte est suspendu."
+  }
+ },
+ {
+  "name": "admin unban",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "user": {
+    "banned": null,
+    "cards": 0,
+    "created": "<…>",
+    "distinct": 0,
+    "email": "bob@test.fr",
+    "emailOk": false,
+    "games": 0,
+    "gems": null,
+    "lastIp": "<…>",
+    "lastSeen": "<…>",
+    "pseudo": "Bob",
+    "role": "joueur",
+    "savedAt": null,
+    "secret": false,
+    "sessions": 0,
+    "trophies": 30,
+    "wins": 0
+   }
+  }
+ },
+ {
+  "name": "admin password",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "user": {
+    "banned": null,
+    "cards": 0,
+    "created": "<…>",
+    "distinct": 0,
+    "email": "bob@test.fr",
+    "emailOk": false,
+    "games": 0,
+    "gems": null,
+    "lastIp": "<…>",
+    "lastSeen": "<…>",
+    "pseudo": "Bob",
+    "role": "joueur",
+    "savedAt": null,
+    "secret": false,
+    "sessions": 0,
+    "trophies": 30,
+    "wins": 0
+   }
+  }
+ },
+ {
+  "name": "login Bob nouveau mdp",
+  "status": 200,
+  "body": {
+   "email": "bob@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Bob",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "token": "<…>",
+   "ver": 0
+  }
+ },
+ {
+  "name": "admin kick",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "user": {
+    "banned": null,
+    "cards": 0,
+    "created": "<…>",
+    "distinct": 0,
+    "email": "bob@test.fr",
+    "emailOk": false,
+    "games": 0,
+    "gems": null,
+    "lastIp": "<…>",
+    "lastSeen": "<…>",
+    "pseudo": "Bob",
+    "role": "joueur",
+    "savedAt": null,
+    "secret": false,
+    "sessions": 0,
+    "trophies": 30,
+    "wins": 0
+   }
+  }
+ },
+ {
+  "name": "Bob éjecté",
+  "status": 401,
+  "body": {
+   "error": "Session expirée : reconnecte-toi."
+  }
+ },
+ {
+  "name": "admin delete",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "admin inconnu",
+  "status": 404,
+  "body": {
+   "error": "Inconnu."
+  }
+ },
+ {
+  "name": "logout",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "après logout",
+  "status": 401,
+  "body": {
+   "error": "Session expirée : reconnecte-toi."
+  }
+ },
+ {
+  "name": "route inconnue",
+  "status": 401,
+  "body": {
+   "error": "Session expirée : reconnecte-toi."
+  }
+ },
+ {
+  "name": "statique /regles",
+  "status": 200
+ },
+ {
+  "name": "journal",
+  "types": [
+   "register",
+   "register",
+   "login_fail",
+   "login",
+   "login",
+   "login_fail",
+   "login_fail",
+   "login_fail",
+   "login_fail",
+   "login_fail",
+   "login_fail",
+   "login_fail",
+   "login_fail",
+   "login_fail",
+   "login_fail",
+   "session",
+   "session",
+   "game",
+   "game",
+   "game",
+   "quest",
+   "secret",
+   "recover_fail",
+   "recover",
+   "password",
+   "email",
+   "invite",
+   "game",
+   "game",
+   "admin",
+   "admin",
+   "login_fail",
+   "admin",
+   "admin",
+   "login",
+   "admin",
+   "admin",
+   "logout"
+  ]
+ }
+]
