@@ -15,7 +15,7 @@
 // Lancement : node server/index.mjs   (PORT et IP lus dans l'environnement ; alwaysdata les fournit)
 
 import http from 'node:http';
-import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 // moteur du jeu (TypeScript lu directement par Node ≥ 22.18 / 24)
 import { applyAction, cloneState, mulberry32, mulligan, newGame } from '../src/engine.ts';
 import { isValidDeck } from '../src/sim.ts';
@@ -24,14 +24,14 @@ import { HERO_BY_ID } from '../src/heroes.ts';
 import { createRepos } from './repositories/index.mjs';
 import { createServices } from './services/index.mjs';
 import { keyOf } from './domain/pseudo.mjs';
-import { codeMail, initMail, mailEnabled, sendMail } from './mail.mjs';
+import { initMail } from './mail.mjs';
 import { serveStatic } from './http/static.mjs';
-import { DATA, PORT, BASE, HOST, MAX_TOKENS } from './config.mjs';
+import { DATA, PORT, BASE, HOST } from './config.mjs';
 import { tr, send, readBody, ipOf, deviceOf } from './http/respond.mjs';
 import { createRateLimit } from './http/rate-limit.mjs';
 
 const repos = createRepos(undefined, DATA);
-const { save: saveService, profile } = createServices(repos);
+const { save: saveService, profile, auth: authService } = createServices(repos);
 initMail(DATA);
 
 // ---------- comptes ----------
@@ -48,115 +48,95 @@ function ensureCode(u) {
   return c;
 }
 const codeTries = new Map();   // pseudo → essais de codes faux récents (anti devinette)
-/** Réponse secrète comparée sans majuscules, accents ni espaces superflus. */
-const normAnswer = (a) => String(a).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 100);
-const hashOf = (mdp, salt) => scryptSync(mdp, Buffer.from(salt, 'hex'), 64).toString('hex');
-function checkPassword(u, mdp) {
-  const a = Buffer.from(hashOf(mdp, u.salt), 'hex'), b = Buffer.from(u.hash, 'hex');
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-function newToken(u) {
-  const t = randomBytes(32).toString('hex');
-  u.tokens = [{ t, at: Date.now() }, ...(u.tokens ?? [])].slice(0, MAX_TOKENS);
-  return t;
-}
-/** Jeton « pseudo.secret » : le pseudo dit quel fichier lire, le secret est comparé aux sessions du compte. */
-function userFromAuth(req) {
-  const m = /^Bearer (.+)\.([0-9a-f]{64})$/.exec(req.headers.authorization ?? '');
-  if (!m) return null;
-  const u = repos.users.get(decodeURIComponent(m[1]));
-  if (!u || u.banned) return null;
-  const ok = (u.tokens ?? []).some((x) => x.t.length === m[2].length && timingSafeEqual(Buffer.from(x.t), Buffer.from(m[2])));
-  return ok ? { u, secret: m[2] } : null;
-}
-const tokenFor = (u, secret) => `${encodeURIComponent(u.pseudo)}.${secret}`;
-
-// ----- adresse e-mail : obligatoire à l'inscription, confirmée par un code à 6 chiffres, sert à se connecter et à
-// retrouver son mot de passe. Codes : empreinte seule (u.codes[kind] = {salt, h, exp, tries, sent}), 30 min, 5 essais,
-// renvoi limité à 1 par minute. Jamais montrée aux autres joueurs.
-const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
-const normEmail = (e) => { const x = String(e ?? '').trim().toLowerCase(); return x.length <= 120 && EMAIL_RE.test(x) ? x : ''; };
-/** Compte à partir de ce qu'on tape pour se connecter : son pseudo, ou son adresse e-mail. */
-function userByLogin(login) {
-  const l = String(login ?? '').trim();
-  if (l.includes('@')) { const e = normEmail(l); return e ? repos.users.getByEmail(e) : null; }
-  return PSEUDO_RE.test(l) ? repos.users.get(l) : null;
-}
-const CODE_MS = 30 * 60_000, CODE_TRIES = 5, RESEND_MS = 60_000;
-function newMailCode(u, kind) {
-  const code = String(randomInt(1_000_000)).padStart(6, '0'), salt = randomBytes(16).toString('hex');
-  u.codes = { ...(u.codes ?? {}), [kind]: { salt, h: hashOf(code, salt), exp: Date.now() + CODE_MS, tries: 0, sent: Date.now() } };
-  return code;
-}
-/** 'ok' | 'bad' (faux, essai compté) | 'expired' (périmé ou trop d'essais : redemander un code). Écrit u si besoin. */
-function useCode(u, kind, code) {
-  const c = u.codes?.[kind];
-  if (!c || Date.now() > c.exp || c.tries >= CODE_TRIES) return 'expired';
-  const a = Buffer.from(hashOf(String(code ?? '').replace(/\D/g, '').slice(0, 6), c.salt), 'hex'), b = Buffer.from(c.h, 'hex');
-  if (a.length === b.length && timingSafeEqual(a, b)) { delete u.codes[kind]; return 'ok'; }
-  c.tries++; repos.users.save(u);
-  return c.tries >= CODE_TRIES ? 'expired' : 'bad';
-}
-const recentlySent = (u, kind) => Date.now() - (u.codes?.[kind]?.sent ?? 0) < RESEND_MS;
-/** Adresse publique du site (liens et image des e-mails). */
+/** Adresse publique du site utilisée dans les e-mails. */
 const siteOf = (req) => process.env.SITE_URL || `${req.headers['x-forwarded-proto'] ?? 'https'}://${req.headers.host}${BASE}`;
-/** Envoie le code par e-mail (sans bloquer la réponse si le serveur de mail traîne : échec noté dans le journal). */
-function mailCode(req, u, kind, to, code) {
-  if (!mailEnabled()) { console.log(`[mail] désactivé : code ${kind} pour ${u.pseudo} non envoyé`); return; }
-  const en = String(req.headers['x-lang'] ?? '').toLowerCase() === 'en';
-  sendMail(codeMail({ to, pseudo: u.pseudo, code, kind, en, site: siteOf(req) }))
-    .then(() => repos.events.log('mail', u.pseudo, { kind }))
-    .catch((e) => { console.error('[mail]', e.message); repos.events.log('mail_fail', u.pseudo, { kind, error: String(e.message).slice(0, 200) }); });
-}
-/** Ce que le jeu sait du compte connecté. */
-const me = (u) => ({ pseudo: u.pseudo, role: u.role ?? 'joueur', secret: !!u.secretQ, email: u.email ?? null, emailOk: !!u.emailOk, mail: mailEnabled() });
 
 // limite des essais de connexion : 10 par minute et par adresse
 const tooMany = createRateLimit();
 
 // ---------- HTTP ----------
 
-/** Note la dernière visite du compte (écrite par l'appelant). */
-const touch = (u, req) => { u.lastSeen = new Date().toISOString(); u.lastIp = ipOf(req); };
 const isAdmin = (u) => u.role === 'admin';
 
 // présence (dernier signe de vie, à l'accueil ou en partie) et invitations en duel : en mémoire seulement
 const presence = new Map(), invites = new Map();
 const ONLINE_MS = 40_000, INVITE_MS = 120_000;
 
+/** Traduit le résultat du service de comptes en réponse HTTP. */
+function sendAuthResult(req, res, result) {
+  const errors = {
+    pseudo_invalid: [400, "pseudo",
+      "Pseudo : 3 à 20 lettres, chiffres, - ou _.", "Username: 3 to 20 letters, digits, - or _."],
+    email_invalid: [400, "email",
+      "Cette adresse e-mail n’est pas valide.", "That email address isn’t valid."],
+    password_invalid_field: [400, "mdp",
+      "Mot de passe : au moins 6 caractères.", "Password: at least 6 characters."],
+    pseudo_taken: [409, "pseudo",
+      "Ce pseudo est déjà pris.", "That username is already taken."],
+    email_taken: [409, "email",
+      "Cette adresse a déjà un compte : connecte-toi, ou « Mot de passe oublié ».", "That address already has an account: log in, or use “Forgot your password”."],
+    login: [401, null,
+      "Pseudo ou mot de passe incorrect.", "Wrong username or password."],
+    banned: [403, null,
+      "Ce compte est suspendu.", "This account is suspended."],
+    code_bad_field: [401, "code",
+      "Code incorrect.", "Wrong code."],
+    code_expired_field: [410, "code",
+      "Code périmé : demandes-en un nouveau.", "Code expired: ask for a new one."],
+    code_bad: [401, null,
+      "Code incorrect.", "Wrong code."],
+    code_expired: [410, null,
+      "Code périmé : demandes-en un nouveau.", "Code expired: ask for a new one."],
+    no_question: [404, null,
+      "Pas de question secrète pour ce compte : contacte un admin.", "No security question for this account: contact an admin."],
+    password_invalid: [400, null,
+      "Mot de passe : au moins 6 caractères.", "Password: at least 6 characters."],
+    answer_wrong: [401, null,
+      "Mauvaise réponse.", "Wrong answer."],
+    recent: [429, null,
+      "Code déjà envoyé : attends une minute avant d’en redemander un.", "Code already sent: wait a minute before asking again."],
+    password_wrong_field: [401, "mdp",
+      "Mot de passe incorrect.", "Wrong password."],
+    email_used: [409, "email",
+      "Cette adresse est déjà utilisée par un autre compte.", "That address is already used by another account."],
+    old_wrong: [401, null,
+      "Mot de passe actuel incorrect.", "Current password is wrong."],
+    new_password_invalid: [400, null,
+      "Nouveau mot de passe : au moins 6 caractères.", "New password: at least 6 characters."],
+    password_wrong: [401, null,
+      "Mot de passe incorrect.", "Wrong password."],
+    question_short: [400, null,
+      "Choisis une question.", "Pick a question."],
+    answer_short: [400, null,
+      "Réponse trop courte.", "Answer too short."],
+  };
+  if (!result.error) {
+    return send(res, 200, result.data);
+  }
+  const [status, field, fr, en] = errors[result.error];
+  const body = { error: tr(req, fr, en) };
+  if (field) {
+    body.field = field;
+  }
+  return send(res, status, body);
+}
+
 async function api(req, res, route) {
   const ip = ipOf(req);
   if (route === 'ping') return send(res, 200, { ok: true });
 
+  const context = {
+    ip,
+    device: deviceOf(req),
+    mail: { en: String(req.headers['x-lang'] ?? '').toLowerCase() === 'en', site: siteOf(req) },
+  };
   if ((route === 'register' || route === 'login') && req.method === 'POST') {
-    if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
-    const { pseudo = '', mdp = '', email = '' } = await readBody(req);
-    const p = String(pseudo).trim(), m = String(mdp);
-    let u, code = null;
-    if (route === 'register') {
-      if (!PSEUDO_RE.test(p)) return send(res, 400, { field: 'pseudo', error: tr(req, 'Pseudo : 3 à 20 lettres, chiffres, - ou _.', 'Username: 3 to 20 letters, digits, - or _.') });
-      const e = normEmail(email);
-      if (!e) return send(res, 400, { field: 'email', error: tr(req, 'Cette adresse e-mail n’est pas valide.', 'That email address isn’t valid.') });
-      if (m.length < 6 || m.length > 200) return send(res, 400, { field: 'mdp', error: tr(req, 'Mot de passe : au moins 6 caractères.', 'Password: at least 6 characters.') });
-      if (repos.users.get(p)) return send(res, 409, { field: 'pseudo', error: tr(req, 'Ce pseudo est déjà pris.', 'That username is already taken.') });
-      if (repos.users.getByEmail(e)) return send(res, 409, { field: 'email', error: tr(req, 'Cette adresse a déjà un compte : connecte-toi, ou « Mot de passe oublié ».', 'That address already has an account: log in, or use “Forgot your password”.') });
-      const salt = randomBytes(16).toString('hex');
-      u = { pseudo: p, email: e, emailOk: false, salt, hash: hashOf(m, salt), created: new Date().toISOString(), tokens: [], save: null };
-      code = newMailCode(u, 'verify');
-    } else if (!(u = userByLogin(pseudo)) || !checkPassword(u, m)) {
-      if (u) repos.events.log('login_fail', u.pseudo, { ip, device: deviceOf(req) });   // compte existant seulement
-      return send(res, 401, { error: tr(req, 'Pseudo ou mot de passe incorrect.', 'Wrong username or password.') });
+    if (tooMany(ip)) {
+      return send(res, 429, {
+        error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.'),
+      });
     }
-    if (u.banned) {
-      repos.events.log('login_fail', u.pseudo, { ip, device: deviceOf(req), banned: true });
-      return send(res, 403, { error: tr(req, 'Ce compte est suspendu.', 'This account is suspended.') });
-    }
-    const secret = newToken(u);
-    touch(u, req);
-    repos.users.save(u);
-    repos.events.log(route, u.pseudo, { ip, device: deviceOf(req) });
-    if (code) mailCode(req, u, 'verify', u.email, code);
-    return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save, ver: u.saveVer ?? 0 });
+    return sendAuthResult(req, res, await authService[route](await readBody(req), context));
   }
 
   // ----- inscription : pseudo / adresse libres ? (vérifié pendant la saisie) -----
@@ -164,73 +144,28 @@ async function api(req, res, route) {
     const { pseudo, email } = await readBody(req);
     const out = {};
     if (pseudo !== undefined) { const p = String(pseudo).trim(); out.pseudo = !PSEUDO_RE.test(p) ? 'invalid' : repos.users.get(p) ? 'taken' : 'free'; }
-    if (email !== undefined) { const e = normEmail(email); out.email = !e ? 'invalid' : repos.users.getByEmail(e) ? 'taken' : 'free'; }
+    if (email !== undefined) { const e = await authService.normEmail(email); out.email = !e ? 'invalid' : repos.users.getByEmail(e) ? 'taken' : 'free'; }
     return send(res, 200, out);
   }
 
-  // ----- mot de passe oublié : code envoyé à l'adresse confirmée (même réponse que le compte existe ou non) -----
-  if (route === 'forgot' && req.method === 'POST') {
-    if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
-    const { login = '' } = await readBody(req);
-    const u = userByLogin(login);
-    if (u && u.email && u.emailOk && !u.banned && !recentlySent(u, 'reset')) {
-      const code = newMailCode(u, 'reset'); repos.users.save(u);
-      mailCode(req, u, 'reset', u.email, code);
-      repos.events.log('forgot', u.pseudo, { ip });
+  if (['forgot', 'reset', 'question', 'recover'].includes(route) && req.method === 'POST') {
+    if (tooMany(ip)) {
+      return send(res, 429, {
+        error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.'),
+      });
     }
-    return send(res, 200, { ok: true, mail: mailEnabled() });
-  }
-  if (route === 'reset' && req.method === 'POST') {
-    if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
-    const { login = '', code = '', mdp = '' } = await readBody(req);
-    if (String(mdp).length < 6 || String(mdp).length > 200) return send(res, 400, { field: 'mdp', error: tr(req, 'Mot de passe : au moins 6 caractères.', 'Password: at least 6 characters.') });
-    const u = userByLogin(login);
-    const r = u ? useCode(u, 'reset', code) : 'bad';
-    if (r === 'bad') return send(res, 401, { field: 'code', error: tr(req, 'Code incorrect.', 'Wrong code.') });
-    if (r === 'expired') return send(res, 410, { field: 'code', error: tr(req, 'Code périmé : demandes-en un nouveau.', 'Code expired: ask for a new one.') });
-    if (u.banned) return send(res, 403, { error: tr(req, 'Ce compte est suspendu.', 'This account is suspended.') });
-    u.salt = randomBytes(16).toString('hex'); u.hash = hashOf(String(mdp), u.salt);
-    u.tokens = [];   // toutes les anciennes sessions sont fermées
-    const secret = newToken(u);
-    touch(u, req); repos.users.save(u);
-    repos.events.log('recover', u.pseudo, { ip, device: deviceOf(req), by: 'email' });
-    return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save, ver: u.saveVer ?? 0 });
+    return sendAuthResult(req, res, await authService[route](await readBody(req), context));
   }
 
-  // ----- mot de passe oublié : question secrète -----
-  if (route === 'question' && req.method === 'POST') {
-    if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
-    const { pseudo = '' } = await readBody(req);
-    const u = PSEUDO_RE.test(String(pseudo).trim()) ? repos.users.get(String(pseudo).trim()) : null;
-    if (!u || !u.secretQ) return send(res, 404, { error: tr(req, 'Pas de question secrète pour ce compte : contacte un admin.', 'No security question for this account: contact an admin.') });
-    return send(res, 200, { question: u.secretQ });
-  }
-  if (route === 'recover' && req.method === 'POST') {
-    if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
-    const { pseudo = '', answer = '', mdp = '' } = await readBody(req);
-    const u = PSEUDO_RE.test(String(pseudo).trim()) ? repos.users.get(String(pseudo).trim()) : null;
-    if (!u || !u.secretQ || !u.secretA) return send(res, 404, { error: tr(req, 'Pas de question secrète pour ce compte : contacte un admin.', 'No security question for this account: contact an admin.') });
-    if (String(mdp).length < 6 || String(mdp).length > 200) return send(res, 400, { error: tr(req, 'Mot de passe : au moins 6 caractères.', 'Password: at least 6 characters.') });
-    const a = Buffer.from(hashOf(normAnswer(answer), u.secretSalt), 'hex'), b = Buffer.from(u.secretA, 'hex');
-    if (a.length !== b.length || !timingSafeEqual(a, b)) { repos.events.log('recover_fail', u.pseudo, { ip }); return send(res, 401, { error: tr(req, 'Mauvaise réponse.', 'Wrong answer.') }); }
-    if (u.banned) return send(res, 403, { error: tr(req, 'Ce compte est suspendu.', 'This account is suspended.') });
-    u.salt = randomBytes(16).toString('hex'); u.hash = hashOf(String(mdp), u.salt);
-    u.tokens = [];   // toutes les anciennes sessions sont fermées
-    const secret = newToken(u);
-    touch(u, req); repos.users.save(u);
-    repos.events.log('recover', u.pseudo, { ip, device: deviceOf(req) });
-    return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save, ver: u.saveVer ?? 0 });
-  }
-
-  const auth = userFromAuth(req);
+  const auth = await authService.userFromAuth(req.headers.authorization);
   if (!auth) return send(res, 401, { error: tr(req, 'Session expirée : reconnecte-toi.', 'Session expired: please log in again.') });
   const { u, secret } = auth;
   if (route === 'save' && req.method === 'GET') {
     // appelé au lancement du jeu avec une session déjà ouverte : c'est une « connexion » pour l'historique
-    touch(u, req);
+    await authService.touch(u, ip);
     repos.users.save(u);
     repos.events.log('session', u.pseudo, { ip, device: deviceOf(req) });
-    return send(res, 200, { ...me(u), trophies: u.trophies ?? 0, save: u.save, ver: u.saveVer ?? 0 });
+    return send(res, 200, { ...await authService.me(u), trophies: u.trophies ?? 0, save: u.save, ver: u.saveVer ?? 0 });
   }
   // pouls du jeu (toutes les 20 s) : version actuelle de la sauvegarde ; plus récente que la sienne, le jeu la recharge
   if (route === 'ver') return send(res, 200, { ver: u.saveVer ?? 0 });
@@ -322,43 +257,21 @@ async function api(req, res, route) {
   }
 
   // ----- compte : changer de mot de passe, question secrète -----
-  if (route === 'account' && req.method === 'GET') return send(res, 200, { ...me(u), question: u.secretQ ?? null, trophies: u.trophies ?? 0 });
+  if (route === 'account' && req.method === 'GET') return send(res, 200, { ...await authService.me(u), question: u.secretQ ?? null, trophies: u.trophies ?? 0 });
 
   // ----- adresse e-mail du compte : confirmer (code), renvoyer le code, ajouter ou changer d'adresse -----
-  if (route === 'verify' && req.method === 'POST') {
-    if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
-    if (u.emailOk) return send(res, 200, me(u));
-    const { code = '' } = await readBody(req);
-    const r = useCode(u, 'verify', code);
-    if (r === 'bad') return send(res, 401, { error: tr(req, 'Code incorrect.', 'Wrong code.') });
-    if (r === 'expired') return send(res, 410, { error: tr(req, 'Code périmé : demandes-en un nouveau.', 'Code expired: ask for a new one.') });
-    u.emailOk = true; repos.users.save(u);
-    repos.events.log('email_ok', u.pseudo, { ip });
-    return send(res, 200, me(u));
-  }
-  if (route === 'resend' && req.method === 'POST') {
-    if (!u.email || u.emailOk) return send(res, 200, me(u));
-    if (recentlySent(u, 'verify')) return send(res, 429, { error: tr(req, 'Code déjà envoyé : attends une minute avant d’en redemander un.', 'Code already sent: wait a minute before asking again.') });
-    const code = newMailCode(u, 'verify'); repos.users.save(u);
-    mailCode(req, u, 'verify', u.email, code);
-    return send(res, 200, me(u));
-  }
-  if (route === 'email' && req.method === 'POST') {
-    if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
-    const { email = '', mdp } = await readBody(req);
-    // changer une adresse déjà confirmée demande le mot de passe ; corriger une adresse pas encore confirmée, non
-    if (u.emailOk && !checkPassword(u, String(mdp ?? ''))) return send(res, 401, { field: 'mdp', error: tr(req, 'Mot de passe incorrect.', 'Wrong password.') });
-    const e = normEmail(email);
-    if (!e) return send(res, 400, { field: 'email', error: tr(req, 'Cette adresse e-mail n’est pas valide.', 'That email address isn’t valid.') });
-    if (e === u.email && u.emailOk) return send(res, 200, me(u));
-    const other = repos.users.getByEmail(e);
-    if (other && other.pseudo !== u.pseudo) return send(res, 409, { field: 'email', error: tr(req, 'Cette adresse est déjà utilisée par un autre compte.', 'That address is already used by another account.') });
-    if (e === u.email && recentlySent(u, 'verify')) return send(res, 200, me(u));
-    u.email = e; u.emailOk = false;
-    const code = newMailCode(u, 'verify'); repos.users.save(u);
-    repos.events.log('email', u.pseudo, { ip });
-    mailCode(req, u, 'verify', e, code);
-    return send(res, 200, me(u));
+  if (['verify', 'resend', 'email'].includes(route) && req.method === 'POST') {
+    if (route !== 'resend' && tooMany(ip)) {
+      return send(res, 429, {
+        error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.'),
+      });
+    }
+    if (route === 'resend') {
+      return sendAuthResult(req, res, await authService.resend(u, context));
+    }
+    // Une adresse déjà confirmée ne nécessite pas de lire le corps pour la vérification.
+    const body = route === 'verify' && u.emailOk ? {} : await readBody(req);
+    return sendAuthResult(req, res, await authService[route](u, body, context));
   }
   // profil public d'un joueur (hauts faits, trophées de campagne) : compteurs, héros battus, cartes possédées
   if (route === 'profile' && req.method === 'GET') {
@@ -370,34 +283,20 @@ async function api(req, res, route) {
     const all = getRanking(), pos = all.findIndex((x) => x.pseudo === u.pseudo);
     return send(res, 200, { top: all.slice(0, 100), total: all.length, me: { pseudo: u.pseudo, trophies: u.trophies ?? 0, best: u.bestTrophies ?? 0, rank: pos >= 0 ? pos + 1 : null } });
   }
-  if (route === 'password' && req.method === 'POST') {
-    if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
-    const { old = '', mdp = '' } = await readBody(req);
-    if (!checkPassword(u, String(old))) return send(res, 401, { error: tr(req, 'Mot de passe actuel incorrect.', 'Current password is wrong.') });
-    if (String(mdp).length < 6 || String(mdp).length > 200) return send(res, 400, { error: tr(req, 'Nouveau mot de passe : au moins 6 caractères.', 'New password: at least 6 characters.') });
-    u.salt = randomBytes(16).toString('hex'); u.hash = hashOf(String(mdp), u.salt);
-    u.tokens = (u.tokens ?? []).filter((x) => x.t === secret);   // les autres appareils sont déconnectés
-    repos.users.save(u);
-    repos.events.log('password', u.pseudo, { ip, device: deviceOf(req) });
-    return send(res, 200, { ok: true });
-  }
-  if (route === 'secret' && req.method === 'POST') {
-    if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
-    const { mdp = '', question = '', answer = '' } = await readBody(req);
-    if (!checkPassword(u, String(mdp))) return send(res, 401, { error: tr(req, 'Mot de passe incorrect.', 'Wrong password.') });
-    const q = String(question).trim().slice(0, 120), a = normAnswer(answer);
-    if (q.length < 5) return send(res, 400, { error: tr(req, 'Choisis une question.', 'Pick a question.') });
-    if (a.length < 2) return send(res, 400, { error: tr(req, 'Réponse trop courte.', 'Answer too short.') });
-    u.secretQ = q; u.secretSalt = randomBytes(16).toString('hex'); u.secretA = hashOf(a, u.secretSalt);
-    repos.users.save(u);
-    repos.events.log('secret', u.pseudo, { ip });
-    return send(res, 200, { ok: true });
-  }
-  if (route === 'logout' && req.method === 'POST') {
-    u.tokens = (u.tokens ?? []).filter((x) => x.t !== secret);
-    repos.users.save(u);
-    repos.events.log('logout', u.pseudo, { ip });
-    return send(res, 200, { ok: true });
+  if (['password', 'secret', 'logout'].includes(route) && req.method === 'POST') {
+    if (route !== 'logout' && tooMany(ip)) {
+      return send(res, 429, {
+        error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.'),
+      });
+    }
+    if (route === 'logout') {
+      return sendAuthResult(req, res, await authService.logout(u, secret, context));
+    }
+    const body = await readBody(req);
+    const result = route === 'password'
+      ? await authService.password(u, secret, body, context)
+      : await authService.secret(u, body, context);
+    return sendAuthResult(req, res, result);
   }
   return send(res, 404, { error: tr(req, 'Inconnu.', 'Unknown.') });
 }
@@ -606,8 +505,8 @@ async function adminApi(req, res, route, admin, url) {
     repos.users.save(u); note('déconnexion forcée');
   } else if (route === 'password') {
     const m = String(b.mdp ?? '');
-    if (m.length < 6 || m.length > 200) return send(res, 400, { error: 'Mot de passe : au moins 6 caractères.' });
-    u.salt = randomBytes(16).toString('hex'); u.hash = hashOf(m, u.salt);
+    if (!await authService.validPassword(m)) return send(res, 400, { error: 'Mot de passe : au moins 6 caractères.' });
+    await authService.setPassword(u, m);
     if (!self) u.tokens = [];
     repos.users.save(u); note('mot de passe');
   } else if (route === 'gems') {
@@ -822,12 +721,12 @@ http.createServer(async (req, res) => {
     const rm = /\/api\/room\/([a-z]+)\/?(\?.*)?$/.exec(url);
     const m = /\/api\/([a-z]+)\/?(\?.*)?$/.exec(url);
     if (am) {
-      const auth = userFromAuth(req);
+      const auth = await authService.userFromAuth(req.headers.authorization);
       if (!auth) send(res, 401, { error: 'Session expirée : reconnecte-toi.' });
       else if (!isAdmin(auth.u)) send(res, 403, { error: 'Réservé aux admins.' });
       else await adminApi(req, res, am[1], auth.u, new URL(url, 'http://x'));
     } else if (rm) {
-      const auth = userFromAuth(req);
+      const auth = await authService.userFromAuth(req.headers.authorization);
       if (!auth) send(res, 401, { error: tr(req, 'Connecte-toi pour jouer en ligne.', 'Log in to play online.') });
       else await roomApi(req, res, rm[1], auth.u, new URL(url, 'http://x'));
     } else if (m) await api(req, res, m[1]);
