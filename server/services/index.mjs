@@ -5,21 +5,24 @@ import { createProfileService } from './profile-service.mjs';
 import { createFriendService } from './friend-service.mjs';
 import { createRankingService } from './ranking-service.mjs';
 import { createEventService } from './event-service.mjs';
+import { createRoomService } from './room-service.mjs';
 
 /**
  * Crée les services.
  * @param {object} repos Dépôts.
- * @param {object} rooms Fonctions de salon.
  * @returns {object} Services assemblés.
  */
-export function createServices(repos, rooms) {
+export function createServices(repos) {
   const save = createSaveService({ repos });
   const profile = createProfileService({ repos, save });
   const ranking = createRankingService({ repos });
   const event = createEventService({ repos, ranking });
+  let friend;
+  const room = createRoomService({ repos, ranking, prepareInvite: (...args) => friend.prepare(...args) });
+  friend = createFriendService({ repos, rooms: room });
   return {
-    save, profile, ranking, event,
+    save, profile, ranking, event, room,
     auth: createAuthService({ repos }),
-    friend: createFriendService({ repos, rooms }),
+    friend,
   };
 }

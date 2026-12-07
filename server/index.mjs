@@ -15,11 +15,6 @@
 // Lancement : node server/index.mjs   (PORT et IP lus dans l'environnement ; alwaysdata les fournit)
 
 import http from 'node:http';
-// moteur du jeu (TypeScript lu directement par Node ≥ 22.18 / 24)
-import { applyAction, cloneState, mulberry32, mulligan, newGame } from '../src/engine.ts';
-import { isValidDeck } from '../src/sim.ts';
-import { CARD_BY_ID } from '../src/cards/index.ts';
-import { HERO_BY_ID } from '../src/heroes.ts';
 import { createRepos } from './repositories/index.mjs';
 import { createServices } from './services/index.mjs';
 import { keyOf } from './domain/pseudo.mjs';
@@ -30,10 +25,8 @@ import { tr, send, readBody, ipOf, deviceOf } from './http/respond.mjs';
 import { createRateLimit } from './http/rate-limit.mjs';
 
 const repos = createRepos(undefined, DATA);
-const { save: saveService, profile, auth: authService, friend: friendService, ranking, event } = createServices(
-  repos,
-  { makeRoom, saveRoom, pub: (...args) => pub(...args), checkDeck: checkDeckCode },
-);
+const { save: saveService, profile, auth: authService, friend: friendService, ranking, event, room } =
+  createServices(repos);
 initMail(DATA);
 
 // ---------- comptes ----------
@@ -247,20 +240,6 @@ async function api(req, res, route) {
   return send(res, 404, { error: tr(req, 'Inconnu.', 'Unknown.') });
 }
 
-/** Partie en ligne finie : une ligne d'historique par joueur. */
-async function logRoomEnd(r) {
-  if (!r.g || r.logged) return;
-  r.logged = true;
-  try { await ranking.applyTrophies(r); } catch { /* un souci de trophées ne doit pas bloquer la fin de partie */ }
-  const w = r.g.winner;
-  for (const [i, p] of r.players.entries()) {
-    const seat = r.seats[i], opp = r.players[1 - i];
-    await repos.events.log('game', p.pseudo, { mode: 'en ligne', code: r.code, result: w === 'draw' ? 'égalité' : w === seat ? 'victoire' : 'défaite',
-      faction: p.faction, hero: p.hero, opp: opp.pseudo, oppFaction: opp.faction, oppHero: opp.hero,
-      turns: Math.ceil(r.g.turn / 2), reason: r.g.endReason ?? '' });
-  }
-}
-
 // Normalisation des champs reçus par les routes d'administration.
 const str = (value, length = 40) => String(value ?? '').slice(0, length);
 const int = (value) => (Number.isFinite(Number(value)) ? Math.round(Number(value)) : null);
@@ -347,207 +326,54 @@ async function adminApi(req, res, route, admin, url) {
 }
 
 // ---------- parties en ligne (salons à code) ----------
-// Un salon : { code, status: 'waiting' | 'playing' | 'done', players: [{pseudo, faction, hero, deck}], seats: [i0, i1],
-//   g (état de la partie), actions: [{seat, action}], version, created }. Le serveur applique chaque coup avec le moteur ;
-// les clients rejouent les coups reçus (moteur déterministe). Sauvegardé dans DATA_DIR/rooms/<code>.json.
-const waiters = new Map();   // code → [resolve] (requêtes en attente d'un changement)
-function saveRoom(r) {
-  r.updated = Date.now();
-  repos.rooms.save(r);
-  for (const w of waiters.get(r.code) ?? []) w();
-  waiters.delete(r.code);
-}
-const newCode = () => { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c; do { c = Array.from({ length: 5 }, () => L[Math.floor(Math.random() * L.length)]).join(''); } while (repos.rooms.get(c)); return c; };
-const pub = (r, pseudo) => {
-  const idx = r.players.findIndex((p) => p.pseudo === pseudo);
-  return { code: r.code, status: r.status, version: r.version, seat: idx >= 0 && r.seats ? r.seats[idx] : null,
-    players: r.players.map((p, i) => ({ pseudo: p.pseudo, faction: p.faction, hero: p.hero, seat: r.seats ? r.seats[i] : null })), winner: r.g?.winner ?? null,
-    // invitation acceptée, l'invité choisit sa faction / son héros / son deck (signe de vie toutes les 15 s)
-    preparing: r.status === 'waiting' && r.preparing && Date.now() - r.preparing.at < 45_000 ? r.preparing.pseudo : null,
-    trophies: r.trophies?.[pseudo] ?? null,
-    // temps restant du tour en cours (ms), pour l'affichage du sablier
-    turnLeft: r.status === 'playing' && r.turnAt ? Math.max(0, TURN_MS - (Date.now() - r.turnAt)) : null };
-};
-function checkDeckCode(deck, hero) {
-  if (!Array.isArray(deck) || !deck.length || !CARD_BY_ID[deck[0]]) return 'deck';
-  const faction = CARD_BY_ID[deck[0]].faction;
-  if (!isValidDeck({ faction, cards: deck })) return 'deck';
-  if (!HERO_BY_ID[hero] || HERO_BY_ID[hero].faction !== faction) return 'hero';
-  return null;
+
+/** Traduit les résultats du service des salons en réponses HTTP. */
+function sendRoomResult(req, res, result) {
+  if (!result.error) return send(res, 200, result.data);
+  const errors = {
+    unavailable: [404, 'Cette partie n’est plus disponible.', 'This game is no longer available.'],
+    invitation: [403, 'Invitation introuvable.', 'Invitation not found.'],
+    deck: [400, 'Deck invalide.', 'Invalid deck.'],
+    hero: [400, 'Héros invalide.', 'Invalid hero.'],
+    code_missing: [404, 'Aucune partie avec ce code.', 'No game with that code.'],
+    already_started: [409, 'Cette partie a déjà commencé.', 'This game has already started.'],
+    missing: [404, 'Partie introuvable.', 'Game not found.'],
+    mulligan_started: [409, 'La partie a déjà commencé.', 'The game has already started.'],
+    emote: [400, 'Émote refusée.', 'Emote refused.'],
+    emote_rate: [429, 'Doucement !', 'Easy there!'],
+    cancel: [409, 'Impossible d’annuler.', 'Can’t cancel.'],
+    game_over: [409, 'Partie terminée.', 'Game over.'],
+    not_turn: [409, 'Ce n’est pas ton tour.', 'It’s not your turn.'],
+    timeout: [409, 'Temps écoulé : ton tour est fini.', 'Time’s up: your turn is over.'],
+    out_of_sync: [409, 'Désynchronisé.', 'Out of sync.'],
+    move: [400, 'Coup refusé.', 'Move refused.'],
+    unknown: [404, 'Inconnu.', 'Unknown.'],
+  };
+  const [status, fr, en] = errors[result.error];
+  const body = { error: tr(req, fr, en) };
+  if (result.version !== undefined) body.version = result.version;
+  return send(res, status, body);
 }
 
-function checkDeck(req, deck, hero) {
-  const error = checkDeckCode(deck, hero);
-  if (error === 'deck') return tr(req, 'Deck invalide.', 'Invalid deck.');
-  if (error === 'hero') return tr(req, 'Héros invalide.', 'Invalid hero.');
-  return null;
+/** Transmet une requête de salon au service. */
+async function roomApi(req, res, route, user, url) {
+  if (['prepare', 'create', 'join'].includes(route) && req.method === 'POST') {
+    return sendRoomResult(req, res, await room[route](user, await readBody(req)));
+  }
+  const code = url.searchParams.get('code') ?? '';
+  const allowed = route === 'state' ? req.method === 'GET'
+    : ['mulligan', 'emote', 'cancel', 'act'].includes(route) && req.method === 'POST';
+  let input = {};
+  if (allowed && route === 'state') {
+    input = { v: url.searchParams.get('v') ?? -1, e: url.searchParams.get('e') ?? -1 };
+  } else if (allowed && route !== 'cancel') {
+    // La vérification du salon précède la lecture du corps, comme pour les routes historiques.
+    const found = await room.findRoom(user, code);
+    if (!found) return sendRoomResult(req, res, { error: 'missing' });
+    input = await readBody(req);
+  }
+  return sendRoomResult(req, res, await room.operate(allowed ? route : '', user, code, input));
 }
-
-/** Les deux mains de départ sont choisies (ou le temps est écoulé) : la partie commence. */
-function endMulligan(r, force = false) {
-  if (r.status !== 'mulligan' || (!force && !(r.mull[0] && r.mull[1]))) return;
-  r.start = cloneState(r.g);
-  r.status = 'playing'; r.version = 1;
-  startTurnClock(r);
-}
-
-// ----- temps par tour (parties en ligne) : 60 s ; au-delà (4 s de marge pour le réseau), le serveur finit le tour -----
-const TURN_MS = 60_000, TURN_GRACE = 4_000;
-const turnTimers = new Map();
-function startTurnClock(r) {
-  r.turnAt = Date.now();
-  clearTimeout(turnTimers.get(r.code));
-  turnTimers.set(r.code, setTimeout(async () => checkTurnClock(await repos.rooms.get(r.code)), TURN_MS + TURN_GRACE + 50));
-}
-/** Tour dépassé : « fin du tour » jouée d'office pour le joueur actif. */
-async function checkTurnClock(r) {
-  if (!r || r.status !== 'playing' || !r.g || r.g.winner !== null) return false;
-  if (Date.now() - (r.turnAt ?? Date.now()) < TURN_MS + TURN_GRACE) return false;
-  const seat = r.g.active;
-  // défausse imposée pas faite : la dernière carte de la main part d'office
-  for (let p = r.g.players[seat]; p.discardDue && p.hand.length;) {
-    const a = { type: 'discard', handIdx: p.hand.length - 1 };
-    try { applyAction(r.g, a); } catch { break; }
-    r.actions.push({ seat, action: a, timeout: true }); r.version++;
-  }
-  try { applyAction(r.g, { type: 'endTurn' }); } catch { return false; }
-  r.actions.push({ seat, action: { type: 'endTurn' }, timeout: true }); r.version++;
-  if (r.g.winner !== null) {
-    r.status = 'done';
-    await logRoomEnd(r);
-  } else {
-    startTurnClock(r);
-  }
-  saveRoom(r);
-  return true;
-}
-
-/** Nouveau salon en attente d'un adversaire (deck déjà vérifié). */
-function makeRoom(u, deck, hero) {
-  const r = { code: newCode(), status: 'waiting', created: Date.now(), version: 0, actions: [], g: null, seats: null,
-    players: [{ pseudo: u.pseudo, faction: CARD_BY_ID[deck[0]].faction, hero, deck }] };
-  repos.rooms.cache(r); saveRoom(r);
-  return r;
-}
-
-const EMOTES = ['salut', 'bravo', 'merci', 'oups', 'wow', 'grr', 'attends', 'hein'];
-
-async function roomApi(req, res, route, u, url) {
-  if (route === 'prepare' && req.method === 'POST') {
-    // l'invité a accepté et prépare son armée : l'invitation reste valable, l'hôte est prévenu
-    const { code = '' } = await readBody(req);
-    const c = String(code).toUpperCase(), r = repos.rooms.get(c);
-    if (!r || r.status !== 'waiting') return send(res, 404, { error: tr(req, 'Cette partie n’est plus disponible.', 'This game is no longer available.') });
-    if (!await friendService.prepare(u.pseudo, c)) return send(res, 403, { error: tr(req, 'Invitation introuvable.', 'Invitation not found.') });
-    const first = !r.preparing || r.preparing.pseudo !== u.pseudo || Date.now() - r.preparing.at >= 45_000;
-    r.preparing = { pseudo: u.pseudo, at: Date.now() };
-    if (first) saveRoom(r); else repos.rooms.cache(r);   // prévient l'hôte la première fois, ensuite simple signe de vie
-    return send(res, 200, { ok: true });
-  }
-  if (route === 'create' && req.method === 'POST') {
-    const { deck, hero } = await readBody(req);
-    const err = checkDeck(req, deck, hero); if (err) return send(res, 400, { error: err });
-    return send(res, 200, pub(makeRoom(u, deck, hero), u.pseudo));
-  }
-  if (route === 'join' && req.method === 'POST') {
-    const { code = '', deck, hero } = await readBody(req);
-    const r = repos.rooms.get(String(code).toUpperCase().trim());
-    if (!r) return send(res, 404, { error: tr(req, 'Aucune partie avec ce code.', 'No game with that code.') });
-    if (r.players.some((p) => p.pseudo === u.pseudo)) return send(res, 200, pub(r, u.pseudo));   // déjà dedans : reprise
-    if (r.status !== 'waiting') return send(res, 409, { error: tr(req, 'Cette partie a déjà commencé.', 'This game has already started.') });
-    const err = checkDeck(req, deck, hero); if (err) return send(res, 400, { error: err });
-    r.players.push({ pseudo: u.pseudo, faction: CARD_BY_ID[deck[0]].faction, hero, deck });
-    // places tirées au sort ; la place 0 commence
-    r.seats = Math.random() < 0.5 ? [0, 1] : [1, 0];
-    const bySeat = [0, 1].map((s) => r.players[r.seats.indexOf(s)]);
-    const rng = mulberry32((Math.random() * 2 ** 32) >>> 0);
-    r.g = newGame(bySeat[0].deck, bySeat[1].deck, rng, [bySeat[0].hero, bySeat[1].hero]);
-    // main de départ : chaque joueur choisit les cartes à remplacer (90 s au plus, sinon il garde sa main)
-    r.status = 'mulligan'; r.mull = [false, false]; r.mullAt = Date.now(); r.mullSeed = (Math.random() * 2 ** 32) >>> 0; r.version = 0;
-    saveRoom(r);
-    return send(res, 200, pub(r, u.pseudo));
-  }
-  const code = String(url.searchParams.get('code') ?? '').toUpperCase();
-  const r = repos.rooms.get(code);
-  if (!r || !r.players.some((p) => p.pseudo === u.pseudo)) return send(res, 404, { error: tr(req, 'Partie introuvable.', 'Game not found.') });
-  const seat = pub(r, u.pseudo).seat;
-  if (route === 'mulligan' && req.method === 'POST') {
-    const { idx } = await readBody(req);
-    if (r.status !== 'mulligan') return send(res, 409, { error: tr(req, 'La partie a déjà commencé.', 'The game has already started.') });
-    if (!r.mull[seat]) {
-      const ids = (Array.isArray(idx) ? idx : []).map(Number).filter((i) => Number.isInteger(i));
-      mulligan(r.g, seat, ids, mulberry32((r.mullSeed + 7919 * (seat + 1)) >>> 0));
-      r.mull[seat] = true;
-    }
-    endMulligan(r);
-    saveRoom(r);
-    return send(res, 200, { ok: true });
-  }
-  if (route === 'state' && req.method === 'GET') {
-    // attente longue : répond dès que la version dépasse `v` (ou après 20 s)
-    const v = Number(url.searchParams.get('v') ?? -1);
-    if (r.status === 'mulligan' && Date.now() - r.mullAt > 90_000) { endMulligan(r, true); saveRoom(r); }
-    await checkTurnClock(r);   // serveur redémarré entre-temps : le tour dépassé est fini ici
-    const e = Number(url.searchParams.get('e') ?? -1);   // dernière émote vue : une nouvelle émote réveille aussi l'attente
-    if (r.version <= v && (r.emoteN ?? 0) <= e) {
-      await new Promise((resolve) => { const l = waiters.get(code) ?? []; l.push(resolve); waiters.set(code, l); setTimeout(resolve, 20000); });
-    }
-    const out = pub(r, u.pseudo);
-    if (r.status === 'mulligan') { out.hand = r.g.players[seat].hand; out.mullDone = r.mull[seat]; }
-    if (v < 1 && r.start) out.start = r.start;              // état initial (après mulligans)
-    out.actions = r.actions.slice(Math.max(0, v - 1));       // coups joués depuis la version v
-    out.from = Math.max(1, v);
-    out.emotes = r.emotes ?? [];
-    return send(res, 200, out);
-  }
-  if (route === 'emote' && req.method === 'POST') {
-    // émote (bulle « Bien joué ! »…) : n'entre pas dans les coups ; 1 toutes les 2,5 s par joueur
-    const { id } = await readBody(req);
-    if (!EMOTES.includes(id) || r.status !== 'playing' || seat === null) return send(res, 400, { error: tr(req, 'Émote refusée.', 'Emote refused.') });
-    const now = Date.now();
-    r.emoteAt ??= [0, 0];
-    if (now - r.emoteAt[seat] < 2500) return send(res, 429, { error: tr(req, 'Doucement !', 'Easy there!') });
-    r.emoteAt[seat] = now;
-    r.emoteN = (r.emoteN ?? 0) + 1;
-    r.emotes = [...(r.emotes ?? []).slice(-5), { seat, id, n: r.emoteN }];
-    saveRoom(r);
-    return send(res, 200, { ok: true });
-  }
-  if (route === 'cancel' && req.method === 'POST') {
-    if (r.status !== 'waiting' || r.players[0].pseudo !== u.pseudo) return send(res, 409, { error: tr(req, 'Impossible d’annuler.', 'Can’t cancel.') });
-    r.status = 'cancelled'; saveRoom(r); repos.rooms.delete(code);
-    return send(res, 200, { ok: true });
-  }
-  if (route === 'act' && req.method === 'POST') {
-    const { action, v } = await readBody(req);
-    if (r.status !== 'playing') return send(res, 409, { error: tr(req, 'Partie terminée.', 'Game over.') });
-    if (action?.type === 'concede') {
-      r.g.winner = 1 - seat; r.g.endReason = 'abandon';
-      r.actions.push({ seat, action });
-      r.version++;
-      r.status = 'done';
-      await logRoomEnd(r);
-      saveRoom(r);
-      return send(res, 200, { ok: true, version: r.version });
-    }
-    if (r.g.active !== seat) return send(res, 409, { error: tr(req, 'Ce n’est pas ton tour.', 'It’s not your turn.'), version: r.version });
-    if (await checkTurnClock(r)) return send(res, 409, { error: tr(req, 'Temps écoulé : ton tour est fini.', 'Time’s up: your turn is over.'), version: r.version });
-    if (Number(v) !== r.version) return send(res, 409, { error: tr(req, 'Désynchronisé.', 'Out of sync.'), version: r.version });
-    const before = r.g.active;
-    try { applyAction(r.g, action); } catch (e) { return send(res, 400, { error: tr(req, 'Coup refusé.', 'Move refused.') }); }
-    r.actions.push({ seat, action }); r.version++;
-    if (r.g.winner !== null) {
-      r.status = 'done';
-      await logRoomEnd(r);
-    } else if (r.g.active !== before) {
-      startTurnClock(r);
-    }
-    saveRoom(r);
-    return send(res, 200, { ok: true, version: r.version });
-  }
-  return send(res, 404, { error: tr(req, 'Inconnu.', 'Unknown.') });
-}
-
 
 try { await ranking.migrateTrophies(); } catch (e) { console.error('migration trophées :', e?.message ?? e); }
 
