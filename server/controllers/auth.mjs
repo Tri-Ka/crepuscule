@@ -56,72 +56,162 @@ const AUTH_ERRORS = {
     answer_short: [400, null, 'Réponse trop courte.', 'Answer too short.'],
 };
 
-/** Crée les gestionnaires d'authentification. @param {object} services Services. @returns {object} Gestionnaires. */
+/**
+ * Construit le contexte de la requête.
+ * @param {object} request Requête HTTP.
+ * @returns {object} Contexte transmis au service.
+ */
+function context(request) {
+    return {
+        ip: ipOf(request),
+        device: deviceOf(request),
+        mail: { en: isEnglish(request), site: siteOf(request) },
+    };
+}
+
+/**
+ * Traite une action accessible sans session.
+ * @param {object} auth Service d'authentification.
+ * @param {string} method Nom de l'action.
+ * @param {object} request Requête HTTP.
+ * @param {object} response Réponse HTTP.
+ * @returns {Promise<*>} Résultat de l'envoi.
+ */
+async function publicRequest(auth, method, request, response) {
+    const action = auth[method];
+    const body = await readBody(request);
+
+    return sendResult(request, response, await action(body, context(request)), AUTH_ERRORS);
+}
+
+/**
+ * Vérifie la disponibilité des données du compte.
+ * @param {object} auth Service d'authentification.
+ * @param {object} request Requête HTTP.
+ * @param {object} response Réponse HTTP.
+ * @returns {Promise<*>} Résultat de l'envoi.
+ */
+async function available(auth, request, response) {
+    return send(response, 200, await auth.available(await readBody(request)));
+}
+
+/**
+ * Vérifie l'adresse du compte connecté.
+ * @param {object} auth Service d'authentification.
+ * @param {object} request Requête HTTP.
+ * @param {object} response Réponse HTTP.
+ * @param {object} access Données de la session.
+ * @returns {Promise<*>} Résultat de l'envoi.
+ */
+async function verify(auth, request, response, { auth: session }) {
+    const requestContext = context(request);
+    const body = session.u.emailOk ? {} : await readBody(request);
+
+    return sendResult(request, response, await auth.verify(session.u, body, requestContext), AUTH_ERRORS);
+}
+
+/**
+ * Renvoie le code de vérification du compte.
+ * @param {object} auth Service d'authentification.
+ * @param {object} request Requête HTTP.
+ * @param {object} response Réponse HTTP.
+ * @param {object} access Données de la session.
+ * @returns {Promise<*>} Résultat de l'envoi.
+ */
+async function resend(auth, request, response, { auth: session }) {
+    return sendResult(request, response, await auth.resend(session.u, context(request)), AUTH_ERRORS);
+}
+
+/**
+ * Déconnecte la session courante.
+ * @param {object} auth Service d'authentification.
+ * @param {object} request Requête HTTP.
+ * @param {object} response Réponse HTTP.
+ * @param {object} access Données de la session.
+ * @returns {Promise<*>} Résultat de l'envoi.
+ */
+async function logout(auth, request, response, { auth: session }) {
+    return sendResult(request, response, await auth.logout(session.u, session.secret, context(request)), AUTH_ERRORS);
+}
+
+/**
+ * Modifie le mot de passe du compte connecté.
+ * @param {object} auth Service d'authentification.
+ * @param {object} request Requête HTTP.
+ * @param {object} response Réponse HTTP.
+ * @param {object} access Données de la session.
+ * @returns {Promise<*>} Résultat de l'envoi.
+ */
+async function password(auth, request, response, { auth: session }) {
+    const requestContext = context(request);
+
+    return sendResult(
+        request,
+        response,
+        await auth.password(session.u, session.secret, await readBody(request), requestContext),
+        AUTH_ERRORS,
+    );
+}
+
+/**
+ * Modifie la question secrète du compte connecté.
+ * @param {object} auth Service d'authentification.
+ * @param {object} request Requête HTTP.
+ * @param {object} response Réponse HTTP.
+ * @param {object} access Données de la session.
+ * @returns {Promise<*>} Résultat de l'envoi.
+ */
+async function secret(auth, request, response, { auth: session }) {
+    const requestContext = context(request);
+
+    return sendResult(
+        request,
+        response,
+        await auth.secret(session.u, await readBody(request), requestContext),
+        AUTH_ERRORS,
+    );
+}
+
+/**
+ * Modifie l'adresse du compte connecté.
+ * @param {object} auth Service d'authentification.
+ * @param {object} request Requête HTTP.
+ * @param {object} response Réponse HTTP.
+ * @param {object} access Données de la session.
+ * @returns {Promise<*>} Résultat de l'envoi.
+ */
+async function email(auth, request, response, { auth: session }) {
+    const requestContext = context(request);
+
+    return sendResult(
+        request,
+        response,
+        await auth.email(session.u, await readBody(request), requestContext),
+        AUTH_ERRORS,
+    );
+}
+
+/**
+ * Assemble les gestionnaires d'authentification.
+ * @param {object} services Services de l'application.
+ * @returns {object} Gestionnaires HTTP.
+ */
 export function createAuthController(services) {
     const auth = services.auth;
-    function context(req) {
-        return {
-            ip: ipOf(req),
-            device: deviceOf(req),
-            mail: { en: isEnglish(req), site: siteOf(req) },
-        };
-    }
-    async function publicRequest(req, res, action) {
-        const body = await readBody(req);
-        return sendResult(req, res, await action(body, context(req)), AUTH_ERRORS);
-    }
-
-    async function available(req, res) {
-        return send(res, 200, await auth.available(await readBody(req)));
-    }
-
-    async function verify(req, res, { auth: session }) {
-        const ctx = context(req);
-        const body = session.u.emailOk ? {} : await readBody(req);
-        return sendResult(req, res, await auth.verify(session.u, body, ctx), AUTH_ERRORS);
-    }
-
-    async function resend(req, res, { auth: session }) {
-        return sendResult(req, res, await auth.resend(session.u, context(req)), AUTH_ERRORS);
-    }
-
-    async function logout(req, res, { auth: session }) {
-        return sendResult(req, res, await auth.logout(session.u, session.secret, context(req)), AUTH_ERRORS);
-    }
-
-    async function password(req, res, { auth: session }) {
-        const ctx = context(req);
-        return sendResult(
-            req,
-            res,
-            await auth.password(session.u, session.secret, await readBody(req), ctx),
-            AUTH_ERRORS,
-        );
-    }
-
-    async function secret(req, res, { auth: session }) {
-        const ctx = context(req);
-        return sendResult(req, res, await auth.secret(session.u, await readBody(req), ctx), AUTH_ERRORS);
-    }
-
-    async function email(req, res, { auth: session }) {
-        const ctx = context(req);
-        return sendResult(req, res, await auth.email(session.u, await readBody(req), ctx), AUTH_ERRORS);
-    }
 
     return {
-        register: (req, res) => publicRequest(req, res, auth.register),
-        login: (req, res) => publicRequest(req, res, auth.login),
-        forgot: (req, res) => publicRequest(req, res, auth.forgot),
-        reset: (req, res) => publicRequest(req, res, auth.reset),
-        question: (req, res) => publicRequest(req, res, auth.question),
-        recover: (req, res) => publicRequest(req, res, auth.recover),
-        available,
-        verify,
-        resend,
-        logout,
-        password,
-        secret,
-        email,
+        register: publicRequest.bind(null, auth, 'register'),
+        login: publicRequest.bind(null, auth, 'login'),
+        forgot: publicRequest.bind(null, auth, 'forgot'),
+        reset: publicRequest.bind(null, auth, 'reset'),
+        question: publicRequest.bind(null, auth, 'question'),
+        recover: publicRequest.bind(null, auth, 'recover'),
+        available: available.bind(null, auth),
+        verify: verify.bind(null, auth),
+        resend: resend.bind(null, auth),
+        logout: logout.bind(null, auth),
+        password: password.bind(null, auth),
+        secret: secret.bind(null, auth),
+        email: email.bind(null, auth),
     };
 }
