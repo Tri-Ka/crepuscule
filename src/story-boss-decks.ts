@@ -26,7 +26,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "na_arb_remparts",
     "na_canon_lourd",
     "na_s_vapeur",
-    "na_golem_charbon",
+    "dr_premiere_eclosion",
     "na_gondebald",
     "na_durgan",
     "na_forge_eternelle",
@@ -59,7 +59,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "sa_cracheur_venin",
     "sa_dormeur_colosse",
     "sa_grand_chaman",
-    "sa_s_grand_soleil",
+    "sa_coeur_tzalok",
     "sa_s_morsure_geante",
     "sa_colere_tzalok",
     "sa_hydre_venimeuse"
@@ -93,7 +93,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "sq_embaumeur",
     "sq_necro_quartier",
     "sq_pleureuse",
-    "sq_sorciere_lune",
+    "fe_couronne_mortelle",
     "sq_necromant"
   ],
   "sa_leviathan": [
@@ -125,7 +125,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "sa_serpent_cracheur",
     "sa_tortue_guerriere",
     "sa_varan_lutteur",
-    "sa_croco_roi",
+    "pi_fend_maree",
     "sa_tortue_monument"
   ],
   "h_marechal_cendre": [
@@ -154,7 +154,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "h_s_pluie",
     "h_s_releve",
     "h_grand_veneur",
-    "h_griffon",
+    "de_porte_couronne",
     "h_roi",
     "h_aldric",
     "h_margot",
@@ -184,7 +184,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "de_faucheur",
     "de_sorciere_chaos",
     "de_zagzag",
-    "de_maitre_artificier",
+    "na_rempart_profondeurs",
     "de_maitre_artificier",
     "de_sorciere_volcans",
     "de_azgoth",
@@ -216,7 +216,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "h_catapulte",
     "h_grand_prevot",
     "h_margot",
-    "h_s_jubile",
+    "h_defenseur_hautemure",
     "sq_poisson_os",
     "sq_poisson_os",
     "sq_ventriloque",
@@ -238,7 +238,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "h_s_mat_cocagne",
     "h_inquisiteur",
     "h_s_benediction",
-    "h_archipretre",
+    "o_etendard_cendres",
     "h_aurore",
     "h_chevalier_guet",
     "h_grand_veneur",
@@ -286,7 +286,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "h_odon",
     "h_s_banquet",
     "h_gardien_sceaux",
-    "h_s_jubile"
+    "sq_serment_general"
   ],
   "dr_zyrathiel": [
     "dr_oeuf_gigogne",
@@ -317,7 +317,7 @@ export const STORY_BOSS_DECKS: Record<string, string[]> = {
     "dr_selene",
     "dr_dragon_aureole",
     "dr_grand_mere_coquille",
-    "dr_s_eveil_wyrm",
+    "el_trait_astre",
     "dr_seigneur_kobold"
   ]
 };

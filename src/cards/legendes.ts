@@ -67,7 +67,7 @@ for (const c of DEFIS) FULL_ART.add(c.id);
 FULL_ART.add('de_porte_couronne');
 FULL_ART.add('pi_fend_maree');
 FULL_ART.add('sa_leviathan_marees');
-for (const id of ["sq_liche_siege", "h_griffon_solmar", "h_gardien_sceaux", "dr_zyrathiel_ancestral", "de_rejeton_abimes", "h_soleil_citadelle"]) FULL_ART.add(id);
+for (const id of ["sq_liche_siege", "h_griffon_solmar", "h_gardien_sceaux", "dr_zyrathiel_ancestral", "de_rejeton_abimes", "h_soleil_citadelle", "de_fil_eclipse", "fe_eclat_reflet"]) FULL_ART.add(id);
 for (const s of [FULL_ART_HUMAINS4, FULL_GOLD_HUMAINS4, FULL_ART_ORCS4, FULL_GOLD_ORCS4, FULL_ART_SQUELETTES4, FULL_GOLD_SQUELETTES4, FULL_ART_ELFES4, FULL_GOLD_ELFES4, FULL_ART_NAINS4, FULL_GOLD_NAINS4, FULL_ART_DEMONS4, FULL_GOLD_DEMONS4]) for (const id of s) FULL_ART.add(id);
 for (const s of [FULL_GOLD_HUMAINS4, FULL_GOLD_ORCS4, FULL_GOLD_SQUELETTES4, FULL_GOLD_ELFES4, FULL_GOLD_NAINS4, FULL_GOLD_DEMONS4]) for (const id of s) FULL_GOLD.add(id);
 

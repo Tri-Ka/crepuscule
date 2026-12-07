@@ -4,6 +4,7 @@
 
 import { isPackKind, PACK_PRICE, rollPack, sellableCount, sellPrice } from '../../src/economy.ts';
 import { CARD_BY_ID } from '../../src/cards/index.ts';
+import { BOSS_CARD } from '../../src/game/campaign.ts';
 import { fail, ok } from '../domain/result.mjs';
 import { claimsFromSave, MIN_MS_BETWEEN_WINS, rewardFor } from '../domain/rewards.mjs';
 import { walletOf, writeWallet } from '../domain/wallet.mjs';
@@ -14,6 +15,9 @@ import { walletOf, writeWallet } from '../domain/wallet.mjs';
 
 /** Marqueur de la reprise unique des récompenses déjà reçues (comptes existants). */
 const CLAIMS_MIGRATION_FLAG = '.migration-recompenses-v1';
+
+/** Marqueur de la remise unique des légendaires de boss aux joueurs qui avaient déjà battu un boss final. */
+const BOSS_CARDS_MIGRATION_FLAG = '.migration-cartes-boss-v1';
 
 const DAY_MS = 86_400_000;
 
@@ -185,6 +189,12 @@ export class EconomyService {
      * (lues dans sa sauvegarde), pour qu'elles ne soient pas payées une 2e fois. Ajoute un champ, ne retire rien.
      */
     async migrateOnce() {
+        await this.#noteOldClaims();
+        await this.#giveBossCardsToPastWinners();
+    }
+
+    /** Récompenses uniques déjà reçues avant que le serveur ne les note. */
+    async #noteOldClaims() {
         if (await this.flags.has(CLAIMS_MIGRATION_FLAG)) {
             return;
         }
@@ -197,6 +207,30 @@ export class EconomyService {
         }
 
         await this.flags.set(CLAIMS_MIGRATION_FLAG);
+    }
+
+    /**
+     * Un joueur qui avait battu un boss final avant que sa légendaire n'existe la reçoit maintenant.
+     * On ajoute seulement : aucune carte ni gemme n'est retirée.
+     */
+    async #giveBossCardsToPastWinners() {
+        if (await this.flags.has(BOSS_CARDS_MIGRATION_FLAG)) {
+            return;
+        }
+
+        for (const user of await this.users.list()) {
+            const cards = bossCardsWon(user);
+            if (!cards.length) {
+                continue;
+            }
+
+            const wallet = walletOf(user);
+            cards.forEach((card) => this.#give(wallet, { gems: 0, packs: [], card }));
+            await this.#store(user, wallet);
+            this.events.log('reward', user.pseudo, { claim: 'migration-cartes-boss', cards });
+        }
+
+        await this.flags.set(BOSS_CARDS_MIGRATION_FLAG);
     }
 
     // ---------- aides internes ----------
@@ -253,6 +287,21 @@ function isPlausibleDay(day) {
     const date = Date.parse(`${day}T00:00:00Z`);
 
     return !Number.isNaN(date) && Math.abs(date - Date.now()) <= 2 * DAY_MS;
+}
+
+/**
+ * Légendaires de boss que ce joueur a gagnées (boss final battu) mais ne possède pas encore.
+ *
+ * @param {User} user
+ * @returns {string[]}
+ */
+function bossCardsWon(user) {
+    const claims = user.claims ?? claimsFromSave(user.save);
+    const owned = walletOf(user).owned;
+
+    return Object.entries(BOSS_CARD)
+        .filter(([boss, card]) => claims[`campaign:${boss}`] && !owned[card])
+        .map(([, card]) => card);
 }
 
 /** Résumé d'une récompense pour le journal (sans les champs vides). */

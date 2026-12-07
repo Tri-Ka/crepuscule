@@ -6,8 +6,8 @@
 // Réglé au simulateur (decks d'élite, IA « tacticien » des deux côtés) : héros 3 ≈ 30 % de victoires, boss ≈ 12 %
 // (+1 Lueur dès le départ rendait les héros 3 quasi imbattables : ≈ 5 %).
 // Une victoire est notée sur la feuille de campagne ; la première rapporte une récompense unique (WIN_GEMS gemmes + des
-// packs de la faction du héros battu) : héros 1 → 1 pack, héros 2 → 2 packs, héros 3 → 2 packs et une carte légendaire
-// de sa faction ; boss → 1 pack mystère. On peut rejouer un héros battu, sans nouvelle récompense.
+// packs de la faction du héros battu) : héros 1 → 1 pack, héros 2 → 2 packs, héros 3 → 2 packs ;
+// boss final → 1 pack et sa légendaire exclusive (BOSS_CARD, une carte de son propre deck). On peut rejouer un héros battu, sans nouvelle récompense.
 // Progression : localStorage « crepuscule.campagne » (synchronisée avec le compte comme le reste de la sauvegarde).
 //
 // Deux campagnes, indépendantes (le joueur peut jouer la 2e sans avoir fini la 1re) :
@@ -47,7 +47,7 @@ export const LEVELS = [
 
 /** Légendaire exclusive offerte en battant le boss final d'une campagne : une carte de son propre deck
  *  (jamais en pack ; voir src/cards/defis.ts). */
-export const BOSS_CARD: Record<string, string> = {};
+export const BOSS_CARD: Record<string, string> = { x_eclipse: 'de_fil_eclipse', x_reflet: 'fe_eclat_reflet' };
 
 export const FOES: Foe[] = ORIGINAL_FACTIONS.flatMap((f) => HEROES_OF(f).map((h, i) => ({ hero: h.id, faction: f, level: i as 0 | 1 | 2 })));
 /** Le boss final, L'Éclipse : se dévoile une fois les 18 héros battus. */

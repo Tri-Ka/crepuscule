@@ -681,6 +681,7 @@ export const NAMES_EN: Record<string, string> = {
   de_morphea: "Morphea the Dreamer",
   de_azgoth: "Azgoth the Ashen",
   // ----- Exclusives du mode Défi / Challenge exclusives -----
+  de_fil_eclipse: 'The Eclipse’s Thread', fe_eclat_reflet: 'The Reflection’s Shard',
   h_defenseur_hautemure: 'The Defender of Hautemure', h_roi_archers: 'The Archer King', o_gorbag: 'Gorbag Smash-All', sq_grand_liche: 'The Great Lich', el_arbre_ancien: 'The Elder Tree',
   na_colosse_runes: 'The Rune Colossus', de_archiduc: 'The Archduke of the Abyss', fe_oberonne: 'Oberonne, Queen of Dreams',
   sa_grand_croc: 'The Great Jaw', pi_capitaine_fantome: 'The Ghost Captain', dr_wyrm_origines: 'The First Wyrm',
