@@ -1,231 +1,393 @@
-// Journal des événements (connexions, parties, boutique, actions d'admin) : une ligne JSON par événement,
-// un fichier par mois dans DATA_DIR/logs/AAAA-MM.jsonl. Lecture pour l'espace admin, du plus récent au plus ancien.
-//   { at: ISO, type, pseudo, ...détails }
-// Types : register, login, login_fail, session (reprise d'une session au lancement), logout,
-//         email / email_ok (adresse changée / confirmée), mail / mail_fail (code envoyé ou non), forgot, recover,
-//         game (partie finie), pack (pack acheté), sell (carte revendue), admin (action d'un admin sur un compte).
-
+// Journal des événements : un fichier JSONL par mois dans DATA_DIR/logs.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { keyOf } from '../../domain/pseudo.mjs';
 
-export function createEventRepo(dataDir) {
-    const DIR = path.join(dataDir, 'logs');
-    mkdirSync(DIR, { recursive: true });
+/**
+ * Écrit un événement dans le journal mensuel.
+ * @param {string} directory Répertoire du journal.
+ * @param {string} type Type de l'événement.
+ * @param {string} pseudo Pseudo associé.
+ * @param {object} details Détails supplémentaires.
+ * @returns {void} Aucun résultat.
+ */
+function logEvent(directory, type, pseudo, details = {}) {
+    const at = new Date().toISOString();
+    const line = JSON.stringify({ at, type, pseudo, ...details });
 
-    function logEvent(type, pseudo, details = {}) {
-        const at = new Date().toISOString();
-        const line = JSON.stringify({ at, type, pseudo, ...details });
+    try {
+        appendFileSync(path.join(directory, `${at.slice(0, 7)}.jsonl`), `${line}\n`);
+    } catch (error) {
+        console.error('journal :', error?.message ?? error);
+    }
+}
+
+/**
+ * Indique si un nom désigne un journal mensuel.
+ * @param {string} filename Nom du fichier.
+ * @returns {boolean} Vrai pour un fichier mensuel.
+ */
+function isMonth(filename) {
+    return /^\d{4}-\d{2}\.jsonl$/.test(filename);
+}
+
+/**
+ * Liste les journaux mensuels du plus récent au plus ancien.
+ * @param {string} directory Répertoire du journal.
+ * @returns {string[]} Noms des fichiers.
+ */
+function months(directory) {
+    return existsSync(directory) ? readdirSync(directory).filter(isMonth).sort().reverse() : [];
+}
+
+/**
+ * Parcourt les événements du plus récent au plus ancien.
+ * @param {string} directory Répertoire du journal.
+ * @param {Function} visit Fonction renvoyant false pour arrêter.
+ * @returns {void} Aucun résultat.
+ */
+function scan(directory, visit) {
+    for (const filename of months(directory)) {
+        const lines = readFileSync(path.join(directory, filename), 'utf8').split('\n');
+
+        for (let index = lines.length - 1; index >= 0; index--) {
+            if (!lines[index]) continue;
+            let event;
+            try {
+                event = JSON.parse(lines[index]);
+            } catch {
+                continue;
+            }
+            if (visit(event) === false) return;
+        }
+    }
+}
+
+/**
+ * Ajoute un événement correspondant à une page et à son total.
+ * @param {object} state État et filtres de la recherche.
+ * @param {object} event Événement examiné.
+ * @returns {void} Aucun résultat.
+ */
+function collectEvent(state, event) {
+    if (state.key && String(event.pseudo ?? '').toLowerCase() !== state.key) return;
+    if (state.types && !state.types.includes(event.type)) return;
+
+    if (state.total >= state.offset && state.events.length < state.limit) state.events.push(event);
+    state.total++;
+}
+
+/**
+ * Lit une page d'événements et son nombre total.
+ * @param {string} directory Répertoire du journal.
+ * @param {object} options Filtres et pagination.
+ * @returns {object} Événements et nombre total.
+ */
+function readEvents(directory, { pseudo, types, offset = 0, limit = 10 } = {}) {
+    const state = { key: pseudo ? keyOf(pseudo) : null, types, offset, limit, events: [], total: 0 };
+    scan(directory, collectEvent.bind(null, state));
+
+    return { events: state.events, total: state.total };
+}
+
+/**
+ * Cumule les données d'un événement pour un joueur.
+ * @param {object} state État du bilan.
+ * @param {object} event Événement examiné.
+ * @returns {void} Aucun résultat.
+ */
+function collectPlayerTotal(state, event) {
+    if (String(event.pseudo ?? '').toLowerCase() !== state.key) return;
+
+    state.byType[event.type] = (state.byType[event.type] ?? 0) + 1;
+    if (event.type === 'pack') state.spent += Number(event.price) || 0;
+    if (event.type === 'game') {
+        if (event.result in state.games) state.games[event.result]++;
+        if (event.mode === 'en ligne') state.games.online++;
+    }
+}
+
+/**
+ * Calcule le bilan d'un joueur sur tout le journal.
+ * @param {string} directory Répertoire du journal.
+ * @param {string} pseudo Pseudo du joueur.
+ * @returns {object} Compteurs, dépenses et résultats.
+ */
+function playerTotals(directory, pseudo) {
+    const state = {
+        key: pseudo ? keyOf(pseudo) : null,
+        byType: {},
+        games: { victoire: 0, défaite: 0, égalité: 0, online: 0 },
+        spent: 0,
+    };
+    scan(directory, collectPlayerTotal.bind(null, state));
+
+    return { byType: state.byType, spent: state.spent, games: state.games };
+}
+
+/**
+ * Cumule un événement dans les statistiques récentes.
+ * @param {object} state État des statistiques.
+ * @param {object} event Événement examiné.
+ * @returns {void} Aucun résultat.
+ */
+function collectStats(state, event) {
+    if (event.at < state.since) return;
+
+    const day = event.at.slice(0, 10);
+    state.perDay[day] ??= {};
+    state.perDay[day][event.type] = (state.perDay[day][event.type] ?? 0) + 1;
+    state.totals[event.type] = (state.totals[event.type] ?? 0) + 1;
+    if (event.pseudo && ['login', 'session', 'game', 'pack', 'register'].includes(event.type)) {
+        state.active.add(String(event.pseudo).toLowerCase());
+    }
+}
+
+/**
+ * Lit les événements récents d'un fichier dans leur ordre d'écriture.
+ * @param {string} filename Chemin du fichier.
+ * @param {object} state État des statistiques.
+ * @returns {void} Aucun résultat.
+ */
+function collectStatsFile(filename, state) {
+    for (const line of readFileSync(filename, 'utf8').split('\n')) {
+        if (!line) continue;
+        let event;
         try {
-            appendFileSync(path.join(DIR, `${at.slice(0, 7)}.jsonl`), `${line}\n`);
-        } catch (e) {
-            console.error('journal :', e?.message ?? e);
+            event = JSON.parse(line);
+        } catch {
+            continue;
+        }
+        collectStats(state, event);
+    }
+}
+
+/**
+ * Calcule les compteurs des derniers jours.
+ * @param {string} directory Répertoire du journal.
+ * @param {number} days Nombre de jours.
+ * @returns {object} Compteurs par jour et joueurs actifs.
+ */
+function stats(directory, days = 14) {
+    const since = new Date(Date.now() - days * 86400_000).toISOString();
+    const state = { since, perDay: {}, active: new Set(), totals: {} };
+
+    for (const filename of months(directory)) {
+        if (filename.slice(0, 7) < since.slice(0, 7)) break;
+        collectStatsFile(path.join(directory, filename), state);
+    }
+    return { since, perDay: state.perDay, totals: state.totals, active: state.active.size };
+}
+
+/**
+ * Retient les parties d'un joueur.
+ * @param {object} state Pseudo normalisé et liste de parties.
+ * @param {object} event Événement examiné.
+ * @returns {void} Aucun résultat.
+ */
+function collectPlayerGame(state, event) {
+    if (event.type === 'game' && String(event.pseudo ?? '').toLowerCase() === state.key) {
+        state.list.push(event);
+    }
+}
+
+/**
+ * Ajoute une victoire aux compteurs du profil.
+ * @param {object} result Compteurs du profil.
+ * @param {object} event Partie gagnée.
+ * @param {number} streak Série en cours.
+ * @returns {number} Nouvelle série.
+ */
+function collectWin(result, event, streak) {
+    result.wins++;
+    streak++;
+    result.bestStreak = Math.max(result.bestStreak, streak);
+    if (event.mode === 'en ligne') result.onlineWins++;
+    if (event.faction) result.factionWins[event.faction] = (result.factionWins[event.faction] ?? 0) + 1;
+    if (event.hero) result.heroWins[event.hero] = (result.heroWins[event.hero] ?? 0) + 1;
+    if (Number(event.turns) <= 6 && event.reason === 'cœur') result.fastWins++;
+    return streak;
+}
+
+/**
+ * Calcule les statistiques de parties d'un joueur.
+ * @param {string} directory Répertoire du journal.
+ * @param {string} pseudo Pseudo du joueur.
+ * @returns {object} Compteurs du profil.
+ */
+function playerGameStats(directory, pseudo) {
+    const state = { key: pseudo ? keyOf(pseudo) : null, list: [] };
+    scan(directory, collectPlayerGame.bind(null, state));
+    const result = {
+        games: 0,
+        wins: 0,
+        losses: 0,
+        onlineWins: 0,
+        bestStreak: 0,
+        fastWins: 0,
+        factionWins: {},
+        heroWins: {},
+    };
+    let streak = 0;
+
+    for (const event of state.list.reverse()) {
+        result.games++;
+        if (event.result === 'victoire') {
+            streak = collectWin(result, event, streak);
+        } else {
+            if (event.result === 'défaite') result.losses++;
+            streak = 0;
         }
     }
+    return result;
+}
 
-    /** Fichiers mensuels, le plus récent d'abord. */
-    const months = () =>
-        existsSync(DIR)
-            ? readdirSync(DIR)
-                  .filter((f) => /^\d{4}-\d{2}\.jsonl$/.test(f))
-                  .sort()
-                  .reverse()
-            : [];
+/**
+ * Cumule une partie de campagne par héros adverse.
+ * @param {object} byHero Bilans par héros.
+ * @param {object} event Événement examiné.
+ * @returns {void} Aucun résultat.
+ */
+function collectCampaign(byHero, event) {
+    if (event.type !== 'game' || !event.campaign || !event.oppHero) return;
 
-    /** Parcourt les événements du plus récent au plus ancien ; `fn` renvoie false pour arrêter. */
-    function scan(fn) {
-        for (const f of months()) {
-            const lines = readFileSync(path.join(DIR, f), 'utf8').split('\n');
-            for (let i = lines.length - 1; i >= 0; i--) {
-                if (!lines[i]) continue;
-                let e;
-                try {
-                    e = JSON.parse(lines[i]);
-                } catch {
-                    continue;
-                }
-                if (fn(e) === false) return;
-            }
+    const hero = (byHero[event.oppHero] ??= {
+        hero: event.oppHero,
+        faction: event.oppFaction,
+        played: 0,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        players: new Set(),
+        last: event.at,
+    });
+    hero.played++;
+    if (event.result === 'victoire') hero.wins++;
+    else if (event.result === 'défaite') hero.losses++;
+    else hero.draws++;
+    if (event.pseudo) hero.players.add(String(event.pseudo).toLowerCase());
+}
+
+/**
+ * Remplace l'ensemble des joueurs par son effectif.
+ * @param {object} entry Bilan avec ensemble de joueurs.
+ * @returns {object} Bilan avec nombre de joueurs.
+ */
+function countPlayers(entry) {
+    return { ...entry, players: entry.players.size };
+}
+
+/**
+ * Calcule les bilans de campagne par héros adverse.
+ * @param {string} directory Répertoire du journal.
+ * @returns {object[]} Bilans de campagne.
+ */
+function campaignStats(directory) {
+    const byHero = {};
+    scan(directory, collectCampaign.bind(null, byHero));
+
+    return Object.values(byHero).map(countPlayers);
+}
+
+/**
+ * Cumule une partie de défi par identifiant.
+ * @param {object} byChallenge Bilans par défi.
+ * @param {object} event Événement examiné.
+ * @returns {void} Aucun résultat.
+ */
+function collectChallenge(byChallenge, event) {
+    if (event.type !== 'game' || !event.challenge) return;
+
+    const challenge = (byChallenge[event.challenge] ??= {
+        id: event.challenge,
+        played: 0,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        players: new Set(),
+        winners: new Set(),
+        last: event.at,
+    });
+    challenge.played++;
+    if (event.result === 'victoire') {
+        challenge.wins++;
+        if (event.pseudo) challenge.winners.add(String(event.pseudo).toLowerCase());
+    } else if (event.result === 'défaite') challenge.losses++;
+    else challenge.draws++;
+    if (event.pseudo) challenge.players.add(String(event.pseudo).toLowerCase());
+}
+
+/**
+ * Remplace les ensembles de joueurs et gagnants par leurs effectifs.
+ * @param {object} entry Bilan du défi.
+ * @returns {object} Bilan avec effectifs.
+ */
+function countChallengePlayers(entry) {
+    return { ...entry, players: entry.players.size, winners: entry.winners.size };
+}
+
+/**
+ * Calcule les bilans de chaque défi.
+ * @param {string} directory Répertoire du journal.
+ * @returns {object[]} Bilans des défis.
+ */
+function challengeStats(directory) {
+    const byChallenge = {};
+    scan(directory, collectChallenge.bind(null, byChallenge));
+
+    return Object.values(byChallenge).map(countChallengePlayers);
+}
+
+/**
+ * Lit les événements d'un type dans l'ordre d'écriture d'un fichier.
+ * @param {string} filename Chemin du fichier.
+ * @param {string} type Type recherché.
+ * @param {object[]} events Liste à compléter.
+ * @returns {void} Aucun résultat.
+ */
+function collectEventsFile(filename, type, events) {
+    for (const line of readFileSync(filename, 'utf8').split('\n')) {
+        if (!line) continue;
+        try {
+            const event = JSON.parse(line);
+            if (event.type === type) events.push(event);
+        } catch {
+            /* ligne abîmée */
         }
     }
+}
 
-    /**
-     * Une page d'événements filtrés, du plus récent au plus ancien, et le nombre total qui correspondent.
-     * @param {{ pseudo?: string, types?: string[], offset?: number, limit?: number }} q  pseudo : comparé sans la casse.
-     */
-    function readEvents({ pseudo, types, offset = 0, limit = 10 } = {}) {
-        const key = pseudo ? keyOf(pseudo) : null;
-        const events = [];
-        let total = 0;
-        scan((e) => {
-            if (key && String(e.pseudo ?? '').toLowerCase() !== key) return;
-            if (types && !types.includes(e.type)) return;
-            if (total >= offset && events.length < limit) events.push(e);
-            total++;
-        });
-        return { events, total };
+/**
+ * Lit les événements d'un type du plus ancien au plus récent.
+ * @param {string} directory Répertoire du journal.
+ * @param {string} type Type recherché.
+ * @returns {object[]} Événements correspondants.
+ */
+function eventsAsc(directory, type) {
+    const events = [];
+    for (const filename of months(directory).reverse()) {
+        collectEventsFile(path.join(directory, filename), type, events);
     }
+    return events;
+}
 
-    /** Bilan d'un joueur sur tout le journal : nombre d'événements par type, gemmes dépensées, résultats des parties. */
-    function playerTotals(pseudo) {
-        const key = pseudo ? keyOf(pseudo) : null;
-        const byType = {},
-            games = { victoire: 0, défaite: 0, égalité: 0, online: 0 };
-        let spent = 0;
-        scan((e) => {
-            if (String(e.pseudo ?? '').toLowerCase() !== key) return;
-            byType[e.type] = (byType[e.type] ?? 0) + 1;
-            if (e.type === 'pack') spent += Number(e.price) || 0;
-            if (e.type === 'game') {
-                if (e.result in games) games[e.result]++;
-                if (e.mode === 'en ligne') games.online++;
-            }
-        });
-        return { byType, spent, games };
-    }
-
-    /** Compteurs sur les `days` derniers jours : événements par type et par jour, joueurs actifs. */
-    function stats(days = 14) {
-        const since = new Date(Date.now() - days * 86400_000).toISOString();
-        const perDay = {},
-            active = new Set(),
-            totals = {};
-        for (const f of months()) {
-            if (f.slice(0, 7) < since.slice(0, 7)) break;
-            for (const line of readFileSync(path.join(DIR, f), 'utf8').split('\n')) {
-                if (!line) continue;
-                let e;
-                try {
-                    e = JSON.parse(line);
-                } catch {
-                    continue;
-                }
-                if (e.at < since) continue;
-                const d = e.at.slice(0, 10);
-                perDay[d] ??= {};
-                perDay[d][e.type] = (perDay[d][e.type] ?? 0) + 1;
-                totals[e.type] = (totals[e.type] ?? 0) + 1;
-                if (e.pseudo && ['login', 'session', 'game', 'pack', 'register'].includes(e.type))
-                    active.add(String(e.pseudo).toLowerCase());
-            }
-        }
-        return { since, perDay, totals, active: active.size };
-    }
-
-    /** Compteurs de parties d'un joueur tirés du journal (toutes ses parties déclarées ou jouées en ligne), pour son
-     *  profil : parties, victoires, défaites, en ligne, série record, victoires par faction et par héros, victoires éclair. */
-    function playerGameStats(pseudo) {
-        const key = pseudo ? keyOf(pseudo) : null,
-            list = [];
-        scan((e) => {
-            if (e.type === 'game' && String(e.pseudo ?? '').toLowerCase() === key) list.push(e);
-        });
-        const s = {
-            games: 0,
-            wins: 0,
-            losses: 0,
-            onlineWins: 0,
-            bestStreak: 0,
-            fastWins: 0,
-            factionWins: {},
-            heroWins: {},
-        };
-        let streak = 0;
-        for (const e of list.reverse()) {
-            // du plus ancien au plus récent (séries)
-            s.games++;
-            if (e.result === 'victoire') {
-                s.wins++;
-                streak++;
-                s.bestStreak = Math.max(s.bestStreak, streak);
-                if (e.mode === 'en ligne') s.onlineWins++;
-                if (e.faction) s.factionWins[e.faction] = (s.factionWins[e.faction] ?? 0) + 1;
-                if (e.hero) s.heroWins[e.hero] = (s.heroWins[e.hero] ?? 0) + 1;
-                if (Number(e.turns) <= 6 && e.reason === 'cœur') s.fastWins++;
-            } else {
-                if (e.result === 'défaite') s.losses++;
-                streak = 0;
-            }
-        }
-        return s;
-    }
-
-    /** Campagne : parties contre chaque héros (adversaire) sur tout le journal — jouées, gagnées / perdues par le joueur,
-     *  joueurs distincts, dernière partie. */
-    function campaignStats() {
-        const by = {};
-        scan((e) => {
-            if (e.type !== 'game' || !e.campaign || !e.oppHero) return;
-            const h = (by[e.oppHero] ??= {
-                hero: e.oppHero,
-                faction: e.oppFaction,
-                played: 0,
-                wins: 0,
-                losses: 0,
-                draws: 0,
-                players: new Set(),
-                last: e.at,
-            });
-            h.played++;
-            if (e.result === 'victoire') h.wins++;
-            else if (e.result === 'défaite') h.losses++;
-            else h.draws++;
-            if (e.pseudo) h.players.add(String(e.pseudo).toLowerCase());
-        });
-        return Object.values(by).map((h) => ({ ...h, players: h.players.size }));
-    }
-
-    /** Mode Défi : bilan par défi (id de src/challenges.ts), sur tout le journal. */
-    function challengeStats() {
-        const by = {};
-        scan((e) => {
-            if (e.type !== 'game' || !e.challenge) return;
-            const h = (by[e.challenge] ??= {
-                id: e.challenge,
-                played: 0,
-                wins: 0,
-                losses: 0,
-                draws: 0,
-                players: new Set(),
-                winners: new Set(),
-                last: e.at,
-            });
-            h.played++;
-            if (e.result === 'victoire') {
-                h.wins++;
-                if (e.pseudo) h.winners.add(String(e.pseudo).toLowerCase());
-            } else if (e.result === 'défaite') h.losses++;
-            else h.draws++;
-            if (e.pseudo) h.players.add(String(e.pseudo).toLowerCase());
-        });
-        return Object.values(by).map((h) => ({ ...h, players: h.players.size, winners: h.winners.size }));
-    }
-
-    /** Tous les événements d'un type, du plus ancien au plus récent (migrations). */
-    function eventsAsc(type) {
-        const out = [];
-        for (const f of months().reverse()) {
-            for (const l of readFileSync(path.join(DIR, f), 'utf8').split('\n')) {
-                if (!l) continue;
-                try {
-                    const e = JSON.parse(l);
-                    if (e.type === type) out.push(e);
-                } catch {
-                    /* ligne abîmée */
-                }
-            }
-        }
-        return out;
-    }
+/**
+ * Crée le dépôt du journal et prépare son répertoire.
+ * @param {string} dataDir Répertoire des données.
+ * @returns {object} Méthodes du dépôt.
+ */
+export function createEventRepo(dataDir) {
+    const directory = path.join(dataDir, 'logs');
+    mkdirSync(directory, { recursive: true });
 
     return {
-        log: logEvent,
-        query: readEvents,
-        playerTotals,
-        playerGameStats,
-        stats,
-        campaignStats,
-        challengeStats,
-        eventsAsc,
+        log: logEvent.bind(null, directory),
+        query: readEvents.bind(null, directory),
+        playerTotals: playerTotals.bind(null, directory),
+        playerGameStats: playerGameStats.bind(null, directory),
+        stats: stats.bind(null, directory),
+        campaignStats: campaignStats.bind(null, directory),
+        challengeStats: challengeStats.bind(null, directory),
+        eventsAsc: eventsAsc.bind(null, directory),
     };
 }
