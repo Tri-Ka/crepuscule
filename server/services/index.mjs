@@ -3,6 +3,8 @@ import { createAuthService } from './auth-service.mjs';
 import { createSaveService } from './save-service.mjs';
 import { createProfileService } from './profile-service.mjs';
 import { createFriendService } from './friend-service.mjs';
+import { createRankingService } from './ranking-service.mjs';
+import { createEventService } from './event-service.mjs';
 
 /**
  * Crée les services.
@@ -13,5 +15,11 @@ import { createFriendService } from './friend-service.mjs';
 export function createServices(repos, rooms) {
   const save = createSaveService({ repos });
   const profile = createProfileService({ repos, save });
-  return { save, profile, auth: createAuthService({ repos }), friend: createFriendService({ repos, rooms }) };
+  const ranking = createRankingService({ repos });
+  const event = createEventService({ repos, ranking });
+  return {
+    save, profile, ranking, event,
+    auth: createAuthService({ repos }),
+    friend: createFriendService({ repos, rooms }),
+  };
 }

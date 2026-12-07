@@ -30,9 +30,10 @@ import { tr, send, readBody, ipOf, deviceOf } from './http/respond.mjs';
 import { createRateLimit } from './http/rate-limit.mjs';
 
 const repos = createRepos(undefined, DATA);
-const { save: saveService, profile, auth: authService, friend: friendService } = createServices(repos, {
-  makeRoom, saveRoom, pub: (...args) => pub(...args), checkDeck: checkDeckCode,
-});
+const { save: saveService, profile, auth: authService, friend: friendService, ranking, event } = createServices(
+  repos,
+  { makeRoom, saveRoom, pub: (...args) => pub(...args), checkDeck: checkDeckCode },
+);
 initMail(DATA);
 
 // ---------- comptes ----------
@@ -177,7 +178,16 @@ async function api(req, res, route) {
   }
   // pouls du jeu (toutes les 20 s) : version actuelle de la sauvegarde ; plus récente que la sienne, le jeu la recharge
   if (route === 'ver') return send(res, 200, { ver: u.saveVer ?? 0 });
-  if (route === 'event' && req.method === 'POST') return clientEvent(req, res, u);
+  if (route === 'event' && req.method === 'POST') {
+    const result = await event.clientEvent(u, await readBody(req));
+    if (result.error === 'unknown_card') {
+      return send(res, 400, { error: tr(req, 'Carte inconnue.', 'Unknown card.') });
+    }
+    if (result.error === 'unknown_event') {
+      return send(res, 400, { error: tr(req, 'Événement inconnu.', 'Unknown event.') });
+    }
+    return send(res, 200, result);
+  }
   if (route === 'save' && req.method === 'PUT') {
     const { save, ver } = await readBody(req);
     const result = await saveService.put(u, save, ver);
@@ -215,7 +225,8 @@ async function api(req, res, route) {
     return send(res, 200, out);
   }
   if (route === 'ranking' && req.method === 'GET') {
-    const all = getRanking(), pos = all.findIndex((x) => x.pseudo === u.pseudo);
+    const all = await ranking.getRanking();
+    const pos = all.findIndex((x) => x.pseudo === u.pseudo);
     return send(res, 200, { top: all.slice(0, 100), total: all.length, me: { pseudo: u.pseudo, trophies: u.trophies ?? 0, best: u.bestTrophies ?? 0, rank: pos >= 0 ? pos + 1 : null } });
   }
   if (['password', 'secret', 'logout'].includes(route) && req.method === 'POST') {
@@ -236,147 +247,23 @@ async function api(req, res, route) {
   return send(res, 404, { error: tr(req, 'Inconnu.', 'Unknown.') });
 }
 
-// ---------- événements déclarés par le jeu ----------
-// Boutique et parties contre l'ordinateur se passent dans le navigateur : le jeu les déclare ici pour l'historique.
-// (Déclaratif : ça trace l'activité, ça ne la vérifie pas.) Les parties en ligne sont notées par le serveur lui-même.
-
-const str = (v, n = 40) => String(v ?? '').slice(0, n);
-const int = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
-
-async function clientEvent(req, res, u) {
-  const b = await readBody(req);
-  let ev = null;
-  if (b.type === 'game') {
-    ev = { mode: 'bot', result: str(b.result, 12), faction: str(b.faction, 20), hero: str(b.hero, 30), oppFaction: str(b.oppFaction, 20),
-      oppHero: str(b.oppHero, 30), turns: int(b.turns), reason: str(b.reason, 40), gems: int(b.gems) };
-  } else if (b.type === 'pack') {
-    const cards = (Array.isArray(b.cards) ? b.cards : []).slice(0, 10).filter((c) => CARD_BY_ID[c?.id])
-      .map((c) => ({ id: c.id, rarity: str(c.rarity, 12), isNew: !!c.isNew }));
-    ev = { kind: str(b.kind, 20), price: int(b.price), ...(b.daily ? { daily: true } : {}), cards, gemsAfter: int(b.gemsAfter) };
-  } else if (b.type === 'quest') {
-    ev = { kind: str(b.kind, 20), gems: int(b.gems), gemsAfter: int(b.gemsAfter) };
-  } else if (b.type === 'sell') {
-    if (!CARD_BY_ID[b.card]) return send(res, 400, { error: tr(req, 'Carte inconnue.', 'Unknown card.') });
-    ev = { card: b.card, price: int(b.price), gemsAfter: int(b.gemsAfter) };
-  } else if (b.type === 'badge') {
-    ev = { id: str(b.id, 30), name: str(b.name, 60), tier: int(b.tier), ...(b.single ? { single: true } : {}) };
-  } else if (b.type === 'gift') {
-    if (!CARD_BY_ID[b.card]) return send(res, 400, { error: tr(req, 'Carte inconnue.', 'Unknown card.') });
-    ev = { card: b.card, reason: str(b.reason, 20) };
-  }
-  if (!ev) return send(res, 400, { error: tr(req, 'Événement inconnu.', 'Unknown event.') });
-  if (b.type === 'game' && b.campaign) ev.campaign = true;
-  if (b.type === 'game' && typeof b.challenge === 'string') ev.challenge = b.challenge.slice(0, 40);
-  const trophies = b.type === 'game' && !b.campaign && !b.challenge ? botTrophies(u, ev) : null;   // campagne et défis : pas de trophées
-  if (trophies) ev.trophies = trophies.delta;
-  repos.events.log(b.type, u.pseudo, ev);
-  return send(res, 200, { ok: true, trophies });
-}
-
-// Contre l'ordinateur : beaucoup moins de trophées qu'en ligne (+5 / −1). Partie jouée chez le joueur, donc
-// garde-fous : victoire comptée seulement à partir du 3e tour, une partie classée par minute au plus, gains
-// plafonnés à 50 trophées par jour.
-const BOT_WIN = 5, BOT_LOSS = 1, BOT_DAY_MAX = 50;
-function botTrophies(u, ev) {
-  if (ev.result !== 'victoire' && ev.result !== 'défaite') return null;
-  const now = Date.now(), mine = u.trophies ?? 0;
-  const log = (u.botRanked ?? []).filter((e) => now - e.at < DAY);
-  const gained = log.reduce((n, e) => n + Math.max(0, e.delta), 0), last = log.at(-1)?.at ?? 0;
-  let delta = ev.result === 'victoire' ? (ev.turns >= 3 ? Math.min(BOT_WIN, BOT_DAY_MAX - gained) : 0) : mine < SAFE ? 0 : -BOT_LOSS;
-  const capped = ev.result === 'victoire' && delta <= 0;
-  if (now - last < 60_000) delta = Math.min(0, delta);
-  u.trophies = Math.max(0, mine + delta);
-  u.bestTrophies = Math.max(u.bestTrophies ?? 0, u.trophies);
-  u.botRanked = [...log, { at: now, delta: u.trophies - mine }];
-  repos.users.save(u);
-  rankingAt = 0;
-  return { delta: u.trophies - mine, total: u.trophies, capped, bot: true };
-}
-
-// ----- trophées (classement) : parties en ligne seulement, calculés ici (le serveur a joué chaque coup) -----
-// En ligne : gain 30 (15 à 45 selon l'écart de trophées), perte 8 (3 à 12), aucune perte sous 100 trophées ; jamais sous 0.
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const DAY = 24 * 3600_000;
-/** Sous ce seuil, une défaite ne coûte rien (débutants : on encourage, on ne punit pas). */
-const SAFE = 100;
-function applyTrophies(r) {
-  const w = r.g.winner;
-  if (w === 'draw' || w === null) return;
-  const us = r.players.map((p) => repos.users.get(p.pseudo));
-  if (us.some((x) => !x)) return;
-  const now = Date.now(), out = {};
-  const capped = false;   // pas de limite de parties classées entre deux joueurs
-  us.forEach((x, i) => {
-    const o = us[1 - i], won = r.seats[i] === w, mine = x.trophies ?? 0, d = (o.trophies ?? 0) - mine;
-    const delta = capped ? 0 : won ? clamp(Math.round(30 + d / 20), 15, 45) : mine < SAFE ? 0 : -clamp(Math.round(8 - d / 60), 3, 12);
-    x.trophies = Math.max(0, mine + delta);
-    x.bestTrophies = Math.max(x.bestTrophies ?? 0, x.trophies);
-    x.ranked = [...(x.ranked ?? []).filter((e) => now - e.at < DAY), { opp: o.pseudo, at: now, delta }];
-    x.rankedGames = (x.rankedGames ?? 0) + 1;
-    out[x.pseudo] = { delta: x.trophies - mine, total: x.trophies, capped };
-  });
-  us.forEach(repos.users.save);
-  r.trophies = out;
-  rankingAt = 0;   // classement à recalculer
-}
-let ranking = [], rankingAt = 0;
-
-// Migration (une fois) : trophées recalculés pour les comptes existants en rejouant le journal des parties,
-// du plus ancien au plus récent, avec les règles de base (en ligne +30 / −8, ordinateur +5 / −1, 50 par jour
-// au plus contre l'ordinateur, pas de perte sous 100, jamais sous 0).
-function migrateTrophies() {
-  const mark = 'migration-trophees-v1';
-  if (repos.flags.has(mark)) return;
-  const st = new Map(), day = new Map();
-  for (const e of repos.events.eventsAsc('game')) {
-    if (e.result !== 'victoire' && e.result !== 'défaite') continue;
-    const k = keyOf(e.pseudo), s = st.get(k) ?? { t: 0, best: 0, n: 0 };
-    const online = e.mode === 'en ligne', win = e.result === 'victoire';
-    let d;
-    if (win) {
-      if (online) d = 30;
-      else {
-        const dk = `${k}|${String(e.at).slice(0, 10)}`, got = day.get(dk) ?? 0;
-        d = (e.turns ?? 0) >= 3 ? Math.min(BOT_WIN, BOT_DAY_MAX - got) : 0;
-        day.set(dk, got + Math.max(0, d));
-      }
-    } else d = s.t < SAFE ? 0 : online ? -8 : -BOT_LOSS;
-    s.t = Math.max(0, s.t + d); s.best = Math.max(s.best, s.t); if (online) s.n++;
-    st.set(k, s);
-  }
-  let n = 0;
-  for (const u of repos.users.list()) {
-    const s = st.get(keyOf(u.pseudo));
-    if (!s) continue;
-    u.trophies = s.t; u.bestTrophies = s.best; u.rankedGames = Math.max(u.rankedGames ?? 0, s.n);
-    repos.users.save(u); n++;
-  }
-  repos.flags.set(mark);
-  console.log(`migration trophées : ${n} comptes`);
-}
-function getRanking() {
-  if (Date.now() - rankingAt > 30_000) {
-    ranking = repos.users.list().filter((x) => ((x.rankedGames ?? 0) > 0 || (x.bestTrophies ?? 0) > 0 || (x.botRanked ?? []).length > 0) && !x.banned)
-      .map((x) => ({ pseudo: x.pseudo, trophies: x.trophies ?? 0, games: x.rankedGames ?? 0 }))
-      .sort((a, b) => b.trophies - a.trophies || a.pseudo.localeCompare(b.pseudo));
-    rankingAt = Date.now();
-  }
-  return ranking;
-}
-
 /** Partie en ligne finie : une ligne d'historique par joueur. */
-function logRoomEnd(r) {
+async function logRoomEnd(r) {
   if (!r.g || r.logged) return;
   r.logged = true;
-  try { applyTrophies(r); } catch { /* un souci de trophées ne doit pas bloquer la fin de partie */ }
+  try { await ranking.applyTrophies(r); } catch { /* un souci de trophées ne doit pas bloquer la fin de partie */ }
   const w = r.g.winner;
-  r.players.forEach((p, i) => {
+  for (const [i, p] of r.players.entries()) {
     const seat = r.seats[i], opp = r.players[1 - i];
-    repos.events.log('game', p.pseudo, { mode: 'en ligne', code: r.code, result: w === 'draw' ? 'égalité' : w === seat ? 'victoire' : 'défaite',
+    await repos.events.log('game', p.pseudo, { mode: 'en ligne', code: r.code, result: w === 'draw' ? 'égalité' : w === seat ? 'victoire' : 'défaite',
       faction: p.faction, hero: p.hero, opp: opp.pseudo, oppFaction: opp.faction, oppHero: opp.hero,
       turns: Math.ceil(r.g.turn / 2), reason: r.g.endReason ?? '' });
-  });
+  }
 }
+
+// Normalisation des champs reçus par les routes d'administration.
+const str = (value, length = 40) => String(value ?? '').slice(0, length);
+const int = (value) => (Number.isFinite(Number(value)) ? Math.round(Number(value)) : null);
 
 // ---------- espace admin ----------
 //   GET  /api/admin/users                 → {users: [résumé de chaque compte]}
@@ -510,10 +397,10 @@ const turnTimers = new Map();
 function startTurnClock(r) {
   r.turnAt = Date.now();
   clearTimeout(turnTimers.get(r.code));
-  turnTimers.set(r.code, setTimeout(() => checkTurnClock(repos.rooms.get(r.code)), TURN_MS + TURN_GRACE + 50));
+  turnTimers.set(r.code, setTimeout(async () => checkTurnClock(await repos.rooms.get(r.code)), TURN_MS + TURN_GRACE + 50));
 }
 /** Tour dépassé : « fin du tour » jouée d'office pour le joueur actif. */
-function checkTurnClock(r) {
+async function checkTurnClock(r) {
   if (!r || r.status !== 'playing' || !r.g || r.g.winner !== null) return false;
   if (Date.now() - (r.turnAt ?? Date.now()) < TURN_MS + TURN_GRACE) return false;
   const seat = r.g.active;
@@ -525,8 +412,12 @@ function checkTurnClock(r) {
   }
   try { applyAction(r.g, { type: 'endTurn' }); } catch { return false; }
   r.actions.push({ seat, action: { type: 'endTurn' }, timeout: true }); r.version++;
-  if (r.g.winner !== null) { r.status = 'done'; logRoomEnd(r); }
-  else startTurnClock(r);
+  if (r.g.winner !== null) {
+    r.status = 'done';
+    await logRoomEnd(r);
+  } else {
+    startTurnClock(r);
+  }
   saveRoom(r);
   return true;
 }
@@ -596,7 +487,7 @@ async function roomApi(req, res, route, u, url) {
     // attente longue : répond dès que la version dépasse `v` (ou après 20 s)
     const v = Number(url.searchParams.get('v') ?? -1);
     if (r.status === 'mulligan' && Date.now() - r.mullAt > 90_000) { endMulligan(r, true); saveRoom(r); }
-    checkTurnClock(r);   // serveur redémarré entre-temps : le tour dépassé est fini ici
+    await checkTurnClock(r);   // serveur redémarré entre-temps : le tour dépassé est fini ici
     const e = Number(url.searchParams.get('e') ?? -1);   // dernière émote vue : une nouvelle émote réveille aussi l'attente
     if (r.version <= v && (r.emoteN ?? 0) <= e) {
       await new Promise((resolve) => { const l = waiters.get(code) ?? []; l.push(resolve); waiters.set(code, l); setTimeout(resolve, 20000); });
@@ -632,17 +523,25 @@ async function roomApi(req, res, route, u, url) {
     if (r.status !== 'playing') return send(res, 409, { error: tr(req, 'Partie terminée.', 'Game over.') });
     if (action?.type === 'concede') {
       r.g.winner = 1 - seat; r.g.endReason = 'abandon';
-      r.actions.push({ seat, action }); r.version++; r.status = 'done'; logRoomEnd(r); saveRoom(r);
+      r.actions.push({ seat, action });
+      r.version++;
+      r.status = 'done';
+      await logRoomEnd(r);
+      saveRoom(r);
       return send(res, 200, { ok: true, version: r.version });
     }
     if (r.g.active !== seat) return send(res, 409, { error: tr(req, 'Ce n’est pas ton tour.', 'It’s not your turn.'), version: r.version });
-    if (checkTurnClock(r)) return send(res, 409, { error: tr(req, 'Temps écoulé : ton tour est fini.', 'Time’s up: your turn is over.'), version: r.version });
+    if (await checkTurnClock(r)) return send(res, 409, { error: tr(req, 'Temps écoulé : ton tour est fini.', 'Time’s up: your turn is over.'), version: r.version });
     if (Number(v) !== r.version) return send(res, 409, { error: tr(req, 'Désynchronisé.', 'Out of sync.'), version: r.version });
     const before = r.g.active;
     try { applyAction(r.g, action); } catch (e) { return send(res, 400, { error: tr(req, 'Coup refusé.', 'Move refused.') }); }
     r.actions.push({ seat, action }); r.version++;
-    if (r.g.winner !== null) { r.status = 'done'; logRoomEnd(r); }
-    else if (r.g.active !== before) startTurnClock(r);
+    if (r.g.winner !== null) {
+      r.status = 'done';
+      await logRoomEnd(r);
+    } else if (r.g.active !== before) {
+      startTurnClock(r);
+    }
     saveRoom(r);
     return send(res, 200, { ok: true, version: r.version });
   }
@@ -650,7 +549,7 @@ async function roomApi(req, res, route, u, url) {
 }
 
 
-try { migrateTrophies(); } catch (e) { console.error('migration trophées :', e?.message ?? e); }
+try { await ranking.migrateTrophies(); } catch (e) { console.error('migration trophées :', e?.message ?? e); }
 
 http.createServer(async (req, res) => {
   try {
