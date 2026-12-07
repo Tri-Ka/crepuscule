@@ -19,9 +19,18 @@ export function openFriends(s: Phaser.Scene) {
   let msg = '', msgOk = false, confirmRem: string | null = null;
   const m = modal(s, {
     w: LAND ? 1240 : 1010, h: LAND ? 1040 : 1700, title: L('Amis', 'Friends'), headerH: HEAD, scroll: true, depth: 70,
-    onClose: () => { off(); cancelAnimationFrame(raf); input.remove(); current = null; },
+    onClose: () => cleanup(),
   });
   current = m;
+  /** Retire ce qui vit hors de la scène (champ HTML, écoute, boucle d'affichage). Aussi quand la scène s'arrête
+   *  sans fermer la fenêtre : accepter un duel change de scène, et le champ restait affiché par-dessus. */
+  let cleaned = false;
+  function cleanup() {
+    if (cleaned) return;
+    cleaned = true;
+    off(); cancelAnimationFrame(raf); input.remove(); current = null;
+  }
+  s.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
   const D = m.depth, cx = m.cx, bw = m.body.w;
   const x0 = m.body.x, x1 = m.body.x + bw;
   // marges égales à gauche et à droite : le bois du cadre fait ~42 px, puis 40 px de vide avant le contenu
@@ -49,8 +58,8 @@ export function openFriends(s: Phaser.Scene) {
   // champ « Code d'ami » (HTML posé sur le jeu, comme la recherche de la collection) + bouton Ajouter
   const y2 = y1 + (LAND ? 100 : 116), ih = LAND ? 74 : 88, addW = LAND ? 260 : 280;
   const ix0 = hx0, ix1 = hx1 - addW * 0.85 - 24;
-  const fieldBg = m.track(s.add.graphics().setDepth(D + 3));
-  fieldBg.fillStyle(0x07080d, 1).fillRoundedRect(ix0, y2 - ih / 2, ix1 - ix0, ih, ih / 2).lineStyle(4, 0x8a6a2a, 1).strokeRoundedRect(ix0, y2 - ih / 2, ix1 - ix0, ih, ih / 2);
+  // repère invisible qui suit l'animation de la fenêtre : le champ HTML (sur l'ardoise du jeu) n'apparaît qu'une fois entrée
+  const fieldBg = m.track(s.add.rectangle(cx, y2, 2, 2, 0, 0).setDepth(D + 3));
   const submit = () => { const c = input.value.trim().toUpperCase(); if (!c) { input.focus(); return; } input.value = ''; void act('add', '', c); };
   m.track(button(s, hx1 - (addW * 0.85) / 2, y2, addW, L('Ajouter', 'Add'), submit, true, 100).setScale(0.85).setDepth(D + 4));
   const msgTx = m.track(text(s, cx, y2 + ih / 2 + (LAND ? 30 : 36), '', LAND ? 26 : 30, '#8dff9a').setDepth(D + 4));
@@ -70,10 +79,13 @@ export function openFriends(s: Phaser.Scene) {
   input.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') submit(); if (e.key === 'Escape') { input.blur(); m.close(); } });
   let raf = 0;
   const place = () => {
-    const r = s.game.canvas.getBoundingClientRect(), v = s.cameras.main.worldView, k = r.width / v.width, pad = 26;
+    if (cleaned) return;
+    const r = s.game.canvas.getBoundingClientRect(), v = s.cameras.main.worldView, k = r.width / v.width, edge = 22 * k;
     Object.assign(input.style, {
-      position: 'fixed', zIndex: '5', boxSizing: 'border-box', left: `${r.left + (ix0 + pad - v.x) * k}px`, top: `${r.top + (y2 - ih / 2 + 6 - v.y) * k}px`,
-      width: `${(ix1 - ix0 - pad * 2) * k}px`, height: `${(ih - 12) * k}px`, padding: '0', border: '0', outline: 'none', background: 'transparent',
+      position: 'fixed', zIndex: '5', boxSizing: 'border-box', left: `${r.left + (ix0 - v.x) * k}px`, top: `${r.top + (y2 - ih / 2 - v.y) * k}px`,
+      width: `${(ix1 - ix0) * k}px`, height: `${ih * k}px`, padding: `0 ${8 * k}px`, outline: 'none', background: 'none', borderRadius: '0',
+      // ardoise du jeu, comme les autres champs de saisie
+      border: `${edge}px solid transparent`, borderImage: `url(art/jouer_ardoise.webp) 52 fill / ${edge}px`,
       color: '#f3ead8', caretColor: '#f0c24b', letterSpacing: `${2 * k}px`, font: `400 ${Math.round((LAND ? 34 : 40) * k)}px "Lilita One", system-ui, sans-serif`,
       // visible quand la fenêtre est entrée (animation) et tant qu'elle est ouverte
       visibility: m.closed || fieldBg.alpha < 0.95 ? 'hidden' : '',
