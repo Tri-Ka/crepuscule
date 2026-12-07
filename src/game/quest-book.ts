@@ -85,17 +85,20 @@ const HARD_DAY: Partial<Record<QuestKind, Template>> = {
     winOnline: { goal: 2, gems: 150 }, // gagner des parties en ligne contre un ami
 };
 
-/** Quêtes normales de la semaine (7 par semaine). */
+/**
+ * Quêtes normales de la semaine (7 par semaine) : ≈ 40 parties dans la semaine (une partie ≈ 5 créatures posées,
+ * 5 abattues, 6 dégâts au Cœur). Les objectifs sont gardés dans le carnet : un changement vaut au tirage suivant.
+ */
 const WEEK: Partial<Record<QuestKind, Template>> = {
-    win: { goal: 10, gems: 200 },
-    play: { goal: 15, gems: 160 },
-    winFaction: { goal: 3, gems: 200 },
-    creatures: { goal: 60, gems: 160 },
-    spells: { goal: 30, gems: 160 },
-    heart: { goal: 80, gems: 160 },
-    kills: { goal: 70, gems: 180 },
-    power: { goal: 25, gems: 160 },
-    online: { goal: 3, gems: 220 },
+    win: { goal: 25, gems: 200 },
+    play: { goal: 40, gems: 160 },
+    winFaction: { goal: 8, gems: 200 },
+    creatures: { goal: 150, gems: 160 },
+    spells: { goal: 75, gems: 160 },
+    heart: { goal: 200, gems: 160 },
+    kills: { goal: 175, gems: 180 },
+    power: { goal: 60, gems: 160 },
+    online: { goal: 6, gems: 220 },
 };
 
 /** Quêtes hardcore de la semaine (3 par semaine). */
