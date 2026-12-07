@@ -3,49 +3,84 @@ import { MAX_SAVE } from '../config.mjs';
 import { COLL, STAMP } from '../domain/save-keys.mjs';
 
 /**
+ * Analyse une sauvegarde JSON ou renvoie la valeur par défaut.
+ * @param {string} source Texte JSON à analyser.
+ * @param {*} defaultValue Valeur utilisée en cas d'échec ou de résultat nul.
+ * @returns {Promise<*>} Valeur analysée ou valeur par défaut.
+ */
+async function parse(source, defaultValue) {
+    try {
+        return JSON.parse(source) ?? defaultValue;
+    } catch {
+        return defaultValue;
+    }
+}
+
+/**
+ * Vérifie et enregistre une nouvelle version de sauvegarde.
+ * @param {object} repos Dépôts nécessaires à l'enregistrement.
+ * @param {object} user Utilisateur dont la sauvegarde est modifiée.
+ * @param {*} save Sauvegarde proposée.
+ * @param {number} version Version attendue.
+ * @returns {Promise<object>} Résultat de l'enregistrement.
+ */
+async function put(repos, user, save, version) {
+    if (!save || typeof save !== 'object' || JSON.stringify(save).length > MAX_SAVE) {
+        return { error: 'invalid' };
+    }
+
+    const currentVersion = user.saveVer ?? 0;
+    if (version !== currentVersion) {
+        return { error: 'conflict', ver: currentVersion };
+    }
+
+    await repos.saveHistory.keep(user);
+    user.save = save;
+    user.saveVer = currentVersion + 1;
+    user.savedAt = new Date().toISOString();
+    await repos.users.save(user);
+
+    return { ok: true, ver: user.saveVer };
+}
+
+/**
+ * Modifie les gemmes d'une sauvegarde existante.
+ * @param {object} repos Dépôts nécessaires à l'enregistrement.
+ * @param {object} user Utilisateur dont la sauvegarde est modifiée.
+ * @param {*} gems Nouvelle valeur des gemmes.
+ * @param {boolean} self Indique si l'utilisateur modifie sa propre sauvegarde.
+ * @returns {Promise<object>} Ancienne valeur ou erreur si la sauvegarde manque.
+ */
+async function setGems(repos, user, gems, self) {
+    const collection = await parse(user.save?.[COLL], null);
+    if (!collection) {
+        return { error: 'no_save' };
+    }
+
+    const before = collection.gems;
+    collection.gems = gems;
+    await repos.saveHistory.keep(user);
+    user.save[COLL] = JSON.stringify(collection);
+    user.save[STAMP] = String(Date.now());
+    user.saveVer = (user.saveVer ?? 0) + 1;
+    if (!self) {
+        user.tokens = [];
+    }
+    await repos.users.save(user);
+
+    return { before };
+}
+
+/**
  * Crée le service des sauvegardes.
- * @param {object} deps Dépôts nécessaires.
+ * @param {object} deps Dépendances du service.
+ * @param {object} deps.repos Dépôts nécessaires.
  * @returns {object} Méthodes de sauvegarde.
  */
 export function createSaveService({ repos }) {
-    async function parse(s, d) {
-        try {
-            return JSON.parse(s) ?? d;
-        } catch {
-            return d;
-        }
-    }
-    async function put(u, save, ver) {
-        if (!save || typeof save !== 'object' || JSON.stringify(save).length > MAX_SAVE) {
-            return { error: 'invalid' };
-        }
-        const cur = u.saveVer ?? 0;
-        if (ver !== cur) {
-            return { error: 'conflict', ver: cur };
-        }
-        await repos.saveHistory.keep(u);
-        u.save = save;
-        u.saveVer = cur + 1;
-        u.savedAt = new Date().toISOString();
-        await repos.users.save(u);
-        return { ok: true, ver: u.saveVer };
-    }
-    async function setGems(u, n, self) {
-        const coll = await parse(u.save?.[COLL], null);
-        if (!coll) {
-            return { error: 'no_save' };
-        }
-        const before = coll.gems;
-        coll.gems = n;
-        await repos.saveHistory.keep(u);
-        u.save[COLL] = JSON.stringify(coll);
-        u.save[STAMP] = String(Date.now());
-        u.saveVer = (u.saveVer ?? 0) + 1;
-        if (!self) {
-            u.tokens = [];
-        }
-        await repos.users.save(u);
-        return { before };
-    }
-    return { parse, put, setGems };
+    return {
+        parse,
+        put: put.bind(null, repos),
+        setGems: setGems.bind(null, repos),
+    };
 }
