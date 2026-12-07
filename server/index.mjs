@@ -1,18 +1,21 @@
-// Composition et démarrage du serveur du jeu.
+// Serveur du jeu (Node 22.18+ : lit directement le moteur TypeScript de src/, aucune dépendance npm).
+// Sert le jeu construit (dist/) et l'API des comptes, amis, parties en ligne et de l'admin.
+// Lancement : node server/index.mjs   (réglages : voir config.mjs ; organisation : voir ARCHITECTURE.md)
+
 import http from 'node:http';
-import { DATA, PORT, BASE, HOST } from './config.mjs';
-import { createRepos } from './repositories/index.mjs';
-import { createServices } from './services/index.mjs';
+import { BASE, DATA, HOST, MAX_SESSIONS, PORT, STORE } from './config.mjs';
 import { createRouter } from './http/router.mjs';
 import { initMail } from './mail.mjs';
+import { createRepos } from './repositories/index.mjs';
+import { createServices } from './services/index.mjs';
 
-const repos = createRepos(undefined, DATA);
-const services = createServices(repos);
 initMail(DATA);
 
-// La migration précède l'ouverture du serveur.
+const repos = createRepos(STORE, DATA);
+const services = createServices(repos, { maxSessions: MAX_SESSIONS });
+
 try {
-    await services.ranking.migrateTrophies();
+    await services.ranking.migrateOnce();
 } catch (error) {
     console.error('migration trophées :', error?.message ?? error);
 }

@@ -1,326 +1,562 @@
-// Gestion des salons, des parties et de leur horloge.
+// Parties en ligne : salons à code, main de départ, coups joués, temps par tour, émotes, fin de partie.
+// Le serveur applique chaque coup avec le moteur du jeu (il fait foi) ; les navigateurs rejouent les coups reçus.
+// Les joueurs attendent les nouveautés par « attente longue » : la requête reste ouverte jusqu'au prochain changement.
+
 import { applyAction, cloneState, mulberry32, mulligan, newGame } from '../../src/engine.ts';
-import { isValidDeck } from '../../src/sim.ts';
-import { CARD_BY_ID } from '../../src/cards/index.ts';
-import { HERO_BY_ID } from '../../src/heroes.ts';
+import { fail, ok } from '../domain/result.mjs';
+import {
+    deckProblem,
+    EMOTE_INTERVAL_MS,
+    EMOTES,
+    factionOf,
+    MULLIGAN_MS,
+    PREPARING_MS,
+    randomRoomCode,
+    roomView,
+    seatOf,
+    TURN_GRACE_MS,
+    TURN_MS,
+} from '../domain/room.mjs';
 
-const TURN_MS = 60_000;
-const TURN_GRACE = 4_000;
-const EMOTES = ['salut', 'bravo', 'merci', 'oups', 'wow', 'grr', 'attends', 'hein'];
+/** @typedef {import('../domain/types.mjs').Room} Room */
+/** @typedef {import('../domain/types.mjs').User} User */
+/** @typedef {import('../domain/types.mjs').ServiceResult} ServiceResult */
 
-/**
- * Construit la vue publique du salon.
- * @param {object} room Salon à présenter.
- * @param {string} pseudo Pseudo du joueur.
- * @returns {Promise<object>} Vue publique du salon.
- */
-async function pub(room, pseudo) {
-    const index = room.players.findIndex((player) => player.pseudo === pseudo);
+/** Une attente longue répond au plus tard au bout de 20 s (le navigateur relance aussitôt). */
+const LONG_POLL_MS = 20_000;
 
-    return {
-        code: room.code,
-        status: room.status,
-        version: room.version,
-        seat: index >= 0 && room.seats ? room.seats[index] : null,
-        players: room.players.map((player, index) => ({
-            pseudo: player.pseudo,
-            faction: player.faction,
-            hero: player.hero,
-            seat: room.seats ? room.seats[index] : null,
-        })),
-        winner: room.g?.winner ?? null,
-        preparing:
-            room.status === 'waiting' && room.preparing && Date.now() - room.preparing.at < 45_000
-                ? room.preparing.pseudo
-                : null,
-        trophies: room.trophies?.[pseudo] ?? null,
-        turnLeft: room.status === 'playing' && room.turnAt ? Math.max(0, TURN_MS - (Date.now() - room.turnAt)) : null,
-    };
-}
+export class RoomService {
+    /**
+     * @param {object} deps
+     * @param {import('../repositories/index.mjs').Repos} deps.repos
+     * @param {import('./ranking-service.mjs').RankingService} deps.ranking
+     * @param {import('./presence.mjs').Invitations} deps.invitations
+     */
+    constructor({ repos, ranking, invitations }) {
+        this.rooms = repos.rooms;
+        this.events = repos.events;
+        this.ranking = ranking;
+        this.invitations = invitations;
 
-/**
- * Vérifie le deck et son héros.
- * @param {Array} deck Cartes du deck.
- * @param {string} hero Identifiant du héros.
- * @returns {Promise<string|null>} Code d’erreur éventuel.
- */
-async function checkDeck(deck, hero) {
-    if (!Array.isArray(deck) || !deck.length || !CARD_BY_ID[deck[0]]) {
-        return 'deck';
+        /** Attentes longues en cours, par code de salon. @type {Map<string, Function[]>} */
+        this.waiters = new Map();
+
+        /** Minuteurs de fin de tour, par code de salon. @type {Map<string, NodeJS.Timeout>} */
+        this.turnTimers = new Map();
     }
-    const faction = CARD_BY_ID[deck[0]].faction;
-    if (!isValidDeck({ faction, cards: deck })) {
-        return 'deck';
-    }
-    if (!HERO_BY_ID[hero] || HERO_BY_ID[hero].faction !== faction) {
-        return 'hero';
-    }
-    return null;
-}
 
-/**
- * Génère un code de salon disponible.
- * @param {object} context Dépendances et opérations du service.
- * @returns {*} Résultat de l’opération.
- */
-async function newCode(context) {
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code;
-    do {
-        code = Array.from({ length: 5 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
-    } while (await context.repos.rooms.get(code));
-    return code;
-}
+    // ---------- créer, rejoindre, quitter ----------
 
-/**
- * Enregistre le salon et réveille les requêtes en attente.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @returns {*} Résultat de l’opération.
- */
-async function saveRoom(context, room) {
-    room.updated = Date.now();
-    await context.repos.rooms.save(room);
-
-    for (const wake of context.waiters.get(room.code) ?? []) {
-        wake();
-    }
-    context.waiters.delete(room.code);
-}
-
-/**
- * Crée et enregistre un nouveau salon.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} user Joueur concerné.
- * @param {*} deck Cartes du deck.
- * @param {*} hero Identifiant du héros.
- * @returns {*} Résultat de l’opération.
- */
-async function makeRoom(context, user, deck, hero) {
-    const room = {
-        code: await context.newCode(),
-        status: 'waiting',
-        created: Date.now(),
-        version: 0,
-        actions: [],
-        g: null,
-        seats: null,
-        players: [{ pseudo: user.pseudo, faction: CARD_BY_ID[deck[0]].faction, hero, deck }],
-    };
-    await context.repos.rooms.cache(room);
-    await context.saveRoom(room);
-
-    return room;
-}
-
-/**
- * Arrête le chronomètre du salon.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @returns {*} Résultat de l’opération.
- */
-function clearTurnClock(context, room) {
-    clearTimeout(context.turnTimers.get(room.code));
-    context.turnTimers.delete(room.code);
-}
-
-/**
- * Démarre le chronomètre du tour.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @returns {*} Résultat de l’opération.
- */
-function startTurnClock(context, room) {
-    room.turnAt = Date.now();
-    context.clearTurnClock(room);
-    context.turnTimers.set(
-        room.code,
-        setTimeout(
-            async () => {
-                await context.checkTurnClock(await context.repos.rooms.get(room.code));
-            },
-            TURN_MS + TURN_GRACE + 50,
-        ),
-    );
-}
-
-/**
- * Démarre la partie après le mulligan.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @param {*} force Indique si le mulligan doit être terminé.
- * @returns {*} Résultat de l’opération.
- */
-async function endMulligan(context, room, force = false) {
-    if (room.status !== 'mulligan' || (!force && !(room.mull[0] && room.mull[1]))) {
-        return;
-    }
-    room.start = cloneState(room.g);
-    room.status = 'playing';
-    room.version = 1;
-    context.startTurnClock(room);
-}
-
-/**
- * Inscrit les résultats de chaque joueur dans le journal.
- * @param {object} context Dépendances du service.
- * @param {object} room Salon terminé.
- * @returns {Promise<void>} Fin des écritures du journal.
- */
-async function logPlayers(context, room) {
-    const winner = room.g.winner;
-    for (const [index, player] of room.players.entries()) {
-        const seat = room.seats[index];
-        const opponent = room.players[1 - index];
-        let result = 'défaite';
-        if (winner === 'draw') {
-            result = 'égalité';
-        } else if (winner === seat) {
-            result = 'victoire';
+    /**
+     * Ouvre un salon et attend un adversaire.
+     *
+     * @param {User} user
+     * @param {{ deck?: unknown, hero?: unknown }} input
+     * @returns {Promise<ServiceResult>}
+     */
+    async create(user, { deck, hero }) {
+        const problem = deckProblem(deck, hero);
+        if (problem) {
+            return fail(problem);
         }
-        await context.repos.events.log('game', player.pseudo, {
-            mode: 'en ligne',
-            code: room.code,
-            result,
-            faction: player.faction,
-            hero: player.hero,
-            opp: opponent.pseudo,
-            oppFaction: opponent.faction,
-            oppHero: opponent.hero,
-            turns: Math.ceil(room.g.turn / 2),
-            reason: room.g.endReason ?? '',
-        });
-    }
-}
 
-/**
- * Applique les trophées et journalise la fin de partie.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @returns {*} Résultat de l’opération.
- */
-async function logRoomEnd(context, room) {
-    context.clearTurnClock(room);
-    if (!room.g || room.logged) {
-        return;
+        return ok(roomView(await this.open(user, deck, hero), user.pseudo));
     }
-    room.logged = true;
-    try {
-        await context.ranking.applyTrophies(room);
-    } catch {
-        // Une erreur de trophées ne doit pas bloquer la fin de partie.
-    }
-    await logPlayers(context, room);
-}
 
-/**
- * Défausse les cartes nécessaires après expiration du tour.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @param {*} seat Place du joueur.
- * @returns {*} Résultat de l’opération.
- */
-function discardOnTimeout(context, room, seat) {
-    const player = room.g.players[seat];
-    while (player.discardDue && player.hand.length) {
-        const action = { type: 'discard', handIdx: player.hand.length - 1 };
+    /**
+     * Nouveau salon en attente d'un adversaire (deck déjà vérifié par l'appelant).
+     *
+     * @param {User} user
+     * @param {string[]} deck
+     * @param {string} hero
+     * @returns {Promise<Room>}
+     */
+    async open(user, deck, hero) {
+        const room = {
+            code: await this.#unusedCode(),
+            status: 'waiting',
+            created: Date.now(),
+            version: 0,
+            actions: [],
+            g: null,
+            seats: null,
+            players: [{ pseudo: user.pseudo, faction: factionOf(deck), hero, deck }],
+        };
+
+        await this.#save(room);
+
+        return room;
+    }
+
+    /**
+     * Rejoint un salon par son code ; la partie commence par le choix des mains de départ.
+     *
+     * @param {User} user
+     * @param {{ code?: unknown, deck?: unknown, hero?: unknown }} input
+     * @returns {Promise<ServiceResult>}
+     */
+    async join(user, { code = '', deck, hero }) {
+        const room = await this.rooms.get(String(code).toUpperCase().trim());
+
+        if (!room) {
+            return fail('code_missing');
+        }
+        if (isPlayer(room, user)) {
+            return ok(roomView(room, user.pseudo));
+        }
+        if (room.status !== 'waiting') {
+            return fail('already_started');
+        }
+
+        const problem = deckProblem(deck, hero);
+        if (problem) {
+            return fail(problem);
+        }
+
+        room.players.push({ pseudo: user.pseudo, faction: factionOf(deck), hero, deck });
+        startMulligan(room);
+        await this.#save(room);
+
+        return ok(roomView(room, user.pseudo));
+    }
+
+    /**
+     * L'invité a accepté et prépare son armée : l'invitation reste valable et l'hôte est prévenu.
+     *
+     * @param {User} user
+     * @param {{ code?: unknown }} input
+     * @returns {Promise<ServiceResult>}
+     */
+    async prepare(user, { code = '' }) {
+        const roomCode = String(code).toUpperCase();
+        const room = await this.rooms.get(roomCode);
+
+        if (!room || room.status !== 'waiting') {
+            return fail('unavailable');
+        }
+
+        const invite = this.invitations.find(user.pseudo, roomCode);
+        if (!invite) {
+            return fail('invitation_missing');
+        }
+
+        this.invitations.refresh(invite);
+
+        const firstSignal = !room.preparing || room.preparing.pseudo !== user.pseudo || isStale(room.preparing);
+        room.preparing = { pseudo: user.pseudo, at: Date.now() };
+
+        // l'hôte est réveillé la première fois ; ensuite, c'est un simple signe de vie
+        if (firstSignal) {
+            await this.#save(room);
+        }
+
+        return ok({ ok: true });
+    }
+
+    /**
+     * L'invité refuse une invitation : l'hôte qui attend dans le salon est prévenu.
+     *
+     * @param {User} user
+     * @param {unknown} code
+     */
+    async decline(user, code) {
+        const roomCode = String(code).toUpperCase();
+        const invite = this.invitations.find(user.pseudo, roomCode);
+
+        this.invitations.keepOnly(user.pseudo, (other) => other.code !== roomCode);
+
+        const room = invite ? await this.rooms.get(roomCode) : null;
+        if (room && room.status === 'waiting') {
+            room.status = 'declined';
+            room.declinedBy = user.pseudo;
+            await this.#save(room);
+        }
+    }
+
+    /**
+     * Salon où le joueur est assis, ou null.
+     *
+     * @param {User} user
+     * @param {string} code
+     * @returns {Promise<Room|null>}
+     */
+    async findForPlayer(user, code) {
+        const room = await this.rooms.get(String(code).toUpperCase());
+
+        return room && isPlayer(room, user) ? room : null;
+    }
+
+    /**
+     * L'hôte annule un salon où personne n'est encore venu.
+     *
+     * @param {Room} room
+     * @param {User} user
+     * @returns {Promise<ServiceResult>}
+     */
+    async cancel(room, user) {
+        if (room.status !== 'waiting' || room.players[0].pseudo !== user.pseudo) {
+            return fail('cancel_refused');
+        }
+
+        room.status = 'cancelled';
+        await this.#save(room);
+        await this.rooms.delete(room.code);
+
+        return ok({ ok: true });
+    }
+
+    // ---------- pendant la partie ----------
+
+    /**
+     * Le joueur choisit les cartes de sa main de départ à remplacer.
+     *
+     * @param {Room} room
+     * @param {User} user
+     * @param {{ idx?: unknown }} input  Positions des cartes à remplacer dans la main.
+     * @returns {Promise<ServiceResult>}
+     */
+    async mulligan(room, user, { idx }) {
+        if (room.status !== 'mulligan') {
+            return fail('mulligan_over');
+        }
+
+        const seat = seatOf(room, user.pseudo);
+
+        if (!room.mull[seat]) {
+            const positions = (Array.isArray(idx) ? idx : []).map(Number).filter(Number.isInteger);
+            const rng = mulberry32((room.mullSeed + 7919 * (seat + 1)) >>> 0);
+
+            mulligan(room.g, seat, positions, rng);
+            room.mull[seat] = true;
+        }
+
+        this.#endMulligan(room, false);
+        await this.#save(room);
+
+        return ok({ ok: true });
+    }
+
+    /**
+     * État du salon vu par le joueur, avec les coups joués depuis la version `v`.
+     * Si rien n'a changé depuis `v` (ni émote depuis `e`), attend un changement (20 s au plus).
+     *
+     * @param {Room} room
+     * @param {User} user
+     * @param {{ v: number, e: number }} seen  Dernière version et dernière émote vues par le joueur.
+     * @returns {Promise<ServiceResult>}
+     */
+    async state(room, user, { v, e }) {
+        await this.#settleOverdue(room);
+
+        if (room.version <= v && (room.emoteN ?? 0) <= e) {
+            await this.#waitForChange(room.code);
+        }
+
+        return ok(stateView(room, user.pseudo, v));
+    }
+
+    /**
+     * Joue un coup (ou abandonne). Refusé hors de son tour, après le temps imparti ou si le joueur est désynchronisé.
+     *
+     * @param {Room} room
+     * @param {User} user
+     * @param {{ action?: object, v?: unknown }} input  `v` : version sur laquelle le joueur a joué.
+     * @returns {Promise<ServiceResult>}
+     */
+    async act(room, user, { action, v }) {
+        if (room.status !== 'playing') {
+            return fail('game_over');
+        }
+
+        const seat = seatOf(room, user.pseudo);
+
+        if (action?.type === 'concede') {
+            return this.#concede(room, seat, action);
+        }
+
+        const problem = await this.#moveProblem(room, seat, v);
+        if (problem) {
+            return fail(problem, { version: room.version });
+        }
+
+        return this.#playMove(room, seat, action);
+    }
+
+    /**
+     * Émote (bulle « Bien joué ! »…) : ne fait pas partie des coups ; une toutes les 2,5 s par joueur.
+     *
+     * @param {Room} room
+     * @param {User} user
+     * @param {{ id?: unknown }} input
+     * @returns {Promise<ServiceResult>}
+     */
+    async emote(room, user, { id }) {
+        const seat = seatOf(room, user.pseudo);
+
+        if (!EMOTES.includes(id) || room.status !== 'playing' || seat === null) {
+            return fail('emote_refused');
+        }
+
+        const now = Date.now();
+        room.emoteAt ??= [0, 0];
+
+        if (now - room.emoteAt[seat] < EMOTE_INTERVAL_MS) {
+            return fail('emote_too_fast');
+        }
+
+        room.emoteAt[seat] = now;
+        room.emoteN = (room.emoteN ?? 0) + 1;
+        room.emotes = [...(room.emotes ?? []).slice(-5), { seat, id, n: room.emoteN }];
+        await this.#save(room);
+
+        return ok({ ok: true });
+    }
+
+    // ---------- aides internes : coups ----------
+
+    /** Pourquoi le coup est refusé ('not_turn', 'timeout', 'out_of_sync'), ou null. */
+    async #moveProblem(room, seat, version) {
+        if (room.g.active !== seat) {
+            return 'not_turn';
+        }
+        if (await this.#settleOverdue(room)) {
+            return 'timeout';
+        }
+        if (Number(version) !== room.version) {
+            return 'out_of_sync';
+        }
+
+        return null;
+    }
+
+    /** Applique un coup valide ; le moteur refuse les coups impossibles. */
+    async #playMove(room, seat, action) {
+        const activeBefore = room.g.active;
+
         try {
             applyAction(room.g, action);
         } catch {
-            break;
+            return fail('move_refused');
         }
-        room.actions.push({ seat, action, timeout: true });
-        room.version++;
-    }
-}
 
-/**
- * Termine un tour dont le délai a expiré.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @returns {*} Résultat de l’opération.
- */
-async function checkTurnClock(context, room) {
-    if (!room || room.status !== 'playing' || !room.g || room.g.winner !== null) {
-        return false;
+        record(room, seat, action);
+
+        if (room.g.winner !== null) {
+            await this.#finish(room);
+        } else if (room.g.active !== activeBefore) {
+            this.#startTurnClock(room);
+        }
+
+        await this.#save(room);
+
+        return ok({ ok: true, version: room.version });
     }
-    if (Date.now() - (room.turnAt ?? Date.now()) < TURN_MS + TURN_GRACE) {
-        return false;
+
+    /** Le joueur abandonne : l'adversaire gagne. */
+    async #concede(room, seat, action) {
+        room.g.winner = 1 - seat;
+        room.g.endReason = 'abandon';
+        record(room, seat, action);
+
+        await this.#finish(room);
+        await this.#save(room);
+
+        return ok({ ok: true, version: room.version });
     }
-    const seat = room.g.active;
-    context.discardOnTimeout(room, seat);
-    try {
-        applyAction(room.g, { type: 'endTurn' });
-    } catch {
-        return false;
+
+    // ---------- aides internes : temps ----------
+
+    /** Les deux mains sont choisies (ou `force` : le temps est écoulé) : la partie commence. */
+    #endMulligan(room, force) {
+        const bothReady = room.mull[0] && room.mull[1];
+
+        if (room.status !== 'mulligan' || (!force && !bothReady)) {
+            return;
+        }
+
+        room.start = cloneState(room.g);
+        room.status = 'playing';
+        room.version = 1;
+        this.#startTurnClock(room);
     }
-    room.actions.push({ seat, action: { type: 'endTurn' }, timeout: true });
-    room.version++;
-    if (room.g.winner !== null) {
+
+    /**
+     * Règle ce qui a dépassé son temps (choix de la main, tour). Utile aussi après un redémarrage du serveur.
+     *
+     * @returns {Promise<boolean>} true si un tour a été fini d'office.
+     */
+    async #settleOverdue(room) {
+        if (room.status === 'mulligan' && Date.now() - room.mullAt > MULLIGAN_MS) {
+            this.#endMulligan(room, true);
+            await this.#save(room);
+        }
+
+        return this.#endOverdueTurn(room);
+    }
+
+    /** Tour dépassé : la défausse imposée puis la « fin du tour » sont jouées d'office pour le joueur actif. */
+    async #endOverdueTurn(room) {
+        if (!room || room.status !== 'playing' || !room.g || room.g.winner !== null) {
+            return false;
+        }
+        if (Date.now() - (room.turnAt ?? Date.now()) < TURN_MS + TURN_GRACE_MS) {
+            return false;
+        }
+
+        const seat = room.g.active;
+        discardForcedCards(room, seat);
+
+        try {
+            applyAction(room.g, { type: 'endTurn' });
+        } catch {
+            return false;
+        }
+
+        record(room, seat, { type: 'endTurn' }, true);
+        await this.#afterForcedTurn(room);
+
+        return true;
+    }
+
+    /** Après un tour fini d'office : fin de partie, ou tour suivant. */
+    async #afterForcedTurn(room) {
+        if (room.g.winner !== null) {
+            await this.#finish(room);
+        } else {
+            this.#startTurnClock(room);
+        }
+
+        await this.#save(room);
+    }
+
+    /** Démarre le sablier du tour ; à l'échéance, le tour est fini d'office même si personne ne demande rien. */
+    #startTurnClock(room) {
+        room.turnAt = Date.now();
+        clearTimeout(this.turnTimers.get(room.code));
+
+        const timer = setTimeout(
+            async () => {
+                this.turnTimers.delete(room.code);
+                await this.#endOverdueTurn(await this.rooms.get(room.code));
+            },
+            TURN_MS + TURN_GRACE_MS + 50,
+        );
+
+        this.turnTimers.set(room.code, timer);
+    }
+
+    // ---------- aides internes : fin de partie, stockage ----------
+
+    /** Fin de partie : trophées, puis une ligne d'historique par joueur. */
+    async #finish(room) {
         room.status = 'done';
-        await context.logRoomEnd(room);
-    } else {
-        context.startTurnClock(room);
-    }
-    await context.saveRoom(room);
+        clearTimeout(this.turnTimers.get(room.code));
+        this.turnTimers.delete(room.code);
 
-    return true;
+        if (room.logged) {
+            return;
+        }
+        room.logged = true;
+
+        try {
+            room.trophies = (await this.ranking.applyOnlineGame(room)) ?? room.trophies;
+        } catch {
+            // un souci de trophées ne doit pas bloquer la fin de partie
+        }
+
+        this.#logGame(room);
+    }
+
+    /** Une ligne « game » par joueur dans le journal. */
+    #logGame(room) {
+        const winner = room.g.winner;
+
+        room.players.forEach((player, index) => {
+            const seat = room.seats[index];
+            const opponent = room.players[1 - index];
+            const result = winner === 'draw' ? 'égalité' : winner === seat ? 'victoire' : 'défaite';
+
+            this.events.log('game', player.pseudo, {
+                mode: 'en ligne',
+                code: room.code,
+                result,
+                faction: player.faction,
+                hero: player.hero,
+                opp: opponent.pseudo,
+                oppFaction: opponent.faction,
+                oppHero: opponent.hero,
+                turns: Math.ceil(room.g.turn / 2),
+                reason: room.g.endReason ?? '',
+            });
+        });
+    }
+
+    /** Enregistre le salon et réveille les joueurs qui attendent un changement. */
+    async #save(room) {
+        room.updated = Date.now();
+        await this.rooms.save(room);
+
+        for (const wake of this.waiters.get(room.code) ?? []) {
+            wake();
+        }
+        this.waiters.delete(room.code);
+    }
+
+    /** Attend le prochain enregistrement du salon (20 s au plus). */
+    #waitForChange(code) {
+        return new Promise((resolve) => {
+            const waiting = this.waiters.get(code) ?? [];
+
+            waiting.push(resolve);
+            this.waiters.set(code, waiting);
+            setTimeout(resolve, LONG_POLL_MS);
+        });
+    }
+
+    /** Code de salon qui n'est pas déjà pris. */
+    async #unusedCode() {
+        let code;
+
+        do {
+            code = randomRoomCode();
+        } while (await this.rooms.get(code));
+
+        return code;
+    }
 }
 
 /**
- * Enregistre la préparation d’une invitation.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} user Joueur concerné.
- * @param {object} input Paramètres de l’opération.
- * @returns {*} Résultat de l’opération.
+ * Le joueur est-il dans ce salon ?
+ *
+ * @param {Room} room
+ * @param {User} user
  */
-async function prepare(context, user, { code = '' }) {
-    const normalized = String(code).toUpperCase();
-    const room = await context.repos.rooms.get(normalized);
-    if (!room || room.status !== 'waiting') {
-        return { error: 'unavailable' };
-    }
-    if (!(await (0, context.prepareInvite)(user.pseudo, normalized))) {
-        return { error: 'invitation' };
-    }
-    const first = !room.preparing || room.preparing.pseudo !== user.pseudo || Date.now() - room.preparing.at >= 45_000;
-    room.preparing = { pseudo: user.pseudo, at: Date.now() };
-    if (first) {
-        await context.saveRoom(room);
-    } else {
-        await context.repos.rooms.cache(room);
-    }
-    return { data: { ok: true } };
+function isPlayer(room, user) {
+    return room.players.some((player) => player.pseudo === user.pseudo);
 }
 
 /**
- * Valide les cartes et crée un salon.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} user Joueur concerné.
- * @param {*} deck Cartes du deck.
- * @param {object} input Paramètres de l’opération.
- * @returns {*} Résultat de l’opération.
+ * Le signe de vie de l'invité est-il trop ancien ?
+ *
+ * @param {{ at: number }} preparing
  */
-async function create(context, user, { deck, hero }) {
-    const error = await checkDeck(deck, hero);
-
-    if (error) {
-        return { error };
-    }
-    return { data: await pub(await context.makeRoom(user, deck, hero), user.pseudo) };
+function isStale(preparing) {
+    return Date.now() - preparing.at >= PREPARING_MS;
 }
 
 /**
- * Initialise la partie et le mulligan.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @returns {*} Résultat de l’opération.
+ * Le deuxième joueur est arrivé : places tirées au sort (la place 0 commence), partie créée,
+ * puis chaque joueur choisit les cartes de départ à remplacer (90 s au plus, sinon il garde sa main).
+ *
+ * @param {Room} room
  */
-function startGame(context, room) {
+function startMulligan(room) {
     room.seats = Math.random() < 0.5 ? [0, 1] : [1, 0];
+
     const bySeat = [0, 1].map((seat) => room.players[room.seats.indexOf(seat)]);
-    const random = mulberry32((Math.random() * 2 ** 32) >>> 0);
-    room.g = newGame(bySeat[0].deck, bySeat[1].deck, random, [bySeat[0].hero, bySeat[1].hero]);
+    const rng = mulberry32((Math.random() * 2 ** 32) >>> 0);
+
+    room.g = newGame(bySeat[0].deck, bySeat[1].deck, rng, [bySeat[0].hero, bySeat[1].hero]);
     room.status = 'mulligan';
     room.mull = [false, false];
     room.mullAt = Date.now();
@@ -329,335 +565,62 @@ function startGame(context, room) {
 }
 
 /**
- * Ajoute un joueur et démarre la partie.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} user Joueur concerné.
- * @param {*} code Code du salon.
- * @param {*} deck Cartes du deck.
- * @param {object} input Paramètres de l’opération.
- * @returns {*} Résultat de l’opération.
+ * Ajoute un coup à l'historique du salon.
+ *
+ * @param {Room} room
+ * @param {number} seat
+ * @param {object} action
+ * @param {boolean} [timeout]  Coup joué d'office (temps écoulé).
  */
-async function join(context, user, { code = '', deck, hero }) {
-    const room = await context.repos.rooms.get(String(code).toUpperCase().trim());
-    if (!room) {
-        return { error: 'code_missing' };
-    }
-    if (room.players.some((player) => player.pseudo === user.pseudo)) {
-        return { data: await pub(room, user.pseudo) };
-    }
-    if (room.status !== 'waiting') {
-        return { error: 'already_started' };
-    }
-    const error = await checkDeck(deck, hero);
-
-    if (error) {
-        return { error };
-    }
-
-    room.players.push({ pseudo: user.pseudo, faction: CARD_BY_ID[deck[0]].faction, hero, deck });
-    context.startGame(room);
-    await context.saveRoom(room);
-
-    return { data: await pub(room, user.pseudo) };
+function record(room, seat, action, timeout = false) {
+    room.actions.push(timeout ? { seat, action, timeout: true } : { seat, action });
+    room.version++;
 }
 
 /**
- * Recherche un salon accessible au joueur.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} user Joueur concerné.
- * @param {*} code Code du salon.
- * @returns {*} Résultat de l’opération.
+ * Défausse imposée pas faite à temps : les dernières cartes de la main partent d'office.
+ *
+ * @param {Room} room
+ * @param {number} seat
  */
-async function findRoom(context, user, code) {
-    const room = await context.repos.rooms.get(String(code ?? '').toUpperCase());
-    if (!room || !room.players.some((player) => player.pseudo === user.pseudo)) {
-        return null;
+function discardForcedCards(room, seat) {
+    const player = room.g.players[seat];
+
+    while (player.discardDue && player.hand.length) {
+        const action = { type: 'discard', handIdx: player.hand.length - 1 };
+
+        try {
+            applyAction(room.g, action);
+        } catch {
+            return;
+        }
+
+        record(room, seat, action, true);
     }
-    return room;
 }
 
 /**
- * Applique le choix de mulligan du joueur.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @param {*} seat Place du joueur.
- * @param {object} input Paramètres de l’opération.
- * @returns {*} Résultat de l’opération.
+ * État du salon renvoyé à un joueur : vue publique, sa main pendant le choix de départ, coups depuis `v`.
+ *
+ * @param {Room} room
+ * @param {string} pseudo
+ * @param {number} v  Dernière version vue par le joueur.
  */
-async function chooseMulligan(context, room, seat, { idx }) {
-    if (room.status !== 'mulligan') {
-        return { error: 'mulligan_started' };
-    }
-    if (!room.mull[seat]) {
-        const ids = (Array.isArray(idx) ? idx : []).map(Number).filter((index) => Number.isInteger(index));
-        mulligan(room.g, seat, ids, mulberry32((room.mullSeed + 7919 * (seat + 1)) >>> 0));
-        room.mull[seat] = true;
-    }
-    await context.endMulligan(room);
-    await context.saveRoom(room);
+function stateView(room, pseudo, v) {
+    const view = roomView(room, pseudo);
+    const seat = seatOf(room, pseudo);
 
-    return { data: { ok: true } };
-}
-
-/**
- * Attend une modification du salon ou l’expiration du délai.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} code Code du salon.
- * @returns {*} Résultat de l’opération.
- */
-async function waitForRoom(context, code) {
-    await new Promise((resolve) => {
-        const pending = context.waiters.get(code) ?? [];
-        pending.push(resolve);
-        context.waiters.set(code, pending);
-        setTimeout(() => {
-            const remaining = (context.waiters.get(code) ?? []).filter((wake) => wake !== resolve);
-            if (remaining.length) {
-                context.waiters.set(code, remaining);
-            } else {
-                context.waiters.delete(code);
-            }
-            resolve();
-        }, 20000);
-    });
-}
-
-/**
- * Construit l’état demandé par le joueur.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @param {*} user Joueur concerné.
- * @param {*} seat Place du joueur.
- * @param {object} input Paramètres de l’opération.
- * @returns {*} Résultat de l’opération.
- */
-async function state(context, room, user, seat, { v: requestedVersion = -1, e: requestedEmote = -1 }) {
-    const version = Number(requestedVersion);
-    if (room.status === 'mulligan' && Date.now() - room.mullAt > 90_000) {
-        await context.endMulligan(room, true);
-        await context.saveRoom(room);
-    }
-    await context.checkTurnClock(room);
-    if (room.version <= version && (room.emoteN ?? 0) <= Number(requestedEmote)) {
-        await context.waitForRoom(room.code);
-    }
-    const result = await pub(room, user.pseudo);
     if (room.status === 'mulligan') {
-        result.hand = room.g.players[seat].hand;
-        result.mullDone = room.mull[seat];
+        view.hand = room.g.players[seat].hand;
+        view.mullDone = room.mull[seat];
     }
-    if (version < 1 && room.start) {
-        result.start = room.start;
-    }
-    result.actions = room.actions.slice(Math.max(0, version - 1));
-    result.from = Math.max(1, version);
-    result.emotes = room.emotes ?? [];
-    return { data: result };
-}
-
-/**
- * Enregistre une émoticône du joueur.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @param {*} seat Place du joueur.
- * @param {object} input Paramètres de l’opération.
- * @returns {*} Résultat de l’opération.
- */
-async function emote(context, room, seat, { id }) {
-    if (!EMOTES.includes(id) || room.status !== 'playing' || seat === null) {
-        return { error: 'emote' };
-    }
-    const now = Date.now();
-    room.emoteAt ??= [0, 0];
-    if (now - room.emoteAt[seat] < 2500) {
-        return { error: 'emote_rate' };
-    }
-    room.emoteAt[seat] = now;
-    room.emoteN = (room.emoteN ?? 0) + 1;
-    room.emotes = [...(room.emotes ?? []).slice(-5), { seat, id, n: room.emoteN }];
-    await context.saveRoom(room);
-
-    return { data: { ok: true } };
-}
-
-/**
- * Annule le salon en attente.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @param {*} user Joueur concerné.
- * @returns {*} Résultat de l’opération.
- */
-async function cancel(context, room, user) {
-    if (room.status !== 'waiting' || room.players[0].pseudo !== user.pseudo) {
-        return { error: 'cancel' };
-    }
-    room.status = 'cancelled';
-    context.clearTurnClock(room);
-    await context.saveRoom(room);
-    await context.repos.rooms.delete(room.code);
-    return { data: { ok: true } };
-}
-
-/**
- * Enregistre l’abandon du joueur.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @param {*} seat Place du joueur.
- * @param {*} action Action du joueur.
- * @returns {*} Résultat de l’opération.
- */
-async function concede(context, room, seat, action) {
-    room.g.winner = 1 - seat;
-    room.g.endReason = 'abandon';
-    room.actions.push({ seat, action });
-    room.version++;
-    room.status = 'done';
-    await context.logRoomEnd(room);
-    await context.saveRoom(room);
-
-    return { data: { ok: true, version: room.version } };
-}
-
-/**
- * Enregistre une action appliquée et met à jour la partie.
- * @param {object} context Dépendances du service.
- * @param {object} room Salon concerné.
- * @param {number} seat Place du joueur.
- * @param {object} action Action appliquée.
- * @param {number} before Place active avant l’action.
- * @returns {Promise<object>} Version enregistrée.
- */
-async function recordAction(context, room, seat, action, before) {
-    room.actions.push({ seat, action });
-    room.version++;
-    if (room.g.winner !== null) {
-        room.status = 'done';
-        await context.logRoomEnd(room);
-    } else if (room.g.active !== before) {
-        context.startTurnClock(room);
-    }
-    await context.saveRoom(room);
-
-    return { data: { ok: true, version: room.version } };
-}
-
-/**
- * Valide et applique une action de jeu.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} room Salon concerné.
- * @param {*} seat Place du joueur.
- * @param {object} input Paramètres de l’opération.
- * @returns {*} Résultat de l’opération.
- */
-async function act(context, room, seat, { action, v: requestedVersion }) {
-    if (room.status !== 'playing') {
-        return { error: 'game_over' };
-    }
-    if (action?.type === 'concede') {
-        return context.concede(room, seat, action);
-    }
-    if (room.g.active !== seat) {
-        return { error: 'not_turn', version: room.version };
-    }
-    if (await context.checkTurnClock(room)) {
-        return { error: 'timeout', version: room.version };
-    }
-    if (Number(requestedVersion) !== room.version) {
-        return { error: 'out_of_sync', version: room.version };
+    if (v < 1 && room.start) {
+        view.start = room.start;
     }
 
-    const before = room.g.active;
-    try {
-        applyAction(room.g, action);
-    } catch {
-        return { error: 'move' };
-    }
-    return recordAction(context, room, seat, action, before);
-}
+    view.actions = room.actions.slice(Math.max(0, v - 1));
+    view.from = Math.max(1, v);
+    view.emotes = room.emotes ?? [];
 
-/**
- * Exécute une opération dans un salon accessible.
- * @param {object} context Dépendances et opérations du service.
- * @param {*} user Joueur concerné.
- * @param {*} code Code du salon.
- * @param {*} operation Opération à exécuter.
- * @returns {*} Résultat de l’opération.
- */
-async function withRoom(context, user, code, operation) {
-    const room = await context.findRoom(user, code);
-    if (!room) {
-        return { error: 'missing' };
-    }
-    const seat = (await pub(room, user.pseudo)).seat;
-    return operation(room, seat);
-}
-
-const ROOM_FUNCTIONS = {
-    newCode,
-    saveRoom,
-    makeRoom,
-    clearTurnClock,
-    startTurnClock,
-    endMulligan,
-    logRoomEnd,
-    discardOnTimeout,
-    checkTurnClock,
-    prepare,
-    create,
-    startGame,
-    join,
-    findRoom,
-    chooseMulligan,
-    waitForRoom,
-    state,
-    emote,
-    cancel,
-    concede,
-    act,
-    withRoom,
-};
-const ROOM_OPERATIONS = Object.keys(ROOM_FUNCTIONS);
-
-/**
- * Assemble les opérations exposées aux contrôleurs.
- * @param {object} context Dépendances et opérations du service.
- * @returns {object} Interface publique du service.
- */
-function publicOperations(context) {
-    return {
-        newCode: context.newCode,
-        makeRoom: context.makeRoom,
-        saveRoom: context.saveRoom,
-        endMulligan: context.endMulligan,
-        checkTurnClock: context.checkTurnClock,
-        logRoomEnd: context.logRoomEnd,
-        prepare: context.prepare,
-        create: context.create,
-        join: context.join,
-        findRoom: context.findRoom,
-        pub,
-        checkDeck,
-        mulligan: (user, code, input) =>
-            context.withRoom(user, code, (room, seat) => context.chooseMulligan(room, seat, input)),
-        state: (user, code, input) =>
-            context.withRoom(user, code, (room, seat) => context.state(room, user, seat, input)),
-        emote: (user, code, input) => context.withRoom(user, code, (room, seat) => context.emote(room, seat, input)),
-        act: (user, code, input) => context.withRoom(user, code, (room, seat) => context.act(room, seat, input)),
-        cancel: (user, code) => context.withRoom(user, code, (room) => context.cancel(room, user)),
-        unknown: (user, code) => context.withRoom(user, code, () => ({ error: 'unknown' })),
-    };
-}
-
-/**
- * Assemble le service des salons.
- * @param {object} deps Dépôts, classement et validation des invitations.
- * @returns {object} Opérations sur les salons.
- */
-export function createRoomService({ repos, ranking, prepareInvite }) {
-    const context = { repos, ranking, prepareInvite, waiters: new Map(), turnTimers: new Map() };
-    Object.assign(
-        context,
-        Object.fromEntries(ROOM_OPERATIONS.map((name) => [name, ROOM_FUNCTIONS[name].bind(null, context)])),
-    );
-    return publicOperations(context);
+    return view;
 }

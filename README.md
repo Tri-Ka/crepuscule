@@ -80,10 +80,11 @@ Elles apparaissent à droite de la source, sans déclencher leur effet d'entrée
   par les planches 12 à 20. L'adversaire (bot) pioche dans toute sa faction.
 
 ## En ligne : https://crepuscule.alwaysdata.net
-- Serveur `server/index.mjs` (Node 18+, aucune dépendance) : sert `dist/` et gère les comptes (inscription / connexion
+- Serveur `server/index.mjs` (Node 22.18+, aucune dépendance ; couches http → controllers → services → repositories) : sert `dist/` et gère les comptes (inscription / connexion
   pseudo + mot de passe, sauvegarde). Un fichier JSON par compte dans `data/users/` (sel + hash scrypt, sessions, sauvegarde) ;
   10 essais de connexion par minute et par adresse. `BASE_PATH` si le site est servi sous un chemin.
-  Architecture, ajout de routes et contrat de stockage : [server/ARCHITECTURE.md](server/ARCHITECTURE.md).
+  Architecture, ajout de routes, branchement d'une base de données : [server/ARCHITECTURE.md](server/ARCHITECTURE.md).
+  Test de non-régression de l'API : `node server/test/api-smoke.mjs` ; mise en forme : `npm run format:server`.
 - Client `src/game/account.ts` : formulaire au lancement, la sauvegarde (gemmes, collection, decks, héros, son) suit le compte ;
   sans serveur (artifact claude.ai), tout reste local.
 - Hébergement : alwaysdata, compte « crepuscule », site Node.js (`node server/index.mjs`, dossier `~/crepuscule`).

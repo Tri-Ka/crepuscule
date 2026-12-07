@@ -1,657 +1,365 @@
-// Authentification, sessions et gestion des identifiants des comptes.
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+// Connexion : inscription, connexion, reconnaissance d'une session, mot de passe oublié (par e-mail ou par
+// question secrète). Tout ce qui se fait SANS être déjà connecté, plus la vérification des sessions.
+
+import { accountView, markSeen, sessionView } from '../domain/account-view.mjs';
+import { checkMailCode, codeRecentlySent, issueMailCode, normalizeEmail } from '../domain/email.mjs';
 import {
-    hashOf,
     checkPassword,
+    hashSecret,
+    isValidPassword,
+    matchesHash,
+    newSalt,
+    normalizeAnswer,
     setPassword,
-    validPassword,
-    newToken,
-    tokenFor,
-    normEmail,
-    normAnswer,
-    newMailCode,
-    recentlySent,
-    touch,
-    PSEUDO_RE,
-} from '../domain/auth.mjs';
-import { codeMail, mailEnabled, sendMail } from '../mail.mjs';
-
-const CODE_TRIES = 5;
+} from '../domain/password.mjs';
+import { isValidPseudo } from '../domain/pseudo.mjs';
+import { fail, ok } from '../domain/result.mjs';
+import { closeSessions, hasSession, openSession, parseAuthorization } from '../domain/session.mjs';
 
 /**
- * Identifie la session correspondant à un en-tête Bearer.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {string} authorization En-tête d’autorisation.
- * @returns {Promise<import('../domain/types.mjs').Session|null>} Session trouvée ou null si le jeton est invalide.
+ * Contexte d'une requête, fourni par le contrôleur.
+ *
+ * @typedef {object} RequestContext
+ * @property {string} ip
+ * @property {string} device   Navigateur et système, en clair (« Chrome · Windows »).
+ * @property {boolean} english Le joueur a le jeu en anglais.
+ * @property {string} site     Adresse publique du site (liens des e-mails).
  */
-async function userFromAuth(repos, authorization) {
-    const match = /^Bearer (.+)\.([0-9a-f]{64})$/.exec(authorization ?? '');
-    if (!match) {
+
+/** @typedef {import('../domain/types.mjs').User} User */
+/** @typedef {import('../domain/types.mjs').ServiceResult} ServiceResult */
+
+export class AuthService {
+    /**
+     * @param {object} deps
+     * @param {import('../repositories/index.mjs').Repos} deps.repos
+     * @param {ReturnType<import('./mailer.mjs').createMailer>} deps.mailer
+     * @param {number} deps.maxSessions  Sessions ouvertes par compte (appareils).
+     */
+    constructor({ repos, mailer, maxSessions }) {
+        this.users = repos.users;
+        this.events = repos.events;
+        this.mailer = mailer;
+        this.maxSessions = maxSessions;
+    }
+
+    /**
+     * Session correspondant à l'en-tête Authorization, ou null (absente, inconnue, compte suspendu).
+     *
+     * @param {string|undefined} header
+     * @returns {Promise<import('../domain/types.mjs').Session|null>}
+     */
+    async authenticate(header) {
+        const token = parseAuthorization(header);
+        const user = token ? await this.users.get(token.pseudo) : null;
+
+        if (!user || user.banned || !hasSession(user, token.secret)) {
+            return null;
+        }
+
+        return { user, secret: token.secret };
+    }
+
+    /**
+     * Ce que le jeu sait du compte connecté (sans la sauvegarde).
+     *
+     * @param {User} user
+     */
+    view(user) {
+        return accountView(user, this.mailer.enabled());
+    }
+
+    /**
+     * Pseudo / adresse libres ? (vérifié pendant la saisie du formulaire d'inscription)
+     *
+     * @param {{ pseudo?: unknown, email?: unknown }} input
+     * @returns {Promise<object>} Pour chaque champ demandé : 'invalid', 'taken' ou 'free'.
+     */
+    async available({ pseudo, email }) {
+        const answer = {};
+
+        if (pseudo !== undefined) {
+            answer.pseudo = await this.#pseudoAvailability(pseudo);
+        }
+        if (email !== undefined) {
+            answer.email = await this.#emailAvailability(email);
+        }
+
+        return answer;
+    }
+
+    /**
+     * Inscription : pseudo, adresse e-mail (confirmée ensuite par code) et mot de passe.
+     *
+     * @param {{ pseudo?: unknown, email?: unknown, mdp?: unknown }} input
+     * @param {RequestContext} context
+     * @returns {Promise<ServiceResult>}
+     */
+    async register({ pseudo = '', email = '', mdp = '' }, context) {
+        const typedPseudo = String(pseudo).trim();
+        const address = normalizeEmail(email);
+        const password = String(mdp);
+
+        const problem = await this.#registrationProblem(typedPseudo, address, password);
+        if (problem) {
+            return fail(problem);
+        }
+
+        const user = newUser(typedPseudo, address, password);
+        const code = issueMailCode(user, 'verify');
+        const view = await this.#openSessionFor(user, 'register', where(context), context);
+
+        this.mailer.sendCode(user, 'verify', address, code, context);
+
+        return ok(view);
+    }
+
+    /**
+     * Connexion par pseudo ou adresse e-mail.
+     *
+     * @param {{ pseudo?: unknown, mdp?: unknown }} input
+     * @param {RequestContext} context
+     * @returns {Promise<ServiceResult>}
+     */
+    async login({ pseudo = '', mdp = '' }, context) {
+        const user = await this.#findByLogin(pseudo);
+
+        if (!user || !checkPassword(user, mdp)) {
+            // seulement pour un compte existant : on ne journalise pas les pseudos inventés
+            if (user) {
+                this.events.log('login_fail', user.pseudo, where(context));
+            }
+            return fail('login');
+        }
+
+        if (user.banned) {
+            this.events.log('login_fail', user.pseudo, { ...where(context), banned: true });
+            return fail('banned');
+        }
+
+        return ok(await this.#openSessionFor(user, 'login', where(context), context));
+    }
+
+    /**
+     * Mot de passe oublié : envoie un code à l'adresse confirmée.
+     * Même réponse que le compte existe ou non (on ne révèle pas quels comptes existent).
+     *
+     * @param {{ login?: unknown }} input
+     * @param {RequestContext} context
+     * @returns {Promise<ServiceResult>}
+     */
+    async forgot({ login = '' }, context) {
+        const user = await this.#findByLogin(login);
+        const canReceive = user && user.email && user.emailOk && !user.banned;
+
+        if (canReceive && !codeRecentlySent(user, 'reset')) {
+            const code = issueMailCode(user, 'reset');
+            await this.users.save(user);
+
+            this.mailer.sendCode(user, 'reset', user.email, code, context);
+            this.events.log('forgot', user.pseudo, { ip: context.ip });
+        }
+
+        return ok({ ok: true, mail: this.mailer.enabled() });
+    }
+
+    /**
+     * Nouveau mot de passe grâce au code reçu par e-mail. Toutes les anciennes sessions sont fermées.
+     *
+     * @param {{ login?: unknown, code?: unknown, mdp?: unknown }} input
+     * @param {RequestContext} context
+     * @returns {Promise<ServiceResult>}
+     */
+    async reset({ login = '', code = '', mdp = '' }, context) {
+        if (!isValidPassword(mdp)) {
+            return fail('password_invalid');
+        }
+
+        const user = await this.#findByLogin(login);
+        const problem = user ? await this.useMailCode(user, 'reset', code) : 'code_bad';
+
+        if (problem) {
+            return fail(problem);
+        }
+        if (user.banned) {
+            return fail('banned');
+        }
+
+        setPassword(user, mdp);
+        closeSessions(user);
+
+        return ok(await this.#openSessionFor(user, 'recover', { ...where(context), by: 'email' }, context));
+    }
+
+    /**
+     * Question secrète d'un compte (première étape de la récupération par question).
+     *
+     * @param {{ pseudo?: unknown }} input
+     * @returns {Promise<ServiceResult>}
+     */
+    async question({ pseudo = '' }) {
+        const user = await this.#findByPseudo(pseudo);
+
+        if (!user || !user.secretQ) {
+            return fail('no_question');
+        }
+
+        return ok({ question: user.secretQ });
+    }
+
+    /**
+     * Nouveau mot de passe grâce à la réponse secrète. Toutes les anciennes sessions sont fermées.
+     *
+     * @param {{ pseudo?: unknown, answer?: unknown, mdp?: unknown }} input
+     * @param {RequestContext} context
+     * @returns {Promise<ServiceResult>}
+     */
+    async recover({ pseudo = '', answer = '', mdp = '' }, context) {
+        const user = await this.#findByPseudo(pseudo);
+
+        if (!user || !user.secretQ || !user.secretA) {
+            return fail('no_question');
+        }
+        if (!isValidPassword(mdp)) {
+            return fail('password_invalid_plain');
+        }
+        if (!matchesHash(normalizeAnswer(answer), user.secretSalt, user.secretA)) {
+            this.events.log('recover_fail', user.pseudo, { ip: context.ip });
+            return fail('answer_wrong');
+        }
+        if (user.banned) {
+            return fail('banned');
+        }
+
+        setPassword(user, mdp);
+        closeSessions(user);
+
+        return ok(await this.#openSessionFor(user, 'recover', where(context), context));
+    }
+
+    /**
+     * Vérifie un code reçu par e-mail et enregistre le compte si un essai a été compté.
+     *
+     * @param {User} user
+     * @param {'verify'|'reset'} kind
+     * @param {unknown} code
+     * @returns {Promise<'code_bad'|'code_expired'|null>} null si le code est bon (il est alors consommé).
+     */
+    async useMailCode(user, kind, code) {
+        const check = checkMailCode(user, kind, code);
+
+        if (check.status === 'ok') {
+            return null;
+        }
+        if (check.changed) {
+            await this.users.save(user);
+        }
+
+        return check.status === 'bad' ? 'code_bad' : 'code_expired';
+    }
+
+    // ---------- aides internes ----------
+
+    /** Première règle d'inscription non respectée, ou null. */
+    async #registrationProblem(pseudo, address, password) {
+        if (!isValidPseudo(pseudo)) {
+            return 'pseudo_invalid';
+        }
+        if (!address) {
+            return 'email_invalid';
+        }
+        if (!isValidPassword(password)) {
+            return 'password_invalid';
+        }
+        if (await this.users.get(pseudo)) {
+            return 'pseudo_taken';
+        }
+        if (await this.users.getByEmail(address)) {
+            return 'email_taken';
+        }
+
         return null;
     }
 
-    const user = await repos.users.get(decodeURIComponent(match[1]));
-    if (!user || user.banned) {
-        return null;
-    }
+    async #pseudoAvailability(pseudo) {
+        const typed = String(pseudo).trim();
 
-    const matches = (user.tokens ?? []).some(
-        (entry) => entry.t.length === match[2].length && timingSafeEqual(Buffer.from(entry.t), Buffer.from(match[2])),
-    );
-    return matches ? { u: user, secret: match[2] } : null;
-}
-
-/**
- * Vérifie la disponibilité du pseudo et du courriel.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @returns {Promise<object>} État de disponibilité de chaque champ fourni.
- */
-async function available(repos, { pseudo, email }) {
-    const result = {};
-    if (pseudo !== undefined) {
-        const value = String(pseudo).trim();
-        if (!PSEUDO_RE.test(value)) {
-            result.pseudo = 'invalid';
-        } else {
-            result.pseudo = (await repos.users.get(value)) ? 'taken' : 'free';
+        if (!isValidPseudo(typed)) {
+            return 'invalid';
         }
+
+        return (await this.users.get(typed)) ? 'taken' : 'free';
     }
 
-    if (email !== undefined) {
-        const value = normEmail(email);
-        if (!value) {
-            result.email = 'invalid';
-        } else {
-            result.email = (await repos.users.getByEmail(value)) ? 'taken' : 'free';
+    async #emailAvailability(email) {
+        const address = normalizeEmail(email);
+
+        if (!address) {
+            return 'invalid';
         }
+
+        return (await this.users.getByEmail(address)) ? 'taken' : 'free';
     }
 
-    return result;
+    /** Compte à partir de ce qu'on tape pour se connecter : son pseudo, ou son adresse e-mail. */
+    async #findByLogin(login) {
+        const typed = String(login ?? '').trim();
+
+        if (typed.includes('@')) {
+            const address = normalizeEmail(typed);
+            return address ? this.users.getByEmail(address) : null;
+        }
+
+        return isValidPseudo(typed) ? this.users.get(typed) : null;
+    }
+
+    /** Compte désigné par un pseudo tapé (null si le format est invalide ou le compte absent). */
+    async #findByPseudo(pseudo) {
+        const typed = String(pseudo).trim();
+
+        return isValidPseudo(typed) ? this.users.get(typed) : null;
+    }
+
+    /** Ouvre une session, note la visite, enregistre, journalise ; renvoie ce que le jeu reçoit. */
+    async #openSessionFor(user, eventType, details, context) {
+        const secret = openSession(user, this.maxSessions);
+        markSeen(user, context.ip);
+
+        await this.users.save(user);
+        this.events.log(eventType, user.pseudo, details);
+
+        return sessionView(user, secret, this.mailer.enabled());
+    }
 }
 
 /**
- * Actualise la session, la journalise et retourne la sauvegarde.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {string} ip Adresse IP de la demande.
- * @param {string} device Appareil de la demande.
- * @returns {Promise<object>} Profil, trophées et sauvegarde du compte.
+ * Adresse et appareil, pour le journal.
+ *
+ * @param {RequestContext} context
  */
-async function loadSave(repos, user, ip, device) {
-    touch(user, ip);
-    await repos.users.save(user);
-    await repos.events.log('session', user.pseudo, { ip, device });
-
-    return { ...me(user), trophies: user.trophies ?? 0, save: user.save, ver: user.saveVer ?? 0 };
+function where(context) {
+    return { ip: context.ip, device: context.device };
 }
 
 /**
- * Recherche un compte par pseudo ou courriel.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {string} login Pseudo ou courriel du compte.
- * @returns {Promise<import('../domain/types.mjs').User|null>} Compte correspondant ou null.
+ * Nouveau compte, adresse pas encore confirmée, sans sauvegarde.
+ *
+ * @param {string} pseudo
+ * @param {string} email
+ * @param {string} password
+ * @returns {User}
  */
-async function userByLogin(repos, login) {
-    const normalizedLogin = String(login ?? '').trim();
-    if (normalizedLogin.includes('@')) {
-        const normalizedEmail = normEmail(normalizedLogin);
-        return normalizedEmail ? await repos.users.getByEmail(normalizedEmail) : null;
-    }
+function newUser(pseudo, email, password) {
+    const salt = newSalt();
 
-    return PSEUDO_RE.test(normalizedLogin) ? await repos.users.get(normalizedLogin) : null;
-}
-
-/**
- * Vérifie un code et enregistre les tentatives incorrectes.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {string} kind Type de code.
- * @param {string} code Code transmis.
- * @returns {Promise<string>} État du code : ok, bad ou expired.
- */
-async function useCode(repos, user, kind, code) {
-    const storedCode = user.codes?.[kind];
-    if (!storedCode || Date.now() > storedCode.exp || storedCode.tries >= CODE_TRIES) {
-        return 'expired';
-    }
-
-    const answerValue = Buffer.from(
-        hashOf(
-            String(code ?? '')
-                .replace(/\D/g, '')
-                .slice(0, 6),
-            storedCode.salt,
-        ),
-        'hex',
-    );
-    const storedValue = Buffer.from(storedCode.h, 'hex');
-    if (answerValue.length === storedValue.length && timingSafeEqual(answerValue, storedValue)) {
-        delete user.codes[kind];
-        return 'ok';
-    }
-
-    storedCode.tries++;
-    await repos.users.save(user);
-
-    return storedCode.tries >= CODE_TRIES ? 'expired' : 'bad';
-}
-
-/**
- * Lance l’envoi du code et journalise son résultat.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {string} kind Type de code.
- * @param {string} to Adresse destinataire.
- * @param {string} code Code transmis.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {void} Fin de la mise à jour.
- */
-function mailCode(repos, user, kind, to, code, { en, site }) {
-    if (!mailEnabled()) {
-        console.log(`[mail] désactivé : code ${kind} pour ${user.pseudo} non envoyé`);
-        return;
-    }
-    sendMail(codeMail({ to, pseudo: user.pseudo, code, kind, en, site }))
-        .then(() => repos.events.log('mail', user.pseudo, { kind }))
-        .catch(async (error) => {
-            console.error('[mail]', error.message);
-            await repos.events.log('mail_fail', user.pseudo, {
-                kind,
-                error: String(error.message).slice(0, 200),
-            });
-        });
-}
-
-/**
- * Prépare les informations publiques du compte.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @returns {object} Profil public et disponibilité du courriel.
- */
-function me(user) {
     return {
-        pseudo: user.pseudo,
-        role: user.role ?? 'joueur',
-        secret: !!user.secretQ,
-        email: user.email ?? null,
-        emailOk: !!user.emailOk,
-        mail: mailEnabled(),
+        pseudo,
+        email,
+        emailOk: false,
+        salt,
+        hash: hashSecret(password, salt),
+        created: new Date().toISOString(),
+        tokens: [],
+        save: null,
     };
-}
-
-/**
- * Prépare les données de connexion et la sauvegarde.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {string} secret Secret de session.
- * @returns {object} Jeton, profil public et sauvegarde.
- */
-function sessionPayload(user, secret) {
-    return {
-        token: tokenFor(user, secret),
-        ...me(user),
-        save: user.save,
-        ver: user.saveVer ?? 0,
-    };
-}
-
-/**
- * Valide les identifiants et prépare un nouveau compte.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {string} pseudo Pseudo du compte.
- * @param {string} email Adresse de courriel.
- * @param {string} password Mot de passe fourni.
- * @returns {Promise<object>} Compte et code préparés, ou code d’erreur.
- */
-async function createAccount(repos, pseudo, email, password) {
-    if (!PSEUDO_RE.test(pseudo)) {
-        return { error: 'pseudo_invalid' };
-    }
-
-    const normalizedEmail = normEmail(email);
-    if (!normalizedEmail) {
-        return { error: 'email_invalid' };
-    }
-
-    if (!validPassword(password)) {
-        return { error: 'password_invalid_field' };
-    }
-
-    if (await repos.users.get(pseudo)) {
-        return { error: 'pseudo_taken' };
-    }
-
-    if (await repos.users.getByEmail(normalizedEmail)) {
-        return { error: 'email_taken' };
-    }
-
-    const user = { pseudo, email: normalizedEmail, emailOk: false };
-    setPassword(user, password);
-    Object.assign(user, { created: new Date().toISOString(), tokens: [], save: null });
-    const code = newMailCode(user, 'verify');
-
-    return { user, code };
-}
-
-/**
- * Vérifie les identifiants et journalise un échec connu.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {string} pseudo Pseudo du compte.
- * @param {string} password Mot de passe fourni.
- * @param {string} ip Adresse IP de la demande.
- * @param {string} device Appareil de la demande.
- * @returns {Promise<object>} Compte identifié ou code d’erreur.
- */
-async function findLoginAccount(repos, pseudo, password, ip, device) {
-    const user = await userByLogin(repos, pseudo);
-    if (!user || !checkPassword(user, password)) {
-        if (user) {
-            await repos.events.log('login_fail', user.pseudo, { ip, device });
-        }
-        return { error: 'login' };
-    }
-
-    return { user };
-}
-
-/**
- * Ouvre une session après inscription ou connexion.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {string} route Type de connexion à journaliser.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @param {object} context Adresse, appareil et options de courriel.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function authenticate(repos, route, { pseudo = '', mdp = '', email = '' }, context) {
-    const { ip, device, mail } = context;
-    const password = String(mdp);
-    const account =
-        route === 'register'
-            ? await createAccount(repos, String(pseudo).trim(), email, password)
-            : await findLoginAccount(repos, pseudo, password, ip, device);
-    if (account.error) {
-        return account;
-    }
-
-    const { user, code } = account;
-    if (user.banned) {
-        await repos.events.log('login_fail', user.pseudo, { ip, device, banned: true });
-        return { error: 'banned' };
-    }
-
-    const secret = newToken(user);
-    touch(user, ip);
-    await repos.users.save(user);
-    await repos.events.log(route, user.pseudo, { ip, device });
-    if (code) {
-        await mailCode(repos, user, 'verify', user.email, code, mail);
-    }
-
-    return { data: sessionPayload(user, secret) };
-}
-
-/**
- * Inscrit un compte et ouvre sa session.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {object} body Identifiants transmis.
- * @param {object} context Adresse, appareil et options de courriel.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-function register(repos, body, context) {
-    return authenticate(repos, 'register', body, context);
-}
-
-/**
- * Connecte un compte et ouvre sa session.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {object} body Identifiants transmis.
- * @param {object} context Adresse, appareil et options de courriel.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-function login(repos, body, context) {
-    return authenticate(repos, 'login', body, context);
-}
-
-/**
- * Déclenche si possible un code de récupération.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function forgot(repos, { login = '' }, { ip, mail }) {
-    const user = await userByLogin(repos, login);
-    if (user && user.email && user.emailOk && !user.banned && !recentlySent(user, 'reset')) {
-        const code = newMailCode(user, 'reset');
-        await repos.users.save(user);
-        await mailCode(repos, user, 'reset', user.email, code, mail);
-        await repos.events.log('forgot', user.pseudo, { ip });
-    }
-
-    return { data: { ok: true, mail: mailEnabled() } };
-}
-
-/**
- * Réinitialise le mot de passe à l’aide du code reçu.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function reset(repos, { login = '', code = '', mdp = '' }, { ip, device }) {
-    if (!validPassword(mdp)) {
-        return { error: 'password_invalid_field' };
-    }
-
-    const user = await userByLogin(repos, login);
-    const codeResult = user ? await useCode(repos, user, 'reset', code) : 'bad';
-    if (codeResult !== 'ok') {
-        return { error: `code_${codeResult}_field` };
-    }
-
-    if (user.banned) {
-        return { error: 'banned' };
-    }
-
-    setPassword(user, mdp);
-    user.tokens = [];
-    const secret = newToken(user);
-    touch(user, ip);
-    await repos.users.save(user);
-    await repos.events.log('recover', user.pseudo, { ip, device, by: 'email' });
-
-    return { data: sessionPayload(user, secret) };
-}
-
-/**
- * Retourne la question secrète du compte.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function question(repos, { pseudo = '' }) {
-    const normalizedPseudo = String(pseudo).trim();
-    const user = PSEUDO_RE.test(normalizedPseudo) ? await repos.users.get(normalizedPseudo) : null;
-    if (!user || !user.secretQ) {
-        return { error: 'no_question' };
-    }
-
-    return { data: { question: user.secretQ } };
-}
-
-/**
- * Vérifie la réponse secrète avant récupération du compte.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function recover(repos, { pseudo = '', answer = '', mdp = '' }, { ip, device }) {
-    const normalizedPseudo = String(pseudo).trim();
-    const user = PSEUDO_RE.test(normalizedPseudo) ? await repos.users.get(normalizedPseudo) : null;
-    if (!user || !user.secretQ || !user.secretA) {
-        return { error: 'no_question' };
-    }
-
-    if (!validPassword(mdp)) {
-        return { error: 'password_invalid' };
-    }
-
-    const answerValue = Buffer.from(hashOf(normAnswer(answer), user.secretSalt), 'hex');
-    const storedValue = Buffer.from(user.secretA, 'hex');
-    if (answerValue.length !== storedValue.length || !timingSafeEqual(answerValue, storedValue)) {
-        await repos.events.log('recover_fail', user.pseudo, { ip });
-        return { error: 'answer_wrong' };
-    }
-
-    if (user.banned) {
-        return { error: 'banned' };
-    }
-
-    return finishRecovery(repos, user, mdp, ip, device);
-}
-
-/**
- * Renouvelle le mot de passe et la session après récupération.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {string} mdp Mot de passe fourni.
- * @param {string} ip Adresse IP de la demande.
- * @param {string} device Appareil de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function finishRecovery(repos, user, mdp, ip, device) {
-    setPassword(user, mdp);
-    user.tokens = [];
-    const secret = newToken(user);
-    touch(user, ip);
-    await repos.users.save(user);
-    await repos.events.log('recover', user.pseudo, { ip, device });
-
-    return { data: sessionPayload(user, secret) };
-}
-
-/**
- * Confirme le courriel avec un code.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function verify(repos, user, { code = '' }, { ip }) {
-    if (user.emailOk) {
-        return { data: me(user) };
-    }
-
-    const codeResult = await useCode(repos, user, 'verify', code);
-    if (codeResult !== 'ok') {
-        return { error: `code_${codeResult}` };
-    }
-
-    user.emailOk = true;
-    await repos.users.save(user);
-    await repos.events.log('email_ok', user.pseudo, { ip });
-
-    return { data: me(user) };
-}
-
-/**
- * Renvoie un code de confirmation si possible.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function resend(repos, user, { mail }) {
-    if (!user.email || user.emailOk) {
-        return { data: me(user) };
-    }
-
-    if (recentlySent(user, 'verify')) {
-        return { error: 'recent' };
-    }
-
-    const code = newMailCode(user, 'verify');
-    await repos.users.save(user);
-    await mailCode(repos, user, 'verify', user.email, code, mail);
-    return { data: me(user) };
-}
-
-/**
- * Modifie le courriel et prépare sa confirmation.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function email(repos, user, { email = '', mdp }, { ip, mail }) {
-    if (user.emailOk && !checkPassword(user, String(mdp ?? ''))) {
-        return { error: 'password_wrong_field' };
-    }
-
-    const normalizedEmail = normEmail(email);
-    if (!normalizedEmail) {
-        return { error: 'email_invalid' };
-    }
-
-    if (normalizedEmail === user.email && user.emailOk) {
-        return { data: me(user) };
-    }
-
-    const other = await repos.users.getByEmail(normalizedEmail);
-    if (other && other.pseudo !== user.pseudo) {
-        return { error: 'email_used' };
-    }
-    if (normalizedEmail === user.email && recentlySent(user, 'verify')) {
-        return { data: me(user) };
-    }
-
-    user.email = normalizedEmail;
-    user.emailOk = false;
-    const code = newMailCode(user, 'verify');
-    await repos.users.save(user);
-    await repos.events.log('email', user.pseudo, { ip });
-    await mailCode(repos, user, 'verify', normalizedEmail, code, mail);
-    return { data: me(user) };
-}
-
-/**
- * Modifie le mot de passe en conservant la session courante.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {string} secret Secret de session.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function password(repos, user, secret, { old = '', mdp = '' }, { ip, device }) {
-    if (!checkPassword(user, String(old))) {
-        return { error: 'old_wrong' };
-    }
-
-    if (!validPassword(mdp)) {
-        return { error: 'new_password_invalid' };
-    }
-
-    setPassword(user, mdp);
-    user.tokens = (user.tokens ?? []).filter((entry) => entry.t === secret);
-    await repos.users.save(user);
-    await repos.events.log('password', user.pseudo, { ip, device });
-
-    return { data: { ok: true } };
-}
-
-/**
- * Enregistre une question et une réponse secrètes.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {{pseudo?: string, email?: string, login?: string, code?: string, mdp?: string,
- *   old?: string, question?: string, answer?: string}} identifiants Champs reçus de la requête.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function secret(repos, user, { mdp = '', question = '', answer = '' }, { ip }) {
-    if (!checkPassword(user, String(mdp))) {
-        return { error: 'password_wrong' };
-    }
-
-    const normalizedQuestion = String(question).trim().slice(0, 120);
-    const answerValue = normAnswer(answer);
-    if (normalizedQuestion.length < 5) {
-        return { error: 'question_short' };
-    }
-
-    if (answerValue.length < 2) {
-        return { error: 'answer_short' };
-    }
-
-    user.secretQ = normalizedQuestion;
-    user.secretSalt = randomBytes(16).toString('hex');
-    user.secretA = hashOf(answerValue, user.secretSalt);
-    await repos.users.save(user);
-    await repos.events.log('secret', user.pseudo, { ip });
-
-    return { data: { ok: true } };
-}
-
-/**
- * Supprime le jeton de la session et journalise la déconnexion.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @param {import('../domain/types.mjs').User} user Compte concerné.
- * @param {string} secret Secret de session.
- * @param {{ip?: string, device?: string, mail?: object, en?: boolean, site?: string}} contexte Contexte de la demande.
- * @returns {Promise<import('../domain/types.mjs').ServiceResult>} Données demandées ou code d’erreur métier.
- */
-async function logout(repos, user, secret, { ip }) {
-    user.tokens = (user.tokens ?? []).filter((entry) => entry.t !== secret);
-    await repos.users.save(user);
-    await repos.events.log('logout', user.pseudo, { ip });
-
-    return { data: { ok: true } };
-}
-
-const sharedMethods = {
-    hashOf,
-    checkPassword,
-    setPassword,
-    validPassword,
-    newToken,
-    tokenFor,
-    normEmail,
-    normAnswer,
-    newMailCode,
-    recentlySent,
-    me,
-    touch,
-    sessionPayload,
-};
-
-const repositoryMethods = {
-    available,
-    loadSave,
-    userFromAuth,
-    useCode,
-    mailCode,
-    register,
-    login,
-    forgot,
-    reset,
-    question,
-    recover,
-    verify,
-    resend,
-    email,
-    password,
-    secret,
-    logout,
-};
-
-/**
- * Lie chaque opération aux dépôts du service.
- * @param {ReturnType<import('../repositories/index.mjs').createRepos>} repos Dépôts des comptes et des événements.
- * @returns {object} Méthodes associées aux dépôts.
- */
-function bindRepositoryMethods(repos) {
-    return Object.fromEntries(
-        Object.entries(repositoryMethods).map(([name, method]) => [name, method.bind(null, repos)]),
-    );
-}
-
-/**
- * Assemble le service d’authentification avec ses dépôts.
- * @param {object} dependances Dépôts nécessaires au service.
- * @returns {object} Méthodes du service d’authentification.
- */
-export function createAuthService({ repos }) {
-    return { ...sharedMethods, ...bindRepositoryMethods(repos) };
 }

@@ -1,131 +1,189 @@
-// Lecture des requêtes et réponses JSON communes aux contrôleurs.
-import { BASE, MAX_SAVE } from '../config.mjs';
+// Outils HTTP partagés par le routeur et les contrôleurs : lire une requête, répondre en JSON, traduire.
+
+import { BASE, SITE_URL } from '../config.mjs';
+import { MAX_SAVE_BYTES } from '../domain/save.mjs';
+
+/** Taille maximale d'un corps de requête : une sauvegarde complète, plus une marge. */
+const MAX_BODY_BYTES = MAX_SAVE_BYTES + 4096;
+
+/** Erreurs de lecture du corps, reconnues par le routeur. */
+export const BODY_TOO_LARGE = 'trop gros';
+export const BODY_INVALID = 'JSON invalide';
 
 /**
- * Détermine si la requête demande une réponse en anglais.
- * @param {object} req Requête HTTP.
- * @returns {boolean} Langue anglaise demandée.
+ * Le joueur a-t-il le jeu en anglais ? (en-tête X-Lang envoyé par le jeu ; français par défaut)
+ *
+ * @param {import('node:http').IncomingMessage} req
  */
 export function isEnglish(req) {
     return String(req.headers['x-lang'] ?? '').toLowerCase() === 'en';
 }
 
 /**
- * Construit l'adresse publique du site pour les liens envoyés par courriel.
- * @param {object} req Requête HTTP.
- * @returns {string} Adresse publique du site.
+ * Texte dans la langue du joueur.
+ *
+ * @param {import('node:http').IncomingMessage} req
+ * @param {string} french
+ * @param {string} english
  */
-export function siteOf(req) {
-    return process.env.SITE_URL || `${req.headers['x-forwarded-proto'] ?? 'https'}://${req.headers.host}${BASE}`;
+export function tr(req, french, english) {
+    return isEnglish(req) ? english : french;
 }
 
 /**
- * Choisit le message selon la langue demandée.
- * @param {object} req Requête HTTP.
- * @param {string} fr Message français.
- * @param {string} en Message anglais.
- * @returns {string} Message choisi.
+ * Répond en JSON, sans cache.
+ *
+ * @param {import('node:http').ServerResponse} res
+ * @param {number} status
+ * @param {object} body
  */
-export const tr = (req, fr, en) => (isEnglish(req) ? en : fr);
-
-/**
- * Envoie une réponse JSON sans mise en cache.
- * @param {object} res Réponse HTTP.
- * @param {number} code Statut HTTP.
- * @param {object} body Corps de la réponse.
- * @returns {void} Aucun résultat.
- */
-export const send = (res, code, body) => {
-    res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+export function send(res, status, body) {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(body));
-};
+}
 
 /**
- * Lit et décode le corps JSON d'une requête.
- * @param {object} req Requête HTTP.
- * @returns {Promise<object>} Corps décodé.
+ * Lit le corps JSON d'une requête (objet vide si le corps est vide).
+ * Échoue avec BODY_TOO_LARGE ou BODY_INVALID.
+ *
+ * @param {import('node:http').IncomingMessage} req
+ * @returns {Promise<object>}
  */
 export function readBody(req) {
     return new Promise((resolve, reject) => {
-        let size = 0;
         const chunks = [];
+        let size = 0;
+
         req.on('data', (chunk) => {
             size += chunk.length;
-            if (size > MAX_SAVE + 4096) {
-                reject(new Error('trop gros'));
+
+            if (size > MAX_BODY_BYTES) {
+                reject(new Error(BODY_TOO_LARGE));
                 req.destroy();
             } else {
                 chunks.push(chunk);
             }
         });
+
         req.on('end', () => {
             try {
                 resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'));
             } catch {
-                reject(new Error('JSON invalide'));
+                reject(new Error(BODY_INVALID));
             }
         });
+
         req.on('error', reject);
     });
 }
 
 /**
- * Extrait l'adresse du client.
- * @param {object} req Requête HTTP.
- * @returns {string} Première adresse transmise.
+ * Adresse du joueur (derrière le proxy d'alwaysdata : première adresse de X-Forwarded-For).
+ *
+ * @param {import('node:http').IncomingMessage} req
  */
-export const ipOf = (req) =>
-    (req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').toString().split(',')[0].trim();
+export function ipOf(req) {
+    const forwarded = req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '';
 
-function identifyAgent(agent, candidates) {
-    return candidates.find(([pattern]) => pattern.test(agent))?.[1] ?? '?';
+    return forwarded.toString().split(',')[0].trim();
 }
 
 /**
- * Décrit brièvement l'appareil du client.
- * @param {object} req Requête HTTP.
- * @returns {string} Navigateur et système d'exploitation.
+ * Appareil, en clair et court (« Chrome · Windows »), pour l'historique de connexion.
+ *
+ * @param {import('node:http').IncomingMessage} req
  */
 export function deviceOf(req) {
     const agent = String(req.headers['user-agent'] ?? '');
-    const os = identifyAgent(agent, [
-        [/iPhone|iPad/, 'iOS'],
-        [/Android/, 'Android'],
-        [/Windows/, 'Windows'],
-        [/Mac OS X/, 'macOS'],
-        [/Linux/, 'Linux'],
-    ]);
-    const browser = identifyAgent(agent, [
-        [/Edg\//, 'Edge'],
-        [/Firefox\//, 'Firefox'],
-        [/Chrome\//, 'Chrome'],
-        [/Safari\//, 'Safari'],
-    ]);
-    return `${browser} · ${os}`;
+
+    return `${browserOf(agent)} · ${systemOf(agent)}`;
+}
+
+/** Navigateurs reconnus, dans l'ordre où les tester (Edge se présente aussi comme Chrome et Safari). */
+const BROWSERS = [
+    [/Edg\//, 'Edge'],
+    [/Firefox\//, 'Firefox'],
+    [/Chrome\//, 'Chrome'],
+    [/Safari\//, 'Safari'],
+];
+
+/** Systèmes reconnus, dans l'ordre où les tester (Android se présente aussi comme Linux). */
+const SYSTEMS = [
+    [/iPhone|iPad/, 'iOS'],
+    [/Android/, 'Android'],
+    [/Windows/, 'Windows'],
+    [/Mac OS X/, 'macOS'],
+    [/Linux/, 'Linux'],
+];
+
+function browserOf(agent) {
+    return BROWSERS.find(([pattern]) => pattern.test(agent))?.[1] ?? '?';
+}
+
+function systemOf(agent) {
+    return SYSTEMS.find(([pattern]) => pattern.test(agent))?.[1] ?? '?';
 }
 
 /**
- * Traduit un résultat de service en réponse HTTP.
- * @param {object} req Requête HTTP.
- * @param {object} res Réponse HTTP.
- * @param {object} result Résultat du service.
- * @param {object} errors Correspondance des codes d'erreur.
- * @returns {void} Réponse envoyée.
+ * Adresse publique du site (liens et images des e-mails).
+ *
+ * @param {import('node:http').IncomingMessage} req
  */
-export function sendResult(req, res, result, errors) {
+export function siteOf(req) {
+    if (SITE_URL) {
+        return SITE_URL;
+    }
+
+    const protocol = req.headers['x-forwarded-proto'] ?? 'https';
+
+    return `${protocol}://${req.headers.host}${BASE}`;
+}
+
+/**
+ * Ce que les services ont besoin de savoir de la requête.
+ *
+ * @param {import('node:http').IncomingMessage} req
+ * @returns {import('../services/auth-service.mjs').RequestContext}
+ */
+export function contextOf(req) {
+    return { ip: ipOf(req), device: deviceOf(req), english: isEnglish(req), site: siteOf(req) };
+}
+
+/**
+ * Message d'erreur affichable : une table de messages par code d'erreur.
+ *
+ * @typedef {object} ErrorMessage
+ * @property {number} status                 Statut HTTP.
+ * @property {string|Function} fr            Message en français (ou fonction des paramètres).
+ * @property {string|Function} [en]          Message en anglais (absent : français seulement, ex. l'admin).
+ * @property {string} [field]                Champ du formulaire concerné.
+ */
+
+/**
+ * Répond avec le résultat d'un service : ses données, ou le message correspondant à son code d'erreur.
+ *
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {import('../domain/types.mjs').ServiceResult} result
+ * @param {Record<string, ErrorMessage>} messages
+ */
+export function sendResult(req, res, result, messages) {
     if (!result.error) {
         return send(res, 200, result.data);
     }
 
-    const entry = errors[result.error];
-    const [status, field, fr, en] = typeof entry === 'function' ? entry(result) : entry;
-    const body = { error: tr(req, fr, en) };
+    const message = messages[result.error];
+    if (!message) {
+        throw new Error(`message manquant pour l'erreur « ${result.error} »`);
+    }
 
-    if (field) {
-        body.field = field;
-    }
-    if (result.version !== undefined) {
-        body.version = result.version;
-    }
-    return send(res, status, body);
+    const french = render(message.fr, result.params);
+    const text = message.en === undefined ? french : tr(req, french, render(message.en, result.params));
+    const body = { error: text, ...(message.field ? { field: message.field } : {}), ...result.extra };
+
+    return send(res, message.status, body);
+}
+
+function render(template, params) {
+    return typeof template === 'function' ? template(params ?? {}) : template;
 }

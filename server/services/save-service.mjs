@@ -1,86 +1,98 @@
-// Lecture et mise à jour des sauvegardes.
-import { MAX_SAVE } from '../config.mjs';
-import { COLL, STAMP } from '../domain/save-keys.mjs';
+// Sauvegarde du jeu, versionnée. La sauvegarde du serveur est la seule qui compte : une nouvelle version n'est
+// acceptée que si elle part de la version actuelle. Un onglet ou un appareil resté sur une version plus ancienne
+// est refusé et doit recharger : il ne peut plus écraser une progression plus récente.
 
-/**
- * Analyse une sauvegarde JSON ou renvoie la valeur par défaut.
- * @param {string} source Texte JSON à analyser.
- * @param {*} defaultValue Valeur utilisée en cas d'échec ou de résultat nul.
- * @returns {Promise<*>} Valeur analysée ou valeur par défaut.
- */
-async function parse(source, defaultValue) {
-    try {
-        return JSON.parse(source) ?? defaultValue;
-    } catch {
-        return defaultValue;
-    }
-}
+import { markSeen } from '../domain/account-view.mjs';
+import { fail, ok } from '../domain/result.mjs';
+import { isAcceptableSave, readSaveJson, SAVE_KEYS } from '../domain/save.mjs';
 
-/**
- * Vérifie et enregistre une nouvelle version de sauvegarde.
- * @param {object} repos Dépôts nécessaires à l'enregistrement.
- * @param {object} user Utilisateur dont la sauvegarde est modifiée.
- * @param {*} save Sauvegarde proposée.
- * @param {number} version Version attendue.
- * @returns {Promise<object>} Résultat de l'enregistrement.
- */
-async function put(repos, user, save, version) {
-    if (!save || typeof save !== 'object' || JSON.stringify(save).length > MAX_SAVE) {
-        return { error: 'invalid' };
+/** @typedef {import('../domain/types.mjs').User} User */
+/** @typedef {import('../domain/types.mjs').ServiceResult} ServiceResult */
+
+export class SaveService {
+    /**
+     * @param {object} deps
+     * @param {import('../repositories/index.mjs').Repos} deps.repos
+     * @param {import('./auth-service.mjs').AuthService} deps.auth
+     */
+    constructor({ repos, auth }) {
+        this.users = repos.users;
+        this.events = repos.events;
+        this.history = repos.saveHistory;
+        this.auth = auth;
     }
 
-    const currentVersion = user.saveVer ?? 0;
-    if (version !== currentVersion) {
-        return { error: 'conflict', ver: currentVersion };
+    /**
+     * Sauvegarde à charger au lancement du jeu. Une session reprise compte comme une connexion pour l'historique.
+     *
+     * @param {User} user
+     * @param {import('./auth-service.mjs').RequestContext} context
+     */
+    async load(user, context) {
+        markSeen(user, context.ip);
+        await this.users.save(user);
+        this.events.log('session', user.pseudo, { ip: context.ip, device: context.device });
+
+        return { ...this.auth.view(user), trophies: user.trophies ?? 0, save: user.save, ver: user.saveVer ?? 0 };
     }
 
-    await repos.saveHistory.keep(user);
-    user.save = save;
-    user.saveVer = currentVersion + 1;
-    user.savedAt = new Date().toISOString();
-    await repos.users.save(user);
-
-    return { ok: true, ver: user.saveVer };
-}
-
-/**
- * Modifie les gemmes d'une sauvegarde existante.
- * @param {object} repos Dépôts nécessaires à l'enregistrement.
- * @param {object} user Utilisateur dont la sauvegarde est modifiée.
- * @param {*} gems Nouvelle valeur des gemmes.
- * @param {boolean} self Indique si l'utilisateur modifie sa propre sauvegarde.
- * @returns {Promise<object>} Ancienne valeur ou erreur si la sauvegarde manque.
- */
-async function setGems(repos, user, gems, self) {
-    const collection = await parse(user.save?.[COLL], null);
-    if (!collection) {
-        return { error: 'no_save' };
+    /**
+     * Version actuelle (le jeu la demande toutes les 20 s ; plus récente que la sienne, il recharge).
+     *
+     * @param {User} user
+     */
+    version(user) {
+        return { ver: user.saveVer ?? 0 };
     }
 
-    const before = collection.gems;
-    collection.gems = gems;
-    await repos.saveHistory.keep(user);
-    user.save[COLL] = JSON.stringify(collection);
-    user.save[STAMP] = String(Date.now());
-    user.saveVer = (user.saveVer ?? 0) + 1;
-    if (!self) {
-        user.tokens = [];
+    /**
+     * Remplace la sauvegarde, si elle part bien de la version actuelle.
+     *
+     * @param {User} user
+     * @param {{ save?: unknown, ver?: unknown }} input
+     * @returns {Promise<ServiceResult>}
+     */
+    async replace(user, { save, ver }) {
+        if (!isAcceptableSave(save)) {
+            return fail('save_invalid');
+        }
+
+        const current = user.saveVer ?? 0;
+        if (ver !== current) {
+            return fail('save_outdated', { ver: current });
+        }
+
+        this.history.keep(user);
+        user.save = save;
+        user.saveVer = current + 1;
+        user.savedAt = new Date().toISOString();
+        await this.users.save(user);
+
+        return ok({ ok: true, ver: user.saveVer });
     }
-    await repos.users.save(user);
 
-    return { before };
-}
+    /**
+     * Fixe le solde de gemmes d'un compte (admin). La version augmente : un jeu ouvert sur l'ancienne recharge.
+     * L'appelant enregistre le compte.
+     *
+     * @param {User} user
+     * @param {number} gems
+     * @returns {{ before: number }|null} null si le compte n'a pas encore de sauvegarde.
+     */
+    setGems(user, gems) {
+        const collection = readSaveJson(user.save, SAVE_KEYS.collection, null);
+        if (!collection) {
+            return null;
+        }
 
-/**
- * Crée le service des sauvegardes.
- * @param {object} deps Dépendances du service.
- * @param {object} deps.repos Dépôts nécessaires.
- * @returns {object} Méthodes de sauvegarde.
- */
-export function createSaveService({ repos }) {
-    return {
-        parse,
-        put: put.bind(null, repos),
-        setGems: setGems.bind(null, repos),
-    };
+        const before = collection.gems;
+        collection.gems = gems;
+
+        this.history.keep(user);
+        user.save[SAVE_KEYS.collection] = JSON.stringify(collection);
+        user.save[SAVE_KEYS.stamp] = String(Date.now());
+        user.saveVer = (user.saveVer ?? 0) + 1;
+
+        return { before };
+    }
 }

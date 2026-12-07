@@ -1,39 +1,43 @@
-// Assemblage des services du serveur.
-import { createAdminService } from './admin-service.mjs';
-import { createAuthService } from './auth-service.mjs';
-import { createSaveService } from './save-service.mjs';
-import { createProfileService } from './profile-service.mjs';
-import { createFriendService } from './friend-service.mjs';
-import { createRankingService } from './ranking-service.mjs';
-import { createEventService } from './event-service.mjs';
-import { createRoomService } from './room-service.mjs';
+// Assemblage des services : chacun reçoit les repositories et les autres services dont il a besoin.
+// Règle : un service ne connaît ni HTTP (pas de req/res) ni le système de fichiers (il passe par les repositories).
+
+import { AccountService } from './account-service.mjs';
+import { AdminService } from './admin-service.mjs';
+import { AuthService } from './auth-service.mjs';
+import { FriendService } from './friend-service.mjs';
+import { GameEventService } from './game-event-service.mjs';
+import { createMailer } from './mailer.mjs';
+import { Invitations, Presence } from './presence.mjs';
+import { ProfileService } from './profile-service.mjs';
+import { RankingService } from './ranking-service.mjs';
+import { RoomService } from './room-service.mjs';
+import { SaveService } from './save-service.mjs';
+import { StatsService } from './stats-service.mjs';
 
 /**
- * Crée les services.
- * @param {object} repos Dépôts.
- * @returns {object} Services assemblés.
+ * @param {import('../repositories/index.mjs').Repos} repos
+ * @param {{ maxSessions: number }} options
  */
-export function createServices(repos) {
-    const auth = createAuthService({ repos });
-    const save = createSaveService({ repos });
-    const profile = createProfileService({ repos, save });
-    const ranking = createRankingService({ repos });
-    const event = createEventService({ repos, ranking });
-    let friend;
-    const room = createRoomService({
-        repos,
-        ranking,
-        prepareInvite: (...args) => friend.prepare(...args),
-    });
-    friend = createFriendService({ repos, rooms: room });
-    return {
-        save,
-        profile,
-        ranking,
-        event,
-        room,
-        auth,
-        admin: createAdminService({ repos, profile, save, auth }),
-        friend,
-    };
+export function createServices(repos, { maxSessions }) {
+    const mailer = createMailer(repos);
+    const presence = new Presence();
+    const invitations = new Invitations();
+
+    const auth = new AuthService({ repos, mailer, maxSessions });
+    const account = new AccountService({ repos, mailer, auth });
+    const saves = new SaveService({ repos, auth });
+
+    const ranking = new RankingService({ repos });
+    const stats = new StatsService({ repos });
+    const profiles = new ProfileService({ repos, stats, ranking });
+    const gameEvents = new GameEventService({ repos, ranking });
+
+    const rooms = new RoomService({ repos, ranking, invitations });
+    const friends = new FriendService({ repos, presence, invitations, rooms });
+
+    const admin = new AdminService({ repos, profiles, stats, saves });
+
+    return { auth, account, saves, ranking, stats, profiles, gameEvents, rooms, friends, admin };
 }
+
+/** @typedef {ReturnType<typeof createServices>} Services */

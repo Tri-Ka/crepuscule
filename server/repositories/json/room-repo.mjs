@@ -1,32 +1,48 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+// Salons des parties en ligne : un fichier JSON par salon, DATA_DIR/rooms/<code>.json, gardés aussi en mémoire.
+// Les salons sont lus très souvent (attente longue des deux joueurs) : la mémoire évite de relire le disque,
+// et tous les appelants partagent le même objet pour un même salon.
 
-export function createRoomRepo(dataDir) {
-    const DIR = path.join(dataDir, 'rooms'),
-        rooms = new Map();
-    mkdirSync(DIR, { recursive: true });
-    const fileOf = (code) => path.join(DIR, `${code}.json`);
-    function get(code) {
-        if (rooms.has(code)) return rooms.get(code);
-        try {
-            const r = JSON.parse(readFileSync(fileOf(code), 'utf8'));
-            rooms.set(code, r);
-            return r;
-        } catch {
-            return null;
+import { mkdirSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { readJsonFile, writeJsonFile } from './json-file.mjs';
+
+/** @implements {import('../index.mjs').RoomRepo} */
+export class JsonRoomRepo {
+    /** Salons déjà lus ou écrits, par code. @type {Map<string, object>} */
+    #inMemory = new Map();
+
+    /**
+     * @param {string} dataDir
+     */
+    constructor(dataDir) {
+        this.directory = path.join(dataDir, 'rooms');
+        mkdirSync(this.directory, { recursive: true });
+    }
+
+    get(code) {
+        if (!this.#inMemory.has(code)) {
+            const room = readJsonFile(this.#fileOf(code));
+
+            if (!room) {
+                return null;
+            }
+            this.#inMemory.set(code, room);
         }
+
+        return this.#inMemory.get(code);
     }
-    function save(r) {
-        writeFileSync(`${fileOf(r.code)}.tmp`, JSON.stringify(r));
-        renameSync(`${fileOf(r.code)}.tmp`, fileOf(r.code));
+
+    save(room) {
+        this.#inMemory.set(room.code, room);
+        writeJsonFile(this.#fileOf(room.code), room);
     }
-    function remove(code) {
-        rooms.delete(code);
-        try {
-            rmSync(fileOf(code));
-        } catch {
-            /* ignoré */
-        }
+
+    delete(code) {
+        this.#inMemory.delete(code);
+        rmSync(this.#fileOf(code), { force: true });
     }
-    return { get, save, delete: remove, cached: (code) => rooms.get(code), cache: (r) => rooms.set(r.code, r) };
+
+    #fileOf(code) {
+        return path.join(this.directory, `${code}.json`);
+    }
 }

@@ -1,166 +1,93 @@
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+// Comptes des joueurs : un fichier JSON par compte, DATA_DIR/users/<pseudo en minuscules>.json.
+// Les recherches par e-mail et par code d'ami passent par deux index en mémoire, construits à la première utilisation.
+
+import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { keyOf } from '../../domain/pseudo.mjs';
+import { pseudoKey } from '../../domain/pseudo.mjs';
+import { readJsonFile, writeJsonFile } from './json-file.mjs';
 
-/**
- * Prépare le dossier et l'état des index du dépôt.
- * @param {string} dataDir Dossier des données.
- * @returns {object} État partagé du dépôt.
- */
-function createState(dataDir) {
-    const usersDir = path.join(dataDir, 'users');
-    mkdirSync(usersDir, { recursive: true });
+/** @typedef {import('../../domain/types.mjs').User} User */
 
-    return { usersDir, emailIndex: null, codeIndex: null };
-}
+/** @implements {import('../index.mjs').UserRepo} */
+export class JsonUserRepo {
+    /** Index « adresse e-mail → pseudo » (null tant qu'il n'a pas servi). @type {Map<string, string>|null} */
+    #emailIndex = null;
 
-/**
- * Construit le chemin du fichier associé à un pseudo.
- * @param {object} state État du dépôt.
- * @param {string} pseudo Pseudo de l'utilisateur.
- * @returns {string} Chemin du fichier JSON.
- */
-function fileOf(state, pseudo) {
-    return path.join(state.usersDir, `${encodeURIComponent(keyOf(pseudo))}.json`);
-}
+    /** Index « code d'ami → pseudo » (null tant qu'il n'a pas servi). @type {Map<string, string>|null} */
+    #friendCodeIndex = null;
 
-/**
- * Lit un utilisateur par son pseudo.
- * @param {object} state État du dépôt.
- * @param {string} pseudo Pseudo de l'utilisateur.
- * @returns {object|null} Utilisateur lu, ou null en cas d'échec.
- */
-function get(state, pseudo) {
-    try {
-        return JSON.parse(readFileSync(fileOf(state, pseudo), 'utf8'));
-    } catch {
-        return null;
+    /**
+     * @param {string} dataDir
+     */
+    constructor(dataDir) {
+        this.directory = path.join(dataDir, 'users');
+        mkdirSync(this.directory, { recursive: true });
     }
-}
 
-/**
- * Lit tous les utilisateurs dont le fichier JSON est valide.
- * @param {object} state État du dépôt.
- * @returns {object[]} Utilisateurs lus dans l'ordre du dossier.
- */
-function list(state) {
-    const users = [];
+    get(pseudo) {
+        return readJsonFile(this.#fileOf(pseudo));
+    }
 
-    for (const filename of readdirSync(state.usersDir)) {
-        if (!filename.endsWith('.json')) {
-            continue;
+    list() {
+        return readdirSync(this.directory)
+            .filter((file) => file.endsWith('.json'))
+            .map((file) => readJsonFile(path.join(this.directory, file)))
+            .filter(Boolean);
+    }
+
+    save(user) {
+        writeJsonFile(this.#fileOf(user.pseudo), user);
+
+        if (user.email) {
+            this.#byEmail().set(user.email, user.pseudo);
         }
-
-        try {
-            users.push(JSON.parse(readFileSync(path.join(state.usersDir, filename), 'utf8')));
-        } catch {
-            /* fichier abîmé : ignoré */
+        if (user.friendCode) {
+            this.#byFriendCode().set(user.friendCode, user.pseudo);
         }
     }
 
-    return users;
-}
+    getByEmail(email) {
+        const pseudo = this.#byEmail().get(email);
+        const user = pseudo ? this.get(pseudo) : null;
 
-/**
- * Charge à la demande un index reliant une propriété au pseudo.
- * @param {object} state État du dépôt.
- * @param {string} indexName Nom de l'index dans l'état.
- * @param {string} property Nom de la propriété à indexer.
- * @returns {Map} Index demandé.
- */
-function getIndex(state, indexName, property) {
-    if (!state[indexName]) {
-        state[indexName] = new Map();
+        // l'index peut être en retard (adresse changée, compte supprimé) : on revérifie sur le compte lui-même
+        return user && user.email === email ? user : null;
+    }
 
-        for (const user of list(state)) {
-            if (user[property]) {
-                state[indexName].set(user[property], user.pseudo);
+    pseudoByFriendCode(code) {
+        return this.#byFriendCode().get(code);
+    }
+
+    delete(pseudo) {
+        rmSync(this.#fileOf(pseudo));
+    }
+
+    // ---------- aides internes ----------
+
+    #fileOf(pseudo) {
+        return path.join(this.directory, `${encodeURIComponent(pseudoKey(pseudo))}.json`);
+    }
+
+    #byEmail() {
+        this.#emailIndex ??= this.#buildIndex('email');
+        return this.#emailIndex;
+    }
+
+    #byFriendCode() {
+        this.#friendCodeIndex ??= this.#buildIndex('friendCode');
+        return this.#friendCodeIndex;
+    }
+
+    /** Index « valeur d'un champ → pseudo », construit en lisant tous les comptes. */
+    #buildIndex(field) {
+        const index = new Map();
+
+        for (const user of this.list()) {
+            if (user[field]) {
+                index.set(user[field], user.pseudo);
             }
         }
+
+        return index;
     }
-
-    return state[indexName];
-}
-
-/**
- * Enregistre un utilisateur puis met à jour ses index.
- * @param {object} state État du dépôt.
- * @param {object} user Utilisateur à enregistrer.
- * @returns {void} Aucun résultat.
- */
-function save(state, user) {
-    const filename = fileOf(state, user.pseudo);
-    const temporaryFile = `${filename}.tmp`;
-
-    writeFileSync(temporaryFile, JSON.stringify(user));
-    renameSync(temporaryFile, filename);
-
-    if (user.email) {
-        getIndex(state, 'emailIndex', 'email').set(user.email, user.pseudo);
-    }
-    if (user.friendCode) {
-        getIndex(state, 'codeIndex', 'friendCode').set(user.friendCode, user.pseudo);
-    }
-}
-
-/**
- * Recherche un utilisateur par adresse électronique et vérifie sa valeur actuelle.
- * @param {object} state État du dépôt.
- * @param {string} email Adresse électronique recherchée.
- * @returns {object|null} Utilisateur correspondant, ou null.
- */
-function getByEmail(state, email) {
-    const pseudo = getIndex(state, 'emailIndex', 'email').get(email);
-    const user = pseudo ? get(state, pseudo) : null;
-
-    return user && user.email === email ? user : null;
-}
-
-/**
- * Recherche le pseudo associé à un code ami.
- * @param {object} state État du dépôt.
- * @param {string} code Code ami recherché.
- * @returns {string|undefined} Pseudo associé, s'il existe.
- */
-function getByFriendCode(state, code) {
-    return getIndex(state, 'codeIndex', 'friendCode').get(code);
-}
-
-/**
- * Vérifie la présence d'un code ami dans l'index.
- * @param {object} state État du dépôt.
- * @param {string} code Code ami recherché.
- * @returns {boolean} Présence du code.
- */
-function hasFriendCode(state, code) {
-    return getIndex(state, 'codeIndex', 'friendCode').has(code);
-}
-
-/**
- * Supprime le fichier d'un utilisateur.
- * @param {object} state État du dépôt.
- * @param {string} pseudo Pseudo de l'utilisateur.
- * @returns {void} Aucun résultat.
- */
-function deleteUser(state, pseudo) {
-    return rmSync(fileOf(state, pseudo));
-}
-
-/**
- * Assemble le dépôt JSON des utilisateurs.
- * @param {string} dataDir Dossier des données.
- * @returns {object} Fonctions du dépôt liées à son état.
- */
-export function createUserRepo(dataDir) {
-    const state = createState(dataDir);
-
-    return {
-        get: get.bind(null, state),
-        getByEmail: getByEmail.bind(null, state),
-        getByFriendCode: getByFriendCode.bind(null, state),
-        hasFriendCode: hasFriendCode.bind(null, state),
-        list: list.bind(null, state),
-        save: save.bind(null, state),
-        delete: deleteUser.bind(null, state),
-    };
 }

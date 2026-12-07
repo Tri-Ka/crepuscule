@@ -1,342 +1,256 @@
-// Lectures et actions de l'espace d'administration.
-import { keyOf } from '../domain/pseudo.mjs';
+// Espace admin : consulter les comptes et le journal, agir sur un compte (rôle, suspension, sessions,
+// mot de passe, gemmes, suppression). Chaque action est notée dans le journal avec le nom de l'admin.
+// Un admin ne peut ni se retirer le rôle, ni se suspendre, ni se supprimer (pour ne pas se fermer la porte).
 
-/**
- * Compare les résumés par dernière activité décroissante.
- * @param {object} first Premier résumé.
- * @param {object} second Second résumé.
- * @returns {number} Ordre des résumés.
- */
-function compareLastSeen(first, second) {
-    return String(second.lastSeen ?? '').localeCompare(String(first.lastSeen ?? ''));
-}
+import { isValidPassword, setPassword } from '../domain/password.mjs';
+import { samePseudo } from '../domain/pseudo.mjs';
+import { fail, ok } from '../domain/result.mjs';
+import { closeSessions } from '../domain/session.mjs';
+import { clip, toInteger } from '../domain/text.mjs';
 
-/**
- * Produit le résumé d'un compte.
- * @param {object} profile Service des profils.
- * @param {object} account Compte à résumer.
- * @returns {Promise<object>} Résumé du compte.
- */
-function summarize(profile, account) {
-    return profile.summary(account);
-}
+/** @typedef {import('../domain/types.mjs').User} User */
+/** @typedef {import('../domain/types.mjs').Session} Session */
+/** @typedef {import('../domain/types.mjs').ServiceResult} ServiceResult */
 
-/**
- * Indique si un compte est administrateur.
- * @param {object} account Compte à examiner.
- * @returns {boolean} Présence du rôle administrateur.
- */
-function isAdmin(account) {
-    return account.role === 'admin';
-}
+const MAX_GEMS = 99_999_999;
+const STATS_DAYS = 14;
+const EVENTS_PAGE_MAX = 100;
 
-/**
- * Indique si un compte est suspendu.
- * @param {object} account Compte à examiner.
- * @returns {boolean} Présence d'une suspension.
- */
-function isBanned(account) {
-    return Boolean(account.banned);
-}
-
-/**
- * Liste les résumés des comptes.
- * @param {object} deps Dépendances du service.
- * @returns {Promise<object>} Liste des utilisateurs.
- */
-async function users(deps) {
-    const accounts = await deps.repos.users.list();
-    const summaries = await Promise.all(accounts.map(summarize.bind(null, deps.profile)));
-    summaries.sort(compareLastSeen);
-
-    return { data: { users: summaries } };
-}
-
-/**
- * Lit le détail et les totaux d'un compte.
- * @param {object} deps Dépendances du service.
- * @param {string} pseudo Pseudo recherché.
- * @returns {Promise<object>} Détail ou erreur.
- */
-async function user(deps, pseudo) {
-    const account = await deps.repos.users.get(String(pseudo ?? ''));
-    if (!account) {
-        return { error: 'account_missing' };
+export class AdminService {
+    /**
+     * @param {object} deps
+     * @param {import('../repositories/index.mjs').Repos} deps.repos
+     * @param {import('./profile-service.mjs').ProfileService} deps.profiles
+     * @param {import('./stats-service.mjs').StatsService} deps.stats
+     * @param {import('./save-service.mjs').SaveService} deps.saves
+     */
+    constructor({ repos, profiles, stats, saves }) {
+        this.users = repos.users;
+        this.events = repos.events;
+        this.profiles = profiles;
+        this.stats = stats;
+        this.saves = saves;
     }
 
-    const detail = await deps.profile.detail(account);
-    const totals = await deps.repos.events.playerTotals(account.pseudo);
+    // ---------- consultation ----------
 
-    return { data: { user: detail, totals } };
-}
+    /** Tous les comptes, les plus récemment vus d'abord. */
+    async listUsers() {
+        const users = (await this.users.list()).map((user) => this.profiles.summary(user));
 
-/**
- * Recherche les événements correspondant aux paramètres.
- * @param {object} deps Dépendances du service.
- * @param {object} params Filtres et pagination.
- * @returns {Promise<object>} Événements trouvés.
- */
-async function events(deps, params) {
-    const type = params.type;
-    const data = await deps.repos.events.query({
-        pseudo: params.pseudo || undefined,
-        types: type ? type.split(',') : undefined,
-        offset: Math.max(0, Number(params.offset) || 0),
-        limit: Math.min(100, Math.max(1, Number(params.limit) || 10)),
-    });
+        users.sort((a, b) => String(b.lastSeen ?? '').localeCompare(String(a.lastSeen ?? '')));
 
-    return { data };
-}
-
-/**
- * Calcule les statistiques de l'administration.
- * @param {object} deps Dépendances du service.
- * @returns {Promise<object>} Statistiques des événements et des comptes.
- */
-async function stats(deps) {
-    const accounts = await deps.repos.users.list();
-    const eventStats = await deps.repos.events.stats(14);
-
-    return {
-        data: {
-            ...eventStats,
-            accounts: accounts.length,
-            admins: accounts.filter(isAdmin).length,
-            banned: accounts.filter(isBanned).length,
-        },
-    };
-}
-
-/**
- * Lit les statistiques de campagne.
- * @param {object} deps Dépendances du service.
- * @returns {Promise<object>} Statistiques des héros.
- */
-async function campaign(deps) {
-    return { data: { heroes: await deps.repos.events.campaignStats() } };
-}
-
-/**
- * Lit les statistiques des défis.
- * @param {object} deps Dépendances du service.
- * @returns {Promise<object>} Statistiques des défis.
- */
-async function challenges(deps) {
-    return { data: { challenges: await deps.repos.events.challengeStats() } };
-}
-
-/**
- * Journalise une action administrative.
- * @param {object} deps Dépendances du service.
- * @param {object} account Compte concerné.
- * @param {object} admin Administrateur auteur.
- * @param {string} action Action effectuée.
- * @param {object} extra Données supplémentaires.
- * @returns {Promise<void>} Fin de l'écriture du journal.
- */
-async function note(deps, account, admin, action, extra = {}) {
-    await deps.repos.events.log('admin', account.pseudo, { by: admin.pseudo, action, ...extra });
-}
-
-/**
- * Modifie le rôle d'un compte.
- * @param {object} deps Dépendances du service.
- * @param {object} account Compte concerné.
- * @param {object} admin Administrateur auteur.
- * @param {object} body Données de l'action.
- * @param {boolean} self Indique si le compte est celui de l'administrateur.
- * @returns {Promise<object|undefined>} Erreur éventuelle.
- */
-async function role(deps, account, admin, body, self) {
-    const newRole = body.role === 'admin' ? 'admin' : 'joueur';
-    if (self && newRole !== 'admin') {
-        return { error: 'self_role' };
+        return ok({ users });
     }
 
-    if (newRole === 'admin') {
-        account.role = 'admin';
-    } else {
-        delete account.role;
+    /**
+     * Fiche d'un compte et son bilan tiré du journal.
+     *
+     * @param {string} pseudo
+     * @returns {Promise<ServiceResult>}
+     */
+    async userDetail(pseudo) {
+        const user = await this.users.get(pseudo);
+        if (!user) {
+            return fail('account_missing');
+        }
+
+        return ok({ user: this.profiles.detail(user), totals: await this.stats.playerTotals(user.pseudo) });
     }
 
-    await deps.repos.users.save(account);
-    await note(deps, account, admin, 'rôle', { role: newRole });
+    /**
+     * Une page du journal (10 événements par défaut, 100 au plus).
+     *
+     * @param {{ type?: string|null, pseudo?: string|null, offset?: unknown, limit?: unknown }} filters
+     */
+    async listEvents({ type, pseudo, offset, limit }) {
+        const page = await this.events.query({
+            pseudo: pseudo || undefined,
+            types: type ? type.split(',') : undefined,
+            offset: Math.max(0, Number(offset) || 0),
+            limit: Math.min(EVENTS_PAGE_MAX, Math.max(1, Number(limit) || 10)),
+        });
+
+        return ok(page);
+    }
+
+    /** Tableau de bord : activité des 14 derniers jours, nombre de comptes, d'admins et de comptes suspendus. */
+    async dashboard() {
+        const users = await this.users.list();
+
+        return ok({
+            ...(await this.stats.recentActivity(STATS_DAYS)),
+            accounts: users.length,
+            admins: users.filter((user) => user.role === 'admin').length,
+            banned: users.filter((user) => user.banned).length,
+        });
+    }
+
+    async campaign() {
+        return ok({ heroes: await this.stats.campaign() });
+    }
+
+    async challenges() {
+        return ok({ challenges: await this.stats.challenges() });
+    }
+
+    // ---------- actions sur un compte ----------
+
+    /**
+     * Compte visé par une action, ou null s'il n'existe pas.
+     *
+     * @param {unknown} pseudo
+     * @returns {Promise<User|null>}
+     */
+    async target(pseudo) {
+        return this.users.get(String(pseudo ?? ''));
+    }
+
+    /**
+     * Donne ou retire le rôle admin.
+     *
+     * @param {Session} admin
+     * @param {User} user
+     * @param {{ role?: unknown }} input
+     */
+    async setRole(admin, user, { role }) {
+        const newRole = role === 'admin' ? 'admin' : 'joueur';
+
+        if (isSelf(admin, user) && newRole !== 'admin') {
+            return fail('self_role');
+        }
+
+        if (newRole === 'admin') {
+            user.role = 'admin';
+        } else {
+            delete user.role;
+        }
+
+        return this.#done(admin, user, 'rôle', { role: newRole });
+    }
+
+    /**
+     * Suspend un compte (toutes ses sessions sont fermées) ou le réactive.
+     *
+     * @param {Session} admin
+     * @param {User} user
+     * @param {{ banned?: unknown, reason?: unknown }} input
+     */
+    async setBanned(admin, user, { banned, reason }) {
+        if (isSelf(admin, user)) {
+            return fail('self_ban');
+        }
+
+        if (!banned) {
+            delete user.banned;
+            return this.#done(admin, user, 'réactivation', {});
+        }
+
+        const cleanReason = clip(reason, 200);
+        user.banned = { at: new Date().toISOString(), by: admin.user.pseudo, reason: cleanReason };
+        closeSessions(user);
+
+        return this.#done(admin, user, 'suspension', { reason: cleanReason });
+    }
+
+    /**
+     * Ferme toutes les sessions du compte (pour soi-même : toutes sauf celle en cours).
+     *
+     * @param {Session} admin
+     * @param {User} user
+     */
+    async kick(admin, user) {
+        closeSessions(user, isSelf(admin, user) ? admin.secret : undefined);
+
+        return this.#done(admin, user, 'déconnexion forcée', {});
+    }
+
+    /**
+     * Donne un nouveau mot de passe (les sessions du joueur sont fermées).
+     *
+     * @param {Session} admin
+     * @param {User} user
+     * @param {{ mdp?: unknown }} input
+     */
+    async resetPassword(admin, user, { mdp }) {
+        const password = String(mdp ?? '');
+
+        if (!isValidPassword(password)) {
+            return fail('password_invalid');
+        }
+
+        setPassword(user, password);
+        if (!isSelf(admin, user)) {
+            closeSessions(user);
+        }
+
+        return this.#done(admin, user, 'mot de passe', {});
+    }
+
+    /**
+     * Fixe le solde de gemmes. Les sessions du joueur sont fermées : il se reconnecte et recharge sa sauvegarde.
+     *
+     * @param {Session} admin
+     * @param {User} user
+     * @param {{ gems?: unknown }} input
+     */
+    async setGems(admin, user, { gems }) {
+        const amount = toInteger(gems);
+
+        if (amount === null || amount < 0 || amount > MAX_GEMS) {
+            return fail('gems_invalid');
+        }
+
+        const change = this.saves.setGems(user, amount);
+        if (!change) {
+            return fail('no_save');
+        }
+
+        if (!isSelf(admin, user)) {
+            closeSessions(user);
+        }
+
+        return this.#done(admin, user, 'gemmes', { before: change.before, after: amount });
+    }
+
+    /**
+     * Supprime un compte.
+     *
+     * @param {Session} admin
+     * @param {User} user
+     */
+    async deleteAccount(admin, user) {
+        if (isSelf(admin, user)) {
+            return fail('self_delete');
+        }
+
+        await this.users.delete(user.pseudo);
+        this.#note(admin, user, 'suppression', {});
+
+        return ok({ ok: true });
+    }
+
+    // ---------- aides internes ----------
+
+    /** Enregistre le compte modifié, note l'action, renvoie le nouveau résumé du compte. */
+    async #done(admin, user, action, details) {
+        await this.users.save(user);
+        this.#note(admin, user, action, details);
+
+        return ok({ ok: true, user: this.profiles.summary(user) });
+    }
+
+    #note(admin, user, action, details) {
+        this.events.log('admin', user.pseudo, { by: admin.user.pseudo, action, ...details });
+    }
 }
 
 /**
- * Suspend ou réactive un compte.
- * @param {object} deps Dépendances du service.
- * @param {object} account Compte concerné.
- * @param {object} admin Administrateur auteur.
- * @param {object} body Données de l'action.
- * @param {boolean} self Indique si le compte est celui de l'administrateur.
- * @returns {Promise<object|undefined>} Erreur éventuelle.
+ * L'admin agit-il sur son propre compte ?
+ *
+ * @param {Session} admin
+ * @param {User} user
  */
-async function ban(deps, account, admin, body, self) {
-    if (self) {
-        return { error: 'self_ban' };
-    }
-
-    const reason = String(body.reason ?? '').slice(0, 200);
-    if (body.banned) {
-        account.banned = { at: new Date().toISOString(), by: admin.pseudo, reason };
-        account.tokens = [];
-    } else {
-        delete account.banned;
-    }
-
-    await deps.repos.users.save(account);
-    await note(deps, account, admin, body.banned ? 'suspension' : 'réactivation', body.banned ? { reason } : {});
-}
-
-/**
- * Vérifie si un jeton correspond à l'autorisation courante.
- * @param {string} authorization Autorisation courante.
- * @param {object} token Jeton à examiner.
- * @returns {boolean|undefined} Résultat de la vérification.
- */
-function matchesAuthorization(authorization, token) {
-    return authorization?.endsWith(token.t);
-}
-
-/**
- * Déconnecte les sessions d'un compte.
- * @param {object} deps Dépendances du service.
- * @param {object} account Compte concerné.
- * @param {object} admin Administrateur auteur.
- * @param {object} body Données de l'action.
- * @param {boolean} self Indique si le compte est celui de l'administrateur.
- * @param {string} authorization Autorisation courante.
- * @returns {Promise<void>} Fin de l'action.
- */
-async function kick(deps, account, admin, body, self, authorization) {
-    account.tokens = self ? (account.tokens ?? []).filter(matchesAuthorization.bind(null, authorization)) : [];
-
-    await deps.repos.users.save(account);
-    await note(deps, account, admin, 'déconnexion forcée');
-}
-
-/**
- * Réinitialise le mot de passe d'un compte.
- * @param {object} deps Dépendances du service.
- * @param {object} account Compte concerné.
- * @param {object} admin Administrateur auteur.
- * @param {object} body Données de l'action.
- * @param {boolean} self Indique si le compte est celui de l'administrateur.
- * @returns {Promise<object|undefined>} Erreur éventuelle.
- */
-async function password(deps, account, admin, body, self) {
-    const passwordValue = String(body.mdp ?? '');
-    if (!(await deps.auth.validPassword(passwordValue))) {
-        return { error: 'password_invalid' };
-    }
-
-    await deps.auth.setPassword(account, passwordValue);
-    if (!self) {
-        account.tokens = [];
-    }
-
-    await deps.repos.users.save(account);
-    await note(deps, account, admin, 'mot de passe');
-}
-
-/**
- * Modifie le nombre de gemmes d'un compte.
- * @param {object} deps Dépendances du service.
- * @param {object} account Compte concerné.
- * @param {object} admin Administrateur auteur.
- * @param {object} body Données de l'action.
- * @param {boolean} self Indique si le compte est celui de l'administrateur.
- * @returns {Promise<object|undefined>} Erreur éventuelle.
- */
-async function gems(deps, account, admin, body, self) {
-    const value = Number(body.gems);
-    const amount = Number.isFinite(value) ? Math.round(value) : null;
-    if (amount === null || amount < 0 || amount > 99_999_999) {
-        return { error: 'gems_invalid' };
-    }
-
-    const result = await deps.save.setGems(account, amount, self);
-    if (result.error) {
-        return { error: 'no_save' };
-    }
-
-    await note(deps, account, admin, 'gemmes', { before: result.before, after: amount });
-}
-
-/**
- * Supprime un compte.
- * @param {object} deps Dépendances du service.
- * @param {object} account Compte concerné.
- * @param {object} admin Administrateur auteur.
- * @param {object} body Données de l'action.
- * @param {boolean} self Indique si le compte est celui de l'administrateur.
- * @returns {Promise<object>} Confirmation ou erreur.
- */
-async function remove(deps, account, admin, body, self) {
-    if (self) {
-        return { error: 'self_delete' };
-    }
-
-    await deps.repos.users.delete(account.pseudo);
-    await note(deps, account, admin, 'suppression');
-
-    return { data: { ok: true } };
-}
-
-/**
- * Signale une action administrative inconnue.
- * @returns {object} Code d'erreur.
- */
-function unknown() {
-    return { error: 'unknown' };
-}
-
-/**
- * Applique une action à un compte et prépare sa réponse.
- * @param {object} deps Dépendances du service.
- * @param {Function} operation Action à appliquer.
- * @param {object} admin Administrateur auteur.
- * @param {object} body Données de l'action.
- * @param {string} authorization Autorisation courante.
- * @returns {Promise<object>} Résultat de l'action.
- */
-async function apply(deps, operation, admin, body, authorization) {
-    const account = await deps.repos.users.get(String(body.pseudo ?? ''));
-    if (!account) {
-        return { error: 'account_missing' };
-    }
-
-    const self = keyOf(account.pseudo) === keyOf(admin.pseudo);
-    const result = await operation(deps, account, admin, body, self, authorization);
-    if (result?.error || result?.data) {
-        return result;
-    }
-
-    return { data: { ok: true, user: await deps.profile.summary(account) } };
-}
-
-/**
- * Crée le service d'administration.
- * @param {object} deps Dépôts et services nécessaires.
- * @returns {object} Méthodes de lecture et d'administration.
- */
-export function createAdminService({ repos, profile, save, auth }) {
-    const deps = { repos, profile, save, auth };
-
-    return {
-        users: users.bind(null, deps),
-        user: user.bind(null, deps),
-        events: events.bind(null, deps),
-        stats: stats.bind(null, deps),
-        campaign: campaign.bind(null, deps),
-        challenges: challenges.bind(null, deps),
-        setRole: apply.bind(null, deps, role),
-        ban: apply.bind(null, deps, ban),
-        kick: apply.bind(null, deps, kick),
-        resetPassword: apply.bind(null, deps, password),
-        setGems: apply.bind(null, deps, gems),
-        deleteAccount: apply.bind(null, deps, remove),
-        unknown: apply.bind(null, deps, unknown),
-    };
+function isSelf(admin, user) {
+    return samePseudo(admin.user.pseudo, user.pseudo);
 }

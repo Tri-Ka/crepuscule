@@ -1,10 +1,12 @@
-// Distribution des fichiers statiques et cache des versions compressées.
-import zlib from 'node:zlib';
+// Fichiers du jeu (dist/) : ETag pour éviter de retélécharger, texte compressé en brotli ou gzip.
+// Les versions compressées sont gardées en mémoire tant que le fichier ne change pas (200 au plus).
+
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { DIST } from '../config.mjs';
 
-const MIME = {
+const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript',
     '.css': 'text/css',
@@ -19,153 +21,132 @@ const MIME = {
     '.ogg': 'audio/ogg',
     '.woff2': 'font/woff2',
 };
+
 const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt', '.webmanifest']);
-const ZCACHE = new Map();
+const MIN_COMPRESS_BYTES = 1024;
+const CACHE_MAX_ENTRIES = 200;
+
+/** Versions compressées : « fichier|algorithme » → { etag, body }. Le plus ancien sort en premier. */
+const compressedCache = new Map();
 
 /**
- * Compresse le contenu avec l'algorithme demandé.
- * @param {Buffer} content Contenu du fichier.
- * @param {string} algorithm Algorithme de compression.
- * @returns {Buffer} Contenu compressé.
+ * Sert un fichier de dist/.
+ *
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {string} urlPath
  */
-function compressContent(content, algorithm) {
-    if (algorithm === 'br') {
-        return zlib.brotliCompressSync(content, {
-            params: {
-                [zlib.constants.BROTLI_PARAM_QUALITY]: 9,
-                [zlib.constants.BROTLI_PARAM_SIZE_HINT]: content.length,
-            },
-        });
+export function serveStatic(req, res, urlPath) {
+    const file = resolveFile(urlPath);
+
+    if (!file) {
+        res.writeHead(404);
+        return res.end('Introuvable');
     }
 
-    return zlib.gzipSync(content, { level: 9 });
+    const extension = path.extname(file).toLowerCase();
+    const size = statSync(file).size;
+    const etag = etagOf(file);
+    const headers = headersFor(extension, etag);
+
+    if (req.headers['if-none-match'] === etag) {
+        res.writeHead(304, headers);
+        return res.end();
+    }
+
+    const algorithm = acceptedEncoding(req);
+
+    if (algorithm && COMPRESSIBLE.has(extension) && size > MIN_COMPRESS_BYTES) {
+        const body = compressed(file, algorithm, etag);
+        res.writeHead(200, { ...headers, 'Content-Encoding': algorithm, 'Content-Length': body.length });
+        return res.end(body);
+    }
+
+    res.writeHead(200, { ...headers, 'Content-Length': size });
+    createReadStream(file).pipe(res);
 }
 
 /**
- * Obtient une version compressée et actualise son entrée dans le cache.
- * @param {string} file Chemin du fichier.
- * @param {string} algorithm Algorithme de compression.
- * @param {string} etag Version du fichier.
- * @returns {Buffer} Contenu compressé.
- */
-function compressedFile(file, algorithm, etag) {
-    const key = `${file}|${algorithm}`;
-    let entry = ZCACHE.get(key);
-
-    if (!entry || entry.etag !== etag) {
-        const content = readFileSync(file);
-        const body = compressContent(content, algorithm);
-        ZCACHE.delete(key);
-        entry = { etag, body };
-        ZCACHE.set(key, entry);
-        if (ZCACHE.size > 200) {
-            ZCACHE.delete(ZCACHE.keys().next().value);
-        }
-    }
-
-    ZCACHE.delete(key);
-    ZCACHE.set(key, entry);
-    return entry.body;
-}
-
-/**
- * Résout le chemin demandé en prenant en charge les pages HTML implicites.
- * @param {string} urlPath Chemin demandé.
- * @returns {string} Chemin normalisé du fichier.
+ * Fichier demandé dans dist/, ou null s'il n'existe pas ou sort de dist/.
+ * Les adresses courtes (/regles, /admin) mènent à la page .html du même nom.
+ *
+ * @param {string} urlPath
+ * @returns {string|null}
  */
 function resolveFile(urlPath) {
-    let relativePath = decodeURIComponent(urlPath.split('?')[0]);
+    let relative = decodeURIComponent(urlPath.split('?')[0]);
 
-    if (relativePath === '/' || relativePath === '') {
-        relativePath = '/index.html';
+    if (relative === '/' || relative === '') {
+        relative = '/index.html';
     }
-    if (/^\/[a-z-]+$/.test(relativePath) && existsSync(path.join(DIST, `${relativePath}.html`))) {
-        relativePath = `${relativePath}.html`;
+    if (/^\/[a-z-]+$/.test(relative) && existsSync(path.join(DIST, `${relative}.html`))) {
+        relative = `${relative}.html`;
     }
 
-    return path.normalize(path.join(DIST, relativePath));
+    const file = path.normalize(path.join(DIST, relative));
+    const isServable = file.startsWith(DIST) && existsSync(file) && statSync(file).isFile();
+
+    return isServable ? file : null;
 }
 
-/**
- * Construit les en-têtes communs aux réponses pour un fichier.
- * @param {string} extension Extension du fichier.
- * @param {string} etag Version du fichier.
- * @returns {object} En-têtes HTTP.
- */
-function createHeaders(extension, etag) {
+/** Version d'un fichier : taille et date de modification. */
+function etagOf(file) {
+    const stats = statSync(file);
+
+    return `"${stats.size.toString(36)}-${Math.floor(stats.mtimeMs).toString(36)}"`;
+}
+
+/** En-têtes communs : les pages sont revalidées à chaque fois, le reste est gardé une semaine. */
+function headersFor(extension, etag) {
     return {
-        'Content-Type': MIME[extension] ?? 'application/octet-stream',
+        'Content-Type': MIME_TYPES[extension] ?? 'application/octet-stream',
         'Cache-Control': extension === '.html' ? 'no-cache' : 'public, max-age=604800',
         ETag: etag,
         Vary: 'Accept-Encoding',
     };
 }
 
-/**
- * Choisit l'algorithme accepté par la requête.
- * @param {object} request Requête HTTP.
- * @returns {string} Algorithme choisi ou chaîne vide.
- */
-function selectEncoding(request) {
-    const encoding = String(request.headers['accept-encoding'] ?? '');
+/** Compression acceptée par le navigateur : 'br', 'gzip' ou ''. */
+function acceptedEncoding(req) {
+    const accepted = String(req.headers['accept-encoding'] ?? '');
 
-    if (/\bbr\b/.test(encoding)) {
+    if (/\bbr\b/.test(accepted)) {
         return 'br';
     }
-    if (/\bgzip\b/.test(encoding)) {
-        return 'gzip';
-    }
 
-    return '';
+    return /\bgzip\b/.test(accepted) ? 'gzip' : '';
 }
 
-/**
- * Envoie le contenu du fichier, compressé lorsque les conditions le permettent.
- * @param {object} response Réponse HTTP.
- * @param {string} file Chemin du fichier.
- * @param {string} extension Extension du fichier.
- * @param {object} stats Statistiques du fichier.
- * @param {string} etag Version du fichier.
- * @param {object} headers En-têtes HTTP communs.
- * @param {string} algorithm Algorithme accepté par le client.
- * @returns {object|undefined} Résultat de la réponse si elle est terminée.
- */
-function sendFile(response, file, extension, stats, etag, headers, algorithm) {
-    if (algorithm && COMPRESSIBLE.has(extension) && stats.size > 1024) {
-        const body = compressedFile(file, algorithm, etag);
-        response.writeHead(200, { ...headers, 'Content-Encoding': algorithm, 'Content-Length': body.length });
-        return response.end(body);
+/** Version compressée du fichier, prise dans le cache ou calculée. */
+function compressed(file, algorithm, etag) {
+    const key = `${file}|${algorithm}`;
+    const cached = compressedCache.get(key);
+
+    if (cached && cached.etag === etag) {
+        return cached.body;
     }
 
-    response.writeHead(200, { ...headers, 'Content-Length': stats.size });
-    createReadStream(file).pipe(response);
+    const body = compress(readFileSync(file), algorithm);
+
+    compressedCache.delete(key);
+    compressedCache.set(key, { etag, body });
+
+    if (compressedCache.size > CACHE_MAX_ENTRIES) {
+        compressedCache.delete(compressedCache.keys().next().value);
+    }
+
+    return body;
 }
 
-/**
- * Sert un fichier statique, éventuellement compressé.
- * @param {object} request Requête HTTP.
- * @param {object} response Réponse HTTP.
- * @param {string} urlPath Chemin demandé.
- * @returns {object|undefined} Résultat de la réponse si elle est terminée.
- */
-export function serveStatic(request, response, urlPath) {
-    const file = resolveFile(urlPath);
-
-    if (!file.startsWith(DIST) || !existsSync(file) || !statSync(file).isFile()) {
-        response.writeHead(404);
-        return response.end('Introuvable');
+function compress(content, algorithm) {
+    if (algorithm === 'gzip') {
+        return zlib.gzipSync(content, { level: 9 });
     }
 
-    const extension = path.extname(file).toLowerCase();
-    const stats = statSync(file);
-    const etag = `"${stats.size.toString(36)}-${Math.floor(stats.mtimeMs).toString(36)}"`;
-    const headers = createHeaders(extension, etag);
-
-    if (request.headers['if-none-match'] === etag) {
-        response.writeHead(304, headers);
-        return response.end();
-    }
-
-    const algorithm = selectEncoding(request);
-    return sendFile(response, file, extension, stats, etag, headers, algorithm);
+    return zlib.brotliCompressSync(content, {
+        params: {
+            [zlib.constants.BROTLI_PARAM_QUALITY]: 9,
+            [zlib.constants.BROTLI_PARAM_SIZE_HINT]: content.length,
+        },
+    });
 }
