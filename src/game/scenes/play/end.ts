@@ -518,7 +518,7 @@ export const endMethods = {
                       this.scene.start('campagne', {
                           stories: true,
                           storyList: true,
-                          storyFaction: storyForChapter(this.start.campaign)?.faction,
+                          storyId: storyForChapter(this.start.campaign)?.id,
                       }),
                   won,
               )

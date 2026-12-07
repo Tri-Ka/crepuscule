@@ -1,4 +1,8 @@
-// Histoires indépendantes : ajouter une entrée par faction et ses chapitres ici.
+// Histoires de faction, indépendantes de la campagne. Un peuple peut en avoir plusieurs : chacune a son identifiant
+// (la première porte le nom du peuple, les suivantes un autre, ex. « humains_2 »), qui préfixe ses chapitres et ses
+// illustrations (hist_humains_2_1, couv_hist_humains_2…). Pour en ajouter une : un fichier story-<nom>.ts écrit avec
+// story({ id: 'humains_2', faction: 'humains', … }), puis STORIES.humains_2 = … plus bas. Elle apparaît d'elle-même
+// dans Campagne → Campagnes de faction → son peuple.
 import type { Hero } from '../heroes.ts';
 import { L } from '../i18n.ts';
 import type { Faction } from '../types.ts';
@@ -26,6 +30,11 @@ export interface StoryChapter {
     trophy: string;
 }
 export interface FactionStory {
+    /**
+     * Identifiant de l'histoire : préfixe de ses chapitres et de ses illustrations (hist_<id>_ch1, couv_hist_<id>…).
+     * La première histoire d'un peuple porte le nom du peuple (« humains ») ; les suivantes un autre (« humains_2 »).
+     */
+    id: string;
     faction: Faction;
     title: string;
     pitch: string;
@@ -352,8 +361,10 @@ const chapters: StoryChapter[] = [
         ),
     },
 ];
-export const STORIES: Partial<Record<Faction, FactionStory>> = {
+/** Toutes les histoires, par identifiant (un peuple peut en avoir plusieurs). */
+export const STORIES: Record<string, FactionStory> = {
     humains: {
+        id: 'humains',
         faction: 'humains',
         title: L('Le Siège de Hautemure', 'The Siege of Hautemure'),
         pitch: L(
@@ -728,6 +739,7 @@ const orcChapters: StoryChapter[] = [
     },
 ];
 STORIES.orcs = {
+    id: 'orcs',
     faction: 'orcs',
     title: L('La Couronne brisée', 'The Broken Crown'),
     pitch: L(
@@ -1094,6 +1106,7 @@ const skeletonChapters: StoryChapter[] = [
     },
 ];
 STORIES.squelettes = {
+    id: 'squelettes',
     faction: 'squelettes',
     title: L('Le Serment des tombes', 'The Oath of Graves'),
     pitch: L(
@@ -1470,6 +1483,7 @@ const elfChapters: StoryChapter[] = [
     },
 ];
 STORIES.elfes = {
+    id: 'elfes',
     faction: 'elfes',
     title: L('La Prison de lune', 'The Moon Prison'),
     pitch: L(
@@ -1849,6 +1863,7 @@ const dwarfChapters: StoryChapter[] = [
     },
 ];
 STORIES.nains = {
+    id: 'nains',
     faction: 'nains',
     title: L('Les Profondeurs', 'The Deeps'),
     pitch: L(
@@ -1912,8 +1927,18 @@ STORIES.fees = QUEEN_BENEATH;
 STORIES.sauriens = WAKING_VOLCANO;
 STORIES.dragons = LAST_EGG;
 
-export const allStories = () => Object.values(STORIES).filter((s): s is FactionStory => !!s);
-// une illustration par page d'épilogue : hist_<faction>_epilogue, puis _epilogue2, _epilogue3
+export const allStories = () => Object.values(STORIES);
+
+/** Histoires d'un peuple, dans l'ordre où elles ont été ajoutées (la première porte le nom du peuple). */
+export const storiesOf = (faction: Faction) => allStories().filter((story) => story.faction === faction);
+
+/** Chapitres gagnés sur l'ensemble des histoires données, et leur nombre total. */
+export function storiesProgress(stories: FactionStory[]): { won: number; total: number } {
+    const chapters = stories.flatMap((story) => story.chapters);
+    return { won: chapters.filter((chapter) => storyWon(chapter.id)).length, total: chapters.length };
+}
+
+// une illustration par page d'épilogue : hist_<id>_epilogue, puis _epilogue2, _epilogue3
 for (const st of allStories())
     st.epilogue.forEach((l, i) => {
         if (i && l.img && !/\d$/.test(l.img)) l.img = `${l.img}${i + 1}`;
@@ -1922,9 +1947,9 @@ export const storyForChapter = (id?: string) => allStories().find((s) => s.chapt
 export const storyChapter = (id?: string) => storyForChapter(id)?.chapters.find((c) => c.id === id);
 
 /** Un personnage affronté dans le récit reste un adversaire sous ses autres formes jouables. */
-/** Héros jouables dans l'histoire de ce peuple quand le récit est écrit pour eux (dialogues à leur nom) ou qu'un héros du peuple
+/** Héros jouables dans une histoire (par identifiant) quand le récit est écrit pour eux (dialogues à leur nom) ou qu'un héros du peuple
  *  y tient un autre rôle (Titania enlevée, Durgan roi des Nains) ; les autres histoires acceptent tout héros du peuple non adversaire. */
-const STORY_HEROES: Partial<Record<Faction, string[]>> = {
+const STORY_HEROES: Record<string, string[]> = {
     humains: ['h_brandon'], // « Sire Brandon » est le messager de Hautemure
     orcs: ['o_grok'], // le Khan Grok mène la horde
     pirates: ['pi_barbe_grise', 'pi_malo'], // Barbe-Grise vole le Fend-Marée ; Malo (débloqué en fin d'histoire) l'accompagne
@@ -1932,7 +1957,7 @@ const STORY_HEROES: Partial<Record<Faction, string[]>> = {
     nains: ['na_brunhilde', 'na_helga', 'na_runa'], // Durgan est le roi, personnage du récit
 };
 export const storyHeroAllowed = (story: FactionStory, heroId: string) =>
-    !STORY_HEROES[story.faction] || STORY_HEROES[story.faction]!.includes(heroId);
+    !STORY_HEROES[story.id] || STORY_HEROES[story.id].includes(heroId);
 
 export function isStoryOpponent(story: FactionStory, heroId: string): boolean {
     const characterId = heroId === 'h_varn_repenti' ? 'h_varn' : heroId;

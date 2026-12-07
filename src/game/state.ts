@@ -27,7 +27,7 @@ export const state = {
     /** Mode choisi dans « Jouer » : solo (contre l'ordinateur), campagne, multijoueur. */
     mode: 'solo' as 'solo' | 'campagne' | 'multi' | 'defi',
     /** Éditeur de deck ouvert depuis le choix de deck d'un chapitre d'histoire : on y revient (← ou « Affronter »). */
-    storyReturn: null as null | { faction: Faction; chapter: number },
+    storyReturn: null as null | { faction: Faction; story: string; chapter: number },
     /** Campagne : héros adverse choisi sur la feuille de campagne. */
     campaign: '' as string,
     rng: mulberry32((Date.now() ^ 0x5bd1e995) >>> 0),

@@ -12,6 +12,8 @@ import { state, loadBook, selectDeck, deckPlayable, pickHero } from '../state.ts
 import {
     STORIES,
     allStories,
+    storiesOf,
+    storiesProgress,
     heroUnlocked,
     isStoryOpponent,
     storyHeroAllowed,
@@ -222,6 +224,21 @@ function greyed(im: Phaser.GameObjects.Image) {
     }
 }
 
+/** Un livre fermé de la rangée de choix (campagne, peuple ou histoire). */
+type ShelfBook = {
+    title: string;
+    /** Illustration de couverture, et sa hauteur de cadrage (0 : haut, 1 : bas). */
+    img: string;
+    fy: number;
+    emblems: string[];
+    /** Progression en %. */
+    pct: number;
+    done: boolean;
+    go: () => void;
+    /** Pas encore disponible : livre grisé « Bientôt », sans clic. */
+    soon?: boolean;
+};
+
 export class CampaignScene extends Phaser.Scene {
     constructor() {
         super('campagne');
@@ -233,18 +250,27 @@ export class CampaignScene extends Phaser.Scene {
     private camp: CampId | null = null;
     private stories = false;
     private storyList = false;
-    private storyFaction: Faction = 'humains';
+    /** Page des peuples (campagnes de faction). */
+    private factionShelf = false;
+    /** Page des histoires de ce peuple. */
+    private storyShelf: Faction | null = null;
+    /** Histoire de faction ouverte (identifiant dans STORIES). */
+    private storyId = 'humains';
     init(data: {
         camp?: CampId;
         faction?: Faction;
         pick?: boolean;
         stories?: boolean;
         storyList?: boolean;
-        storyFaction?: Faction;
+        storyId?: string;
         storyDeck?: number;
+        factionShelf?: boolean;
+        storyShelf?: Faction;
     }) {
+        this.factionShelf = !!data?.factionShelf;
+        this.storyShelf = data?.storyShelf ?? null;
         this.reopenDeck = data?.storyDeck ?? null;
-        this.storyFaction = data?.storyFaction ?? 'humains';
+        this.storyId = data?.storyId && STORIES[data.storyId] ? data.storyId : 'humains';
         this.stories = !!data?.stories;
         this.storyList = !!data?.storyList;
         this.faction = data?.faction ?? null;
@@ -279,31 +305,31 @@ export class CampaignScene extends Phaser.Scene {
                   'ch3',
                   'ch4',
                   'ch5',
-              ].map((k) => `hist_${this.storyFaction}_${k}`)
+              ].map((k) => `hist_${this.storyId}_${k}`)
             : [];
         if (!this.stories && this.camp)
             keys.push(...STORY_KEYS().filter((k) => !k.startsWith('hist_') && !k.startsWith('couv_hist_')));
-        keys.push(...allStories().map((s) => `couv_hist_${s.faction}`));
+        keys.push(...allStories().map((s) => `couv_hist_${s.id}`));
         for (const k of keys)
             if (!this.textures.exists(k) && hasArt(k)) this.load.image(k, `${k}.webp${v ? `?v=${v}` : ''}`);
         if (this.stories)
-            for (const c of STORIES[this.storyFaction]?.chapters ?? [])
+            for (const c of STORIES[this.storyId].chapters)
                 if (c.reward.card && !this.textures.exists(c.reward.card) && hasArt(c.reward.card))
                     this.load.image(c.reward.card, `${c.reward.card}.webp${v ? `?v=${v}` : ''}`);
         // portraits des adversaires (cartes de chapitre, fiche) : pas toujours arrivés quand on entre directement ici
         if (this.stories)
-            for (const c of STORIES[this.storyFaction]?.chapters ?? [])
+            for (const c of STORIES[this.storyId].chapters)
                 for (const k of [`avatar_${c.foe}`, `heros_${c.foe}`])
                     if (!this.textures.exists(k) && !/^(avatar|heros)_(h_varn_repenti|o_chamane_cendres)$/.test(k))
                         this.load.image(k, `${k}.webp${v ? `?v=${v}` : ''}`);
-        if (this.stories) loadLazy(this, [`cadre_heros_${this.storyFaction}`]);
+        if (this.stories) loadLazy(this, [`cadre_heros_${STORIES[this.storyId].faction}`]);
         loadLazy(this, [
             ...FACTIONS.flatMap((f) => [`carte_${f.id}`, `faction_${f.id}`]),
             'fond_campagne',
             'fond_eclipse',
             'couv_camp1',
             'couv_camp2',
-            ...allStories().map((s) => `couv_hist_${s.faction}`),
+            ...allStories().map((s) => `couv_hist_${s.id}`),
         ]); // téléphone
     }
 
@@ -314,6 +340,14 @@ export class CampaignScene extends Phaser.Scene {
         this.cameras.main.fadeIn(220, 5, 6, 10);
         if (this.stories) {
             this.storyView();
+            return;
+        }
+        if (this.storyShelf) {
+            this.factionStoriesView(this.storyShelf);
+            return;
+        }
+        if (this.factionShelf) {
+            this.factionsView();
             return;
         }
         if (!this.camp) {
@@ -454,29 +488,14 @@ export class CampaignScene extends Phaser.Scene {
         return k;
     }
 
+    /** Choix de la campagne : les deux campagnes générales, puis un livre qui mène aux campagnes de faction. */
     private pickView() {
-        cover(this, this.textures.exists('fond_campagne') ? 'fond_campagne' : 'fond_menu');
-        this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.5).setDepth(-9);
-        roundButton(this, 80, HEAD_Y, '←', () => this.scene.start('modes')).setDepth(45);
-        optionsButtons(this, W - 80, HEAD_Y);
-        header(this, { title: L('Choisis ta campagne', 'Pick your campaign') });
-        type Entry = {
-            title: string;
-            img: string;
-            fy: number;
-            emblems: string[];
-            pct: number;
-            done: boolean;
-            go: () => void;
-            soon?: boolean;
-        };
-        const entries: Entry[] = [];
-        ([1, 2] as CampId[]).forEach((camp) => {
+        const entries: ShelfBook[] = ([1, 2] as CampId[]).map((camp) => {
             const C = CAMPS[camp],
                 nb = beatenCount(camp),
                 tot = C.foes.length,
                 done = isBeaten(C.boss.hero);
-            entries.push({
+            return {
                 title: camp === 1 ? L('Crépuscule', 'Twilight') : L('Les Éclats', 'The Shards'),
                 img: camp === 1 ? 'couv_camp1' : 'couv_camp2',
                 fy: camp === 1 ? 0.15 : 0.35,
@@ -484,37 +503,78 @@ export class CampaignScene extends Phaser.Scene {
                 pct: Math.floor((100 * (nb + (done ? 1 : 0))) / (tot + 1)),
                 done,
                 go: () => this.scene.restart({ camp }),
-            });
+            };
         });
-        allStories().forEach((story) => {
-            const n = story.chapters.filter((c) => storyWon(c.id)).length;
-            entries.push({
-                title: story.title,
-                img:
-                    [`couv_hist_${story.faction}`, `hist_${story.faction}_intro1`].find((k) =>
-                        this.textures.exists(k),
-                    ) ?? 'mode_campagne',
-                fy: 0.4,
-                emblems: [`i_embleme_${story.faction}`],
-                pct: Math.floor((100 * n) / story.chapters.length),
-                done: n === story.chapters.length,
-                go: () => this.scene.restart({ stories: true, storyList: true, storyFaction: story.faction }),
-            });
+
+        const told = FACTIONS.filter((fi) => storiesOf(fi.id).length);
+        const all = storiesProgress(allStories());
+        entries.push({
+            title: L('Campagnes de faction', 'Faction campaigns'),
+            img: ['couv_hist_humains', 'mode_campagne'].find((k) => this.textures.exists(k)) ?? 'mode_campagne',
+            fy: 0.4,
+            emblems: told.map((fi) => `i_embleme_${fi.id}`),
+            pct: Math.floor((100 * all.won) / Math.max(1, all.total)),
+            done: all.won === all.total,
+            go: () => this.scene.restart({ factionShelf: true }),
         });
-        // factions sans campagne pour l'instant : un livre grisé, fermé (« Bientôt »)
-        const told = new Set(allStories().map((st) => st.faction));
-        FACTIONS.filter((fi) => !told.has(fi.id)).forEach((fi) =>
-            entries.push({
+
+        this.shelf(L('Choisis ta campagne', 'Pick your campaign'), entries, () => this.scene.start('modes'));
+    }
+
+    /** Campagnes de faction : un livre par peuple (grisé « Bientôt » tant qu'il n'a pas d'histoire). */
+    private factionsView() {
+        const entries = FACTIONS.map((fi): ShelfBook => {
+            const stories = storiesOf(fi.id),
+                { won, total } = storiesProgress(stories);
+            return {
                 title: fi.name,
                 img: [`faction_${fi.id}`, 'mode_campagne'].find((k) => this.textures.exists(k)) ?? 'mode_campagne',
                 fy: 0.3,
                 emblems: [`i_embleme_${fi.id}`],
-                pct: 0,
-                done: false,
-                go: () => {},
-                soon: true,
-            }),
-        );
+                pct: total ? Math.floor((100 * won) / total) : 0,
+                done: total > 0 && won === total,
+                go: () => this.scene.restart({ storyShelf: fi.id }),
+                soon: !stories.length,
+            };
+        });
+
+        this.shelf(L('Campagnes de faction', 'Faction campaigns'), entries, () => this.scene.restart({ pick: true }));
+    }
+
+    /** Les histoires d'un peuple : un livre par histoire, qui s'ouvre sur son prologue. */
+    private factionStoriesView(f: Faction) {
+        const entries = storiesOf(f).map((story): ShelfBook => {
+            const { won, total } = storiesProgress([story]);
+            return {
+                title: story.title,
+                img:
+                    [`couv_hist_${story.id}`, `hist_${story.id}_intro1`].find((k) => this.textures.exists(k)) ??
+                    'mode_campagne',
+                fy: 0.4,
+                emblems: [`i_embleme_${f}`],
+                pct: Math.floor((100 * won) / total),
+                done: won === total,
+                go: () => this.scene.restart({ stories: true, storyList: true, storyId: story.id }),
+            };
+        });
+
+        this.shelf(FACTION[f].name, entries, () => this.scene.restart({ factionShelf: true }));
+    }
+
+    /**
+     * Rangée de livres fermés (en paysage, défilant de gauche à droite ; en portrait, une liste) : couverture, titre
+     * gravé, emblèmes et progression. Cliquer un livre le fait venir au centre, puis lance `go`.
+     *
+     * @param title    Titre de la page.
+     * @param entries  Les livres, dans l'ordre.
+     * @param back     Bouton ← (page précédente).
+     */
+    private shelf(title: string, entries: ShelfBook[], back: () => void) {
+        cover(this, this.textures.exists('fond_campagne') ? 'fond_campagne' : 'fond_menu');
+        this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.5).setDepth(-9);
+        roundButton(this, 80, HEAD_Y, '←', back).setDepth(45);
+        optionsButtons(this, W - 80, HEAD_Y);
+        header(this, { title });
 
         // géométrie : livre_ferme (rapport ~0,73) ; zones de la couverture en fractions de l'image (art/ui/livre_ferme)
         const ASP = (() => {
@@ -627,7 +687,7 @@ export class CampaignScene extends Phaser.Scene {
             fit(t, PLATE.w * bw, PLATE.h * bh, 44, 16);
             items.push(t);
             titles.push(t);
-            const es = Math.min(54, (FOOT.w * bw) / 6 - 8),
+            const es = Math.min(54, (FOOT.w * bw) / Math.max(6, e.emblems.length) - 8),
                 ey = ry(FOOT.y) + es / 2 + 4;
             e.emblems.forEach((k, j) => {
                 if (this.textures.exists(k)) {
@@ -743,7 +803,7 @@ export class CampaignScene extends Phaser.Scene {
     private reopenDeck: number | null = null;
 
     private storyView() {
-        const story = STORIES[this.storyFaction]!,
+        const story = STORIES[this.storyId],
             f = story.faction,
             n = story.chapters.length;
         // pages du livre : prologue, chaque chapitre (suivi, une fois gagné, de « Après la bataille » : la scène de victoire
@@ -792,11 +852,13 @@ export class CampaignScene extends Phaser.Scene {
         ];
         const pages = seq.length,
             pageOf = (i: number) => seq.findIndex((e) => e.t === 'ch' && e.i === i);
-        const bgKey = [`couv_hist_${f}`, `hist_${f}_intro1`, 'fond_menu'].find((k) => this.textures.exists(k))!;
+        const bgKey = [`couv_hist_${story.id}`, `hist_${story.id}_intro1`, 'fond_menu'].find((k) =>
+            this.textures.exists(k),
+        )!;
         cover(this, bgKey);
         this.cameras.main.setBackgroundColor('#101018');
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.62).setDepth(-9);
-        roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ pick: true })).setDepth(45);
+        roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ storyShelf: f })).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
         header(this, { title: story.title });
         const seenKey = `crepuscule.histoires.intro.${f}`;
@@ -884,8 +946,8 @@ export class CampaignScene extends Phaser.Scene {
                             out.push(tell(r.x + 10, y, l.text, r.w - 20, r.y + r.h - y - 20));
                         } else if (m === lines.length) {
                             // la couverture de l'histoire, puis son titre et l'objectif (prologue) ou le titre obtenu (épilogue)
-                            const cv = this.textures.exists(`couv_hist_${f}`)
-                                ? picture(`couv_hist_${f}`, r, r.h * 0.5)
+                            const cv = this.textures.exists(`couv_hist_${story.id}`)
+                                ? picture(`couv_hist_${story.id}`, r, r.h * 0.5)
                                 : null;
                             if (cv) out.push(...cv.objs);
                             const cy = cv ? r.y + cv.h + 110 : r.y + r.h * 0.42;
@@ -935,8 +997,12 @@ export class CampaignScene extends Phaser.Scene {
                 } else {
                     // gauche : l'illustration puis le récit jusqu'ici
                     // l'illustration propre au chapitre (sa scène d'ouverture) ; à défaut, l'ancienne image de scène
-                    const own = `hist_${f}_ch${i + 1}`,
-                        key = this.textures.exists(own) ? own : i < 4 ? `hist_${f}_scene${i + 1}` : `couv_hist_${f}`;
+                    const own = `hist_${story.id}_ch${i + 1}`,
+                        key = this.textures.exists(own)
+                            ? own
+                            : i < 4
+                              ? `hist_${story.id}_scene${i + 1}`
+                              : `couv_hist_${story.id}`;
                     // le récit du chapitre : un texte propre à cette page (jamais une redite du prologue ou de la scène déjà vue) ;
                     // sans récit, l'illustration prend la page
                     const recap = (c as { tale?: string }).tale ?? '';
@@ -1211,7 +1277,7 @@ export class CampaignScene extends Phaser.Scene {
             else if (n === dlg.length) {
                 // l'illustration de la victoire ; sans scène propre (dernier chapitre), pas d'image : jamais celle du chapitre en double
                 const scene = c.scene,
-                    key = [scene?.img, `hist_${f}_scene${i + 1}`].find((k) => k && this.textures.exists(k));
+                    key = [scene?.img, `hist_${story.id}_scene${i + 1}`].find((k) => k && this.textures.exists(k));
                 // l'image prend ce que le texte lui laisse (entre 25 et 45 % de la page) : le récit garde toujours sa taille
                 const txt = [this.said(f, c.win), ...(scene ? [scene.text] : [])].join('\n\n');
                 const probe = prose(0, 0, txt, storySize(), r.w),
@@ -1235,8 +1301,8 @@ export class CampaignScene extends Phaser.Scene {
         return this.add.rectangle(x, y, w, h).setStrokeStyle(3, 0xb9a98a, 0.55);
     }
     private storyHero(i: number) {
-        const f = this.storyFaction,
-            story = STORIES[f]!,
+        const story = STORIES[this.storyId],
+            f = story.faction,
             chapter = story.chapters[i];
         const m = modal(this, {
             w: LAND ? 1740 : 1040,
@@ -1268,8 +1334,8 @@ export class CampaignScene extends Phaser.Scene {
     }
 
     private storyDeck(i: number) {
-        const f = this.storyFaction,
-            story = STORIES[f]!,
+        const story = STORIES[this.storyId],
+            f = story.faction,
             chapter = story.chapters[i],
             hero = HERO_BY_ID[state.hero];
         if (!hero || !heroUnlocked(hero) || !storyHeroFits(story, hero)) {
@@ -1310,7 +1376,7 @@ export class CampaignScene extends Phaser.Scene {
                         if (m.closed) return;
                         selectDeck(book.cur);
                         prepareBattle();
-                        state.storyReturn = { faction: f, chapter: i };
+                        state.storyReturn = { faction: f, story: story.id, chapter: i };
                         m.close(true);
                         this.scene.start('deck');
                     },
@@ -1380,7 +1446,7 @@ export class CampaignScene extends Phaser.Scene {
     /** Narration d'une campagne : le même livre que les histoires de faction (src/game/book.ts), posé sur un voile ;
      *  une double page par étape (l'illustration à gauche, le récit à droite), « Commencer » à la dernière, ✕ pour passer. */
     private intro(done?: () => void, factionStory = false) {
-        const story = STORIES[this.storyFaction]!;
+        const story = STORIES[this.storyId];
         const INTRO = factionStory
             ? story.intro.map((l, i) => ({
                   title: L(`Prologue · ${i + 1}`, `Prologue · ${i + 1}`),

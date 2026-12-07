@@ -565,8 +565,8 @@ export const STORY_KEYS = () =>
                 'ch3',
                 'ch4',
                 'ch5',
-            ].map((k) => `hist_${s.faction}_${k}`),
-            `couv_hist_${s.faction}`,
+            ].map((k) => `hist_${s.id}_${k}`),
+            `couv_hist_${s.id}`,
         ]),
     ].filter(hasArt);
 const BUNDLE = !!(globalThis as { CREP_BUNDLE?: boolean }).CREP_BUNDLE;

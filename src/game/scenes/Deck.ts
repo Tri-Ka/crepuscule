@@ -233,7 +233,7 @@ export class DeckScene extends Phaser.Scene {
         const sr = state.storyReturn && state.storyReturn.faction === state.faction ? state.storyReturn : null;
         const toStory = () => {
             state.storyReturn = null;
-            this.scene.start('campagne', { stories: true, storyFaction: sr!.faction, storyDeck: sr!.chapter });
+            this.scene.start('campagne', { stories: true, storyId: sr!.story, storyDeck: sr!.chapter });
         };
         roundButton(this, 80, 80, '←', () =>
             sr ? toStory() : state.browse ? this.scene.start('factions', { next: 'deck' }) : this.scene.start('heros'),
@@ -262,7 +262,7 @@ export class DeckScene extends Phaser.Scene {
                     ? L(`Défier ${duel.to}`, `Challenge ${duel.to}`)
                     : L(`Accepter ${duel.from}`, `Accept ${duel.from}`)
                 : '';
-        const chap = sr ? STORIES[sr.faction]?.chapters[sr.chapter] : undefined;
+        const chap = sr ? STORIES[sr.story]?.chapters[sr.chapter] : undefined;
         const foe = chap
             ? HERO_BY_ID[chap.foe]
             : state.mode === 'campagne' && state.campaign
