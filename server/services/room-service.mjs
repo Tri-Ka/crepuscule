@@ -656,7 +656,9 @@ export class RoomService {
             oppHero: opponent.hero,
             turns,
             reason: room.g.endReason ?? '',
-            ...(room.bot.start.campaign ? { campaign: true } : {}),
+            // histoire de faction : le chapitre joué ; campagne : seulement le fait d'y être (le héros adverse suffit)
+            ...(room.bot.mode === 'histoire' ? { story: room.bot.start.campaign } : {}),
+            ...(room.bot.mode === 'campagne' ? { campaign: true } : {}),
             ...(room.bot.start.challenge ? { challenge: room.bot.start.challenge } : {}),
             ...(room.reward ? { gems: room.reward.gems } : {}),
             ...(room.trophies ? { trophies: room.trophies[player.pseudo].delta } : {}),

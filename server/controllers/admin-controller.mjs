@@ -1,5 +1,5 @@
 // Routes de l'espace admin (/api/admin/…, rôle « admin » requis). Messages en français seulement.
-//   GET  users | user?pseudo= | events?type=&pseudo=&offset=&limit= | stats | campaign | challenges
+//   GET  users | user?pseudo= | events?type=&pseudo=&offset=&limit= | stats | campaign | stories | challenges
 //   POST role {pseudo, role} | ban {pseudo, banned, reason?} | kick {pseudo} | password {pseudo, mdp}
 //        | gems {pseudo, gems} | delete {pseudo}
 
@@ -47,6 +47,10 @@ export class AdminController {
 
     campaign = async (req, res) => {
         sendResult(req, res, await this.admin.campaign(), MESSAGES);
+    };
+
+    stories = async (req, res) => {
+        sendResult(req, res, await this.admin.stories(), MESSAGES);
     };
 
     challenges = async (req, res) => {

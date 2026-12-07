@@ -112,6 +112,33 @@ export class StatsService {
     }
 
     /**
+     * Histoires de faction : bilan par chapitre (identifiants de src/game/faction-stories.ts), avec le nombre de
+     * vainqueurs distincts. Les parties d'avant ce relevé étaient notées « campagne » sans chapitre.
+     */
+    async stories() {
+        const byChapter = {};
+
+        await this.events.scan((event) => {
+            if (event.type !== 'game' || !event.story) {
+                return;
+            }
+
+            byChapter[event.story] ??= { id: event.story, ...emptyTally(event), winners: new Set() };
+            tally(byChapter[event.story], event);
+
+            if (event.result === 'victoire' && event.pseudo) {
+                byChapter[event.story].winners.add(String(event.pseudo).toLowerCase());
+            }
+        });
+
+        return Object.values(byChapter).map((entry) => ({
+            ...entry,
+            players: entry.players.size,
+            winners: entry.winners.size,
+        }));
+    }
+
+    /**
      * Mode Défi : bilan par défi (identifiants de src/challenges.ts), avec le nombre de vainqueurs distincts.
      */
     async challenges() {

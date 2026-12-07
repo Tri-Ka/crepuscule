@@ -190,7 +190,7 @@ const admin = `<!DOCTYPE html>
 @font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
 ${readFileSync('src/admin/style.css', 'utf8')}</style></head>
 <body><header><span class="logo">Crépuscule<small>admin</small></span>
-<nav><a href="#" data-vue="accueil">Tableau de bord</a><a href="#joueurs" data-vue="joueurs">Joueurs</a><a href="#campagne" data-vue="campagne">Campagne</a><a href="#defis" data-vue="defis">Défis</a><a href="#journal" data-vue="journal">Journal</a></nav>
+<nav><a href="#" data-vue="accueil">Tableau de bord</a><a href="#joueurs" data-vue="joueurs">Joueurs</a><a href="#campagne" data-vue="campagne">Campagne</a><a href="#histoires" data-vue="histoires">Histoires</a><a href="#defis" data-vue="defis">Défis</a><a href="#journal" data-vue="journal">Journal</a></nav>
 <a class="jeu" href="./">← Retour au jeu</a></header>
 <main id="vue"></main><script>${await bundle('src/admin/main.ts')}</script></body></html>`;
 writeFileSync('dist/admin.html', admin);

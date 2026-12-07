@@ -4,6 +4,7 @@
 
 import { CHALLENGES, CHALLENGE_BY_ID, MIN_HEART } from '../challenges.ts';
 import { CHALLENGE_DECKS } from '../challenge-decks.ts';
+import { allStories, storyChapter } from '../game/faction-stories.ts';
 import { CARD_BY_ID } from '../cards/index.ts';
 import { RARITY_NAME, rarityOf } from '../cards/rarity.ts';
 import { FACTION } from '../factions.ts';
@@ -117,7 +118,7 @@ function describe(e: Json): string {
         case 'login_fail':
             return `${e.banned ? 'compte suspendu' : 'mauvais mot de passe'} · ${esc(e.device ?? '')} · ${esc(e.ip ?? '')}`;
         case 'game':
-            return `${resultTag(e.result)} ${faction(e.faction)} (${hero(e.hero)}) contre ${e.opp ? `${user(e.opp)} · ` : 'l’ordinateur · '}${faction(e.oppFaction)} (${hero(e.oppHero)}) · ${esc(e.turns ?? '?')} tours${e.reason ? ` · ${esc(e.reason)}` : ''}${e.gems != null ? ` · +${esc(e.gems)} gemmes` : ''}${e.challenge ? ` · <b>défi ${esc(CHALLENGE_BY_ID[e.challenge]?.title ?? e.challenge)}</b>` : e.campaign ? ' · campagne' : ''}`;
+            return `${resultTag(e.result)} ${faction(e.faction)} (${hero(e.hero)}) contre ${e.opp ? `${user(e.opp)} · ` : 'l’ordinateur · '}${faction(e.oppFaction)} (${hero(e.oppHero)}) · ${esc(e.turns ?? '?')} tours${e.reason ? ` · ${esc(e.reason)}` : ''}${e.gems != null ? ` · +${esc(e.gems)} gemmes` : ''}${e.challenge ? ` · <b>défi ${esc(CHALLENGE_BY_ID[e.challenge]?.title ?? e.challenge)}</b>` : e.story ? ` · <b>histoire ${esc(storyChapter(e.story)?.title ?? e.story)}</b>` : e.campaign ? ' · campagne' : ''}`;
         case 'pack':
             return `Pack ${esc(packName(e.kind))}${e.daily ? ' · <b>cadeau du jour</b>' : ` · −${esc(e.price)} gemmes`} · ${(e.cards ?? []).map((c: Json) => `${cardName(c.id)} ${rarity(c.rarity)}${c.isNew ? ' <b class="neuf">nouvelle</b>' : ''}`).join(', ')}${e.gemsAfter != null ? ` · solde ${esc(e.gemsAfter)}` : ''}`;
         case 'badge':
@@ -589,6 +590,38 @@ async function campaign() {
     ${block('Campagne 1 · Crépuscule', foesOf(ORIGINAL_FACTIONS, BOSS))}${block('Campagne 2 · Les Éclats', foesOf(camp2, BOSS2))}`;
 }
 
+// ---------- histoires de faction : bilan par chapitre ----------
+// Chaque chapitre de chaque histoire, dans l'ordre, même jamais joué. Victoires / défaites du point de vue du joueur ;
+// « réussi par » = joueurs différents qui l'ont gagné au moins une fois (le chapitre suivant s'ouvre pour eux).
+
+async function stories() {
+    setNav('histoires');
+    const { chapters } = await api('stories');
+    const by: Record<string, Json> = Object.fromEntries((chapters as Json[]).map((c) => [c.id, c]));
+    const empty = { played: 0, wins: 0, losses: 0, draws: 0, players: 0, winners: 0 };
+
+    const blocks = allStories().map((story) => {
+        const tot = { p: 0, w: 0, l: 0 };
+        const rows = story.chapters
+            .map((chapter, i) => {
+                const h = by[chapter.id] ?? empty;
+                tot.p += h.played;
+                tot.w += h.wins;
+                tot.l += h.losses;
+                const rate = h.played ? Math.round((100 * h.wins) / h.played) : null;
+                const col = rate === null ? '' : rate < 25 ? 'ko' : rate > 75 ? 'ok' : '';
+                return `<tr><td>${i + 1}</td><td><b>${esc(chapter.title)}</b></td><td>${hero(chapter.foe)}</td><td>${esc(h.played)}</td>
+        <td class="ok">${esc(h.wins)}</td><td class="ko">${esc(h.losses)}</td><td><b class="${col}">${rate === null ? '—' : `${rate} %`}</b></td><td>${esc(h.players)}</td><td>${esc(h.winners)}</td><td class="date">${h.last ? when(h.last) : '—'}</td></tr>`;
+            })
+            .join('');
+        return `<section class="carte"><h2>${faction(story.faction)} · ${esc(story.title)} · ${tot.p} parties · ${tot.w} victoires · ${tot.l} défaites</h2>
+      <table><thead><tr><th>Ch.</th><th>Chapitre</th><th>Adversaire</th><th>Parties</th><th>Victoires</th><th>Défaites</th><th>% victoires</th><th>Joueurs</th><th>Réussi par</th><th>Dernière</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+    });
+
+    app().innerHTML = `<h1>Histoires de faction</h1><p class="doux">Parties de chaque chapitre, relevées depuis le 7 décembre 2026 (avant, elles étaient comptées dans « Campagne » sans chapitre). Victoires et défaites du point de vue du joueur. Réussi par = joueurs différents qui l’ont gagné.</p>
+    ${blocks.join('')}`;
+}
+
 // ---------- défis : bilan par défi ----------
 // Les 30 défis, par peuple (normal, moyen, dur), même jamais joués. Victoires / défaites du point de vue du joueur ;
 // « réussi par » = joueurs différents qui l'ont gagné au moins une fois. Cible du réglage : 65 / 45 / 30 % (IA contre IA).
@@ -626,6 +659,7 @@ async function route() {
         else if (h.startsWith('joueur/')) await player(h.slice(7));
         else if (h === 'journal') await journal();
         else if (h === 'campagne') await campaign();
+        else if (h === 'histoires') await stories();
         else if (h === 'defis') await challenges();
         else await dashboard();
     } catch (e) {

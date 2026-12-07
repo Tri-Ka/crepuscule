@@ -94,6 +94,10 @@ export class AdminService {
         return ok({ challenges: await this.stats.challenges() });
     }
 
+    async stories() {
+        return ok({ chapters: await this.stats.stories() });
+    }
+
     // ---------- actions sur un compte ----------
 
     /**

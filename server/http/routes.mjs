@@ -139,6 +139,7 @@ function adminRoutes(admin) {
         route('GET', 'admin/stats', 'admin', admin.stats),
         route('GET', 'admin/campaign', 'admin', admin.campaign),
         route('GET', 'admin/challenges', 'admin', admin.challenges),
+        route('GET', 'admin/stories', 'admin', admin.stories),
         route('POST', 'admin/role', 'admin', admin.setRole),
         route('POST', 'admin/ban', 'admin', admin.ban),
         route('POST', 'admin/kick', 'admin', admin.kick),
