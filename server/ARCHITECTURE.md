@@ -56,14 +56,26 @@ ne vivent donc que dans les contrôleurs, les règles ne vivent que dans les ser
 2. L'ajouter dans `createRepos()`.
 3. Lancer avec `STORE=sql`.
 
-Les services appellent déjà tous les repositories avec `await` : des méthodes qui renvoient des promesses
-fonctionnent sans rien changer ailleurs. Seule contrainte : `RoomRepo.get()` doit renvoyer le même objet pour un
-même salon tant qu'il est en cours (les attentes longues des deux joueurs le partagent) — garder un cache mémoire.
+Toutes les méthodes des repositories renvoient des promesses et les services les attendent : rien d'autre ne
+change. Seule contrainte, à garder absolument : **un seul objet par compte et par salon**. `UserRepo.get()` et
+`RoomRepo.get()` renvoient le même objet à toutes les requêtes tant qu'il sert ; c'est ce qui empêche deux
+requêtes simultanées sur le même compte de s'écraser (et les attentes longues des deux joueurs partagent le
+salon). Avec une base : garder ce cache mémoire, ou poser de vrais verrous / transactions.
+
+## Accès au disque
+
+Tout est asynchrone (`node:fs/promises`) : le serveur répond aux autres joueurs pendant qu'un fichier est lu ou
+écrit. Les écritures d'un même fichier passent l'une après l'autre, chacune atomique (fichier temporaire puis
+renommage). Les comptes restent en mémoire 30 minutes après leur dernier usage. Si un autre programme modifie
+un compte pendant que le serveur tourne (`role.mjs`), la date du fichier change et le serveur recopie le
+nouveau contenu dans son objet en mémoire.
 
 ## Vérifier qu'on n'a rien cassé
 
 `node server/test/api-smoke.mjs` lance le serveur sur un dossier vide, joue 109 étapes (comptes, sauvegarde,
 amis, partie en ligne, admin) et compare chaque réponse à `server/test/api-smoke.snap.json`.
+`node server/test/concurrency.mjs` envoie des requêtes simultanées sur un même compte (sauvegardes, demandes
+d'ami) et vérifie qu'aucune ne se perd.
 Mise en forme : `npm run format:server` (Prettier, 4 espaces, 120 colonnes).
 
 ## Points faibles connus (non corrigés, à traiter à part)
@@ -73,9 +85,6 @@ Mise en forme : `npm run format:server` (Prettier, 4 espaces, 120 colonnes).
   déplacer l'achat de packs, les récompenses et les reventes dans des services serveur.
 - **La sauvegarde est un sac de clés du localStorage** (textes JSON) : illisible pour une base de données. À
   remplacer par un vrai modèle (collection, decks, progression) avant de brancher une base.
-- **Lectures disque synchrones** dans les repositories JSON : elles bloquent le serveur pendant la lecture.
 - **`users.list()` relit tous les comptes** (classement toutes les 30 s, admin, premiers index) et les bilans
   relisent tout le journal : à remplacer par des requêtes indexées avec une base.
-- **Pas de verrou** : deux requêtes qui modifient le même compte en même temps peuvent s'écraser (amis, trophées).
-  La sauvegarde du jeu, elle, est protégée par sa version.
 - Les salons terminés restent en mémoire jusqu'au redémarrage.

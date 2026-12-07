@@ -1,6 +1,6 @@
 // Marqueurs : petits fichiers qui retiennent qu'une opération unique a déjà eu lieu (ex. une migration).
 
-import { existsSync, writeFileSync } from 'node:fs';
+import { access, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /**
@@ -11,7 +11,14 @@ export function createFlagRepo(dataDir) {
     const fileOf = (name) => path.join(dataDir, name);
 
     return {
-        has: (name) => existsSync(fileOf(name)),
-        set: (name) => writeFileSync(fileOf(name), new Date().toISOString()),
+        has: async (name) => {
+            try {
+                await access(fileOf(name));
+                return true;
+            } catch {
+                return false;
+            }
+        },
+        set: (name) => writeFile(fileOf(name), new Date().toISOString()),
     };
 }

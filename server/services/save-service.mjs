@@ -62,7 +62,9 @@ export class SaveService {
             return fail('save_outdated', { ver: current });
         }
 
-        this.history.keep(user);
+        // copie de l'ancienne sauvegarde, écrite en arrière-plan (elle est figée dès cet appel) ; pas d'attente
+        // ici : entre le contrôle de version et le remplacement, aucune autre requête ne doit pouvoir passer
+        void this.history.keep(user);
         user.save = save;
         user.saveVer = current + 1;
         user.savedAt = new Date().toISOString();
@@ -88,7 +90,7 @@ export class SaveService {
         const before = collection.gems;
         collection.gems = gems;
 
-        this.history.keep(user);
+        void this.history.keep(user); // copie figée dès cet appel, écrite en arrière-plan
         user.save[SAVE_KEYS.collection] = JSON.stringify(collection);
         user.save[SAVE_KEYS.stamp] = String(Date.now());
         user.saveVer = (user.saveVer ?? 0) + 1;

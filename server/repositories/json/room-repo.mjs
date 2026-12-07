@@ -2,13 +2,14 @@
 // Les salons sont lus très souvent (attente longue des deux joueurs) : la mémoire évite de relire le disque,
 // et tous les appelants partagent le même objet pour un même salon.
 
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import path from 'node:path';
 import { readJsonFile, writeJsonFile } from './json-file.mjs';
 
 /** @implements {import('../index.mjs').RoomRepo} */
 export class JsonRoomRepo {
-    /** Salons déjà lus ou écrits, par code. @type {Map<string, object>} */
+    /** Salons déjà lus ou écrits, par code ; null = en cours de suppression. @type {Map<string, object|null>} */
     #inMemory = new Map();
 
     /**
@@ -19,27 +20,38 @@ export class JsonRoomRepo {
         mkdirSync(this.directory, { recursive: true });
     }
 
-    get(code) {
-        if (!this.#inMemory.has(code)) {
-            const room = readJsonFile(this.#fileOf(code));
+    async get(code) {
+        if (this.#inMemory.has(code)) {
+            return this.#inMemory.get(code);
+        }
 
-            if (!room) {
-                return null;
-            }
+        const room = await readJsonFile(this.#fileOf(code));
+
+        if (!room) {
+            return null;
+        }
+
+        // un autre appel a pu charger ou créer ce salon pendant la lecture : on garde le sien
+        if (!this.#inMemory.has(code)) {
             this.#inMemory.set(code, room);
         }
 
         return this.#inMemory.get(code);
     }
 
-    save(room) {
+    async save(room) {
         this.#inMemory.set(room.code, room);
-        writeJsonFile(this.#fileOf(room.code), room);
+        await writeJsonFile(this.#fileOf(room.code), room);
     }
 
-    delete(code) {
-        this.#inMemory.delete(code);
-        rmSync(this.#fileOf(code), { force: true });
+    async delete(code) {
+        // marqueur pendant l'effacement : une lecture simultanée ne doit pas recharger le fichier qui disparaît
+        this.#inMemory.set(code, null);
+        await rm(this.#fileOf(code), { force: true });
+
+        if (this.#inMemory.get(code) === null) {
+            this.#inMemory.delete(code);
+        }
     }
 
     #fileOf(code) {
