@@ -6,8 +6,18 @@ import sharp from 'sharp';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 
+// images attendues par le jeu mais pas encore dessinées (illustration de carte, pages d'histoire) : le jeu ne les demande
+// pas (sinon une erreur 404 par image dans la console) et garde son image de repli
+async function missingArt() {
+  const { ALL_CARDS } = await import('./src/cards/index.ts');
+  const have = new Set(readdirSync('art/web').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)));
+  const factions = [...new Set(ALL_CARDS.map((c) => c.faction))];
+  const story = factions.flatMap((f) => ['intro1', 'intro2', 'intro3', 'scene1', 'scene2', 'scene3', 'scene4', 'epilogue', 'epilogue2', 'epilogue3', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5'].map((k) => `hist_${f}_${k}`).concat(`couv_hist_${f}`));
+  return [...ALL_CARDS.map((c) => c.id), ...story].filter((k) => !have.has(k));
+}
+const MISSING = await missingArt();
 async function bundle(entry) {
-  const out = await build({ entryPoints: [entry], bundle: true, minify: true, format: 'iife', target: 'es2020', write: false, legalComments: 'none' });
+  const out = await build({ entryPoints: [entry], bundle: true, minify: true, format: 'iife', target: 'es2020', write: false, legalComments: 'none', define: { __ART_MISSING__: JSON.stringify(MISSING) } });
   return out.outputFiles[0].text.replace(/<\/script>/gi, '<\\/script>');
 }
 mkdirSync('dist', { recursive: true });
@@ -114,6 +124,8 @@ if (!existsSync(SRC)) {
   for (const f of readdirSync(SRC).filter((f) => f.startsWith('favicon-') && f.endsWith('.png'))) copyFileSync(`${SRC}/${f}`, `${DST}/${f}`);   // icônes du site
   copyFileSync(`${SRC}/partage.jpg`, `${DST}/partage.jpg`);   // image d'aperçu des liens partagés (Open Graph)
   for (const f of ['mail-banniere.jpg', 'mail-emblemes.png']) copyFileSync(`${SRC}/${f}`, `${DST}/${f}`);   // images des e-mails (server/mail.mjs)
+  // outil local : avis sur les sons (http://localhost:8761/avis-sons) ; jamais mis en ligne (exclu dans deploy.sh)
+  if (existsSync('outils/avis-sons.html')) copyFileSync('outils/avis-sons.html', 'dist/avis-sons.html');
   console.log(`dist/art : ${n} images, ${(total / 1024).toFixed(0)} Ko`);
   // illustrations des cartes pour téléphone (dist/art/m/) : 512 px de large au lieu de 560 à 900 — jusqu’à 3 fois moins de
   // mémoire graphique (le jeu en charge des centaines). Gardées en cache dans art/web-m/ (refaites si la source change).

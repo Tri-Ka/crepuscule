@@ -64,6 +64,10 @@ export const FULL_PRISM = new Set(['h_alexis', 'sq_trika', SQ.sid('mignonne'), S
 export const FULL_ART = new Set(LEGENDES.map((c) => c.id));
 // exclusives du mode Défi : pleine illustration
 for (const c of DEFIS) FULL_ART.add(c.id);
+FULL_ART.add('de_porte_couronne');
+FULL_ART.add('pi_fend_maree');
+FULL_ART.add('sa_leviathan_marees');
+for (const id of ["sq_liche_siege", "h_griffon_solmar", "h_gardien_sceaux", "dr_zyrathiel_ancestral", "de_rejeton_abimes", "h_soleil_citadelle"]) FULL_ART.add(id);
 for (const s of [FULL_ART_HUMAINS4, FULL_GOLD_HUMAINS4, FULL_ART_ORCS4, FULL_GOLD_ORCS4, FULL_ART_SQUELETTES4, FULL_GOLD_SQUELETTES4, FULL_ART_ELFES4, FULL_GOLD_ELFES4, FULL_ART_NAINS4, FULL_GOLD_NAINS4, FULL_ART_DEMONS4, FULL_GOLD_DEMONS4]) for (const id of s) FULL_ART.add(id);
 for (const s of [FULL_GOLD_HUMAINS4, FULL_GOLD_ORCS4, FULL_GOLD_SQUELETTES4, FULL_GOLD_ELFES4, FULL_GOLD_NAINS4, FULL_GOLD_DEMONS4]) for (const id of s) FULL_GOLD.add(id);
 
@@ -72,3 +76,5 @@ for (const s of [FULL_GOLD_FEES, FULL_GOLD_SAURIENS, FULL_GOLD_PIRATES, FULL_GOL
 // extension « 5 »
 for (const s of [FULL_ART_HUMAINS5, FULL_GOLD_HUMAINS5, FULL_ART_ORCS5, FULL_GOLD_ORCS5, FULL_ART_SQUELETTES5, FULL_GOLD_SQUELETTES5, FULL_ART_ELFES5, FULL_GOLD_ELFES5, FULL_ART_NAINS5, FULL_GOLD_NAINS5, FULL_ART_DEMONS5, FULL_GOLD_DEMONS5, FULL_ART_FEES2, FULL_GOLD_FEES2, FULL_ART_SAURIENS2, FULL_GOLD_SAURIENS2, FULL_ART_PIRATES2, FULL_GOLD_PIRATES2, FULL_ART_DRAGONS2, FULL_GOLD_DRAGONS2]) for (const id of s) FULL_ART.add(id);
 for (const s of [FULL_GOLD_HUMAINS5, FULL_GOLD_ORCS5, FULL_GOLD_SQUELETTES5, FULL_GOLD_ELFES5, FULL_GOLD_NAINS5, FULL_GOLD_DEMONS5, FULL_GOLD_FEES2, FULL_GOLD_SAURIENS2, FULL_GOLD_PIRATES2, FULL_GOLD_DRAGONS2]) for (const id of s) FULL_GOLD.add(id);
+
+for (const id of ['fe_couronne_mortelle', 'sa_coeur_tzalok', 'dr_premiere_eclosion', 'sq_tombe_royale', 'sa_colere_tzalok', 'na_forge_eternelle']) FULL_ART.add(id);

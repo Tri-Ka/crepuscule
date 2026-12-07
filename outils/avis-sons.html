@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avis sur les sons · Crépuscule</title>
+<style>
+  :root { --bg:#14110d; --panel:#201b14; --line:#3a3020; --gold:#f0c24b; --txt:#f3ead8; --dim:#a89c84; --ok:#58d27a; --ko:#e2604c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:#0e0c09ee; backdrop-filter:blur(6px); border-bottom:1px solid var(--line); padding:12px 20px; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
+  h1 { margin:0; font-size:20px; color:var(--gold); }
+  .count { color:var(--dim); font-variant-numeric:tabular-nums; }
+  .count b { color:var(--txt); }
+  .tools { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .tools label { color:var(--dim); display:flex; gap:6px; align-items:center; cursor:pointer; }
+  button { font:inherit; cursor:pointer; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--txt); padding:6px 12px; }
+  button:hover { border-color:var(--gold); }
+  button.main { background:var(--gold); color:#2a1a04; border-color:var(--gold); font-weight:700; }
+  main { max-width:980px; margin:0 auto; padding:10px 20px 80px; }
+  h2 { font-size:17px; color:var(--gold); margin:28px 0 4px; }
+  .note { color:var(--dim); margin:0 0 10px; font-size:14px; }
+  .row { display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:6px 14px; align-items:center; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel); margin:6px 0; }
+  .row.missing { border-style:dashed; opacity:.85; } .row.missing .play { cursor:default; }
+  .row.like { border-color:#2f6b3f; } .row.dislike { border-color:#7a3226; }
+  .play { width:44px; height:44px; border-radius:50%; padding:0; font-size:18px; }
+  .play.on { background:var(--gold); color:#2a1a04; }
+  .name { font-weight:700; overflow-wrap:anywhere; }
+  .what { color:var(--dim); font-size:13px; }
+  .vote { display:flex; gap:6px; }
+  .vote button { font-size:18px; width:44px; height:40px; padding:0; }
+  .vote .up.on { background:var(--ok); border-color:var(--ok); }
+  .vote .down.on { background:var(--ko); border-color:var(--ko); }
+  .row textarea { grid-column:2 / 4; width:100%; min-height:34px; resize:vertical; background:#15120d; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font:inherit; font-size:14px; }
+  .row textarea:focus { outline:none; border-color:var(--gold); }
+  .hidden { display:none; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--gold); color:#2a1a04; padding:10px 18px; border-radius:10px; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  @media (max-width:560px) { .row { grid-template-columns:44px minmax(0,1fr); } .vote { grid-column:2; } .row textarea { grid-column:1 / 3; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Avis sur les sons</h1>
+  <span class="count" id="count"></span>
+  <div class="tools">
+    <label><input type="checkbox" id="todo"> Pas encore notés seulement</label>
+    <button id="copy" class="main">Copier mes avis</button>
+  </div>
+</header>
+<main id="list"></main>
+<div class="toast" id="toast"></div>
+<script>
+// Chaque son du jeu : 👍 / 👎 et un commentaire, gardés dans ce navigateur (localStorage « crepuscule.avis-sons »).
+const GROUPS = [
+  ['Musiques', 'Jouées en boucle ; elles peuvent être longues, écoute le début.', [
+    ...[3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19].map(n => [`musique_menu${n}`, 'Menus']),
+    ...[5,6,7,8,9,10,11].map(n => [`musique_bataille${n}`, 'Partie normale']),
+    ...[1,2,3,4].map(n => [`musique_bataille${n}`, 'Combat de boss']), ['musique_boss5', 'Combat de boss'],
+    ['musique_victoire', 'Victoire'], ['musique_victoire_boss', 'Victoire contre un boss'], ['musique_defaite', 'Défaite']]],
+  ['Interface', '', [
+    ['click', 'Appui sur un bouton'], ['tic', 'Survol d\'un bouton'], ['nope', 'Action refusée'], ['card', 'Carte touchée'], ['draw', 'Carte piochée, survol d\'une carte'],
+    ['place', 'Créature posée'], ['pose_1', 'Créature posée (variante 1)'], ['pose_2', 'Créature posée (variante 2)'], ['turn', 'Bannière de début de tour'],
+    ['page', 'Page du livre tournée (1)'], ['page2', 'Page du livre tournée (2)'], ['page3', 'Page du livre tournée (3)'],
+    ['gemme', 'Une gemme gagnée'], ['gemmes', 'Plusieurs gemmes gagnées'], ['medaille', 'Médaille obtenue']]],
+  ['Boutique et fin de partie', '', [
+    ['pack', 'Pack acheté'], ['paquet_plastique', 'Emballage plastique remué avant l\'ouverture'], ['dechirure', 'Pack déchiré à l\'ouverture'], ['eclat_rare', 'Carte rare révélée'], ['fanfare_legendaire', 'Carte légendaire révélée'],
+    ['applaudissements', 'Victoire'], ['huee', 'Défaite (huées)'], ['lose', 'Défaite']]],
+  ['Combat', '', [
+    ['swing', 'Coup d\'épée (fend l\'air)'], ['hit', 'Choc (1)'], ['hit2', 'Choc (2)'], ['hit3', 'Choc (3)'], ['hit4', 'Choc métallique (4)'], ['hit5', 'Choc métallique (5)'], ['poing', 'Coup de poing'], ['thud', 'Coup sourd'],
+    ['splat', 'Éclaboussure'], ['coup_armure_1', 'Coup sur une armure'], ['coup_sanglant_1', 'Coup sanglant'], ['hache_corps_1', 'Hache dans le corps'],
+    ['chair_1', 'Lame dans la chair (1)'], ['chair_2', 'Lame dans la chair (2)'], ['armure_casse_1', 'Armure brisée'],
+    ['arrow', 'Flèche (1)'], ['arrow_sec', 'Flèche sèche'], ['tir_fleche_1', 'Tir de flèche (1)'], ['tir_fleche_2', 'Tir de flèche (2)'], ['canon', 'Coup de canon'],
+    ['heart', 'Cœur touché'], ['coeur_brise_3', 'Cœur de cristal touché'], ['coeur_eclat_1', 'Éclat du Cœur']]],
+  ['Voix et cris', '', [
+    ...[1,2,3,4,5].map(n => [`aie_h${n}`, `Douleur humaine (${n})`]), ...[1,2,3,4].map(n => [`arrow_h${n}`, `Humain touché par une flèche (${n})`]),
+    ...[1,2,3].map(n => [`aie_m${n}`, `Douleur de monstre (${n})`]), ...[1,2,3].map(n => [`arrow_m${n}`, `Monstre touché par une flèche (${n})`]),
+    ['death', 'Mort (1)'], ['death2', 'Mort (2)'], ['death3', 'Mort (3)'], ['mort_humain_1', 'Mort d\'un humain ou d\'un pirate'],
+    ['cri_d2_1', 'Cri de guerre (1)'], ['cri_d2_2', 'Cri de guerre (2)'], ['cri_d2_3', 'Cri de guerre (3)'],
+    ...[1,2,3,4].map(n => [`cri_petit_${n}`, `Cri d'un petit être (${n})`]), ['rot_1', 'Rot (1)'], ['rot_2', 'Rot (2)']]],
+  ['Magie', '', [
+    ['magic', 'Magie (1)'], ['magic2', 'Magie (2)'], ['heal', 'Soin'], ['bless', 'Bénédiction, halo'], ['buff', 'Renfort'], ['chime', 'Carillon'], ['armor', 'Armure gagnée'],
+    ['rage', 'Rage'], ['poison', 'Poison'], ['glace', 'Gel'], ['astre', 'Passage au jour'], ['nuit', 'Passage à la nuit'],
+    ['feu_lancer', 'Sort de feu : lancer'], ['feu_1', 'Sort de feu : impact (1)'], ['feu_2', 'Sort de feu : impact (2)'],
+    ['glace_lancer', 'Sort de glace : lancer'], ['glace_1', 'Sort de glace : impact (1)'], ['glace_2', 'Sort de glace : impact (2)'],
+    ['foudre_lancer', 'Sort de foudre : lancer'], ['foudre_1', 'Sort de foudre : impact'],
+    ['arcane_lancer', 'Sort arcanique : lancer'], ['arcane_1', 'Sort arcanique : impact (1)'], ['arcane_2', 'Sort arcanique : impact (2)'],
+    ['sacre_lancer', 'Sort sacré : lancer'], ['sacre_1', 'Sort sacré : impact (1)'], ['sacre_2', 'Sort sacré : impact (2)'],
+    ['ombre_lancer', 'Sort d\'ombre : lancer'], ['ombre_1', 'Sort d\'ombre : impact'], ['nature_lancer', 'Sort de nature : lancer'], ['nature_1', 'Sort de nature : impact']]],
+  ['Événements de partie', '', [
+    ['evt_brouillard', 'Brouillard'], ['evt_cieux', 'Pluie de flèches'], ['evt_brulee', 'Terre brûlée'], ['evt_aube', 'Aube'], ['evt_marche', 'Marché noir'],
+    ['evt_convoi', 'Convoi'], ['evt_charge', 'Charge'], ['evt_eclipse', 'Éclipse']]],
+  ['Cris de bêtes', '', [
+    ['poule_1', 'Poule, coq (1)'], ['poule_2', 'Poule, coq (2)'], ['bete_chien_1', 'Chiens, molosses : grognement et aboiements'], ['bete_chien_2', 'Chiens, molosses : aboiement double (1)'], ['bete_chien_3', 'Chiens, molosses : aboiement double (2)'], ['bete_chien_4', 'Chiens, molosses : aboiement simple'], ['bete_loup', 'Loups, wargs (18 créatures)'], ['bete_ours', 'Ours (6 créatures)'], ['bete_sanglier', 'Sangliers, cochons (8 créatures)'], ['bete_fauve', 'Grands fauves, Grakka (5 créatures)'], ['bete_cerf', 'Cerfs, élan (6 créatures)'], ['bete_rapace', 'Faucons, griffons (6 créatures)'], ['bete_corbeau', 'Corbeau, vautour, charognard'], ['bete_dragon_1', 'Dragons, wyvernes, bêtes du gouffre : rugissement (1)'], ['bete_dragon_2', 'Dragons, wyvernes, bêtes du gouffre : rugissement (2)'], ['bete_dragon_3', 'Dragons, wyvernes, bêtes du gouffre : rugissement (3)'], ['bete_serpent', 'Serpents, vipères, hydres (11)'], ['bete_perroquet', 'Perroquets (7)'], ['bete_singe', 'Singes, Jojo (6)'], ['bete_chat', 'Chats'], ['bete_hibou', 'Chouettes, hiboux'],
+    ['bete_rat', 'Rats, taupe, chauves-souris'], ['bete_cheval', 'Licornes, poney, cauchemar'], ['bete_chevre', 'Boucs, bélier'],
+    ['bete_grenouille', 'Crapauds, grenouille, rainette'], ['bete_insecte', 'Scarabée, libellule, moustiques'], ['bete_mouette', 'Mouette']]],
+];
+// Cris de bêtes qui n'existent pas encore (créatures muettes) : pas d'écoute ni de vote, une note pour chacun.
+const MISSING = [
+  ['bete_mammouth', 'Grosse bête (barrissement)', 'Mammouths, rhinos, Gromm, Rrok (7)'],
+  ['bete_lezard', 'Lézard (sifflement court)', 'Salamandres, lézards (5)'],
+  ['bete_mer', 'Monstre marin (grondement grave)', 'Léviathans, Kraken, pieuvre, calmar, requins, murène, Tortue-île'],
+  ['bete_petit', 'Petit animal (couinement)', 'Hérisson, Blaireau, Glouton, Goupil, Renardeau-lutin, Noisette'],
+  ['bete_chameau', 'Chameau (blatèrement)', 'Chameau grincheux'],
+];
+const KEY = 'crepuscule.avis-sons';
+const avis = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } })();
+const save = () => { localStorage.setItem(KEY, JSON.stringify(avis)); count(); };
+const all = GROUPS.flatMap(g => g[2]);
+const $ = (s, el = document) => el.querySelector(s);
+const list = $('#list');
+let audio = null, playing = null;
+
+function count() {
+  const done = all.filter(([n]) => avis[n]?.v).length, up = all.filter(([n]) => avis[n]?.v === 1).length, down = all.filter(([n]) => avis[n]?.v === -1).length;
+  $('#count').innerHTML = `<b>${done}</b> / ${all.length} notés · 👍 ${up} · 👎 ${down}`;
+}
+
+for (const [title, note, items] of GROUPS) {
+  const h = document.createElement('h2'); h.textContent = `${title} (${items.length})`; list.append(h);
+  if (note) { const p = document.createElement('p'); p.className = 'note'; p.textContent = note; list.append(p); }
+  for (const [name, what] of items) {
+    const a = avis[name] ?? {};
+    const row = document.createElement('div'); row.className = 'row'; row.dataset.name = name;
+    row.innerHTML = `<button class="play" title="Écouter">▶</button>
+      <div><div class="name"></div><div class="what"></div></div>
+      <div class="vote"><button class="up" title="J'aime">👍</button><button class="down" title="Je n'aime pas">👎</button></div>
+      <textarea placeholder="Commentaire (facultatif)"></textarea>`;
+    $('.name', row).textContent = name; $('.what', row).textContent = what;
+    const ta = $('textarea', row); ta.value = a.c ?? '';
+    const paint = () => {
+      const v = avis[name]?.v;
+      $('.up', row).classList.toggle('on', v === 1); $('.down', row).classList.toggle('on', v === -1);
+      row.classList.toggle('like', v === 1); row.classList.toggle('dislike', v === -1);
+    };
+    const vote = (v) => { avis[name] = { ...(avis[name] ?? {}), v: avis[name]?.v === v ? 0 : v }; save(); paint(); filter(); };
+    $('.up', row).onclick = () => vote(1);
+    $('.down', row).onclick = () => vote(-1);
+    ta.oninput = () => { avis[name] = { ...(avis[name] ?? {}), c: ta.value }; save(); };
+    $('.play', row).onclick = (e) => {
+      const btn = e.currentTarget;
+      if (playing === btn) { audio.pause(); btn.textContent = '▶'; btn.classList.remove('on'); playing = null; return; }
+      if (audio) { audio.pause(); if (playing) { playing.textContent = '▶'; playing.classList.remove('on'); } }
+      audio = new Audio(`art/son/${name}.mp3`); playing = btn; btn.textContent = '■'; btn.classList.add('on');
+      audio.onended = () => { btn.textContent = '▶'; btn.classList.remove('on'); if (playing === btn) playing = null; };
+      audio.play().catch(() => { btn.textContent = '✕'; });
+    };
+    paint(); list.append(row);
+  }
+}
+{
+  const h = document.createElement('h2'); h.textContent = `À trouver : cris manquants (${MISSING.length})`; list.append(h);
+  const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Ces créatures sont muettes en jeu. Envoie-moi une capture et je la branche ; note ici une idée ou un lien.'; list.append(p);
+  for (const [name, cri, who] of MISSING) {
+    const key = `manque:${name}`;
+    const row = document.createElement('div'); row.className = 'row missing'; row.dataset.name = key;
+    row.innerHTML = `<button class="play" disabled title="Pas encore de son">?</button><div><div class="name"></div><div class="what"></div></div><div></div><textarea placeholder="Idée, lien, remarque (facultatif)"></textarea>`;
+    $('.name', row).textContent = `${cri} · ${name}`; $('.what', row).textContent = who;
+    const ta = $('textarea', row); ta.value = avis[key]?.c ?? '';
+    ta.oninput = () => { avis[key] = { c: ta.value }; save(); };
+    list.append(row);
+  }
+}
+function filter() {
+  const todo = $('#todo').checked;
+  for (const row of list.querySelectorAll('.row:not(.missing)')) row.classList.toggle('hidden', todo && !!avis[row.dataset.name]?.v);
+}
+$('#todo').onchange = filter;
+$('#copy').onclick = async () => {
+  const lines = all.filter(([n]) => avis[n]?.v || avis[n]?.c?.trim()).map(([n, w]) => `${avis[n].v === 1 ? '👍' : avis[n].v === -1 ? '👎' : '·'} ${n} (${w})${avis[n].c?.trim() ? ' : ' + avis[n].c.trim() : ''}`);
+  for (const [n, cri] of MISSING) if (avis[`manque:${n}`]?.c?.trim()) lines.push(`? ${n} (à trouver : ${cri}) : ${avis[`manque:${n}`].c.trim()}`);
+  const txt = lines.length ? lines.join('\n') : 'Aucun avis pour l\'instant.';
+  try { await navigator.clipboard.writeText(txt); toast(`${lines.length} avis copiés`); } catch { prompt('Copie ce texte :', txt); }
+};
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1600); }
+count();
+</script>
+</body>
+</html>

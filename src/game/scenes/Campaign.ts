@@ -5,22 +5,25 @@
 //   - la carte d'un royaume (plein écran) : ses 3 héros dans leurs repaires, reliés par un chemin. Héros verrouillé
 //     (cadenas) tant que le précédent n'est pas vaincu ; vaincu : sceau de cire ; pas encore récompensé : coffre.
 // Toucher un héros ouvert : sa fiche, puis « Choisir mon deck ».
+import { hasArt } from '../art-missing.ts';
 import * as Phaser from 'phaser';
 import { music, sfx } from '../audio.ts';
-import { state, loadBook, selectDeck, deckPlayable } from '../state.ts';
-import { STORIES, allStories, storyOpen, storyWon } from '../faction-stories.ts';
+import { state, loadBook, selectDeck, deckPlayable, pickHero } from '../state.ts';
+import { STORIES, allStories, heroUnlocked, isStoryOpponent, storyHeroAllowed, storyOpen, storyWon, type FactionStory } from '../faction-stories.ts';
 import { FACTION_IDS } from '../../factions.ts';
-import { beatenCount, bossOf, CAMPS, campOf, campOfFaction, chapterLines, contextLines, introOf, pendingChapters, isBeaten, isRewarded, isUnlocked, LEVEL_NAME, LEVELS, levelText, markSeen, KINGDOM, revealOf, wasSeen, type CampId, type Foe, type Line } from '../campaign.ts';
+import { beatenCount, bossOf, CAMPS, campOf, campOfFaction, chapterLines, contextLines, introOf, pendingChapters, isBeaten, isRewarded, isUnlocked, LEVEL_NAME, LEVELS, levelText, markSeen, KINGDOM, revealOf, wasSeen, type CampId, type Foe, type Line, NARRATOR } from '../campaign.ts';
 import { dialogue } from '../dialogue.ts';
-import { coverIn, openBook, type BookKit } from '../book.ts';
+import { coverIn, openBook, bookLayout, storySize, type BookKit } from '../book.ts';
 import { loadLazy } from '../lazy-art.ts';
 import { STORY_KEYS } from './Boot.ts';
 import { FACTION, FACTIONS } from '../../factions.ts';
-import { HERO_BY_ID, HEROES_OF } from '../../heroes.ts';
+import { HERO_BY_ID, PLAYABLE_HEROES_OF } from '../../heroes.ts';
+import { CARD_BY_ID } from '../../cards/index.ts';
+import { heroCarousel } from './Heroes.ts';
 import { L } from '../../i18n.ts';
 import type { Faction } from '../../types.ts';
 import { WIN_GEMS } from '../collection.ts';
-import { button, clipView, cover, dragScroll, fit, FONT, FONT_BODY, H, HEAD_Y, header, LAND, modalIn, modalOut, optionsButtons, modal, OY, panel, roundButton, scrollBar, sparks, text, W } from '../ui.ts';
+import { button, clipView, cover, dragScroll, fit, FONT, FONT_BODY, H, HEAD_Y, header, LAND, modalIn, modalOut, optionsButtons, modal, OY, panel, ribbonTitle, roundButton, scrollBar, sparks, text, W } from '../ui.ts';
 
 /** Pied des 3 repaires sur la carte de chaque royaume (fractions de l'image : paysage, portrait), relevés sur les
  *  illustrations : le médaillon du héros se pose devant son repaire, sans le cacher. */
@@ -39,6 +42,12 @@ const SPOTS: Record<string, [number, number][][]> = {
 };
 const mapKey = (f: Faction) => `carte_${f}`;
 
+/** Récompense déjà obtenue : en niveaux de gris (filtre WebGL ; à défaut, teinte grise). */
+function greyed(im: Phaser.GameObjects.Image) {
+  try { im.enableFilters(); im.filters!.internal.addColorMatrix().colorMatrix.grayscale(1); im.setAlpha(0.8); }
+  catch { im.setTint(0x8a8478).setAlpha(0.5); }
+}
+
 export class CampaignScene extends Phaser.Scene {
   constructor() { super('campagne'); }
   private moved = () => false;
@@ -49,7 +58,8 @@ export class CampaignScene extends Phaser.Scene {
   private stories = false;
   private storyList = false;
   private storyFaction: Faction = 'humains';
-  init(data: { camp?: CampId; faction?: Faction; pick?: boolean; stories?: boolean; storyList?: boolean; storyFaction?: Faction }) {
+  init(data: { camp?: CampId; faction?: Faction; pick?: boolean; stories?: boolean; storyList?: boolean; storyFaction?: Faction; storyDeck?: number }) {
+    this.reopenDeck = data?.storyDeck ?? null;
     this.storyFaction = data?.storyFaction ?? 'humains'; this.stories = !!data?.stories; this.storyList = !!data?.storyList;
     this.faction = data?.faction ?? null;
     this.camp = data?.pick ? null : data?.camp ?? (data?.faction ? campOfFaction(data.faction) : state.mode === 'campagne' && state.campaign ? campOf(state.campaign) : null);
@@ -59,13 +69,14 @@ export class CampaignScene extends Phaser.Scene {
   preload() {
     const v = (globalThis as { CREP_V?: string }).CREP_V;
     this.load.setPath('art/');
-    const keys = this.stories ? ['intro1', 'intro2', 'intro3', 'scene1', 'scene2', 'scene3', 'scene4', 'epilogue'].map(k => `hist_${this.storyFaction}_${k}`) : [];
+    const keys = this.stories ? ['intro1', 'intro2', 'intro3', 'scene1', 'scene2', 'scene3', 'scene4', 'epilogue', 'epilogue2', 'epilogue3', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5'].map(k => `hist_${this.storyFaction}_${k}`) : [];
     if (!this.stories && this.camp) keys.push(...STORY_KEYS().filter(k => !k.startsWith('hist_') && !k.startsWith('couv_hist_')));
     keys.push(...allStories().map(s => `couv_hist_${s.faction}`));
-    for (const k of keys) if (!this.textures.exists(k)) this.load.image(k, `${k}.webp${v ? `?v=${v}` : ''}`);
-    if (this.stories) for (const c of STORIES[this.storyFaction]?.chapters ?? []) if (c.reward.card && !this.textures.exists(c.reward.card)) this.load.image(c.reward.card, `${c.reward.card}.webp${v ? `?v=${v}` : ''}`);
+    for (const k of keys) if (!this.textures.exists(k) && hasArt(k)) this.load.image(k, `${k}.webp${v ? `?v=${v}` : ''}`);
+    if (this.stories) for (const c of STORIES[this.storyFaction]?.chapters ?? []) if (c.reward.card && !this.textures.exists(c.reward.card) && hasArt(c.reward.card)) this.load.image(c.reward.card, `${c.reward.card}.webp${v ? `?v=${v}` : ''}`);
     // portraits des adversaires (cartes de chapitre, fiche) : pas toujours arrivés quand on entre directement ici
     if (this.stories) for (const c of STORIES[this.storyFaction]?.chapters ?? []) for (const k of [`avatar_${c.foe}`, `heros_${c.foe}`]) if (!this.textures.exists(k) && !/^(avatar|heros)_(h_varn_repenti|o_chamane_cendres)$/.test(k)) this.load.image(k, `${k}.webp${v ? `?v=${v}` : ''}`);
+    if (this.stories) loadLazy(this, [`cadre_heros_${this.storyFaction}`]);
     loadLazy(this, [...FACTIONS.flatMap((f) => [`carte_${f.id}`, `faction_${f.id}`]), 'fond_campagne', 'fond_eclipse', 'couv_camp1', 'couv_camp2', ...allStories().map(s => `couv_hist_${s.faction}`)]);   // téléphone
   }
 
@@ -261,8 +272,28 @@ export class CampaignScene extends Phaser.Scene {
   // ---------- histoire d'une faction : un LIVRE ouvert, une double page par chapitre ----------
   // page 0 : prologue ; pages 1 à 5 : les chapitres ; dernière page : l'épilogue (blanche tant que l'histoire n'est pas finie).
   // Paysage : livre ouvert (gauche : illustration et récit ; droite : enjeu, récompenses, bouton) ; portrait : une seule page.
+  /** Retour de l'éditeur de deck : on rouvre le livre à ce chapitre et son choix de deck. */
+  private reopenDeck: number | null = null;
+
   private storyView() {
-    const story = STORIES[this.storyFaction]!, f = story.faction, n = story.chapters.length, pages = n + 2;
+    const story = STORIES[this.storyFaction]!, f = story.faction, n = story.chapters.length;
+    // pages du livre : prologue, chaque chapitre (suivi, une fois gagné, de « Après la bataille » : la scène de victoire
+    // et les dialogues), épilogue
+    type Page = { t: 'pro'; part: number } | { t: 'ch'; i: number } | { t: 'after'; i: number; part: number } | { t: 'epi'; part: number };
+    const top = LAND ? 175 : 250, bottom = H - (LAND ? 30 : 40);
+    // chapitre gagné, dans l'ordre : les dialogues d'avant le combat, découpés d'avance en pages (jamais rapetissés),
+    // puis une page pour l'illustration et le récit de la victoire
+    const dlg = new Map<number, string[]>();
+    { const { B } = bookLayout(this, top, bottom, true);
+      story.chapters.forEach((c, i) => { if (storyWon(c.id)) dlg.set(i, this.paginate(c.before.map((l) => this.said(f, l)).join('\n\n'), B.w - 20, [B.h - 130, B.h - 30])); }); }
+    // prologue et épilogue : une page par paragraphe, chacun avec son illustration (+ une page de clôture)
+    const ended = storyWon(story.chapters[n - 1].id);
+    const spreads = (lines: Line[]) => Math.ceil((lines.length + 1) / 2);
+    const seq: Page[] = [...Array.from({ length: spreads(story.intro) }, (_, part): Page => ({ t: 'pro', part })), ...story.chapters.flatMap((c, i): Page[] => {
+      const d = dlg.get(i); if (!d) return [{ t: 'ch', i }];
+      return [{ t: 'ch', i }, ...Array.from({ length: Math.ceil((d.length + 1) / 2) }, (_, part): Page => ({ t: 'after', i, part }))];
+    }), ...Array.from({ length: ended ? spreads(story.epilogue) : 1 }, (_, part): Page => ({ t: 'epi', part }))];
+    const pages = seq.length, pageOf = (i: number) => seq.findIndex((e) => e.t === 'ch' && e.i === i);
     const bgKey = [`couv_hist_${f}`, `hist_${f}_intro1`, 'fond_menu'].find((k) => this.textures.exists(k))!;
     cover(this, bgKey);
     this.cameras.main.setBackgroundColor('#101018');
@@ -270,40 +301,63 @@ export class CampaignScene extends Phaser.Scene {
     roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ pick: true })).setDepth(45);
     optionsButtons(this, W - 80, HEAD_Y);
     header(this, { title: story.title });
-    const ended = storyWon(story.chapters[n - 1].id);
     const seenKey = `crepuscule.histoires.intro.${f}`;
     let seen = false; try { seen = !!localStorage.getItem(seenKey) || story.chapters.some((c) => storyWon(c.id)); localStorage.setItem(seenKey, '1'); } catch { /* */ }
     const next = story.chapters.findIndex((c, i) => storyOpen(story, i) && !storyWon(c.id));
-    const cur = !seen ? 0 : ended ? pages - 1 : 1 + Math.max(0, next);
+    const back = this.reopenDeck; this.reopenDeck = null;
+    const cur = back !== null ? pageOf(back) : !seen ? 0 : ended ? seq.findIndex((e) => e.t === 'epi') : pageOf(Math.max(0, next));
+    if (back !== null) this.time.delayedCall(250, () => { if (!this.popup.length) this.storyDeck(back); });
 
     // --- le livre (src/game/book.ts) : une double page par étape ---
     const build = (k: number, kit: BookKit): [Phaser.GameObjects.GameObject[], Phaser.GameObjects.GameObject[]] => {
       const { A, B, ink, prose, rule, picture, blank, story: tell, INK, INK2, RED } = kit;
       const L0: Phaser.GameObjects.GameObject[] = [], R0: Phaser.GameObjects.GameObject[] = [];
-      if (k === 0 || k === pages - 1) {
-        const pro = k === 0, lines = pro ? story.intro : story.epilogue;
+      const e = seq[k];
+      if (e.t === 'after') { this.afterPages(story, e.i, e.part, dlg.get(e.i)!, kit, L0, R0); return [L0, R0]; }
+      if (e.t === 'pro' || e.t === 'epi') {
+        const pro = e.t === 'pro', lines = pro ? story.intro : story.epilogue;
         if (!pro && !ended) {
           R0.push(...blank(B, L('Épilogue · ???', 'Epilogue · ???'), L('Termine le dernier chapitre pour lire la fin de l’histoire.', 'Finish the last chapter to read how the story ends.')));
           L0.push(...blank(A, '', ''));
         } else {
-          const pic = picture(lines[0]?.img ?? `hist_${f}_intro1`, A, A.h * 0.62); L0.push(...pic.objs);
-          { const tt = ink(B.x + B.w / 2, B.y + 34, pro ? L('Prologue', 'Prologue') : L('Épilogue', 'Epilogue'), 52, '#5a1e0a'); R0.push(tt, rule(B.x + B.w * 0.2, B.y + 78, B.w * 0.6)); }
-          // le premier paragraphe sous l'illustration (page de gauche), la suite à droite
-          const split = lines.length > 1 && A.h - pic.h > 160;
-          const tx = (split ? lines.slice(1) : lines).map((l) => l.text).join('\n\n');
-          const ty = B.y + (100), bot = pro ? B.y + B.h - 30 : B.y + B.h - (ended ? 70 : 10);
-          R0.push(tell(B.x + 10, ty, tx, B.w - 20, bot - ty));
-          if (!pro) { const tt = ink(B.x + B.w / 2, B.y + B.h - 36, L(`Titre obtenu : ${story.titleReward}`, `Title earned: ${story.titleReward}`), 30, '#2e6b2e'); fit(tt, B.w - 20, 44, 30, 14); R0.push(tt); }
-          if (split) { const ly = A.y + pic.h + 28; L0.push(tell(A.x + 10, ly, lines[0].text, A.w - 20, A.y + A.h - ly - 60)); }
+          // page n : le paragraphe n sous son illustration ; la page d'après le dernier paragraphe clôt (titre obtenu, ou l'objectif)
+          const slot = (m: number, r: typeof A, out: Phaser.GameObjects.GameObject[]) => {
+            let y = r.y;
+            if (m === 0) {
+              const tt = ink(r.x + r.w / 2, y + 34, pro ? L('Prologue', 'Prologue') : L('Épilogue', 'Epilogue'), 52, '#5a1e0a'); fit(tt, r.w - 10, 64, 52, 20);
+              out.push(tt, rule(r.x + r.w * 0.2, y + 78, r.w * 0.6)); y += 100;
+            }
+            if (m < lines.length) {
+              const l = lines[m], key = l.img && this.textures.exists(l.img) ? l.img : null;   // jamais l'image d'une autre page en double
+              if (key) {
+                // l'image prend ce que le texte lui laisse (entre 30 et 60 % de la page) : le récit garde toujours sa taille
+                const room = r.y + r.h - y, probe = prose(0, 0, l.text, storySize(), r.w - 20), th = probe.displayHeight; probe.destroy();
+                const pic = picture(key, { ...r, y }, Math.max(room * 0.3, Math.min(room * 0.6, room - th - 50))); out.push(...pic.objs); y += pic.h + 24;
+              }
+              out.push(tell(r.x + 10, y, l.text, r.w - 20, r.y + r.h - y - 20));
+            } else if (m === lines.length) {
+              // la couverture de l'histoire, puis son titre et l'objectif (prologue) ou le titre obtenu (épilogue)
+              const cv = this.textures.exists(`couv_hist_${f}`) ? picture(`couv_hist_${f}`, r, r.h * 0.5) : null; if (cv) out.push(...cv.objs);
+              const cy = cv ? r.y + cv.h + 110 : r.y + r.h * 0.42;
+              const a = ink(r.x + r.w / 2, cy - 40, pro ? story.title : L('Fin', 'The End'), 46, '#5a1e0a'); fit(a, r.w - 20, 64, 46, 18);
+              out.push(a, rule(r.x + r.w * 0.2, cy, r.w * 0.6));
+              const b = pro ? tell(r.x + 20, cy + 24, story.pitch, r.w - 40, r.h * 0.3)
+                : ink(r.x + r.w / 2, cy + 50, L(`Titre obtenu : ${story.titleReward}`, `Title earned: ${story.titleReward}`), 30, '#2e6b2e');
+              if (!pro) fit(b as Phaser.GameObjects.Text, r.w - 20, 44, 30, 14);
+              out.push(b);
+            }
+          };
+          slot(2 * e.part, A, L0); slot(2 * e.part + 1, B, R0);
         }
       } else {
-        const i = k - 1, c = story.chapters[i], open = storyOpen(story, i), won = storyWon(c.id), boss = c.heart !== undefined;
+        const i = e.i, c = story.chapters[i], open = storyOpen(story, i), won = storyWon(c.id), boss = c.heart !== undefined;
         if (!open) {
           L0.push(...blank(A, '', ''));
-          R0.push(...blank(B, L(`Chapitre ${k} · ???`, `Chapter ${k} · ???`), L('Ces pages sont encore blanches. Termine le chapitre précédent pour lire la suite.', 'These pages are still blank. Finish the previous chapter to read on.')));
+          R0.push(...blank(B, L(`Chapitre ${i + 1} · ???`, `Chapter ${i + 1} · ???`), L('Ces pages sont encore blanches. Termine le chapitre précédent pour lire la suite.', 'These pages are still blank. Finish the previous chapter to read on.')));
         } else {
           // gauche : l'illustration puis le récit jusqu'ici
-          const key = i < 4 ? `hist_${f}_scene${i + 1}` : `couv_hist_${f}`;
+          // l'illustration propre au chapitre (sa scène d'ouverture) ; à défaut, l'ancienne image de scène
+          const own = `hist_${f}_ch${i + 1}`, key = this.textures.exists(own) ? own : i < 4 ? `hist_${f}_scene${i + 1}` : `couv_hist_${f}`;
           // le récit du chapitre : un texte propre à cette page (jamais une redite du prologue ou de la scène déjà vue) ;
           // sans récit, l'illustration prend la page
           const recap = (c as { tale?: string }).tale ?? '';
@@ -318,7 +372,7 @@ export class CampaignScene extends Phaser.Scene {
           }
           // droite : titre, adversaire, objectif, récompenses, bouton
           let y = B.y;
-          R0.push(ink(B.x + B.w / 2, y + 16, L(`Chapitre ${k}`, `Chapter ${k}`), 26, INK2));
+          R0.push(ink(B.x + B.w / 2, y + 16, L(`Chapitre ${i + 1}`, `Chapter ${i + 1}`), 26, INK2));
           const tt = ink(B.x + B.w / 2, y + 60, c.title, 50, '#5a1e0a'); fit(tt, B.w - 10, 64, 50, 18); R0.push(tt);
           y += 100; R0.push(rule(B.x + B.w * 0.1, y, B.w * 0.8)); y += 22;
           const ps = 104;
@@ -342,15 +396,18 @@ export class CampaignScene extends Phaser.Scene {
           const IS = 64, rw = Math.min(170, B.w / rewards.length), riy = y + 36 + IS / 2;
           rewards.forEach((r, m) => {
             const x = B.x + B.w / 2 - (rewards.length - 1) * rw / 2 + m * rw;
-            if (this.textures.exists(r.key)) { const im = this.add.image(x, riy, r.key); R0.push(im.setScale(IS / Math.max(im.width, im.height))); }
-            const lb = ink(x, riy + IS / 2 + 16, r.label, 20, INK); fit(lb, rw - 8, 28, 20, 11); R0.push(lb);
+            // chapitre déjà gagné : récompenses obtenues, grisées
+            if (this.textures.exists(r.key)) { const im = this.add.image(x, riy, r.key); R0.push(im.setScale(IS / Math.max(im.width, im.height))); if (won) greyed(im); }
+            const lb = ink(x, riy + IS / 2 + 16, r.label, 20, won ? '#9a9080' : INK); fit(lb, rw - 8, 28, 20, 11); R0.push(lb);
           });
           // en bas : jouer, ou le tampon « Vaincu » et rejouer
           const bY = B.y + B.h - 46;
           if (won) {
-            const stamp = ink(B.x + B.w * 0.26, bY - 4, L('✓ Vaincu', '✓ Defeated'), 40, '#2e6b2e').setAngle(-8); R0.push(stamp);
-            R0.push(button(this, B.x + B.w * 0.7, bY, Math.min(300, B.w * 0.5), L('Rejouer', 'Replay'), () => { if (!this.popup.length) this.storyDeck(i); }, false, 80));
-          } else R0.push(button(this, B.x + B.w / 2, bY, Math.min(480, B.w - 30), L('Jouer ce chapitre', 'Play this chapter'), () => { if (!this.popup.length) this.storyDeck(i); }, true, 86));
+            // tampon encreur (sans texte) ; à défaut, l'ancienne mention
+            if (this.textures.exists('tampon_vaincu')) { const st = this.add.image(B.x + B.w * 0.22, bY + 4, 'tampon_vaincu').setAngle(-8); st.setScale(Math.min(96, B.w * 0.26) / Math.max(st.width, st.height)); R0.push(st); }
+            else R0.push(ink(B.x + B.w * 0.26, bY - 4, L('✓ Vaincu', '✓ Defeated'), 40, '#2e6b2e').setAngle(-8));
+            R0.push(button(this, B.x + B.w * 0.7, bY, Math.min(300, B.w * 0.5), L('Rejouer', 'Replay'), () => { if (!this.popup.length) this.storyHero(i); }, false, 80));
+          } else R0.push(button(this, B.x + B.w / 2, bY, Math.min(480, B.w - 30), L('Jouer ce chapitre', 'Play this chapter'), () => { if (!this.popup.length) this.storyHero(i); }, true, 86));
         }
       }
       return [L0, R0];
@@ -358,26 +415,157 @@ export class CampaignScene extends Phaser.Scene {
 
 
     const bk = openBook(this, {
-      top: LAND ? 175 : 250, bottom: H - (LAND ? 30 : 40), pages, start: cur, build,
-      canGo: (k, at) => k === 0 || (k === pages - 1 ? true : storyOpen(story, k - 1)) || k <= at + 1,
-      tabs: { label: (k) => (k === 0 ? 'P' : k === pages - 1 ? 'É' : String(k)), locked: (k) => k > 0 && (k === pages - 1 ? !ended : !storyOpen(story, k - 1)) },
-      where: (k) => (k === 0 ? L('Prologue', 'Prologue') : k === pages - 1 ? L('Épilogue', 'Epilogue') : L(`Chapitre ${k} / ${n}`, `Chapter ${k} / ${n}`)),
+      top, bottom, pages, start: cur, build,
+      blankRight: (k) => { const e = seq[k]; return e.t === 'after' ? 2 * e.part + 1 > dlg.get(e.i)!.length
+        : e.t === 'pro' ? 2 * e.part + 1 > story.intro.length : e.t === 'epi' && ended && 2 * e.part + 1 > story.epilogue.length; },
+      canGo: (k, at) => { const e = seq[k]; return e.t !== 'ch' || storyOpen(story, e.i) || k <= at + 1; },
+      tabs: {
+        label: (k) => { const e = seq[k]; return e.t === 'pro' || e.t === 'epi' ? (e.part ? null : e.t === 'pro' ? 'P' : 'É') : e.t === 'after' ? (e.part === Math.floor(dlg.get(e.i)!.length / 2) ? '✦' : null) : String(e.i + 1); },
+        locked: (k) => { const e = seq[k]; return e.t === 'epi' ? !ended : e.t === 'ch' ? !storyOpen(story, e.i) : false; },
+      },
+      where: (k) => { const e = seq[k]; return e.t === 'pro' ? L('Prologue', 'Prologue') : e.t === 'epi' ? L('Épilogue', 'Epilogue')
+        : e.t === 'after' ? L(`Chapitre ${e.i + 1} · le récit`, `Chapter ${e.i + 1} · the tale`) : L(`Chapitre ${e.i + 1} / ${n}`, `Chapter ${e.i + 1} / ${n}`); },
       blocked: () => this.popup.length > 0,
       coverIn: (key, x, y, w, h) => this.coverIn(key, x, y, w, h),
     });
     this.storyButton(() => bk.turnTo(0));   // la chronique ramène au prologue
   }
 
+  /** Réplique telle qu'écrite dans le livre ; le héros générique de l'histoire humaine prend le nom du héros joué. */
+  private said(f: Faction, l: Line) {
+    if (l.who === NARRATOR) return l.text;
+    const who = (l.who === 'h_brandon' && f === 'humains' ? HERO_BY_ID[state.hero]?.name : HERO_BY_ID[l.who]?.name ?? CARD_BY_ID[l.who]?.name) ?? '';
+    return `${who} : « ${l.text} »`;
+  }
+
+  /** Découpe un récit en pages de hauteur hs[0], puis hs[1]… (la dernière se répète), à la taille des récits du livre. */
+  private paginate(str: string, w: number, hs: number[]) {
+    const t = this.add.text(0, 0, 'Ag', { fontFamily: FONT_BODY, fontSize: `${storySize()}px`, fontStyle: 'italic 700', wordWrap: { width: w }, lineSpacing: 5 }).setVisible(false);
+    const h1 = t.displayHeight; t.setText('Ag\nAg\nAg'); const lh = (t.displayHeight - h1) / 2;   // pas d'une ligne à l'autre
+    const lines = (t.getWrappedText(str) as string[]); t.destroy();
+    const cap = (n: number) => Math.max(1, Math.floor((hs[Math.min(n, hs.length - 1)] - h1) / lh) + 1);
+    const pg: string[][] = []; let cur: string[] = [];
+    for (const ln of lines) {
+      if (cur.length >= cap(pg.length)) { pg.push(cur); cur = []; }
+      if (!cur.length && !ln.trim()) continue;   // pas de ligne vide en haut de page
+      cur.push(ln);
+    }
+    if (cur.length) pg.push(cur);
+    // une fin de réplique seule en haut de la dernière page : on y reporte la réplique entière
+    const last = pg[pg.length - 1], prev = pg[pg.length - 2];
+    if (prev && last.length <= 3) {
+      const cut = prev.map((l) => l.trim()).lastIndexOf('');
+      if (cut > 0) { const moved = prev.splice(cut); pg[pg.length - 1] = [...moved.slice(1), ...last]; }
+    }
+    const out = pg.map((p) => p.join('\n'));
+    return out.length ? out : [''];
+  }
+
+  /** Pages qui suivent un chapitre gagné, page après page (gauche puis droite) : les dialogues d'avant le combat, puis
+   *  l'illustration, les derniers mots de l'adversaire et le récit de la victoire. */
+  private afterPages(story: FactionStory, i: number, part: number, dlg: string[], kit: BookKit, L0: Phaser.GameObjects.GameObject[], R0: Phaser.GameObjects.GameObject[]) {
+    const { A, B, ink, prose, rule, picture, story: tell, INK2 } = kit, f = story.faction, c = story.chapters[i];
+    const slot = (n: number, r: typeof A, out: Phaser.GameObjects.GameObject[]) => {
+      if (n === 0) {
+        out.push(ink(r.x + r.w / 2, r.y + 16, L(`Chapitre ${i + 1}`, `Chapter ${i + 1}`), 26, INK2));
+        const tt = ink(r.x + r.w / 2, r.y + 60, L('Avant le combat', 'Before the battle'), 46, '#5a1e0a'); fit(tt, r.w - 10, 60, 46, 18); out.push(tt);
+        out.push(rule(r.x + r.w * 0.1, r.y + 100, r.w * 0.8));
+        out.push(prose(r.x + 10, r.y + 122, dlg[0], storySize(), r.w - 20));
+      } else if (n < dlg.length) out.push(prose(r.x + 10, r.y + 20, dlg[n], storySize(), r.w - 20));
+      else if (n === dlg.length) {
+        // l'illustration de la victoire ; sans scène propre (dernier chapitre), pas d'image : jamais celle du chapitre en double
+        const scene = c.scene, key = [scene?.img, `hist_${f}_scene${i + 1}`].find((k) => k && this.textures.exists(k));
+        // l'image prend ce que le texte lui laisse (entre 25 et 45 % de la page) : le récit garde toujours sa taille
+        const txt = [this.said(f, c.win), ...(scene ? [scene.text] : [])].join('\n\n');
+        const probe = prose(0, 0, txt, storySize(), r.w), th = probe.displayHeight; probe.destroy();
+        const ph = key ? picture(key, r, Math.max(r.h * 0.25, Math.min(r.h * 0.45, r.h - th - 110))) : null; if (ph) out.push(...ph.objs);
+        const ly = r.y + (ph ? ph.h + 22 : 10);
+        out.push(ink(r.x, ly, L('Après la bataille', 'After the battle'), LAND ? 24 : 30, INK2).setOrigin(0, 0));
+        out.push(tell(r.x, ly + 34, txt, r.w, r.y + r.h - ly - 40));
+      }
+    };
+    slot(2 * part, A, L0); slot(2 * part + 1, B, R0);
+  }
+
   /** Filet discret autour d'une image posée dans une fenêtre (pas de cadre de bois dans le cadre de la fenêtre). */
   private edge(x: number, y: number, w: number, h: number) {
     return this.add.rectangle(x, y, w, h).setStrokeStyle(3, 0xb9a98a, 0.55);
   }
+  private storyHero(i: number) {
+    const f = this.storyFaction, story = STORIES[f]!, chapter = story.chapters[i];
+    const m = modal(this, {
+      w: LAND ? 1740 : 1040, h: LAND ? 960 : 1500,
+      title: L('1 / 2 · Choisir le héros', '1 / 2 · Choose a hero'),
+      subtitle: chapter.title,
+      onClose: () => { carousel.destroy(); this.popup = []; },
+    });
+    this.popup = m.objs;
+    const inset = LAND ? 76 : 72;
+    const view = { x: m.body.x + inset, y: m.body.y, w: m.body.w - 2 * inset, h: m.body.h };
+    const carousel = heroCarousel(this, view, PLAYABLE_HEROES_OF(f).filter((h) => storyHeroAllowed(story, h.id)), (hero) => {
+      if (m.closed) return;
+      state.faction = f;
+      pickHero(hero.id);
+      m.close(true);
+      this.storyDeck(i);
+    }, (hero) => isStoryOpponent(story, hero.id));
+    carousel.arrows.forEach((arrow) => m.track(arrow.setDepth(m.depth + 4)));
+  }
+
   private storyDeck(i: number) {
-    state.faction = this.storyFaction; if (HERO_BY_ID[state.hero]?.faction !== this.storyFaction) state.hero = HEROES_OF(this.storyFaction)[0].id; state.mode = 'campagne'; state.campaign = ''; state.duel = null;
-    const story = STORIES[this.storyFaction]!; const book = loadBook(this.storyFaction); const valid = book.list.map((d, n) => ({ d, n })).filter(({ d }) => deckPlayable(this.storyFaction, d.cards));
-    const m = modal(this, { w: LAND ? 900 : 960, h: LAND ? 900 : 1200, title: L(`Deck ${FACTION[this.storyFaction].name}`, `${FACTION[this.storyFaction].name} deck`), buttons: [{ label: L('Éditeur de deck', 'Deck editor'), w: 400, fn: () => { m.close(); this.scene.start('deck'); } }] });
-    if (!valid.length) { const msg = text(this, W / 2, m.body.y + m.body.h / 2, L(`Aucun deck ${FACTION[this.storyFaction].name} valide de 30 cartes. Crée ou complète un deck dans l’éditeur.`, `No valid 30-card ${FACTION[this.storyFaction].name} deck. Create or complete one in the editor.`), 34, '#e8dcc0', { align: 'center', wordWrap: { width: m.body.w - 80 } }); fit(msg, m.body.w - 80, m.body.h - 50, 34, 16); m.add(msg); return; }
-    valid.forEach(({ d, n }, j) => { const b = button(this, W / 2, m.body.y + (j + 0.5) * m.body.h / valid.length, Math.min(680, m.body.w - 60), d.name, () => { selectDeck(n); m.close(); const start = () => this.scene.start('play', { campaign: story.chapters[i].id }); start(); }, true, Math.min(85, m.body.h / valid.length - 8)); m.add(b); });
+    const f = this.storyFaction, story = STORIES[f]!, chapter = story.chapters[i], hero = HERO_BY_ID[state.hero];
+    if (hero?.faction !== f || !heroUnlocked(hero) || isStoryOpponent(story, hero.id) || !storyHeroAllowed(story, hero.id)) {
+      this.storyHero(i);
+      return;
+    }
+    const book = loadBook(f);
+    const valid = book.list.map((d, n) => ({ d, n })).filter(({ d }) => deckPlayable(f, d.cards));
+    const prepareBattle = () => {
+      state.mode = 'campagne'; state.campaign = ''; state.duel = null;
+    };
+    const m = modal(this, {
+      w: 1030, h: LAND ? 880 : 1130,
+      title: L('2 / 2 · Choisir le deck', '2 / 2 · Choose a deck'), subtitle: chapter.title, headerH: 96,
+      onClose: () => { this.popup = []; },
+      buttons: [
+        { label: L('Changer de héros', 'Change hero'), w: 290, fn: () => { if (!m.closed) { m.close(true); this.storyHero(i); } } },
+        { label: L('Éditeur de deck', 'Deck editor'), w: 300, fn: () => {
+          if (m.closed) return;
+          selectDeck(book.cur);
+          prepareBattle();
+          state.storyReturn = { faction: f, chapter: i };
+          m.close(true);
+          this.scene.start('deck');
+        } },
+      ],
+    });
+    this.popup = m.objs;
+    const name = ribbonTitle(this, W / 2 + 44, m.headY + 45, hero.name, Math.min(480, m.body.w - 180), 35).setDepth(m.depth + 4);
+    const avatarX = name.x - name.width / 2 - 42;
+    const avatarY = name.y;
+    m.track(name);
+    const avatar = this.textures.exists(`avatar_${hero.id}`) ? `avatar_${hero.id}` : `heros_${hero.id}`;
+    m.track(this.add.image(avatarX, avatarY, avatar).setDisplaySize(78, 78).setDepth(m.depth + 4));
+    if (!valid.length) {
+      const msg = text(this, W / 2, m.body.y + m.body.h / 2, L('Aucun deck valide de 30 cartes. Crée ou complète un deck dans l’éditeur.', 'No valid 30-card deck. Create or complete one in the editor.'), 34, '#e8dcc0', { align: 'center', wordWrap: { width: m.body.w - 100 } });
+      fit(msg, m.body.w - 100, m.body.h - 50, 34, 18);
+      m.add(msg);
+      return;
+    }
+    const cols = valid.length > 4 ? 2 : 1, rows = Math.ceil(valid.length / cols);
+    const w = Math.min(680, m.body.w / cols - 32), rowH = Math.min(105, m.body.h / rows);
+    valid.forEach(({ d, n }, j) => {
+      const count = Math.min(cols, valid.length - Math.floor(j / cols) * cols);
+      const x = W / 2 + (j % cols - (count - 1) / 2) * (w + 24);
+      const y = m.body.y + m.body.h / 2 + (Math.floor(j / cols) - (rows - 1) / 2) * rowH;
+      m.add(button(this, x, y, w, d.name, () => {
+        if (m.closed) return;
+        selectDeck(n);
+        prepareBattle();
+        m.close(true);
+        this.scene.start('play', { campaign: chapter.id });
+      }, true, Math.min(85, rowH - 12)));
+    });
   }
 
   /** Narration d'une campagne : le même livre que les histoires de faction (src/game/book.ts), posé sur un voile ;

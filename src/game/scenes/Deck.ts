@@ -12,7 +12,9 @@ import { music, sfx } from '../audio.ts';
 import { openPlayMenu } from '../online.ts';
 import { chooseOpponent } from '../opponent.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
-import { openFriends, sendDuel } from '../friends.ts';
+import { STORIES } from '../faction-stories.ts';
+import { sendDuel } from '../friends.ts';
+import { openFriends } from '../friends-win.ts';
 import { collection, isUnseen, markSeen, owned, ownedCount, poolOf, sellable, sellOne, sellPrice, usable } from '../collection.ts';
 import { deckName, deckPlayable, FR, saveDeck, state } from '../state.ts';
 import { RANGED_TAGS } from '../../engine.ts';
@@ -133,7 +135,10 @@ export class DeckScene extends Phaser.Scene {
     cover(this, 'fond_menu');
     this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.72).setDepth(-9);
     if (!LAND) optionsButtons(this, W - 80, 80, { depth: 9 });
-    roundButton(this, 80, 80, '←', () => (state.browse ? this.scene.start('factions', { next: 'deck' }) : this.scene.start('heros')));
+    // ouvert depuis un chapitre d'histoire : ← y ramène (livre ouvert au chapitre, choix du deck)
+    const sr = state.storyReturn && state.storyReturn.faction === state.faction ? state.storyReturn : null;
+    const toStory = () => { state.storyReturn = null; this.scene.start('campagne', { stories: true, storyFaction: sr!.faction, storyDeck: sr!.chapter }); };
+    roundButton(this, 80, 80, '←', () => (sr ? toStory() : state.browse ? this.scene.start('factions', { next: 'deck' }) : this.scene.start('heros')));
     // titre : faction et nombre de decks, puis le nom du deck courant ; toucher ouvre « Mes decks » (choisir, créer, renommer…)
     {
       // paysage : à gauche, après la flèche ; portrait : centré entre la flèche et le menu
@@ -148,7 +153,8 @@ export class DeckScene extends Phaser.Scene {
       z.on('pointerup', () => { sfx('click'); openDecks(() => this.again()); });
     }
     const duel = state.duel, duelLabel = duel ? (duel.to ? L(`Défier ${duel.to}`, `Challenge ${duel.to}`) : L(`Accepter ${duel.from}`, `Accept ${duel.from}`)) : '';
-    const foe = state.mode === 'campagne' && state.campaign ? HERO_BY_ID[state.campaign] : null;
+    const chap = sr ? STORIES[sr.faction]?.chapters[sr.chapter] : undefined;
+    const foe = chap ? HERO_BY_ID[chap.foe] : state.mode === 'campagne' && state.campaign ? HERO_BY_ID[state.campaign] : null;
     const playLabel = duel ? duelLabel : foe ? L(`Affronter ${foe.name}`, `Fight ${foe.name}`) : state.mode === 'multi' ? L('Jouer en ligne', 'Play online') : L('Jouer', 'Play');
     const onRandom = () => { state.deck = randomDeck(state.faction, state.rng, poolOf(state.faction)).cards; saveDeck(); this.refresh(true); };
     const onClear = () => { state.deck = []; saveDeck(); this.refresh(true); };
@@ -160,8 +166,9 @@ export class DeckScene extends Phaser.Scene {
         return;
       }
       const go = (data: { code?: string; opp?: string; campaign?: string }) => { this.cameras.main.fadeOut(220, 5, 6, 10); this.time.delayedCall(230, () => this.scene.start('play', data)); };
+      if (chap) { state.storyReturn = null; go({ campaign: chap.id }); return; }   // chapitre d'histoire : on lance ce chapitre
       if (foe) { go({ campaign: foe.id }); return; }   // campagne : le héros adverse est déjà choisi
-      if (state.mode === 'multi') { openPlayMenu(state.deck, state.hero, null, (code) => go({ code }), () => openFriends()); return; }
+      if (state.mode === 'multi') { openPlayMenu(state.deck, state.hero, null, (code) => go({ code }), () => openFriends(this)); return; }
       chooseOpponent((h) => go(h ? { opp: h } : {}));   // solo : adversaire choisi ou au hasard
     };
     if (LAND) {

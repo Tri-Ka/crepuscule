@@ -2,10 +2,11 @@ import { storyForChapter, storyChapter, storyWon, winStory } from '../faction-st
 // Partie contre le bot. Le moteur (src/engine.ts) fait les règles ; cette scène dessine l'état et anime ce qui change.
 // Zones (portrait) : barre adverse · 2e ligne adverse · 1re ligne adverse · consigne · ta 1re ligne · ta 2e ligne · ta barre · boutons · main.
 import * as Phaser from 'phaser';
-import { lookaheadAgent, tacticianAgent } from '../../agents.ts';
+import { strategistAgent } from '../../agents.ts';
 import { CARD_BY_ID, CARDS_OF } from '../../cards/index.ts';
 import { CONFIG } from '../../config.ts';
-import { applyAction, piercePath, isAimed, attackTargets, autoMulligan, costOf, currentEvent, EVENTS, freeSlots, isAsleep, isDay, isRanged, isReady, heroOf, legalActions, mulligan, newGame, pushTarget, slotFree, RANGED_TAGS, roundOf, setLogger, statsOf, supplyCost, handStats, mulberry32 } from '../../engine.ts';
+import { effectText } from '../../cards/helpers.ts';
+import { canMove as canMoveC, recallable, twoTargets, TARGETED, applyAction, piercePath, isAimed, attackTargets, autoMulligan, costOf, currentEvent, EVENTS, freeSlots, isAsleep, isDay, isRanged, isReady, heroOf, legalActions, mulligan, newGame, pushTarget, slotFree, RANGED_TAGS, roundOf, setLogger, statsOf, supplyCost, handStats, mulberry32 } from '../../engine.ts';
 import { randomDeck } from '../../sim.ts';
 import { HERO_BY_ID, HEROES_OF, PLAYABLE_HEROES_OF } from '../../heroes.ts';
 import { L, EN } from '../../i18n.ts';
@@ -13,21 +14,22 @@ import { FACTION, FACTION_IDS } from '../../factions.ts';
 import { framedHero } from './Heroes.ts';
 import type { Action, Card, Faction, GameState } from '../../types.ts';
 import { CardView, RATIO, showPreview, tapOrHold } from '../card.ts';
-import { music, sfx } from '../audio.ts';
+import { music, sfx, ouch } from '../audio.ts';
 import { account, call, report } from '../account.ts';
 import { addHistory, clearGame, loadGame, saveGame, type OnlineInfo, setHistoryTrophies } from '../session.ts';
 import { addGems, addPendingPack, collection, grantLegendary, LOSS_GEMS, pendingPacks, WIN_GEMS, type PackKind } from '../collection.ts';
 import { CHALLENGE_BY_ID } from '../../challenges.ts';
 import { openBattleLog } from '../battle-log.ts';
 import { freeForBattle, LAZY_ON, loadLazy } from '../lazy-art.ts';
-import { elemOf, type Elem } from '../elements.ts';
-import { impact, shoot, type Victim } from '../projectiles.ts';
+import { elemOf, fistFx, meleeFx, type Elem } from '../elements.ts';
+import { impact, shoot, type Victim, fist, heartShatter } from '../projectiles.ts';
 /** Peuples dont les créatures crient comme des monstres (voix des impacts de flèche). */
 const MONSTRES = new Set(['orcs', 'squelettes', 'demons', 'sauriens', 'dragons']);
 const victimOf = (cardId: string): Victim => (MONSTRES.has(CARD_BY_ID[cardId]?.faction ?? '') ? 'monstre' : 'humain');
 import { setupOf, winChallenge, type ChallengeReward } from '../challenges.ts';
 import { NARRATOR, campOf, contextLines, endLine, epilogueOf, foeDeck, foeOf, introLines, isBossId, LEVELS, markSeen as markStory, wasSeen, winAgainst, type Line } from '../campaign.ts';
 import { dialogue } from '../dialogue.ts';
+import { BARKS } from '../hero-barks.ts';
 import { recordGame } from '../stats.ts';
 import { gainedSince, medalOf, snapshot as badgeSnapshot, type Badge } from '../achievements.ts';
 import { bump, bumpEnd, questText, setHardOk, type Quest } from '../quests.ts';
@@ -92,6 +94,40 @@ function whoSays(m: string, me: number): string {
   });
 }
 
+/** Cri d'une bête (entrée en jeu et mort), selon son identifiant ; null si on n'a pas (encore) de son pour cette espèce. */
+const ANIMAL_CRIES: [RegExp, string][] = [
+  [/poule|_coq_/, 'poule'],
+  // loups (liste exacte : « loup » se retrouve aussi dans Vesse-de-loup, Glouton…)
+  [/^(o_x_louveteau|o_loup|o_cavalier|o_matriarche|o_chef_meute|o_eclaireur_loup|o_alpha|el_x_loup|o_louveteau_affame|o_loup_hurlune|o_mere_louve|o_vieux_loup|o_chevaucheuse|o_vashka|el_louve|fe_loup_lune|sq_loup_garou|el_fenrel)$/, 'bete_loup'],
+  [/^(el_ours|na_ours|o_ours|h_ours_danseur|el_mere_ourse|el_papy_grizzly)$/, 'bete_ours'],
+  [/^(o_sanglier|el_sanglier_elfe|na_sanglier|o_marcassin|o_cochon_bat|o_laie|el_marcassin|el_laie)$/, 'bete_sanglier'],
+  [/^(el_panthere|el_tigre|el_lynx|el_jaguar|o_grakka)$/, 'bete_fauve'],
+  [/^(el_cerf_blanc|el_roi_cerf|el_cerf_lune|el_cerf_brumes|el_daguet|el_elan)$/, 'bete_cerf'],
+  [/^(el_x_faucon|el_faucon_tempete|el_oeuf_faucon|el_griffon_elfe|h_griffon_royal|h_griffon_solmar)$/, 'bete_rapace'],
+  [/^(sq_corbeau|o_vautour|o_charognard)$/, 'bete_corbeau'],
+  [/^(o_wyvern|o_wyrm|o_dragon_noir|de_dragon_infernal|de_wyrm_feu|de_wyverne_soufre|de_chimere|el_dragon_lune|el_dragon_vert|el_phenix|de_bete_gouffre|de_behemoth|de_tortue)$/, 'bete_dragon'],
+  [/^(sa_x_serpent|sa_serpent_roseau|sa_serpent_geant|sa_serpent_cracheur|sa_vipere_eau|sa_vipere_cils|el_vipere|sa_hydre_marais|sa_hydre_venimeuse|sa_hydre_brume|de_hydre)$/, 'bete_serpent'],
+  [/^pi_(x_)?perroquet/, 'bete_perroquet'],
+  [/^(pi_(x_)?singe|pi_jojo$)/, 'bete_singe'],
+  [/chien|molosse|cerbere|kerbi|baveux|hyene/, 'bete_chien'],
+  [/_chat(_|$)/, 'bete_chat'],
+  [/hibou|chouette|grand_duc/, 'bete_hibou'],
+  [/(^|_)rat(_|$)|taupe/, 'bete_rat'],
+  [/chauve|_vampire$/, 'bete_rat'],   // chauves-souris : même couinement que les rats
+  [/licorne|poney|cauchemar/, 'bete_cheval'],
+  [/bouc|belier|mascotte/, 'bete_chevre'],
+  [/grenouille|crapaud|rainette/, 'bete_grenouille'],
+  [/moustique|libellule|scarabee/, 'bete_insecte'],
+  [/mouette/, 'bete_mouette'],
+];
+function animalCry(id: string): string | null {
+  const c = CARD_BY_ID[id];
+  if (!c || c.kind !== 'creature') return null;
+  if (c.tags.includes('dragon')) return 'bete_dragon';   // dragons et wyvernes de la faction Dragons (pas les dragonniers ni les œufs)
+  if (!c.tags.includes('bete') && !/poule/.test(id)) return null;
+  return ANIMAL_CRIES.find(([re]) => re.test(id))?.[1] ?? null;
+}
+
 export class PlayScene extends Phaser.Scene {
   private g!: GameState;
   private me: Side = 0;
@@ -108,7 +144,9 @@ export class PlayScene extends Phaser.Scene {
   private botRunning = false;
   private log: string[] = [];
   private lastMsg = '';
-  private hitFx = 'fx_entaille';
+  private hitFx = 'fx_epee';
+  /** éclat propre à une créature pour l'action en cours (riposte : l'arme du défenseur sur l'attaquant) */
+  private hitFxFor = new Map<unknown, string>();
 
   private creatures = new Map<number, CardView>();
   private hand = new Map<string, CardView>();
@@ -184,6 +222,10 @@ export class PlayScene extends Phaser.Scene {
   private noEntry: Phaser.GameObjects.Image | null = null;
   private aimDown: { uid: number; x: number; y: number } | null = null;
   private aimDrag = false;
+  /** Créature de mon plateau qu'on fait glisser vers un emplacement libre (déplacement : compte comme son action du tour). */
+  private moveDrag: number | null = null;
+  /** Dernier pointeur tactile (tablette, téléphone) : pas de survol, la flèche ne suit le doigt que pendant un glisser. */
+  private touchPtr = false;
   private aimPushing = false;
   /** désélection : la flèche se rétracte vers sa base au lieu de disparaître d'un coup */
   private aimRetract: { sx: number; sy: number; fx: number; fy: number; t0: number } | null = null;   // aperçu de poussée lancé par la flèche de pose (pas par un glisser)
@@ -215,6 +257,7 @@ export class PlayScene extends Phaser.Scene {
   private badges0: Record<string, number> = {};
   private campReward: { faction: PackKind; n: number; legendary: string | null } | null = null;
   private gainGems = 0;
+  private toasts: { done: ReturnType<typeof bump>; gained: ReturnType<typeof gainedSince> } | null = null;   // annonces de quêtes et de médailles à montrer sur le panneau de fin
   /** Campagne : mot de fin du héros adverse (avant le panneau de fin) : pas encore dit, en cours, dit. */
   private endTalk: 0 | 1 | 2 = 0;
   init(data: { resume?: boolean; code?: string; tuto?: boolean; opp?: string; campaign?: string; challenge?: string }) { this.start = data ?? {}; this.tuto = !!data?.tuto; this.tutoStep = 0; }
@@ -225,28 +268,50 @@ export class PlayScene extends Phaser.Scene {
   create() {
     this.emoteSeen = -1; this.emoteBubble = [null, null]; this.emoteMenu = []; this.creatures = new Map(); this.hand = new Map(); this.prev = new Map(); this.discard = [[], []]; this.graveBadge = []; this.graveUi = null; this.infoCard = null; this.infoId = ''; this.eventBadge = null; this.eventShown = null;
     this.known = [new Set(), new Set()]; this.oppHandShown = 0; this.inserts = []; this.overlay = [];
-    this.prevHeart = null; this.prevDay = null; this.selHand = null; this.selAtt = null; this.selMove = null; this.selPower = false; this.rewarded = false; this.campReward = null; this.chReward = null; this.badges0 = badgeSnapshot(); this.endTalk = 0; this.recalling = new Set(); this.busy = true; this.botRunning = false;
+    this.prevHeart = null; this.prevDay = null; this.selHand = null; this.selAtt = null; this.selMove = null; this.selPower = false; this.rewarded = false; this.toasts = null; this.campReward = null; this.chReward = null; this.badges0 = badgeSnapshot(); this.endTalk = 0; this.recalling = new Set(); this.busy = true; this.botRunning = false;
     this.cameras.main.fadeIn(250, 5, 6, 10);
     this.events.once('shutdown', () => { this.closeGrave(true); delete document.body.dataset.cur; });   // hors bataille : gantelet doré
     this.dragCur = false;
-    music.play('battle');
+    music.play(this.bossFight() ? 'boss' : 'battle');
     this.input.dragDistanceThreshold = 16;
     // flèche de visée : un clic sur une créature prête puis la souris (ordinateur), ou glisser depuis elle (partout)
     this.aimGfx = this.add.graphics().setDepth(D.fly + 5);
     this.noEntry = this.textures.exists('interdit') ? this.add.image(0, 0, 'interdit').setDisplaySize(64, 64).setDepth(D.fly + 6).setVisible(false) : null;
     this.aimDown = null; this.aimDrag = false;
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { this.touchPtr = p.wasTouch; });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      this.touchPtr = p.wasTouch;
       this.aimPtr = { x: p.worldX, y: p.worldY };
+      if (this.moveDrag !== null) {
+        // la créature suit le doigt jusqu'à un emplacement libre (bleu)
+        const v = this.creatures.get(this.moveDrag);
+        if (v && p.isDown) { this.tweens.killTweensOf(v); v.setPosition(p.worldX, p.worldY).setDepth(D.fly); }
+        return;
+      }
       const d = this.aimDown;
       if (d && p.isDown && !this.aimDrag && Math.hypot(p.worldX - d.x, p.worldY - d.y) > 16) {
         const c = this.g.players[this.me].board.find((x) => x.uid === d.uid);
-        if (c && !this.busy && !this.aimPlace && this.g.active === this.me && this.g.winner === null && isReady(this.g, c)) {
-          this.selHand = null; this.selMove = null; this.selPower = false; this.selAtt = d.uid; this.aimDrag = true; void this.refresh();
+        const free = !this.busy && !this.aimPlace && this.g.active === this.me && this.g.winner === null;
+        if (c && free && isReady(this.g, c)) {
+          // prête : on vise (attaque) ; lâchée sur un emplacement libre, elle s'y déplace
+          this.selHand = null; this.selPower = false; this.selAtt = d.uid; this.selMove = this.canMove(c) ? d.uid : null; this.aimDrag = true; void this.refresh();
+        } else if (c && free && this.canMove(c)) {
+          // pas prête mais encore libre de bouger : on la prend en main pour la déplacer
+          this.selHand = null; this.selPower = false; this.selAtt = null; this.selMove = d.uid; this.moveDrag = d.uid; this.dragCur = true;
+          this.aimDown = null; void this.refresh();
         } else this.aimDown = null;
       }
     });
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       this.aimDown = null;
+      if (this.moveDrag !== null) {
+        const uid = this.moveDrag, v = this.creatures.get(uid), spot = this.freeSlotAt(p.worldX, p.worldY);
+        this.moveDrag = null; this.dragCur = false; this.syncCursor();
+        if (spot && !this.busy) { this.moveSelected(spot.row, spot.slot); return; }
+        if (v) { v.setDepth(D.board); this.snapToSlot(v); }
+        this.selMove = null; void this.refresh();
+        return;
+      }
       // clic dans le vide (rien de cliquable dessous) : on désélectionne, la flèche disparaît
       if (!this.aimDrag && !over.length && !this.busy && !this.tuto && !this.aimPlace && !this.mustDiscard()
         && (this.selAtt !== null || this.selHand !== null || this.selMove !== null || this.selPower)
@@ -260,6 +325,9 @@ export class PlayScene extends Phaser.Scene {
       if (this.busy || this.selAtt === null) { this.aimDrag = false; return; }
       const t = this.aimTargetAt(p.worldX, p.worldY);
       if (t) { this.aimDrag = false; this.attack(t.target); return; }
+      // flèche lâchée sur un emplacement libre de mon côté : la créature s'y déplace (au lieu d'attaquer)
+      const spot = this.selMove !== null ? this.freeSlotAt(p.worldX, p.worldY) : null;
+      if (spot) { this.retractAim(); this.aimDrag = false; this.selAtt = null; this.moveSelected(spot.row, spot.slot); return; }
       // lâché dans le vide : rien ne se passe, la flèche se rembobine vers la créature
       this.retractAim();
       this.aimDrag = false;
@@ -274,8 +342,9 @@ export class PlayScene extends Phaser.Scene {
     // haut d'écran
     this.online = null; this.recorded = false; this.botReport = null; this.clockUi = null; this.clockSide = null; this.skyAstre = null; this.skyIdle = null; this.avatarAt = []; this.eventCardClose = null; this.gReal = null;
     // ← : retour au menu (la partie reste sauvegardée et reprend au prochain lancement) ; drapeau : capituler
+    // (téléphone : drapeau et journal dans la marge droite du plateau, loin de la pioche adverse)
     roundButton(this, 72, Y.top, '←', () => { this.busy = true; this.scene.start('menu'); }).setDepth(D.bar);
-    roundButton(this, LAND ? 550 : W - 72, LAND ? Y.top : Y.top + 130, '⚑', () => this.askConcede()).setDepth(D.bar).setScale(0.75);
+    roundButton(this, LAND ? 550 : W - 72, LAND ? Y.top : Y.oppBack - 50, '⚑', () => this.askConcede()).setDepth(D.bar).setScale(0.75);
     if (LAND) optionsButtons(this, 450, Y.top, { scale: 0.75, depth: D.bar, gap: 100 / 0.75 });
     else optionsButtons(this, 182, Y.top, { scale: 0.75, depth: D.bar });
     this.turnTxt = text(this, LAND ? 150 : 360, Y.top, '', 46).setOrigin(0, 0.5).setDepth(D.bar);
@@ -291,11 +360,11 @@ export class PlayScene extends Phaser.Scene {
     this.hintBg = this.add.graphics().setDepth(D.bar - 1);
     this.hintBg.fillStyle(0x0b0d14, 0.82).fillRoundedRect(HINT.x - HINT.w / 2, HINT.y - HINT.h / 2, HINT.w, HINT.h, 16);
     this.hintBg.lineStyle(3, 0xf0c24b, 0.55).strokeRoundedRect(HINT.x - HINT.w / 2, HINT.y - HINT.h / 2, HINT.w, HINT.h, 16);
-    this.hint = text(this, HINT.x, HINT.y, '', HINT.size, '#f0c24b', { align: 'center', wordWrap: LAND ? { width: HINT.w - 36 } : undefined }).setDepth(D.bar).setInteractive();
+    this.hint = text(this, HINT.x, HINT.y, '', HINT.size, '#f0c24b', { align: 'center', wordWrap: { width: HINT.w - 36 }, lineSpacing: LAND ? 0 : -4 }).setDepth(D.bar).setInteractive();
     this.hint.on('pointerup', () => this.showLog());
     this.turnTxt.setInteractive({ useHandCursor: true }).on('pointerup', () => this.showLog());   // journal de la partie
     // bouton du journal de bataille (parchemin) : à côté du drapeau
-    const lb = roundButton(this, LAND ? 650 : W - 72, LAND ? Y.top : Y.top + 250, '', () => this.showLog()).setDepth(D.bar).setScale(0.75);
+    const lb = roundButton(this, LAND ? 650 : W - 72, LAND ? Y.top : Y.oppBack + 70, '', () => this.showLog()).setDepth(D.bar).setScale(0.75);
     lb.add(this.add.image(0, -2, 'i_parchemin').setDisplaySize(78, 78));
 
     // main : tablette
@@ -305,8 +374,9 @@ export class PlayScene extends Phaser.Scene {
     // boutons
     const bp = LAND
       ? { cancel: [RIGHT_X, 930, 360], cast: [RIGHT_X, 810, 360], end: [RIGHT_X, 690, 420] }
-      : { cancel: [180 + OX, Y.buttons, 310], cast: [520 + OX, Y.buttons, 330], end: [860 + OX, Y.buttons, 400] };
-    this.btnCancel = button(this, bp.cancel[0], bp.cancel[1], bp.cancel[2], L('Annuler', 'Cancel'), () => { this.retractAim(); this.selHand = null; this.selAtt = null; this.selMove = null; this.selPower = false; this.refresh(); }).setDepth(D.bar);
+      // téléphone : trois boutons côte à côte, 20 px aux bords et entre eux (300 + 320 + 380 + 4 × 20 = 1080) (jamais de chevauchement)
+      : { cancel: [170 + OX, Y.buttons, 300], cast: [500 + OX, Y.buttons, 320], end: [870 + OX, Y.buttons, 380] };
+    this.btnCancel = button(this, bp.cancel[0], bp.cancel[1], bp.cancel[2], L('Annuler', 'Cancel'), () => { this.retractAim(); this.second = null; this.selHand = null; this.selAtt = null; this.selMove = null; this.selPower = false; this.refresh(); }).setDepth(D.bar);
     this.btnCast = button(this, bp.cast[0], bp.cast[1], bp.cast[2], L('Lancer', 'Cast'), () => { if (this.selHand) this.playCard(this.selHand, {}); }, true).setDepth(D.bar);
     this.btnRecall = button(this, bp.cast[0], bp.cast[1], bp.cast[2], L(`Rappeler · ${CONFIG.RECALL_COST}`, `Recall · ${CONFIG.RECALL_COST}`), () => this.recallSelected()).setDepth(D.bar);
     this.btnEnd = button(this, bp.end[0], bp.end[1], bp.end[2], L('Fin', 'End'), () => this.endPhase(), true).setDepth(D.bar);
@@ -341,7 +411,7 @@ export class PlayScene extends Phaser.Scene {
     const myDeck = cs ? cs.cards : state.deck, myHero = cs ? cs.hero : state.hero;
     const chosen = story ? story.foe : ch ? ch.foe : foe ? foe.hero : this.start.opp && HERO_BY_ID[this.start.opp] ? this.start.opp : '';
     this.oppFaction = chosen ? HERO_BY_ID[chosen].faction : FACTION_IDS[Math.floor(state.rng() * FACTION_IDS.length)];
-    const fd = story ? foeDeck(story.foe) : ch ? foeDeck(ch.foe) : foe ? foeDeck(foe.hero) : [];
+    const fd = story ? foeDeck(story.foe, story.heart !== undefined) : ch ? foeDeck(ch.foe) : foe ? foeDeck(foe.hero) : [];
     const oppDeck = fd.length === CONFIG.DECK_SIZE ? fd : randomDeck(this.oppFaction, state.rng).cards;   // hors campagne : toute sa faction
     this.me = state.rng() < 0.5 ? 0 : 1;
     const oh = HEROES_OF(this.oppFaction), oppHero = chosen || oh[Math.floor(state.rng() * oh.length)].id;
@@ -362,7 +432,7 @@ export class PlayScene extends Phaser.Scene {
     this.log = [this.me === 0 ? L('Tu commences.', 'You go first.') : L("L'adversaire commence.", 'Your opponent goes first.')];
     autoMulligan(this.g, (1 - this.me) as Side, state.rng);
     this.buildBars();
-    const intro = story ? (done: () => void) => dialogue(this, story.before.map(l => l.who === 'h_brandon' ? { ...l, who: state.hero, me: true } : l), done) : foe ? (done: () => void) => { const first = !wasSeen(`ctx_${foe.hero}`, campOf(foe.hero)); if (first) markStory(`ctx_${foe.hero}`, campOf(foe.hero)); dialogue(this, [...(first ? contextLines(foe.hero) : []), ...introLines(foe.hero, state.hero)], done); } : (done: () => void) => done();
+    const intro = story ? (done: () => void) => dialogue(this, story.before.map(l => l.who === 'h_brandon' && storyForChapter(story.id)?.faction === 'humains' ? { ...l, who: state.hero, me: true } : l), done) : foe ? (done: () => void) => { const first = !wasSeen(`ctx_${foe.hero}`, campOf(foe.hero)); if (first) markStory(`ctx_${foe.hero}`, campOf(foe.hero)); dialogue(this, [...(first ? contextLines(foe.hero) : []), ...introLines(foe.hero, state.hero)], done); } : (done: () => void) => { const lines = this.barkLines('start'); if (lines.length) dialogue(this, lines, done); else done(); };   // combat standard : court échange
     intro(() => this.showMulligan(() => {
       void this.refresh().then(() => {
         banner(this, L(`Jour · ${this.me === 0 ? 'Tu commences !' : "L'adversaire commence"}`, `Day · ${this.me === 0 ? 'You go first!' : 'Opponent goes first'}`), 'i_jour');
@@ -409,7 +479,7 @@ export class PlayScene extends Phaser.Scene {
     { text: L('Il reste une colonne vide ! Déplace une créature d’une colonne qui en a deux vers le trou (un déplacement par tour, à la place de son attaque).', 'There’s still an empty column! Move a creature from a column that has two into the gap (one move per turn, instead of its attack).'), at: 'brecheMoi', zones: ['mesDoublees', 'brecheMoi'], extra: true,
       skip: (g, me) => PlayScene.tutoBreach(g, me) === undefined,
       allow: (a, g, me) => { const b = g.players[me].board; const c = b[(a as { idx?: number }).idx ?? -1]; return a.type === 'move' && !!c && !b.some((x) => x.slot === a.slot) && b.some((x) => x !== c && x.slot === c.slot); } },
-    { text: L('Plus de cartes utiles ? Le Ravitaillement fait piocher 1 carte pour 2 Lueur, une fois par tour. Touche ta pioche.', 'Out of useful cards? Supply draws 1 card for 2 Glimmer, once per turn. Tap your deck.'), at: 'pioche', zones: ['pioche'], allow: (a) => a.type === 'supply' },
+    { text: L('Plus de cartes utiles ? Le Ravitaillement fait piocher 1 carte pour 2 Lueur, autant de fois que tu peux payer. ' + (LAND ? 'Clique « Piocher », sous ta pioche.' : 'Touche ta pioche.'), 'Out of useful cards? Supply draws 1 card for 2 Glimmer, as often as you can pay. ' + (LAND ? 'Click “Draw”, under your deck.' : 'Tap your deck.')), at: 'pioche', zones: ['pioche'], allow: (a) => a.type === 'supply' },
     { text: L('La voie est libre : achève le Cœur adverse avec une créature qui peut encore attaquer !', 'The way is clear: finish off the enemy Heart with a creature that can still attack!'), at: 'coeurAdv', allow: () => true },
   ];
 
@@ -612,7 +682,7 @@ export class PlayScene extends Phaser.Scene {
       case 'coeurAdv': return st.zones ? at(readyMelee) : at(me.board.find((c) => isReady(g, c, this.me))) ?? this.tutoTarget('fin');   // plus personne pour frapper : finir le tour
       case 'brecheMoi': {
         // la créature la plus proche de la brèche qui peut encore bouger
-        const mv = me.board.filter((c) => c.movedTurn !== g.turn && !c.attacked && me.board.some((x) => x !== c && x.slot === c.slot)).sort((a, b) => Math.abs(a.slot - (breach ?? 0)) - Math.abs(b.slot - (breach ?? 0)));
+        const mv = me.board.filter((c) => canMoveC(g, c) && me.board.some((x) => x !== c && x.slot === c.slot)).sort((a, b) => Math.abs(a.slot - (breach ?? 0)) - Math.abs(b.slot - (breach ?? 0)));
         return at(mv[0]);
       }
       default: return this.tutoTarget(st.at);
@@ -661,7 +731,11 @@ export class PlayScene extends Phaser.Scene {
     if (at === 'cycle') return { x: this.sky.x, y: this.sky.y, r: 110 };
     if (at === 'portrait') { const a = this.avatarAt[this.me]; return a ? { x: a.x, y: a.y, r: a.r + 16 } : null; }
     if (at === 'fin') return { x: this.btnEnd.x, y: this.btnEnd.y, r: 120 };
-    if (at === 'pioche') { const d = this.bars[this.me]?.deck; return d ? { x: d.x, y: d.y, r: 90 } : null; }
+    if (at === 'pioche') {
+      // ordinateur : on pioche avec le bouton « Piocher » sous la pioche (cliquer la pioche montre ses cartes)
+      if (LAND && this.supplyBtn) return { x: this.supplyBtn.x, y: this.supplyBtn.y, r: 80 };
+      const d = this.bars[this.me]?.deck; return d ? { x: d.x, y: d.y, r: 90 } : null;
+    }
     if (at === 'archer') { const c = me.board.find((x) => isRanged(x)); return cv(c ? this.creatures.get(c.uid) : undefined); }
     if (at === 'monGarde') { const c = me.board.find((x) => !isRanged(x) && !x.attacked); return cv(c ? this.creatures.get(c.uid) : undefined); }
     if (at === 'brecheMoi') { const sl = Array.from({ length: CONFIG.ROW_SIZE }, (_, i) => i).find((i) => !me.board.some((c) => c.slot === i)); return sl === undefined ? null : { x: slotX(sl), y: rowY(true, 0), r: BOARD_CW * 0.75 }; }
@@ -675,6 +749,8 @@ export class PlayScene extends Phaser.Scene {
     if (sv.online) { void this.startOnline(sv.online.code); return; }   // en ligne : le serveur fait foi
     this.g = sv.g; this.me = sv.me; this.oppFaction = sv.oppFaction; this.log = sv.log; this.online = null;
     if (sv.campaign) this.start.campaign = sv.campaign;
+    if (sv.challenge && CHALLENGE_BY_ID[sv.challenge]) this.start.challenge = sv.challenge;
+    if (this.bossFight()) music.play('boss');   // partie reprise : on ne savait pas encore que c'était un boss
     if (sv.challenge && CHALLENGE_BY_ID[sv.challenge]) { this.start.challenge = sv.challenge; this.challengeFaction(CHALLENGE_BY_ID[sv.challenge].faction); this.begin(L('Partie reprise', 'Game resumed')); return; }
     // page rechargée en pleine partie : le deck et le héros du joueur ne sont pas en mémoire ; on les recharge, sinon
     // « Rejouer » relancerait une partie avec un deck vide
@@ -721,6 +797,7 @@ export class PlayScene extends Phaser.Scene {
     this.log = [L(`Partie en ligne contre ${opp.pseudo}.`, `Online game vs. ${opp.pseudo}.`), this.me === 0 ? L('Tu commences.', 'You go first.') : L(`${opp.pseudo} commence.`, `${opp.pseudo} goes first.`)];
     this.persist();
     this.begin(this.g.active === this.me ? L('À toi de jouer !', 'Your turn!') : L(`Tour de ${opp.pseudo}`, `${opp.pseudo}’s turn`));
+    if (!d.actions.length) { const lines = this.barkLines('start'); if (lines.length) dialogue(this, lines, () => undefined); }   // court échange entre les deux héros
   }
 
   /** Attente des coups de l'adversaire en ligne (requête longue), joués avec les mêmes animations que le bot. */
@@ -790,9 +867,19 @@ export class PlayScene extends Phaser.Scene {
       this.tweens.add({ targets: c, alpha: 0, scale: 0.8, delay: 2800, duration: 300, onComplete: () => { if (this.emoteBubble[side] === c) this.emoteBubble[side] = null; c.destroy(); } });
       return;
     }
-    const t = this.add.text(0, 0, em.text, { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '34px', color: '#2a1a04' }).setOrigin(0.5);
-    fit(t, 300, 50, 34, 18); t.setWordWrapWidth(null as unknown as number);
-    const bw = t.width + 48, bh = 74;
+    this.sayBubble(side, em.text);
+  }
+
+  /** Bulle de parole au portrait d'un héros (émotes) ; `long` : jusqu'à deux lignes, plus longtemps à l'écran. */
+  private sayBubble(side: Side, str: string, long = false) {
+    const a = this.avatarAt[side];
+    if (!a) return;
+    this.emoteBubble[side]?.destroy();
+    const mine = side === this.me;
+    const t = this.add.text(0, 0, str, { fontFamily: FONT_BODY, fontStyle: '900', fontSize: long ? '30px' : '34px', color: '#2a1a04', align: 'center', ...(long ? { wordWrap: { width: LAND ? 470 : 430 } } : {}) }).setOrigin(0.5);
+    if (long) fit(t, LAND ? 470 : 430, 84, 30, 18);
+    else { fit(t, 300, 50, 34, 18); t.setWordWrapWidth(null as unknown as number); }
+    const bw = t.displayWidth + 48, bh = Math.max(74, t.displayHeight + 30);
     const g = this.add.graphics();
     g.fillStyle(0x000000, 0.3).fillRoundedRect(-bw / 2 + 3, -bh / 2 + 5, bw, bh, 24);
     g.fillStyle(0xfff3d6, 1).fillRoundedRect(-bw / 2, -bh / 2, bw, bh, 24).lineStyle(4, 0x6b4708, 1).strokeRoundedRect(-bw / 2, -bh / 2, bw, bh, 24);
@@ -800,12 +887,29 @@ export class PlayScene extends Phaser.Scene {
     const tipDown = LAND ? mine : false;
     if (LAND) { const y0 = tipDown ? bh / 2 - 2 : -bh / 2 + 2, y1 = tipDown ? bh / 2 + 20 : -bh / 2 - 20; g.fillStyle(0xfff3d6, 1).fillTriangle(-14, y0, 14, y0, 0, y1); }
     else g.fillStyle(0xfff3d6, 1).fillTriangle(-bw / 2 + 2, -12, -bw / 2 + 2, 12, -bw / 2 - 20, 0);
-    const x = LAND ? a.x : a.x + a.r + 30 + bw / 2, y = LAND ? (mine ? a.y - a.r - 60 : a.y + a.r + 60) : a.y;
+    const x = LAND ? Math.min(W - bw / 2 - 16, Math.max(bw / 2 + 16, a.x)) : a.x + a.r + 30 + bw / 2, y = LAND ? (mine ? a.y - a.r - 23 - bh / 2 : a.y + a.r + 23 + bh / 2) : a.y;
     const c = this.add.container(x, y, [g, t]).setDepth(1300).setScale(0.4).setAlpha(0);
     this.emoteBubble[side] = c;
     sfx('click');
     this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 220, ease: 'Back.out' });
-    this.tweens.add({ targets: c, alpha: 0, delay: 2600, duration: 300, onComplete: () => { if (this.emoteBubble[side] === c) this.emoteBubble[side] = null; c.destroy(); } });
+    this.tweens.add({ targets: c, alpha: 0, delay: long ? 3400 : 2600, duration: 300, onComplete: () => { if (this.emoteBubble[side] === c) this.emoteBubble[side] = null; c.destroy(); } });
+  }
+
+  /** Combat standard (ni tutoriel, ni campagne, ni histoire) : court échange dans la boîte de dialogue des campagnes,
+   *  chaque héros dit une de ses répliques (tirée au hasard) l'un après l'autre ; un toucher passe à la suivante.
+   *  Avant : celui qui parle le premier est tiré au sort ; après : le vaincu d'abord, le vainqueur a le dernier mot. */
+  private barkLines(when: 'start' | 'end'): Line[] {
+    if (this.tuto || this.start.campaign) return [];
+    const g = this.g;
+    if (when === 'end' && (g.winner === null || g.winner === 'draw')) return [];
+    const first = (when === 'end' ? 1 - (g.winner as Side) : Math.random() < 0.5 ? 0 : 1) as Side;
+    const out: Line[] = [];
+    for (const side of [first, (1 - first) as Side]) {
+      const id = heroOf(g.players[side]).id, b = BARKS[id];
+      const list = !b ? [] : when === 'start' ? b.start : g.winner === side ? b.win : b.lose;
+      if (list.length) out.push({ who: id, me: side === this.me, text: list[Math.floor(Math.random() * list.length)] });
+    }
+    return out;
   }
 
   /** Bouton « bulle » (parties en ligne) : ouvre le choix des émotes. */
@@ -1313,6 +1417,7 @@ export class PlayScene extends Phaser.Scene {
       const mana = this.add.container(hcx + hs / 2 + 16 + GLIM / 2, cy).setDepth(D.bar);
       const manaTxt = text(this, 0, my, '', 40, '#ffd070').setOrigin(0, 0.5).setDepth(D.bar);
       const py = y + pileDY(mine);
+      if (mine) this.myDiscard = { x: DISCARD_X, y: py };
       text(this, DISCARD_X, py + 2, L('défausse', 'discard'), 22, '#776f60').setDepth(D.pile - 1);
       this.add.rectangle(DISCARD_X, py, PILE_CW, PILE_CW * 4 / 3).setStrokeStyle(3, 0xffffff, 0.15).setDepth(D.pile - 2);
       {
@@ -1338,7 +1443,7 @@ export class PlayScene extends Phaser.Scene {
       const deckN = text(this, 0, -2, '', 30);
       this.add.container(DECK_X + PILE_CW * 0.46, py + PILE_CW * BADGE_DY, [this.add.image(0, 0, 'bouton_rond').setDisplaySize(58, 58), deckN]).setDepth(D.pile + 20);
       if (mine) {
-        // Ravitaillement : toucher sa pioche pour piocher (coût en Lueur, une fois par tour)
+        // Ravitaillement : toucher sa pioche pour piocher (coût en Lueur, autant de fois qu'on peut payer)
         this.supplyTxt = text(this, DECK_X, y - 96, '', 28, '#ffd070').setDepth(D.pile + 20).setVisible(!LAND);
         // icône de Lueur à côté du coût : piocher se paie en Lueur
         this.supplyIcon = this.add.image(DECK_X, this.supplyTxt.y, 'i_lueur').setDisplaySize(40, 40).setDepth(D.pile + 20).setVisible(false);
@@ -1351,7 +1456,12 @@ export class PlayScene extends Phaser.Scene {
         const z = this.add.zone(DECK_X, py, PILE_CW + 40, PILE_CW * 1.6).setInteractive({ useHandCursor: true }).setDepth(D.pile + 21);
         // ordinateur : cliquer la pioche montre les cartes qui restent (on pioche avec le bouton) ;
         // téléphone : toucher pioche quand c'est possible (sinon montre les cartes qui restent), appui long les montre toujours
-        if (LAND) z.on('pointerup', () => this.openGrave(this.me, 0, true));
+        // (tutoriel : cliquer la pioche pioche aussi, pour ne jamais rester bloqué à l'étape du Ravitaillement)
+        if (LAND) z.on('pointerup', () => {
+          const g = this.g;
+          if (this.tuto && g.active === this.me && g.winner === null && legalActions(g, false).some((a) => a.type === 'supply')) this.supply();
+          else this.openGrave(this.me, 0, true);
+        });
         else tapOrHold(z, () => '', () => {
           const g = this.g, can = g.active === this.me && g.winner === null && legalActions(g, false).some((a) => a.type === 'supply');
           if (can) this.supply(); else this.openGrave(this.me, 0, true);
@@ -1409,8 +1519,33 @@ export class PlayScene extends Phaser.Scene {
     this.infoMat = m;
   }
 
-  private setInfo(id: string) {
-    if (!LAND || id === this.infoId) return;
+  /** Valeurs du moment d'une carte en main (clé « id#exemplaire ») : bonus « morts depuis la pioche », alliés, jour… */
+  private handLive(key: string) {
+    const id = cid(key), c = CARD_BY_ID[id];
+    if (c.kind !== 'creature') return undefined;
+    const hs = handStats(this.g, this.me, id, Number(key.split('#')[1] ?? 0));
+    const w = this.g.players[this.me].wounds?.find((x) => x.id === id);
+    return { atk: hs.atk, hp: w ? Math.max(1, hs.hp - w.damage) : hs.hp, hurt: !!w?.damage };
+  }
+  /** Valeurs du moment d'une créature en jeu. */
+  private boardLive(uid: number) {
+    for (const side of [0, 1] as Side[]) {
+      const c = this.g.players[side].board.find((x) => x.uid === uid);
+      if (c) { const st = statsOf(this.g, side, c); return { atk: st.atk, hp: Math.max(0, st.hp - c.damage), hurt: c.damage > 0 }; }
+    }
+    return undefined;
+  }
+  private infoLive: (() => { atk: number; hp: number; hurt?: boolean } | undefined) | null = null;
+  /** Cadre de détail : remet à jour les valeurs de la carte montrée (elles évoluent pendant la partie). */
+  private refreshInfo() {
+    const st = this.infoLive?.();
+    if (st && this.infoCard instanceof CardView) this.infoCard.setStats(st.atk, st.hp, !!st.hurt);
+  }
+
+  private setInfo(id: string, live?: () => { atk: number; hp: number; hurt?: boolean } | undefined) {
+    if (!LAND) return;
+    this.infoLive = live ?? null;
+    if (id === this.infoId) { this.refreshInfo(); return; }
     this.infoId = id;
     this.setInfoMat(CARD_BY_ID[id]?.faction);
     const old = this.infoCard;
@@ -1419,6 +1554,7 @@ export class PlayScene extends Phaser.Scene {
     v.addAt(softShadow(this, 0, 10, v.cardW * 0.96, v.cardH * 0.96, 22), 0);   // ombre portée sur le tapis
     this.tweens.add({ targets: v, alpha: 1, scale: 1, duration: ms(140) });
     this.infoCard = v;
+    this.refreshInfo();
   }
 
   // =====================================================================================================
@@ -1438,6 +1574,7 @@ export class PlayScene extends Phaser.Scene {
 
   private refresh(): Promise<void> {
     this.freeMem();
+    this.refreshInfo();
     const g = this.g;
     // visée annulée (autre carte, bouton Annuler, coup joué, tour fini) : le fantôme disparaît
     if (this.aimPlace && (this.selHand !== this.aimPlace.key || g.active !== this.me)) this.clearAim();
@@ -1478,10 +1615,10 @@ export class PlayScene extends Phaser.Scene {
           v = new CardView(this, c.cardId, BOARD_CW, { compact: true }).setPosition(x, y).setDepth(D.board).setInteractive({ useHandCursor: true });
           v.meta = { uid: c.uid, side };
           const uid = c.uid;
-          tapOrHold(v, () => c.cardId, () => { this.setInfo(c.cardId); this.onCreature(uid); });
+          tapOrHold(v, () => c.cardId, () => { this.setInfo(c.cardId, () => this.boardLive(uid)); this.onCreature(uid); }, 380, false, undefined, () => this.boardLive(uid));
           if (side === this.me) v.on('pointerdown', (p: Phaser.Input.Pointer) => { this.aimDown = { uid, x: p.worldX, y: p.worldY }; });
           const view = v;
-          v.on('pointerover', () => { this.setInfo(c.cardId); sfx('hover_carte'); if (!view.meta.busy) { view.setDepth(D.board + 3); this.tweens.add({ targets: view, scale: 1.08, duration: ms(110), ease: 'Sine.out' }); } });
+          v.on('pointerover', () => { this.setInfo(c.cardId, () => this.boardLive(uid)); sfx('hover_carte'); if (!view.meta.busy) { view.setDepth(D.board + 3); this.tweens.add({ targets: view, scale: 1.08, duration: ms(110), ease: 'Sine.out' }); } });
           v.on('pointerout', () => { if (!view.meta.busy) { view.setDepth(D.board); this.tweens.add({ targets: view, scale: this.selAtt === uid || this.selMove === uid ? 1.07 : 1, duration: ms(110) }); } });
           this.creatures.set(c.uid, v);
           if (c.uid === this.pendingUid) v.setAlpha(0);
@@ -1519,12 +1656,17 @@ export class PlayScene extends Phaser.Scene {
         const wall = mine && myTurn && blocked && !c.attacked;
         // pendant que je choisis une cible : les créatures ennemies qu'un Rempart protège sont grisées, icône Rempart dessus
         const shielded = !mine && this.selAtt !== null && !isTarget && !def.keywords.includes('rempart') && g.players[side].board.some((x) => CARD_BY_ID[x.cardId].keywords.includes('rempart'));
-        v.setDim(!isTarget && mine && myTurn && (c.attacked || blocked)).setSleeping(!isTarget && (shielded || asleep || (sleeping && !blocked) || fog || wall), shielded ? 'i_rempart' : asleep ? 'i_sommeil' : fog ? 'i_brouillard' : wall ? 'i_bloque' : 'i_sommeil');
+        v.setDim(!isTarget && mine && myTurn && !((ready && !blocked) || this.canMove(c)))   /* grisée : plus rien à faire ce tour-ci (ni attaque, ni déplacement) */.setSleeping(!isTarget && (shielded || asleep || (sleeping && !blocked) || fog || wall), shielded ? 'i_rempart' : asleep ? 'i_sommeil' : fog ? 'i_brouillard' : wall ? 'i_bloque' : 'i_sommeil');
         if (c.uid !== this.pendingUid) this.tweens.add({ targets: v, scale: sel ? 1.07 : 1, duration: ms(120) });
         // changements depuis le rendu précédent
         const before = this.prev.get(c.uid);
         if (before) {
-          if (s.left < before.left) { floatNum(this, v.x, v.y - 40, s.left - before.left); this.hitShake(v); if (this.hitFx) fx(this, this.hitFx, v.x, v.y, BOARD_CW * 1.2); }
+          // PV perdus seulement parce que le Jour / la Nuit baisse les PV max : montré par le malus de phase, pas comme une blessure ;
+          // l'éclaboussure verte n'est que pour le poison
+          const phaseLoss = phaseFlipped && s.max < before.max && before.left - s.left <= before.max - s.max && !before.poison;
+          const own = this.hitFxFor.get(c.uid) ?? this.hitFx;
+          const hitK = own === 'fx_poison' && !before.poison ? null : own;
+          if (s.left < before.left && !phaseLoss) { floatNum(this, v.x, v.y - 40, s.left - before.left); this.hitShake(v); ouch(victimOf(c.cardId) === 'monstre' ? 'monstre' : 'humain'); if (hitK) fx(this, hitK, v.x, v.y, BOARD_CW * 1.2); }
           else if (s.left > before.left && s.max === before.max) { floatNum(this, v.x, v.y - 40, s.left - before.left); fx(this, 'fx_soin', v.x, v.y, BOARD_CW * 1.25); }
           // croissance (début de manche) : comptée à part du bonus Jour / Nuit
           const grown = phaseFlipped ? s.buff - before.buff : 0;
@@ -1537,10 +1679,11 @@ export class PlayScene extends Phaser.Scene {
           if (s.asleep && !before.asleep) this.sleepPop(v);
           if (!phaseFlipped && c.uid !== this.powerFxUid && (s.atk > before.atk || s.max > before.max)) { fx(this, 'fx_renfort', v.x, v.y, BOARD_CW * 1.15, 80); this.tweens.add({ targets: v, scale: 1.1, duration: ms(140), yoyo: true }); }
           if (s.armor && !before.armor) fx(this, 'fx_armure', v.x, v.y, BOARD_CW * 1.1);
+          if (!s.armor && before.armor) { sfx('armure_casse', 0.08); sparks(this, v.x, v.y, 0xd8e0f0, 22, 480); }   // l'Armure vole en éclats
         }
       });
     }
-    this.hitFx = 'fx_entaille';
+    this.hitFx = 'fx_epee'; this.hitFxFor.clear();
 
     // --- barres : Cœur, Lueur, pioche
     const hearts: [number, number] = [g.players[0].heart, g.players[1].heart];
@@ -1555,12 +1698,13 @@ export class PlayScene extends Phaser.Scene {
       if (open && !danger.getData('pulse')) danger.setData('pulse', this.tweens.add({ targets: danger, angle: { from: -8, to: 8 }, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
       if (!open && danger.visible) { (danger.getData('pulse') as Phaser.Tweens.Tween | null)?.remove(); danger.setData('pulse', null).setVisible(false).setAngle(0); }
       ht.setText(String(Math.max(0, p.heart))).setColor(p.heart <= 3 ? '#ffd0c8' : '#ffffff');
-      b.hearts[0].setTint(p.heart <= 0 ? 0x2a2530 : 0xffffff);
+      b.hearts[0].setTint(p.heart <= 0 && b.hearts[0].texture.key !== 'coeur_vide' ? 0x2a2530 : 0xffffff);
       if (this.prevHeart) {
         const d = hearts[side] - this.prevHeart[side];
         const h = b.hearts[0], hx = b.heartIcon.x, hy = b.heartIcon.y;
-        if (d < 0) {
-          fx(this, 'fx_explosion', hx, hy, 220);
+        if (d < 0 && p.heart <= 0 && this.textures.exists('coeur_casse_4')) this.heartBreak(h, hx, hy, d);
+        else if (d < 0) {
+          fx(this, 'fx_explosion', hx, hy, 220, 0, false); sfx('verre');   // chaque coup sur le Cœur : bruit de verre
           sparks(this, hx, hy, 0xff5040, 30, 560);
           this.tweens.add({ targets: h, scale: { from: h.scale * 1.5, to: h.scale }, angle: { from: -20, to: 0 }, duration: ms(420), ease: 'Back.out' });
           floatNum(this, hx, hy - 70, d);
@@ -1640,8 +1784,9 @@ export class PlayScene extends Phaser.Scene {
     this.btnCancel.setVisible(myTurn && (this.selHand !== null || this.selAtt !== null || this.selMove !== null || this.selPower));
     this.btnCast.setVisible(myTurn && !!sel && sel.kind === 'spell' && sel.target === 'none' && !this.mustDiscard());
     this.btnDiscard.setVisible(myTurn && !!this.selHand && this.mustDiscard());
+    this.discardWarning(myTurn && this.mustDiscard(), g.players[this.me].discardDue ?? 1);
     const moving = this.selMove !== null ? g.players[this.me].board.find((c) => c.uid === this.selMove) : undefined;
-    this.btnRecall.setVisible(myTurn && !sel && !!moving && CARD_BY_ID[moving.cardId].collectible)
+    this.btnRecall.setVisible(myTurn && !sel && !!moving && recallable(moving.cardId))
       .setEnabled(g.players[this.me].mana >= CONFIG.RECALL_COST);
     this.drawInserts();
     this.updateEventBadge();
@@ -1732,7 +1877,7 @@ export class PlayScene extends Phaser.Scene {
   private popIn(v: CardView) {
     v.setScale(0.2).setAlpha(0);
     this.tweens.add({ targets: v, scale: 1, alpha: 1, duration: ms(380), ease: 'Back.out' });
-    fx(this, 'fx_poussiere', v.x, v.y + v.cardH * 0.3, BOARD_CW * 1.3);
+    fx(this, 'fx_poussiere', v.x, v.y + v.cardH * 0.3, BOARD_CW * 1.3, 0, false); sfx('pose', 0.12);
   }
 
   /** Pile de pioche : dos de cartes empilés de travers. */
@@ -1781,7 +1926,7 @@ export class PlayScene extends Phaser.Scene {
         const view = v;
         v.on('pointerover', () => {
           if (view.faceDown) return;
-          this.setInfo(cid(view.meta.key as string));
+          this.setInfo(cid(view.meta.key as string), () => this.handLive(view.meta.key as string));
           if (view.meta.dragging || view.meta.flying || this.selHand === view.meta.key) return;
           view.setDepth(D.lifted - 1);
           sfx('hover_carte');   // petit glissement de carte, comme au survol des cartes de la boutique
@@ -1808,13 +1953,13 @@ export class PlayScene extends Phaser.Scene {
       // créature en main : ses valeurs suivent la partie (morts, alliés, jour / nuit…), en vert si elles montent
       const cd = CARD_BY_ID[cid(id)];
       if (cd.kind === 'creature' && !v.faceDown) {
-        const hs = handStats(g, this.me, cd.id); v.setStats(hs.atk, hs.hp, false);
+        const hs = this.handLive(id)!; v.setStats(hs.atk, hs.hp, hs.hurt);   // bonus du moment (morts depuis la pioche…) et blessures du rappel
         v.setKeywords(currentEvent(g) === 'e_terre_brulee' ? ['terre_brulee'] : []).setCost(costOf(g, cd.id));   // Terre brûlée : coûte 1 Lueur de plus, coût en rouge
       }
       // carte choisie : en paysage le cadre de droite la montre en grand ; en portrait (pas de survol au doigt),
       // elle se soulève et grossit pour qu'on la lise sans appui long
-      const big = LAND ? 1.1 : 1.75, bx = Math.min(W - HAND_CW * big * 0.55, Math.max(HAND_CW * big * 0.55, slot.x));
-      const target = sel ? { x: LAND ? slot.x : bx, y: slot.y - (LAND ? 60 : HAND_CW * 0.75), angle: 0, scale: big } : { x: slot.x, y: slot.y, angle: slot.angle, scale: 1 };
+      const big = LAND ? 1.1 : 1.12, bx = Math.min(W - HAND_CW * big * 0.55, Math.max(HAND_CW * big * 0.55, slot.x));
+      const target = sel ? { x: LAND ? slot.x : bx, y: slot.y - (LAND ? 60 : 12), angle: 0, scale: big }   /* téléphone : reste sous la rangée de boutons (Annuler, Lancer, Fin) */ : { x: slot.x, y: slot.y, angle: slot.angle, scale: 1 };
       v.meta.hy = slot.y; v.meta.ha = slot.angle; v.meta.hi = i;
       if (isNew && !this.known[this.me].has(id)) {
         // pioche : part du tas, se retourne en route
@@ -1890,7 +2035,7 @@ export class PlayScene extends Phaser.Scene {
     if (!on) return;
     let size = HINT.size;
     this.hint.setFontSize(size).setText(str);
-    const fits = () => (LAND ? this.hint.height <= HINT.h - 12 : this.hint.width <= HINT.w - 36);
+    const fits = () => this.hint.height <= HINT.h - (LAND ? 12 : 2);   // téléphone : 2 lignes au plus
     while (!fits() && size > 18) this.hint.setFontSize(--size);
     // toujours trop long (journal du bot) : on coupe
     while (!fits() && str.length > 10) { str = str.slice(0, -2); this.hint.setText(str.trimEnd() + '…'); }
@@ -1902,12 +2047,20 @@ export class PlayScene extends Phaser.Scene {
     if (g.active !== this.me) return LAND ? this.lastMsg || L("Tour de l'adversaire…", 'Opponent’s turn…') : '';
     const me = g.players[this.me];
     if (this.mustDiscard()) { const n = me.discardDue ?? 1; return L(`L’adversaire t’oblige à défausser ${n > 1 ? `${n} cartes` : 'une carte'} : touche celle que tu jettes, puis « Jeter ».`, `Your opponent forces you to discard ${n > 1 ? `${n} cards` : 'a card'}: tap the one you throw away, then “Discard”.`); }
-    if (this.aimPlace) { const c = CARD_BY_ID[cid(this.aimPlace.key)]; return L(`${c.name} arrive : choisis la cible de son effet (créature ennemie en surbrillance).`, `${c.name} arrives: pick the target of its effect (highlighted enemy creature).`); }
+    if (this.aimPlace) { const c = CARD_BY_ID[cid(this.aimPlace.key)]; return L(`${c.name} arrive (${c.onPlay.map(effectText).join(', ')}) : choisis la cible (créature ennemie en surbrillance).`, `${c.name} arrives (${c.onPlay.map(effectText).join(', ')}): pick the target (highlighted enemy creature).`); }
     if (this.selHand) {
       const c = CARD_BY_ID[cid(this.selHand)];
       if (c.kind === 'creature') return L(`Emplacement : en 2e ligne, elle est protégée par la créature devant elle${isRangedId(c.id) ? ' (et tire quand même)' : ' (et n’attaque que si la case devant est libre)'}`, `Pick a slot: in the back row, it’s shielded by the creature in front${isRangedId(c.id) ? ' (and still shoots)' : ' (and only attacks if the slot in front is free)'}`);
       if (c.target === 'none') return L('Touche « Lancer » ou glisse le sort vers le plateau.', 'Tap “Cast” or drag the spell onto the board.');
-      return c.target === 'enemy' ? L('Touche une créature ennemie en surbrillance.', 'Tap a highlighted enemy creature.') : L('Touche une de tes créatures en surbrillance.', 'Tap one of your highlighted creatures.');
+      // la consigne dit ce que l'effet va faire au moment de choisir sa cible
+      const who = c.target === 'enemy' ? L('touche une créature ennemie en surbrillance', 'tap a highlighted enemy creature') : L('touche une de tes créatures en surbrillance', 'tap one of your highlighted creatures');
+      if (twoTargets(c)) {
+        const [e1, e2] = c.onPlay.filter((e) => TARGETED.has(e.t));
+        return this.second?.key === this.selHand
+          ? L(`${c.name}, 2e effet : ${effectText(e2)}. Choisis sa cible : ${who} (la même si tu veux).`, `${c.name}, 2nd effect: ${effectText(e2)}. Choose its target: ${who} (the same one if you like).`)
+          : L(`${c.name}, 1er effet : ${effectText(e1)}. Choisis sa cible : ${who}.`, `${c.name}, 1st effect: ${effectText(e1)}. Choose its target: ${who}.`);
+      }
+      return L(`${c.name} : ${c.onPlay.map(effectText).join(', ')}. Pour cela, ${who}.`, `${c.name}: ${c.onPlay.map(effectText).join(', ')}. To do so, ${who}.`);
     }
     if (this.selPower) { const pw = heroOf(me).power; return L(`${pw.name} : touche ${pw.target === 'ally' ? 'un allié' : 'une créature ennemie'} (${pw.text})`, `${pw.name}: tap ${pw.target === 'ally' ? 'an ally' : 'an enemy creature'} (${pw.text})`); }
     const sel = me.board.find((c) => c.uid === this.selAtt || c.uid === this.selMove);
@@ -1921,7 +2074,7 @@ export class PlayScene extends Phaser.Scene {
       }
       if (this.selAtt === null && currentEvent(g) === 'e_brouillard' && isRanged(sel)) parts.push(L('Brouillard : elle ne peut pas tirer ce tour-ci', `${EVENTS.e_brouillard.name}: it can’t shoot this turn`));
       if (this.selAtt === null && sel.row === 1 && !isRanged(sel) && me.board.some((x) => x.row === 0 && x.slot === sel.slot)) parts.push(L('Bloquée : un allié est devant elle (corps à corps)', 'Blocked: an ally is in front of it (melee)'));
-      if (this.selMove !== null && sel.movedTurn !== g.turn && !sel.attacked) parts.push(L('ou déplace-la (emplacement bleu)', 'or move it (blue slot)'));
+      if (this.selMove !== null && canMoveC(g, sel)) parts.push(L('ou déplace-la (emplacement bleu)', 'or move it (blue slot)'));
       // états en cours (poison, sommeil, armure, bonus) : rappelés en tête, avec ce qu'ils font
       const st: string[] = [];
       if (sel.poison && sel.poison > 0) st.push(L(`☠ Empoisonnée : −${CONFIG.POISON_DMG} PV au début de tes ${sel.poison > 1 ? `${sel.poison} prochains tours` : 'prochain tour'}`, `☠ Poisoned: −${CONFIG.POISON_DMG} HP at the start of your next ${sel.poison > 1 ? `${sel.poison} turns` : 'turn'}`));
@@ -1947,7 +2100,7 @@ export class PlayScene extends Phaser.Scene {
     const c = this.selHand ? CARD_BY_ID[cid(this.selHand)] : null;
     const placing = !!c && c.kind === 'creature';
     const mv = this.selMove !== null ? g.players[this.me].board.find((c) => c.uid === this.selMove) : undefined;
-    const moving = !!mv && mv.movedTurn !== g.turn && !mv.attacked;
+    const moving = !!mv && canMoveC(g, mv);
     if (!placing && !moving) return;
     const color = placing ? 0xf0c24b : 0x6fb8ff;
     for (const f of freeSlots(g.players[this.me])) {
@@ -1956,6 +2109,7 @@ export class PlayScene extends Phaser.Scene {
       r.on('pointerover', () => r.setFillStyle(color, 0.45));
       r.on('pointerout', () => r.setFillStyle(color, 0.22));
       r.on('pointerup', () => {
+        if (this.aimDrag || this.moveDrag !== null) return;   // glisser-déposer : géré au lâcher (scène)
         if (placing && this.selHand) this.playCard(this.selHand, { row: f.row, slot: f.slot });
         else if (moving) this.moveSelected(f.row, f.slot);
       });
@@ -2049,10 +2203,13 @@ export class PlayScene extends Phaser.Scene {
       this.selHand = can && (afterHold || this.selHand !== key()) ? key() : null;   // après l'aperçu : la carte est prête à poser
       sfx(this.selHand ? 'card' : can ? 'click' : 'nope');
       void this.refresh();
-    }, 380, true);
+    }, 380, true, undefined, () => this.handLive(key()));
     v.on('dragstart', () => {
       v.meta.dragged = 0;
-      if (this.busy || this.mustDiscard() || !this.canPlay(key())) return;
+      if (this.busy) return;
+      // défausse imposée : on peut aussi glisser la carte sur sa défausse
+      if (this.mustDiscard()) { v.meta.dragging = 2; this.dragCur = true; this.selHand = key(); void this.refresh(); v.setDepth(D.fly).setAngle(0); return; }
+      if (!this.canPlay(key())) return;
       v.meta.dragging = 1; this.dragCur = true;
       this.selHand = key(); this.selAtt = null;
       void this.refresh();
@@ -2062,12 +2219,20 @@ export class PlayScene extends Phaser.Scene {
       if (!v.meta.dragging) return;
       v.meta.dragged = 1;
       v.setPosition(x, y).setScale(0.9);
+      if (v.meta.dragging === 2) { this.discardHover(this.overDiscard(x, y)); return; }
       if (CARD_BY_ID[cid(key())].kind === 'creature') this.previewPush(this.spotAt(x, y));
     });
     v.on('dragend', (p: Phaser.Input.Pointer) => {
       if (!v.meta.dragging) return;
+      const discarding = v.meta.dragging === 2;
       v.meta.dragging = 0; this.dragCur = false; this.syncCursor();
       this.time.delayedCall(0, () => { v.meta.dragged = 0; });
+      if (discarding) {
+        this.discardHover(false);
+        if (v.meta.dragged && this.overDiscard(p.worldX, p.worldY) && this.mustDiscard()) { this.selHand = key(); this.discardSelected(); }
+        else if (v.meta.dragged) { this.selHand = null; void this.refresh(); }
+        return;
+      }
       if (!v.meta.dragged) return;
       const c = CARD_BY_ID[cid(key())];
       const spot = c.kind === 'creature' ? this.spotAt(p.worldX, p.worldY) ?? this.nearestFree(p.worldX, p.worldY) : null;
@@ -2077,7 +2242,7 @@ export class PlayScene extends Phaser.Scene {
       } else if (c.kind === 'spell' && c.target !== 'none') {
         const t = this.validTargets();
         const hit = [...this.creatures.values()].find((cv) => t.creatures.has(cv.meta.uid as number) && Math.abs(cv.x - p.worldX) < BOARD_CW / 2 && Math.abs(cv.y - p.worldY) < BOARD_CW * 0.67);
-        if (hit) this.playCard(key(), { target: hit.meta.idx as number }, true);
+        if (hit) { const s2 = this.second?.key === key() ? this.second : null; this.playCard(key(), s2 ? { target: s2.first, target2: hit.meta.idx as number } : { target: hit.meta.idx as number }, true); }
         else void this.refresh();
       } else if (c.kind === 'spell' && p.worldY < (LAND ? Y.hand - 160 : Y.buttons - 60)) {
         this.playCard(key(), {}, true);
@@ -2086,8 +2251,8 @@ export class PlayScene extends Phaser.Scene {
   }
 
   /** Aperçu plein écran d'une carte ; le toucher suivant le referme. */
-  private openPreview(id: string) {
-    const close = showPreview(this, id);
+  private openPreview(id: string, uid?: number) {
+    const close = showPreview(this, id, 1000, uid !== undefined ? this.boardLive(uid) : undefined);
     // un toucher (pas un glisser : on peut faire pivoter la carte) referme l'aperçu
     const onUp = (p: Phaser.Input.Pointer) => { if (Math.hypot(p.upX - p.downX, p.upY - p.downY) < 15) { this.input.off('pointerup', onUp); close(); } };
     this.time.delayedCall(0, () => this.input.on('pointerup', onUp));
@@ -2105,17 +2270,17 @@ export class PlayScene extends Phaser.Scene {
     const v = this.creatures.get(uid);
     if (!v) return;
     const side = v.meta.side as Side, idx = v.meta.idx as number;
-    if (g.active !== this.me || g.winner !== null) { if (!LAND) this.openPreview(v.card.id); return; }
+    if (g.active !== this.me || g.winner !== null) { if (!LAND) this.openPreview(v.card.id, uid); return; }
     const t = this.validTargets();
     if (this.aimPlace) {
       if (side !== this.me && t.creatures.has(uid)) { const a = this.aimPlace; this.clearAim(true); this.playCard(a.key, { row: a.row, slot: a.slot, push: a.push, target: idx }, true); }
       return;
     }
-    if (this.selHand && t.creatures.has(uid)) { this.playCard(this.selHand, { target: idx }); return; }
+    if (this.selHand && t.creatures.has(uid)) { const s2 = this.second?.key === this.selHand ? this.second : null; this.playCard(this.selHand, s2 ? { target: s2.first, target2: idx } : { target: idx }); return; }
     if (this.selPower) { if (t.creatures.has(uid)) this.run({ type: 'power', idx }); else { this.selPower = false; void this.refresh(); } return; }
     if (side !== this.me) {
       if (this.selAtt !== null && t.creatures.has(uid)) this.attack(idx);
-      else if (!LAND) this.openPreview(v.card.id);   // rien à faire dessus : on la montre en grand (un toucher referme)
+      else if (!LAND) this.openPreview(v.card.id, uid);   // rien à faire dessus : on la montre en grand (un toucher referme)
       return;
     }
     // une de mes créatures : on la sélectionne (attaque si elle est prête, déplacement / rappel sinon)
@@ -2153,7 +2318,7 @@ export class PlayScene extends Phaser.Scene {
   /** Paysage : le panneau de droite décrit le pouvoir. */
   private setPowerInfo(side: Side = this.me) {
     const h = heroOf(this.g.players[side]), pw = h.power;
-    this.setHint(L(`${h.name} · ${pw.name} (${pw.cost} Lueur, 1×/tour) : ${pw.text}`, `${h.name} · ${pw.name} (${pw.cost} Glimmer, 1×/turn): ${pw.text}`));
+    this.setHint(L(`${h.name} · ${pw.name} (${pw.cost} Lueur) : ${pw.text}`, `${h.name} · ${pw.name} (${pw.cost} Glimmer): ${pw.text}`));
     // ordinateur : la fiche du pouvoir dans le cadre de détail (à la place de la carte survolée)
     const id = `pouvoir:${side}`;
     if (!LAND || this.infoId === id) return;
@@ -2166,35 +2331,46 @@ export class PlayScene extends Phaser.Scene {
     this.infoCard = v;
   }
 
-  /** Fiche du pouvoir d'un héros : portrait, nom, pouvoir, coût, effet, « une fois par tour ». */
+  /** Fiche du pouvoir d'un héros : portrait, nom, pouvoir, coût, effet. */
   private powerSheet(side: Side, w: number, h: number, border = true): Phaser.GameObjects.Container {
-    const hero = heroOf(this.g.players[side]), pw = hero.power, mine = side === this.me;
-    const top = -h / 2, pad = border ? h * 0.05 : 0;
+    const hero = heroOf(this.g.players[side]), pw = hero.power;
+    // marge : au moins l'épaisseur du bois du panneau (coin du cadre à l'échelle), pour que rien ne déborde sur le bord
+    const fk = this.textures.exists('panneau_cadre') ? 'panneau_cadre' : 'panneau';
+    const fsrc = this.textures.get(fk).getSourceImage() as { width: number; height: number };
+    const edge = Math.min(fsrc.height * 0.28, w / 2, h / 2);
+    const top = -h / 2, pad = border ? Math.max(h * 0.05, edge * 0.7) : 0;
+    const inner = w - 2 * (border ? Math.max(22, edge * 0.7) + 12 : 22);   // largeur utile, entre les montants du cadre
     // téléphone : posée sur un panneau de bois ; ordinateur : directement sur le tapis du cadre de détail
     const parts: Phaser.GameObjects.GameObject[] = border ? [panel(this, 0, 0, w, h)] : [];
     // portrait dans le cadre ornementé du peuple (comme au choix du héros), gemme du coût sur le coin du cadre
-    const fw = Math.min(w * 0.55, h * 0.4), fh = fw * 1.1, py = top + pad + fh / 2;
+    const fw = Math.min(w * 0.55, h * 0.4, (h * 0.5 - 2 * pad) / 1.1), fh = fw * 1.1, py = top + pad + fh / 2;
     parts.push(...framedHero(this, hero, 0, py, fw));
     const gs = fw * 0.3;
     parts.push(this.add.image(fw * 0.4, py + fh * 0.36, 'gemme_cout').setDisplaySize(gs, gs), text(this, fw * 0.4, py + fh * 0.37, String(pw.cost), Math.round(gs * 0.58)));
     let y = top + pad + fh + 4;
-    const name = text(this, 0, y, hero.name, Math.round(h * 0.07), FACTION[hero.faction].color).setOrigin(0.5, 0);
-    fit(name, w - 40, h * 0.09, Math.round(h * 0.07), 14); name.setWordWrapWidth(null as unknown as number);
-    y += name.height + 2;
-    // nom du pouvoir sur un ruban de parchemin (étiré par le milieu : les bouts enroulés gardent leur forme)
+    // nom du héros sur un ruban de parchemin (étiré par le milieu : les bouts enroulés gardent leur forme)
     const rsrc = this.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
     const rh = h * 0.15, k = rh / rsrc.height, rw = Math.min(w * 0.92, Math.max(rsrc.width * k, w * 0.8));
     const rib = this.add.nineslice(0, y + rh / 2, 'ruban_nom', undefined, rw / k, rsrc.height, rsrc.width * 0.3, rsrc.width * 0.3, 0, 0).setScale(k);
-    const pname = this.add.text(0, y + rh * 0.42, pw.name, { fontFamily: FONT, fontSize: `${Math.round(rh * 0.42)}px`, color: '#3a2412' }).setOrigin(0.5);
-    fit(pname, rw - rsrc.width * 0.42 * k, rh * 0.5, Math.round(rh * 0.42), 12);
-    parts.push(rib, pname);
+    const hname = this.add.text(0, y + rh * 0.42, hero.name, { fontFamily: FONT, fontSize: `${Math.round(rh * 0.42)}px`, color: '#3a2412' }).setOrigin(0.5);
+    fit(hname, rw - rsrc.width * 0.42 * k, rh * 0.5, Math.round(rh * 0.42), 12);
+    parts.push(rib, hname);
     y += rh + 2;
+    // puis le nom du pouvoir, à la couleur du peuple
+    const name = text(this, 0, y, pw.name, Math.round(h * 0.07), FACTION[hero.faction].color).setOrigin(0.5, 0);
+    fit(name, inner, h * 0.09, Math.round(h * 0.07), 14); name.setWordWrapWidth(null as unknown as number);
+    y += name.height + 2;
     const fsz = Math.round(h * 0.05);
-    const foot = text(this, 0, h / 2 - pad, mine ? L(`${pw.cost} Lueur · 1 fois par tour · touche ton portrait`, `${pw.cost} Glimmer · once per turn · tap your portrait`) : L(`${pw.cost} Lueur · 1 fois par tour`, `${pw.cost} Glimmer · once per turn`), fsz, '#b3ab98').setOrigin(0.5, 1);
-    fit(foot, w - 36, h * 0.13, fsz, 12); foot.setAlign('center');
-    const bsz = Math.round(h * 0.07);
+    // coût : le nombre suivi de l'icône de Lueur, centrés ensemble
+    const csz = Math.round(h * 0.065);
+    const foot = text(this, 0, h / 2 - pad, String(pw.cost), csz, '#f3e6b8').setOrigin(0.5, 1);
+    const gem = this.add.image(0, 0, 'i_lueur'); gem.setScale(csz * 1.3 / Math.max(gem.width, gem.height));
+    const gap = 4, tw = foot.width + gap + gem.displayWidth;
+    foot.setX(-tw / 2 + foot.width / 2); gem.setPosition(tw / 2 - gem.displayWidth / 2, h / 2 - pad - foot.height / 2);
+    parts.push(gem);
+    const bsz = Math.round(h * 0.052);
     const body = this.add.text(0, y, pw.text, { fontFamily: FONT_BODY, fontStyle: '800', fontSize: `${bsz}px`, color: '#efe8d8', align: 'center', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5, 0);
-    fit(body, w - 44, h / 2 - pad - foot.height - 6 - y, bsz, 14);
+    fit(body, inner, h / 2 - pad - foot.height - 6 - y, bsz, 14);
     parts.push(name, body, foot);
     return this.add.container(0, 0, parts);
   }
@@ -2305,7 +2481,10 @@ export class PlayScene extends Phaser.Scene {
     this.run({ type: 'endTurn' });
   }
 
-  private playCard(id: string, o: { row?: 0 | 1; slot?: number; push?: -1 | 1 | 'v'; target?: number }, dragged = false) {
+  /** Sort à deux effets ciblés : 1re cible déjà choisie, on attend celle du 2e effet. */
+  private second: { key: string; first: number } | null = null;
+
+  private playCard(id: string, o: { row?: 0 | 1; slot?: number; push?: -1 | 1 | 'v'; target?: number; target2?: number }, dragged = false) {
     const me = this.g.players[this.me], handIdx = handIndexOf(me.hand, id);
     if (handIdx < 0) return;
     // créature rappelée ce tour-ci : elle ne revient qu'au tour suivant (sinon le rappel effacerait poison, sommeil…)
@@ -2321,7 +2500,15 @@ export class PlayScene extends Phaser.Scene {
       this.startAim(id, o.row, o.slot ?? 0, o.push);
       return;
     }
-    this.run({ type: 'play', handIdx, ...(o.row !== undefined ? { row: o.row, slot: o.slot } : {}), ...(o.push ? { push: o.push } : {}), ...(o.target !== undefined ? { target: { idx: o.target } } : {}) }, dragged);
+    // sort à deux effets ciblés : après la 1re cible, le joueur choisit celle du 2e effet (la même s'il veut)
+    if (twoTargets(c0) && o.target !== undefined && o.target2 === undefined) {
+      this.second = { key: id, first: o.target };
+      this.selHand = id;
+      void this.refresh();   // la consigne (hintText) annonce le 2e effet
+      return;
+    }
+    this.second = null;
+    this.run({ type: 'play', handIdx, ...(o.row !== undefined ? { row: o.row, slot: o.slot } : {}), ...(o.push ? { push: o.push } : {}), ...(o.target !== undefined ? { target: { idx: o.target, ...(o.target2 !== undefined ? { idx2: o.target2 } : {}) } } : {}) }, dragged);
   }
 
   private startAim(key: string, row: 0 | 1, slot: number, push?: -1 | 1 | 'v') {
@@ -2377,9 +2564,77 @@ export class PlayScene extends Phaser.Scene {
     if (handIdx >= 0) this.run({ type: 'discard', handIdx });
   }
 
+  private discardWarn?: Phaser.GameObjects.Container;
+  private discardVeil?: Phaser.GameObjects.Rectangle;
+  private discardSpot?: Phaser.GameObjects.Container;
+  private myDiscard = { x: 0, y: 0 };
+  /** Le pointeur est sur ma défausse (zone large, pour un glisser au doigt). */
+  private overDiscard(x: number, y: number) {
+    return Math.abs(x - this.myDiscard.x) < PILE_CW * 1.1 && Math.abs(y - this.myDiscard.y) < PILE_CW * 1.2;
+  }
+  private discardHover(on: boolean) {
+    const sp = this.discardSpot; if (!sp) return;
+    sp.setData('hover', on); (sp.getData('ring') as Phaser.GameObjects.Image).setAngle(on ? -12 : 0);
+    sp.setScale(on ? 1.15 : 1);
+  }
+  /** Défausse imposée : tout s'assombrit sauf ma main ; au-dessus de la main, sur le voile, la carte déchirée et
+   *  « Défausse une carte ! », qui bat tant qu'il reste une carte à jeter. Les boutons Jeter / Annuler passent devant le voile. */
+  private discardWarning(on: boolean, n: number) {
+    const lift = (up: boolean) => [this.btnDiscard, this.btnCancel].forEach((b) => b.setDepth(up ? D.lifted + 2 : D.bar));
+    if (!on) {
+      if (this.discardWarn) {
+        const w = this.discardWarn, v = this.discardVeil, sp = this.discardSpot; this.discardWarn = undefined; this.discardVeil = undefined; this.discardSpot = undefined;
+        if (sp) { this.tweens.killTweensOf(sp); sp.destroy(); }
+        this.tweens.killTweensOf(w); lift(false);
+        this.tweens.add({ targets: [w, v].filter(Boolean), alpha: 0, duration: ms(220), onComplete: () => { w.destroy(); v?.destroy(); } });
+      }
+      return;
+    }
+    const head = n > 1 ? L(`Défausse ${n} cartes !`, `Discard ${n} cards!`) : L('Défausse une carte !', 'Discard a card!');
+    lift(true);
+    if (this.discardWarn) { (this.discardWarn.getData('head') as Phaser.GameObjects.Text).setText(head); return; }
+    // voile sombre sur tout l'écran (plateau, barres, tapis) : seules les cartes de la main restent en pleine lumière
+    const veil = this.add.rectangle(W / 2, H / 2, W * 3, H * 3, 0x000000, 0.62).setDepth(D.hand - 1).setAlpha(0);
+    const pw = Math.min(W * (LAND ? 0.52 : 0.86), 760), ph = 230, icon = ph * 0.7;
+    const ic = this.add.image(-pw / 2 + 30 + icon / 2, 0, 'i_defausse').setDisplaySize(icon, icon);
+    const tx = -pw / 2 + 50 + icon, tw = pw / 2 - 34 - tx;
+    const t = text(this, tx + tw / 2, -38, head, 64, '#ffcf6a'); fit(t, tw, 74, 64, 24);
+    const sub = text(this, tx + tw / 2, 34, L('Glisse une carte sur ta défausse, ou touche-la puis « Jeter »', 'Drag a card onto your discard pile, or tap it then “Discard”'), 26, '#fff4dc'); sub.setWordWrapWidth(tw).setAlign('center'); fit(sub, tw, 70, 26, 14);
+    const py = LAND ? Y.hand - 290 : Y.hand - 360;
+    const c = this.add.container(CX, py, [ic, t, sub]).setDepth(D.hand - 1).setData('head', t).setScale(0.3).setAlpha(0);
+    this.discardWarn = c; this.discardVeil = veil;
+    // ma défausse reste éclairée sous le voile : un cadre doré qui bat, la carte déchirée, « Glisse ici »
+    {
+      const { x, y } = this.myDiscard, cw = PILE_CW + 26, chh = PILE_CW * 4 / 3 + 26;
+      const hole = this.add.rectangle(0, 0, cw, chh, 0x000000, 0).setStrokeStyle(6, 0xffd070, 1);
+      const ring = this.add.image(0, -chh / 2 - 6, 'i_defausse').setDisplaySize(PILE_CW * 0.55, PILE_CW * 0.55);
+      const lab = text(this, 0, chh / 2 + 24, L('Glisse ici', 'Drop here'), 26, '#ffd070'); fit(lab, cw + 60, 34, 26, 14);
+      const sp = this.add.container(x, y, [hole, ring, lab]).setDepth(D.hand - 1).setData('ring', ring);
+      this.discardSpot = sp;
+      this.tweens.add({ targets: hole, alpha: 0.35, duration: ms(560), yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    }
+    sfx('nope'); shake(this, 0.004);
+    this.tweens.add({ targets: veil, alpha: 1, duration: ms(260) });
+    this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: ms(320), ease: 'Back.out', onComplete: () => {
+      if (this.discardWarn === c) this.tweens.add({ targets: ic, angle: { from: -8, to: 8 }, scale: ic.scale * 1.08, duration: ms(520), yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    } });
+  }
+
   private mustDiscard() {
     const g = this.g, me = g.players[this.me];
     return g.active === this.me && g.winner === null && !!me.discardDue && me.hand.length > 0;
+  }
+
+  /** La créature peut encore changer d'emplacement ce tour-ci (ni déplacée, ni déjà utilisée, une place libre). */
+  private canMove(c: Creature) {
+    return canMoveC(this.g, c) && freeSlots(this.g.players[this.me]).length > 0;
+  }
+
+  /** Emplacement libre de mon côté sous (x, y), s'il y en a un. */
+  private freeSlotAt(x: number, y: number): { row: 0 | 1; slot: number } | null {
+    for (const f of freeSlots(this.g.players[this.me]))
+      if (Math.abs(x - slotX(f.slot)) <= BOARD_CW / 2 && Math.abs(y - rowY(true, f.row)) <= BOARD_CW * 2 / 3) return f;
+    return null;
   }
 
   private moveSelected(row: 0 | 1, slot: number) {
@@ -2387,6 +2642,7 @@ export class PlayScene extends Phaser.Scene {
     const c = this.g.players[this.me].board[idx];
     if (!c) return;
     if (c.movedTurn === this.g.turn) { this.setHint(L('Cette créature a déjà bougé ce tour-ci.', 'This creature already moved this turn.')); return; }
+    if (!canMoveC(this.g, c)) { this.setHint(L('Cette créature dort (zzz) : elle ne peut pas changer de place.', 'This creature is asleep (zzz): it can’t change places.')); return; }
     sfx('place');
     this.run({ type: 'move', idx, row, slot });
   }
@@ -2402,8 +2658,17 @@ export class PlayScene extends Phaser.Scene {
   /** Créature rappelée : elle file vers la main et y redevient une carte. */
   private async backToHand(v: CardView, x = CX, y = Y.hand) {
     v.setGlow(null).setDepth(D.fly);
-    sfx('card');
-    fx(this, 'fx_renfort', v.x, v.y, BOARD_CW * 1.1);
+    // renvoi (ou rappel) : un souffle, l'icône de renvoi qui tourne, la carte s'envole — pas l'éclat ni le son du Renfort (c'est un malus)
+    sfx('swing'); sfx('card', 0.12);
+    fx(this, 'fx_nuage', v.x, v.y, BOARD_CW * 1.1, 0, false);
+    if (!reducedMotion) {
+      const ic = this.add.image(v.x, v.y, 'i_renvoi').setDepth(D.fly + 1).setAlpha(0);
+      const sz = (BOARD_CW * 0.6) / ic.width;
+      this.tweens.chain({ targets: ic, tweens: [
+        { alpha: 1, scale: { from: 0, to: sz }, angle: { from: 90, to: 0 }, duration: ms(200), ease: 'Back.out' },
+        { alpha: 0, angle: -180, scale: sz * 0.6, duration: ms(320), ease: 'Cubic.in' },
+      ], onComplete: () => ic.destroy() });
+    }
     await tween(this, { targets: v, x, y, scale: y === Y.hand ? HAND_CW / BOARD_CW : 0.5, angle: 0, alpha: 0.2, duration: ms(380), ease: 'Cubic.in' });
     v.destroy();
   }
@@ -2479,11 +2744,11 @@ export class PlayScene extends Phaser.Scene {
     const was = this.aimEnd; this.aimEnd = null;
     // pose d'une créature choisie en main (ordinateur) : survoler une créature en place montre où elle sera poussée
     const hv = this.selHand ? this.hand.get(this.selHand) : undefined;
-    const placing = LAND && !this.busy && !this.aimPlace && this.g.active === this.me && this.g.winner === null && !!this.selHand && CARD_BY_ID[cid(this.selHand)].kind === 'creature' && !!hv && !hv.meta.dragging;
+    const placing = LAND && !this.touchPtr && !this.busy && !this.aimPlace && this.g.active === this.me && this.g.winner === null && !!this.selHand && CARD_BY_ID[cid(this.selHand)].kind === 'creature' && !!hv && !hv.meta.dragging;
     if (placing) { this.previewPush(this.spotAt(this.aimPtr.x, this.aimPtr.y)); this.aimPushing = true; }
     else if (this.aimPushing) { this.aimPushing = false; if (!hv?.meta.dragging) this.previewPush(null); }
     const now = this.time.now;
-    const live = this.busy || this.g.active !== this.me || this.g.winner !== null || (!LAND && !this.aimDrag) ? null : this.aimSource();
+    const live = this.busy || this.g.active !== this.me || this.g.winner !== null || ((!LAND || this.touchPtr) && !this.aimDrag) ? null : this.aimSource();
     let src = live, ex = this.aimPtr.x, ey = this.aimPtr.y, t: ReturnType<typeof this.aimTargetAt> | ReturnType<typeof this.placeTargetAt> = null;
     const r = this.aimRetract;
     if (r && (live || this.busy || now - r.t0 >= 90)) this.aimRetract = null;   // fini, ou une nouvelle visée commence
@@ -2626,6 +2891,8 @@ export class PlayScene extends Phaser.Scene {
   }
 
   /** Adversaire de vrai niveau pour les quêtes hardcore : en ligne, partie rapide, héros difficiles de la campagne (pas les défis). */
+  /** Combat de boss (musique à part) : boss de campagne, boss final d'une histoire de faction, ou défi. */
+  private bossFight() { const c = this.start.campaign; return !!this.start.challenge || (!!c && (isBossId(c) || storyChapter(c)?.heart !== undefined)); }
   private hardFoe() { return !this.start.challenge && (!this.start.campaign || (foeOf(this.start.campaign)?.level ?? 0) >= 2); }
 
   /** Joue un coup (animations comprises) et compte la progression des quêtes du jour. */
@@ -2700,7 +2967,9 @@ export class PlayScene extends Phaser.Scene {
       const av = attacker ? this.creatures.get(attacker.uid) : undefined;
       const el: Elem = attacker ? elemOf(attacker.cardId) : 'physique';
       // l'éclat du type est montré à l'impact : pas d'entaille en plus sur la cible (la riposte garde la sienne)
-      this.hitFx = el === 'physique' ? 'fx_entaille' : '';
+      this.hitFx = '';
+      // riposte : l'attaquant reçoit le coup de l'arme du défenseur (épée, crocs, hache…), la cible a déjà son éclat
+      if (attacker && action.target !== 'heart') { const d = g.players[1 - side].board[action.target]; if (d) this.hitFxFor.set(attacker.uid, meleeFx(d.cardId, BARE_HANDS.has(d.cardId) ? 'poing' : attacker.armor ? 'armure' : 'normal')); }
       // Cœur visé : l'icône du Cœur (jamais le portrait du héros)
       const foeHeart = this.bars[(1 - side) as Side].heartIcon;
       let tx = foeHeart.x, ty = foeHeart.y;
@@ -2728,8 +2997,21 @@ export class PlayScene extends Phaser.Scene {
         await tween(this, { targets: av, x: ox + (tx - ox) * 0.25, y: oy + (ty - oy) * 0.25 - 20, angle: -6, scale: 1.12, duration: 130, ease: 'Sine.out' });
         await tween(this, { targets: av, x: ox + (tx - ox) * 0.72, y: oy + (ty - oy) * 0.72, angle: 4, duration: 110, ease: 'Cubic.in' });
         // coup de la créature : entaille, flammes, givre, poison… selon son type ; un coup de poing pour qui se bat à mains nues
-        impact(this, el, tx, ty, BOARD_CW, undefined, el === 'physique' && attacker && BARE_HANDS.has(attacker.cardId) ? 'poing' : undefined);
-        if (action.target === 'heart') sfx('heart');
+        // lame contre une créature sans armure : la chair transpercée ; contre une Armure : le coup sur le métal
+        const tc = action.target !== 'heart' ? g.players[1 - side].board[action.target] : undefined;
+        const soft = !!tc && !tc.armor;
+        // coup qui tue (sans Armure) : le bruit d'une attaque sanglante
+        const fatal = soft && !!attacker && statsOf(g, side, attacker).atk >= statsOf(g, (1 - side) as Side, tc!).hp - tc!.damage;
+        const fists = el === 'physique' && !!attacker && BARE_HANDS.has(attacker.cardId);
+        // image du coup selon l'arme (épée, hache, masse, lance, crocs, griffes de bête, poing) et son issue
+        const look = el === 'physique' && attacker ? meleeFx(attacker.cardId, fists ? 'poing' : fatal ? 'fatal' : tc && !soft ? 'armure' : 'normal') : undefined;
+        impact(this, el, tx, ty, BOARD_CW, undefined, fists || (el === 'physique' && action.target === 'heart') ? 'poing' : el === 'physique' ? (fatal ? 'coup_sanglant' : soft ? 'chair' : tc ? 'coup_armure' : undefined) : el === 'sacre' ? 'hit' : undefined, look);
+        if (fists && attacker) fist(this, fistFx(attacker.cardId), tx, ty, BOARD_CW);
+        // coup porté au Cœur : le bruit d'un coup de poing (le verre du Cœur qui se fêle suit, quand le compteur baisse) ;
+        // (au corps à corps, le poing est le son d'impact ci-dessus ; un coup de feu, de givre… y ajoute le poing, décalé de
+        // 0,03 s pour passer le filtre « un seul impact à la fois ») ; le coup qui brise le Cœur : poing et cassure mêlés
+        const breaks = action.target === 'heart' && g.players[1 - side].heart <= 1;   // une attaque retire toujours 1 PV au Cœur
+        if (action.target === 'heart') { if (el !== 'physique') sfx('poing', 0.03); if (breaks) sfx('heart', 0.06); }
         await this.pierceFx(pp, side, tx, ty);
         const msg = this.step(action);   // toujours appliquer l'action (le message n'est affiché que pour le bot)
         this.lastMsg = isBot ? msg || this.lastMsg : '';
@@ -2767,7 +3049,7 @@ export class PlayScene extends Phaser.Scene {
         await Promise.all([this.eventFx(id), wait(this, ms(2200))]);
         await title();
       } finally { this.g = g; this.gReal = null; }
-      this.hitFx = id === 'e_pluie_fleches' && this.textures.exists('fx_impact') ? 'fx_impact' : 'fx_entaille';
+      this.hitFx = id === 'e_pluie_fleches' && this.textures.exists('fx_impact') ? 'fx_impact' : 'fx_epee';
       done = this.refresh();
       this.botHoldUntil = Math.max(this.botHoldUntil, Date.now() + 900);
     } else done = this.refresh();
@@ -2847,6 +3129,9 @@ export class PlayScene extends Phaser.Scene {
     const name = text(this, medal.x, medal.y - 110, pw.name, 40, '#' + COL[0].toString(16).padStart(6, '0')).setDepth(950).setScale(0.4).setAlpha(0);
     this.tweens.chain({ targets: name, tweens: [{ scale: 1, alpha: 1, duration: 200, ease: 'Back.out' }, { y: name.y - 40, alpha: 0, duration: 600, delay: 500 }], onComplete: () => name.destroy() });
     sparks(this, medal.x, medal.y, COL[0], 18, 360);
+    // son de départ (le trajet et l'impact ont les leurs) : cri de guerre pour la rage, incantation pour le soutien et le poison
+    const start = { rage: 'cri', bless: 'sacre_lancer', curse: 'nature_lancer' }[pw.fx as string];
+    if (start) sfx(start);
     await tween(this, pw.fx === 'rage'
       ? { targets: medal, scale: 1.25, angle: { from: -10, to: 10 }, duration: 70, yoyo: true, repeat: 2, ease: 'Sine.inOut' }
       : { targets: medal, scale: 1.22, duration: 170, yoyo: true, ease: 'Sine.out' });
@@ -2859,7 +3144,7 @@ export class PlayScene extends Phaser.Scene {
       const nc = g.players[side].board.find((x) => !before.has(x.uid));
       const nv = nc && this.creatures.get(nc.uid);
       if (nv) {
-        fx(this, 'fx_poussiere', nv.x, nv.y + nv.cardH * 0.3, BOARD_CW * 1.6);
+        fx(this, 'fx_poussiere', nv.x, nv.y + nv.cardH * 0.3, BOARD_CW * 1.6, 0, false); sfx('pose');
         sparks(this, nv.x, nv.y, COL[0], 24, 480);
         const ring = this.add.circle(nv.x, nv.y, BOARD_CW * 0.5).setStrokeStyle(8, COL[1]).setDepth(935).setScale(0.3);
         this.tweens.add({ targets: ring, scale: 1.8, alpha: 0, duration: 600, ease: 'Sine.out', onComplete: () => ring.destroy() });
@@ -2924,6 +3209,30 @@ export class PlayScene extends Phaser.Scene {
   }
 
   /** Rage : onde de choc rouge, explosion, la carte tremble et gonfle, l'écran secoue. */
+  /** Le Cœur de cristal tombe à 0 : il éclate (projectiles.heartShatter), il ne reste que le cadre vide. */
+  private heartBreak(h: Phaser.GameObjects.Image, hx: number, hy: number, d: number) {
+    const size = h.displayWidth * (h.parentContainer?.scale ?? 1), hs = h.displayWidth;
+    h.setAlpha(0);
+    floatNum(this, hx, hy - 70, d);
+    heartShatter(this, hx, hy, size, () => {
+      h.setTexture('coeur_vide').setDisplaySize(hs, hs).clearTint();
+      this.tweens.add({ targets: h, alpha: 1, duration: ms(300), delay: ms(150) });
+    });
+  }
+
+  /** Émoji de rage qui jaillit au-dessus de la créature, tremble de colère puis s'efface. */
+  private rageEmoji(x: number, y: number, size: number) {
+    if (!this.textures.exists('fx_rage')) return;
+    const e = this.add.image(x, y + size * 0.3, 'fx_rage').setDepth(940).setAlpha(0);
+    const k = size / Math.max(e.width, e.height);
+    e.setScale(k * 0.2);
+    this.tweens.chain({ targets: e, tweens: [
+      { scale: k * 1.15, alpha: 1, y, duration: ms(220), ease: 'Back.out' },
+      { angle: { from: -9, to: 9 }, duration: ms(60), yoyo: true, repeat: 4 },
+      { scale: k * 0.9, alpha: 0, y: y - size * 0.35, angle: 0, duration: ms(380), delay: ms(250), ease: 'Sine.in' },
+    ], onComplete: () => e.destroy() });
+  }
+
   private async rageFx(v: CardView, col: number) {
     sfx('rage');
     shake(this, 0.009);
@@ -2939,6 +3248,7 @@ export class PlayScene extends Phaser.Scene {
     this.tweens.add({ targets: flash, alpha: 0, duration: 700, ease: 'Sine.in', onComplete: () => flash.destroy() });
     sparks(this, v.x, v.y, col, 30, 620);
     sparks(this, v.x, v.y, 0xffc060, 16, 420);
+    this.rageEmoji(v.x, v.y - v.cardH * 0.1, BOARD_CW * 0.62);
     // vapeur de colère : bouffées qui montent des épaules
     const fume = this.add.particles(v.x, v.y - v.cardH * 0.35, 'spark', {
       x: { min: -BOARD_CW * 0.4, max: BOARD_CW * 0.4 }, speedY: { min: -200, max: -90 }, lifespan: 600, scale: { start: 0.6, end: 1.6 }, alpha: { start: 0.5, end: 0 }, tint: 0xff7050, frequency: 30,
@@ -2976,6 +3286,19 @@ export class PlayScene extends Phaser.Scene {
     }
     const show = { x: CX, y: LAND ? Y.hint : H * 0.42 };
     sfx('card');
+    // gloutons, buveurs et piliers de taverne : un rot sonore en arrivant
+    if (/glouton|goute_tonneau|taverne|tavernier|taverniere|videur|goinfre|banquet|gamelle|biere|festin|soupe/.test(id)) sfx('rot', 0.7);
+    // poules (la Poule guerrière du Fermier) : caquètement
+    if (card.kind === 'creature' && (/poule/.test(id) || card.onPlay.some((e) => 'id' in e && /poule/.test(String(e.id))))) sfx('poule', 0.45);
+    // bêtes : leur cri à l'entrée en jeu (chien, chat, hibou, cheval…)
+    else if (animalCry(id)) sfx(animalCry(id)!, 0.3);
+    if (card.kind === 'creature') {
+          // cri de guerre grave : seulement les gros bras (guerriers costauds des peuples guerriers) ; petit cri pour les fées à effet
+          const NOT_WARRIOR = ['bete', 'golem', 'esprit', 'fantome', 'sirene', 'perroquet', 'navire', 'objet', 'clerc', 'archer', 'gobelin', 'paysan', 'cuisinier'];
+          const tough = ['humains', 'orcs', 'nains', 'pirates'].includes(card.faction) && card.atk + card.hp >= 8 && !card.tags.some((t) => NOT_WARRIOR.includes(t));
+          if (tough) sfx('cri', 0.12);
+          else if (card.faction === 'fees' && card.onPlay.length) sfx('cri_petit', 0.12);
+        }   // créature à effet d'entrée : son cri de guerre (petit cri aigu chez les fées)
     if (!(dragged && card.kind === 'creature')) {
       await tween(this, { targets: v, ...show, angle: 0, scale: SHOW_CW / HAND_CW, duration: ms(320), ease: 'Cubic.out' });
       if (!mine) { await v.flip(false); await wait(this, 600); } else await wait(this, 140);
@@ -2992,13 +3315,31 @@ export class PlayScene extends Phaser.Scene {
         // la créature se pose d'abord à sa place, puis tire en arrivant
         const px = slotX(action.slot), py = rowY(mine, action.row ?? 0);
         await tween(this, { targets: v, x: px, y: py, angle: 0, scale: BOARD_CW / HAND_CW, duration: ms(260), ease: 'Cubic.in' });
-        fx(this, 'fx_poussiere', px, py + BOARD_CW * 0.4, BOARD_CW * 1.5);
+        fx(this, 'fx_poussiere', px, py + BOARD_CW * 0.4, BOARD_CW * 1.5, 0, false); sfx('pose');
         from = { x: px, y: py };
         await tween(this, { targets: v, y: py + (hits[0][2] > py ? -14 : 14), scale: (BOARD_CW / HAND_CW) * 1.06, duration: 110, ease: 'Sine.out' });
         void tween(this, { targets: v, y: py, scale: BOARD_CW / HAND_CW, duration: 200, ease: 'Back.out' });
       }
       const foeF = heroOf(g.players[1 - side]).faction, hv = this.bars[(1 - side) as Side].heartIcon;
-      await Promise.all(hits.map(([, x, y], i) => shoot(this, el, from.x, from.y, x, y, BOARD_CW, i * 90, x === hv.x && y === hv.y ? 'coeur' : MONSTRES.has(foeF) ? 'monstre' : 'humain')));
+      const victim = (x: number, y: number): Victim => x === hv.x && y === hv.y ? 'coeur' : MONSTRES.has(foeF) ? 'monstre' : 'humain';
+      const ranged = card.tags.some((t) => RANGED_TAGS.includes(t));
+      if (card.kind === 'creature' && action.slot !== undefined && !ranged) {
+        // créature de mêlée : son attaque d'arrivée reprend son attaque normale (élan vers chaque cible, coup, même son)
+        const ox = from.x, oy = from.y;
+        v.setDepth(D.fly);
+        for (const [, x, y] of hits) {
+          sfx('swing');
+          await tween(this, { targets: v, x: ox + (x - ox) * 0.25, y: oy + (y - oy) * 0.25 - 20, angle: -6, scale: (BOARD_CW / HAND_CW) * 1.12, duration: 130, ease: 'Sine.out' });
+          await tween(this, { targets: v, x: ox + (x - ox) * 0.72, y: oy + (y - oy) * 0.72, angle: 4, duration: 110, ease: 'Cubic.in' });
+          impact(this, el, x, y, BOARD_CW, undefined, el === 'physique' && BARE_HANDS.has(id) ? 'poing' : el === 'sacre' ? 'hit' : undefined, el === 'physique' ? meleeFx(id, BARE_HANDS.has(id) ? 'poing' : 'normal') : undefined);
+          if (el === 'physique' && BARE_HANDS.has(id)) fist(this, fistFx(id), x, y, BOARD_CW);
+          await tween(this, { targets: v, x: ox, y: oy, angle: 0, scale: BOARD_CW / HAND_CW, duration: 220, ease: 'Back.out' });
+        }
+      } else {
+        // tireur ou sort : le même projectile que son attaque normale (un tireur « physique » tire une flèche)
+        const shot: Elem = card.kind === 'creature' && ranged && el === 'physique' ? 'fleche' : el;
+        await Promise.all(hits.map(([, x, y], i) => shoot(this, shot, from.x, from.y, x, y, BOARD_CW, i * 90, victim(x, y))));
+      }
       this.hitFx = '';   // l'impact est déjà montré
     }
     if (card.kind === 'creature') this.pendingUid = g.nextUid;
@@ -3015,7 +3356,7 @@ export class PlayScene extends Phaser.Scene {
         this.pendingUid = -1;
         dest.setAlpha(1).setScale(1.25);
         await tween(this, { targets: dest, scale: 1, duration: ms(260), ease: 'Bounce.out' });
-        fx(this, 'fx_poussiere', dest.x, dest.y + dest.cardH * 0.3, BOARD_CW * 1.5);
+        fx(this, 'fx_poussiere', dest.x, dest.y + dest.cardH * 0.3, BOARD_CW * 1.5, 0, false); sfx('pose');   // la carte frappe le plateau : paf !
         sparks(this, dest.x, dest.y + dest.cardH * 0.4, 0xd8c8a0, 14, 300);
         shake(this, 0.003);
         for (const [k, x, y] of spellFx.filter(([k]) => k !== 'fx_renfort')) fx(this, k, x, y, BOARD_CW * 1.3, 100);
@@ -3091,7 +3432,8 @@ export class PlayScene extends Phaser.Scene {
     v.setGlow(null).setDepth(D.fly);
     if (!reducedMotion) {
       fx(this, poisoned ? 'fx_poison' : 'fx_impact', v.x, v.y, BOARD_CW * 1.2, 0, false);
-      sfx('death');   // cri de mort (3 prises au hasard)
+      // cri de mort : une bête pousse son cri (poule, chien, chat…), un humain crie, sinon 3 prises au hasard
+      sfx(animalCry(v.card.id) ?? (['humains', 'pirates'].includes(v.card.faction) ? 'mort_humain' : 'death'));
       if (poisoned) sparks(this, v.x, v.y, 0x90ff50, 18, 320);
       sparks(this, v.x, v.y, 0xffb070, 20);
       await tween(this, { targets: v, angle: { from: -6, to: 6 }, scale: 1.08, duration: 70, yoyo: true, repeat: 2 });
@@ -3276,7 +3618,8 @@ export class PlayScene extends Phaser.Scene {
     try {
       while (this.game0() === g && this.scene.isActive() && g.winner === null && g.active !== this.me) {
         while (Date.now() < Math.max(this.cycleUntil, this.botHoldUntil) && this.scene.isActive()) await wait(this, 150);   // toutes les animations finies
-        const a = this.tuto ? this.tutoOpp() : this.start.challenge ? lookaheadAgent(g, state.rng) : (!this.start.campaign || (foeOf(this.start.campaign)?.level ?? 0) >= 2 ? tacticianAgent : lookaheadAgent)(g, state.rng);
+        // une seule IA pour tous les combats (hors tutoriel) : la difficulté vient des decks et des bonus
+        const a = this.tuto ? this.tutoOpp() : strategistAgent(g, state.rng);
         // tutoriel : chaque coup adverse bien visible ; sinon un rythme lisible (et un tour vide ne passe pas en un éclair)
         await wait(this, (this.tuto ? (a.type === 'endTurn' ? 1200 : 2000) : a.type === 'endTurn' ? 700 : 800) + (first ? 900 : 0));
         first = false;
@@ -3301,6 +3644,40 @@ export class PlayScene extends Phaser.Scene {
     openBattleLog(this.log);
   }
 
+  /** Fin de partie : victoire d'histoire ou de campagne, gemmes, quêtes, historique — enregistrés une seule fois, DÈS la fin du
+   *  combat (avant le récit de fin : quitter pendant le récit ne doit pas faire perdre le chapitre gagné). */
+  private settle() {
+    if (this.rewarded) return;
+    this.rewarded = true;
+    const g = this.g, won = g.winner === this.me, draw = g.winner === 'draw';
+    if (won && this.start.campaign) {
+      const story = storyChapter(this.start.campaign);
+      const sr = story ? winStory(story.id) : null;
+      if (sr) { this.chReward = sr; if (sr.pack || sr.card) this.campReward = { faction: storyForChapter(story!.id)!.faction, n: sr.pack ? 1 : 0, legendary: sr.card }; }
+      const r = story ? null : winAgainst(this.start.campaign);
+      if (r) { r.packs.forEach((k) => addPendingPack(k)); this.campReward = { faction: r.packs[0], n: r.packs.length, legendary: r.legendary ? grantLegendary(r.faction) : null }; }
+    }
+    if (won && this.start.challenge) {
+      const r = winChallenge(this.start.challenge);
+      if (r) { this.chReward = r; if (r.pack || r.card) this.campReward = { faction: r.pack ?? CHALLENGE_BY_ID[this.start.challenge].faction, n: r.pack ? 1 : 0, legendary: r.card }; }
+    }
+    this.gainGems = this.tuto ? 0 : (this.start.challenge || storyChapter(this.start.campaign)) ? (this.chReward?.gems ?? 0) : this.start.campaign ? (this.campReward ? WIN_GEMS : 0) : won ? WIN_GEMS : LOSS_GEMS;   // LOSS_GEMS = 0 : perdre ou capituler ne rapporte rien
+    addGems(this.gainGems);
+    // quêtes du jour : parties jouées / gagnées (pas le tutoriel)
+    if (!this.tuto) {
+      const f = heroOf(g.players[this.me]).faction;
+      const quit = !won && g.endReason === 'abandon';   // capituler ne compte pas comme une partie jouée (quête)
+      const me = g.players[this.me];
+      setHardOk(this.hardFoe());
+      const done = [...(quit ? [] : bump('play')), ...(won ? [...bump('win'), ...bump('winFaction', 1, f)] : []), ...(this.online ? bump('online') : []), ...(this.online && won ? bump('winOnline') : []),
+        ...(quit && !won ? bumpEnd({ won: false, heart: 0, heartMax: CONFIG.HEART, turns: 0, byHeart: false }) : bumpEnd({ won, heart: me.heart, heartMax: CONFIG.HEART, turns: Math.ceil(g.turn / 2), byHeart: g.endReason === 'cœur' }))];
+      recordGame({ result: draw ? 'égalité' : won ? 'victoire' : 'défaite', faction: f, hero: me.hero, online: !!this.online, turns: Math.ceil(g.turn / 2), heart: me.heart, heartMax: CONFIG.HEART, byHeart: g.endReason === 'cœur' });
+      const gained = gainedSince(this.badges0);
+      for (const { badge, tier } of gained) report('badge', { id: badge.id, name: badge.name, tier, single: badge.steps.length === 1 });   // journal du serveur
+      this.toasts = { done, gained };
+    }
+  }
+
   private gameOver() {
     this.closeGrave();
     if (this.overlay.length) return;
@@ -3310,20 +3687,28 @@ export class PlayScene extends Phaser.Scene {
     if (this.start.campaign && !this.online && this.endTalk !== 2) {
       if (this.endTalk === 1) return;
       const story = storyChapter(this.start.campaign);
+      const firstWin = !!story && !storyWon(story.id);
+      this.settle();   // le chapitre est gagné tout de suite, même si on quitte pendant le récit
       const last = story ? (g.winner === this.me ? story.win : story.lose) : endLine(this.start.campaign, g.winner === this.me);
       if (last) {
         this.endTalk = 1;
         // contre l'Éclipse : l'épilogue ; contre un héros, la suite de l'histoire se raconte au retour sur la carte du royaume
         const won = g.winner === this.me;
         const scene = story && won ? (story.scene ? [story.scene] : storyForChapter(story.id)?.epilogue) : undefined;
-        const unlocks = story && won && !storyWon(story.id) && storyForChapter(story.id)?.chapters.at(-1)?.id === story.id ? PLAYABLE_HEROES_OF(storyForChapter(story.id)!.faction).filter(h => h.hidden) : [];
-        const lines: Line[] = [last, ...(scene ? scene.map(l => ({ ...l, who: l.who === 'h_brandon' ? state.hero : l.who, img: l.img && !this.textures.exists(l.img) ? 'fond_menu' : l.img })) : []), ...(isBossId(this.start.campaign) && won ? epilogueOf(campOf(this.start.campaign)) : []), ...unlocks.map(h => ({ who: NARRATOR, img: 'fond_menu', text: L(`Nouveau héros : ${h.name}`, `New hero: ${h.name}`) }))];
+        const unlocks = story && won && firstWin && storyForChapter(story.id)?.chapters.at(-1)?.id === story.id ? PLAYABLE_HEROES_OF(storyForChapter(story.id)!.faction).filter(h => h.hidden) : [];
+        const lines: Line[] = [last, ...(scene ? scene.map(l => ({ ...l, who: l.who === 'h_brandon' && storyForChapter(story?.id)?.faction === 'humains' ? state.hero : l.who, img: l.img && !this.textures.exists(l.img) ? 'fond_menu' : l.img })) : []), ...(isBossId(this.start.campaign) && won ? epilogueOf(campOf(this.start.campaign)) : []), ...unlocks.map(h => ({ who: NARRATOR, img: 'fond_menu', text: L(`Nouveau héros : ${h.name}`, `New hero: ${h.name}`) }))];
         const imageKeys = [...new Set((scene ?? []).flatMap(l => l.img ? [l.img] : []))];
         const showEnd = () => { const illustrated = lines.map((l, n) => n > 0 && scene?.[n - 1]?.img && this.textures.exists(scene[n - 1].img!) ? { ...l, img: scene[n - 1].img } : l); this.time.delayedCall(700, () => dialogue(this, illustrated, () => { this.endTalk = 2; this.gameOver(); })); };
         const missing = imageKeys.filter(key => !this.textures.exists(key));
         if (missing.length) { const v = (globalThis as { CREP_V?: string }).CREP_V; this.load.setPath('art/'); missing.forEach(key => this.load.image(key, `${key}.webp${v ? `?v=${v}` : ''}`)); this.load.once('complete', showEnd); if (!this.load.isLoading()) this.load.start(); } else showEnd();
         return;
       }
+    }
+    // combat standard : un des deux héros a le mot de la fin (réplique de victoire ou de défaite), puis le panneau
+    if (!this.start.campaign && this.endTalk !== 2) {
+      if (this.endTalk === 1) return;
+      const lines = this.barkLines('end');
+      if (lines.length) { this.endTalk = 1; this.time.delayedCall(700, () => dialogue(this, lines, () => { this.endTalk = 2; this.gameOver(); })); return; }
     }
     const won = g.winner === this.me, draw = g.winner === 'draw';
     const title = draw ? L('Égalité', 'Draw') : won ? L('Victoire !', 'Victory!') : L('Défaite', 'Defeat');
@@ -3338,34 +3723,8 @@ export class PlayScene extends Phaser.Scene {
     const sub = text(this, 0, -40, why, 34, '#b3ab98', { align: 'center', wordWrap: { width: 720 } });
     // gemmes gagnées (une seule fois par partie) ; campagne : seulement la 1re victoire contre ce héros, avec un pack
     // qui attend dans la boutique (ouvert tout de suite si on veut)
-    if (!this.rewarded) {
-      this.rewarded = true;
-      if (won && this.start.campaign) {
-        const story = storyChapter(this.start.campaign);
-        const sr = story ? winStory(story.id) : null;
-        if (sr) { this.chReward = sr; if (sr.pack || sr.card) this.campReward = { faction: storyForChapter(story!.id)!.faction, n: sr.pack ? 1 : 0, legendary: sr.card }; }
-        const r = story ? null : winAgainst(this.start.campaign);
-        if (r) { r.packs.forEach((k) => addPendingPack(k)); this.campReward = { faction: r.packs[0], n: r.packs.length, legendary: r.legendary ? grantLegendary(r.faction) : null }; }
-      }
-      if (won && this.start.challenge) {
-        const r = winChallenge(this.start.challenge);
-        if (r) { this.chReward = r; if (r.pack || r.card) this.campReward = { faction: r.pack ?? CHALLENGE_BY_ID[this.start.challenge].faction, n: r.pack ? 1 : 0, legendary: r.card }; }
-      }
-      this.gainGems = this.tuto ? 0 : (this.start.challenge || storyChapter(this.start.campaign)) ? (this.chReward?.gems ?? 0) : this.start.campaign ? (this.campReward ? WIN_GEMS : 0) : won ? WIN_GEMS : LOSS_GEMS;   // LOSS_GEMS = 0 : perdre ou capituler ne rapporte rien
-      addGems(this.gainGems);
-      // quêtes du jour : parties jouées / gagnées (pas le tutoriel)
-      if (!this.tuto) {
-        const f = heroOf(g.players[this.me]).faction;
-        const quit = !won && g.endReason === 'abandon';   // capituler ne compte pas comme une partie jouée (quête)
-        const me = g.players[this.me];
-        setHardOk(this.hardFoe());
-        const done = [...(quit ? [] : bump('play')), ...(won ? [...bump('win'), ...bump('winFaction', 1, f)] : []), ...(this.online ? bump('online') : []), ...(this.online && won ? bump('winOnline') : []),
-          ...(quit && !won ? bumpEnd({ won: false, heart: 0, heartMax: CONFIG.HEART, turns: 0, byHeart: false }) : bumpEnd({ won, heart: me.heart, heartMax: CONFIG.HEART, turns: Math.ceil(g.turn / 2), byHeart: g.endReason === 'cœur' }))];
-        this.questToasts(done, 1200);
-        recordGame({ result: draw ? 'égalité' : won ? 'victoire' : 'défaite', faction: f, hero: me.hero, online: !!this.online, turns: Math.ceil(g.turn / 2), heart: me.heart, heartMax: CONFIG.HEART, byHeart: g.endReason === 'cœur' });
-        this.badgeToasts(gainedSince(this.badges0), 1200 + done.length * 1600);
-      }
-    }
+    this.settle();
+    if (this.toasts) { this.questToasts(this.toasts.done, 1200); this.badgeToasts(this.toasts.gained, 1200 + this.toasts.done.length * 1600); this.toasts = null; }
     const gain = this.gainGems;
     if (this.tuto) { this.recorded = true; try { localStorage.setItem('crepuscule.tuto', '1'); } catch { /* ignoré */ } }
     if (!this.recorded) {
@@ -3462,13 +3821,14 @@ export class PlayScene extends Phaser.Scene {
       this.time.delayedCall(900, () => void fetchT(4));
     }
     const by = chips.length ? 170 : 130;
+    // victoire : on avance (Histoire, Défis…) en bouton principal, « Rejouer » en secondaire ; défaite : l'inverse
     // campagne : « Ouvrir le pack » (s'il vient d'être gagné ; sinon il attend dans la boutique) ou « Rejouer »
     const again = cr && cr.n > 0
       ? button(this, -180, by, 320, cr.n > 1 ? L('Ouvrir les packs', 'Open the packs') : L('Ouvrir le pack', 'Open the pack'), () => this.scene.start('shop', { back: this.start.challenge ? 'defis' : 'campagne', openPending: pendingPacks().length - 1 }), true)
-      : button(this, -180, by, 320, L('Rejouer', 'Play again'), () => { this.closeOverlay(); if (this.online) this.scene.start('deck'); else this.scene.restart({ opp: this.start.opp, campaign: this.start.campaign, challenge: this.start.challenge }); }, true);
+      : button(this, -180, by, 320, L('Rejouer', 'Play again'), () => { this.closeOverlay(); if (this.online) this.scene.start('deck'); else this.scene.restart({ opp: this.start.opp, campaign: this.start.campaign, challenge: this.start.challenge }); }, !won);
     const chal = this.start.challenge ? CHALLENGE_BY_ID[this.start.challenge] : null;
     if (this.chReward?.title) { sub.setText(`${sub.text}\n${L(`Titre gagné : ${this.chReward.title}`, `Title earned: ${this.chReward.title}`)}`).setColor('#ffe08a'); fit(sub, 740, 90, 34, 20); sub.setY(-82); t.setY(-178); }
-    const menu = storyChapter(this.start.campaign) ? button(this, 180, by, 320, L('Histoire', 'Story'), () => this.scene.start('campagne', { stories: true, storyList: true, storyFaction: storyForChapter(this.start.campaign)?.faction })) : chal ? button(this, 180, by, 320, L('Défis', 'Challenges'), () => this.scene.start('defis', { faction: chal.faction })) : camp ? button(this, 180, by, 320, L('Campagne', 'Campaign'), () => this.scene.start('campagne', camp.level === 3 ? { camp: campOf(camp.hero) } : { camp: campOf(camp.hero), faction: camp.faction })) : button(this, 180, by, 320, L('Accueil', 'Home'), () => this.scene.start('menu'), this.tuto);
+    const menu = storyChapter(this.start.campaign) ? button(this, 180, by, 320, L('Histoire', 'Story'), () => this.scene.start('campagne', { stories: true, storyList: true, storyFaction: storyForChapter(this.start.campaign)?.faction }), won) : chal ? button(this, 180, by, 320, L('Défis', 'Challenges'), () => this.scene.start('defis', { faction: chal.faction }), won) : camp ? button(this, 180, by, 320, L('Campagne', 'Campaign'), () => this.scene.start('campagne', camp.level === 3 ? { camp: campOf(camp.hero) } : { camp: campOf(camp.hero), faction: camp.faction }), won) : button(this, 180, by, 320, L('Accueil', 'Home'), () => this.scene.start('menu'), this.tuto || won);
     if (this.tuto) { again.setVisible(false); menu.setX(0); }   // tutoriel : pas de « Rejouer », juste le retour à l'accueil
     const box = this.add.container(W / 2, H / 2, [bg, t, sub, ...chipObjs, again, menu]).setDepth(1101);
     this.overlay = [dim, box, ...hud];
@@ -3484,7 +3844,7 @@ export class PlayScene extends Phaser.Scene {
     };
     if (won) {
       // VICTOIRE : le panneau jaillit et rebondit, pluie de cotillons, gerbes dorées, titre qui pulse
-      music.play('victory');
+      music.play(this.bossFight() ? 'bossVictory' : 'victory');
       sfx('applaudissements', 0.2);   // la foule applaudit
       box.setScale(0.2).setAlpha(0);
       this.tweens.add({ targets: box, scale: 1, alpha: 1, duration: 700, ease: 'Elastic.out', easeParams: [1, 0.6] });

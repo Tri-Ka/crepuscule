@@ -27,10 +27,25 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
       top: LAND ? 60 : 120, bottom: H - (LAND ? 30 : 60), depth: depth + 2, pages: run.length, start: 0,
       build: (k, { A, B, ink, story, picture, INK2 }) => {
         const L0: Phaser.GameObjects.GameObject[] = [], R0: Phaser.GameObjects.GameObject[] = [];
+        const last = k === run.length - 1;
+        const next = () => button(scene, A.x + A.w / 2, A.y + A.h - 50, Math.min(400, A.w - 40), more ? L('Suivant ▸', 'Next ▸') : L('Continuer ▸', 'Continue ▸'), () => {
+          scene.tweens.add({ targets: bk.objects(), alpha: 0, duration: 200, onComplete: () => { bk.destroy(); reading = false; i = end; show(); } });
+        }, true, 84);
+        if (!LAND) {
+          // téléphone : une seule page par passage, l'illustration en haut et le récit dessous (jamais une page d'image seule)
+          let y = A.y;
+          if (imgs[k]) { const pic = picture(imgs[k], A, A.h * 0.42); L0.push(...pic.objs); y += pic.h; }
+          else { L0.push(ink(A.x + A.w / 2, A.y + 30, '✦ ✦ ✦', 28, INK2)); y += 70; }
+          const bot = A.y + A.h - (last ? 110 : 20);
+          const tt = story(A.x + 10, y, run[k].text, A.w - 20, bot - y).setAlign('center');
+          tt.setY(y + Math.max(0, (bot - y - tt.displayHeight) / 2)); L0.push(tt);
+          if (last) L0.push(next());
+          return [L0, R0];
+        }
         if (imgs[k]) { const ih = Math.min(A.w / 1.5, A.h); L0.push(...picture(imgs[k], { ...A, y: A.y + (A.h - ih) / 2 }, A.h).objs); }
         else if (scene.textures.exists('i_chronique')) L0.push(scene.add.image(A.x + A.w / 2, A.y + A.h / 2, 'i_chronique').setDisplaySize(Math.min(A.w, A.h) * 0.6, Math.min(A.w, A.h) * 0.6));
         R0.push(ink(B.x + B.w / 2, B.y + 30, '✦ ✦ ✦', 28, INK2));
-        const last = k === run.length - 1, ty = B.y + 70, bot = B.y + B.h - (last ? 110 : 20);
+        const ty = B.y + 70, bot = B.y + B.h - (last ? 110 : 20);
         const tt = story(B.x + 10, ty, run[k].text, B.w - 20, bot - ty).setAlign('center');
         tt.setY(ty + Math.max(0, (bot - ty - tt.displayHeight) / 2)); R0.push(tt);
         if (last) R0.push(button(scene, B.x + B.w / 2, B.y + B.h - 50, Math.min(400, B.w - 40), more ? L('Suivant ▸', 'Next ▸') : L('Continuer ▸', 'Continue ▸'), () => {
@@ -39,6 +54,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
         return [L0, R0];
       },
       where: (k) => `${k + 1} / ${run.length}`,
+      blankRight: () => true,   // téléphone : la page de droite est vide (tout tient sur la page de gauche)
     });
     bk.objects().forEach((g) => { const t = g as unknown as Phaser.GameObjects.Components.Alpha; const a = t.alpha; t.setAlpha(0); scene.tweens.add({ targets: g, alpha: a, duration: 260 }); });
     sfx('page');
@@ -128,7 +144,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
     const from = narr ? 0 : mine ? 60 : -60;
     box = scene.add.container(W / 2 + from, by, items).setDepth(depth + 1).setAlpha(0);
     scene.tweens.add({ targets: box, alpha: 1, x: W / 2, duration: 260, ease: 'Cubic.out' });
-    sfx(narr ? 'page' : mine ? 'draw' : 'swing');   // narration : une page qui se tourne
+    sfx(narr ? 'page' : 'click');   // narration : une page qui se tourne ; réplique : le son des boutons
   };
   dim.on('pointerup', show);
   show();

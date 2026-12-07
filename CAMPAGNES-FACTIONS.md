@@ -54,9 +54,8 @@ avec une vraie histoire inédite à chaque faction (illustrations…) et des ré
 - Squelettes — les vivants (humains, nains, elfes, fées) pillent la Nécropole pour voler le Phylactère ; la légion
   des morts s'éveille, unie, pour le reprendre. Jamais de combat entre squelettes.
 - Elfes — « La Prison de lune » (fait). Héros caché : Aélune.
-- Nains — « Les Profondeurs » (fait) : démons et Sauriens ; héros caché Runa. Boss Tharok : 77,2 % sur 600 parties.
-- Démons — Le Trône vide : quelques princes démons rivaux MAIS aussi un autre adversaire (ex. croisade humaine qui
-  envahit les Enfers profitant du trône vide).
+- Nains — « Les Profondeurs » (fait) : démons et Sauriens ; héros caché Runar (graveur de runes ; personnages de l'histoire masculins : Runar, Bardin maître de forge, Hrolf guerrier, Durgan). Boss Tharok : 75,0 %.
+- Démons — « La Moisson des âmes » (choisi le 2026-12-06, remplace « Le Trône vide » jugé trop gentil : « c'est censé être des démons, pas du camp du bien ») : le Trône vide ira au démon qui offrira la plus grande moisson d'âmes avant l'éclipse. Soran, quartier-maître, ouvre une faille sous le royaume humain de Valdor, achète le prêtre Anselme (la vie de son fils contre la clé de la cathédrale), vend des pactes aux affamés (dont Flèche), éteint le Cœur du soleil, moissonne le prince rival Azrak, puis l'âme du maréchal Orren. Héros caché : Soran. Récompenses finales : Le Porte-Couronne et le titre « Moissonneur d'âmes ».
 - Sauriens — L'Éveil du Volcan : ennemis clairement identifiés, SANS pirates (déjà adversaires des Pirates) :
   nains qui assèchent les marais pour leurs mines, colons humains, dragons attirés par le volcan… ; boss le dieu-volcan.
 - **Rencontres variées, mais pas un carnaval** : selon l'histoire, une campagne affronte UNE seule faction, DEUX au
@@ -68,16 +67,17 @@ avec une vraie histoire inédite à chaque faction (illustrations…) et des ré
   | Squelettes | multiples : la légion des morts s'éveille et envahit le monde des vivants (humains, nains, elfes, fées) | archimage humain |
   | Elfes      | UN seul ennemi : les dragons                          | dragon ancestral              |
   | Nains      | deux : démons des profondeurs + sauriens              | chose des profondeurs         |
-  | Démons     | deux : princes démons rivaux + croisade humaine       | prince démon / paladin        |
+  | Démons     | croisade humaine et un prince démon                  | Maréchal Orren                |
   | Fées       | UN seul ennemi : les squelettes (la nuit qui dévore)  | voleur d'étoiles              |
   | Sauriens   | deux : colons humains + nains                         | dieu-volcan                   |
   | Pirates    | multiples : sauriens, squelettes, fées, démons        | Léviathan                     |
   | Dragons    | deux : chasseurs humains + orcs                       | roi-chasseur humain           |
 - Éviter les « paires miroir » : si A affronte surtout B dans sa campagne, B n'affronte pas surtout A dans la sienne.
-- Pirates — Le Trésor du Léviathan : contre d'autres factions (sauriens gardiens des îles, flotte maudite
-  squelette, dragons…), jamais entre pirates.
+- Pirates — « La Course au Léviathan » (choisi le 2026-12-06, remplace « Le Trésor du Léviathan » jugé absurde) : le Léviathan remonte une fois par siècle ; qui le harponne commande les mers. Barbe-Grise vole le Fend-Marée et sabote les quatre flottes rivales (Sauriens, morts, fées, démons), puis harponne le monstre, qui le traîne jusqu'à sa tanière pleine d'or. Héros caché : Malo l’Étale. Récompenses finales : Le Fend-Marée et le titre « Pilleur des marées ».
 - Fées — La Nuit sans étoiles ; Dragons — Le Dernier Œuf (chasseurs humains / nains / orcs).
 
+- **Histoires indépendantes** (consigne 2026-12-07) : elles se jouent dans n'importe quel ordre, donc aucune n'est la suite
+  d'une autre ni ne dépend de l'issue d'une autre (ex. refusé : « depuis que Barbe-Grise a harponné le Léviathan… »).
 - **Toutes les campagnes doivent être différentes** : histoire, ton, adversaires, règles spéciales, déroulé
   (ne pas recopier le gabarit de la campagne Humains en changeant juste les noms).
 - Ce sont des **campagnes en plus dans l'écran Campagne**, au même rang que les deux existantes — pas un mode à part.
@@ -101,8 +101,12 @@ Simulations avec `lookaheadAgent` (IA du jeu), 600 parties par boss, un nouveau 
 
 | Boss | Faction adverse | Cœur | Lueur max supplémentaire | Victoires |
 |---|---|---:|---:|---:|
-| Varn | Humains | 18 | +2 | 77,0 % (600 parties) |
-| Solmar | Orcs | 15 | +1 | 75,2 % (600 parties) |
-| Malrec | Squelettes | 15 | +1 | 72,2 % (600 parties) |
-| Zyrathiel | Elfes | 18 | +1 | 74,8 % (600 parties) |
-| Tharok | Nains | 18 | +1 | 77,2 % (600 parties) |
+| Varn | Humains | 18 | +2 | 76,8 % (600 parties, avec La Liche du siège) |
+| Solmar | Orcs | 15 | +1 | 76,8 % (600 parties, avec Le Griffon de Solmar) |
+| Malrec | Squelettes | 15 | +1 | 78,0 % (600 parties, avec Le Gardien des sceaux) |
+| Zyrathiel | Elfes | 18 | +1 | 75,5 % (600 parties, avec Zyrathiel l’Ancestral) |
+| Tharok | Nains | 18 | +1 | 75,0 % (600 parties, avec Le Rejeton des abîmes) |
+| Maréchal Orren | Démons | 14 | +1 | 76,5 % (600 parties, avec Le Champion du jour) |
+| Léviathan | Pirates | 15 | +1 | 74,5 % (600 parties, avec Le Léviathan) |
+
+Chaque boss d’histoire joue une **carte créature légendaire qui lui est propre** (src/cards/defis.ts, STORY_CARDS) : dans son deck seulement, hors collection et hors packs. Mesures avec `node src/story-boss-build.ts random 600` (decks aléatoires de la faction du joueur).

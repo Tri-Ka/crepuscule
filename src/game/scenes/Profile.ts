@@ -10,7 +10,7 @@ import { loadLazy } from '../lazy-art.ts';
 import type { Faction } from '../../types.ts';
 import { sfx } from '../audio.ts';
 import { account, call } from '../account.ts';
-import { allStories, storyWon } from '../faction-stories.ts';
+import { allStories } from '../faction-stories.ts';
 import { CAMPS, FOES, FOES2, type CampId, type Foe } from '../campaign.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
 import { CARDS_OF, CARD_BY_ID } from '../../cards/index.ts';
@@ -248,7 +248,7 @@ export class ProfileScene extends Phaser.Scene {
     const COLS = LAND ? Math.max(6, Math.floor(bw / 175)) : W >= 1300 ? 7 : 5;
     const cell = bw / COLS, TH = Math.min(190, cell * 1.05), ROW = TH + 92;
     let y = y0, k = 0;
-    if (this.other && ![...FOES, ...FOES2, CAMPS[1].boss, CAMPS[2].boss].some((f) => this.src.beaten(f.hero))) return y0;   // autre joueur sans trophée
+    if (this.other && ![...FOES, ...FOES2, CAMPS[1].boss, CAMPS[2].boss].some((f) => this.src.beaten(f.hero)) && !allStories().some((s) => s.chapters.some((c) => this.src.story(c.id)))) return y0;   // autre joueur sans trophée
     const tt = text(this, x0 + 10, y + 34, L('Salle des trophées', 'Trophy hall'), 46, '#f0c24b', { fontFamily: FONT, stroke: '#000', strokeThickness: 7 }).setOrigin(0, 0.5);
     into.add([tt, this.add.rectangle(x0 + tt.width + 34, y + 36, bw - tt.width - 44, 4, 0x6b4a26).setOrigin(0, 0.5)]);
     y += 80;
@@ -275,12 +275,16 @@ export class ProfileScene extends Phaser.Scene {
       });
       y += rows * ROW + 20;
     }
-    if (!this.other) for (const story of allStories()) {
-      const got = story.chapters.filter(c => storyWon(c.id)).length;
-      const heading = text(this, x0 + 14, y + 20, `${story.title} · ${got}/${story.chapters.length}`, 32, '#d8b0ff', { fontFamily: FONT, stroke: '#000', strokeThickness: 5 }).setOrigin(0, 0.5); fit(heading, bw - 28, 40, 32, 14); into.add(heading); y += 50;
-      const rows = Math.ceil(story.chapters.length / COLS);
+    for (const story of allStories()) {
+      const won = (id: string) => this.src.story(id);
+      const got = story.chapters.filter(c => won(c.id)).length;
+      const chapters = story.chapters.map((c, i) => ({ c, i })).filter(({ c }) => !this.other || won(c.id));   // autre joueur : ses trophées seulement
+      if (!chapters.length) continue;
+      this.trophyCount += chapters.length;
+      const heading = text(this, x0 + 14, y + 20, `${story.title} · ${got}${this.other ? '' : `/${story.chapters.length}`}`, 32, '#d8b0ff', { fontFamily: FONT, stroke: '#000', strokeThickness: 5 }).setOrigin(0, 0.5); fit(heading, bw - 28, 40, 32, 14); into.add(heading); y += 50;
+      const rows = Math.ceil(chapters.length / COLS);
       for (let r = 0; r < rows; r++) { const sy = y + r * ROW + TH + 6; const g = this.add.graphics(); g.fillStyle(0x2a1a0c, 0.95).fillRoundedRect(x0 + 6, sy, bw - 12, 18, 6).fillStyle(0x6b4a26, 1).fillRect(x0 + 6, sy, bw - 12, 5); into.add(g); }
-      story.chapters.forEach((c, i) => { const cx = x0 + cell / 2 + (i % COLS) * cell, by = y + Math.floor(i / COLS) * ROW + TH + 6; const key = this.textures.exists(c.trophy) ? c.trophy : 'tr_cache'; const im = this.add.image(cx, by, key).setOrigin(0.5, 1); im.setScale(Math.min(TH * 0.95 / im.height, cell * 0.9 / im.width)); if (!storyWon(c.id)) im.setTint(0x141018).setAlpha(0.55); const name = text(this, cx, by + 40, storyWon(c.id) ? c.title : L(`Chapitre ${i + 1} · ???`, `Chapter ${i + 1} · ???`), 24, '#f3ead8'); fit(name, cell - 10, 32, 24, 12); into.add([im, name]); });
+      chapters.forEach(({ c, i }, j) => { const cx = x0 + cell / 2 + (j % COLS) * cell, by = y + Math.floor(j / COLS) * ROW + TH + 6; const key = this.textures.exists(c.trophy) ? c.trophy : 'tr_cache'; const im = this.add.image(cx, by, key).setOrigin(0.5, 1); im.setScale(Math.min(TH * 0.95 / im.height, cell * 0.9 / im.width)); if (!won(c.id)) im.setTint(0x141018).setAlpha(0.55); const name = text(this, cx, by + 40, won(c.id) ? c.title : L(`Chapitre ${i + 1} · ???`, `Chapter ${i + 1} · ???`), 24, '#f3ead8'); fit(name, cell - 10, 32, 24, 12); into.add([im, name]); });
       y += rows * ROW + 20;
     }
     return y + 10;
@@ -492,9 +496,10 @@ export class ProfileScene extends Phaser.Scene {
       parts.push(text(this, 0, by, full ? L('✓ Complet', '✓ Complete') : TIER_NAME()[t], 24, full ? '#ffd45a' : TIER_COLOR[t], { stroke: '#000', strokeThickness: 4 }));
     }
     if (fresh) {
-      const tag = text(this, D * 0.42, -D * 0.42, L('Nouveau !', 'New!'), 24, '#2a1a04', { fontFamily: FONT });
-      const tb = this.add.graphics().fillStyle(0xf0c24b, 1).fillRoundedRect(tag.x - tag.width / 2 - 10, tag.y - 17, tag.width + 20, 34, 12);
-      parts.push(tb, tag);
+      // même étiquette que les cartes nouvelles du deck (Deck.ts) : vert clair cerclé de noir, légèrement penchée
+      const tag = text(this, D * 0.4, -D * 0.44, L('NOUVEAU', 'NEW'), 26, '#8dff9a', { fontFamily: FONT, stroke: '#000', strokeThickness: 6 }).setAngle(-8);
+      fitLine(tag, cw * 0.62, 26, 14);
+      parts.push(tag);
     }
     const c = this.add.container(cx, cy, parts).setAlpha(0);   // pas de setSize : la zone touchable (ci-dessous) reste en coordonnées locales
     c.setInteractive(new Phaser.Geom.Rectangle(-cw / 2, -D / 2, cw, D + 120), Phaser.Geom.Rectangle.Contains);

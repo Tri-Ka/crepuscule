@@ -22,7 +22,7 @@ const isGameKey = (k: string) => (k.startsWith('crepuscule.') && k !== TOKEN) ||
 export const account = { online: false, pseudo: '', role: 'joueur', secret: false, trophies: 0, email: '', emailOk: false, mail: false };
 
 /** Déclare au serveur ce qui se passe dans le navigateur (partie contre l'ordinateur, pack, revente) pour l'historique. */
-export function report(type: 'game' | 'pack' | 'sell' | 'quest' | 'gift', data: Record<string, unknown>) {
+export function report(type: 'game' | 'pack' | 'sell' | 'quest' | 'gift' | 'badge', data: Record<string, unknown>) {
   if (!account.online || !localStorage.getItem(TOKEN)) return;
   void call('event', 'POST', { type, ...data }).catch(() => undefined);
 }

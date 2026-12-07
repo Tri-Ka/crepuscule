@@ -13,10 +13,12 @@ import { ModeScene } from './scenes/Modes.ts';
 import { ChallengeScene } from './scenes/Challenges.ts';
 import { ProfileScene } from './scenes/Profile.ts';
 import { CampaignScene } from './scenes/Campaign.ts';
+import { SoundsScene } from './scenes/Sounds.ts';
 import { H, LAND, RES, W } from './ui.ts';
 import { reloadSoundPref, revealSound, sfx, unlockAudio } from './audio.ts';
 import { initAccount } from './account.ts';
 import { CardView, showPreview } from './card.ts';
+import { ALL_CARDS } from '../cards/index.ts';
 import { startFriends } from './friends.ts';
 import { state } from './state.ts';
 import { domButtons } from './ui-dom.ts';
@@ -50,15 +52,18 @@ const game = new Phaser.Game({
   // la mauvaise texture (trous rectangulaires dans les cartes, où l'on voyait le plateau)
   // mipmaps : les grandes illustrations restent nettes (pas de crénelage) quand elles sont réduites dans les grilles
   render: { maxTextures: 1, mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
-  scene: [Boot, Preload, ArtLoader, MenuScene, ModeScene, ChallengeScene, CampaignScene, FactionScene, HeroScene, DeckScene, ShopScene, PlayScene, ProfileScene],
+  scene: [Boot, Preload, ArtLoader, MenuScene, ModeScene, ChallengeScene, CampaignScene, FactionScene, HeroScene, DeckScene, ShopScene, PlayScene, ProfileScene, SoundsScene],
 });
 
 gameRef = game;
+// tests locaux : accès au jeu depuis la console (jamais en ligne)
+if (location.hostname === 'localhost') (window as unknown as { __crep: Phaser.Game }).__crep = game;
+// écran courant (jamais « artloader » : la démarrer ailleurs l'arrêterait, et plus aucune illustration ne chargerait)
+const current = () => game.scene.getScenes(true).find((s) => s.scene.key !== 'artloader') ?? game.scene.getScene('menu');
 // profil d'un autre joueur (Classement, amis) : ouvert par-dessus l'écran courant, retour à l'accueil
 setProfileOpener((pseudo) => {
   if (game.scene.isActive('play')) return;
-  const cur = game.scene.getScenes(true).find((s) => s.scene.key !== 'artloader');
-  (cur ?? game.scene.getScene('menu')).scene.start('profil', { pseudo, back: 'menu' });
+  current().scene.start('profil', { pseudo, back: 'menu' });
 });
 // mise à l'échelle forcée au démarrage : certains navigateurs donnent une taille de fenêtre provisoire au tout début
 for (const ms of [0, 100, 400, 1200, 3000]) setTimeout(refit, ms);
@@ -82,14 +87,14 @@ game.events.once('ready', () => {
 
 // amis : présence et invitations en duel (pas de fenêtre d'invitation pendant une partie)
 startFriends(() => game.scene.isActive('play'), (code) => {
-  const sc = game.scene.getScenes(true)[0];
-  sc?.scene.start('play', { code });
-}, () => { state.browse = false; game.scene.getScenes(true)[0]?.scene.start('factions', { next: 'heros' }); });
+  current().scene.start('play', { code });
+}, () => { state.browse = false; current().scene.start('factions', { next: 'heros' }); });
 window.addEventListener('keydown', unlockAudio);
 
 // Accès de débogage (console du navigateur, tests automatisés).
 (window as unknown as { crepuscule: Phaser.Game; CardView: typeof CardView }).crepuscule = game;
-(window as unknown as { crepState: typeof state }).crepState = state;   // tests : état partagé (duel en préparation…)
+(window as unknown as { crepState: typeof state }).crepState = state;
+(window as unknown as { cardIds: string[] }).cardIds = ALL_CARDS.map((c) => c.id);   // tests : vérification de toutes les cartes   // tests : état partagé (duel en préparation…)
 (window as unknown as { CardView: typeof CardView; showPreview: typeof showPreview }).CardView = CardView;
 (window as unknown as { showPreview: typeof showPreview }).showPreview = showPreview;
 // test des sons depuis la console du navigateur : son('legendaire'), son('rare'), son('click')…

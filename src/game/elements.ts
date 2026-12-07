@@ -11,9 +11,10 @@ export type Elem = 'feu' | 'glace' | 'poison' | 'foudre' | 'fleche' | 'fleche_fe
 const W_FOUDRE = /foudr|\béclairs?\b|\borages?\b|tonnerre|lightning|thunder|\bstorm|\bbolt/i;
 const W_GLACE = /glac|givr|\bgel[ésée]*\b|neige|frimas|blizzard|congel|\bice\b|\bicy\b|frost|snow|freez/i;
 const W_FEU = /\bfeux?\b|flamm|brais|incend|brûl|ardent|\blave\b|magma|pyro|cendr|fournaise|\bfire|flame|burn|blaze|ember|lava|inferno|scorch/i;
+const W_ARME_FEU = /pistolet|mousquet|tromblon|fusil|arquebuse|pistol|musket|blunderbuss|rifle/i;
 const W_EXPLOSIF = /bomb|pétard|petard|poudre|tonnelet|baril|explos|canon|mortier|grenade|powder|keg|cannon|mortar/i;
 const W_ARME = /javelot|\blances?\b|hache|fronde|\bjavelin|\bspear|\baxe|\bsling/i;
-const W_TRAIT = /flèche|fleche|carreau|\btraits?\b|\barrow|\bbolt/i;
+const W_TRAIT = /flèche|fleche|carreau|\btraits?\b|salves? des remparts|\btirs? de barrage|\barrow|\bbolt|\bvolley/i;   // « Salve de proue » reste un boulet (pirates)
 const W_LAME = /sabre|\blames?\b|épée|\bcoup\b|frappe|marteau|\bsword|\bblade|\bstrike|\bhammer|\bslash/i;
 const W_NECRO = /nécro|necro/i;
 const W_POISON = /poison|venin|toxi|peste|acide|venom|plague|\bacid/i;
@@ -46,7 +47,7 @@ function compute(c: Card): Elem {
   // tireurs à arme : la forme du projectile prime
   if (has('archer', 'arbaletrier', 'rodeur', 'vigie')) return fire ? 'fleche_feu' : ice ? 'glace'
     : (c.keywords ?? []).includes('venin') || W_POISON.test(words) ? 'fleche_poison' : 'fleche';
-  if (has('mousquetaire', 'flibustier')) return 'balle';
+  if (has('mousquetaire', 'flibustier') || W_ARME_FEU.test(c.name)) return 'balle';
   if (has('canonnier', 'artilleur', 'navire') || W_EXPLOSIF.test(c.name)) return 'boulet';
   if (has('cracheur')) return fire ? 'feu' : 'crachat';
   // éléments nommés dans la carte
@@ -72,4 +73,42 @@ function compute(c: Card): Elem {
     return BY_FACTION[c.faction as Faction] ?? 'arcane';
   }
   return 'physique';
+}
+
+// ---------- éclat d'un coup au corps à corps, selon l'arme de la créature ----------
+const W_MASSE = /marteau|masse|massue|gourdin|enclume|maillet|\bpoings? de pierre|hammer|mace|club|maul/i;
+const W_HACHE = /hache|hachette|cognée|\baxe/i;
+const W_LANCE = /lance|pique|javelot|trident|hallebarde|\bspear|\bpike|trident|halberd|lancer/i;
+const BITE_TAGS = new Set(['croco', 'tortue', 'grenouille']);
+const CLAW_TAGS = new Set(['bete']);
+const SMASH_TAGS = new Set(['golem', 'brute']);
+/** Image d'impact d'un coup au corps à corps : `kind` = coup normal, fatal (sans Armure), sur une Armure, ou à mains nues. */
+export function meleeFx(id: string, kind: 'normal' | 'fatal' | 'armure' | 'poing'): string {
+  if (kind === 'poing') return 'fx_poing';
+  if (kind === 'armure') return 'fx_metal';
+  const c = CARD_BY_ID[id];
+  const name = c?.name ?? '';
+  const tags = c?.tags ?? [];
+  let w = 'fx_epee';
+  if (W_MASSE.test(name) || tags.some((t) => SMASH_TAGS.has(t))) w = 'fx_masse';
+  else if (W_HACHE.test(name) || tags.includes('grunt')) w = 'fx_hache';
+  else if (W_LANCE.test(name)) w = 'fx_lance';
+  else if (tags.some((t) => BITE_TAGS.has(t))) w = 'fx_morsure';
+  else if (tags.some((t) => CLAW_TAGS.has(t))) w = 'fx_entaille';   // griffes : réservées aux bêtes
+  if (kind === 'fatal') return w === 'fx_masse' ? 'fx_critique' : 'fx_sang';
+  return w;
+}
+
+/** Poing qui frappe (coups à mains nues), selon qui cogne : pierre (golems, colosses), peau verte (orcs), gantelet (humains, nains),
+ *  gant clouté (pirates), poing bandé (brutes, videurs), sinon poing nu. */
+export function fistFx(id: string): string {
+  const c = CARD_BY_ID[id];
+  const tags = c?.tags ?? [];
+  if (tags.includes('golem') || /golem|colosse|titan|geant|gardien_portes/.test(id)) return 'fx_poing_main_7';
+  if (c?.faction === 'orcs') return 'fx_poing_main_2';
+  if (id === 'h_hercule') return 'fx_poing_main_1';
+  if (c?.faction === 'humains' || c?.faction === 'nains') return 'fx_poing_main_4';
+  if (c?.faction === 'pirates') return 'fx_poing_main_3';
+  if (tags.includes('brute') || /videur|bagarreur|lutteur|cogneur/.test(id)) return 'fx_poing_main_6';
+  return 'fx_poing_main_1';
 }

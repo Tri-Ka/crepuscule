@@ -49,14 +49,14 @@ export const NAINS = [
   c('baliste', 'Baliste naine', 4, 3, 3, { tags: ['artilleur'], kw: ['perforant'], onPlay: [{ t: 'hitEnemy', n: 1 }] }),
   c('gardien_clan', 'Gardien du clan', 4, 4, 5, { tags: ['nain'], kw: ['rempart'] }),
   c('maitre_runes', 'Maître des runes', 4, 3, 3, { tags: ['runiste'], onPlay: [{ t: 'buffAllies', atk: 0, hp: 1 }, { t: 'hitEnemy', n: 1 }] }),
-  c('eleveuse', 'Éleveuse de béliers', 4, 2, 2, { tags: ['nain'], onPlay: [{ t: 'summon', id: sid('belier'), n: 1 }] }),
+  c('eleveuse', 'Éleveur de béliers', 4, 2, 2, { tags: ['nain'], onPlay: [{ t: 'summon', id: sid('belier'), n: 1 }] }),
   c('ingenieur', 'Ingénieur', 4, 1, 3, { tags: ['artilleur'], onPlay: [{ t: 'hitAllEnemies', n: 1 }, { t: 'draw', n: 1 }] }),
   s('eboulement', 'Éboulement', 4, 'none', [{ t: 'hitAllEnemies', n: 2 }]),
 
   // ----- 5 -----
   c('thane', 'Thane de fer', 5, 4, 5, { tags: ['nain'], kw: ['armure'] }),
   c('golem_runique', 'Golem runique', 5, 4, 6, { tags: ['golem'], kw: ['rempart'] }),
-  c('canonniere', 'Canonnière', 5, 4, 3, { tags: ['artilleur'], onPlay: [{ t: 'hitAllEnemies', n: 1 }, { t: 'hitEnemy', n: 1 }] }),
+  c('canonniere', 'Canonnier', 5, 4, 3, { tags: ['artilleur'], onPlay: [{ t: 'hitAllEnemies', n: 1 }, { t: 'hitEnemy', n: 1 }] }),
   c('gyrocoptere', 'Gyrocoptère', 5, 3, 4, { tags: ['artilleur'], kw: ['raid', 'perforant'] }),
   s('chant_forge', 'Chant de la forge', 5, 'none', [{ t: 'buffAllies', atk: 1, hp: 1 }, { t: 'healHeart', n: 1 }]),
 
@@ -64,5 +64,5 @@ export const NAINS = [
   c('roi_montagne', 'Le Roi sous la Montagne', 6, 5, 6, { tags: ['nain'], kw: ['armure'], onPlay: [{ t: 'buffAllies', atk: 0, hp: 1 }] }),
   c('machine_siege', 'Machine de siège', 6, 3, 4, { tags: ['artilleur'], kw: ['rempart'], onPlay: [{ t: 'hitEnemy', n: 3 }] }),
   c('ancetre_pierre', 'Ancêtre de pierre', 6, 5, 9, { tags: ['golem'], kw: ['rempart'] }),
-  c('brunhilde', 'Brunhilde, la Forgeronne', 6, 4, 5, { tags: ['forgeron'], onPlay: [{ t: 'buffAllies', atk: 1, hp: 1 }] }),
+  c('brunhilde', 'Brunnar, le Forgeron', 6, 4, 5, { tags: ['forgeron'], onPlay: [{ t: 'buffAllies', atk: 1, hp: 1 }] }),
 ];

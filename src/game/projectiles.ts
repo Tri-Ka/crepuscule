@@ -5,7 +5,7 @@
 
 import type * as Phaser from 'phaser';
 import { sfx } from './audio.ts';
-import { fx, reducedMotion, shake, sparks } from './ui.ts';
+import { fx, ms, reducedMotion, shake, sparks } from './ui.ts';
 import type { Elem } from './elements.ts';
 
 interface Spec {
@@ -22,22 +22,23 @@ interface Spec {
 }
 
 const S: Record<Elem, Spec> = {
-  fleche: { proj: 'fx_fleche', hit: 'fx_impact', col: 0xfff0c0, size: 120, ms: 260, lift: 70, go: 'swing', boom: 'arrow' },
-  fleche_feu: { proj: 'proj_fleche_feu', hit: 'fx_brasier', col: 0xff8a30, size: 130, ms: 280, lift: 70, glow: true, go: 'swing', boom: 'arrow' },
-  fleche_poison: { proj: 'fx_fleche', hit: 'fx_poison', col: 0x90ff50, size: 120, ms: 260, lift: 70, tint: 0x9dff70, go: 'swing', boom: 'arrow' },
-  balle: { proj: 'proj_balle', hit: 'fx_impact', col: 0xffc070, size: 70, ms: 170, lift: 12, go: 'swing', boom: 'hit' },
+  fleche: { proj: 'fx_fleche', hit: 'fx_impact', col: 0xfff0c0, size: 120, ms: 260, lift: 70, go: 'tir_fleche', boom: 'arrow' },
+  fleche_feu: { proj: 'proj_fleche_feu', hit: 'fx_brasier', col: 0xff8a30, size: 130, ms: 280, lift: 70, glow: true, go: 'tir_fleche', boom: 'arrow' },
+  fleche_poison: { proj: 'fx_fleche', hit: 'fx_poison', col: 0x90ff50, size: 120, ms: 260, lift: 70, tint: 0x9dff70, go: 'tir_fleche', boom: 'arrow' },
+  // tirs de pistolet / mousquet : même vol, même explosion et même son que le boulet de canon (demande joueur)
+  balle: { proj: 'proj_boulet', hit: 'fx_explosion', col: 0xb0a090, size: 90, ms: 440, lift: 220, go: 'swing', boom: 'canon' },
   boulet: { proj: 'proj_boulet', hit: 'fx_explosion', col: 0xb0a090, size: 90, ms: 440, lift: 220, go: 'swing', boom: 'canon' },
-  hache: { proj: 'proj_hache', hit: 'fx_entaille', col: 0xe0d0b0, size: 90, ms: 360, lift: 140, spin: true, go: 'swing', boom: 'hit' },
+  hache: { proj: 'proj_hache', hit: 'fx_hache', col: 0xe0d0b0, size: 90, ms: 360, lift: 140, spin: true, go: 'swing', boom: 'hache_corps' },
   crachat: { proj: 'proj_crachat', hit: 'fx_poison', col: 0x90ff50, size: 110, ms: 340, lift: 110, go: 'poison', boom: 'splat' },
-  feu: { proj: 'proj_feu', hit: 'fx_brasier', col: 0xff7a20, size: 140, ms: 340, lift: 90, glow: true, go: 'magic', boom: 'hit' },
-  glace: { proj: 'proj_glace', hit: 'fx_givre', col: 0xa8e8ff, size: 130, ms: 300, lift: 60, glow: true, go: 'magic', boom: 'glace' },
+  feu: { proj: 'proj_feu', hit: 'fx_brasier', col: 0xff7a20, size: 140, ms: 340, lift: 90, glow: true, go: 'feu_lancer', boom: 'sort_feu' },
+  glace: { proj: 'proj_glace', hit: 'fx_givre', col: 0xa8e8ff, size: 130, ms: 300, lift: 60, glow: true, go: 'glace_lancer', boom: 'sort_glace' },
   poison: { proj: 'proj_poison', hit: 'fx_poison', col: 0x90ff50, size: 110, ms: 380, lift: 120, go: 'poison', boom: 'splat' },
-  foudre: { proj: null, hit: 'fx_foudre', col: 0xfff6a0, size: 0, ms: 160, lift: 0, glow: true, go: 'magic', boom: 'hit' },
-  arcane: { proj: 'proj_arcane', hit: 'fx_arcane', col: 0x7fc8ff, size: 110, ms: 360, lift: 120, glow: true, go: 'chime', boom: 'magic' },
-  sacre: { proj: 'proj_sacre', hit: 'fx_lumiere', col: 0xffe08a, size: 110, ms: 380, lift: 140, glow: true, go: 'chime', boom: 'bless' },
-  ombre: { proj: 'proj_ombre', hit: 'fx_ombre', col: 0x9a7aff, size: 120, ms: 400, lift: 120, glow: true, go: 'magic', boom: 'magic' },
-  nature: { proj: 'proj_nature', hit: 'fx_feuilles', col: 0x8fe070, size: 110, ms: 380, lift: 120, glow: true, go: 'magic', boom: 'magic' },
-  physique: { proj: null, hit: 'fx_entaille', col: 0xffe0a0, size: 60, ms: 300, lift: 100, go: 'swing', boom: 'hit' },
+  foudre: { proj: null, hit: 'fx_foudre', col: 0xfff6a0, size: 0, ms: 160, lift: 0, glow: true, go: 'foudre_lancer', boom: 'sort_foudre' },
+  arcane: { proj: 'proj_arcane', hit: 'fx_arcane', col: 0x7fc8ff, size: 110, ms: 360, lift: 120, glow: true, go: 'arcane_lancer', boom: 'sort_arcane' },
+  sacre: { proj: 'proj_sacre', hit: 'fx_lumiere', col: 0xffe08a, size: 110, ms: 380, lift: 140, glow: true, go: 'sacre_lancer', boom: 'sort_sacre' },   // le coup sacré au corps à corps ajoute poing + bénédiction (holyStrike)
+  ombre: { proj: 'proj_ombre', hit: 'fx_ombre', col: 0x9a7aff, size: 120, ms: 400, lift: 120, glow: true, go: 'ombre_lancer', boom: 'sort_ombre' },
+  nature: { proj: 'proj_nature', hit: 'fx_feuilles', col: 0x8fe070, size: 110, ms: 380, lift: 120, glow: true, go: 'nature_lancer', boom: 'sort_nature' },
+  physique: { proj: null, hit: 'fx_epee', col: 0xffe0a0, size: 60, ms: 300, lift: 100, go: 'swing', boom: 'hit' },
 };
 
 const DEPTH = 945;
@@ -49,10 +50,19 @@ const wait = (s: Phaser.Scene, ms: number) => new Promise<void>((r) => s.time.de
 export type Victim = 'humain' | 'monstre' | 'coeur';
 const boomOf = (e: Elem, v?: Victim) => (e === 'fleche' || e === 'fleche_feu' || e === 'fleche_poison') && v ? `arrow_${v}` : S[e].boom;
 
-export function impact(s: Phaser.Scene, e: Elem, x: number, y: number, size = 200, victim?: Victim, boom?: string | null) {
+/** Coup sacré (corps à corps) : au choc s'ajoutent le coup de poing, puis la bénédiction qui résonne juste après. */
+function holyStrike(s: Phaser.Scene) {
+  sfx('poing', 0.03);   // léger décalage : sinon le filtre « un seul impact à la fois » l'avale derrière le choc
+  sfx('bless', 0.11);
+  void s;
+}
+
+export function impact(s: Phaser.Scene, e: Elem, x: number, y: number, size = 200, victim?: Victim, boom?: string | null, hitKey?: string) {
+  if (e === 'balle') e = 'boulet';   // pistolet / mousquet : exactement comme le boulet de canon
   const sp = S[e];
-  if (reducedMotion) { if (boom !== null) sfx(boom ?? boomOf(e, victim)); return; }
-  const key = has(s, sp.hit) ? sp.hit : 'fx_impact';
+  if (reducedMotion) { if (boom !== null) { sfx(boom ?? boomOf(e, victim)); if (e === 'fleche_feu') sfx('evt_e_terre_brulee'); if (e === 'fleche_poison') sfx('splat'); if (e === 'sacre' && boom === 'hit') holyStrike(s); } return; }
+  // éclat imposé (coup au corps à corps : épée, poing, hache…), sinon celui du type
+  const key = hitKey && has(s, hitKey) ? hitKey : has(s, sp.hit) ? sp.hit : 'fx_impact';
   fx(s, key, x, y, size * (e === 'boulet' || e === 'feu' || e === 'foudre' ? 1.5 : 1.3), 0, false);   // un seul son : celui du type
   sparks(s, x, y, sp.col, e === 'boulet' ? 26 : 18, e === 'boulet' ? 560 : 420);
   if (e === 'glace') {
@@ -72,10 +82,14 @@ export function impact(s: Phaser.Scene, e: Elem, x: number, y: number, size = 20
   }
   shake(s, e === 'boulet' ? 0.006 : e === 'physique' || e === 'hache' ? 0.003 : 0.002);
   if (boom !== null) sfx(boom ?? boomOf(e, victim));
+  if (e === 'sacre' && boom === 'hit') holyStrike(s);   // coup sacré au corps à corps : le choc, le poing et la bénédiction
+  if (e === 'fleche_feu' && boom !== null) sfx('evt_e_terre_brulee');   // la flèche enflammée embrase : même brasier que Terre brûlée
+  if (e === 'fleche_poison' && boom !== null) sfx('splat');   // la flèche empoisonnée éclabousse : même splash que le venin
 }
 
 /** Lance le projectile du type de (fx, fy) vers (tx, ty), puis l'impact. Se résout à l'impact. */
 export async function shoot(s: Phaser.Scene, e: Elem, fx0: number, fy0: number, tx: number, ty: number, size = 200, delay = 0, victim?: Victim) {
+  if (e === 'balle') e = 'boulet';   // pistolet / mousquet : exactement comme le boulet de canon
   const sp = S[e];
   if (delay) await wait(s, delay);
   // boulet : la détonation part au tir (départ du boulet), pas à l'arrivée ; l'impact reste muet
@@ -117,3 +131,48 @@ async function bolt(s: Phaser.Scene, x0: number, y0: number, x1: number, y1: num
 
 /** Éclat d'impact d'un type (pour les dégâts affichés par le rafraîchissement du plateau). */
 export const hitKeyOf = (e: Elem) => S[e].hit;
+
+/** Le poing qui s'abat sur la cible (par-dessus l'éclat « paf ») : arrive de face en grossissant, recule un peu, s'efface. */
+export function fist(s: Phaser.Scene, key: string, x: number, y: number, size: number) {
+  if (reducedMotion || !has(s, key)) return;
+  const f = s.add.image(x, y, key).setDepth(DEPTH + 3).setAlpha(0);
+  const k = (size * 0.62) / Math.max(f.width, f.height);
+  f.setScale(k * 1.9);
+  s.tweens.chain({ targets: f, tweens: [
+    { scale: k * 0.92, alpha: 1, duration: 90, ease: 'Cubic.in' },
+    { scale: k, duration: 120, ease: 'Back.out' },
+    { alpha: 0, scale: k * 1.05, duration: 260, delay: 160, ease: 'Sine.in' },
+  ], onComplete: () => f.destroy() });
+}
+
+/** Le Cœur de cristal éclate : fissures (coeur_casse_1 à 3), explosion (coeur_casse_4), éclats de rubis et de cadre qui volent.
+ *  `empty` est appelé au moment de l'éclatement pour laisser le cadre vide à la place du Cœur. */
+export function heartShatter(s: Phaser.Scene, hx: number, hy: number, size: number, empty?: () => void) {
+  const fr = s.add.image(hx, hy, 'coeur_casse_1').setDepth(DEPTH + 5);
+  const fit1 = () => fr.setScale((size * 1.05) / Math.max(fr.width, fr.height));
+  fit1();
+  sfx('heart');
+  const step = (k: string, t: number, amp: number) => s.time.delayedCall(ms(t), () => { if (!fr.active) return; fr.setTexture(k); fit1(); shake(s, amp);
+    s.tweens.add({ targets: fr, x: { from: hx - 6, to: hx }, duration: ms(60), yoyo: true, repeat: 1 }); });
+  step('coeur_casse_2', 120, 0.004);
+  step('coeur_casse_3', 320, 0.006);
+  s.time.delayedCall(ms(560), () => {
+    fr.setTexture('coeur_casse_4'); fit1();
+    shake(s, 0.014); sfx('coeur_eclat');   // trois bris de verre mêlés
+    sparks(s, hx, hy, 0xff5040, 40, 700); sparks(s, hx, hy, 0xffe0a0, 20, 500);
+    fx(s, 'fx_explosion', hx, hy, size * 2.2, 0, false);
+    s.tweens.add({ targets: fr, scale: fr.scale * 1.35, alpha: 0, duration: ms(420), ease: 'Cubic.out', onComplete: () => fr.destroy() });
+    const bits = ['eclat_rubis_1', 'eclat_rubis_2', 'eclat_rubis_1', 'eclat_rubis_2', 'eclat_rubis_2', 'eclat_cadre_1', 'eclat_cadre_2'];
+    bits.forEach((k, i) => {
+      const a = -Math.PI / 2 + (i - (bits.length - 1) / 2) * 0.55 + (Math.random() - 0.5) * 0.3;
+      const big = k.startsWith('eclat_cadre') ? 0.55 : 0.3 + Math.random() * 0.15;
+      const sh = s.add.image(hx, hy, k).setDepth(DEPTH + 6);
+      sh.setScale((size * big) / Math.max(sh.width, sh.height));
+      const dist = size * (1.1 + Math.random() * 0.8);
+      s.tweens.add({ targets: sh, x: hx + Math.cos(a) * dist, duration: ms(900), ease: 'Sine.out' });
+      s.tweens.add({ targets: sh, y: { from: hy, to: hy + Math.sin(a) * dist * 0.7 + size * 1.6 }, duration: ms(900), ease: 'Quad.in' });
+      s.tweens.add({ targets: sh, angle: (Math.random() - 0.5) * 540, alpha: { from: 1, to: 0 }, duration: ms(900), ease: 'Sine.in', onComplete: () => sh.destroy() });
+    });
+    empty?.();
+  });
+}

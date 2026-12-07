@@ -7,5 +7,6 @@ HOST="${DEPLOY_HOST:-crepuscule@ssh-crepuscule.alwaysdata.net}"
 KEY="$HOME/.ssh/crepuscule_deploy"
 node build-web.mjs
 ssh -i "$KEY" -o StrictHostKeyChecking=accept-new "$HOST" 'mkdir -p ~/crepuscule/data'
-rsync -az --delete -e "ssh -i $KEY" dist server src package.json "$HOST:~/crepuscule/"
+# outils locaux (avis-sons.html) : jamais en ligne, et retirés du serveur s'ils y étaient
+rsync -az --delete --exclude 'dist/avis-sons.html' --delete-excluded -e "ssh -i $KEY" dist server src package.json "$HOST:~/crepuscule/"
 echo "Envoyé. Redémarre le site depuis l'admin alwaysdata si le serveur a changé."

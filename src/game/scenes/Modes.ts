@@ -8,7 +8,7 @@ import { allStories, storyWon } from '../faction-stories.ts';
 import { wonCount } from '../challenges.ts';
 import { CHALLENGES } from '../../challenges.ts';
 import { L } from '../../i18n.ts';
-import { cover, fit, FONT, H, header, HEAD_Y, LAND, OY, optionsButtons, panel, roundButton, sparks, text, W } from '../ui.ts';
+import { cover, fit, FONT_BODY, H, header, HEAD_Y, LAND, OY, optionsButtons, panel, ribbonTitle, roundButton, sparks, text, W } from '../ui.ts';
 
 export class ModeScene extends Phaser.Scene {
   constructor() { super('modes'); }
@@ -29,28 +29,32 @@ export class ModeScene extends Phaser.Scene {
         extra: (() => { const pc = Math.floor((100 * wonCount()) / Math.max(1, CHALLENGES.length)); return L(`Progression : ${pc} %`, `Progress: ${pc}%`); })() },
       { key: 'multi', img: 'mode_multi', title: L('Multijoueur', 'Multiplayer'), sub: online ? L('Une lettre scellée, un rendez-vous au crépuscule. Défie un ami, et que le meilleur stratège l’emporte.', 'A sealed letter, a meeting at dusk. Challenge a friend, and may the best strategist win.') : L('Connecte-toi pour jouer en ligne.', 'Log in to play online.'), off: !online },
     ];
-    const top = LAND ? 200 : 260 + OY * 0.4;
+    const top = LAND ? 200 : 260 + OY * 0.4, gap = LAND ? 44 : 34;
     modes.forEach((m, i) => {
-      const N = modes.length, w = LAND ? Math.min(500, (W - 160) / N - 30) : W - 120, h = LAND ? Math.min(760, H - top - 60) : Math.min(440, (H - top - 80) / N - 26);
-      const x = LAND ? W / 2 + (i - (N - 1) / 2) * (w + 34) : W / 2, y = LAND ? top + h / 2 + 20 : top + h / 2 + i * (h + 26);
+      const N = modes.length, w = LAND ? Math.min(500, (W - 140 - gap * (N - 1)) / N) : W - 120;
+      const h = LAND ? Math.min(760, H - top - 60) : Math.min(440, (H - top - 56 - gap * (N - 1)) / N);
+      const x = LAND ? W / 2 + (i - (N - 1) / 2) * (w + gap) : W / 2, y = LAND ? top + h / 2 + 20 : top + h / 2 + i * (h + gap);
       const K = 1.4, bg = panel(this, 0, 0, w * K, h * K).setScale(1 / K);
       const items: Phaser.GameObjects.GameObject[] = [bg];
       const tex = this.textures.exists(m.img) ? m.img : 'fin_coupe';
+      const copyStyle = { fontFamily: FONT_BODY, fontStyle: '800' };
       if (LAND) {
-        const img = this.add.image(0, -h / 2 + h * 0.3, tex); img.setScale((h * 0.46) / img.height);
-        const t = this.add.text(0, h * 0.06, m.title, { fontFamily: `"Lilita One", ${FONT}`, fontSize: '62px', color: '#f0c24b', stroke: '#000', strokeThickness: 8 }).setOrigin(0.5);
-        fit(t, w - 60, 80, 62, 24);
-        const s = text(this, 0, h * 0.24, m.sub, 28, '#e8dcc0', { align: 'center', wordWrap: { width: w - 70 } });
-        fit(s, w - 70, h * 0.2, 28, 16);
+        const img = this.add.image(0, -h * 0.22, tex);
+        img.setScale(Math.min((h * 0.35) / img.height, (w - 76) / img.width));
+        const t = ribbonTitle(this, 0, h * 0.045, m.title, w - 54, 42);
+        const s = text(this, 0, h * 0.22, m.sub, 28, '#e8dcc0', { ...copyStyle, align: 'center' });
+        fit(s, w - 80, h * 0.22, 28, 18);
         items.push(img, t, s);
         if (m.extra) { const e = text(this, 0, h / 2 - 82, m.extra, 30, '#8dff9a'); fit(e, w - 60, 44, 30, 16); items.push(e); }
       } else {
-        const img = this.add.image(-w / 2 + h * 0.48, 0, tex); img.setScale((h * 0.78) / img.height);
-        const tx = -w / 2 + h * 0.96 + 10, tw = w - h * 0.96 - 50;
-        const t = this.add.text(tx, -h * 0.26, m.title, { fontFamily: `"Lilita One", ${FONT}`, fontSize: '66px', color: '#f0c24b', stroke: '#000', strokeThickness: 8 }).setOrigin(0, 0.5);
-        fit(t, tw, 84, 66, 26);
-        const s = this.add.text(tx, h * 0.02, m.sub, { fontFamily: '"Nunito", system-ui', fontStyle: '800', fontSize: '34px', color: '#e8dcc0', wordWrap: { width: tw } }).setOrigin(0, 0.5);
-        fit(s, tw, h * 0.36, 34, 18);
+        const artW = Math.min(w * 0.38, h * 0.9);
+        const img = this.add.image(-w / 2 + 34 + artW / 2, 0, tex);
+        img.setScale(Math.min((h * 0.72) / img.height, artW / img.width));
+        const tx = -w / 2 + 64 + artW, tw = w / 2 - tx - 42;
+        const t = ribbonTitle(this, tx, -h * 0.29, m.title, tw, 42);
+        t.x += t.width / 2;
+        const s = text(this, tx, h * 0.045, m.sub, 34, '#e8dcc0', copyStyle).setOrigin(0, 0.5);
+        fit(s, tw, h * 0.34, 34, 22);
         items.push(img, t, s);
         if (m.extra) { const e = this.add.text(tx, h * 0.33, m.extra, { fontFamily: '"Lilita One", system-ui', fontSize: '36px', color: '#8dff9a', stroke: '#000', strokeThickness: 5 }).setOrigin(0, 0.5); fit(e, tw, 50, 36, 18); items.push(e); }
       }

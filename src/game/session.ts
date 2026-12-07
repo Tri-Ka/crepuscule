@@ -24,6 +24,9 @@ export interface SavedGame {
 
 export function saveGame(s: SavedGame) {
   try { localStorage.setItem(CUR, JSON.stringify(s)); } catch { /* ignoré */ }
+  // le serveur doit connaître la partie EN COURS : sinon, au rechargement (client périmé, autre appareil), il rendrait une
+  // ancienne partie inachevée, qui serait reprise à la place de celle qu'on vient de lancer
+  scheduleSync();
 }
 export function loadGame(): SavedGame | null {
   try { const s = JSON.parse(localStorage.getItem(CUR) ?? 'null') as SavedGame | null; return s && s.g && s.g.winner === null ? s : null; } catch { return null; }

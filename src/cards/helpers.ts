@@ -45,7 +45,7 @@ function condText(w: ScalingCond): string {
     case 'allyTag': return L(`par autre ${tagn(w.tag)} allié`, `per other allied ${tagn(w.tag)}`);
     case 'allies': return L('par autre allié', 'per other ally');
     case 'enemies': return L('par créature ennemie', 'per enemy creature');
-    case 'dead': return L('par allié mort', 'per dead ally');
+    case 'dead': return L('par allié mort depuis sa pioche', 'per ally slain since drawn');
     case 'alone': return L('si seul', 'if alone');
     case 'full': return L('si le plateau est plein', 'if your board is full');
     case 'heartLE': return L(`si Cœur ≤ ${w.n}`, `if Heart ≤ ${w.n}`);
@@ -65,7 +65,7 @@ function effectTextFr(e: Effect): string {
     case 'buffAdjacent': return `+${e.atk}/+${e.hp} aux voisins`;
     case 'buffAllies': return `+${e.atk}/+${e.hp} aux autres alliés`;
     case 'buffSelf': return `+${e.atk}/+${e.hp}`;
-    case 'draw': return `pioche ${e.n}`;
+    case 'draw': return `pioche ${e.n} carte${e.n > 1 ? 's' : ''}`;
     case 'hitTarget': return `${e.n} dégât${e.n > 1 ? 's' : ''} à une créature ennemie`;
     case 'killTargetIfHpLE': return `détruit une créature ennemie ayant ${e.n} PV ou moins`;
     case 'buffTarget': return `+${e.atk}/+${e.hp} à un allié`;
@@ -98,7 +98,7 @@ function effectTextEn(e: Effect): string {
     case 'buffAdjacent': return `+${e.atk}/+${e.hp} to neighbors`;
     case 'buffAllies': return `+${e.atk}/+${e.hp} to other allies`;
     case 'buffSelf': return `+${e.atk}/+${e.hp}`;
-    case 'draw': return `draw ${e.n}`;
+    case 'draw': return `draw ${e.n} card${e.n > 1 ? 's' : ''}`;
     case 'hitTarget': return `${e.n} damage to an enemy creature`;
     case 'killTargetIfHpLE': return `destroy an enemy creature with ${e.n} HP or less`;
     case 'buffTarget': return `+${e.atk}/+${e.hp} to an ally`;
@@ -122,7 +122,7 @@ function effectTextEn(e: Effect): string {
   }
 }
 
-const effectText = EN ? effectTextEn : effectTextFr;
+export const effectText = EN ? effectTextEn : effectTextFr;
 
 /** À l'entrée d'une créature, les effets « sur la créature ennemie la plus forte » visent une créature choisie par le
  *  joueur : nommée une fois, puis reprise par un pronom (« 1 dégât à une créature ennemie, l'empoisonne »). */
@@ -136,10 +136,12 @@ function aimedText(e: Effect, first: boolean): string | null {
     default: return null;
   }
 }
-function playText(effects: Effect[]): string {
+/** Textes des effets d'entrée, un par effet (la cible nommée une fois, puis reprise par un pronom). */
+export function playParts(effects: Effect[]): string[] {
   let named = false;
-  return effects.map((e) => { const t = aimedText(e, !named); if (t !== null) { named = true; return t; } return effectText(e); }).join(', ');
+  return effects.map((e) => { const t = aimedText(e, !named); if (t !== null) { named = true; return t; } return effectText(e); });
 }
+function playText(effects: Effect[]): string { return playParts(effects).join(', '); }
 
 /** Une ligne de règle (texte d'une carte découpé par effet) : l'encart de la carte en affiche une par ligne,
  *  précédée de son icône. `kind` dit de quel effet il s'agit (bonus de stat, de Jour / Nuit, sommeil, croissance,

@@ -474,7 +474,7 @@ async function api(req, res, route) {
       stats: st, journal: playerGameStats(who.pseudo), history: parse(sv[HIST], []), beaten, owned: parse(sv[COLL], null)?.owned ?? {},
       showcase: typeof sv['crepuscule.vitrine'] === 'string' ? sv['crepuscule.vitrine'].slice(0, 80) : null,
       title: typeof sv['crepuscule.titre'] === 'string' ? sv['crepuscule.titre'].slice(0, 40) : null,
-      challenges: parse(sv['crepuscule.defis'], {})?.won ?? {} });
+      challenges: parse(sv['crepuscule.defis'], {})?.won ?? {}, stories: parse(sv['crepuscule.histoires'], {}) ?? {} });
   }
   if (route === 'ranking' && req.method === 'GET') {
     const all = getRanking(), pos = all.findIndex((x) => x.pseudo === u.pseudo);
@@ -534,6 +534,8 @@ async function clientEvent(req, res, u) {
   } else if (b.type === 'sell') {
     if (!CARD_BY_ID[b.card]) return send(res, 400, { error: tr(req, 'Carte inconnue.', 'Unknown card.') });
     ev = { card: b.card, price: int(b.price), gemsAfter: int(b.gemsAfter) };
+  } else if (b.type === 'badge') {
+    ev = { id: str(b.id, 30), name: str(b.name, 60), tier: int(b.tier), ...(b.single ? { single: true } : {}) };
   } else if (b.type === 'gift') {
     if (!CARD_BY_ID[b.card]) return send(res, 400, { error: tr(req, 'Carte inconnue.', 'Unknown card.') });
     ev = { card: b.card, reason: str(b.reason, 20) };

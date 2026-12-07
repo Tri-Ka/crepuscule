@@ -40,7 +40,7 @@ const FR = (key: string): (typeof FRAMES)[string] | undefined => {
 /** Médaillon de type (vue complète) : même place et même taille sur toutes les cartes (aucun cadre n'a de logement dessiné). */
 const medSpot = (_key: string, w: number, h: number) => ({ tx: -w / 2 + w * 0.31, ty: -h / 2 + h * 0.105, td: w * 0.13, R: 1.22 });
 import { L } from '../i18n.ts';
-import { textLines, type TextLine } from '../cards/helpers.ts';
+import { effectText, playParts, textLines, type TextLine } from '../cards/helpers.ts';
 import { fit, FONT, FONT_BODY, H as GH, RES, tween, W as GW } from './ui.ts';
 
 export const RATIO = 4 / 3;
@@ -165,6 +165,21 @@ function ensurePipTex(scene: Phaser.Scene) {
     guy(26, 36, 1, '#e9e2cf');
     iv.refresh();
   }
+  // « à l'entrée » : étincelle dorée à quatre branches (la carte qui arrive en jeu), contour épais
+  const en = scene.textures.createCanvas('pip_entree', 64, 64);
+  if (en) {
+    const ctx = en.getContext();
+    const star = (cx: number, cy: number, R: number, r0: number) => {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, rr = i % 2 ? r0 : R; ctx.lineTo(cx + Math.sin(a) * rr, cy - Math.cos(a) * rr); }
+      ctx.closePath();
+    };
+    ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#140c04';
+    star(30, 34, 27, 8); ctx.stroke(); ctx.fillStyle = '#ffd24a'; ctx.fill();
+    star(30, 34, 13, 4); ctx.fillStyle = '#fff6c8'; ctx.fill();
+    ctx.lineWidth = 4; star(52, 10, 9, 3); ctx.stroke(); ctx.fillStyle = '#ffe58a'; ctx.fill();
+    en.refresh();
+  }
   // « à la mort » : petit crâne blanc, contour épais
   const sk = scene.textures.createCanvas('pip_crane', 64, 64);
   if (sk) {
@@ -182,7 +197,7 @@ function ensurePipTex(scene: Phaser.Scene) {
 }
 
 /** Pastille d'effet : icône principale, petite surcharge (coin bas droit ; zzz : coin haut droit), déclenchée à la mort. */
-interface Pip { icon: string; over?: string; death?: boolean; /** nombre affiché en « +n » (cartes piochées) */ n?: number }
+interface Pip { icon: string; over?: string; death?: boolean; /** « à l'entrée » : étincelle dorée en haut à gauche */ play?: boolean; /** nombre affiché en « +n » (cartes piochées) */ n?: number }
 const PIP_OF: Partial<Record<Effect['t'], Pip>> = {
   hitEnemy: { icon: 'i_atq' }, hitTarget: { icon: 'i_atq' }, hitAllEnemies: { icon: 'i_atq' }, killTargetIfHpLE: { icon: 'i_atq' },
   hurtHeart: { icon: 'i_coeur', over: 'i_atq' },
@@ -231,6 +246,7 @@ function pipIcon(scene: Phaser.Scene, p: Pip, s: number, disc: boolean) {
     items.push(scene.add.text(r * 0.48, r * 0.42, p.n < 0 ? `−${-p.n}` : `+${p.n}`, { fontFamily: FONT, fontSize: `${fs}px`, color: p.n < 0 ? '#ff8a7a' : '#8dff9a', stroke: '#000000', strokeThickness: Math.max(2, Math.round(fs * 0.3)) }).setOrigin(0.5));
   }
   if (p.death) items.push(icon('pip_crane', -r * 0.6, -r * 0.5, s * 0.55 * k));   // petit crâne accolé en haut à gauche : « à la mort »
+  if (p.play) items.push(icon('pip_entree', -r * 0.62, -r * 0.55, s * 0.62 * k));   // étincelle dorée en haut à gauche : « à l'entrée »
   return scene.add.container(0, 0, items);
 }
 
@@ -260,7 +276,8 @@ function lineIcon(l: TextLine): Pip | null {
     default: {
       const e = l.effects?.[0];
       if (e && BUFF.has(e.t)) return null;   // bonus : l'épée / le cœur « +1 » du texte disent tout (la flèche verte ne se comprenait pas)
-      const p = e && PIP_OF[e.t]; return p ? withN(p, e) : { icon: 'i_sort' };
+      const p = e && PIP_OF[e.t]; const q = p ? withN(p, e) : { icon: 'i_sort' };
+      return q;
     }
   }
 }
@@ -287,7 +304,7 @@ function statIcons(text: string) {
 const NAME_FIT: Record<string, { w: number; h: number }> = { Kavoon: { w: 0.86, h: 1 }, 'Jolly Lodger': { w: 1, h: 1.3 } };
 let measureCtx: CanvasRenderingContext2D | null = null;
 /** Ligne de règle prête à poser : icône de tête, texte avec emplacements SLOT, icônes de ces emplacements. */
-interface RuleRow { pip: Pip | null; str: string; icons: string[] }
+interface RuleRow { pip: Pip | null; str: string; icons: string[]; /** mot-clé en gras en tête de ligne (« À l'entrée : ») */ lead?: string }
 
 export interface CardOpts { compact?: boolean; faceDown?: boolean; still?: boolean; /** sans badges ATQ / PV (défausse) */ noStats?: boolean; /** présentoir du profil : ni coût, ni ATQ / PV, ni médaillon */ bare?: boolean }
 
@@ -430,17 +447,26 @@ export class CardView extends Phaser.GameObjects.Container {
       // mesure ratée sur les cadres de créature orcs (encart coupé à ~10 % de haut alors que le parchemin descend
       // aussi bas que sur les autres cadres) : on lui rend une hauteur normale
       const bad = box0.bottom - box0.top < 15, box = bad ? { ...box0, top: Math.min(box0.top, 60.5), bottom: rar === 'legendaire' ? 83 : rar === 'rare' ? 84 : 86 } : box0;
-      const top = (this.cardH * (box.top + 1.8)) / 100, bottom = (this.cardH * (box.bottom - 2)) / 100;   // marge basse : le texte ne touche pas le bord du parchemin
+      const top = (this.cardH * (box.top + 1.8)) / 100, bottom = (this.cardH * (box.bottom - 1.2)) / 100;   // marge basse : le texte ne touche pas le bord du parchemin
       const kinds = c.kind === 'creature' ? c.tags.map((t) => TAG_FR[t] ?? t).join(' · ') : '';
       const kindH = kinds ? this.cardH * 0.042 : 0;
       if (kinds) {
-        const k = scene.add.text(0, -hh + top + kindH / 2, kinds, { fontFamily: FONT_BODY, fontSize: '10px', fontStyle: 'italic 800', color: full ? '#e8c88a' : '#7a5a30', align: 'center' }).setOrigin(0.5);
+        const k = scene.add.text(0, -hh + top - this.cardH * 0.006 + kindH / 2, kinds, { fontFamily: FONT_BODY, fontSize: '10px', fontStyle: 'italic 800', color: full ? '#e8c88a' : '#7a5a30', align: 'center' }).setOrigin(0.5);
         fit(k, w * 0.6, kindH * 1.1, Math.round(w * 0.06), 6);
         parts.push(k);
       }
       // bonus / malus de Jour et de Nuit regroupés : une ligne « soleil » et une ligne « lune »
       // (« +1 ATQ de jour », « −1 PV de jour » → « [soleil] [épée]+1 [cœur]−1 de jour »)
-      const lines = groupCycle(textLines(c));
+      // un tableau : une ligne par effet (1re colonne l'icône, 2e le texte) ; « À l'entrée : » / « À la mort : »
+      // n'est écrit qu'en tête du premier effet de son déclencheur
+      const up = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+      const lines = groupCycle(textLines(c)).flatMap((l): (TextLine & { lead?: string })[] => {
+        if ((l.kind !== 'play' && l.kind !== 'death') || !l.effects?.length) return [l];
+        // comme le « Cri de guerre : » de Hearthstone : « À l'entrée : » / « À la mort : » en gras, en tête du premier effet
+        const parts = l.kind === 'play' ? playParts(l.effects) : l.effects.map(effectText);
+        const lead = l.kind === 'play' ? L("À l'entrée :", 'On play:') : L('À la mort :', 'On death:');
+        return l.effects.map((e, i) => ({ ...l, effects: [e], text: i ? up(parts[i]) : parts[i], lead: i ? undefined : lead }));
+      });
       const kwN = c.keywords.length;
       // mots-clés seuls : grande ligne d'icônes centrée dans l'encart ; sinon, première ligne de règle (même police)
       const kwH = !kwN || lines.length ? 0 : Math.min(this.cardH * 0.13, bottom - top - kindH);
@@ -459,24 +485,47 @@ export class CardView extends Phaser.GameObjects.Container {
         if (x > maxW) row.setScale(maxW / x);
         parts.push(row);
       }
-      const bodyTop = top + kindH, bodyH = Math.max(bottom - bodyTop, this.cardH * 0.05);
+      const bodyTop = top + kindH * 0.8, bodyH = Math.max(bottom - bodyTop, this.cardH * 0.05);
       const style = { fontFamily: FONT_BODY, fontSize: '10px', fontStyle: '800', color: full ? '#f6efe0' : '#3a2a18', align: 'left', lineSpacing: -2, ...(full ? { stroke: '#000', strokeThickness: Math.max(2, Math.round(w * 0.01)) } : {}) };
       if (lines.length) {
         const rows: RuleRow[] = lines.map((l) => {
           // bonus de stat (« +1 ATQ en 1re ligne ») : l'épée / le cœur « +1 » devient l'icône de tête, le texte dit la condition
           const m = l.kind === 'stat' ? /^([+−-]?\d+) (ATQ|ATK|PV|HP) (.+)$/.exec(l.text) : null;
           if (m) return { pip: { icon: /ATQ|ATK/.test(m[2]) ? 'i_atq' : 'i_pv', n: Number(m[1].replace('−', '-')) }, str: m[3].charAt(0).toUpperCase() + m[3].slice(1), icons: [] };
-          return { pip: lineIcon(l), ...statIcons(l.text) };
+          const r: RuleRow = { pip: lineIcon(l), ...statIcons(l.text), lead: l.lead };
+          // pas d'icône d'effet mais des icônes de stats (bonus « [épée]+1 [cœur]+1 à un allié ») : la première
+          // prend la 1re colonne, comme toutes les autres lignes
+          const at = r.str.indexOf(SLOT + BADGE);
+          if (!r.pip && at >= 0) {
+            const [k, n] = r.icons[0].split('|');
+            const rest = (r.str.slice(0, at) + r.str.slice(at + SLOT.length + BADGE.length)).replace(/^[ \u00a0]+/, '').replace(/ {2,}/g, ' ').replace(/ :\s*$/, '');
+            return { pip: { icon: k, n: Number(n.replace('−', '-')), death: l.kind === 'death' }, str: l.lead ? rest : up(rest), icons: r.icons.slice(1), lead: l.lead };
+          }
+          return r;
         });
         if (kwN) {   // « [Raid] Raid  [Venin] Venin » : 1re icône en tête de ligne, les suivantes dans le texte
           const [k0, ...ks] = c.keywords;
           rows.unshift({ pip: { icon: `i_${k0}` }, str: KW_NAME[k0] + ks.map((k) => `  ${SLOT}${KW_NAME[k]}`).join(''), icons: ks.map((k) => `i_${k}`) });
         }
+        // beaucoup de lignes : les lignes courtes et simples qui se suivent (mot-clé, bonus de Jour / Nuit, « +1 ATQ en
+        // 1re ligne »…) se partagent une ligne (« [Raid] Raid   [lune][épée]+1 de nuit »), pour laisser de la place
+        // (et une police lisible) aux effets
+        const simple = (r: RuleRow) => !!r.pip && !r.pip.over && !r.pip.death && !r.lead;
+        const vis = (r: RuleRow) => r.str.replace(/[\u2002\u2003\u2009\u200a\u2060]/g, '').trim().length + 3 * (r.icons.length + 1);
+        for (let i = 0; rows.length >= 3 && i < rows.length - 1; ) {
+          const a = rows[i], b = rows[i + 1];
+          // sur une ligne partagée, le soleil / la lune suffisent : « de jour » / « de nuit » ne s'écrivent plus
+          const dn = (r: RuleRow) => (/^i_(jour|nuit)$/.test(r.pip!.icon) ? r.str.replace(/ ?(de jour|de nuit|by day|at night|by night)\s*$/i, '') : r.str);
+          if (simple(a) && simple(b) && vis({ ...a, str: dn(a) }) + vis({ ...b, str: dn(b) }) <= 25) {
+            const pn = b.pip!.n;
+            rows.splice(i, 2, { pip: a.pip, str: `${dn(a)}   ${SLOT}${pn !== undefined ? BADGE : ''}${dn(b)}\u2060`, icons: [...a.icons, pn !== undefined ? `${b.pip!.icon}|${pn < 0 ? '−' + -pn : '+' + pn}` : b.pip!.icon, ...b.icons] });
+          } else i++;
+        }
         // cadres orcs : bords latéraux épais ; marques Jour / Nuit au bas de l'encart, à gauche et à droite : bloc plus étroit
-        const cyc = false;
+        const narrow = false;
         // largeur du parchemin ≈ celle de la fenêtre d'illustration (cadres squelettes plus étroits : drapés sur les côtés)
         const winW = full ? w : (w * (FR(frameKey)?.win?.width ?? 84)) / 100;
-        parts.push(...this.ruleLines(rows, -hh + bodyTop, bodyH, Math.min(w * (cyc ? 0.66 : bad ? 0.66 : 0.78), winW * (/^cadre_sq_/.test(frameKey) ? 0.92 : 1.02)), Math.round(w * 0.078), style));
+        parts.push(...this.ruleLines(rows, -hh + bodyTop, bodyH, Math.min(w * (narrow ? 0.66 : bad ? 0.66 : 0.78), winW * (/^cadre_sq_/.test(frameKey) ? 0.92 : 1.02)), Math.round(w * 0.068), style));   // même police de base pour toutes les cartes
       } else if (c.kind === 'creature' && !kwN) {
         const body = scene.add.text(0, -hh + bodyTop + bodyH / 2, L('Aucun effet.', 'No effect.'), { ...style, align: 'center' }).setOrigin(0.5);
         fit(body, w * 0.72, bodyH, Math.round(w * 0.075), 6);
@@ -602,23 +651,42 @@ export class CardView extends Phaser.GameObjects.Container {
   private ruleLines(rich: RuleRow[], y0: number, boxH: number, maxW: number, start: number, style: Phaser.Types.GameObjects.Text.TextStyle) {
     const scene = this.scene;
     const texts = rich.map((r) => scene.add.text(0, 0, r.str, style).setOrigin(0, 0.5));
-    let fs = start, is = 0, pad = 0, gap = 0, heights: number[] = [];
+    // mot-clé en gras (« À l'entrée : ») : posé à part, sur une place laissée en tête de la 1re ligne du texte
+    // (espaces demi-cadratin, que le retour à la ligne de Phaser ne coupe pas)
+    const leads = rich.map((r) => (r.lead ? scene.add.text(0, 0, r.lead, { ...style, fontFamily: FONT, fontStyle: 'normal' }).setOrigin(0, 0.5) : null));
+    const room = (i: number, fs: number) => {
+      const ld = leads[i]; if (!ld) return;
+      ld.setFontSize(fs);
+      measureCtx ??= document.createElement('canvas').getContext('2d');
+      measureCtx!.font = (texts[i].style as unknown as { _font: string })._font;
+      const n = Math.round((ld.width + fs * 0.28) / measureCtx!.measureText('\u200a').width);   // espaces ultra-fines : place au plus juste
+      texts[i].setText('\u200a'.repeat(n) + rich[i].str);
+    };
+    // une seule méthode pour toutes les cartes : même taille de police partout (réduite seulement si ça ne tient pas),
+    // un tableau à deux colonnes (icône | texte) calé sur le bord gauche de l'encart, et pas de mot seul en fin de ligne
+    const std = start;
+    let fs = std, is = 0, pad = 0, gap = 0, heights: number[] = [];
+    const widow = (t: Phaser.GameObjects.Text) => { const ls = t.getWrappedText(t.text).map((l) => l.trim()).filter(Boolean); return ls.length > 1 && !/\s/.test(ls[ls.length - 1]); };
     const anyPip = rich.some((r) => r.pip);
     const leadSlot = (i: number) => rich[i].str.startsWith(SLOT);
     for (;;) {
       is = Math.round(fs * 1.2); pad = is * 0.2; gap = fs * 0.16;
       // sans icône d'effet, la ligne prend toute la largeur (pas de retrait vide à gauche)
       const avail = (_i: number) => (anyPip ? maxW - is - pad : maxW);
-      texts.forEach((t, i) => { t.setFontSize(fs); t.setWordWrapWidth(avail(i), true); });
+      texts.forEach((t, i) => { t.setFontSize(fs); room(i, fs); t.setWordWrapWidth(avail(i), true); });
       heights = texts.map((t) => Math.max(t.height, is));
       const total = heights.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
-      if ((total <= boxH && texts.every((t, i) => t.width <= avail(i))) || fs <= 6) break;
+      const fits = total <= boxH && texts.every((t, i) => t.width <= avail(i));
+      // un mot seul sur la dernière ligne (« à un / allié ») : on réduit un peu (au plus 15 %) pour le remonter
+      if ((fits && (!texts.some(widow) || fs <= std * 0.85)) || fs <= 6) break;
       fs -= 1;
     }
-    const blockW = anyPip ? is + pad + Math.max(...texts.map((t) => t.width)) : 0;
+    const blockW = anyPip ? is + pad + Math.max(...texts.map((t) => t.width)) : 0;   // tableau centré dans l'encart, colonnes alignées entre elles
     const total = heights.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
     let y = y0 + (boxH - total) / 2;
     const out: Phaser.GameObjects.GameObject[] = [];
+    const geom: { maxW: number; boxH: number; total: number; fs: number; is: number; rows: { pip: boolean; tx: number; tw: number; th: number; px: number; icons: number[] }[] } = { maxW, boxH, total, fs, is, rows: [] };
+    (this as unknown as { ruleGeom: typeof geom }).ruleGeom = geom;   // tests : vérification automatique de la mise en page
     texts.forEach((t, i) => {
       const cy = y + heights[i] / 2, x0 = -blockW / 2;
       // icône calée sur la première ligne du texte quand il s'enroule sur plusieurs lignes
@@ -631,7 +699,16 @@ export class CardView extends Phaser.GameObjects.Container {
       if (anyPip) t.setPosition(!p && leadSlot(i) ? x0 + is / 2 - this.slotW(t) * 0.45 : x0 + is + pad, cy);
       else t.setAlign('center').setOrigin(0.5, 0.5).setPosition(0, cy);
       out.push(t);
-      if (rich[i].icons.length) out.push(...this.inlineIcons(t, rich[i].icons, fs));
+      const ld = leads[i];
+      if (ld) {   // sur la 1re ligne du texte, à sa gauche (texte centré : décalé comme cette ligne)
+        const stroke = t.style.strokeThickness ?? 0, rows = t.getWrappedText(t.text), lineH = (t.height - stroke) / Math.max(1, rows.length);
+        let lx = t.x - t.width * t.originX + stroke / 2;
+        if (t.style.align === 'center') { measureCtx!.font = (t.style as unknown as { _font: string })._font; lx += (t.width - stroke - measureCtx!.measureText(rows[0].replace(/ +$/, '')).width) / 2; }
+        out.push(ld.setPosition(lx, t.y - t.height / 2 + stroke / 2 + lineH / 2));
+      }
+      const ics = rich[i].icons.length ? this.inlineIcons(t, rich[i].icons, fs) : [];
+      out.push(...ics);
+      geom.rows.push({ pip: !!p, px: x0 + is / 2, tx: t.x - t.width * t.originX, tw: t.width, th: t.height, icons: ics.filter((o) => o.type === 'Image').map((o) => (o as Phaser.GameObjects.Image).x) });
       y += heights[i] + gap;
     });
     return out;
@@ -686,9 +763,11 @@ export class CardView extends Phaser.GameObjects.Container {
     };
     bump(this.atkTxt, atk, atk > Number(this.atkTxt?.text) ? '#8dff9a' : '#ff8a7a');
     bump(this.hpTxt, hp, hp > Number(this.hpTxt?.text) ? '#8dff9a' : '#ff8a7a');
+    // la carte peut avoir été détruite entre-temps (main redessinée) : un texte détruit n'a plus de canvas
     this.scene?.time.delayedCall(400, () => {
-      this.atkTxt?.setColor(col(atk, this.card.atk));
-      this.hpTxt?.setColor(col(hp, this.card.hp, damaged));
+      const alive = (t?: Phaser.GameObjects.Text): t is Phaser.GameObjects.Text => !!t?.active && !!t.scene && !!(t as unknown as { canvas?: unknown }).canvas;
+      if (alive(this.atkTxt)) this.atkTxt.setColor(col(atk, this.card.atk));
+      if (alive(this.hpTxt)) this.hpTxt.setColor(col(hp, this.card.hp, damaged));
     });
     this.atkTxt?.setColor(col(atk, this.card.atk));
     this.hpTxt?.setColor(col(hp, this.card.hp, damaged));
@@ -1019,15 +1098,17 @@ const KW_HELP: Record<string, string> = {
 };
 
 /** Aperçu en grand d'une carte (appui long) : carte agrandie + détails. Retourne la fonction qui le ferme. */
-export function showPreview(scene: Phaser.Scene, id: string, depth = 1000): () => void {
+/** `st` : valeurs du moment (créature en main ou en jeu), sinon celles de la carte. */
+export function showPreview(scene: Phaser.Scene, id: string, depth = 1000, st?: { atk: number; hp: number; hurt?: boolean }): () => void {
   const c = CARD_BY_ID[id];
   const W = GW, H = GH;
   const dim = scene.add.rectangle(W / 2, H / 2, W, H, 0x05060a, 0.78).setDepth(depth).setAlpha(0);
   // la carte (avec son cadre qui déborde) et les lignes d'info doivent tenir dans l'écran, en paysage comme en portrait
   const cw = Math.min(560, (H * 0.6) / RATIO), cy = H * 0.06 + (cw * RATIO * 1.1) / 2;
   const big = new CardView(scene, id, cw).setPosition(W / 2, cy).setDepth(depth + 1).setScale(0.6).setAlpha(0);
+  if (st && c.kind === 'creature') big.setStats(st.atk, st.hp, !!st.hurt);
   const lines = [
-    c.kind === 'spell' ? L('Sort', 'Spell') : L(`Créature · ${c.atk} ATQ / ${c.hp} PV`, `Creature · ${c.atk} ATK / ${c.hp} HP`) + (c.tags.length ? ` · ${c.tags.map((t) => TAG_FR[t] ?? t).join(', ')}` : ''),
+    c.kind === 'spell' ? L('Sort', 'Spell') : L(`Créature · ${st?.atk ?? c.atk} ATQ / ${st?.hp ?? c.hp} PV`, `Creature · ${st?.atk ?? c.atk} ATK / ${st?.hp ?? c.hp} HP`) + (c.tags.length ? ` · ${c.tags.map((t) => TAG_FR[t] ?? t).join(', ')}` : ''),
     c.collectible ? L(`Coût : ${c.cost} Lueur`, `Cost: ${c.cost} Glimmer`) : L('Carte invoquée (hors deck)', 'Summoned card (not in deck)'),
     ...c.keywords.map((k) => L(`${KW_NAME[k]} : ${KW_HELP[k]}.`, `${KW_NAME[k]}: ${KW_HELP[k]}.`)),
   ];
@@ -1044,7 +1125,7 @@ export function showPreview(scene: Phaser.Scene, id: string, depth = 1000): () =
  *  elle est sélectionnée, les emplacements s'allument, on peut la poser directement).
  *  L'aperçu se ferme aussi au prochain appui n'importe où (sans bloquer ce geste) et si le système annule le
  *  toucher (appui long sur tablette : iOS / Android envoient souvent « touchcancel » au lieu du relâchement). */
-export function tapOrHold(obj: Phaser.GameObjects.GameObject, id: () => string, onTap: (afterHold?: boolean) => void, holdMs = 380, tapAfterHold = false, preview?: () => () => void) {
+export function tapOrHold(obj: Phaser.GameObjects.GameObject, id: () => string, onTap: (afterHold?: boolean) => void, holdMs = 380, tapAfterHold = false, preview?: () => () => void, stats?: () => { atk: number; hp: number; hurt?: boolean } | undefined) {
   const scene = obj.scene;
   let timer: Phaser.Time.TimerEvent | null = null;
   let close: (() => void) | null = null;
@@ -1052,7 +1133,7 @@ export function tapOrHold(obj: Phaser.GameObjects.GameObject, id: () => string, 
   const shut = () => { if (close) { close(); close = null; } };
   obj.on('pointerdown', (p: Phaser.Input.Pointer) => {
     down = true; moved = false; start = { x: p.worldX, y: p.worldY };
-    timer = scene.time.delayedCall(holdMs, () => { if (down && !moved) close = preview ? preview() : showPreview(scene, id()); });
+    timer = scene.time.delayedCall(holdMs, () => { if (down && !moved) close = preview ? preview() : showPreview(scene, id(), 1000, stats?.()); });
   });
   obj.on('pointermove', (p: Phaser.Input.Pointer) => { if (down && Math.hypot(p.worldX - start.x, p.worldY - start.y) > 14) { moved = true; timer?.remove(); shut(); } });
   const end = (tap: boolean) => {

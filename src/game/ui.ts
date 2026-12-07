@@ -549,20 +549,46 @@ export function floatNum(s: Scene, x: number, y: number, value: number) {
 export function banner(s: Scene, label: string, icon?: string) {
   sfx('turn');
   if (reducedMotion) return;
-  const bg = s.add.image(0, 0, 'banniere_tour');
   const bw = Math.min(W * (LAND ? 0.5 : 0.72), 640);
-  bg.setDisplaySize(bw, (bw * bg.height) / bg.width);
-  const items: Phaser.GameObjects.GameObject[] = [bg];
+  // bannière qui flotte : le tissu est tendu sur une « corde » de points (Rope) qui ondule, vague qui court le long
+  // de la bannière ; un peu plus claire sur les pentes qui montent, plus sombre dans celles qui descendent
+  const tex = s.textures.get('banniere_tour'), src = tex.getSourceImage() as { width: number; height: number };
+  const N = 48, sc = bw / src.width, bh = src.height * sc;
+  const pts = Array.from({ length: N }, (_, i) => ({ x: -src.width / 2 + (src.width * i) / (N - 1), y: 0 }));
+  const rope = s.add.rope(0, 0, 'banniere_tour', undefined, pts).setScale(sc);
+  const items: Phaser.GameObjects.GameObject[] = [rope];
+  const inner = s.add.container(0, 0);   // texte et icône : suivent le tissu au centre
   // « Titre · suite » : titre en grand (avec l'icône), la suite en dessous, plus petite.
   const [head, ...rest] = label.split(' · ');
   const sub = rest.join(' · ');
   const ty = sub ? -20 : -4;
   const t = text(s, icon ? 26 : 0, ty, head, 42, '#ffe9a8');
   fit(t, bw * 0.58, 56, 42, 22);
-  items.push(t);
-  if (icon) items.push(s.add.image(t.x - t.displayWidth / 2 - 30, ty, icon).setDisplaySize(52, 52));
-  if (sub) items.push(fit(text(s, 0, 24, sub, 28, '#f3ead8'), bw * 0.6, 40, 28, 18));
+  inner.add(t);
+  if (icon) inner.add(s.add.image(t.x - t.displayWidth / 2 - 30, ty, icon).setDisplaySize(52, 52));
+  if (sub) inner.add(fit(text(s, 0, 24, sub, 28, '#f3ead8'), bw * 0.6, 40, 28, 18));
+  items.push(inner);
   const c = s.add.container(W / 2, H * 0.42, items).setDepth(980).setAlpha(0).setScale(0.8);
+  const amp = bh * 0.045, K = (Math.PI * 2 * 1.4) / (N - 1);   // hauteur de la vague ; 1,4 vague sur la largeur
+  const cols: number[] = new Array(N).fill(0xffffff);
+  let ph = 0;
+  const stop = () => s.events.off('update', wave);
+  const wave = (_t: number, dt: number) => {
+    if (!rope.active || !rope.points?.length) { stop(); return; }   // bannière détruite (fin d'animation, écran fermé)
+    ph += dt * 0.0055;
+    for (let i = 0; i < N; i++) {
+      const a = ph - i * K, edge = 0.55 + 0.45 * Math.sin((Math.PI * i) / (N - 1));   // les pointes bougent un peu moins
+      rope.points[i].y = (Math.sin(a) * amp * edge) / sc;
+      const l = Math.round(234 + 21 * Math.cos(a));
+      cols[i] = (l << 16) | (l << 8) | l;
+    }
+    rope.setColors(cols); rope.setDirty();
+    inner.y = Math.sin(ph - ((N - 1) / 2) * K) * amp * 0.8;
+  };
+  wave(0, 0);
+  s.events.on('update', wave);
+  c.once('destroy', stop);
+  s.events.once('shutdown', stop);
   s.tweens.chain({
     targets: c,
     tweens: [{ alpha: 1, scale: 1, duration: 220, ease: 'Back.out' }, { alpha: 1, duration: 900 }, { alpha: 0, y: H * 0.42 - 30, duration: 320 }],
@@ -580,26 +606,24 @@ export function dragScroll(s: Scene, axis: 'x' | 'y', min: number, apply: (v: nu
   let pos = 0, vel = 0, last: number | null = null, lastT = 0, moved = 0, held = false;
   const clamp = (v: number) => Math.max(min, Math.min(0, v));
   const set = (v: number) => { pos = clamp(v); apply(pos); };
-  const coord = (p: Phaser.Input.Pointer) => (axis === 'x' ? p.worldX : p.worldY);
-  s.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (!enabled()) return; held = true; last = coord(p); lastT = p.time; vel = 0; moved = 0; });
-  s.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+  const coord = (p: Phaser.Input.Pointer) => (axis === 'x' ? p.x : p.y) / RES;
+  const down = (p: Phaser.Input.Pointer) => { if (!enabled()) return; held = true; last = coord(p); lastT = p.time; vel = 0; moved = 0; };
+  const move = (p: Phaser.Input.Pointer) => {
     if (!held || last === null || !p.isDown || !enabled()) return;
     const c = coord(p), d = c - last, dt = Math.max(1, p.time - lastT);
     moved += Math.abs(d);
     vel = 0.75 * (d / dt) + 0.25 * vel;   // vitesse lissée (px/ms)
     last = c; lastT = p.time;
     set(pos + d);
-  });
+  };
   const release = () => { held = false; last = null; };
-  s.input.on('pointerup', release);
-  s.input.on('pointerupoutside', release);
   // molette : on vise une position, rejointe en douceur (pas de saut brusque)
   let target: number | null = null;
-  s.input.on('wheel', (_p: unknown, _o: unknown, dx: number, dy: number) => {
+  const wheel = (_p: unknown, _o: unknown, dx: number, dy: number) => {
     if (!enabled()) return;
     vel = 0;
     target = clamp((target ?? pos) - (axis === 'x' ? dx || dy : dy) * 1.2);
-  });
+  };
   // inertie : la vitesse décroît après le lâcher
   const tick = (_t: number, dt: number) => {
     if (target !== null && !held) {
@@ -613,9 +637,13 @@ export function dragScroll(s: Scene, axis: 'x' | 'y', min: number, apply: (v: nu
     vel *= Math.pow(0.94, dt / 16.7);
     if (pos === min || pos === 0) vel = 0;
   };
-  s.events.on('update', tick);
-  s.events.once('shutdown', () => s.events.off('update', tick));   // pas d'accumulation d'une visite à l'autre
-  return { moved: () => moved > 14, set, get: () => pos };
+  const destroy = () => {
+    s.input.off('pointerdown', down).off('pointermove', move).off('pointerup', release).off('pointerupoutside', release).off('wheel', wheel);
+    s.events.off('update', tick).off('shutdown', destroy);
+  };
+  s.input.on('pointerdown', down).on('pointermove', move).on('pointerup', release).on('pointerupoutside', release).on('wheel', wheel);
+  s.events.on('update', tick).once('shutdown', destroy);
+  return { moved: () => moved > 14, set, get: () => pos, destroy };
 }
 
 /** « overflow: hidden » pour une liste qui défile : le conteneur est posé loin à droite du monde (hors de l'écran

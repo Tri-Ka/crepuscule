@@ -28,6 +28,8 @@ export interface BookKit {
 /** Taille unique des textes de récit dans les livres (prologues, récits, narration) : la même dans tous les livres.
  *  Téléphone : une seule page à la fois et l'écran est petit, donc une taille plus grande (toujours la même partout). */
 export const storySize = () => (LAND ? 22 : 30);
+/** téléphone : facteur d'agrandissement du contenu d'une page */
+const ZOOM = 1.3;
 
 export interface BookOpts {
   /** zone verticale disponible pour le livre (marque-pages compris) */
@@ -38,8 +40,11 @@ export interface BookOpts {
   /** contenu de la double page k : [page de gauche, page de droite] */
   build: (k: number, kit: BookKit) => [GO[], GO[]];
   canGo?: (k: number, cur: number) => boolean;
+  /** la page de droite de la double page k est vide (téléphone : on la saute) */
+  blankRight?: (k: number) => boolean;
   /** marque-pages (paysage) */
-  tabs?: { label: (k: number) => string; locked: (k: number) => boolean };
+  /** label null : pas de marque-page (page de suite, rattachée au marque-page précédent) */
+  tabs?: { label: (k: number) => string | null; locked: (k: number) => boolean };
   /** téléphone : où l'on en est, sous la page */
   where?: (k: number) => string;
   /** vrai quand une fenêtre recouvre le livre (on ne tourne pas les pages) */
@@ -58,29 +63,18 @@ export function coverIn(s: Scene, key: string, x: number, y: number, w: number, 
   return img.setY(y - (cy + chh / 2 - img.height / 2) * sc);
 }
 
-export function openBook(s: Scene, o: BookOpts) {
-  // téléphone : chaque page de la double page se lit seule, l'une après l'autre (page 2k = gauche, 2k + 1 = droite) ;
-  // `cur` compte ces pages, spread() donne la double page correspondante
-  const d = o.depth ?? 0, pages = o.pages, blocked = o.blocked ?? (() => false);
-  const N = LAND ? pages : pages * 2, spread = (v: number) => (LAND ? v : Math.floor(v / 2)), first = (k: number) => (LAND ? k : k * 2);
-  const canGo = (v: number) => v >= 0 && v < N && (spread(v) === spread(cur) || (o.canGo ? o.canGo(spread(v), spread(cur)) : true));
-  const own: GO[] = [];
-  const keep = <T extends GO>(g: T) => { own.push(g); return g; };
-  let cur = first(o.start);
-
+/** Géométrie du livre (sans rien dessiner) : zones de contenu A / B. Sert aussi à mesurer un texte avant d'ouvrir le livre. */
+export function bookLayout(s: Scene, top0: number, bottom: number, tabs: boolean) {
   // --- le livre et ses zones de contenu (fractions de la texture, réglées sur art/ui/livre_ouvert) ---
   const BOOK = { l: [0.085, 0.455], r: [0.545, 0.915], y: [0.1, 0.85] };
   const PAGE1 = { x: [0.1, 0.9], y: [0.06, 0.88] };   // téléphone : une page (art/ui/livre_page) ; en bas, les flèches
-  const tabsH = LAND && o.tabs ? 90 : 0, top = o.top + tabsH, availW = W - (LAND ? 300 : 30), availH = o.bottom - top;
+  const tabsH = LAND && tabs ? 90 : 0, top = top0 + tabsH, availW = W - (LAND ? 300 : 30), availH = bottom - top;
   const bx = W / 2;
   let by: number, bw: number, bh: number, A: Rect, B: Rect, spineX: number, pcx = 0, pcy = 0;
-  const ZOOM = 1.3;
   const tsz = (k: string, dw: number, dh: number) => { if (!s.textures.exists(k)) return dw / dh; const im = s.textures.get(k).getSourceImage() as { width: number; height: number }; return im.width / im.height; };
   if (LAND) {
     const asp = tsz('livre_ouvert', 16, 10);
     bw = Math.min(availW, availH * asp); bh = bw / asp; by = top + bh / 2;
-    if (s.textures.exists('livre_ouvert')) keep(s.add.image(bx, by, 'livre_ouvert').setDisplaySize(bw, bh).setDepth(d));
-    else { keep(panel(s, bx, by, bw, bh).setDepth(d)); keep(s.add.rectangle(bx, by, bw - 90, bh - 90, 0xeadfc2).setDepth(d)); }
     const fx = (a: number) => bx - bw / 2 + a * bw, fy = (a: number) => by - bh / 2 + a * bh;
     A = { x: fx(BOOK.l[0]), y: fy(BOOK.y[0]), w: (BOOK.l[1] - BOOK.l[0]) * bw, h: (BOOK.y[1] - BOOK.y[0]) * bh };
     B = { x: fx(BOOK.r[0]), y: fy(BOOK.y[0]), w: (BOOK.r[1] - BOOK.r[0]) * bw, h: (BOOK.y[1] - BOOK.y[0]) * bh };
@@ -88,17 +82,37 @@ export function openBook(s: Scene, o: BookOpts) {
   } else {
     const asp = tsz('livre_page', 3, 4);
     bw = Math.min(availW, availH * asp); bh = bw / asp; by = top + availH / 2;   // centré dans la place disponible
-    if (s.textures.exists('livre_page')) keep(s.add.image(bx, by, 'livre_page').setDisplaySize(bw, bh).setDepth(d));
-    else { keep(panel(s, bx, by, bw + 40, bh + 40).setDepth(d)); keep(s.add.rectangle(bx, by, bw - 40, bh - 40, 0xeadfc2).setDepth(d)); }
     const P: Rect = { x: bx - bw / 2 + PAGE1.x[0] * bw, y: by - bh / 2 + PAGE1.y[0] * bh, w: (PAGE1.x[1] - PAGE1.x[0]) * bw, h: (PAGE1.y[1] - PAGE1.y[0]) * bh };
-    // en haut l'illustration sur toute la largeur de la page, en dessous le texte
-    const ih = Math.min(P.w / 1.5, P.h * 0.5);
     // chaque côté de la double page occupe la page entière ; le contenu est mis en page dans une page virtuelle plus
     // petite (÷ ZOOM) puis agrandi autour du centre : texte et images plus gros sur l'écran du téléphone
     pcx = P.x + P.w / 2; pcy = P.y + P.h / 2;
     const V: Rect = { x: pcx - P.w / (2 * ZOOM), y: pcy - P.h / (2 * ZOOM), w: P.w / ZOOM, h: P.h / ZOOM };
     A = V; B = V;
     spineX = bx - bw / 2;
+  }
+  return { A, B, bx, by, bw, bh, spineX, pcx, pcy };
+}
+
+export function openBook(s: Scene, o: BookOpts) {
+  // téléphone : chaque page de la double page se lit seule, l'une après l'autre (page 2k = gauche, 2k + 1 = droite) ;
+  // `cur` compte ces pages, spread() donne la double page correspondante
+  const d = o.depth ?? 0, pages = o.pages, blocked = o.blocked ?? (() => false);
+  const N = LAND ? pages : pages * 2, spread = (v: number) => (LAND ? v : Math.floor(v / 2)), first = (k: number) => (LAND ? k : k * 2);
+  const empty = (v: number) => !LAND && v % 2 === 1 && !!o.blankRight?.(spread(v));
+  /** page voisine dans le sens d (±1), pages vides sautées */
+  const step = (d: number) => { let v = cur + d; while (empty(v)) v += d; return v; };
+  const canGo = (v: number) => v >= 0 && v < N && (spread(v) === spread(cur) || (o.canGo ? o.canGo(spread(v), spread(cur)) : true));
+  const own: GO[] = [];
+  const keep = <T extends GO>(g: T) => { own.push(g); return g; };
+  let cur = first(o.start);
+
+  const { A, B, bx, by, bw, bh, spineX, pcx, pcy } = bookLayout(s, o.top, o.bottom, !!o.tabs);
+  if (LAND) {
+    if (s.textures.exists('livre_ouvert')) keep(s.add.image(bx, by, 'livre_ouvert').setDisplaySize(bw, bh).setDepth(d));
+    else { keep(panel(s, bx, by, bw, bh).setDepth(d)); keep(s.add.rectangle(bx, by, bw - 90, bh - 90, 0xeadfc2).setDepth(d)); }
+  } else {
+    if (s.textures.exists('livre_page')) keep(s.add.image(bx, by, 'livre_page').setDisplaySize(bw, bh).setDepth(d));
+    else { keep(panel(s, bx, by, bw + 40, bh + 40).setDepth(d)); keep(s.add.rectangle(bx, by, bw - 40, bh - 40, 0xeadfc2).setDepth(d)); }
   }
 
   // --- encre sur parchemin ---
@@ -138,23 +152,28 @@ export function openBook(s: Scene, o: BookOpts) {
   };
 
   // --- marque-pages (paysage) : un par double page au-dessus du livre, celui de la page ouverte remonte ---
-  const tabs: Phaser.GameObjects.Container[] = [];
-  const tw = Math.min(86, bw * 0.8 / pages - 10);
+  const tabs: Phaser.GameObjects.Container[] = [], tabK: number[] = [];
+  const tabbed = o.tabs ? Array.from({ length: pages }, (_, k) => k).filter((k) => o.tabs!.label(k) !== null) : [];
+  const nT = Math.max(1, tabbed.length);
+  const tw = Math.min(86, bw * 0.8 / nT - 10);
   const tabY = (on: boolean) => by - bh / 2 + tw * 1.1 - 56 - (on ? 24 : 0);
   const slideTab = (t: Phaser.GameObjects.Container, y: number, ms: number) => {
     s.tweens.killTweensOf(t);
     if (Math.abs(t.y - y) > 0.5) s.tweens.add({ targets: t, y, duration: ms, ease: y < t.y ? 'Back.out' : 'Quad.out' });
   };
-  const markTabs = () => tabs.forEach((t, k) => slideTab(t, tabY(k === cur), 260));
+  // le marque-page levé : celui de la page ouverte, ou du dernier marque-page avant elle
+  const onTab = () => { let at = tabK[0]; for (const k of tabK) if (k <= spread(cur)) at = k; return at; };
+  const markTabs = () => { const at = onTab(); tabs.forEach((t, j) => slideTab(t, tabY(tabK[j] === at), 260)); };
   if (LAND && o.tabs) {
-    for (let k = 0; k < pages; k++) {
-      const x = bx - bw * 0.4 + (k + 0.5) * (bw * 0.8 / pages), locked = o.tabs.locked(k);
+    tabbed.forEach((k, j) => {
+      const x = bx - bw * 0.4 + (j + 0.5) * (bw * 0.8 / nT), locked = o.tabs!.locked(k);
       const bgT = s.textures.exists('livre_onglet') ? s.add.image(0, 0, 'livre_onglet').setDisplaySize(tw, tw * 2.2) : s.add.rectangle(0, 0, tw, tw * 2.2, 0x7a1e1e).setStrokeStyle(3, 0xd9b45a);
-      const lt = text(s, 0, -tw * 1.1 + 30, o.tabs.label(k), 32, '#f6e7c0');
-      const t = keep(s.add.container(x, tabY(k === cur), [bgT, lt]).setSize(tw, tw * 2.2).setDepth(d - 0.5).setAlpha(locked ? 0.55 : 1));
-      if (!locked) { t.setInteractive({ useHandCursor: true }); t.on('pointerup', () => turnTo(k)); t.on('pointerover', () => { if (k !== cur) slideTab(t, tabY(false) - 10, 120); }); t.on('pointerout', () => markTabs()); }
-      tabs.push(t);
-    }
+      const lt = text(s, 0, -tw * 1.1 + 30, o.tabs!.label(k)!, 32, '#f6e7c0');
+      const t = keep(s.add.container(x, tabY(false), [bgT, lt]).setSize(tw, tw * 2.2).setDepth(d - 0.5).setAlpha(locked ? 0.55 : 1));
+      if (!locked) { t.setInteractive({ useHandCursor: true }); t.on('pointerup', () => turnTo(k)); t.on('pointerover', () => { if (k !== onTab()) slideTab(t, tabY(false) - 10, 120); }); t.on('pointerout', () => markTabs()); }
+      tabs.push(t); tabK.push(k);
+    });
+    { const at = onTab(); tabs.forEach((t, j) => t.setY(tabY(tabK[j] === at))); }
   }
 
   // --- navigation : paysage, flèches à la plume aux coins extérieurs des pages ; téléphone, boutons ronds ---
@@ -171,12 +190,12 @@ export function openBook(s: Scene, o: BookOpts) {
     return keep(t);
   };
   const footY = by - bh / 2 + bh * (LAND ? 0.862 : 0.915);
-  const prev = handArrow(bx - bw / 2 + bw * (LAND ? 0.072 : 0.1), footY, L('← page précédente', '← previous page'), 0, () => go(cur - 1));
-  const nxt = handArrow(bx - bw / 2 + bw * (LAND ? 0.928 : 0.9), footY, L('page suivante →', 'next page →'), 1, () => go(cur + 1));
+  const prev = handArrow(bx - bw / 2 + bw * (LAND ? 0.072 : 0.1), footY, L('← page précédente', '← previous page'), 0, () => go(step(-1)));
+  const nxt = handArrow(bx - bw / 2 + bw * (LAND ? 0.928 : 0.9), footY, L('page suivante →', 'next page →'), 1, () => go(step(1)));
   // téléphone : où l'on en est, à l'encre entre les deux flèches
   const where = !LAND && o.where ? keep(text(s, W / 2, footY, '', 30, INK2, { strokeThickness: 0 }).setDepth(d + 20)) : null;
   const refresh = () => {
-    prev.setVisible(cur > 0); nxt.setVisible(cur < N - 1); markTabs();
+    prev.setVisible(step(-1) >= 0); nxt.setVisible(step(1) < N); markTabs();
     if (where && o.where) { where.setText(o.where(spread(cur))); fit(where, bw * 0.45, 44, 30, 14); }
   };
 
@@ -293,7 +312,7 @@ export function openBook(s: Scene, o: BookOpts) {
   // --- clavier et doigt : la feuille suit le geste ; lâchée après le milieu (ou d'un geste vif) elle tombe de l'autre
   // côté, sinon elle revient. Son bord suit le doigt : verticale quand le doigt passe au dos, à plat de l'autre côté
   // quand il atteint le point symétrique de celui où on l'a saisie (téléphone, en arrière : simple glissé) ---
-  const onRight = () => go(cur + 1), onLeft = () => go(cur - 1);
+  const onRight = () => go(step(1)), onLeft = () => go(step(-1));
   s.input.keyboard?.on('keydown-RIGHT', onRight);
   s.input.keyboard?.on('keydown-LEFT', onLeft);
   type Drag = { x0: number; y0: number; lx: number; lt: number; v: number; p: number; t: ReturnType<typeof begin> };
@@ -308,7 +327,7 @@ export function openBook(s: Scene, o: BookOpts) {
     const dx = p.worldX - drag.x0, dy = p.worldY - drag.y0;
     if (!drag.t) {
       if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(dy)) return;
-      drag.t = begin(cur + (dx < 0 ? 1 : -1));
+      drag.t = begin(step(dx < 0 ? 1 : -1));
       if (!drag.t) { drag = null; return; }
     }
     const dt = Math.max(1, p.time - drag.lt);

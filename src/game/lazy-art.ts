@@ -4,7 +4,10 @@
 //     chaque écran les charge dans son preload() (déjà en cache, c'est rapide) ;
 //   - en entrant en bataille, on libère ces images et les illustrations de cartes absentes de la partie (elles reviennent
 //     à la demande : art-loader pour les cartes, preload() des écrans pour le reste).
-// Ordinateur (LAND) et version artifact : rien ne change, tout reste chargé.
+// Ordinateur (LAND) : les décors restent chargés, mais les illustrations de cartes absentes de la partie sont aussi
+// libérées en entrant en bataille (toutes chargées, elles pesaient 2 Go de mémoire graphique et faisaient ramer).
+// Version artifact : rien ne change, tout reste chargé.
+import { hasArt } from './art-missing.ts';
 import type * as Phaser from 'phaser';
 import { CARD_BY_ID } from '../cards/index.ts';
 import { LAND } from './ui.ts';
@@ -20,13 +23,14 @@ export function loadLazy(s: Phaser.Scene, keys: string[]) {
   if (!LAZY_ON) return;
   const v = (globalThis as { CREP_V?: string }).CREP_V;
   s.load.setPath('art/');
-  for (const k of keys) if (!s.textures.exists(k)) s.load.image(k, `${k.startsWith('emote_') ? 'm/' : ''}${k}.webp${v ? `?v=${v}` : ''}`);
+  for (const k of keys) if (!s.textures.exists(k) && hasArt(k)) s.load.image(k, `${k.startsWith('emote_') ? 'm/' : ''}${k}.webp${v ? `?v=${v}` : ''}`);
 }
 
 /** Entrée en bataille : libère les images des autres écrans et les cartes qui ne sont pas dans la partie. */
 export function freeForBattle(s: Phaser.Scene, keepCards: Set<string>) {
-  if (!LAZY_ON) return;
+  if (BUNDLE) return;
   for (const key of Object.keys(s.textures.list)) {
-    if (key === 'chargement' || (LAZY.test(key) && !key.startsWith('emote_')) || (CARD_BY_ID[key] && !keepCards.has(key))) s.textures.remove(key);
+    const decor = LAZY_ON && (key === 'chargement' || (LAZY.test(key) && !key.startsWith('emote_')));
+    if (decor || (CARD_BY_ID[key] && !keepCards.has(key))) s.textures.remove(key);
   }
 }

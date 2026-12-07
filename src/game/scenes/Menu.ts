@@ -10,7 +10,8 @@ import { account } from '../account.ts';
 import { pendingCode, showWaiting } from '../online.ts';
 import { unseenCount } from '../achievements.ts';
 import { openRules } from '../regles.ts';
-import { abandonDuel, friendsBadge, mountFriendsPanel, onFriendsChange, openFriends } from '../friends.ts';
+import { abandonDuel, friendsBadge, onFriendsChange } from '../friends.ts';
+import { openFriends } from '../friends-win.ts';
 import { music } from '../audio.ts';
 import { button, cover, fit, fitLine, flyGems, FONT, FONT_BODY, H, header, helpButton, LAND, modal, optionsButtons, OY, roundButton, soundButton, sparks, text, W } from '../ui.ts';
 import { L, P } from '../../i18n.ts';
@@ -84,7 +85,7 @@ export class MenuScene extends Phaser.Scene {
     const RB = 70 * hs, GAP = 128 * hs;
     optionsButtons(this, W - RB, HY, { scale: hs, depth: 40, gap: GAP / hs });
     if (account.online && account.pseudo) {
-      const right = W - RB - GAP * (LAND ? 2 : 1) - (LAND ? 78 : 86) * hs;
+      const right = W - RB - GAP * (LAND ? 3 : 1) - (LAND ? 78 : 86) * hs;   // ordinateur : drapeau, aide, son, puis Amis
       // rappel sous le pseudo : adresse e-mail à ajouter (anciens comptes) ou à confirmer
       const warn = !account.email ? L('⚠ ajoute ton e-mail', '⚠ add your email') : !account.emailOk && account.mail ? L('⚠ confirme ton e-mail', '⚠ confirm your email') : '';
       const ps = text(this, right, HY - (warn ? 14 * hs : 0), `${account.pseudo} ▾`, 34 * hs, '#f0c24b').setOrigin(1, 0.5).setDepth(40);
@@ -95,9 +96,9 @@ export class MenuScene extends Phaser.Scene {
       const z = this.add.zone(right - zw / 2 + 15, HY, zw, HY * 1.6).setDepth(41).setInteractive({ useHandCursor: true });
       z.on('pointerup', () => go('profil', { back: 'menu', pseudo: account.pseudo }));   // profil (hauts faits) ; « Mon compte » s'ouvre depuis le profil
     }
-    // téléphone : bouton rond « Amis » à côté de l'aide (point vert : amis en ligne ; pastille rouge : demandes reçues)
-    if (!LAND && account.online && account.pseudo) {
-      const fb = roundButton(this, W - RB - GAP, HY, '', () => openFriends()).setScale(hs).setDepth(40);
+    // bouton rond « Amis » à côté des options (point vert : amis en ligne ; pastille rouge : demandes reçues)
+    if (account.online && account.pseudo) {
+      const fb = roundButton(this, W - RB - GAP * (LAND ? 3 : 1), HY, '', () => openFriends(this)).setScale(hs).setDepth(40);
       fb.add(this.add.image(0, 0, this.textures.exists('i_amis') ? 'i_amis' : 'i_ami_ajout').setDisplaySize(92, 92));
       const dot = this.add.circle(30, 34, 13, 0x4a4a52).setStrokeStyle(3, 0x0b0d14);
       const reqBg = this.add.circle(34, -34, 17, 0xe0303a).setStrokeStyle(3, 0xffffff).setVisible(false);
@@ -148,14 +149,13 @@ export class MenuScene extends Phaser.Scene {
     try { seenTuto = localStorage.getItem('crepuscule.tuto') !== null; } catch { /* ignoré */ }
     if (!seenTuto) this.time.delayedCall(700, () => this.askTuto(() => go('play', { tuto: true })));
     // grand bouton Jouer au centre, barre d'icônes en bas (téléphone : toute la largeur ; ordinateur : dock centré)
-    if (LAND && account.online && account.pseudo) this.friendsPanel();
     this.homeMenu(go, LAND ? 250 : ly + logo.displayHeight / 2, items.slice(1));
     return;
   }
 
   /** Accueil : grand bouton Jouer au centre, tutoriel et installation dessous, barre d'icônes en bas (Collection,
    *  Boutique, Classement, Historique, Règles), façon jeu mobile. Téléphone : barre fixe sur toute la largeur ;
-   *  ordinateur : dock centré (le panneau Amis occupe la droite). */
+   *  ordinateur : dock centré. */
   private homeMenu(go: (key: string, data?: object) => void, logoBottom: number, nav: [string, () => void, boolean][]) {
     const TW = LAND ? Math.min(150, 760 / nav.length) : W / nav.length, BAR = LAND ? 180 : 250, IS = LAND ? 100 : 130, LS = LAND ? 24 : 30;
     const x0 = LAND ? W / 2 - (TW * nav.length) / 2 : 0, barTop = H - BAR - (LAND ? 28 : 0);
@@ -296,20 +296,6 @@ export class MenuScene extends Phaser.Scene {
     m.add(av, t2);
   }
 
-  /** Grand écran : panneau « Amis » permanent à droite (fenêtre HTML posée sur le jeu : ajout, demandes, défi, retrait). */
-  private sideOff: (() => void) | null = null;
-  private friendsPanel() {
-    const PW = 560, top = 178, PH = H - top - 30, PX0 = W - PW - 28;
-    const toScreen = () => {
-      const r = this.game.canvas.getBoundingClientRect(), v = this.cameras.main.worldView;
-      const sx = r.width / v.width, sy = r.height / v.height;
-      return { left: r.left + (PX0 - v.x) * sx, top: r.top + (top - v.y) * sy, width: PW * sx, height: PH * sy };
-    };
-    // visible seulement quand le menu est la scène affichée (une autre scène lancée par-dessus le masque)
-    const shown = () => this.scene.isActive() && this.game.scene.getScenes(true).every((sc) => sc === this || sc.scene.key === 'artloader');
-    this.sideOff = mountFriendsPanel(toScreen, shown);
-    this.events.once('shutdown', () => { this.sideOff?.(); this.sideOff = null; });
-  }
   /** Le panneau HTML passe au-dessus du jeu : on le masque pendant les fenêtres du menu (historique, règles). */
   private gemTx: Phaser.GameObjects.Text | null = null;
   private gemIcon: Phaser.GameObjects.Image | null = null;
@@ -326,7 +312,7 @@ export class MenuScene extends Phaser.Scene {
     // fenêtre commune (ui.modal) : ruban « Quêtes », temps restant, onglets Jour / Semaine, la liste, Fermer
     let rebuilding = false;
     const m = modal(this, {
-      w: LAND ? 1500 : 980, h: LAND ? 1040 : Math.min(H - 60, week ? 1900 : 1500), title: L('Quêtes', 'Quests'), subtitle: left,
+      w: LAND ? 1500 : 980, h: LAND ? 1040 : Math.min(H - 60, 1900), title: L('Quêtes', 'Quests'), subtitle: left,
       headerH: TH + 24, animate: !again,
       onClose: () => { if (rebuilding) return; this.side(true); this.gemIcon?.setDepth(40); this.gemTx?.setDepth(40); onClose?.(); },
     });
@@ -346,8 +332,8 @@ export class MenuScene extends Phaser.Scene {
       }
     });
     const d = week ? weekly() : quests(), rer = week ? true : quests().rerolled;
-    // grille : une colonne (portrait), deux en paysage pour la semaine
-    const cols = LAND && week ? 2 : 1, n = d.list.length, rows = Math.ceil(n / cols);
+    // grille : une colonne (portrait), deux en paysage (10 quêtes, jour comme semaine)
+    const cols = LAND && d.list.length > 5 ? 2 : 1, n = d.list.length, rows = Math.ceil(n / cols);
     const GAP = LAND ? 16 : 18, y0 = m.body.y + 6, avail = m.body.h - 12;
     const RH = Math.min(LAND ? 150 : 230, (avail - GAP * (rows - 1)) / rows), RW = (PW - 110 - (cols - 1) * 30) / cols;
     const small = RH < 170;

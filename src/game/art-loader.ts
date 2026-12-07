@@ -2,6 +2,7 @@
 // Une scène invisible et permanente (« artloader ») télécharge d'abord les images demandées par l'écran (cartes
 // affichées), puis, en tâche de fond, toutes les autres (la faction du joueur d'abord).
 // Version artifact (CREP_BUNDLE) : les images arrivent groupées par faction dans le préchargement, rien à faire ici.
+import { hasArt } from './art-missing.ts';
 import * as Phaser from 'phaser';
 import { LIGHT } from './ui.ts';
 
@@ -10,6 +11,7 @@ const urgent: string[] = [];
 const later: string[] = [];
 let loader: Phaser.Scene | null = null;
 let running = false;
+let inflight: string[] = [];   // lot en cours de téléchargement
 const BATCH = 24;
 
 export const artReady = (s: Phaser.Scene, id: string) => s.textures.exists(id);
@@ -31,7 +33,10 @@ export function prefetchArt(ids: string[]) {
 
 function pump() {
   const s = loader;
-  if (!s || running) return;
+  if (!s) return;
+  // filet de sécurité : scène arrêtée (son chargement en cours est perdu) → on la relance, elle reprend la file
+  if (s.sys.settings.status >= Phaser.Scenes.SHUTDOWN) { running = false; loader = null; urgent.unshift(...inflight.filter((id) => waiting.has(id))); later.unshift(...inflight.filter((id) => !waiting.has(id))); inflight = []; s.game.scene.run('artloader'); return; }
+  if (running) return;
   const take: string[] = [];
   while (take.length < BATCH && (urgent.length || later.length)) {
     const id = (urgent.length ? urgent.shift() : later.shift())!;
@@ -39,9 +44,10 @@ function pump() {
   }
   if (!take.length) return;
   running = true;
+  inflight = take;
   const v = (globalThis as { CREP_V?: string }).CREP_V;
   // téléphone, tablette : illustrations réduites (dist/art/m/, 512 px), bien plus légères en mémoire graphique
-  for (const id of take) s.load.image(id, `${LIGHT ? 'm/' : ''}${id}.webp${v ? `?v=${v}` : ''}`);
+  for (const id of take) if (hasArt(id)) s.load.image(id, `${LIGHT ? 'm/' : ''}${id}.webp${v ? `?v=${v}` : ''}`);
   s.load.start();
 }
 

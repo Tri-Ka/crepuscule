@@ -16,6 +16,7 @@ import { isWon as challengeWon, myTitle } from './challenges.ts';
 import { CHALLENGES } from '../challenges.ts';
 import { collection, owned } from './collection.ts';
 import { friendsData } from './friends.ts';
+import { storyWon } from './faction-stories.ts';
 import { emptyStats, markBadgeSeen, mergeStats, recordMax, stats, statsFromHistory, type Stats } from './stats.ts';
 import type { GameRecord } from './session.ts';
 
@@ -37,17 +38,19 @@ export interface Src {
   challenge: (id: string) => boolean;
   /** titre de profil choisi (id du défi dur qui l'a donné), ou null */
   title: string | null;
+  /** chapitre d'histoire de faction gagné ? (id hist_<faction>_<n>) */
+  story: (id: string) => boolean;
 }
 export function localSrc(): Src {
   recordMax('maxGems', collection.gems);
   recordMax('maxFriends', friendsData().friends.length);
-  return { stats: stats(), beaten: beatenAt, owned, gems: collection.gems, friends: friendsData().friends.length, trophies: account.trophies ?? 0, showcase: myShowcase(), challenge: challengeWon, title: myTitle() };
+  return { stats: stats(), beaten: beatenAt, owned, gems: collection.gems, friends: friendsData().friends.length, trophies: account.trophies ?? 0, showcase: myShowcase(), challenge: challengeWon, title: myTitle(), story: storyWon };
 }
 /** Profil d'un autre joueur, à partir de sa sauvegarde publique (voir /api/profile). */
-export function remoteSrc(d: { challenges?: Record<string, string>; title?: string | null; stats?: Partial<Stats> | null; journal?: Partial<Stats> | null; history?: GameRecord[]; beaten?: Record<string, string>; owned?: Record<string, number>; trophies?: number; friends?: number; showcase?: string | null }): Src {
+export function remoteSrc(d: { challenges?: Record<string, string>; title?: string | null; stats?: Partial<Stats> | null; journal?: Partial<Stats> | null; history?: GameRecord[]; beaten?: Record<string, string>; owned?: Record<string, number>; trophies?: number; friends?: number; showcase?: string | null; stories?: Record<string, string> | null }): Src {
   // compteurs : le plus haut entre sa sauvegarde, le journal du serveur et son historique (joueur pas encore passé à cette version)
   const st = mergeStats({ ...emptyStats(), ...(d.stats ?? {}) } as Stats, d.journal, statsFromHistory(Array.isArray(d.history) ? d.history : []));
-  return { stats: st, beaten: (h) => d.beaten?.[h] ?? null, owned: (id) => d.owned?.[id] ?? 0, gems: 0, friends: d.friends ?? 0, trophies: d.trophies ?? 0, challenge: (id) => !!d.challenges?.[id], title: typeof d.title === 'string' ? d.title : null, showcase: d.showcase && CARD_BY_ID[d.showcase] ? d.showcase : null };
+  return { stats: st, beaten: (h) => d.beaten?.[h] ?? null, owned: (id) => d.owned?.[id] ?? 0, gems: 0, friends: d.friends ?? 0, trophies: d.trophies ?? 0, challenge: (id) => !!d.challenges?.[id], title: typeof d.title === 'string' ? d.title : null, showcase: d.showcase && CARD_BY_ID[d.showcase] ? d.showcase : null, story: (id) => !!d.stories?.[id] };
 }
 const beatenIn = (d: Src) => [...CAMPS[1].foes, ...CAMPS[2].foes].filter((f) => d.beaten(f.hero)).length;
 

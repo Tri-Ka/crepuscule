@@ -55,12 +55,12 @@ const user = (p: string) => `<a href="#joueur/${encodeURIComponent(p)}">${esc(p)
 const TYPES: Record<string, string> = {
   register: 'Inscription', login: 'Connexion', session: 'Reprise de session', login_fail: 'Échec de connexion', logout: 'Déconnexion',
   email: 'Adresse e-mail changée', email_ok: 'E-mail confirmé', mail: 'E-mail envoyé', mail_fail: 'E-mail en échec', forgot: 'Mot de passe oublié', recover: 'Mot de passe retrouvé',
-  game: 'Partie', pack: 'Pack acheté', sell: 'Carte revendue', gift: 'Carte offerte', admin: 'Action admin',
+  game: 'Partie', badge: 'Haut fait', quest: 'Quête accomplie', pack: 'Pack acheté', sell: 'Carte revendue', gift: 'Carte offerte', admin: 'Action admin',
 };
 const GROUPS: Record<string, string[]> = {
   connexions: ['register', 'login', 'session', 'login_fail', 'logout', 'forgot', 'recover'],
   'e-mails': ['email', 'email_ok', 'mail', 'mail_fail'],
-  parties: ['game'],
+  parties: ['game', 'badge', 'quest'],
   boutique: ['pack', 'sell', 'gift'],
   admin: ['admin'],
 };
@@ -87,6 +87,10 @@ function describe(e: Json): string {
       return `${resultTag(e.result)} ${faction(e.faction)} (${hero(e.hero)}) contre ${e.opp ? `${user(e.opp)} · ` : 'l’ordinateur · '}${faction(e.oppFaction)} (${hero(e.oppHero)}) · ${esc(e.turns ?? '?')} tours${e.reason ? ` · ${esc(e.reason)}` : ''}${e.gems != null ? ` · +${esc(e.gems)} gemmes` : ''}${e.challenge ? ` · <b>défi ${esc(CHALLENGE_BY_ID[e.challenge]?.title ?? e.challenge)}</b>` : e.campaign ? ' · campagne' : ''}`;
     case 'pack':
       return `Pack ${esc(packName(e.kind))}${e.daily ? ' · <b>cadeau du jour</b>' : ` · −${esc(e.price)} gemmes`} · ${(e.cards ?? []).map((c: Json) => `${cardName(c.id)} ${rarity(c.rarity)}${c.isNew ? ' <b class="neuf">nouvelle</b>' : ''}`).join(', ')}${e.gemsAfter != null ? ` · solde ${esc(e.gemsAfter)}` : ''}`;
+    case 'badge':
+      return `🏅 ${esc(e.name ?? e.id)}${e.single ? '' : ` · palier ${esc(['', 'bronze', 'argent', 'or'][e.tier] ?? e.tier)}`}`;
+    case 'quest':
+      return `${esc(e.kind ?? '')} · +${esc(e.gems ?? 0)} gemmes${e.gemsAfter != null ? ` · solde ${esc(e.gemsAfter)}` : ''}`;
     case 'sell':
       return `${cardName(e.card)} · +${esc(e.price)} gemmes${e.gemsAfter != null ? ` · solde ${esc(e.gemsAfter)}` : ''}`;
     case 'gift':

@@ -1,7 +1,6 @@
 // Amis (version en ligne) : présence (signe de vie toutes les 12 s), liste d'amis avec un rond vert s'ils sont en
 // ligne, demandes d'ami, défi en duel ; et la fenêtre « X t'invite à un duel » quand on n'est pas en pleine partie.
 
-import { openPlayerProfile } from './profile-link.ts';
 import { L } from '../i18n.ts';
 import { shield } from './ui-dom.ts';
 import { account, call } from './account.ts';
@@ -26,14 +25,26 @@ export const friendsData = () => data;
 export const friendsBadge = () => ({ online: data.friends.filter((f) => f.online).length, requests: data.incoming.length });
 export const onFriendsChange = (f: () => void) => { listeners.add(f); return () => listeners.delete(f); };
 
+let polling = false;
 async function poll() {
   if (timer) { clearTimeout(timer); timer = null; }
-  const r = await call('friends', 'POST', { where: inGame() ? 'game' : 'menu' }).catch(() => null);
+  if (polling) return;   // déjà en cours (retour sur l'onglet pendant une requête) : une seule chaîne de signes de vie
+  polling = true;
+  // le prochain signe de vie est programmé quoi qu'il arrive : une erreur d'affichage ne doit jamais couper les amis
+  // (sinon plus aucune invitation jusqu'au rechargement de la page)
+  try {
+  // réseau mobile qui décroche : une requête sans réponse ne doit pas bloquer les suivantes
+  const r = await Promise.race([call('friends', 'POST', { where: inGame() ? 'game' : 'menu' }).catch(() => null), new Promise<null>((ok) => setTimeout(() => ok(null), 15_000))]);
   if (r?.ok) {
     data = r.data as unknown as Data;
-    listeners.forEach((f) => f());
-    if (!inGame()) for (const i of data.invites) if (!seen.has(i.code)) { seen.add(i.code); showInvite(i.from, i.code); break; }
+    // essai de l'affichage en local (localhost/?amisdemo) : quelques amis et demandes fictifs
+    if (location.hostname === 'localhost' && location.search.includes('amisdemo')) data = { ...data, friends: [{ pseudo: 'Brunnar', online: true, inGame: false }, { pseudo: 'LaMouetteDesMersDuSud', online: true, inGame: true }, { pseudo: 'Osric', online: false, inGame: false }], incoming: ['Pic'], outgoing: ['Vorlag'] };
+    listeners.forEach((f) => { try { f(); } catch (e) { console.warn('[amis]', e); } });
+    // une invitation n'est « vue » qu'une fois réellement affichée (une autre fenêtre d'invitation ouverte : au tour suivant)
+    if (!inGame() && !document.getElementById('invit')) for (const i of data.invites) if (!seen.has(i.code)) { seen.add(i.code); showInvite(i.from, i.code); break; }
   }
+  } catch (e) { console.warn('[amis]', e); }
+  polling = false;
   timer = setTimeout(() => void poll(), document.hidden ? 30_000 : 12_000);
 }
 
@@ -155,95 +166,18 @@ export async function sendDuel(deck: string[], hero: string): Promise<string | n
   return null;
 }
 
-/** Fenêtre « Amis » : ajouter, demandes reçues, liste (rond vert = en ligne, orange = en partie), défier, retirer. */
-export function openFriends() {
-  if (document.getElementById('amis')) return;
-  const { wrap, close } = shell('amis');
-  wrap.className = 'amisui modal cm';
-  wrap.innerHTML = `<div class="box"><h2>${L('Amis', 'Friends')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button>
-    <div class="moncode">${L('Ton code :', 'Your code:')} <b class="code">…</b> <button type="button" class="alt copy">${L('Copier', 'Copy')}</button></div>
-    <form class="add" autocomplete="off"><input name="p" placeholder="${L('Code d’ami', 'Friend code')}" title="${L('Le code à 5 caractères de ton ami (ex. K7QM2)', 'Your friend’s 5-character code (e.g. K7QM2)')}" maxlength="8" autocapitalize="characters" spellcheck="false"><button type="submit" title="${L('Ajouter', 'Add')}">${L('Ajouter', 'Add')}</button></form>
-    <div class="msg"></div><div class="list"></div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
-  const ui = friendsUI(wrap, () => closeAll());
-  const closeAll = () => { ui.destroy(); close(); };
-  wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', closeAll));
-  wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) closeAll(); });
-}
+/** Relance tout de suite la lecture des amis (après une action). */
+export const refreshFriends = () => poll();
 
-/** Panneau « Amis » permanent (accueil, grand écran), posé sur le jeu à l'endroit donné par `rect` (coordonnées écran). */
-/** `shown()` : le panneau n'apparaît que si la scène qui l'a posé est bien celle à l'écran (sinon il est masqué). */
-export function mountFriendsPanel(rect: () => { left: number; top: number; width: number; height: number }, shown: () => boolean = () => true) {
-  let css = document.getElementById('amis-css') as HTMLStyleElement | null;
-  if (!css) { css = document.createElement('style'); css.id = 'amis-css'; css.textContent = CSS; document.head.appendChild(css); }
-  const wrap = document.createElement('div'); wrap.id = 'amis-side'; wrap.className = 'amisui'; document.body.appendChild(wrap);
-  shield(wrap);
-  wrap.innerHTML = `<div class="box"><h2>${L('Amis', 'Friends')}</h2>
-    <div class="moncode">${L('Ton code :', 'Your code:')} <b class="code">…</b> <button type="button" class="alt copy">${L('Copier', 'Copy')}</button></div>
-    <form class="add" autocomplete="off"><input name="p" placeholder="${L('Code d’ami', 'Friend code')}" title="${L('Le code à 5 caractères de ton ami (ex. K7QM2)', 'Your friend’s 5-character code (e.g. K7QM2)')}" maxlength="8" autocapitalize="characters" spellcheck="false"><button type="submit" title="${L('Ajouter', 'Add')}">${L('Ajouter', 'Add')}</button></form>
-    <div class="msg"></div><div class="list"></div></div>`;
-  const place = () => { const r = rect(); Object.assign(wrap.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` }); };
-  // se recale sur le jeu (caméra posée après la création de la scène, redimensionnement, rotation)
-  let raf = 0;
-  const loop = () => { place(); wrap.style.visibility = shown() ? '' : 'hidden'; raf = requestAnimationFrame(loop); };
-  loop();
-  const ui = friendsUI(wrap, () => undefined);
-  return () => { ui.destroy(); cancelAnimationFrame(raf); wrap.remove(); };
-}
-
-/** Contenu commun (fenêtre et panneau) : ajout, demandes reçues, liste avec défi et retrait, demandes envoyées. */
-function friendsUI(wrap: HTMLElement, closeList: () => void) {
-  const msg = wrap.querySelector('.msg') as HTMLElement, list = wrap.querySelector('.list') as HTMLElement;
-  const say = (t: string, ok = false) => { msg.textContent = t; msg.className = `msg ${ok ? 'ok' : 'ko'}`; };
-  const act = async (action: string, pseudo: string, code = '') => {
-    const r = await call('friend', 'POST', action === 'add' ? { action, code } : { action, pseudo }).catch(() => null);
-    if (!r) { say(L('Serveur injoignable.', 'Can’t reach the server.')); return; }
-    if (!r.ok) { say(String(r.data.error ?? L('Erreur.', 'Error.'))); return; }
-    const who = String(r.data.pseudo ?? pseudo);
-    if (action === 'add') say(r.data.state === 'ami' ? L(`${who} est maintenant ton ami.`, `${who} is now your friend.`) : L(`Demande envoyée à ${who}.`, `Request sent to ${who}.`), true);
-    await poll();
-  };
-  const codeEl = wrap.querySelector('.moncode .code') as HTMLElement;
-  (wrap.querySelector('.moncode .copy') as HTMLElement).addEventListener('click', () => {
-    if (!data.code) return;
-    navigator.clipboard?.writeText(data.code).then(() => say(L('Code copié : envoie-le à ton ami.', 'Code copied: send it to your friend.'), true), () => say(L(`Ton code : ${data.code}`, `Your code: ${data.code}`), true));
-  });
-  let open: string | null = null;   // ami dont les actions sont dépliées
-  const draw = () => {
-    const { friends, incoming, outgoing } = data;
-    if (open && !friends.some((f) => f.pseudo === open)) open = null;
-    codeEl.textContent = data.code ?? '…';
-    let h = '';
-    // demandes reçues / envoyées : affichées seulement s'il y en a
-    if (incoming.length) h += `<h3 class="rec">${L('Demandes reçues', 'Requests received')} (${incoming.length})</h3>` + incoming.map((p) => `<div class="row"><span class="name">${esc(p)}</span>
-        <button data-acc="${esc(p)}">${L('Accepter', 'Accept')}</button><button class="alt x" data-ref="${esc(p)}" title="${L('Refuser', 'Decline')}">✕</button></div>`).join('');
-    h += `<h3 class="amis">${L('Mes amis', 'My friends')} (${L(`${friends.filter((f) => f.online).length} en ligne`, `${friends.filter((f) => f.online).length} online`)})</h3>`;
-    h += friends.length ? friends.map((f) => `<div class="row ami${open === f.pseudo ? ' open' : ''}" data-open="${esc(f.pseudo)}" role="button" tabindex="0" title="${esc(f.pseudo)}"><span class="dot ${f.inGame ? 'game' : f.online ? 'on' : ''}"></span>
-        <span class="name">${esc(f.pseudo)}<br><span class="st">${f.inGame ? L('en partie', 'in a game') : f.online ? L('en ligne', 'online') : L('hors ligne', 'offline')}</span></span><span class="chev">▾</span>
-        <div class="acts"><button data-duel="${esc(f.pseudo)}" title="${L(`Défier ${esc(f.pseudo)}`, `Challenge ${esc(f.pseudo)}`)}" ${f.online && !f.inGame ? '' : 'disabled'}>${L('Défier', 'Challenge')}</button>
-        <button class="alt" data-prof="${esc(f.pseudo)}" title="${L(`Voir le profil de ${esc(f.pseudo)}`, `See ${esc(f.pseudo)}’s profile`)}">${L('Profil', 'Profile')}</button>
-        <button class="alt" data-rem="${esc(f.pseudo)}" title="${L(`Retirer ${esc(f.pseudo)} de tes amis`, `Remove ${esc(f.pseudo)} from your friends`)}">${L('Retirer', 'Remove')}</button></div></div>`).join('')
-      : `<div class="empty">${L('Aucun ami pour l’instant : ajoute un joueur avec son code d’ami.', 'No friends yet: add a player with their friend code.')}</div>`;
-    if (outgoing.length) h += `<h3 class="env">${L('Demandes envoyées', 'Requests sent')} (${outgoing.length})</h3>` + outgoing.map((p) => `<div class="row"><span class="name">${esc(p)}<br><span class="st wait">${L('en attente de réponse', 'waiting for a reply')}</span></span><button class="alt x" data-rem="${esc(p)}" title="${L('Annuler', 'Cancel')}">✕</button></div>`).join('');
-    list.innerHTML = h;
-    list.querySelectorAll<HTMLElement>('[data-acc]').forEach((b) => b.addEventListener('click', () => void act('accept', b.dataset.acc!)));
-    list.querySelectorAll<HTMLElement>('[data-ref]').forEach((b) => b.addEventListener('click', () => void act('refuse', b.dataset.ref!)));
-    list.querySelectorAll<HTMLElement>('[data-rem]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (confirm(L(`Retirer ${b.dataset.rem} ?`, `Remove ${b.dataset.rem}?`))) void act('remove', b.dataset.rem!); }));
-    list.querySelectorAll<HTMLElement>('[data-prof]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); closeList(); openPlayerProfile(b.dataset.prof!); }));
-    list.querySelectorAll<HTMLElement>('[data-duel]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); void challenge(b.dataset.duel!, say, closeList); }));
-    // clic sur un ami : déplie ses actions (Défier, Retirer) ; un seul ouvert à la fois
-    list.querySelectorAll<HTMLElement>('[data-open]').forEach((r) => {
-      const tog = () => { open = open === r.dataset.open ? null : r.dataset.open!; draw(); };
-      r.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.acts')) tog(); });
-      r.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
-    });
-  };
-  const off = onFriendsChange(draw);
-  const form = wrap.querySelector('form') as HTMLFormElement, input = form.elements.namedItem('p') as HTMLInputElement;
-  input.addEventListener('input', () => { input.value = input.value.toUpperCase(); });
-  form.addEventListener('submit', (e) => { e.preventDefault(); const c = input.value.trim(); if (c) { input.value = ''; void act('add', '', c); } });
-  draw();
-  void poll();
-  return { destroy: () => { off(); } };
+/** Action sur un ami (add par code, accept, refuse, remove) ; renvoie le message à afficher. */
+export async function friendAct(action: string, pseudo: string, code = ''): Promise<{ text: string; ok: boolean } | null> {
+  const r = await call('friend', 'POST', action === 'add' ? { action, code } : { action, pseudo }).catch(() => null);
+  if (!r) return { text: L('Serveur injoignable.', 'Can’t reach the server.'), ok: false };
+  if (!r.ok) return { text: String(r.data.error ?? L('Erreur.', 'Error.')), ok: false };
+  const who = String(r.data.pseudo ?? pseudo);
+  await poll();
+  if (action === 'add') return { text: r.data.state === 'ami' ? L(`${who} est maintenant ton ami.`, `${who} is now your friend.`) : L(`Demande envoyée à ${who}.`, `Request sent to ${who}.`), ok: true };
+  return null;
 }
 
 /** « X t'invite à un duel » : Accepter (avec le deck de la dernière faction jouée) ou Refuser. */

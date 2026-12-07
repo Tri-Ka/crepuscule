@@ -6,7 +6,7 @@ const { creature: c, spell: s, sid } = builder('nains');
 
 export const NAINS2 = [
   // ----- 1 -----
-  c('lanterneuse', 'Lanterneuse', 1, 0, 2, { tags: ['mineur'], onPlay: [{ t: 'draw', n: 1 }] }),
+  c('lanterneuse', 'Lanternier', 1, 0, 2, { tags: ['mineur'], onPlay: [{ t: 'draw', n: 1 }] }),
   c('jeune_hache', 'Jeune hache', 1, 1, 2, { tags: ['nain'] }),
   c('sapeur', 'Sapeur', 1, 1, 1, { tags: ['artilleur'], onDeath: [{ t: 'hitEnemy', n: 1 }] }),
   c('barde', 'Barde nain', 1, 0, 2, { tags: ['nain'], onPlay: [{ t: 'healHeart', n: 1 }] }),
@@ -14,7 +14,7 @@ export const NAINS2 = [
 
   // ----- 2 -----
   c('hallebardier', 'Hallebardier', 2, 2, 3, { tags: ['nain'] }),
-  c('arbaletriere', 'Arbalétrière', 2, 2, 2, { tags: ['arbaletrier'], onPlay: [{ t: 'hitEnemy', n: 1 }] }),
+  c('arbaletriere', 'Arbalétrier de garnison', 2, 2, 2, { tags: ['arbaletrier'], onPlay: [{ t: 'hitEnemy', n: 1 }] }),
   c('fondeur', 'Fondeur', 2, 1, 2, { tags: ['forgeron'], onPlay: [{ t: 'buffAdjacent', atk: 0, hp: 1 }], scaling: [hp(1, { c: 'front' })] }),
   c('pousse_wagon', 'Pousse-wagon', 2, 1, 2, { tags: ['mineur'], onPlay: [{ t: 'draw', n: 1 }] }),
   c('tunnelier', 'Tunnelier', 2, 1, 1, { tags: ['mineur'], kw: ['raid'], onDeath: [{ t: 'draw', n: 1 }] }),
@@ -36,7 +36,7 @@ export const NAINS2 = [
   s('grisou', 'Coup de grisou', 3, 'enemy', [{ t: 'hitTarget', n: 4 }]),
 
   // ----- 4 -----
-  c('gardienne_runes', 'Gardienne des runes', 4, 3, 4, { tags: ['runiste'], onPlay: [{ t: 'buffAdjacent', atk: 0, hp: 1 }] }),
+  c('gardienne_runes', 'Gardien des runes', 4, 3, 4, { tags: ['runiste'], onPlay: [{ t: 'buffAdjacent', atk: 0, hp: 1 }] }),
   c('chef_forge', 'Chef de forge', 4, 3, 3, { tags: ['forgeron'], onPlay: [{ t: 'buffAllies', atk: 1, hp: 0 }] }),
   c('canon_lourd', 'Canon lourd', 4, 4, 3, { tags: ['artilleur'], kw: ['perforant'] }),
   c('garde_roi', 'Garde du roi', 4, 3, 5, { tags: ['nain'], kw: ['armure'] }),
@@ -54,6 +54,6 @@ export const NAINS2 = [
   // ----- 6 -----
   c('durgan', 'Durgan, le Haut-Roi', 6, 5, 6, { tags: ['nain'], kw: ['armure'] }),
   c('colosse', 'Colosse de granit', 6, 6, 8, { tags: ['golem'], kw: ['rempart'] }),
-  c('reine_runes', 'La Reine des runes', 6, 2, 3, { tags: ['runiste'], onPlay: [{ t: 'hitAllEnemies', n: 2 }] }),
+  c('reine_runes', 'Le Roi des runes', 6, 2, 3, { tags: ['runiste'], onPlay: [{ t: 'hitAllEnemies', n: 2 }] }),
   c('grand_canon', 'Le Grand Canon', 6, 3, 4, { tags: ['artilleur'], kw: ['perforant'], onPlay: [{ t: 'hitEnemy', n: 2 }, { t: 'summon', id: sid('tonnelet'), n: 1 }] }),
 ];

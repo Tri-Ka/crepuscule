@@ -35,7 +35,7 @@ export const SQUELETTES = [
 
   // ----- 3 -----
   c('chevalier_noir', 'Chevalier noir', 3, 3, 2, { tags: ['squelette'], scaling: [atk(1, { c: 'night' })], onDeath: [{ t: 'draw', n: 1 }] }),
-  c('sorcier', 'Sorcier squelette', 3, 2, 1, { tags: ['sorcier'], scaling: [atk(-1, { c: 'front' })], onPlay: [{ t: 'draw', n: 1 }, { t: 'hitAllEnemies', n: 1 }] }),
+  c('sorcier', 'Sorcier squelette', 4, 2, 1, { tags: ['sorcier'], scaling: [atk(-1, { c: 'front' })], onPlay: [{ t: 'draw', n: 1 }, { t: 'hitAllEnemies', n: 1 }] }),
   c('banshee', 'Banshee', 3, 1, 2, { tags: ['esprit'], kw: ['raid'], onPlay: [{ t: 'draw', n: 1 }] }),
   c('ossuaire', 'Ossuaire', 3, 0, 4, { tags: ['squelette'], kw: ['rempart'], onDeath: [{ t: 'summon', id: sid('os'), n: 2 }] }),
   c('necrophage', 'Nécrophage', 3, 2, 2, { tags: ['mortvivant'], scaling: [atk(1, { c: 'dead' }), hp(1, { c: 'dead' })] }),

@@ -55,9 +55,9 @@ export const HEROES: Hero[] = [
     power: { name: L('Sagesse', 'Wisdom'), text: L('Pioche une carte, +2 PV au Cœur', 'Draw a card, +2 HP to your Heart'), cost: 2, target: 'none', effects: [{ t: 'draw', n: 1 }, { t: 'healHeart', n: 2 }], fx: 'summon' } },
   { id: 'na_durgan', faction: 'nains', name: L('Durgan', 'Durgan'), title: L('Haut-roi', 'High King'),
     power: { name: L('Appel du clan', 'Clan Call'), text: L('Invoque un Apprenti nain 1/2', 'Summon a 1/2 Dwarf Apprentice'), cost: 2, target: 'none', effects: [{ t: 'summon', id: 'na_x_apprenti', n: 1 }], fx: 'summon' } },
-  { id: 'na_brunhilde', faction: 'nains', name: L('Brunhilde', 'Brunhilde'), title: L('Maîtresse de forge', 'Forge Mistress'),
+  { id: 'na_brunhilde', faction: 'nains', name: L('Brunnar', 'Brunnar'), title: L('Maître de forge', 'Forge Master'),
     power: { name: L('Trempe', 'Tempering'), text: L('Donne Armure à un allié', 'Give an ally Armor'), cost: 3, target: 'ally', effects: [{ t: 'armorTarget' }], fx: 'bless' } },
-  { id: 'na_helga', faction: 'nains', name: L('Helga', 'Helga'), title: L('Canonnière', 'Cannoneer'),
+  { id: 'na_helga', faction: 'nains', name: L('Helgor', 'Helgor'), title: L('Canonnier', 'Cannoneer'),
     power: { name: L('Tir de mortier', 'Mortar Shot'), text: L('1 dégât à une créature ennemie', '1 damage to an enemy creature'), cost: 3, target: 'enemy', effects: [{ t: 'hitTarget', n: 1 }], fx: 'shot' } },
   { id: 'de_malva', faction: 'demons', name: L('Malva', 'Malva'), title: L('Démoniste', 'Warlock'),
     power: { name: L('Invocation', 'Summoning'), text: L('Invoque un Diablotin 1/1 (1 dégât à sa mort)', 'Summon a 1/1 Imp (1 damage on death)'), cost: 3, target: 'none', effects: [{ t: 'summon', id: 'de_x_diablotin', n: 1 }], fx: 'summon' } },
@@ -73,8 +73,15 @@ export const HIDDEN_HEROES: Hero[] = [{ id: 'h_varn_repenti', faction: 'humains'
   power: { name: L('Ombre disciplinée', 'Disciplined Shadow'), text: L('−1 ATQ à une créature ennemie et pioche une carte', '−1 ATK to an enemy creature and draw a card'), cost: 3, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 1 }, { t: 'draw', n: 1 }], fx: 'curse' } },
   { id: 'o_chamane_cendres', faction: 'orcs', hidden: true, name: L('Chamane des cendres', 'Ash Shaman'), title: L('Voix des esprits libérés', 'Voice of the Freed Spirits'), power: { name: L('Braise vivante', 'Living Ember'), text: L('+1/+1 à un allié et +1 PV au Cœur', '+1/+1 to an ally and +1 HP to your Heart'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 1 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
   { id: 'sq_general', faction: 'squelettes', hidden: true, name: L('Général des tombes', 'General of Graves'), title: L('Chef de la légion', 'Commander of the Legion'), power: { name: L('Ordre funèbre', 'Grave Command'), text: L('−1 ATQ à une créature ennemie et +1 PV au Cœur', '−1 ATK to an enemy creature and +1 HP to your Heart'), cost: 2, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 1 }, { t: 'healHeart', n: 1 }], fx: 'curse' } },
-  { id: 'na_runa', faction: 'nains', hidden: true, name: L('Runa', 'Runa'), title: L('Graveuse de runes', 'Rune Carver'), power: { name: L('Rune de résistance', 'Rune of Endurance'), text: L('+2 PV à un allié et +1 PV au Cœur', '+2 HP to an ally and +1 HP to your Heart'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 0, hp: 2 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
-  { id: 'el_aelune', faction: 'elfes', hidden: true, name: L('Aélune', 'Aelune'), title: L('Messagère des dragons', 'Dragon Emissary'), power: { name: L('Souffle partagé', 'Shared Breath'), text: L('+1 PV à un allié et +1 PV au Cœur', '+1 HP to an ally and +1 HP to your Heart'), cost: 2, target: 'ally', effects: [{ t: 'buffTarget', atk: 0, hp: 1 }, { t: 'healHeart', n: 1 }], fx: 'bless' } }];
+  { id: 'na_runa', faction: 'nains', hidden: true, name: L('Runar', 'Runar'), title: L('Graveur de runes', 'Rune Carver'), power: { name: L('Rune de résistance', 'Rune of Endurance'), text: L('+2 PV à un allié et +1 PV au Cœur', '+2 HP to an ally and +1 HP to your Heart'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 0, hp: 2 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
+  { id: 'el_aelune', faction: 'elfes', hidden: true, name: L('Aélune', 'Aelune'), title: L('Messagère des dragons', 'Dragon Emissary'), power: { name: L('Souffle partagé', 'Shared Breath'), text: L('+1 PV à un allié et +1 PV au Cœur', '+1 HP to an ally and +1 HP to your Heart'), cost: 2, target: 'ally', effects: [{ t: 'buffTarget', atk: 0, hp: 1 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
+  { id: 'de_sorya', faction: 'demons', hidden: true, name: L('Soran', 'Soran'), title: L('La Bête des fosses', 'The Beast of the Pits'),
+    power: { name: L('Ration de guerre', 'War Ration'), text: L('+1 ATQ à un allié, puis pioche une carte', '+1 ATK to an ally, then draw a card'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 0 }, { t: 'draw', n: 1 }], fx: 'rage' } },
+  { id: 'fe_brume', faction: 'fees', hidden: true, name: L('Brume', 'Mist'), title: L('Mortelle devenue fée', 'Mortal Turned Fairy'), power: { name: L('Voile de brume', 'Veil of Mist'), text: L('−1 ATQ à une créature ennemie et +1 PV au Cœur', '−1 ATK to an enemy creature and +1 HP to your Heart'), cost: 2, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 1 }, { t: 'healHeart', n: 1 }], fx: 'curse' } },
+  { id: 'sa_tlaxi', faction: 'sauriens', hidden: true, name: L('Tlaxi', 'Tlaxi'), title: L('Enfant de braise', 'Child of Embers'), power: { name: L('Chaleur nouvelle', 'New Warmth'), text: L('+1/+1 à un allié et +1 PV au Cœur', '+1/+1 to an ally and +1 HP to your Heart'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 1 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
+  { id: 'dr_braise', faction: 'dragons', hidden: true, name: L('Braise', 'Ember'), title: L('Dernier dragonneau', 'Last Hatchling'), power: { name: L('Première flamme', 'First Flame'), text: L('+1 ATQ à un allié, puis pioche une carte', '+1 ATK to an ally, then draw a card'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 0 }, { t: 'draw', n: 1 }], fx: 'rage' } },
+  { id: 'pi_malo', faction: 'pirates', hidden: true, name: L('Malo l’Étale', 'Malo Slackwater'), title: L('Navigateur de Port-Franc', 'Navigator of Freeport'),
+    power: { name: L('Passage en force', 'Forced Passage'), text: L('Pioche une carte et inflige 1 dégât au Cœur ennemi', 'Draw a card and deal 1 damage to the enemy Heart'), cost: 3, target: 'none', effects: [{ t: 'draw', n: 1 }, { t: 'hurtHeart', n: 1 }], fx: 'shot' } }];
 
 /** Boss final secret de la campagne (après les 18 héros) : deck mêlant les six peuples. Hors des listes de choix
  *  (HEROES, HEROES_OF) ; sa « faction » (démons) sert au moteur pour ses Gardes et au décor. */
@@ -96,7 +103,16 @@ export const ZYRATHIEL: Hero = { id: 'dr_zyrathiel', faction: 'dragons', name: L
 
 export const THAROK: Hero = { id: 'de_tharok', faction: 'demons', name: L('Tharok', 'Tharok'), title: L('La Chose sous la montagne', 'The Thing Beneath the Mountain'), power: { name: L('Faim des profondeurs', 'Hunger of the Deep'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'curse' } };
 
-export const HERO_BY_ID: Record<string, Hero> = Object.fromEntries([...HEROES, ...HIDDEN_HEROES, BOSS, BOSS2, VARN, PALADIN, ARCHIMAGE, ZYRATHIEL, THAROK].map((h) => [h.id, h]));
+export const ORREN: Hero = { id: 'h_marechal_cendre', faction: 'humains', name: L('Maréchal Orren', 'Marshal Orren'), title: L('Maréchal de la Citadelle du jour', 'Marshal of the Daylight Citadel'),
+  power: { name: L('Serrez les rangs', 'Close Ranks'), text: L('+1/+1 à toutes les créatures alliées', '+1/+1 to all allied creatures'), cost: 5, target: 'none', effects: [{ t: 'buffAllies', atk: 1, hp: 1 }], fx: 'bless' } };
+
+export const LEVIATHAN: Hero = { id: 'sa_leviathan', faction: 'sauriens', name: L('Le Léviathan', 'The Leviathan'), title: L('Serpent des marées', 'Serpent of the Tides'),
+  power: { name: L('Remous venimeux', 'Venomous Undertow'), text: L('1 dégât et Venin à une créature ennemie', 'Deal 1 damage to an enemy creature and poison it'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 1 }, { t: 'poisonTarget' }], fx: 'curse' } };
+
+export const FOSSOYEUR: Hero = { id: 'sq_fossoyeur', faction: 'squelettes', name: L('Le Fossoyeur', 'The Gravedigger'), title: L('Creuseur de la tombe royale', 'Digger of the Royal Grave'), power: { name: L('Dernière pelletée', 'Final Shovelful'), text: L('−2 ATQ à une créature ennemie', '−2 ATK to an enemy creature'), cost: 2, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 2 }], fx: 'curse' } };
+export const TZALOK: Hero = { id: 'sa_tzalok', faction: 'sauriens', name: L('Tzalok', 'Tzalok'), title: L('Le dieu-volcan', 'The Volcano God'), power: { name: L('Pluie de braises', 'Rain of Embers'), text: L('1 dégât à toutes les créatures ennemies', '1 damage to all enemy creatures'), cost: 5, target: 'none', effects: [{ t: 'hitAllEnemies', n: 1 }], fx: 'summon' } };
+
+export const HERO_BY_ID: Record<string, Hero> = Object.fromEntries([...HEROES, ...HIDDEN_HEROES, BOSS, BOSS2, VARN, PALADIN, ARCHIMAGE, ZYRATHIEL, THAROK, ORREN, LEVIATHAN, FOSSOYEUR, TZALOK].map((h) => [h.id, h]));
 export const HEROES_OF = (f: Faction) => HEROES.filter((h) => h.faction === f);
 
 /** Héros proposés au joueur, y compris les silhouettes encore verrouillées. */

@@ -14,7 +14,7 @@ export type ScalingCond =
   | { c: 'allyTag'; tag: string }       // par AUTRE allié sur le plateau portant le tag
   | { c: 'allies' }                     // par AUTRE allié sur le plateau
   | { c: 'enemies' }                    // par créature ennemie sur le plateau
-  | { c: 'dead' }                       // par créature alliée morte depuis le début de la partie
+  | { c: 'dead' }                       // par créature alliée morte depuis que la carte est arrivée en main
   | { c: 'alone' }                      // fixe : aucun autre allié
   | { c: 'full' }                       // fixe : le plateau allié est plein
   | { c: 'day' }                        // fixe : pendant le Jour
@@ -119,6 +119,8 @@ export interface Creature {
   wokePhase?: number;
   /** PV « prêtés » par le cycle Jour / Nuit pour ne pas mourir au changement : repris au changement suivant. */
   cycleDebt?: number;
+  /** Valeur de `dead` quand elle est arrivée en main : seuls les alliés morts depuis comptent pour son bonus. */
+  deadBase?: number;
 }
 
 export interface Player {
@@ -146,6 +148,8 @@ export interface Player {
   maxHeart?: number;
   manaCap?: number;
   dead: number;
+  /** Cartes en main dont le bonus compte les alliés morts : valeur de `dead` à l'arrivée de chaque exemplaire en main. */
+  deadMarks?: Record<string, number[]>;
   played: number;
   /** Défausse : cartes mortes (créatures du deck) et sorts joués, dans l'ordre (la dernière à la fin). */
   grave: string[];
@@ -167,7 +171,7 @@ export interface GameState {
 }
 
 export type Action =
-  | { type: 'play'; handIdx: number; row?: 0 | 1; slot?: number; push?: -1 | 1 | 'v'; target?: { idx: number } } // créature : emplacement libre choisi
+  | { type: 'play'; handIdx: number; row?: 0 | 1; slot?: number; push?: -1 | 1 | 'v'; target?: { idx: number; idx2?: number } } // créature : emplacement libre choisi ; sort à deux effets ciblés : idx2 = cible du 2e
   | { type: 'move'; idx: number; row: 0 | 1; slot: number }                // déplacer une créature vers un emplacement libre (gratuit, 1×/tour)
   | { type: 'recall'; idx: number }                                        // rappeler une créature en main (1 Lueur)
   | { type: 'supply' }

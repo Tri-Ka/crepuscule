@@ -13,7 +13,7 @@ export const CONFIG = {
   ROW_SIZE: env('ROW', 3),                       // emplacements par ligne (2 lignes : 1re ligne devant, 2e derrière)
   get BOARD_SIZE() { return 2 * this.ROW_SIZE; }, // créatures maximum par joueur (invocations comprises)
   RECALL_COST: env('RECALL', 1),                 // Lueur pour rappeler une créature en main
-  SUPPLY_COST: env('SUPPLY', 2),                 // Lueur pour piocher 1 carte (Ravitaillement, 1×/tour)
+  SUPPLY_COST: env('SUPPLY', 2),                 // Lueur pour piocher 1 carte (Ravitaillement, autant de fois qu'on peut payer)
   RANGED_SAFE: env('RANGED_SAFE', 1),            // 1 : les attaques à distance ne subissent pas de riposte
   GUARDS: env('GUARDS', 1),                      // 1 : chaque joueur commence avec une rangée de Gardes 1/1 en 1re ligne
   HEART_SHIELD: env('HEART_SHIELD', 1),          // 1 : le héros est attaquable par une brèche (colonne vide sur les 2 lignes)

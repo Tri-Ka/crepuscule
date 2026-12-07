@@ -1,3 +1,13 @@
+import { RARITY_PIOCHE_HUMAINS } from './humains-pioche.ts';
+import { RARITY_PIOCHE_ORCS } from './orcs-pioche.ts';
+import { RARITY_PIOCHE_SQUELETTES } from './squelettes-pioche.ts';
+import { RARITY_PIOCHE_ELFES } from './elfes-pioche.ts';
+import { RARITY_PIOCHE_NAINS } from './nains-pioche.ts';
+import { RARITY_PIOCHE_DEMONS } from './demons-pioche.ts';
+import { RARITY_PIOCHE_FEES } from './fees-pioche.ts';
+import { RARITY_PIOCHE_SAURIENS } from './sauriens-pioche.ts';
+import { RARITY_PIOCHE_PIRATES } from './pirates-pioche.ts';
+import { RARITY_PIOCHE_DRAGONS } from './dragons-pioche.ts';
 // Raretés (3 niveaux : classique, rare, légendaire) et cartes de base. Les cartes de base (20 par faction) sont débloquées d'office, en 2 exemplaires ;
 // les autres s'obtiennent dans les packs. Exemplaires par deck : classiques : autant qu'on en possède ; rares : 2 ; légendaires : 1.
 
@@ -105,6 +115,7 @@ Object.assign(R, RARITY_HUMAINS4, RARITY_ORCS4, RARITY_SQUELETTES4, RARITY_ELFES
 Object.assign(R, RARITY_FEES, RARITY_SAURIENS, RARITY_PIRATES, RARITY_DRAGONS);
 // extension « 5 » (50 cartes de plus par faction)
 Object.assign(R, RARITY_HUMAINS5, RARITY_ORCS5, RARITY_SQUELETTES5, RARITY_ELFES5, RARITY_NAINS5, RARITY_DEMONS5, RARITY_FEES2, RARITY_SAURIENS2, RARITY_PIRATES2, RARITY_DRAGONS2);
+Object.assign(R, RARITY_PIOCHE_HUMAINS, RARITY_PIOCHE_ORCS, RARITY_PIOCHE_SQUELETTES, RARITY_PIOCHE_ELFES, RARITY_PIOCHE_NAINS, RARITY_PIOCHE_DEMONS, RARITY_PIOCHE_FEES, RARITY_PIOCHE_SAURIENS, RARITY_PIOCHE_PIRATES, RARITY_PIOCHE_DRAGONS);
 // cartes exclusives du mode Défi
 Object.assign(R, RARITY_DEFIS);
 

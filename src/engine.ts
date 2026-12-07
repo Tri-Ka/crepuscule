@@ -42,6 +42,8 @@ export function shuffle<T>(arr: T[], rng: Rng): T[] {
   return a;
 }
 
+/** Créature qu'on peut rappeler dans sa main : les cartes de collection, et les gardes posés en début de partie. */
+export const recallable = (id: string) => { const c = card(id); return c.collectible || (c.tags ?? []).includes('garde'); };
 export const card = (id: string): Card => {
   const c = CARD_BY_ID[id];
   if (!c) throw new Error(`Carte inconnue: ${id}`);
@@ -95,6 +97,7 @@ export function newGame(deckA: string[], deckB: string[], rng: Rng, heroes: [str
   }
   g.players[1].maxMana = CONFIG.SECOND_PLAYER_MANA; // compensation du 2e joueur (0 par défaut)
   beginTurn(g, CONFIG.FIRST_DRAW === 1); // le 1er joueur pioche aussi à son 1er tour (FIRST_DRAW=0 pour l'en priver)
+  syncDeadMarks(g);
   return g;
 }
 
@@ -107,6 +110,7 @@ export function mulligan(g: GameState, side: Side, handIdxs: number[], rng: Rng)
   for (let k = 0; k < back.length && p.deck.length; k++) drawn.push(p.deck.pop()!);
   p.deck = shuffle([...p.deck, ...back], rng);
   p.hand.push(...drawn);
+  syncDeadMarks(g);
   if (back.length) log(L(`J${side + 1} remplace ${back.length} carte${back.length > 1 ? 's' : ''}`, `J${side + 1} swaps ${back.length} card${back.length > 1 ? 's' : ''}`));
 }
 
@@ -229,7 +233,7 @@ export function statsOf(g: GameState, side: Side, c: Creature): Stats {
         case 'allyTag': mult = me.board.filter((x) => x !== c && hasTag(x, w.tag)).length; break;
         case 'allies': mult = others; break;
         case 'enemies': mult = foe.board.length; break;
-        case 'dead': mult = me.dead; break;
+        case 'dead': mult = me.dead - (c.deadBase ?? 0); break;
         case 'alone': mult = others === 0 ? 1 : 0; break;
         case 'full': mult = me.board.length >= CONFIG.BOARD_SIZE ? 1 : 0; break;
         case 'heartLE': mult = me.heart <= w.n ? 1 : 0; break;
@@ -247,7 +251,7 @@ export function statsOf(g: GameState, side: Side, c: Creature): Stats {
 
 /** Valeurs d'une carte encore en main, si on la posait maintenant : bonus qui ne dépendent pas de l'emplacement
  *  (morts, alliés, ennemis, jour / nuit, Cœur…). Les bonus liés à la place (ligne, voisins) ne sont pas comptés. */
-export function handStats(g: GameState, side: Side, cardId: string) {
+export function handStats(g: GameState, side: Side, cardId: string, copy = 0) {
   const me = g.players[side], foe = g.players[other(side)], def = card(cardId);
   let atk = def.atk, hp = def.hp;
   for (const sc of def.scaling) {
@@ -257,7 +261,7 @@ export function handStats(g: GameState, side: Side, cardId: string) {
       case 'allyTag': mult = me.board.filter((x) => card(x.cardId).tags.includes(w.tag)).length; break;
       case 'allies': mult = me.board.length; break;
       case 'enemies': mult = foe.board.length; break;
-      case 'dead': mult = me.dead; break;
+      case 'dead': mult = me.dead - (me.deadMarks?.[cardId]?.[copy] ?? me.deadMarks?.[cardId]?.[0] ?? me.dead); break;
       case 'alone': mult = me.board.length === 0 ? 1 : 0; break;
       case 'heartLE': mult = me.heart <= w.n ? 1 : 0; break;
       case 'day': mult = isDay(g) || ev(g, 'e_eclipse') ? 1 : 0; break;
@@ -340,6 +344,10 @@ export const isRanged = (c: Creature) => card(c.cardId).tags.some((t) => RANGED_
 export const RANGED_TAGS = ['archer', 'mage', 'chaman', 'lanceur', 'sorcier', 'druide', 'arbaletrier', 'artilleur', 'runiste', 'demoniste', 'fee', 'cracheur', 'canonnier', 'mousquetaire', 'dragonnier'];
 
 /** Contexte d'un effet : `self` = créature source (peut être déjà morte : sa ligne et son emplacement restent connus), `target` = cible d'un sort. */
+/** Effets qui portent sur la cible choisie d'un sort. */
+export const TARGETED = new Set(['hitTarget', 'killTargetIfHpLE', 'buffTarget', 'healTarget', 'armorTarget', 'poisonTarget', 'weakenTarget', 'sleepTarget', 'bounceTarget']);
+/** Sort à deux effets ciblés : le joueur choisit une cible pour chacun. */
+export const twoTargets = (c: Card) => c.kind !== 'creature' && c.target !== 'none' && c.onPlay.filter((e) => TARGETED.has(e.t)).length >= 2;
 interface Ctx {
   self?: Creature;
   target?: Creature;
@@ -351,6 +359,20 @@ interface Ctx {
 export const AIMED_EFFECTS = new Set(['hitEnemy', 'poisonEnemy', 'sleepEnemy', 'bounceEnemy']);
 export const isAimed = (c: Card) => c.kind === 'creature' && c.onPlay.some((e) => AIMED_EFFECTS.has(e.t));
 
+/** Carte dont un bonus compte les alliés morts. */
+const countsDead = (id: string) => card(id).scaling.some((sc) => sc.when.c === 'dead');
+/** Note, pour chaque exemplaire arrivé en main d'une carte qui compte les morts, combien d'alliés étaient déjà morts :
+ *  seuls ceux qui tombent ensuite comptent (sinon une telle carte, piochée tard, arrive démesurée). */
+export function syncDeadMarks(g: GameState) {
+  for (const p of g.players) {
+    const n: Record<string, number> = {};
+    for (const id of p.hand) if (countsDead(id)) n[id] = (n[id] ?? 0) + 1;
+    const old = p.deadMarks ?? {}, marks: Record<string, number[]> = {};
+    for (const id in n) { const m = (old[id] ?? []).slice(0, n[id]); while (m.length < n[id]) m.push(p.dead); marks[id] = m; }
+    if (Object.keys(marks).length || p.deadMarks) p.deadMarks = marks;
+  }
+}
+
 /** Invoque à côté de la source : emplacement libre le plus proche dans sa ligne, sinon dans l'autre ligne. */
 function summonNear(g: GameState, side: Side, cardId: string, near?: Creature): boolean {
   const p = g.players[side];
@@ -359,7 +381,9 @@ function summonNear(g: GameState, side: Side, cardId: string, near?: Creature): 
   const row = near?.row ?? 0, slot = near?.slot ?? 0;
   free.sort((a, b) => (a.row !== row ? 10 : 0) - (b.row !== row ? 10 : 0) || Math.abs(a.slot - slot) - Math.abs(b.slot - slot) || b.slot - a.slot);
   const at = free[0];
-  p.board.push(makeCreature(g, cardId, at.row, at.slot));
+  const nc = makeCreature(g, cardId, at.row, at.slot);
+  if (countsDead(cardId)) nc.deadBase = p.dead;
+  p.board.push(nc);
   sortBoard(p);
   log(L(`  ${card(cardId).name} est invoqué(e) (J${side + 1})`, `  ${card(cardId).name} is summoned (J${side + 1})`));
   return true;
@@ -565,6 +589,14 @@ function cycleAsleep(g: GameState, c: Creature): boolean {
   return !!def.sleeps && (def.sleeps === 'day' ? isDay(g) : !isDay(g)) && !ev(g, 'e_eclipse') && c.wokePhase !== Math.floor(g.turn / 2);
 }
 
+/** Peut changer d'emplacement ce tour-ci : ni déjà utilisée ou déplacée, ni endormie (sommeil, cycle, ou tout juste
+ *  arrivée sans Raid / Charge : les « zzz »). */
+export function canMove(g: GameState, c: Creature): boolean {
+  const def = card(c.cardId);
+  const fresh = c.summonedTurn === g.turn && !def.keywords.includes('raid') && !ev(g, 'e_charge');
+  return !c.attacked && c.movedTurn !== g.turn && !fresh && !isAsleep(g, c);
+}
+
 export function isReady(g: GameState, c: Creature, side: Side = g.active): boolean {
   const def = card(c.cardId);
   // 2e ligne : un tireur attaque d'où il est ; un combattant au corps à corps seulement si l'emplacement devant lui est libre
@@ -639,7 +671,7 @@ export function legalActions(g: GameState, withRepositioning = true): Action[] {
       b.forEach((_, idx) => out.push({ type: 'play', handIdx, target: { idx } }));
     }
   });
-  if (!me.supplied && me.deck.length && me.mana >= supplyCost(g)) out.push({ type: 'supply' });
+  if (me.deck.length && me.mana >= supplyCost(g)) out.push({ type: 'supply' });
   {
     const pw = heroOf(me).power;
     if (!me.powered && me.mana >= pw.cost) {
@@ -654,8 +686,8 @@ export function legalActions(g: GameState, withRepositioning = true): Action[] {
   if (withRepositioning) {
     const free = freeSlots(me);
     me.board.forEach((c, idx) => {
-      if (c.movedTurn !== g.turn && !c.attacked) for (const f of free) out.push({ type: 'move', idx, row: f.row, slot: f.slot });
-      if (me.mana >= CONFIG.RECALL_COST && card(c.cardId).collectible) out.push({ type: 'recall', idx });
+      if (canMove(g, c)) for (const f of free) out.push({ type: 'move', idx, row: f.row, slot: f.slot });
+      if (me.mana >= CONFIG.RECALL_COST && recallable(c.cardId)) out.push({ type: 'recall', idx });
     });
   }
   out.push({ type: 'endTurn' });
@@ -737,6 +769,7 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
   // Lueur insuffisante, ou créature rappelée ce tour-ci (sinon rappel + rejeu immédiat effacerait poison, sommeil…)
   const id0 = me.hand[action.handIdx];
   if (id0 === undefined || costOf(g, id0) > me.mana || me.recalled.includes(id0)) throw new Error(`coup refusé : ${id0 ?? '?'}`);
+  const copy = me.hand.slice(0, action.handIdx).filter((x) => x === id0).length;   // quel exemplaire (bonus « morts depuis la pioche »)
   const id = me.hand.splice(action.handIdx, 1)[0];
   const c = card(id);
   me.mana -= costOf(g, id);
@@ -753,6 +786,7 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
     if (to !== null) { const occ = me.board.find((x) => x.row === row && x.slot === slot)!; occ.slot = to; log(L(`  ${card(occ.cardId).name} se décale`, `  ${card(occ.cardId).name} shifts over`)); }
     else if (!slotFree(me, row, slot)) { const f = freeSlots(me)[0]; if (!f) throw new Error('plateau plein'); row = f.row; slot = f.slot; }
     const nc = makeCreature(g, id, row, slot);
+    if (countsDead(id)) nc.deadBase = me.deadMarks?.[id]?.splice(copy, 1)[0] ?? me.dead;
     const wi = me.wounds?.findIndex((w) => w.id === id) ?? -1;
     if (wi >= 0) {
       const w = me.wounds!.splice(wi, 1)[0];
@@ -765,8 +799,12 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
     const aim = action.target ? foe.board[action.target.idx] : undefined;   // cible choisie (index du plateau ennemi)
     for (const e of c.onPlay) runEffect(g, side, e, { self: nc, aim });
   } else {
-    const target = action.target ? (c.target === 'enemy' ? foe : me).board[action.target.idx] : undefined;
-    for (const e of c.onPlay) runEffect(g, side, e, { target });
+    const b = (c.target === 'enemy' ? foe : me).board;
+    const target = action.target ? b[action.target.idx] : undefined;
+    // deux effets ciblés : le joueur peut choisir une 2e cible pour le 2e (sinon, la même) ; cibles fixées avant les effets
+    const target2 = action.target?.idx2 !== undefined ? b[action.target.idx2] ?? target : target;
+    let nT = 0;
+    for (const e of c.onPlay) runEffect(g, side, e, { target: TARGETED.has(e.t) && nT++ >= 1 ? target2 : target });
     (me.grave ??= []).push(id);
   }
   cleanup(g);
@@ -797,7 +835,7 @@ export function applyAction(g: GameState, action: Action) {
     case 'move': {
       const p = g.players[g.active];
       const c = p.board[action.idx];
-      if (!c || c.movedTurn === g.turn || c.attacked || !slotFree(p, action.row, action.slot)) break;
+      if (!c || !canMove(g, c) || !slotFree(p, action.row, action.slot)) break;
       c.row = action.row; c.slot = action.slot; c.movedTurn = g.turn; c.attacked = true;
       sortBoard(p);
       log(L(`J${g.active + 1} déplace ${card(c.cardId).name} en ${action.row === 0 ? '1re' : '2e'} ligne`, `J${g.active + 1} moves ${card(c.cardId).name} to the ${action.row === 0 ? 'front' : 'back'} row`));
@@ -806,7 +844,7 @@ export function applyAction(g: GameState, action: Action) {
     case 'recall': {
       const p = g.players[g.active];
       const c = p.board[action.idx];
-      if (!c || p.mana < CONFIG.RECALL_COST || !card(c.cardId).collectible) break;
+      if (!c || p.mana < CONFIG.RECALL_COST || !recallable(c.cardId)) break;
       p.mana -= CONFIG.RECALL_COST;
       p.board.splice(action.idx, 1);
       p.hand.push(c.cardId);
@@ -820,7 +858,7 @@ export function applyAction(g: GameState, action: Action) {
     case 'supply': {
       const p = g.players[g.active];
       const cost = supplyCost(g);
-      if (p.supplied || p.mana < cost || !p.deck.length) break;
+      if (p.mana < cost || !p.deck.length) break;   // autant de fois qu'on a de quoi payer
       p.mana -= cost;
       p.supplied = true;
       draw(g, g.active, 1);
@@ -846,6 +884,7 @@ export function applyAction(g: GameState, action: Action) {
       finishTurn(g);
       break;
   }
+  syncDeadMarks(g);
 }
 
 export function boardPower(g: GameState, side: Side): number {

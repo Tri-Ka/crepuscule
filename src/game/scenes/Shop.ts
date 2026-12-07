@@ -222,8 +222,8 @@ export class ShopScene extends Phaser.Scene {
     await tween(this, { targets: pack, y: cy, alpha: 1, duration: 420, ease: 'Back.out' });
     // le pack tremble de plus en plus, la lueur de la meilleure rareté monte
     this.tweens.add({ targets: glow, alpha: 0.8, duration: 1100 });
+    sfx('paquet_plastique');   // l'emballage plastique du booster qui crisse pendant les secousses (0,6 s)
     for (let k = 0; k < 6; k++) {
-      sfx(k % 2 ? 'swing' : 'draw');
       await tween(this, { targets: pack, angle: k % 2 ? 6 + k : -6 - k, scale: pack.scale * 1.03, duration: 90 - k * 6, ease: 'Sine.inOut' });
     }
     pack.setAngle(0);
@@ -237,7 +237,7 @@ export class ShopScene extends Phaser.Scene {
     sfx('dechirure');
     // la déchirure avance : la bande se soulève par la gauche, des bouts de papier et de la lumière s'échappent de la fente
     const tear = { k: 0 };
-    await tween(this, { targets: tear, k: 1, duration: 520, ease: 'Sine.inOut', onUpdate: () => {
+    await tween(this, { targets: tear, k: 1, duration: 850, ease: 'Sine.inOut', onUpdate: () => {   // calée sur le son de déchirure (0,85 s)
       strip.setAngle(14 * tear.k);
       rip.setX(cx - dw / 2 + dw * tear.k);
       if (Math.random() < 0.6) sparks(this, rip.x, lineY, Math.random() < 0.5 ? 0xf4ead2 : RARITY_COLOR[best], 2, 260);

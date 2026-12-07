@@ -1,7 +1,8 @@
-// Quêtes du jour : 3 petits objectifs et 1 hardcore, renouvelés chaque jour (minuit, heure locale), récompensés en gemmes.
+// Quêtes du jour : 7 objectifs et 3 hardcore, renouvelés chaque jour (minuit, heure locale), récompensés en gemmes.
 // Quêtes de la semaine : 7 objectifs et 3 hardcore, renouvelés chaque lundi.
 // Les hardcore ne progressent pas contre les héros faciles de la campagne (niveaux 0 et 1), ni en défi.
 // Sauvegardées avec la collection (donc synchronisées avec le compte). Une quête peut être changée une fois par jour.
+// Mêmes quêtes pour tous les joueurs : le tirage dépend seulement de la date (jour, lundi de la semaine), pas du hasard.
 
 import { FACTIONS } from '../factions.ts';
 import { L } from '../i18n.ts';
@@ -14,24 +15,24 @@ export type QuestKind = 'win' | 'play' | 'winFaction' | 'creatures' | 'spells' |
   | 'winStreak' | 'winFlawless' | 'winFast' | 'winClutch' | 'winOnline';
 /** hard : quête « hardcore » (objectif difficile, grosse récompense). */
 export interface Quest { k: QuestKind; f?: Faction; goal: number; gems: number; prog: number; claimed?: boolean; hard?: boolean }
-export interface QuestDay { day: string; list: Quest[]; rerolled?: boolean }
+export interface QuestDay { day: string; list: Quest[]; rerolled?: boolean; /** tirage commun (selon la date) */ v?: number }
 /** Quêtes de la semaine (lundi → dimanche) : week = date du lundi. */
-export interface QuestWeek { week: string; list: Quest[] }
+export interface QuestWeek { week: string; list: Quest[]; v?: number }
 
 type Tpl = { goal: number; gems: number };
-/** Modèles du jour : objectif et récompense. */
+/** Modèles du jour (7 par jour) : objectif et récompense. */
 const POOL: Partial<Record<QuestKind, Tpl>> = {
-  win: { goal: 2, gems: 50 },
-  play: { goal: 3, gems: 40 },
-  winFaction: { goal: 1, gems: 60 },
-  creatures: { goal: 12, gems: 40 },
-  spells: { goal: 6, gems: 40 },
-  heart: { goal: 15, gems: 40 },
-  kills: { goal: 15, gems: 50 },
-  power: { goal: 5, gems: 40 },
+  win: { goal: 3, gems: 50 },
+  play: { goal: 5, gems: 40 },
+  winFaction: { goal: 2, gems: 60 },
+  creatures: { goal: 20, gems: 40 },
+  spells: { goal: 10, gems: 40 },
+  heart: { goal: 25, gems: 40 },
+  kills: { goal: 25, gems: 50 },
+  power: { goal: 8, gems: 40 },
   online: { goal: 1, gems: 60 },
 };
-/** Quête hardcore du jour (une par jour). */
+/** Quêtes hardcore du jour (3 par jour). */
 const HARD_DAY: Partial<Record<QuestKind, Tpl>> = {
   winStreak: { goal: 5, gems: 150 },     // 5 victoires d'affilée (une défaite remet à zéro)
   winFlawless: { goal: 2, gems: 150 },   // gagner sans perdre un seul PV de Cœur
@@ -76,33 +77,53 @@ const monday = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.get
 const weekKey = () => dayKey(monday());
 /** Temps jusqu'au prochain lundi minuit (nouvelles quêtes de la semaine). */
 export function msToNextWeek() { const m = monday(); return new Date(m.getFullYear(), m.getMonth(), m.getDate() + 7).getTime() - Date.now(); }
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+/** Version du tirage commun : une sauvegarde d'une autre version est retirée (progression gardée si la quête est la même). */
+const DRAW_V = 2;   // 2 : 10 quêtes du jour (7 + 3 hardcore)
+/** Hasard reproductible : la même graine (la date) donne la même suite chez tous les joueurs. */
+function seeded(seed: string): () => number {
+  let h = 1779033703 ^ seed.length;
+  for (let i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  let a = h >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 
-function make(k: QuestKind, t: Tpl, hard = false): Quest {
+function make(k: QuestKind, t: Tpl, rnd: () => number, hard = false): Quest {
   const q: Quest = { k, goal: t.goal, gems: t.gems, prog: 0 };
   if (hard) q.hard = true;
-  if (k === 'winFaction') q.f = pick(FACTIONS).id as Faction;
+  if (k === 'winFaction') q.f = FACTIONS[Math.floor(rnd() * FACTIONS.length)].id as Faction;
   return q;
 }
 
 /** Tirage de n quêtes de genres différents (la partie en ligne, rarement : il faut un ami disponible). */
-function draw(pool: Partial<Record<QuestKind, Tpl>>, n: number, avoid: QuestKind[] = [], hard = false): Quest[] {
-  const kinds = (Object.keys(pool) as QuestKind[]).filter((k) => !avoid.includes(k) && ((k !== 'online' && k !== 'winOnline') || Math.random() < 0.25));
+function draw(pool: Partial<Record<QuestKind, Tpl>>, n: number, rnd: () => number, avoid: QuestKind[] = [], hard = false): Quest[] {
+  const kinds = (Object.keys(pool) as QuestKind[]).filter((k) => !avoid.includes(k) && ((k !== 'online' && k !== 'winOnline') || rnd() < 0.25));
   const out: Quest[] = [];
-  while (out.length < n && kinds.length) { const k = kinds.splice(Math.floor(Math.random() * kinds.length), 1)[0]; out.push(make(k, pool[k]!, hard)); }
+  while (out.length < n && kinds.length) { const k = kinds.splice(Math.floor(rnd() * kinds.length), 1)[0]; out.push(make(k, pool[k]!, rnd, hard)); }
   return out;
 }
 
-/** Quêtes du jour (tirées au premier appel de la journée) : 3 normales et 1 hardcore. */
+const same = (a: Quest, b: Quest) => a.k === b.k && a.f === b.f && !!a.hard === !!b.hard;
+/** Passage au tirage commun en cours de journée/semaine : la progression d'une quête identique est gardée. */
+function carry(fresh: Quest[], old: Quest[] | undefined) {
+  const left = [...(old ?? [])];
+  for (const q of fresh) {
+    const i = left.findIndex((o) => same(o, q));
+    if (i < 0) continue;
+    const o = left.splice(i, 1)[0];
+    q.prog = Math.min(q.goal, o.prog); if (o.claimed) { q.claimed = true; q.prog = q.goal; }   // déjà encaissée : barre pleine
+  }
+}
+
+/** Quêtes du jour (tirées au premier appel de la journée) : 7 normales et 3 hardcore. */
 export function quests(): QuestDay {
   const today = dayKey();
-  if (collection.quests?.day !== today) {
-    const list = draw(POOL, 3);
-    list.push(...draw(HARD_DAY, 1, list.map((q) => q.k), true));
-    collection.quests = { day: today, list }; saveCollection();
-  } else if (!collection.quests.list.some((q) => q.hard)) {
-    // quêtes du jour tirées avant l'arrivée des quêtes hardcore : on ajoute la hardcore
-    collection.quests.list.push(...draw(HARD_DAY, 1, collection.quests.list.map((q) => q.k), true)); saveCollection();
+  if (collection.quests?.day !== today || collection.quests.v !== DRAW_V) {
+    const rnd = seeded(`jour:${today}`);
+    const list = draw(POOL, 7, rnd);
+    list.push(...draw(HARD_DAY, 3, rnd, list.map((q) => q.k), true));
+    const prev = collection.quests?.day === today ? collection.quests : null;
+    if (prev) carry(list, prev.list);
+    collection.quests = { day: today, list, v: DRAW_V, ...(prev?.rerolled ? { rerolled: true } : {}) }; saveCollection();
   }
   upgrade(collection.quests.list, HARD_DAY);
   return collection.quests;
@@ -124,10 +145,12 @@ function upgrade(list: Quest[], pool: Partial<Record<QuestKind, Tpl>>) {
 /** Quêtes de la semaine (tirées au premier appel de la semaine) : 7 normales et 3 hardcore. */
 export function weekly(): QuestWeek {
   const wk = weekKey();
-  if (collection.weekly?.week !== wk) {
-    const list = draw(WEEK, 7);
-    list.push(...draw(HARD_WEEK, 3, [], true));
-    collection.weekly = { week: wk, list }; saveCollection();
+  if (collection.weekly?.week !== wk || collection.weekly.v !== DRAW_V) {
+    const rnd = seeded(`semaine:${wk}`);
+    const list = draw(WEEK, 7, rnd);
+    list.push(...draw(HARD_WEEK, 3, rnd, [], true));
+    if (collection.weekly?.week === wk) carry(list, collection.weekly.list);
+    collection.weekly = { week: wk, list, v: DRAW_V }; saveCollection();
   }
   upgrade(collection.weekly.list, HARD_WEEK);
   return collection.weekly;
@@ -203,7 +226,8 @@ export function claimQuest(i: number, week = false): number {
 export function rerollQuest(i: number): boolean {
   const d = quests(), q = d.list[i];
   if (!q || d.rerolled || q.prog > 0) return false;
-  const [nq] = draw(q.hard ? HARD_DAY : POOL, 1, d.list.map((x) => x.k), q.hard);
+  // remplaçante commune elle aussi : même jour, même case → même nouvelle quête pour tous
+  const [nq] = draw(q.hard ? HARD_DAY : POOL, 1, seeded(`jour:${d.day}:change:${i}`), d.list.filter((x) => !!x.hard === !!q.hard).map((x) => x.k), q.hard);   // évite les genres déjà là dans sa catégorie
   if (!nq) return false;
   d.list[i] = nq; d.rerolled = true;
   saveCollection();
