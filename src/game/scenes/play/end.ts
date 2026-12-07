@@ -30,9 +30,11 @@ import { openBattleLog } from '../../battle-log.ts';
 import { winChallenge } from '../../challenges.ts';
 import { NARRATOR, campOf, endLine, epilogueOf, foeOf, isBossId, winAgainst, type Line } from '../../campaign.ts';
 import { dialogue } from '../../dialogue.ts';
+import { resultOf } from '../../stats-core.ts';
 import { recordGame } from '../../stats.ts';
 import { gainedSince } from '../../achievements.ts';
-import { bump, bumpEnd, setHardOk } from '../../quests.ts';
+import { endTally } from '../../game-tally.ts';
+import { bumpGameEnd, refreshQuestsFromServer, setHardOk } from '../../quests.ts';
 import { state } from '../../state.ts';
 import { button, fit, flyGems, fx, H, modalOut, panel, shake, sparks, text, W } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
@@ -116,35 +118,12 @@ export const endMethods = {
         else if (claim && !this.online) this.claimEndReward(claim, packs, card);
         // quêtes du jour : parties jouées / gagnées (pas le tutoriel)
         if (!this.tuto) {
-            const f = heroOf(g.players[this.me]).faction;
-            const quit = !won && g.endReason === 'abandon'; // capituler ne compte pas comme une partie jouée (quête)
-            const me = g.players[this.me];
+            const end = endTally(g, this.me, this.vsHuman());
             setHardOk(this.hardFoe());
-            const done = [
-                ...(quit ? [] : bump('play')),
-                ...(won ? [...bump('win'), ...bump('winFaction', 1, f)] : []),
-                ...(this.vsHuman() ? bump('online') : []),
-                ...(this.vsHuman() && won ? bump('winOnline') : []),
-                ...(quit && !won
-                    ? bumpEnd({ won: false, heart: 0, heartMax: CONFIG.HEART, turns: 0, byHeart: false })
-                    : bumpEnd({
-                          won,
-                          heart: me.heart,
-                          heartMax: CONFIG.HEART,
-                          turns: Math.ceil(g.turn / 2),
-                          byHeart: g.endReason === 'cœur',
-                      })),
-            ];
-            recordGame({
-                result: draw ? 'égalité' : won ? 'victoire' : 'défaite',
-                faction: f,
-                hero: me.hero,
-                online: this.vsHuman(),
-                turns: Math.ceil(g.turn / 2),
-                heart: me.heart,
-                heartMax: CONFIG.HEART,
-                byHeart: g.endReason === 'cœur',
-            });
+            const done = bumpGameEnd(end);
+            // partie arbitrée par le serveur : il a compté les mêmes quêtes, sa version fait foi
+            if (this.online) void refreshQuestsFromServer();
+            recordGame(resultOf(end));
             const gained = gainedSince(this.badges0);
             for (const { badge, tier } of gained)
                 report('badge', { id: badge.id, name: badge.name, tier, single: badge.steps.length === 1 }); // journal du serveur

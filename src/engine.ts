@@ -44,9 +44,19 @@ export function shuffle<T>(arr: T[], rng: Rng): T[] {
 
 /** Créature qu'on peut rappeler dans sa main : les cartes de collection, et les gardes posés en début de partie. */
 export const recallable = (id: string) => { const c = card(id); return c.collectible || (c.tags ?? []).includes('garde'); };
+/** Carte que ce joueur ne voit pas (main ou pioche adverse en ligne : voir src/hidden.ts). */
+export const HIDDEN_CARD = '?';
+/** Ce que le moteur sait d'une carte cachée : rien (ni créature, ni effet). */
+const HIDDEN_DEF: Card = {
+  id: HIDDEN_CARD, name: '?', faction: 'humains', kind: 'spell', collectible: false, cost: 0, atk: 0, hp: 0,
+  tags: [], keywords: [], scaling: [], onPlay: [], onDeath: [], grow: [], target: 'none', text: '',
+};
 export const card = (id: string): Card => {
   const c = CARD_BY_ID[id];
-  if (!c) throw new Error(`Carte inconnue: ${id}`);
+  if (!c) {
+    if (id === HIDDEN_CARD) return HIDDEN_DEF;
+    throw new Error(`Carte inconnue: ${id}`);
+  }
   return c;
 };
 

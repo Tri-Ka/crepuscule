@@ -3,7 +3,7 @@
 // et tous les appelants partagent le même objet pour un même salon.
 
 import { mkdirSync } from 'node:fs';
-import { rm } from 'node:fs/promises';
+import { readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { readJsonFile, writeJsonFile } from './json-file.mjs';
 
@@ -52,6 +52,12 @@ export class JsonRoomRepo {
         if (this.#inMemory.get(code) === null) {
             this.#inMemory.delete(code);
         }
+    }
+
+    async codes() {
+        const files = await readdir(this.directory).catch(() => []);
+
+        return files.filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -'.json'.length));
     }
 
     #fileOf(code) {

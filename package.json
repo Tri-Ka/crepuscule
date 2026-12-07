@@ -12,7 +12,9 @@
     "play": "npm run build:web && node serve.mjs",
     "serve": "node serve.mjs",
     "format:server": "prettier --write \"server/**/*.mjs\"",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "node run-tests.mjs",
+    "format": "prettier --write \"server/**/*.mjs\" \"src/**/*.ts\" \"*.mjs\""
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

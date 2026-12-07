@@ -158,4 +158,6 @@ export function winStory(id: string) {
 }
 
 /** Le dernier chapitre gagné suffit, y compris pour une progression synchronisée antérieure. */
-export const heroUnlocked = (hero: Hero) => !hero.hidden || !!(STORIES[hero.faction]?.chapters.length && storyWon(STORIES[hero.faction]!.chapters.at(-1)!.id));
+export const heroUnlocked = (hero: Hero) => heroUnlockedBy(hero, storyWon);
+/** Même règle, avec « chapitre gagné ? » fourni par l'appelant (le serveur lit ses propres notes). */
+export const heroUnlockedBy = (hero: Hero, won: (id: string) => boolean) => !hero.hidden || !!(STORIES[hero.faction]?.chapters.length && won(STORIES[hero.faction]!.chapters.at(-1)!.id));

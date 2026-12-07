@@ -293,14 +293,13 @@
  },
  {
   "name": "quête",
-  "status": 200,
-  "gems": 40,
-  "pending": 0
+  "status": 400,
+  "error": "Récompense inconnue."
  },
  {
   "name": "quête 2e fois",
-  "status": 409,
-  "error": "Récompense déjà reçue."
+  "status": 400,
+  "error": "Récompense inconnue."
  },
  {
   "name": "quête inventée",
@@ -334,7 +333,7 @@
  },
  {
   "name": "porte-monnaie gardé",
-  "gems": 40
+  "gems": 0
  },
  {
   "name": "save campagne",
@@ -649,13 +648,10 @@
   "name": "profile",
   "status": 200,
   "body": {
-   "beaten": {
-    "h_soldat": "x"
-   },
+   "beaten": {},
    "challenges": {},
    "created": "<…>",
    "friends": 1,
-   "history": [],
    "journal": {
     "bestStreak": 0,
     "factionWins": {},
@@ -669,7 +665,29 @@
    "owned": "<…>",
    "pseudo": "Alice",
    "showcase": null,
-   "stats": null,
+   "stats": {
+    "bestStreak": 0,
+    "clutchWins": 0,
+    "creatures": 0,
+    "daily": 1,
+    "factionWins": {},
+    "fastWins": 0,
+    "flawless": 0,
+    "games": 0,
+    "heroWins": {},
+    "kills": 0,
+    "losses": 0,
+    "maxFriends": 1,
+    "maxGems": 0,
+    "onlineWins": 0,
+    "packs": 2,
+    "power": 0,
+    "quests": 0,
+    "sold": 0,
+    "spells": 0,
+    "streak": 0,
+    "wins": 0
+   },
    "stories": {},
    "title": null,
    "trophies": 0
@@ -855,7 +873,7 @@
    ],
    "preparing": null,
    "seat": "<…>",
-   "start": "<…>",
+   "state": "<partie>",
    "status": "playing",
    "trophies": null,
    "turnLeft": "<…>",
@@ -946,7 +964,7 @@
    ],
    "preparing": null,
    "seat": "<…>",
-   "start": "<…>",
+   "state": "<partie>",
    "status": "done",
    "trophies": {
     "capped": false,
@@ -1075,7 +1093,7 @@
      "email": "alice2@test.fr",
      "emailOk": false,
      "games": 0,
-     "gems": 40,
+     "gems": 0,
      "lastIp": "<…>",
      "lastSeen": "<…>",
      "pseudo": "Alice",
@@ -1215,7 +1233,6 @@
     "recover": 1,
     "recover_fail": 1,
     "register": 2,
-    "reward": 1,
     "save_repaired": 1,
     "secret": 1,
     "session": 4
@@ -1504,7 +1521,6 @@
    "session",
    "pack",
    "pack",
-   "reward",
    "session",
    "save_repaired",
    "session",

@@ -10,10 +10,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'no
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomDeck } from '../../src/sim.ts';
-import { mulberry32 } from '../../src/engine.ts';
 import { HEROES } from '../../src/heroes.ts';
-import { dayQuests } from '../../src/game/quests.ts';
+import { starterDeck } from './starter-deck.mjs';
+import { dayQuests } from '../../src/game/quest-book.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -64,6 +63,8 @@ const MASK = new Set([
 /** Forme stable d'une valeur : clés triées, valeurs aléatoires masquées. */
 function shape(v, k = '') {
     if (MASK.has(k)) return v === null || v === undefined ? v : '<…>';
+    // vue d'une partie (tirage aléatoire) : seule sa présence compte
+    if (k === 'state' && v && typeof v === 'object') return '<partie>';
     if (Array.isArray(v)) return v.map((x) => shape(x));
     if (v && typeof v === 'object')
         return Object.fromEntries(
@@ -136,7 +137,7 @@ async function waitUp() {
     throw new Error(`serveur muet :\n${srvOut}`);
 }
 
-const deckOf = (faction, seed) => randomDeck(faction, mulberry32(seed)).cards;
+const deckOf = starterDeck;
 const heroOf = (faction) => HEROES.find((h) => h.faction === faction).id;
 
 async function run() {
@@ -221,6 +222,7 @@ async function run() {
     await economy('campagne réclamée', 'reward', { kind: 'campaign', hero: 'o_grok' }, ta);
     await economy('défi réclamé', 'reward', { kind: 'challenge', id: 'orcs_2' }, ta);
     await economy('pack gagné absent', 'shop/pending', { index: 5 }, ta);
+    // quête pas jouée : le serveur tient la progression, il refuse (quête finie payée : test bot-game.mjs)
     await economy(
         'quête',
         'reward',

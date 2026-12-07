@@ -2,8 +2,8 @@
 //
 // Il vit DANS la sauvegarde du jeu (clé « crepuscule.collection », même format qu'avant : aucune donnée à
 // migrer). Le serveur est seul à le modifier : quand le jeu envoie sa sauvegarde, ces champs-là sont remplacés
-// par ceux du serveur (keepServerWallet). Les autres champs de la collection (cartes vues, quêtes) restent
-// ceux du jeu.
+// par ceux du serveur (keepServerWallet). Les quêtes en font partie : le serveur compte lui-même les parties qu'il
+// arbitre. Les autres champs de la collection (cartes vues) restent ceux du jeu.
 
 import { starterOwned, STARTER_GEMS } from '../../src/economy.ts';
 import { readSaveJson, SAVE_KEYS } from './save.mjs';
@@ -14,10 +14,12 @@ import { readSaveJson, SAVE_KEYS } from './save.mjs';
  * @property {Record<string, number>} owned
  * @property {string[]} pending  Packs gagnés pas encore ouverts.
  * @property {string} [daily]    Jour du dernier cadeau journalier (« AAAA-MM-JJ », heure du joueur).
+ * @property {import('../../src/game/quest-book.ts').QuestDay} [quests]   Quêtes du jour et leur progression.
+ * @property {import('../../src/game/quest-book.ts').QuestWeek} [weekly]  Quêtes de la semaine.
  */
 
 /** Champs de la collection qui appartiennent au serveur. */
-const WALLET_FIELDS = ['gems', 'owned', 'pending', 'daily'];
+const WALLET_FIELDS = ['gems', 'owned', 'pending', 'daily', 'quests', 'weekly'];
 
 /**
  * Porte-monnaie de départ : les cartes de base en 2 exemplaires et de quoi ouvrir un pack.
@@ -46,6 +48,8 @@ export function readWallet(save) {
         owned: collection.owned,
         pending: Array.isArray(collection.pending) ? collection.pending : [],
         ...(collection.daily ? { daily: collection.daily } : {}),
+        ...(collection.quests ? { quests: collection.quests } : {}),
+        ...(collection.weekly ? { weekly: collection.weekly } : {}),
     };
 }
 

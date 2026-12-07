@@ -64,7 +64,7 @@ function apply(save: Record<string, string> | null) {
 export async function call(path: string, method = 'GET', body?: unknown): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
   const token = localStorage.getItem(TOKEN);
   const r = await fetch(`api/${path}`, {
-    method, headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    method, headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, 'X-Tz': String(new Date().getTimezoneOffset()), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   let data: Record<string, unknown> = {};

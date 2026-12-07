@@ -1,7 +1,11 @@
 // Profils : profil public d'un joueur (vu par les autres), classement, fiches de compte pour l'admin.
 
 import { fail, ok } from '../domain/result.mjs';
+import { titleEarnedBy } from '../../src/game/challenges.ts';
+import { statsOf } from '../domain/player-stats.mjs';
+import { claimsFromSave } from '../domain/rewards.mjs';
 import { gameHistory, ownedCards, readSaveJson, readSaveText, SAVE_KEYS, savedDecks } from '../domain/save.mjs';
+import { walletOf } from '../domain/wallet.mjs';
 
 /** @typedef {import('../domain/types.mjs').User} User */
 
@@ -33,21 +37,25 @@ export class ProfileService {
         }
 
         const save = user.save ?? {};
+        const claims = claimsOfUser(user);
+        const friends = (user.friends ?? []).length;
+        const title = readSaveText(save, SAVE_KEYS.title, 40);
 
+        // tout ce qui se gagne est lu dans ce que le serveur a noté (récompenses, compteurs, porte-monnaie) :
+        // une sauvegarde bricolée ne change rien au profil vu par les autres
         return ok({
             pseudo: user.pseudo,
             trophies: user.trophies ?? 0,
             created: user.created ?? null,
-            friends: (user.friends ?? []).length,
-            stats: publicStats(save),
+            friends,
+            stats: publicStats(user, friends),
             journal: await this.stats.playerGames(user.pseudo),
-            history: gameHistory(save),
-            beaten: beatenHeroes(save),
-            owned: ownedCards(save),
+            beaten: claimed(claims, 'campaign'),
+            owned: walletOf(user).owned,
             showcase: readSaveText(save, SAVE_KEYS.showcase, 80),
-            title: readSaveText(save, SAVE_KEYS.title, 40),
-            challenges: readSaveJson(save, SAVE_KEYS.challenges, {})?.won ?? {},
-            stories: readSaveJson(save, SAVE_KEYS.stories, {}) ?? {},
+            title: title && titleEarnedBy(title, wonBy(claims, 'challenge'), wonBy(claims, 'story')) ? title : null,
+            challenges: claimed(claims, 'challenge'),
+            stories: claimed(claims, 'story'),
         });
     }
 
@@ -120,28 +128,45 @@ export class ProfileService {
 }
 
 /**
- * Statistiques du jeu, sans la liste des cartes déjà vues (inutile aux autres joueurs).
+ * Compteurs des hauts faits tenus par le serveur, sans les paliers déjà vus (inutiles aux autres joueurs).
  *
- * @param {Record<string, string>} save
+ * @param {User} user
+ * @param {number} friends  Nombre d'amis actuel (record « amis »).
  */
-function publicStats(save) {
-    const stats = readSaveJson(save, SAVE_KEYS.stats, null);
-
-    if (stats) {
-        delete stats.seen;
-    }
+function publicStats(user, friends) {
+    const stats = { ...statsOf(user), maxFriends: Math.max(statsOf(user).maxFriends, friends) };
+    delete stats.seen;
 
     return stats;
 }
 
 /**
- * Héros battus dans les deux campagnes.
+ * Récompenses uniques du joueur, notées par le serveur (clé → date).
  *
- * @param {Record<string, string>} save
+ * @param {User} user
+ * @returns {Record<string, string>}
  */
-function beatenHeroes(save) {
-    return {
-        ...(readSaveJson(save, SAVE_KEYS.campaign, {})?.beaten ?? {}),
-        ...(readSaveJson(save, SAVE_KEYS.campaign2, {})?.beaten ?? {}),
-    };
+function claimsOfUser(user) {
+    return user.claims ?? claimsFromSave(user.save);
+}
+
+/**
+ * Récompenses d'un genre (« campaign », « challenge », « story »), par identifiant → date.
+ *
+ * @param {Record<string, string>} claims
+ * @param {string} prefix
+ */
+function claimed(claims, prefix) {
+    const start = `${prefix}:`;
+
+    return Object.fromEntries(
+        Object.entries(claims)
+            .filter(([key]) => key.startsWith(start))
+            .map(([key, at]) => [key.slice(start.length), at]),
+    );
+}
+
+/** Test « gagné ? » pour un genre de récompense. */
+function wonBy(claims, prefix) {
+    return (id) => Boolean(claims[`${prefix}:${id}`]);
 }

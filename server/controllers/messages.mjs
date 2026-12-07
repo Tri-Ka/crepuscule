@@ -3,6 +3,12 @@
 export const DECK_MESSAGES = {
     deck: { status: 400, fr: 'Deck invalide.', en: 'Invalid deck.' },
     hero: { status: 400, fr: 'Héros invalide.', en: 'Invalid hero.' },
+    hero_locked: { status: 403, fr: 'Ce héros n’est pas encore débloqué.', en: 'This hero is not unlocked yet.' },
+    cards_missing: {
+        status: 403,
+        fr: 'Ton deck contient des cartes que tu ne possèdes pas.',
+        en: 'Your deck contains cards you don’t own.',
+    },
 };
 
 export const PASSWORD_TOO_SHORT = {

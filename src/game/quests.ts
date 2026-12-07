@@ -7,175 +7,35 @@
 import { FACTIONS } from '../factions.ts';
 import { L } from '../i18n.ts';
 import type { Faction } from '../types.ts';
-import { addGems, claimReward, collection, saveCollection } from './collection.ts';
+import { economyCall, onServer } from './account.ts';
+import { addGems, applyWallet, claimReward, collection, saveCollection } from './collection.ts';
+import type { EndTally, MoveCounts } from './game-tally.ts';
+import {
+  bumpGameEndQuests, bumpMoveQuests, bumpQuests, dayKeyAt, refreshDay, refreshWeek, rerollIn, weekKeyAt,
+  type Quest, type QuestDay, type QuestKind, type QuestWeek,
+} from './quest-book.ts';
 import { bumpStat } from './stats.ts';
 
-export type QuestKind = 'win' | 'play' | 'winFaction' | 'creatures' | 'spells' | 'heart' | 'kills' | 'power' | 'online'
-  | 'winStreak' | 'winFlawless' | 'winFast' | 'winClutch' | 'winOnline';
-/** hard : quête « hardcore » (objectif difficile, grosse récompense). */
-export interface Quest { k: QuestKind; f?: Faction; goal: number; gems: number; prog: number; claimed?: boolean; hard?: boolean }
-export interface QuestDay { day: string; list: Quest[]; rerolled?: boolean; /** tirage commun (selon la date) */ v?: number }
-/** Quêtes de la semaine (lundi → dimanche) : week = date du lundi. */
-export interface QuestWeek { week: string; list: Quest[]; v?: number }
-
-type Tpl = { goal: number; gems: number };
-/** Modèles du jour (7 par jour) : objectif et récompense. */
-const POOL: Partial<Record<QuestKind, Tpl>> = {
-  win: { goal: 3, gems: 50 },
-  play: { goal: 5, gems: 40 },
-  winFaction: { goal: 2, gems: 60 },
-  creatures: { goal: 20, gems: 40 },
-  spells: { goal: 10, gems: 40 },
-  heart: { goal: 25, gems: 40 },
-  kills: { goal: 25, gems: 50 },
-  power: { goal: 8, gems: 40 },
-  online: { goal: 1, gems: 60 },
-};
-/** Quêtes hardcore du jour (3 par jour). */
-const HARD_DAY: Partial<Record<QuestKind, Tpl>> = {
-  winStreak: { goal: 5, gems: 150 },     // 5 victoires d'affilée (une défaite remet à zéro)
-  winFlawless: { goal: 2, gems: 150 },   // gagner sans perdre un seul PV de Cœur
-  winFast: { goal: 2, gems: 150 },       // détruire le Cœur adverse en 6 tours ou moins
-  winClutch: { goal: 2, gems: 120 },     // gagner avec 2 PV de Cœur ou moins
-  win: { goal: 10, gems: 150 },
-  kills: { goal: 80, gems: 140 },
-  heart: { goal: 80, gems: 140 },
-  winFaction: { goal: 6, gems: 150 },
-  winOnline: { goal: 2, gems: 150 },     // gagner des parties en ligne contre un ami
-};
-/** Quêtes normales de la semaine (7 par semaine). */
-const WEEK: Partial<Record<QuestKind, Tpl>> = {
-  win: { goal: 10, gems: 200 },
-  play: { goal: 15, gems: 160 },
-  winFaction: { goal: 3, gems: 200 },
-  creatures: { goal: 60, gems: 160 },
-  spells: { goal: 30, gems: 160 },
-  heart: { goal: 80, gems: 160 },
-  kills: { goal: 70, gems: 180 },
-  power: { goal: 25, gems: 160 },
-  online: { goal: 3, gems: 220 },
-};
-/** Quêtes hardcore de la semaine (3 par semaine). */
-const HARD_WEEK: Partial<Record<QuestKind, Tpl>> = {
-  winStreak: { goal: 10, gems: 500 },
-  winFlawless: { goal: 6, gems: 500 },
-  winFast: { goal: 6, gems: 500 },
-  winClutch: { goal: 5, gems: 400 },
-  win: { goal: 40, gems: 500 },
-  kills: { goal: 350, gems: 450 },
-  winFaction: { goal: 15, gems: 450 },
-  winOnline: { goal: 5, gems: 500 },
-};
+export type { Quest, QuestDay, QuestKind, QuestWeek } from './quest-book.ts';
+export { dayQuests, rerolledQuest, weekQuests } from './quest-book.ts';
 
 /** Les quêtes hardcore ne comptent que contre un adversaire de vrai niveau (pas les héros faciles de la campagne). */
 let hardOk = true;
 export function setHardOk(ok: boolean) { hardOk = ok; }
 
-const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const monday = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
-const weekKey = () => dayKey(monday());
 /** Temps jusqu'au prochain lundi minuit (nouvelles quêtes de la semaine). */
-export function msToNextWeek() { const m = monday(); return new Date(m.getFullYear(), m.getMonth(), m.getDate() + 7).getTime() - Date.now(); }
-/** Version du tirage commun : une sauvegarde d'une autre version est retirée (progression gardée si la quête est la même). */
-const DRAW_V = 2;   // 2 : 10 quêtes du jour (7 + 3 hardcore)
-/** Hasard reproductible : la même graine (la date) donne la même suite chez tous les joueurs. */
-function seeded(seed: string): () => number {
-  let h = 1779033703 ^ seed.length;
-  for (let i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
-  let a = h >>> 0;
-  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-
-function make(k: QuestKind, t: Tpl, rnd: () => number, hard = false): Quest {
-  const q: Quest = { k, goal: t.goal, gems: t.gems, prog: 0 };
-  if (hard) q.hard = true;
-  if (k === 'winFaction') q.f = FACTIONS[Math.floor(rnd() * FACTIONS.length)].id as Faction;
-  return q;
-}
-
-/** Tirage de n quêtes de genres différents (la partie en ligne, rarement : il faut un ami disponible). */
-function draw(pool: Partial<Record<QuestKind, Tpl>>, n: number, rnd: () => number, avoid: QuestKind[] = [], hard = false): Quest[] {
-  const kinds = (Object.keys(pool) as QuestKind[]).filter((k) => !avoid.includes(k) && ((k !== 'online' && k !== 'winOnline') || rnd() < 0.25));
-  const out: Quest[] = [];
-  while (out.length < n && kinds.length) { const k = kinds.splice(Math.floor(rnd() * kinds.length), 1)[0]; out.push(make(k, pool[k]!, rnd, hard)); }
-  return out;
-}
-
-const same = (a: Quest, b: Quest) => a.k === b.k && a.f === b.f && !!a.hard === !!b.hard;
-/** Passage au tirage commun en cours de journée/semaine : la progression d'une quête identique est gardée. */
-function carry(fresh: Quest[], old: Quest[] | undefined) {
-  const left = [...(old ?? [])];
-  for (const q of fresh) {
-    const i = left.findIndex((o) => same(o, q));
-    if (i < 0) continue;
-    const o = left.splice(i, 1)[0];
-    q.prog = Math.min(q.goal, o.prog); if (o.claimed) { q.claimed = true; q.prog = q.goal; }   // déjà encaissée : barre pleine
-  }
-}
-
-// ---------- tirages communs (purs : aussi utilisés par le serveur pour vérifier une quête encaissée) ----------
-
-/** Les 10 quêtes tirées pour un jour (« AAAA-MM-JJ ») : 7 normales puis 3 hardcore. */
-export function dayQuests(day: string): Quest[] {
-  const rnd = seeded(`jour:${day}`);
-  const list = draw(POOL, 7, rnd);
-  list.push(...draw(HARD_DAY, 3, rnd, list.map((q) => q.k), true));
-  return list;
-}
-
-/** Quête de remplacement de la case i d'un jour (« changer une quête », une fois par jour). */
-export function rerolledQuest(day: string, i: number): Quest | null {
-  const list = dayQuests(day), q = list[i];
-  if (!q) return null;
-  // remplaçante commune elle aussi : même jour, même case → même nouvelle quête pour tous ; évite les genres déjà là
-  const [nq] = draw(q.hard ? HARD_DAY : POOL, 1, seeded(`jour:${day}:change:${i}`), list.filter((x) => !!x.hard === !!q.hard).map((x) => x.k), q.hard);
-  return nq ?? null;
-}
-
-/** Les 10 quêtes tirées pour une semaine (date du lundi) : 7 normales puis 3 hardcore. */
-export function weekQuests(week: string): Quest[] {
-  const rnd = seeded(`semaine:${week}`);
-  const list = draw(WEEK, 7, rnd);
-  list.push(...draw(HARD_WEEK, 3, rnd, [], true));
-  return list;
-}
+export function msToNextWeek() { const d = new Date(); const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return new Date(m.getFullYear(), m.getMonth(), m.getDate() + 7).getTime() - Date.now(); }
 
 /** Quêtes du jour (tirées au premier appel de la journée) : 7 normales et 3 hardcore. */
 export function quests(): QuestDay {
-  const today = dayKey();
-  if (collection.quests?.day !== today || collection.quests.v !== DRAW_V) {
-    const list = dayQuests(today);
-    const prev = collection.quests?.day === today ? collection.quests : null;
-    if (prev) carry(list, prev.list);
-    collection.quests = { day: today, list, v: DRAW_V, ...(prev?.rerolled ? { rerolled: true } : {}) }; saveCollection();
-  }
-  upgrade(collection.quests.list, HARD_DAY);
-  return collection.quests;
-}
-
-/** Quêtes hardcore tirées avant le relèvement des objectifs : on les remet au barème actuel (si pas encore encaissées). */
-function upgrade(list: Quest[], pool: Partial<Record<QuestKind, Tpl>>) {
-  let changed = false;
-  for (const q of list) {
-    const t = pool[q.k];
-    if (!q.hard || q.claimed || !t) continue;
-    if (q.gems > t.gems) { q.gems = t.gems; changed = true; }   // récompense relevée un temps puis remise comme avant
-    if (q.prog >= q.goal || q.goal >= t.goal) continue;
-    q.goal = t.goal; changed = true;
-  }
-  if (changed) saveCollection();
+  if (refreshDay(collection, dayKeyAt())) saveCollection();
+  return collection.quests!;
 }
 
 /** Quêtes de la semaine (tirées au premier appel de la semaine) : 7 normales et 3 hardcore. */
 export function weekly(): QuestWeek {
-  const wk = weekKey();
-  if (collection.weekly?.week !== wk || collection.weekly.v !== DRAW_V) {
-    const list = weekQuests(wk);
-    if (collection.weekly?.week === wk) carry(list, collection.weekly.list);
-    collection.weekly = { week: wk, list, v: DRAW_V }; saveCollection();
-  }
-  upgrade(collection.weekly.list, HARD_WEEK);
-  return collection.weekly;
+  if (refreshWeek(collection, weekKeyAt())) saveCollection();
+  return collection.weekly!;
 }
 
 const allQuests = () => [...quests().list, ...weekly().list];
@@ -204,28 +64,22 @@ export function questText(q: Quest): string {
 export function bump(k: QuestKind, n = 1, f?: Faction): Quest[] {
   if (n <= 0) return [];
   if (k === 'creatures' || k === 'spells' || k === 'power' || k === 'kills') bumpStat(k, n);   // compteurs des hauts faits
-  const done: Quest[] = [];
-  for (const q of allQuests()) {
-    if (q.claimed || q.k !== k || q.prog >= q.goal || (q.f && q.f !== f) || (q.hard && !hardOk)) continue;
-    q.prog = Math.min(q.goal, q.prog + n);
-    if (q.prog >= q.goal) done.push(q);
-  }
+  const done = bumpQuests(allQuests(), k, n, f, hardOk);
   saveCollection();
   return done;
 }
 
-/** Fin de partie (hors tutoriel et abandon) : quêtes de série et de victoires exigeantes. */
-export function bumpEnd(r: { won: boolean; heart: number; heartMax: number; turns: number; byHeart: boolean }): Quest[] {
-  const done: Quest[] = [];
-  for (const q of allQuests()) {
-    if (q.claimed || q.prog >= q.goal || (q.hard && !hardOk)) continue;
-    let ok = false;
-    if (q.k === 'winStreak') { if (r.won) ok = true; else q.prog = 0; }
-    else if (r.won && q.k === 'winFlawless') ok = r.heart >= r.heartMax;
-    else if (r.won && q.k === 'winFast') ok = r.byHeart && r.turns <= 6;
-    else if (r.won && q.k === 'winClutch') ok = r.heart <= 2;
-    if (ok) { q.prog++; if (q.prog >= q.goal) done.push(q); }
-  }
+/** Coup joué : compteurs des hauts faits et des quêtes (créatures, sorts, pouvoirs, dégâts, créatures détruites). */
+export function bumpMove(counts: MoveCounts): Quest[] {
+  for (const k of ['creatures', 'spells', 'power', 'kills'] as const) bumpStat(k, counts[k]);
+  const done = bumpMoveQuests(allQuests(), counts, hardOk);
+  saveCollection();
+  return done;
+}
+
+/** Fin de partie (hors tutoriel) : parties jouées, gagnées, en ligne, séries et victoires exigeantes. */
+export function bumpGameEnd(end: EndTally): Quest[] {
+  const done = bumpGameEndQuests(allQuests(), end, hardOk);
   saveCollection();
   return done;
 }
@@ -249,13 +103,15 @@ export async function claimQuest(i: number, week = false): Promise<number> {
   return Math.max(0, collection.gems - before);
 }
 
-/** Change une quête pas encore commencée (une fois par jour). */
+/** Reprend le carnet de quêtes tenu par le serveur (compte en ligne). */
+export async function refreshQuestsFromServer(): Promise<void> {
+  if (onServer()) applyWallet((await economyCall('quests'))?.wallet);
+}
+
+/** Change une quête pas encore commencée (une fois par jour). Sur un compte en ligne, le serveur la change aussi. */
 export function rerollQuest(i: number): boolean {
-  const d = quests(), q = d.list[i];
-  if (!q || d.rerolled || q.prog > 0) return false;
-  const nq = rerolledQuest(d.day, i);
-  if (!nq) return false;
-  d.list[i] = nq; d.rerolled = true;
+  if (!rerollIn(collection, dayKeyAt(), i)) return false;
   saveCollection();
+  if (onServer()) void economyCall('quest/reroll', { day: collection.quests!.day, index: i }).then((data) => applyWallet(data?.wallet));
   return true;
 }

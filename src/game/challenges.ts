@@ -47,7 +47,15 @@ export const titleOf = (f: Faction) => TITLES[f];
 /** Titres gagnés (défis durs remportés), en id de défi. */
 export const myTitles = () => [...CHALLENGES.filter((c) => c.diff === 2 && isWon(c.id)).map((c) => c.id), ...allStories().flatMap(s => s.chapters.filter(c => c.reward.title && storyWon(c.id)).map(c => c.id))];
 /** Titre choisi (id d'un défi dur gagné), ou null. */
-export function myTitle(): string | null { try { const t = localStorage.getItem(TITLE_KEY); return t && ((CHALLENGE_BY_ID[t] && isWon(t)) || allStories().some(s => s.chapters.some(c => c.id === t && c.reward.title && storyWon(t)))) ? t : null; } catch { return null; } }
+/**
+ * Ce titre de profil a-t-il été gagné ? (défi difficile, ou chapitre d'histoire qui donne un titre)
+ * Pur : le jeu passe ses propres victoires, le serveur celles qu'il a notées.
+ */
+export function titleEarnedBy(id: string, challengeWon: (id: string) => boolean, chapterWon: (id: string) => boolean): boolean {
+  if (CHALLENGE_BY_ID[id]) return CHALLENGE_BY_ID[id].diff === 2 && challengeWon(id);
+  return allStories().some((s) => s.chapters.some((c) => c.id === id && c.reward.title)) && chapterWon(id);
+}
+export function myTitle(): string | null { try { const t = localStorage.getItem(TITLE_KEY); return t && titleEarnedBy(t, isWon, storyWon) ? t : null; } catch { return null; } }
 export function setTitle(id: string | null) { try { if (id) localStorage.setItem(TITLE_KEY, id); else localStorage.removeItem(TITLE_KEY); } catch { /* ignoré */ } scheduleSync(); }
 /** Texte d'un titre (id de défi dur), ou '' si inconnu. */
 export const titleText = (id: string | null | undefined) => (allStories().find(s => s.chapters.some(c => c.id === id && c.reward.title))?.titleReward ?? (id && CHALLENGE_BY_ID[id]?.diff === 2 ? TITLES[CHALLENGE_BY_ID[id].faction] : ''));

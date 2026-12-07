@@ -13,7 +13,7 @@ import {
 } from '../domain/friends.mjs';
 import { isValidPseudo } from '../domain/pseudo.mjs';
 import { fail, ok } from '../domain/result.mjs';
-import { deckProblem, roomView } from '../domain/room.mjs';
+import { roomView } from '../domain/room.mjs';
 
 /** @typedef {import('../domain/types.mjs').User} User */
 /** @typedef {import('../domain/types.mjs').ServiceResult} ServiceResult */
@@ -139,7 +139,7 @@ export class FriendService {
      */
     async invite(user, { pseudo = '', deck, hero }) {
         const guest = String(pseudo).trim();
-        const problem = this.#invitationProblem(user, guest) ?? deckProblem(deck, hero);
+        const problem = this.#invitationProblem(user, guest) ?? this.roomService.armyProblem(user, deck, hero);
 
         if (problem) {
             return fail(problem, undefined, { pseudo: guest });

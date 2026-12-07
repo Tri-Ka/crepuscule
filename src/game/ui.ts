@@ -226,7 +226,7 @@ export function button(s: Scene, x: number, y: number, w: number, label: string,
   const c = s.add.container(x, y, [bg, glow, lbl]) as Button;
   c.setSize(w, h).setInteractive({ useHandCursor: true });
   let enabled = true;
-  juice(s, c, glow, () => enabled, () => { onClick(); }, w);
+  juice(s, c, glow as unknown as Parameters<typeof juice>[2], () => enabled, () => { onClick(); }, w);
   c.setEnabled = (on: boolean) => { enabled = on; c.setAlpha(on ? 1 : 0.45); return c; };
   c.setLabel = (l: string) => { lbl.setText(l); fitLine(lbl, w - 70, fs, 16); return c; };
   fitLine(lbl, w - 70, fs, 16);   // libellé long (« Défier <pseudo> ») : réduit sur une ligne pour tenir dans le bouton
@@ -282,7 +282,7 @@ function backArrow(s: Scene, d: number) {
     g.beginPath(); g.moveTo(L, 0); g.lineTo(-L, 0); g.strokePath();
     g.beginPath(); g.moveTo(-L + H, -H); g.lineTo(-L, 0); g.lineTo(-L + H, H); g.strokePath();
   };
-  g.lineCap = 'round'; g.lineJoin = 'round';
+  Object.assign(g, { lineCap: 'round', lineJoin: 'round' });   // propriétés lues par le rendu, absentes des types de Phaser
   path(d * 0.15, 0x0b0d14); path(d * 0.075, 0xf3ead8);
   return g;
 }

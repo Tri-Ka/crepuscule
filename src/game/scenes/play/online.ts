@@ -2,7 +2,8 @@
 // Sert aussi aux parties contre l'ordinateur d'un compte en ligne (online.bot) : le serveur le fait jouer.
 // Méthodes de PlayScene (this : la scène), recopiées sur son prototype dans Play.ts.
 
-import { applyAction, isDay, mulligan, setLogger } from '../../../engine.ts';
+import { isDay, mulligan } from '../../../engine.ts';
+import { applyReveal, type Reveal } from '../../../hidden.ts';
 import { L } from '../../../i18n.ts';
 import type { Action, Faction, GameState } from '../../../types.ts';
 import { sfx } from '../../audio.ts';
@@ -12,6 +13,13 @@ import { state } from '../../state.ts';
 import { banner, H, LAND, ms, text, W, wait } from '../../ui.ts';
 import type { PlayScene, ServerReward } from '../Play.ts';
 import { type Side, D } from './shared.ts';
+
+/** Numéro de la dernière émote du salon (0 s'il n'y en a pas) : le serveur n'attend que s'il n'y a rien de plus récent. */
+function lastEmote(data: Record<string, unknown>): number {
+    const emotes = (data.emotes ?? []) as { n: number }[];
+
+    return emotes.reduce((last, emote) => Math.max(last, emote.n), 0);
+}
 
 export const onlineMethods = {
     /** Partie en ligne : état initial + coups déjà joués, reçus du serveur ; puis attente des coups adverses. */
@@ -41,29 +49,26 @@ export const onlineMethods = {
             else r = await this.waitForOpponentHand(code, r);
             if (!this.scene.isActive()) return;
         }
-        if (!r?.ok || !r.data.start) {
+        if (!r?.ok || !r.data.state) {
             this.scene.start('menu');
             return;
         }
+        // la partie telle qu'elle est maintenant, sans les cartes cachées (main et pioche adverses)
         const d = r.data as unknown as {
             seat: 0 | 1;
             version: number;
-            start: GameState;
-            actions: { seat: number; action: Action }[];
+            state: GameState;
             players: { pseudo: string; faction: Faction; seat: number }[];
         };
-        this.g = d.start;
+        this.g = d.state;
         this.me = d.seat;
         const opp = d.players.find((p) => p.seat !== d.seat)!;
         this.oppFaction = opp.faction;
-        for (const a of d.actions) {
-            setLogger(null);
-            applyAction(this.g, a.action as Action);
-        }
-        this.online = { code, seat: d.seat, version: 1 + d.actions.length, opp: opp.pseudo, bot };
+        const resumed = d.version > 1; // des coups ont déjà été joués : partie reprise
+        this.online = { code, seat: d.seat, version: d.version, opp: opp.pseudo, bot };
         this.takeServerReward(r.data);
         if (bot) {
-            this.startedVsBot(d.actions.length > 0, barsBuilt);
+            this.startedVsBot(resumed, barsBuilt);
             return;
         }
         this.syncClock(r.data.turnLeft);
@@ -79,7 +84,7 @@ export const onlineMethods = {
                 ? L('À toi de jouer !', 'Your turn!')
                 : L(`Tour de ${opp.pseudo}`, `${opp.pseudo}’s turn`),
         );
-        if (!d.actions.length) {
+        if (!resumed) {
             const lines = this.barkLines('start');
             if (lines.length) dialogue(this, lines, () => undefined);
         } // court échange entre les deux héros
@@ -97,7 +102,8 @@ export const onlineMethods = {
         ).setDepth(1200);
         this.tweens.add({ targets: wt, alpha: 0.5, duration: 700, yoyo: true, repeat: -1 });
         while (r?.ok && r.data.status === 'mulligan' && this.scene.isActive())
-            r = await call(`room/state?code=${code}&v=0`).catch(() => null);
+            // attente longue : le serveur répond dès que l'adversaire a choisi (ou que le temps est écoulé)
+            r = await call(`room/state?code=${code}&v=0&e=${lastEmote(r.data)}`).catch(() => null);
         wt.destroy();
         return r;
     },
@@ -146,7 +152,12 @@ export const onlineMethods = {
             this.takeServerReward(r.data);
             this.takeEmotes((r.data.emotes ?? []) as { seat: number; id: string; n: number }[]);
             // coup n° k de la réponse = version from + k + 1 ; déjà vu (version ≤ la mienne) : ignoré
-            const acts = (r.data.actions ?? []) as { seat: number; action: Action | { type: 'concede' } }[];
+            const acts = (r.data.actions ?? []) as {
+                seat: number;
+                action: Action | { type: 'concede' };
+                timeout?: boolean;
+                reveal?: Reveal;
+            }[];
             const from = Number(r.data.from ?? on.version);
             for (let k = 0; k < acts.length; k++) {
                 const ver = from + k + 1,
@@ -177,13 +188,27 @@ export const onlineMethods = {
                 if (this.game0() !== g || !this.scene.isActive()) return;
                 if (ver <= on.version) continue;
                 this.busy = true;
+                applyReveal(g, this.me, a.reveal); // la carte jouée par l'adversaire, celles que je pioche
                 await this.perform(a.action as Action, true);
                 on.version = ver;
                 this.persist();
                 this.busy = false;
             }
+            // tous les coups de la réponse sont joués ici : on se recale sur la vue du serveur, qui fait foi
+            if (!this.busy && on.version === Number(r.data.version)) this.syncWithServer(r.data.state as GameState);
             this.syncClock(r.data.turnLeft);
         }
+    },
+
+    /**
+     * Recale la partie sur la vue envoyée par le serveur (même objet, contenu remplacé) : ce que le jeu ne pouvait pas
+     * savoir en rejouant un coup (carte tirée de la pioche adverse…) est corrigé. Redessine si quelque chose change.
+     */
+    syncWithServer(this: PlayScene, view: GameState | undefined) {
+        if (!view || this.g.winner !== null) return;
+        if (JSON.stringify(view) === JSON.stringify(this.g)) return;
+        Object.assign(this.g, view);
+        void this.refresh();
     },
 
     /** Temps restant envoyé par le serveur (ms) : recale l'horloge du tour. */
@@ -275,6 +300,7 @@ export const onlineMethods = {
         }
         on.version = Math.max(on.version, Number(r.data.version));
         this.takeServerReward(r.data);
+        applyReveal(this.g, this.me, r.data.reveal as Reveal | undefined); // les cartes que ce coup me fait piocher
         await this.perform(a, false, dragged);
         this.persist();
         this.busy = false;

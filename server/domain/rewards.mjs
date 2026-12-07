@@ -10,7 +10,7 @@ import { campaignReward } from '../../src/game/campaign.ts';
 import { CHALLENGE_BY_ID } from '../../src/challenges.ts';
 import { rewardOf } from '../../src/game/challenges.ts';
 import { chapterReward } from '../../src/game/faction-stories.ts';
-import { dayQuests, rerolledQuest, weekQuests } from '../../src/game/quests.ts';
+import { dayQuests, rerolledQuest, weekQuests } from '../../src/game/quest-book.ts';
 import { readSaveJson, SAVE_KEYS } from './save.mjs';
 
 const DAY_MS = 86_400_000;
@@ -110,7 +110,7 @@ function sameQuest(quest, claim) {
  * Le jour (ou le lundi de la semaine) est-il plausible ? Le jeu compte en heure locale du joueur : on accepte
  * un jour d'écart avec le serveur, et pour une semaine, un lundi des 8 derniers jours.
  */
-function isPlausiblePeriod(period, week, now) {
+export function isPlausiblePeriod(period, week, now) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(period)) {
         return false;
     }

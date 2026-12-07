@@ -926,6 +926,7 @@ export interface PlayScene {
     tickClock: (typeof onlineMethods)['tickClock'];
     runOnline: (typeof onlineMethods)['runOnline'];
     waitForOpponentHand: (typeof onlineMethods)['waitForOpponentHand'];
+    syncWithServer: (typeof onlineMethods)['syncWithServer'];
     startedVsBot: (typeof onlineMethods)['startedVsBot'];
     takeServerReward: (typeof onlineMethods)['takeServerReward'];
     // ./play/emotes.ts

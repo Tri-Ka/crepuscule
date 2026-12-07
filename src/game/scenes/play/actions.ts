@@ -25,7 +25,8 @@ import { sfx } from '../../audio.ts';
 import { elemOf, fistFx, meleeFx, type Elem } from '../../elements.ts';
 import { impact, shoot, type Victim, fist } from '../../projectiles.ts';
 import { foeOf, isBossId } from '../../campaign.ts';
-import { bump, setHardOk, type Quest } from '../../quests.ts';
+import { afterMove, beforeMove, countsForHardQuests } from '../../game-tally.ts';
+import { bumpMove, setHardOk } from '../../quests.ts';
 import { jitter, state } from '../../state.ts';
 import { banner, fx, H, LAND, ms, reducedMotion, shake, sparks, text, tween, W, wait } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
@@ -80,28 +81,17 @@ export const actionsMethods = {
     },
 
     hardFoe(this: PlayScene) {
-        return !this.start.challenge && (!this.start.campaign || (foeOf(this.start.campaign)?.level ?? 0) >= 2);
+        return countsForHardQuests(this.start);
     },
 
     /** Joue un coup (animations comprises) et compte la progression des quêtes du jour. */
     async perform(this: PlayScene, action: Action, isBot: boolean, dragged = false) {
-        const g = this.g,
-            side = g.active,
-            foe = g.players[1 - this.me];
-        const heart0 = foe.heart,
-            uids0 = new Set(foe.board.map((c) => c.uid));
-        const mine = side === this.me && !this.tuto;
-        const kind =
-            mine && action.type === 'play' ? CARD_BY_ID[g.players[side].hand[action.handIdx]]?.kind : undefined;
+        const g = this.g;
+        const before = beforeMove(g, this.me, action);
         await this.performRaw(action, isBot, dragged);
         if (this.tuto || this.game0() !== g) return;
         setHardOk(this.hardFoe());
-        const done: Quest[] = [];
-        if (kind === 'creature') done.push(...bump('creatures'));
-        if (kind === 'spell') done.push(...bump('spells'));
-        if (mine && action.type === 'power') done.push(...bump('power'));
-        done.push(...bump('heart', Math.max(0, heart0 - foe.heart)));
-        done.push(...bump('kills', [...uids0].filter((u) => !foe.board.some((c) => c.uid === u)).length));
+        const done = bumpMove(afterMove(g, this.me, before));
         this.questToasts(done);
     },
 

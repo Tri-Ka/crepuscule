@@ -103,6 +103,8 @@ function economyRoutes(economy) {
         route('POST', 'shop/pending', 'user', economy.openPendingPack),
         route('POST', 'shop/sell', 'user', economy.sell),
         route('POST', 'reward', 'user', economy.claim),
+        route('POST', 'quests', 'user', economy.quests),
+        route('POST', 'quest/reroll', 'user', economy.rerollQuest),
     ];
 }
 

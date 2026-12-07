@@ -5,7 +5,9 @@
 import { randomInt } from 'node:crypto';
 import { isValidDeck } from '../../src/sim.ts';
 import { CARD_BY_ID } from '../../src/cards/index.ts';
-import { HERO_BY_ID } from '../../src/heroes.ts';
+import { maxCopies } from '../../src/cards/rarity.ts';
+import { heroUnlockedBy } from '../../src/game/faction-stories.ts';
+import { HERO_BY_ID, PLAYABLE_HEROES_OF } from '../../src/heroes.ts';
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -61,6 +63,34 @@ export function deckProblem(deck, hero) {
     }
 
     return null;
+}
+
+/**
+ * Le joueur a-t-il le droit de jouer cette armée (deck déjà validé par deckProblem) ? Héros jouable de son peuple
+ * (pas un boss) et débloqué ; chaque carte possédée en assez d'exemplaires (dans la limite de sa rareté).
+ *
+ * @param {string[]} deck
+ * @param {string} hero
+ * @param {Record<string, number>} owned   Cartes possédées (porte-monnaie du compte).
+ * @param {Record<string, string>} claims  Récompenses notées par le serveur (chapitres d'histoire gagnés).
+ * @returns {'hero_locked'|'cards_missing'|null}
+ */
+export function armyProblem(deck, hero, owned, claims) {
+    const heroDef = HERO_BY_ID[hero];
+    const playable = PLAYABLE_HEROES_OF(heroDef.faction).includes(heroDef);
+
+    if (!playable || !heroUnlockedBy(heroDef, (chapter) => Boolean(claims[`story:${chapter}`]))) {
+        return 'hero_locked';
+    }
+
+    const copies = {};
+    for (const id of deck) {
+        copies[id] = (copies[id] ?? 0) + 1;
+    }
+
+    const missing = Object.entries(copies).some(([id, n]) => n > Math.min(owned[id] ?? 0, maxCopies(id)));
+
+    return missing ? 'cards_missing' : null;
 }
 
 /**

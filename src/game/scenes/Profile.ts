@@ -64,7 +64,7 @@ export class ProfileScene extends Phaser.Scene {
       const t = setTimeout(() => go(), 2500);
       let done = false;
       const go = () => { if (done || !this.scene.isActive()) return; done = true; clearTimeout(t); this.src = localSrc(); this.build(); };
-      void call(`profile?pseudo=${encodeURIComponent(account.pseudo)}`).then((r) => { if (r.ok) absorbStats(r.data.journal as Partial<Stats>); go(); }).catch(go);
+      void call(`profile?pseudo=${encodeURIComponent(account.pseudo)}`).then((r) => { if (r.ok) { absorbStats(r.data.journal as Partial<Stats>); absorbStats(r.data.stats as Partial<Stats>); } go(); }).catch(go);
       return;
     }
     const wait = text(this, W / 2, H / 2, L('Chargement…', 'Loading…'), 40, '#e8dcc0');

@@ -22,7 +22,7 @@ function inkCenter(t: Phaser.GameObjects.Text, y: number) {
   inkCtx ??= document.createElement('canvas').getContext('2d');
   if (!inkCtx) return;
   inkCtx.font = (t.style as unknown as { _font: string })._font;
-  const m = inkCtx.measureText(t.text), asc = t.style.metrics?.ascent ?? m.fontBoundingBoxAscent;
+  const m = inkCtx.measureText(t.text), asc = (t.style as unknown as { metrics?: { ascent: number } }).metrics?.ascent ?? m.fontBoundingBoxAscent;
   const s = t.style.strokeThickness ?? 0;
   // depuis le haut de la boîte : ligne de base à asc + s/2 ; milieu de l'encre à (descente − montée) / 2 de la base
   const inkMid = asc + s / 2 + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;

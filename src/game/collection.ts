@@ -15,7 +15,7 @@ import {
 } from '../economy.ts';
 import type { Faction } from '../types.ts';
 import { economyCall, onServer, scheduleSync } from './account.ts';
-import type { QuestDay, QuestWeek } from './quests.ts';
+import type { QuestDay, QuestWeek } from './quest-book.ts';
 import { bumpStat } from './stats.ts';
 
 export { BOT_WIN_GEMS, LOSS_GEMS, MYSTERY, PACK_PRICE, PACK_SIZE, REFUND, WIN_GEMS, type PackCard, type PackKind } from '../economy.ts';
@@ -26,7 +26,7 @@ const KEY = 'crepuscule.collection';
 interface Save { gems: number; owned: Record<string, number>; seen: Record<string, boolean>; daily?: string; quests?: QuestDay; weekly?: QuestWeek; pending?: PackKind[] }
 
 /** Porte-monnaie renvoyé par le serveur après chaque opération. */
-interface Wallet { gems: number; owned: Record<string, number>; pending?: PackKind[]; daily?: string }
+interface Wallet { gems: number; owned: Record<string, number>; pending?: PackKind[]; daily?: string; quests?: QuestDay; weekly?: QuestWeek }
 
 const starter = (): Save => ({ gems: STARTER_GEMS, owned: starterOwned(), seen: {} });
 
@@ -55,6 +55,9 @@ export function applyWallet(w: unknown) {
   collection.owned = wallet.owned;
   collection.pending = wallet.pending ?? [];
   collection.daily = wallet.daily;
+  // quêtes tenues par le serveur (il compte les parties qu'il arbitre)
+  if (wallet.quests) collection.quests = wallet.quests;
+  if (wallet.weekly) collection.weekly = wallet.weekly;
   saveCollection();
 }
 

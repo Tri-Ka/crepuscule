@@ -39,7 +39,7 @@ reloadSoundPref();
 // textes rendus à la résolution réelle (sinon flous une fois agrandis)
 const factory = Phaser.GameObjects.GameObjectFactory.prototype as unknown as { text: (...a: unknown[]) => Phaser.GameObjects.Text };
 const addText = factory.text;
-factory.text = function (this: unknown, x: unknown, y: unknown, t: unknown, style: Record<string, unknown> = {}) { return addText.call(this, x, y, t, { resolution: RES, ...style }); };
+factory.text = function (this: unknown, x: unknown, y: unknown, t: unknown, style: Record<string, unknown> = {}) { return addText.call(this, x, y, t, { resolution: RES, ...style }); } as (...a: unknown[]) => Phaser.GameObjects.Text;
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'app',

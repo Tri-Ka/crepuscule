@@ -1,19 +1,40 @@
-// L'ordinateur, côté serveur : un fil de calcul (workers/bot-worker.mjs) partagé par toutes les parties.
+// L'ordinateur, côté serveur : quelques fils de calcul (workers/bot-worker.mjs) partagés par toutes les parties.
+// Chaque coup demandé va au premier fil libre ; s'ils sont tous occupés, il attend son tour dans une file. Plusieurs
+// joueurs voient donc l'ordinateur réfléchir en même temps, chacun dans sa partie.
+// Nombre de fils : BOT_THREADS (2 par défaut : chaque fil occupe ≈ 50 Mo de mémoire).
 // En test, BOT_AI=pass le fait finir son tour aussitôt (pour gagner une partie entière par l'API).
 
+import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
 
 /** Au-delà, le coup est abandonné et l'ordinateur finit son tour. */
 const THINK_MS = 10_000;
 
+/** Nombre de fils de calcul : réglage BOT_THREADS, sinon 2 (jamais plus que de cœurs moins un). */
+const THREADS = Math.max(1, Math.min(Number(process.env.BOT_THREADS) || 2, Math.max(1, availableParallelism() - 1)));
+
+/**
+ * @typedef {object} Job  Coup demandé.
+ * @property {number} id
+ * @property {object} g          État de la partie.
+ * @property {Function} resolve  Rend le coup.
+ * @property {NodeJS.Timeout} timer
+ */
+
+/**
+ * @typedef {object} Slot  Un fil de calcul et le coup qu'il calcule.
+ * @property {Worker|null} worker
+ * @property {Job|null} job
+ */
+
 export class BotBrain {
-    /** @type {Worker|null} */
-    #worker = null;
+    /** @type {Slot[]} */
+    #slots = Array.from({ length: THREADS }, () => ({ worker: null, job: null }));
 
-    /** Coups demandés et pas encore reçus, par numéro. @type {Map<number, Function>} */
-    #pending = new Map();
+    /** Coups en attente d'un fil libre. @type {Job[]} */
+    #queue = [];
 
-    #nextJob = 1;
+    #nextId = 1;
 
     /**
      * Le coup que joue l'ordinateur dans cette partie (c'est à lui de jouer).
@@ -21,62 +42,88 @@ export class BotBrain {
      * @param {object} g  État de la partie (copié vers le fil de calcul, l'original n'est pas touché).
      * @returns {Promise<object>} Le coup ; « fin du tour » si le calcul échoue ou traîne.
      */
-    async nextMove(g) {
+    nextMove(g) {
         if (process.env.BOT_AI === 'pass') {
-            return { type: 'endTurn' };
+            return Promise.resolve({ type: 'endTurn' });
         }
 
-        const job = this.#nextJob++;
-
         return new Promise((resolve) => {
-            const timer = setTimeout(() => this.#answer({ job, error: 'trop long' }), THINK_MS);
+            const job = { id: this.#nextId++, g, resolve, timer: null };
 
-            this.#pending.set(job, (action) => {
-                clearTimeout(timer);
-                resolve(action);
-            });
-            this.#ensureWorker().postMessage({ job, g });
+            // délai compté dès la demande : un coup qui attend trop longtemps un fil libre finit le tour
+            job.timer = setTimeout(() => this.#finish(job, null), THINK_MS);
+            this.#queue.push(job);
+            this.#dispatch();
         });
     }
 
-    /** Fil de calcul démarré à la première demande, relancé s'il s'arrête. */
-    #ensureWorker() {
-        if (this.#worker) {
-            return this.#worker;
+    /** Donne les coups en attente aux fils libres. */
+    #dispatch() {
+        for (const slot of this.#slots) {
+            if (slot.job || !this.#queue.length) {
+                continue;
+            }
+
+            slot.job = this.#queue.shift();
+            this.#workerOf(slot).postMessage({ job: slot.job.id, g: slot.job.g });
+        }
+    }
+
+    /** Fil de calcul de cette place, démarré à la première demande et relancé s'il s'arrête. */
+    #workerOf(slot) {
+        if (slot.worker) {
+            return slot.worker;
         }
 
         const worker = new Worker(new URL('../workers/bot-worker.mjs', import.meta.url));
 
-        worker.on('message', (message) => this.#answer(message));
-        worker.on('error', () => this.#stop(worker));
-        worker.on('exit', () => this.#stop(worker));
+        worker.on('message', ({ job, action, error }) => {
+            if (slot.job?.id === job) {
+                this.#finish(slot.job, error ? null : action);
+            }
+        });
+        worker.on('error', () => this.#stop(slot, worker));
+        worker.on('exit', () => this.#stop(slot, worker));
         worker.unref();
 
-        this.#worker = worker;
+        slot.worker = worker;
 
         return worker;
     }
 
-    /** Réponse du fil de calcul (ou échec) : le coup, ou « fin du tour ». */
-    #answer({ job, action, error }) {
-        const resolve = this.#pending.get(job);
-        if (!resolve) {
+    /**
+     * Rend le coup (ou « fin du tour » si `action` est vide), libère son fil et passe au coup suivant.
+     *
+     * @param {Job} job
+     * @param {object|null} action
+     */
+    #finish(job, action) {
+        if (job.done) {
             return;
         }
+        job.done = true;
+        clearTimeout(job.timer);
 
-        this.#pending.delete(job);
-        resolve(error || !action ? { type: 'endTurn' } : action);
+        this.#queue = this.#queue.filter((waiting) => waiting !== job);
+        for (const slot of this.#slots) {
+            if (slot.job === job) {
+                slot.job = null;
+            }
+        }
+
+        job.resolve(action ?? { type: 'endTurn' });
+        this.#dispatch();
     }
 
-    /** Fil arrêté : les coups en attente finissent le tour, le prochain appel en relance un. */
-    #stop(worker) {
-        if (this.#worker !== worker) {
+    /** Fil arrêté : son coup en cours finit le tour, et la place démarrera un nouveau fil au prochain coup. */
+    #stop(slot, worker) {
+        if (slot.worker !== worker) {
             return;
         }
 
-        this.#worker = null;
-        for (const job of [...this.#pending.keys()]) {
-            this.#answer({ job, error: 'fil arrêté' });
+        slot.worker = null;
+        if (slot.job) {
+            this.#finish(slot.job, null);
         }
     }
 }

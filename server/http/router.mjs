@@ -6,6 +6,7 @@ import { BODY_INVALID, BODY_TOO_LARGE, ipOf, send, tr } from './respond.mjs';
 import { buildRoutes } from './routes.mjs';
 import { serveStatic } from './static.mjs';
 import { SESSION_EXPIRED, TOO_MANY_TRIES, UNKNOWN } from '../controllers/messages.mjs';
+import { noteTimezone } from '../domain/timezone.mjs';
 
 /** /api/<nom>, /api/room/<nom>, /api/admin/<nom>, /api/shop/<nom> (barre finale et paramètres permis). */
 const API_PATH = /\/api\/(?:(admin|room|shop)\/)?([a-z]+)\/?(\?.*)?$/;
@@ -102,6 +103,10 @@ async function handleApi(req, res, url, scope, name, api) {
     }
     if (route?.limited && api.tooManyTries(ipOf(req))) {
         return send(res, 429, { error: tr(req, TOO_MANY_TRIES.fr, TOO_MANY_TRIES.en) });
+    }
+
+    if (session) {
+        noteTimezone(session.user, req.headers['x-tz']);
     }
 
     if (!route) {

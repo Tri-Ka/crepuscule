@@ -7,10 +7,14 @@
 
 import { applyAction, cloneState, isLegalAction, mulberry32, mulligan, newGame } from '../../src/engine.ts';
 import { createBotGame, imposedDeck } from '../../src/game/bot-game.ts';
+import { hiddenZones, redactFor, revealsOf } from '../../src/hidden.ts';
+import { countsForHardQuests, replayGame } from '../../src/game/game-tally.ts';
 import { botMode, botStartProblem, readBotStart } from '../domain/bot-game.mjs';
 import { fail, ok } from '../domain/result.mjs';
 import { BotBrain } from './bot-brain.mjs';
+import { walletOf } from '../domain/wallet.mjs';
 import {
+    armyProblem,
     deckProblem,
     EMOTE_INTERVAL_MS,
     EMOTES,
@@ -31,8 +35,14 @@ import {
 /** Une attente longue répond au plus tard au bout de 20 s (le navigateur relance aussitôt). */
 const LONG_POLL_MS = 20_000;
 
-/** Une partie contre l'ordinateur finie est effacée 10 min après (le temps que le jeu lise la fin). */
-const BOT_ROOM_KEEP_MS = 10 * 60_000;
+/** Un salon fini (partie terminée, invitation refusée) est effacé 10 min après : le temps que le jeu lise la fin. */
+const FINISHED_ROOM_KEEP_MS = 10 * 60_000;
+
+/** Un salon où plus rien ne bouge depuis 2 jours (joueurs partis) est effacé, sans résultat. */
+const IDLE_ROOM_KEEP_MS = 2 * 24 * 3_600_000;
+
+/** Statuts d'un salon dont il ne reste plus rien à jouer. */
+const FINISHED_STATUSES = new Set(['done', 'cancelled', 'declined']);
 
 /** Pseudo de l'ordinateur (le « # » est interdit dans les pseudos des joueurs). */
 const BOT_PSEUDO = '#ordinateur';
@@ -74,12 +84,25 @@ export class RoomService {
      * @returns {Promise<ServiceResult>}
      */
     async create(user, { deck, hero }) {
-        const problem = deckProblem(deck, hero);
+        const problem = this.armyProblem(user, deck, hero);
         if (problem) {
             return fail(problem);
         }
 
         return ok(roomView(await this.open(user, deck, hero), user.pseudo));
+    }
+
+    /**
+     * Pourquoi ce joueur ne peut pas jouer ce deck et ce héros (deck invalide, héros verrouillé, cartes non possédées),
+     * ou null.
+     *
+     * @param {User} user
+     * @param {unknown} deck
+     * @param {unknown} hero
+     * @returns {string|null}
+     */
+    armyProblem(user, deck, hero) {
+        return deckProblem(deck, hero) ?? armyProblem(deck, hero, walletOf(user).owned, this.economy.claimsOf(user));
     }
 
     /**
@@ -121,7 +144,8 @@ export class RoomService {
         const hero = imposed?.hero ?? input.hero;
 
         const problem =
-            (imposed ? null : deckProblem(deck, hero)) ?? botStartProblem(start, hero, this.economy.claimsOf(user));
+            (imposed ? null : this.armyProblem(user, deck, hero)) ??
+            botStartProblem(start, hero, this.economy.claimsOf(user));
         if (problem) {
             return fail(problem);
         }
@@ -176,7 +200,7 @@ export class RoomService {
             return fail('already_started');
         }
 
-        const problem = deckProblem(deck, hero);
+        const problem = this.armyProblem(user, deck, hero);
         if (problem) {
             return fail(problem);
         }
@@ -238,6 +262,7 @@ export class RoomService {
             room.status = 'declined';
             room.declinedBy = user.pseudo;
             await this.#save(room);
+            this.#forgetLater(room);
         }
     }
 
@@ -317,7 +342,8 @@ export class RoomService {
         await this.#settleOverdue(room);
 
         if (room.version <= v && (room.emoteN ?? 0) <= e) {
-            await this.#waitForChange(room.code);
+            await this.#waitForChange(room.code, this.#mulliganLeft(room));
+            await this.#settleOverdue(room);
         }
 
         return ok(stateView(room, user.pseudo, v));
@@ -406,14 +432,15 @@ export class RoomService {
         }
 
         try {
-            applyAction(room.g, action);
+            playAndRecord(room, seat, action);
         } catch {
             return fail('move_refused');
         }
 
-        record(room, seat, action);
         // version de CE coup : contre l'ordinateur, ses coups suivants arrivent par l'attente longue
         const version = room.version;
+        // ce que le coup dévoile au joueur (les cartes qu'il pioche), posé chez lui avant de le rejouer
+        const reveal = playedFor(room.actions.at(-1), seat).reveal;
 
         if (room.g.winner !== null) {
             await this.#finish(room);
@@ -423,7 +450,7 @@ export class RoomService {
 
         await this.#save(room);
 
-        return ok({ ok: true, version });
+        return ok({ ok: true, version, ...(reveal ? { reveal } : {}) });
     }
 
     /** Le joueur abandonne : l'adversaire gagne. */
@@ -486,12 +513,11 @@ export class RoomService {
         discardForcedCards(room, seat);
 
         try {
-            applyAction(room.g, { type: 'endTurn' });
+            playAndRecord(room, seat, { type: 'endTurn' }, true);
         } catch {
             return false;
         }
 
-        record(room, seat, { type: 'endTurn' }, true);
         await this.#afterForcedTurn(room);
 
         return true;
@@ -579,12 +605,11 @@ export class RoomService {
         }
 
         try {
-            applyAction(room.g, move);
-        } catch {
+            playAndRecord(room, seat, move);
+        } catch (error) {
+            console.error('coup de l’ordinateur refusé par le moteur :', JSON.stringify(move), error?.message);
             return false;
         }
-
-        record(room, seat, move);
 
         return true;
     }
@@ -636,8 +661,6 @@ export class RoomService {
             ...(room.reward ? { gems: room.reward.gems } : {}),
             ...(room.trophies ? { trophies: room.trophies[player.pseudo].delta } : {}),
         });
-
-        setTimeout(() => this.rooms.delete(room.code), BOT_ROOM_KEEP_MS).unref();
     }
 
     // ---------- aides internes : fin de partie, stockage ----------
@@ -652,6 +675,13 @@ export class RoomService {
             return;
         }
         room.logged = true;
+        this.#forgetLater(room);
+
+        try {
+            await this.#countQuests(room);
+        } catch (error) {
+            console.error('quêtes de fin de partie :', error);
+        }
 
         if (room.bot) {
             try {
@@ -675,6 +705,27 @@ export class RoomService {
         }
 
         this.#logGame(room);
+    }
+
+    /**
+     * Quêtes : le serveur rejoue la partie qu'il a arbitrée et ajoute sa progression au carnet de chaque joueur
+     * (créatures posées, sorts, dégâts au Cœur, victoires…), avec le même calcul que le jeu (src/game/game-tally.ts).
+     */
+    async #countQuests(room) {
+        const humans = room.bot ? [0] : [0, 1];
+
+        for (const index of humans) {
+            const user = await this.users.get(room.players[index].pseudo);
+            if (!user || !room.start) {
+                continue;
+            }
+
+            const tally = replayGame(room.start, room.actions, room.seats[index], {
+                online: !room.bot,
+                hardOk: room.bot ? countsForHardQuests(room.bot.start) : true,
+            });
+            await this.economy.recordGame(user, tally);
+        }
     }
 
     /** Le vainqueur d'une partie en ligne reçoit ses gemmes (c'est le serveur qui a arbitré : rien à vérifier). */
@@ -711,6 +762,35 @@ export class RoomService {
         });
     }
 
+    /** Efface le salon fini un peu plus tard (s'il est encore là ; sinon le prochain ménage s'en charge). */
+    #forgetLater(room) {
+        setTimeout(() => this.rooms.delete(room.code), FINISHED_ROOM_KEEP_MS).unref();
+    }
+
+    /**
+     * Ménage des salons enregistrés (au démarrage puis toutes les heures) : efface les salons finis depuis plus de
+     * 10 min (un redémarrage a pu annuler leur effacement prévu) et ceux où plus rien ne bouge depuis 2 jours.
+     *
+     * @returns {Promise<number>} Nombre de salons effacés.
+     */
+    async sweepRooms() {
+        const now = Date.now();
+        let removed = 0;
+
+        for (const code of await this.rooms.codes()) {
+            const room = await this.rooms.get(code);
+            const idle = now - (room?.updated ?? 0);
+            const finished = FINISHED_STATUSES.has(room?.status) && idle > FINISHED_ROOM_KEEP_MS;
+
+            if (!room || finished || idle > IDLE_ROOM_KEEP_MS) {
+                await this.rooms.delete(code);
+                removed++;
+            }
+        }
+
+        return removed;
+    }
+
     /** Enregistre le salon et réveille les joueurs qui attendent un changement. */
     async #save(room) {
         room.updated = Date.now();
@@ -722,15 +802,25 @@ export class RoomService {
         this.waiters.delete(room.code);
     }
 
-    /** Attend le prochain enregistrement du salon (20 s au plus). */
-    #waitForChange(code) {
+    /**
+     * Attend le prochain enregistrement du salon (20 s au plus, ou moins si `limitMs` est plus court).
+     *
+     * @param {string} code
+     * @param {number} [limitMs]
+     */
+    #waitForChange(code, limitMs = LONG_POLL_MS) {
         return new Promise((resolve) => {
             const waiting = this.waiters.get(code) ?? [];
 
             waiting.push(resolve);
             this.waiters.set(code, waiting);
-            setTimeout(resolve, LONG_POLL_MS);
+            setTimeout(resolve, Math.max(0, Math.min(LONG_POLL_MS, limitMs)));
         });
+    }
+
+    /** Temps restant pour choisir sa main de départ (pour ne pas attendre au-delà) ; sans limite hors de ce moment. */
+    #mulliganLeft(room) {
+        return room.status === 'mulligan' && !room.bot ? room.mullAt + MULLIGAN_MS - Date.now() + 50 : LONG_POLL_MS;
     }
 
     /** Code de salon qui n'est pas déjà pris. */
@@ -802,9 +892,39 @@ function isBotTurn(room, seat) {
  * @param {object} action
  * @param {boolean} [timeout]  Coup joué d'office (temps écoulé).
  */
+/**
+ * Joue un coup sur la partie du salon et l'enregistre, avec ce qu'il dévoile à chaque joueur (src/hidden.ts).
+ * Lève une erreur si le moteur refuse le coup (rien n'est alors enregistré).
+ *
+ * @param {Room} room
+ * @param {number} seat
+ * @param {object} action
+ * @param {boolean} [timeout]  Coup joué d'office (temps écoulé).
+ */
+function playAndRecord(room, seat, action, timeout = false) {
+    const before = hiddenZones(room.g);
+
+    applyAction(room.g, action);
+    record(room, seat, action, timeout);
+    room.actions.at(-1).reveal = revealsOf(before, room.g, seat, action);
+}
+
 function record(room, seat, action, timeout = false) {
     room.actions.push(timeout ? { seat, action, timeout: true } : { seat, action });
     room.version++;
+}
+
+/**
+ * Coup enregistré, tel qu'on l'envoie à un joueur : avec ce qu'il lui dévoile, sans ce qu'il dévoile à l'autre.
+ *
+ * @param {object} entry  Coup enregistré (room.actions).
+ * @param {number} seat   Place du joueur.
+ */
+function playedFor(entry, seat) {
+    const { reveal, ...played } = entry;
+    const mine = reveal?.[seat];
+
+    return mine && (mine.deck || mine.hand) ? { ...played, reveal: mine } : played;
 }
 
 /**
@@ -820,12 +940,10 @@ function discardForcedCards(room, seat) {
         const action = { type: 'discard', handIdx: player.hand.length - 1 };
 
         try {
-            applyAction(room.g, action);
+            playAndRecord(room, seat, action, true);
         } catch {
             return;
         }
-
-        record(room, seat, action, true);
     }
 }
 
@@ -844,21 +962,24 @@ function stateView(room, pseudo, v) {
         view.hand = room.g.players[seat].hand;
         view.mullDone = room.mull[seat];
     }
-    if (v < 1 && room.start) {
-        view.start = room.start;
+    // vue de la partie sans les cartes cachées (main et pioche adverses, ordre de sa pioche) : le jeu s'y recale
+    if (room.g && room.status !== 'mulligan') {
+        view.state = redactFor(room.g, seat);
     }
 
     if (room.bot) {
         view.bot = room.bot.mode;
         // contre l'ordinateur : la partie dès le choix de la main (plateau et héros affichés derrière le récit)
         if (room.status === 'mulligan') {
-            view.preview = room.g;
+            view.preview = redactFor(room.g, seat);
         }
         view.reward = room.reward ?? null;
     }
 
-    view.actions = room.actions.slice(Math.max(0, v - 1));
-    view.from = Math.max(1, v);
+    // au premier appel, la vue suffit (pas de coups à rejouer) ; ensuite, chaque coup avec ce qu'il dévoile à ce joueur
+    const from = v < 1 ? room.version : Math.max(1, v);
+    view.actions = room.actions.slice(from - 1).map((entry) => playedFor(entry, seat));
+    view.from = from;
     view.emotes = room.emotes ?? [];
 
     return view;

@@ -7,8 +7,19 @@ import { CARD_BY_ID } from '../../src/cards/index.ts';
 import { BOSS_CARD } from '../../src/game/campaign.ts';
 import { fail, ok } from '../domain/result.mjs';
 import { botWinClaim } from '../domain/bot-game.mjs';
-import { claimsFromSave, rewardFor } from '../domain/rewards.mjs';
+import { claimsFromSave, isPlausiblePeriod, rewardFor } from '../domain/rewards.mjs';
+import {
+    applyGame,
+    dayKeyAt,
+    readyQuest,
+    refreshDay,
+    refreshWeek,
+    rerollIn,
+    weekKeyAt,
+} from '../../src/game/quest-book.ts';
+import { bumpServerStat, statsOf } from '../domain/player-stats.mjs';
 import { walletOf, writeWallet } from '../domain/wallet.mjs';
+import { addTally } from '../../src/game/stats-core.ts';
 
 /** @typedef {import('../domain/types.mjs').User} User */
 /** @typedef {import('../domain/types.mjs').ServiceResult} ServiceResult */
@@ -120,6 +131,7 @@ export class EconomyService {
         const price = sellPrice(card);
         wallet.owned[card] -= 1;
         wallet.gems += price;
+        bumpServerStat(user, 'sold');
 
         await this.#store(user, wallet);
         this.events.log('sell', user.pseudo, { card, price, gemsAfter: wallet.gems });
@@ -149,8 +161,16 @@ export class EconomyService {
             return fail('reward_taken');
         }
 
+        // la quête doit être accomplie dans le carnet tenu par le serveur (il compte les parties qu'il arbitre)
         const wallet = walletOf(user);
+        const quest = readyQuest(wallet, Boolean(claim.week), String(claim.period), Number(claim.index));
+        if (!quest) {
+            return fail('reward_invalid');
+        }
+
+        quest.claimed = true;
         this.#give(wallet, reward);
+        bumpServerStat(user, 'quests');
 
         user.claims[reward.key] = new Date().toISOString();
 
@@ -162,6 +182,62 @@ export class EconomyService {
         });
 
         return ok({ ok: true, wallet, gems: reward.gems, card: reward.card });
+    }
+
+    // ---------- quêtes ----------
+
+    /**
+     * Carnet de quêtes du joueur, mis à son jour d'aujourd'hui (le jeu le reprend tel quel).
+     *
+     * @param {User} user
+     * @returns {Promise<ServiceResult>}
+     */
+    async quests(user) {
+        const wallet = walletOf(user);
+        const now = Date.now();
+        const changedDay = refreshDay(wallet, dayKeyAt(now, user.tz ?? 0));
+        const changedWeek = refreshWeek(wallet, weekKeyAt(now, user.tz ?? 0));
+
+        if (changedDay || changedWeek) {
+            await this.#store(user, wallet);
+        }
+
+        return ok({ wallet });
+    }
+
+    /**
+     * Partie finie, arbitrée par le serveur : sa progression est ajoutée aux quêtes et aux hauts faits du joueur.
+     *
+     * @param {User} user
+     * @param {import('../../src/game/game-tally.ts').GameTally} tally  Partie rejouée (src/game/game-tally.ts).
+     */
+    async recordGame(user, tally) {
+        const wallet = walletOf(user);
+        const now = Date.now();
+
+        applyGame(wallet, tally, dayKeyAt(now, user.tz ?? 0), weekKeyAt(now, user.tz ?? 0));
+        addTally(statsOf(user), tally);
+        await this.#store(user, wallet);
+    }
+
+    /**
+     * Change une quête du jour pas encore commencée (une fois par jour).
+     *
+     * @param {User} user
+     * @param {{ day?: unknown, index?: unknown }} input  Jour du joueur et case de la quête.
+     * @returns {Promise<ServiceResult>}
+     */
+    async rerollQuest(user, { day, index }) {
+        const period = String(day ?? '');
+        const wallet = walletOf(user);
+
+        if (!isPlausiblePeriod(period, false, Date.now()) || !rerollIn(wallet, period, Number(index))) {
+            return fail('reward_invalid');
+        }
+
+        await this.#store(user, wallet);
+
+        return ok({ ok: true, wallet });
     }
 
     /**
@@ -278,6 +354,14 @@ export class EconomyService {
     async #openPack(user, wallet, kind, { price, daily = false, reward = false }) {
         const cards = rollPack(kind, wallet.owned);
 
+        // hauts faits : comme le jeu, les packs achetés et le cadeau du jour (pas ceux gagnés en récompense)
+        if (!reward) {
+            bumpServerStat(user, 'packs');
+        }
+        if (daily) {
+            bumpServerStat(user, 'daily');
+        }
+
         await this.#store(user, wallet);
         this.events.log('pack', user.pseudo, {
             kind,
@@ -303,6 +387,9 @@ export class EconomyService {
 
     /** Écrit le porte-monnaie dans la sauvegarde du compte et enregistre le compte. */
     async #store(user, wallet) {
+        const stats = statsOf(user);
+        stats.maxGems = Math.max(stats.maxGems, wallet.gems);
+
         writeWallet(user, wallet);
         await this.users.save(user);
     }

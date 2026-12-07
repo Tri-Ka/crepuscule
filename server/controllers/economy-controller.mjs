@@ -46,4 +46,14 @@ export class EconomyController {
     claim = async (req, res, { session }) => {
         sendResult(req, res, await this.economy.claim(session.user, await readBody(req)), MESSAGES);
     };
+
+    /** POST /api/quests → {wallet} (carnet de quêtes tenu par le serveur, mis au jour du joueur) */
+    quests = async (req, res, { session }) => {
+        sendResult(req, res, await this.economy.quests(session.user), MESSAGES);
+    };
+
+    /** POST /api/quest/reroll {day, index} → {ok, wallet} (change une quête du jour pas encore commencée) */
+    rerollQuest = async (req, res, { session }) => {
+        sendResult(req, res, await this.economy.rerollQuest(session.user, await readBody(req)), MESSAGES);
+    };
 }

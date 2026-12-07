@@ -207,7 +207,7 @@ export function openBook(s: Scene, o: BookOpts) {
     const dt = s.textures.addDynamicTexture(key, Math.ceil(w), Math.ceil(h));
     if (!dt) return null;
     if (s.textures.exists(bg)) {
-      const im = s.make.image({ x: 0, y: 0, key: bg }, false).setOrigin(0, 0).setDisplaySize(bw, bh);
+      const im = s.make.image({ x: 0, y: 0, key: bg } as Phaser.Types.GameObjects.Sprite.SpriteConfig, false).setOrigin(0, 0).setDisplaySize(bw, bh);
       dt.draw(im, bx - bw / 2 - x0, by - bh / 2 - y0);
       s.time.delayedCall(50, () => im.destroy());   // le dessin est différé : on garde l'image jusqu'au rendu
     } else dt.fill(0xeadfc2);
@@ -251,7 +251,7 @@ export function openBook(s: Scene, o: BookOpts) {
         }
         // lumière : la feuille s'assombrit quand elle se dresse face au lecteur
         const c = Math.round(255 * (1 - 0.35 * sn));
-        fc.m.tint = Phaser.Display.Color.GetColor(c, c, Math.round(c * 0.96));
+        (fc.m as unknown as { tint: number }).tint = Phaser.Display.Color.GetColor(c, c, Math.round(c * 0.96));
         if (fade) fc.m.setAlpha(th > 0.25 * Math.PI ? Math.max(0, 1 - (th - 0.25 * Math.PI) / (0.25 * Math.PI)) : 1);
       }
       // ombre portée sur la page en dessous

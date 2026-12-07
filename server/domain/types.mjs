@@ -30,6 +30,9 @@
  * @property {{ at: number, delta: number }[]} [botRanked]  Parties classées contre l'ordinateur des dernières 24 h.
  * @property {string} [secretQ]         Question secrète.
  * @property {string} [secretA]         Empreinte de la réponse secrète.
+ * @property {Record<string, string>} [claims]  Récompenses uniques déjà touchées (clé → date), notées par le serveur.
+ * @property {import('../../src/game/stats-core.ts').Stats} [stats]  Compteurs des hauts faits tenus par le serveur.
+ * @property {number} [tz]              Décalage horaire du joueur en minutes (Date.getTimezoneOffset).
  * @property {string} [secretSalt]      Sel de la réponse secrète.
  * @property {Record<string, MailCode>} [codes]  Codes envoyés par e-mail, par usage ('verify', 'reset').
  */

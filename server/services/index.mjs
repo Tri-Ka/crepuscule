@@ -15,6 +15,9 @@ import { RoomService } from './room-service.mjs';
 import { SaveService } from './save-service.mjs';
 import { StatsService } from './stats-service.mjs';
 
+/** Fréquence du ménage des salons. */
+const ROOM_SWEEP_EVERY_MS = 3_600_000;
+
 /**
  * @param {import('../repositories/index.mjs').Repos} repos
  * @param {{ maxSessions: number }} options
@@ -35,11 +38,20 @@ export function createServices(repos, { maxSessions }) {
 
     const economy = new EconomyService({ repos });
     const rooms = new RoomService({ repos, ranking, economy, invitations });
+    keepRoomsTidy(rooms);
     const friends = new FriendService({ repos, presence, invitations, rooms });
 
     const admin = new AdminService({ repos, profiles, stats, saves });
 
     return { auth, account, saves, economy, ranking, stats, profiles, gameEvents, rooms, friends, admin };
+}
+
+/** Ménage des salons finis ou abandonnés : au démarrage, puis toutes les heures. */
+function keepRoomsTidy(rooms) {
+    const sweep = () => rooms.sweepRooms().catch((error) => console.error('ménage des salons :', error));
+
+    sweep();
+    setInterval(sweep, ROOM_SWEEP_EVERY_MS).unref();
 }
 
 /** @typedef {ReturnType<typeof createServices>} Services */

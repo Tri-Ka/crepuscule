@@ -38,6 +38,7 @@ import { createFlagRepo } from './json/flag-repo.mjs';
  *                                                       code (les attentes longues des joueurs partagent cet objet).
  * @property {(room: Room) => Promise<void>} save        Crée ou remplace le salon.
  * @property {(code: string) => Promise<void>} delete    Supprime le salon.
+ * @property {() => Promise<string[]>} codes             Codes de tous les salons enregistrés.
  */
 
 /**

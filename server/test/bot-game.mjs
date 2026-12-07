@@ -11,13 +11,18 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { greedyAgent } from '../../src/agents.ts';
-import { applyAction, mulberry32 } from '../../src/engine.ts';
+import { applyAction, HIDDEN_CARD, mulberry32 } from '../../src/engine.ts';
 import { BOT_WIN_GEMS, STARTER_GEMS } from '../../src/economy.ts';
 import { HEROES_OF } from '../../src/heroes.ts';
 import { randomDeck } from '../../src/sim.ts';
+import { starterDeck } from './starter-deck.mjs';
+import { addCounts, afterMove, beforeMove, endTally, noCounts } from '../../src/game/game-tally.ts';
+import { applyReveal } from '../../src/hidden.ts';
+import { applyGame, dayKeyAt, refreshDay, weekKeyAt } from '../../src/game/quest-book.ts';
+import { EconomyService } from '../services/economy-service.mjs';
 
-/** Deck humain valide, et son héros. */
-const DECK = { cards: randomDeck('humains', mulberry32(3)).cards, hero: HEROES_OF('humains')[0].id };
+/** Deck humain d'un compte neuf (tiré parmi les cartes de départ, comme le fait le jeu), et son héros. */
+const DECK = { cards: starterDeck('humains', 3), hero: HEROES_OF('humains')[0].id };
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -59,7 +64,7 @@ async function startServer(env = {}) {
             SMTP_USER: '',
             SMTP_PASSWORD: '',
         },
-        stdio: 'ignore',
+        stdio: process.env.TEST_VERBOSE ? 'inherit' : 'ignore',
     });
 
     /** Appelle l'API (une adresse IP différente par appel : la limite d'essais ne gêne pas le test). */
@@ -121,6 +126,16 @@ async function gemsOf(call, token) {
     return collection ? JSON.parse(collection).gems : STARTER_GEMS;
 }
 
+/** Fuites de cartes cachées relevées pendant les parties (main ou pioche adverse visibles). */
+const leaks = [];
+
+/** Ce que les deux joueurs voient de la partie : plateaux, Cœurs, défausses, tailles des mains et pioches. */
+function publicPart(g) {
+    return JSON.stringify(
+        g.players.map((p) => [p.heart, p.board, p.grave ?? [], p.hand.length, p.deck.length, p.mana]),
+    );
+}
+
 /**
  * Joue une partie entière contre l'ordinateur : le joueur joue l'IA gloutonne sur sa copie de la partie, envoie ses
  * coups, et rejoue ceux de l'ordinateur reçus par l'attente longue.
@@ -137,19 +152,32 @@ async function playWholeGame(call, token, start) {
     const code = created.data.code;
     await call('POST', `room/mulligan?code=${code}`, { idx: [] }, token);
 
+    // comme le jeu : la vue sans les cartes cachées, chaque coup rejoué avec ce qu'il dévoile, puis recalage
     let { data: view } = await call('GET', `room/state?code=${code}&v=0&e=-1`, undefined, token);
-    const g = view.start;
+    const g = view.state;
     const me = view.seat;
     const rng = mulberry32(1);
     const errors = [];
-    let seen = 1;
+    let seen = view.version;
     let botMoves = 0;
+    let desyncs = 0;
+    const allMoves = [];
+    /** Compteurs des quêtes, coup par coup, comme le jeu les compte. */
+    const counts = noCounts();
+
+    /** Rejoue un coup sur la vue locale (cartes dévoilées posées d'abord) et compte sa progression. */
+    const play = (action, reveal) => {
+        applyReveal(g, me, reveal);
+        const before = beforeMove(g, me, action);
+        applyAction(g, action);
+        addCounts(counts, afterMove(g, me, before));
+    };
 
     /** Rejoue les coups reçus depuis la dernière fois. */
     const replay = (actions) => {
-        for (const { seat, action } of actions) {
+        for (const { seat, action, reveal } of actions) {
             try {
-                applyAction(g, action);
+                play(action, reveal);
             } catch (error) {
                 errors.push(`coup ${JSON.stringify(action)} : ${error.message}`);
             }
@@ -157,18 +185,30 @@ async function playWholeGame(call, token, start) {
             botMoves += seat !== me ? 1 : 0;
         }
     };
-    replay(view.actions);
+
+    /** Vérifie que la vue ne montre rien de caché, compare la partie rejouée ici, puis s'y recale. */
+    const syncWith = (state) => {
+        const foe = state.players[1 - me];
+        if (![...foe.hand, ...foe.deck].every((id) => id === HIDDEN_CARD) || foe.deadMarks) {
+            leaks.push(`tour ${state.turn} : main ou pioche adverse visible`);
+        }
+        if (publicPart(g) !== publicPart(state)) {
+            desyncs++;
+        }
+        Object.assign(g, structuredClone(state));
+    };
 
     for (let guard = 0; view.status === 'playing' && guard < 5000; guard++) {
         if (g.active === me && g.winner === null) {
             const action = greedyAgent(g, rng);
+            allMoves.push(action);
             const answer = await call('POST', `room/act?code=${code}`, { action, v: seen }, token);
 
             if (answer.status !== 200) {
                 errors.push(`coup refusé : ${JSON.stringify(answer.data)}`);
                 break;
             }
-            applyAction(g, action);
+            play(action, answer.data.reveal);
             seen++;
 
             if (g.winner === null && g.active === me) {
@@ -176,15 +216,28 @@ async function playWholeGame(call, token, start) {
             }
         }
 
-        ({ data: view } = await call('GET', `room/state?code=${code}&v=${seen}&e=-1`, undefined, token));
+        ({ data: view } = await call('GET', `room/state?code=${code}&v=${seen}&e=0`, undefined, token));
         replay(view.actions.slice(seen - view.from));
+        if (view.state && seen === view.version) {
+            syncWith(view.state);
+        }
     }
 
     if (view.winner !== g.winner) {
         errors.push(`vainqueur différent : serveur ${view.winner}, local ${g.winner}`);
     }
 
-    return { view, botMoves, errors, me };
+    if (view.status === 'playing') {
+        const mine = allMoves
+            .slice(-6)
+            .map((a) => a.type)
+            .join(',');
+        errors.push(`pas finie : tour ${g.turn}, à ${g.active === me ? 'moi' : 'lui'}, mes derniers coups ${mine}`);
+    }
+
+    const tally = { moves: counts, end: endTally(g, me, false), hardOk: true };
+
+    return { view, botMoves, errors, me, tally, desyncs };
 }
 
 // ---------- 1. contre la vraie IA ----------
@@ -194,13 +247,54 @@ async function againstRealBot() {
 
     try {
         const token = await register(call, 'Joueur');
-        const { view, botMoves, errors } = await playWholeGame(call, token, {});
+        const { view, botMoves, errors, tally, desyncs } = await playWholeGame(call, token, {});
 
         check(
             'partie entière contre l’IA',
             view.status === 'done' && botMoves > 0 && errors.length === 0,
             `${botMoves} coups de l'ordinateur, fin : ${view.status}${errors.length ? `, ${errors.slice(0, 2).join(' ; ')}` : ''}`,
         );
+        check(
+            'cartes cachées jamais envoyées',
+            leaks.length === 0,
+            leaks.length
+                ? leaks.slice(0, 2).join(' ; ')
+                : `rien de caché visible ; ${desyncs} recalage(s) de la partie rejouée`,
+        );
+
+        // quêtes : le serveur a compté la partie comme le jeu, qui ne voit pourtant pas les cartes cachées
+        const expected = {};
+        const now = Date.now();
+        applyGame(expected, tally, dayKeyAt(now, 0), weekKeyAt(now, 0));
+        const { data: book } = await call('POST', 'quests', {}, token);
+        const progress = (period) => (period?.list ?? []).map((quest) => `${quest.k}:${quest.prog}`).join(' ');
+        const same =
+            progress(book.wallet?.quests) === progress(expected.quests) &&
+            progress(book.wallet?.weekly) === progress(expected.weekly);
+        check(
+            'quêtes comptées par le serveur',
+            same && /:[1-9]/.test(progress(expected.quests)),
+            `serveur ${progress(book.wallet?.quests)} — attendu ${progress(expected.quests)}`,
+        );
+
+        // une quête pas finie ne se paie pas, même si le jeu prétend le contraire
+        const unfinished = book.wallet.quests.list.findIndex((quest) => quest.prog < quest.goal);
+        const fake = book.wallet.quests.list[unfinished];
+        const cheat = await call(
+            'POST',
+            'reward',
+            {
+                kind: 'quest',
+                week: false,
+                period: book.wallet.quests.day,
+                index: unfinished,
+                k: fake.k,
+                f: fake.f,
+                hard: !!fake.hard,
+            },
+            token,
+        );
+        check('quête pas finie refusée', cheat.status === 400 || cheat.status === 403, `statut ${cheat.status}`);
     } finally {
         stop();
     }
@@ -242,6 +336,26 @@ async function rewardsAndLocks() {
         );
 
         const deck = DECK;
+        const stolen = [...deck.cards.slice(1), 'h_roi']; // légendaire jamais obtenue
+        const army = [
+            (
+                await call(
+                    'POST',
+                    'room/bot',
+                    { deck: randomDeck('humains', mulberry32(9)).cards, hero: deck.hero },
+                    token,
+                )
+            ).status,
+            (await call('POST', 'room/bot', { deck: stolen, hero: deck.hero }, token)).status,
+            (await call('POST', 'room/bot', { deck: deck.cards, hero: 'h_varn_repenti' }, token)).status,
+            (await call('POST', 'room/bot', { deck: deck.cards, hero: 'h_paladin' }, token)).status,
+        ];
+        check(
+            'armée refusée : cartes non possédées, héros caché ou boss',
+            army.every((status) => status === 403 || status === 400),
+            `statuts ${army.join(', ')}`,
+        );
+
         const locked = [{ campaign: 'x_eclipse' }, { challenge: 'humains_1' }, { campaign: 'nope' }];
         const statuses = [];
         for (const start of locked) {
@@ -259,9 +373,35 @@ async function rewardsAndLocks() {
     }
 }
 
+// ---------- 5. quête accomplie : payée une seule fois ----------
+
+/** Le service d'économie seul, avec un compte en mémoire dont une quête du jour est accomplie. */
+async function finishedQuestPaidOnce() {
+    const repos = { users: { save: async () => {} }, events: { log: () => {} }, flags: {} };
+    const economy = new EconomyService({ repos });
+    const day = dayKeyAt(Date.now(), 0);
+    const book = { gems: 0, owned: {} };
+    refreshDay(book, day);
+
+    const quest = book.quests.list[0];
+    quest.prog = quest.goal;
+    const user = { pseudo: 'Q', claims: {}, save: { 'crepuscule.collection': JSON.stringify(book) } };
+    const claim = { kind: 'quest', week: false, period: day, index: 0, k: quest.k, f: quest.f, hard: !!quest.hard };
+
+    const first = await economy.claim(user, claim);
+    const second = await economy.claim(user, claim);
+
+    check(
+        'quête accomplie payée une seule fois',
+        first.data?.gems === quest.gems && first.data.wallet.quests.list[0].claimed && second.error === 'reward_taken',
+        `1re : ${first.data ? `${first.data.gems} gemmes` : first.error}, 2e : ${second.data ? 'payée' : second.error}`,
+    );
+}
+
 try {
     await againstRealBot();
     await rewardsAndLocks();
+    await finishedQuestPaidOnce();
 } catch (error) {
     console.error(error);
     failures++;

@@ -70,21 +70,50 @@ renommage). Les comptes restent en mémoire 30 minutes après leur dernier usage
 un compte pendant que le serveur tourne (`role.mjs`), la date du fichier change et le serveur recopie le
 nouveau contenu dans son objet en mémoire.
 
+## Ce que le serveur arbitre (le jeu ne fait que demander)
+
+- **Économie** : gemmes, cartes possédées, packs en attente et cadeau du jour vivent dans la collection de la
+  sauvegarde, mais seul le serveur les modifie (`domain/wallet.mjs`, `keepServerWallet` remplace ces champs à
+  chaque sauvegarde envoyée). Achats, reventes et récompenses passent par `services/economy-service.mjs`.
+- **Parties contre l'ordinateur** : des salons comme les autres (`room.bot`). Le jeu envoie ses coups ; le serveur
+  crée la partie (`src/game/bot-game.ts`, même code qu'hors ligne), fait jouer l'ordinateur et paie la victoire.
+  L'ordinateur réfléchit dans quelques fils de calcul partagés par toutes les parties (`services/bot-brain.mjs`,
+  `workers/bot-worker.mjs`, réglage `BOT_THREADS`, 2 par défaut ; ≈ 1,5 s de calcul par partie).
+- **Armée** : au lancement d'une partie, le deck doit être fait de cartes possédées et le héros débloqué
+  (`domain/room.mjs`, `armyProblem`) ; les héros de boss ne sont pas jouables.
+- **Quêtes** : à la fin de chaque partie arbitrée, le serveur la rejoue (`src/game/game-tally.ts`) et fait avancer
+  le carnet de quêtes du joueur (`src/game/quest-book.ts`, rangé avec le porte-monnaie). Une quête ne se paie que
+  si elle est finie dans ce carnet. Le jour est celui du joueur (en-tête `X-Tz`, `domain/timezone.mjs`).
+- **Profil public** : héros battus, défis, histoires et titre sont lus dans les récompenses notées par le serveur
+  (`user.claims`) ; les compteurs des hauts faits dans `user.stats` (`domain/player-stats.mjs`, repris une fois de
+  la sauvegarde puis tenus par le serveur).
+- **Cartes cachées** : chaque joueur reçoit une vue de la partie sans la main ni la pioche adverses, ni l'ordre de sa
+  propre pioche (`src/hidden.ts`, `redactFor`). Chaque coup enregistré note ce qu'il dévoile à chacun (la carte
+  jouée par l'adversaire, les cartes piochées) ; le jeu les pose avant de rejouer le coup, puis se recale sur la vue.
+- **Salons** : une partie finie est effacée 10 min après ; un ménage horaire efface aussi les salons abandonnés
+  depuis 2 jours (`RoomService.sweepRooms`).
+
+Règle : un calcul utile aux deux côtés (règles d'ouverture, récompenses, quêtes, compteurs) est écrit une seule
+fois dans `src/` en fonction pure, et importé par le jeu comme par le serveur.
+
 ## Vérifier qu'on n'a rien cassé
 
-`node server/test/api-smoke.mjs` lance le serveur sur un dossier vide, joue 109 étapes (comptes, sauvegarde,
-amis, partie en ligne, admin) et compare chaque réponse à `server/test/api-smoke.snap.json`.
-`node server/test/concurrency.mjs` envoie des requêtes simultanées sur un même compte (sauvegardes, demandes
-d'ami) et vérifie qu'aucune ne se perd.
-Mise en forme : `npm run format:server` (Prettier, 4 espaces, 120 colonnes).
+`npm test` lance tout : vérification des types (`tsc`), puis les tests du serveur. `./deploy.sh` le lance avant
+d'envoyer et s'arrête au premier échec.
+
+- `server/test/legal-moves.mjs` : aucun vrai coup refusé, les coups tricheurs refusés.
+- `server/test/api-smoke.mjs` lance le serveur sur un dossier vide, joue chaque route (comptes, sauvegarde,
+  économie, amis, partie en ligne, admin) et compare chaque réponse à `server/test/api-smoke.snap.json`
+  (`--update` pour réécrire l'instantané après un changement voulu).
+- `server/test/concurrency.mjs` envoie des requêtes simultanées sur un même compte et vérifie qu'aucune ne se perd.
+- `server/test/bot-game.mjs` : partie entière contre la vraie IA, quêtes comptées par le serveur, récompenses
+  payées une seule fois, armées et adversaires verrouillés refusés.
+
+Mise en forme : `npm run format` (Prettier, 4 espaces, 120 colonnes).
 
 ## Points faibles connus (non corrigés, à traiter à part)
 
-- **Le serveur fait confiance au navigateur pour l'économie** : gemmes, cartes et packs sont calculés dans le jeu
-  puis envoyés tels quels dans la sauvegarde (`PUT /api/save`). N'importe qui peut se donner des gemmes. Il faudra
-  déplacer l'achat de packs, les récompenses et les reventes dans des services serveur.
 - **La sauvegarde est un sac de clés du localStorage** (textes JSON) : illisible pour une base de données. À
   remplacer par un vrai modèle (collection, decks, progression) avant de brancher une base.
 - **`users.list()` relit tous les comptes** (classement toutes les 30 s, admin, premiers index) et les bilans
   relisent tout le journal : à remplacer par des requêtes indexées avec une base.
-- Les salons terminés restent en mémoire jusqu'au redémarrage.
