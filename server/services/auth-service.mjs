@@ -41,6 +41,32 @@ export function createAuthService({ repos }) {
       timingSafeEqual(Buffer.from(x.t), Buffer.from(m[2])));
     return ok ? { u, secret: m[2] } : null;
   }
+  async function available({ pseudo, email }) {
+    const out = {};
+    if (pseudo !== undefined) {
+      const value = String(pseudo).trim();
+      if (!PSEUDO_RE.test(value)) {
+        out.pseudo = 'invalid';
+      } else {
+        out.pseudo = await repos.users.get(value) ? 'taken' : 'free';
+      }
+    }
+    if (email !== undefined) {
+      const value = await normEmail(email);
+      if (!value) {
+        out.email = 'invalid';
+      } else {
+        out.email = await repos.users.getByEmail(value) ? 'taken' : 'free';
+      }
+    }
+    return out;
+  }
+  async function loadSave(user, ip, device) {
+    await touch(user, ip);
+    await repos.users.save(user);
+    await repos.events.log('session', user.pseudo, { ip, device });
+    return { ...await me(user), trophies: user.trophies ?? 0, save: user.save, ver: user.saveVer ?? 0 };
+  }
   async function normEmail(e) {
     const x = String(e ?? '').trim().toLowerCase();
     return x.length <= 120 && EMAIL_RE.test(x) ? x : '';
@@ -308,7 +334,8 @@ export function createAuthService({ repos }) {
     return { data: { ok: true } };
   }
   return {
-    hashOf, checkPassword, setPassword, validPassword, newToken, tokenFor, userFromAuth, normEmail, normAnswer,
+    available, loadSave, hashOf, checkPassword, setPassword, validPassword, newToken, tokenFor,
+    userFromAuth, normEmail, normAnswer,
     newMailCode, useCode, recentlySent, me, touch, mailCode, sessionPayload, register, login, forgot, reset,
     question, recover, verify, resend, email, password, secret, logout,
   };
