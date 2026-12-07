@@ -35,14 +35,19 @@ export type CampId = 1 | 2;
 export const CAMP_KEY: Record<CampId, string> = { 1: 'crepuscule.campagne', 2: 'crepuscule.campagne2' };
 
 export interface Foe { hero: string; faction: Faction; level: 0 | 1 | 2 | 3 }
-/** Difficulté par niveau : PV du Cœur adverse, Lueur maximum en plus ; récompense de la 1re victoire : packs, légendaire offerte. */
+/** Difficulté par niveau : PV du Cœur adverse, Lueur maximum en plus ; récompense de la 1re victoire : packs.
+ *  La légendaire n'est donnée qu'au boss final (BOSS_CARD). */
 export const LEVELS = [
-  { heart: 10, mana: 0, packs: 1, legendary: false },
-  { heart: 15, mana: 0, packs: 2, legendary: false },
-  { heart: 15, mana: 1, packs: 2, legendary: true },
+  { heart: 10, mana: 0, packs: 1 },
+  { heart: 15, mana: 0, packs: 2 },
+  { heart: 15, mana: 1, packs: 2 },
   // boss final (niveau 3) : dur, mais pas impossible
-  { heart: 15, mana: 1, packs: 1, legendary: false },
+  { heart: 15, mana: 1, packs: 1 },
 ] as const;
+
+/** Légendaire exclusive offerte en battant le boss final d'une campagne : une carte de son propre deck
+ *  (jamais en pack ; voir src/cards/defis.ts). */
+export const BOSS_CARD: Record<string, string> = {};
 
 export const FOES: Foe[] = ORIGINAL_FACTIONS.flatMap((f) => HEROES_OF(f).map((h, i) => ({ hero: h.id, faction: f, level: i as 0 | 1 | 2 })));
 /** Le boss final, L'Éclipse : se dévoile une fois les 18 héros battus. */
@@ -102,7 +107,16 @@ export const wasSeen = (k: string, c: CampId = 1) => !!load(c).seen?.[k];
 export function markSeen(k: string, c: CampId = 1) { const p = load(c); (p.seen ??= {})[k] = true; save(p, c); }
 
 /** Victoire contre un héros de la campagne : notée ; rend la récompense si c'est la première fois (sinon null). */
-export interface CampReward { packs: PackKind[]; legendary: boolean; faction: Faction }
+export interface CampReward { packs: PackKind[]; card: string | null; faction: Faction }
+
+/** Récompense de la 1re victoire contre un héros de campagne (packs, et la carte du boss final), ou null s'il n'en est pas un.
+ *  Partagée avec le serveur, qui la recalcule lui-même. */
+export function campaignReward(hero: string): CampReward | null {
+  const f = foeOf(hero);
+  if (!f) return null;
+  const kind: PackKind = f.level === 3 ? MYSTERY : f.faction;
+  return { packs: Array.from({ length: LEVELS[f.level].packs }, () => kind), card: BOSS_CARD[hero] ?? null, faction: f.faction };
+}
 export function winAgainst(hero: string): CampReward | null {
   const f = foeOf(hero);
   if (!f) return null;
@@ -111,8 +125,7 @@ export function winAgainst(hero: string): CampReward | null {
   let reward: CampReward | null = null;
   if (!p.rewarded[hero]) {
     p.rewarded[hero] = true;
-    const lv = LEVELS[f.level], kind: PackKind = f.level === 3 ? MYSTERY : f.faction;
-    reward = { packs: Array.from({ length: lv.packs }, () => kind), legendary: lv.legendary, faction: f.faction };
+    reward = campaignReward(hero);
   }
   save(p, c);
   return reward;

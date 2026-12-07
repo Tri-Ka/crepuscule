@@ -218,7 +218,7 @@
    "pseudo": "Alice",
    "role": "joueur",
    "save": {
-    "crepuscule.collection": "{\"gems\":300,\"owned\":{\"x\":1},\"seen\":{}}",
+    "crepuscule.collection": "<…>",
     "crepuscule.historique": "[{\"result\":\"victoire\"},{\"result\":\"défaite\"}]",
     "crepuscule.titre": "Le Brave"
    },
@@ -226,6 +226,142 @@
    "trophies": 0,
    "ver": 2
   }
+ },
+ {
+  "name": "pack acheté",
+  "status": 200,
+  "gems": 0,
+  "pending": 0,
+  "cards": 5
+ },
+ {
+  "name": "pack sans gemmes",
+  "status": 409,
+  "error": "Pas assez de gemmes."
+ },
+ {
+  "name": "pack inconnu",
+  "status": 400,
+  "error": "Ce pack n’existe pas."
+ },
+ {
+  "name": "cadeau du jour",
+  "status": 200,
+  "gems": 0,
+  "pending": 0,
+  "cards": 5
+ },
+ {
+  "name": "cadeau du jour 2e fois",
+  "status": 409,
+  "error": "Cadeau du jour déjà ouvert."
+ },
+ {
+  "name": "cadeau date fausse",
+  "status": 400,
+  "error": "Date du cadeau invalide."
+ },
+ {
+  "name": "revente dernière copie",
+  "status": 409,
+  "error": "Cette carte ne peut pas être revendue."
+ },
+ {
+  "name": "revente carte inconnue",
+  "status": 409,
+  "error": "Cette carte ne peut pas être revendue."
+ },
+ {
+  "name": "victoire",
+  "status": 200,
+  "gems": 50,
+  "pending": 0
+ },
+ {
+  "name": "victoire trop tôt",
+  "status": 429,
+  "error": "Victoire trop rapide pour être payée."
+ },
+ {
+  "name": "campagne",
+  "status": 200,
+  "gems": 100,
+  "pending": 1
+ },
+ {
+  "name": "campagne 2e fois",
+  "status": 409,
+  "error": "Récompense déjà reçue."
+ },
+ {
+  "name": "pack gagné",
+  "status": 200,
+  "gems": 100,
+  "pending": 0,
+  "cards": 5
+ },
+ {
+  "name": "pack gagné absent",
+  "status": 404,
+  "error": "Ce pack n’est plus là."
+ },
+ {
+  "name": "défi",
+  "status": 200,
+  "gems": 350,
+  "pending": 0,
+  "card": "o_gorbag"
+ },
+ {
+  "name": "héros inconnu",
+  "status": 400,
+  "error": "Récompense inconnue."
+ },
+ {
+  "name": "quête",
+  "status": 200,
+  "gems": 390,
+  "pending": 0
+ },
+ {
+  "name": "quête 2e fois",
+  "status": 409,
+  "error": "Récompense déjà reçue."
+ },
+ {
+  "name": "quête inventée",
+  "status": 400,
+  "error": "Récompense inconnue."
+ },
+ {
+  "name": "save tricheuse",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "ver": 3
+  }
+ },
+ {
+  "name": "save après triche",
+  "status": 200,
+  "body": {
+   "email": "alice@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "role": "joueur",
+   "save": {
+    "crepuscule.collection": "<…>"
+   },
+   "secret": false,
+   "trophies": 0,
+   "ver": 3
+  }
+ },
+ {
+  "name": "porte-monnaie gardé",
+  "gems": 390,
+  "gorbag": 1
  },
  {
   "name": "event inconnu",
@@ -342,14 +478,12 @@
    "pseudo": "Alice",
    "role": "joueur",
    "save": {
-    "crepuscule.collection": "{\"gems\":300,\"owned\":{\"x\":1},\"seen\":{}}",
-    "crepuscule.historique": "[{\"result\":\"victoire\"},{\"result\":\"défaite\"}]",
-    "crepuscule.titre": "Le Brave"
+    "crepuscule.collection": "<…>"
    },
    "secret": true,
    "token": "<…>",
    "trophies": 5,
-   "ver": 2
+   "ver": 3
   }
  },
  {
@@ -531,14 +665,7 @@
    "challenges": {},
    "created": "<…>",
    "friends": 1,
-   "history": [
-    {
-     "result": "victoire"
-    },
-    {
-     "result": "défaite"
-    }
-   ],
+   "history": [],
    "journal": {
     "bestStreak": 2,
     "factionWins": {
@@ -553,14 +680,12 @@
     "onlineWins": 0,
     "wins": 2
    },
-   "owned": {
-    "x": 1
-   },
+   "owned": "<…>",
    "pseudo": "Alice",
    "showcase": null,
    "stats": null,
    "stories": {},
-   "title": "Le Brave",
+   "title": null,
    "trophies": 5
   }
  },
@@ -964,13 +1089,13 @@
    "users": [
     {
      "banned": null,
-     "cards": 1,
+     "cards": "<…>",
      "created": "<…>",
-     "distinct": 1,
+     "distinct": "<…>",
      "email": "alice2@test.fr",
      "emailOk": false,
-     "games": 2,
-     "gems": 300,
+     "games": 0,
+     "gems": 390,
      "lastIp": "<…>",
      "lastSeen": "<…>",
      "pseudo": "Alice",
@@ -979,17 +1104,17 @@
      "secret": true,
      "sessions": 1,
      "trophies": 5,
-     "wins": 1
+     "wins": 0
     },
     {
      "banned": null,
-     "cards": 0,
+     "cards": "<…>",
      "created": "<…>",
-     "distinct": 0,
+     "distinct": "<…>",
      "email": "bob@test.fr",
      "emailOk": false,
      "games": 0,
-     "gems": null,
+     "gems": 150,
      "lastIp": "<…>",
      "lastSeen": "<…>",
      "pseudo": "Bob",
@@ -1022,18 +1147,18 @@
    },
    "user": {
     "banned": null,
-    "cards": 0,
+    "cards": "<…>",
     "created": "<…>",
     "decks": {},
-    "distinct": 0,
+    "distinct": "<…>",
     "email": "bob@test.fr",
     "emailOk": false,
     "games": 0,
-    "gems": null,
+    "gems": 150,
     "history": [],
     "lastIp": "<…>",
     "lastSeen": "<…>",
-    "owned": {},
+    "owned": "<…>",
     "pseudo": "Bob",
     "role": "joueur",
     "savedAt": null,
@@ -1149,13 +1274,15 @@
     "invite": 1,
     "login": 2,
     "login_fail": 11,
+    "pack": 3,
     "password": 1,
     "quest": 1,
     "recover": 1,
     "recover_fail": 1,
     "register": 2,
+    "reward": 4,
     "secret": 1,
-    "session": 2
+    "session": 3
    }
   }
  },
@@ -1186,9 +1313,28 @@
  },
  {
   "name": "admin gems sans save",
-  "status": 409,
+  "status": 200,
   "body": {
-   "error": "Ce compte n’a pas encore de sauvegarde."
+   "ok": true,
+   "user": {
+    "banned": null,
+    "cards": "<…>",
+    "created": "<…>",
+    "distinct": "<…>",
+    "email": "bob@test.fr",
+    "emailOk": false,
+    "games": 0,
+    "gems": 10,
+    "lastIp": "<…>",
+    "lastSeen": "<…>",
+    "pseudo": "Bob",
+    "role": "joueur",
+    "savedAt": null,
+    "secret": false,
+    "sessions": 0,
+    "trophies": 30,
+    "wins": 0
+   }
   }
  },
  {
@@ -1198,12 +1344,12 @@
    "ok": true,
    "user": {
     "banned": null,
-    "cards": 1,
+    "cards": "<…>",
     "created": "<…>",
-    "distinct": 1,
+    "distinct": "<…>",
     "email": "alice2@test.fr",
     "emailOk": false,
-    "games": 2,
+    "games": 0,
     "gems": 999,
     "lastIp": "<…>",
     "lastSeen": "<…>",
@@ -1213,7 +1359,7 @@
     "secret": true,
     "sessions": 1,
     "trophies": 5,
-    "wins": 1
+    "wins": 0
    }
   }
  },
@@ -1235,13 +1381,13 @@
      "by": "Alice",
      "reason": "test"
     },
-    "cards": 0,
+    "cards": "<…>",
     "created": "<…>",
-    "distinct": 0,
+    "distinct": "<…>",
     "email": "bob@test.fr",
     "emailOk": false,
     "games": 0,
-    "gems": null,
+    "gems": 10,
     "lastIp": "<…>",
     "lastSeen": "<…>",
     "pseudo": "Bob",
@@ -1275,13 +1421,13 @@
    "ok": true,
    "user": {
     "banned": null,
-    "cards": 0,
+    "cards": "<…>",
     "created": "<…>",
-    "distinct": 0,
+    "distinct": "<…>",
     "email": "bob@test.fr",
     "emailOk": false,
     "games": 0,
-    "gems": null,
+    "gems": 10,
     "lastIp": "<…>",
     "lastSeen": "<…>",
     "pseudo": "Bob",
@@ -1301,13 +1447,13 @@
    "ok": true,
    "user": {
     "banned": null,
-    "cards": 0,
+    "cards": "<…>",
     "created": "<…>",
-    "distinct": 0,
+    "distinct": "<…>",
     "email": "bob@test.fr",
     "emailOk": false,
     "games": 0,
-    "gems": null,
+    "gems": 10,
     "lastIp": "<…>",
     "lastSeen": "<…>",
     "pseudo": "Bob",
@@ -1329,11 +1475,14 @@
    "mail": false,
    "pseudo": "Bob",
    "role": "joueur",
-   "save": null,
+   "save": {
+    "crepuscule.collection": "<…>",
+    "crepuscule.maj": "<…>"
+   },
    "secret": false,
    "token": "<…>",
    "trophies": 30,
-   "ver": 0
+   "ver": 1
   }
  },
  {
@@ -1343,13 +1492,13 @@
    "ok": true,
    "user": {
     "banned": null,
-    "cards": 0,
+    "cards": "<…>",
     "created": "<…>",
-    "distinct": 0,
+    "distinct": "<…>",
     "email": "bob@test.fr",
     "emailOk": false,
     "games": 0,
-    "gems": null,
+    "gems": 10,
     "lastIp": "<…>",
     "lastSeen": "<…>",
     "pseudo": "Bob",
@@ -1428,6 +1577,14 @@
    "login_fail",
    "session",
    "session",
+   "pack",
+   "pack",
+   "reward",
+   "reward",
+   "pack",
+   "reward",
+   "reward",
+   "session",
    "game",
    "game",
    "game",
@@ -1440,6 +1597,7 @@
    "invite",
    "game",
    "game",
+   "admin",
    "admin",
    "admin",
    "login_fail",

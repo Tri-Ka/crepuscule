@@ -30,12 +30,15 @@ export class RoomService {
      * @param {object} deps
      * @param {import('../repositories/index.mjs').Repos} deps.repos
      * @param {import('./ranking-service.mjs').RankingService} deps.ranking
+     * @param {import('./economy-service.mjs').EconomyService} deps.economy
      * @param {import('./presence.mjs').Invitations} deps.invitations
      */
-    constructor({ repos, ranking, invitations }) {
+    constructor({ repos, ranking, economy, invitations }) {
         this.rooms = repos.rooms;
+        this.users = repos.users;
         this.events = repos.events;
         this.ranking = ranking;
+        this.economy = economy;
         this.invitations = invitations;
 
         /** Attentes longues en cours, par code de salon. @type {Map<string, Function[]>} */
@@ -447,7 +450,7 @@ export class RoomService {
 
     // ---------- aides internes : fin de partie, stockage ----------
 
-    /** Fin de partie : trophées, puis une ligne d'historique par joueur. */
+    /** Fin de partie : trophées, gemmes du vainqueur, puis une ligne d'historique par joueur. */
     async #finish(room) {
         room.status = 'done';
         clearTimeout(this.turnTimers.get(room.code));
@@ -464,7 +467,23 @@ export class RoomService {
             // un souci de trophées ne doit pas bloquer la fin de partie
         }
 
+        try {
+            await this.#payWinner(room);
+        } catch {
+            // ni un souci de gemmes
+        }
+
         this.#logGame(room);
+    }
+
+    /** Le vainqueur d'une partie en ligne reçoit ses gemmes (c'est le serveur qui a arbitré : rien à vérifier). */
+    async #payWinner(room) {
+        const index = room.seats.indexOf(room.g.winner);
+        const winner = index >= 0 ? await this.users.get(room.players[index].pseudo) : null;
+
+        if (winner) {
+            await this.economy.payOnlineWin(winner);
+        }
     }
 
     /** Une ligne « game » par joueur dans le journal. */

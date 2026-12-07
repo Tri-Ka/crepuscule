@@ -7,8 +7,7 @@
 import { FACTIONS } from '../factions.ts';
 import { L } from '../i18n.ts';
 import type { Faction } from '../types.ts';
-import { addGems, collection, saveCollection } from './collection.ts';
-import { report } from './account.ts';
+import { addGems, claimReward, collection, saveCollection } from './collection.ts';
 import { bumpStat } from './stats.ts';
 
 export type QuestKind = 'win' | 'play' | 'winFaction' | 'creatures' | 'spells' | 'heart' | 'kills' | 'power' | 'online'
@@ -114,13 +113,38 @@ function carry(fresh: Quest[], old: Quest[] | undefined) {
   }
 }
 
+// ---------- tirages communs (purs : aussi utilisés par le serveur pour vérifier une quête encaissée) ----------
+
+/** Les 10 quêtes tirées pour un jour (« AAAA-MM-JJ ») : 7 normales puis 3 hardcore. */
+export function dayQuests(day: string): Quest[] {
+  const rnd = seeded(`jour:${day}`);
+  const list = draw(POOL, 7, rnd);
+  list.push(...draw(HARD_DAY, 3, rnd, list.map((q) => q.k), true));
+  return list;
+}
+
+/** Quête de remplacement de la case i d'un jour (« changer une quête », une fois par jour). */
+export function rerolledQuest(day: string, i: number): Quest | null {
+  const list = dayQuests(day), q = list[i];
+  if (!q) return null;
+  // remplaçante commune elle aussi : même jour, même case → même nouvelle quête pour tous ; évite les genres déjà là
+  const [nq] = draw(q.hard ? HARD_DAY : POOL, 1, seeded(`jour:${day}:change:${i}`), list.filter((x) => !!x.hard === !!q.hard).map((x) => x.k), q.hard);
+  return nq ?? null;
+}
+
+/** Les 10 quêtes tirées pour une semaine (date du lundi) : 7 normales puis 3 hardcore. */
+export function weekQuests(week: string): Quest[] {
+  const rnd = seeded(`semaine:${week}`);
+  const list = draw(WEEK, 7, rnd);
+  list.push(...draw(HARD_WEEK, 3, rnd, [], true));
+  return list;
+}
+
 /** Quêtes du jour (tirées au premier appel de la journée) : 7 normales et 3 hardcore. */
 export function quests(): QuestDay {
   const today = dayKey();
   if (collection.quests?.day !== today || collection.quests.v !== DRAW_V) {
-    const rnd = seeded(`jour:${today}`);
-    const list = draw(POOL, 7, rnd);
-    list.push(...draw(HARD_DAY, 3, rnd, list.map((q) => q.k), true));
+    const list = dayQuests(today);
     const prev = collection.quests?.day === today ? collection.quests : null;
     if (prev) carry(list, prev.list);
     collection.quests = { day: today, list, v: DRAW_V, ...(prev?.rerolled ? { rerolled: true } : {}) }; saveCollection();
@@ -146,9 +170,7 @@ function upgrade(list: Quest[], pool: Partial<Record<QuestKind, Tpl>>) {
 export function weekly(): QuestWeek {
   const wk = weekKey();
   if (collection.weekly?.week !== wk || collection.weekly.v !== DRAW_V) {
-    const rnd = seeded(`semaine:${wk}`);
-    const list = draw(WEEK, 7, rnd);
-    list.push(...draw(HARD_WEEK, 3, rnd, [], true));
+    const list = weekQuests(wk);
     if (collection.weekly?.week === wk) carry(list, collection.weekly.list);
     collection.weekly = { week: wk, list, v: DRAW_V }; saveCollection();
   }
@@ -211,23 +233,27 @@ export function bumpEnd(r: { won: boolean; heart: number; heartMax: number; turn
 /** Quêtes accomplies dont la récompense attend (pastille sur le bouton). */
 export const questsReady = () => allQuests().filter((q) => q.prog >= q.goal && !q.claimed).length;
 
-/** Encaisse la récompense d'une quête accomplie (week : quêtes de la semaine). */
-export function claimQuest(i: number, week = false): number {
-  const q = (week ? weekly() : quests()).list[i];
+/** Encaisse la récompense d'une quête accomplie (week : quêtes de la semaine). Rend les gemmes gagnées (0 si refusé).
+ *  En ligne, le serveur retrouve la quête à partir du jour et de la case, et paie selon son propre barème. */
+export async function claimQuest(i: number, week = false): Promise<number> {
+  const period = week ? weekly() : quests(), q = period.list[i];
   if (!q || q.prog < q.goal || q.claimed) return 0;
-  q.claimed = true;
-  addGems(q.gems);
+  q.claimed = true;   // tout de suite : un double clic ne paie pas deux fois
+  saveCollection();
+  const before = collection.gems;
+  await claimReward(
+    { kind: 'quest', week, period: 'week' in period ? period.week : period.day, index: i, k: q.k, f: q.f, hard: !!q.hard },
+    () => addGems(q.gems),
+  );
   bumpStat('quests');
-  report('quest', { kind: q.k, hard: !!q.hard, week, gems: q.gems, gemsAfter: collection.gems });
-  return q.gems;
+  return Math.max(0, collection.gems - before);
 }
 
 /** Change une quête pas encore commencée (une fois par jour). */
 export function rerollQuest(i: number): boolean {
   const d = quests(), q = d.list[i];
   if (!q || d.rerolled || q.prog > 0) return false;
-  // remplaçante commune elle aussi : même jour, même case → même nouvelle quête pour tous
-  const [nq] = draw(q.hard ? HARD_DAY : POOL, 1, seeded(`jour:${d.day}:change:${i}`), d.list.filter((x) => !!x.hard === !!q.hard).map((x) => x.k), q.hard);   // évite les genres déjà là dans sa catégorie
+  const nq = rerolledQuest(d.day, i);
   if (!nq) return false;
   d.list[i] = nq; d.rerolled = true;
   saveCollection();

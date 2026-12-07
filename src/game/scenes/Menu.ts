@@ -370,12 +370,12 @@ export class MenuScene extends Phaser.Scene {
       if (q.claimed) {
         items.push(text(this, rx, cy, L('Reçue', 'Claimed'), small ? 30 : LAND ? 32 : 38, '#8dff9a').setDepth(53));
       } else if (done) {
-        const b = button(this, rx, cy, RB / 0.8, `+${q.gems}`, () => {
-          const before = collection.gems, got = claimQuest(i, week);
-          if (!got) return;
+        const b = button(this, rx, cy, RB / 0.8, `+${q.gems}`, async () => {
+          b.disableInteractive();   // tout de suite : la réponse du serveur prend quelques dizaines de ms
+          const before = collection.gems, got = await claimQuest(i, week);
+          if (!got || !this.scene.isActive()) return;
           sfx('chime'); sfx('gemmes', 0.05);
           sparks(this, rx, cy, 0x8dff7a, 30, 600);
-          b.disableInteractive();
           // les gemmes s'envolent vers le compteur en haut ; il monte à chaque impact
           const ic = this.gemIcon, tx0 = this.gemTx, N = 8;
           ic?.setDepth(56); tx0?.setDepth(56);

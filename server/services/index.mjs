@@ -4,6 +4,7 @@
 import { AccountService } from './account-service.mjs';
 import { AdminService } from './admin-service.mjs';
 import { AuthService } from './auth-service.mjs';
+import { EconomyService } from './economy-service.mjs';
 import { FriendService } from './friend-service.mjs';
 import { GameEventService } from './game-event-service.mjs';
 import { createMailer } from './mailer.mjs';
@@ -32,12 +33,13 @@ export function createServices(repos, { maxSessions }) {
     const profiles = new ProfileService({ repos, stats, ranking });
     const gameEvents = new GameEventService({ repos, ranking });
 
-    const rooms = new RoomService({ repos, ranking, invitations });
+    const economy = new EconomyService({ repos });
+    const rooms = new RoomService({ repos, ranking, economy, invitations });
     const friends = new FriendService({ repos, presence, invitations, rooms });
 
     const admin = new AdminService({ repos, profiles, stats, saves });
 
-    return { auth, account, saves, ranking, stats, profiles, gameEvents, rooms, friends, admin };
+    return { auth, account, saves, economy, ranking, stats, profiles, gameEvents, rooms, friends, admin };
 }
 
 /** @typedef {ReturnType<typeof createServices>} Services */

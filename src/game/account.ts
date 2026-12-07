@@ -21,6 +21,24 @@ const isGameKey = (k: string) => (k.startsWith('crepuscule.') && k !== TOKEN) ||
 
 export const account = { online: false, pseudo: '', role: 'joueur', secret: false, trophies: 0, email: '', emailOk: false, mail: false };
 
+/** Joue-t-on sur un compte en ligne ? Alors le serveur décide de l'économie (gemmes, cartes, packs). */
+export const onServer = () => account.online && !!localStorage.getItem(TOKEN);
+
+/**
+ * Opération d'économie demandée au serveur (achat, revente, récompense) : rend sa réponse, ou null s'il refuse
+ * (pas assez de gemmes, déjà reçue…). Réseau coupé : 3 essais, puis « connexion perdue » comme pour la sauvegarde.
+ */
+export async function economyCall(path: string, body: unknown = {}): Promise<Record<string, unknown> | null> {
+  for (let tries = 0; ; tries++) {
+    const r = await call(path, 'POST', body).catch(() => null);
+    if (r?.ok) return r.data;
+    if (r && r.status === 401) { lost('session'); return null; }
+    if (r && r.status < 500) return null;
+    if (tries >= 2) { lost('network'); return null; }
+    await new Promise((ok) => setTimeout(ok, 1000 * 2 ** tries));
+  }
+}
+
 /** Déclare au serveur ce qui se passe dans le navigateur (partie contre l'ordinateur, pack, revente) pour l'historique. */
 export function report(type: 'game' | 'pack' | 'sell' | 'quest' | 'gift' | 'badge', data: Record<string, unknown>) {
   if (!account.online || !localStorage.getItem(TOKEN)) return;
@@ -110,8 +128,9 @@ async function push(): Promise<void> {
   try { await sending; } finally { sending = null; }
   if (again && !dead) { again = false; return push(); }
 }
-// onglet fermé ou quitté pendant l'attente de l'envoi groupé : on l'envoie tout de suite (la requête survit à la page)
-addEventListener('pagehide', () => {
+// onglet fermé ou quitté pendant l'attente de l'envoi groupé : on l'envoie tout de suite (la requête survit à la page).
+// Pas de page côté Node : le serveur importe les règles de récompense (campagne, défis, histoires) qui passent par ce module.
+if (typeof addEventListener === 'function') addEventListener('pagehide', () => {
   if (!timer || !ready || dead) return;
   clearTimeout(timer); timer = null;
   const token = localStorage.getItem(TOKEN);

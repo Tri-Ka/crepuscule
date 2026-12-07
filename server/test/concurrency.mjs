@@ -5,6 +5,7 @@
 // Ce que l'on vérifie :
 //   1. 20 sauvegardes envoyées en même temps depuis la même version : une seule passe, les autres sont refusées.
 //   2. 10 joueurs demandent le même ami en même temps : ses 10 demandes reçues sont toutes là.
+//   3. 20 achats de pack en même temps avec 100 gemmes (le prix d'un pack) : un seul passe.
 
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -138,6 +139,26 @@ async function parallelFriendRequests() {
     );
 }
 
+/** 3. Achats simultanés : les mêmes gemmes ne se dépensent pas deux fois. */
+async function parallelPackPurchases() {
+    const token = await register('Acheteur');
+
+    const answers = await Promise.all(
+        Array.from({ length: PARALLEL_SAVES }, () => call('POST', 'shop/pack', { kind: 'humains' }, token)),
+    );
+
+    const bought = answers.filter((answer) => answer.status === 200).length;
+    const gemsLeft = Math.min(
+        ...answers.filter((answer) => answer.data?.wallet).map((answer) => answer.data.wallet.gems),
+    );
+
+    check(
+        'achats simultanés',
+        bought === 1 && gemsLeft === 0,
+        `${bought} pack(s) acheté(s), ${gemsLeft} gemme(s) restante(s)`,
+    );
+}
+
 // ---------- lancement ----------
 
 const server = spawn(process.execPath, [path.join(ROOT, 'server/index.mjs')], {
@@ -149,6 +170,7 @@ try {
     await waitForServer();
     await parallelSaves();
     await parallelFriendRequests();
+    await parallelPackPurchases();
 } catch (error) {
     console.error(error);
     failures++;

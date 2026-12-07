@@ -6,7 +6,7 @@ import { RARITY_COLOR, RARITY_NAME, rarityLabel, editionOf } from '../../cards/r
 import type { Faction } from '../../types.ts';
 import { music, revealSound, sfx } from '../audio.ts';
 import { CardView, showPreview, tapOrHold } from '../card.ts';
-import { claimDaily, collection, dailyReady, LOSS_GEMS, msToNextDaily, MYSTERY, openPack, openPendingPack, ownedCount, PACK_PRICE, pendingPacks, WIN_GEMS, type PackCard, type PackKind } from '../collection.ts';
+import { claimDaily, collection, dailyReady, LOSS_GEMS, msToNextDaily, MYSTERY, buyPack, openPendingPack, ownedCount, PACK_PRICE, pendingPacks, WIN_GEMS, type PackCard, type PackKind } from '../collection.ts';
 import { FACTIONS } from '../../factions.ts';
 import { L } from '../../i18n.ts';
 import { button, clipView, cover, dragScroll, fit, FONT, H, LAND, OY, panel, roundButton, scrollBar, shake, soundButton, sparks, text, tween, W, wait, type Button, helpButton, header, HEAD_Y , optionsButtons } from '../ui.ts';
@@ -178,9 +178,9 @@ export class ShopScene extends Phaser.Scene {
 
   private async openGift() {
     if (this.opening) return;
-    const cards = claimDaily();
-    if (!cards) { sfx('nope'); this.refresh(); return; }
-    this.opening = true;
+    this.opening = true;   // tout de suite : un double clic ne doit pas demander deux fois au serveur
+    const cards = await claimDaily();
+    if (!cards) { this.opening = false; sfx('nope'); this.refresh(); return; }
     this.refresh();
     await this.openAnim(MYSTERY, cards, this.textures.exists('pack_cadeau') ? 'pack_cadeau' : undefined);
   }
@@ -188,19 +188,19 @@ export class ShopScene extends Phaser.Scene {
   /** Ouvre un pack gagné en campagne (gratuit). */
   private async openPendingAt(i: number) {
     if (this.opening) return;
-    const r = openPendingPack(i);
-    if (!r) { sfx('nope'); return; }
     this.opening = true;
+    const r = await openPendingPack(i);
+    if (!r) { this.opening = false; sfx('nope'); return; }
     this.refresh();
     await this.openAnim(r.kind, r.cards, undefined, true);
   }
 
   private async buy(f: PackKind) {
     if (this.opening) return;
-    const cards = openPack(f);
-    if (!cards) { sfx('nope'); return; }
-    sfx('gemmes');   // les gemmes sont dépensées
     this.opening = true;
+    const cards = await buyPack(f);
+    if (!cards) { this.opening = false; sfx('nope'); return; }
+    sfx('gemmes');   // les gemmes sont dépensées
     this.refresh();
     await this.openAnim(f, cards);
   }

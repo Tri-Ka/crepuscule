@@ -16,6 +16,7 @@ const services = createServices(repos, { maxSessions: MAX_SESSIONS });
 
 try {
     await services.ranking.migrateOnce();
+    await services.economy.migrateOnce();
 } catch (error) {
     console.error('migration trophées :', error?.message ?? error);
 }

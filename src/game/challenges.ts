@@ -7,13 +7,11 @@
 
 import { L } from '../i18n.ts';
 import { allStories, storyWon } from './faction-stories.ts';
-import { CARD_BY_ID } from '../cards/index.ts';
 import { DEFIS } from '../cards/defis.ts';
 import { CHALLENGES, CHALLENGE_BY_ID, MIN_HEART, type ChallengeDef } from '../challenges.ts';
 import { CHALLENGE_DECKS } from '../challenge-decks.ts';
 import type { Faction } from '../types.ts';
 import { scheduleSync } from './account.ts';
-import { addPendingPack, collection, saveCollection } from './collection.ts';
 
 const KEY = 'crepuscule.defis', TITLE_KEY = 'crepuscule.titre';
 export const CH_GEMS = [100, 150, 250];
@@ -57,8 +55,8 @@ export interface ChallengeReward { gems: number; pack: Faction | null; card: str
 export function rewardOf(c: ChallengeDef): ChallengeReward {
   return { gems: CH_GEMS[c.diff], pack: c.diff === 1 ? c.faction : null, card: c.diff === 2 ? exclusiveOf(c.faction) : null, title: c.diff === 2 ? TITLES[c.faction] : null };
 }
-/** Victoire : notée ; rend la récompense si c'est la première fois, sinon null (pack, carte et titre donnés ici ; les
- *  gemmes, par l'écran de fin de partie). */
+/** Victoire : notée ; rend la récompense si c'est la première fois, sinon null. Le titre est posé ici ; gemmes,
+ *  pack et carte sont encaissés par l'écran de fin de partie (claimReward : en ligne, c'est le serveur qui les donne). */
 export function winChallenge(id: string): ChallengeReward | null {
   const c = CHALLENGE_BY_ID[id];
   if (!c) return null;
@@ -67,8 +65,6 @@ export function winChallenge(id: string): ChallengeReward | null {
   p.won[id] = new Date().toISOString();
   save(p);
   const r = rewardOf(c);
-  if (r.pack) addPendingPack(r.pack);
-  if (r.card && CARD_BY_ID[r.card]) { collection.owned[r.card] = Math.max(1, collection.owned[r.card] ?? 0); saveCollection(); }
   if (r.title && !myTitle()) setTitle(id);
   return r;
 }

@@ -11,7 +11,7 @@ import { music, sfx } from '../audio.ts';
 import { state, loadBook, selectDeck, deckPlayable, pickHero } from '../state.ts';
 import { STORIES, allStories, heroUnlocked, isStoryOpponent, storyHeroAllowed, storyOpen, storyWon, type FactionStory } from '../faction-stories.ts';
 import { FACTION_IDS } from '../../factions.ts';
-import { beatenCount, bossOf, CAMPS, campOf, campOfFaction, chapterLines, contextLines, introOf, pendingChapters, isBeaten, isRewarded, isUnlocked, LEVEL_NAME, LEVELS, levelText, markSeen, KINGDOM, revealOf, wasSeen, type CampId, type Foe, type Line, NARRATOR } from '../campaign.ts';
+import { beatenCount, bossOf, CAMPS, campOf, campOfFaction, chapterLines, contextLines, introOf, pendingChapters, isBeaten, isRewarded, isUnlocked, BOSS_CARD, LEVEL_NAME, LEVELS, levelText, markSeen, KINGDOM, revealOf, wasSeen, type CampId, type Foe, type Line, NARRATOR } from '../campaign.ts';
 import { dialogue } from '../dialogue.ts';
 import { coverIn, openBook, bookLayout, storySize, type BookKit } from '../book.ts';
 import { loadLazy } from '../lazy-art.ts';
@@ -817,12 +817,12 @@ export class CampaignScene extends Phaser.Scene {
     fit(diff, PW - 100, 80, 34, 18);
     const pow = text(this, cx, diff.y + 72, L(`Pouvoir : ${hero.power.name} — ${hero.power.text}`, `Power: ${hero.power.name} — ${hero.power.text}`), 28, '#d8cfbd', { align: 'center', wordWrap: { width: PW - 120 } });
     fit(pow, PW - 120, 76, 28, 16);
-    // récompense de la 1re victoire en icônes : gemmes, packs, légendaire (héros 3), trophée ; déjà gagnée : grisée, ✓
+    // récompense de la 1re victoire en icônes : gemmes, packs, légendaire (boss final), trophée ; déjà gagnée : grisée, ✓
     const rw = this.add.container(cx, pow.y + 86);
     {
       const lv = LEVELS[foe.level], pack = foe.level === 3 ? 'pack_mystere' : `pack_${foe.faction}`;
       const items: [string, string, number][] = [['gemme_verte', `+${WIN_GEMS}`, 58], [pack, `×${lv.packs}`, 84]];
-      if (lv.legendary) items.push(['bd_legendaires', '×1', 70]);
+      if (BOSS_CARD[foe.hero]) items.push(['bd_legendaires', '×1', 70]);
       items.push([`tr_${foe.hero}`, '', 84]);
       const parts: Phaser.GameObjects.GameObject[] = [];
       let x = 0;

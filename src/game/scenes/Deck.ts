@@ -527,8 +527,13 @@ export class DeckScene extends Phaser.Scene {
       }
       if (have) {
         // revente : jamais le dernier exemplaire (ni les 2 offerts d'une carte de base)
-        const sell = button(this, W / 2 - 190, by + 240, 340, L(`Revendre · +${sellPrice(id)}`, `Sell · +${sellPrice(id)}`), () => {
-          if (!sellOne(id)) return;
+        let selling = false;   // une revente à la fois (le serveur répond en quelques dizaines de ms)
+        const sell = button(this, W / 2 - 190, by + 240, 340, L(`Revendre · +${sellPrice(id)}`, `Sell · +${sellPrice(id)}`), async () => {
+          if (selling) return;
+          selling = true;
+          const sold = await sellOne(id);
+          selling = false;
+          if (!sold || !this.scene.isActive()) return;
           sfx('gemmes');
           while (count(id) > usable(id)) { const i = state.deck.lastIndexOf(id); state.deck = state.deck.filter((_, k) => k !== i); }
           saveDeck(); this.refresh(); draw();

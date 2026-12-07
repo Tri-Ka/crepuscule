@@ -7,6 +7,7 @@
 import { AccountController } from '../controllers/account-controller.mjs';
 import { AdminController } from '../controllers/admin-controller.mjs';
 import { AuthController } from '../controllers/auth-controller.mjs';
+import { EconomyController } from '../controllers/economy-controller.mjs';
 import { FriendsController } from '../controllers/friends-controller.mjs';
 import { RoomsController } from '../controllers/rooms-controller.mjs';
 import { send } from './respond.mjs';
@@ -29,6 +30,7 @@ import { send } from './respond.mjs';
 export function buildRoutes(services) {
     const auth = new AuthController(services);
     const account = new AccountController(services);
+    const economy = new EconomyController(services);
     const friends = new FriendsController(services);
     const rooms = new RoomsController(services);
     const admin = new AdminController(services);
@@ -36,6 +38,7 @@ export function buildRoutes(services) {
     const routes = [
         ...publicRoutes(auth),
         ...accountRoutes(account),
+        ...economyRoutes(economy),
         ...friendRoutes(friends),
         ...roomRoutes(rooms),
         ...adminRoutes(admin),
@@ -90,6 +93,16 @@ function accountRoutes(account) {
         route('POST', 'logout', 'user', account.logout),
         route('GET', 'profile', 'user', account.profile),
         route('GET', 'ranking', 'user', account.ranking),
+    ];
+}
+
+function economyRoutes(economy) {
+    return [
+        route('POST', 'shop/pack', 'user', economy.buyPack),
+        route('POST', 'shop/daily', 'user', economy.openDailyGift),
+        route('POST', 'shop/pending', 'user', economy.openPendingPack),
+        route('POST', 'shop/sell', 'user', economy.sell),
+        route('POST', 'reward', 'user', economy.claim),
     ];
 }
 

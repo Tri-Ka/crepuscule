@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { randomDeck } from '../../src/sim.ts';
 import { mulberry32 } from '../../src/engine.ts';
 import { HEROES } from '../../src/heroes.ts';
+import { dayQuests } from '../../src/game/quests.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -53,6 +54,12 @@ const MASK = new Set([
     'mullDone',
     'last',
     'version',
+    // cartes tirées dans les packs : aléatoires (le contenu du porte-monnaie est vérifié par les étapes « économie »)
+    'crepuscule.collection',
+    'crepuscule.maj',
+    'owned',
+    'cards',
+    'distinct',
 ]);
 /** Forme stable d'une valeur : clés triées, valeurs aléatoires masquées. */
 function shape(v, k = '') {
@@ -88,6 +95,33 @@ async function call(name, method, route, body, token, lang = 'fr') {
     }
     steps.push({ name, status: r.status, body: shape(data) });
     return { status: r.status, data };
+}
+
+/**
+ * Opération d'économie : les cartes tirées sont aléatoires, on ne garde que ce qui est stable
+ * (statut, gemmes, nombre de packs en attente et de cartes tirées, carte offerte, erreur).
+ */
+async function economy(name, route, body, token) {
+    const r = await fetch(`${BASE}/api/${route}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': `10.2.${(ipN >> 8) & 255}.${++ipN & 255}`,
+            Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+    });
+    const data = await r.json().catch(() => ({}));
+    steps.push({
+        name,
+        status: r.status,
+        gems: data.wallet?.gems,
+        pending: data.wallet?.pending?.length,
+        cards: data.cards?.length,
+        card: data.card ?? undefined,
+        error: data.error,
+    });
+    return data;
 }
 
 async function waitUp() {
@@ -171,6 +205,45 @@ async function run() {
     );
     await call('ver', 'GET', 'ver', undefined, ta);
     await call('save GET après', 'GET', 'save', undefined, ta);
+    // ----- économie : c'est le serveur qui décide (porte-monnaie de départ : 100 gemmes) -----
+    const today = new Date().toISOString().slice(0, 10);
+    const quest = dayQuests(today)[0];
+    await economy('pack acheté', 'shop/pack', { kind: 'humains' }, ta);
+    await economy('pack sans gemmes', 'shop/pack', { kind: 'humains' }, ta);
+    await economy('pack inconnu', 'shop/pack', { kind: 'zut' }, ta);
+    await economy('cadeau du jour', 'shop/daily', { day: today }, ta);
+    await economy('cadeau du jour 2e fois', 'shop/daily', { day: today }, ta);
+    await economy('cadeau date fausse', 'shop/daily', { day: '1999-01-01' }, ta);
+    await economy('revente dernière copie', 'shop/sell', { id: 'h_milicien' }, ta);
+    await economy('revente carte inconnue', 'shop/sell', { id: 'zzz' }, ta);
+    await economy('victoire', 'reward', { kind: 'win' }, ta);
+    await economy('victoire trop tôt', 'reward', { kind: 'win' }, ta);
+    await economy('campagne', 'reward', { kind: 'campaign', hero: 'o_grok' }, ta);
+    await economy('campagne 2e fois', 'reward', { kind: 'campaign', hero: 'o_grok' }, ta);
+    await economy('pack gagné', 'shop/pending', { index: 0 }, ta);
+    await economy('pack gagné absent', 'shop/pending', { index: 5 }, ta);
+    await economy('défi', 'reward', { kind: 'challenge', id: 'orcs_2' }, ta);
+    await economy('héros inconnu', 'reward', { kind: 'campaign', hero: 'zzz' }, ta);
+    await economy(
+        'quête',
+        'reward',
+        { kind: 'quest', week: false, period: today, index: 0, k: quest.k, f: quest.f, hard: false },
+        ta,
+    );
+    await economy(
+        'quête 2e fois',
+        'reward',
+        { kind: 'quest', week: false, period: today, index: 0, k: quest.k, f: quest.f, hard: false },
+        ta,
+    );
+    await economy('quête inventée', 'reward', { kind: 'quest', week: false, period: today, index: 1, k: 'zut' }, ta);
+    // une sauvegarde qui se donne des gemmes : le serveur garde les siennes
+    const greedy = JSON.stringify({ gems: 999999, owned: { o_gorbag: 9 }, seen: {} });
+    await call('save tricheuse', 'PUT', 'save', { save: { 'crepuscule.collection': greedy }, ver: 2 }, ta);
+    const kept = JSON.parse(
+        (await call('save après triche', 'GET', 'save', undefined, ta)).data.save['crepuscule.collection'],
+    );
+    steps.push({ name: 'porte-monnaie gardé', gems: kept.gems, gorbag: kept.owned.o_gorbag });
     // ----- événements, trophées contre l'ordinateur -----
     await call('event inconnu', 'POST', 'event', { type: 'nimporte' }, ta);
     await call(

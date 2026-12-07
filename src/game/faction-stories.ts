@@ -4,7 +4,6 @@ import { L } from '../i18n.ts';
 import type { Faction } from '../types.ts';
 import { NARRATOR, type Line } from './campaign.ts';
 import { scheduleSync } from './account.ts';
-import { addPendingPack, collection, saveCollection } from './collection.ts';
 import { EMPTY_THRONE } from './story-empty-throne.ts';
 import { QUEEN_BENEATH } from './story-fees.ts';
 import { WAKING_VOLCANO } from './story-sauriens.ts';
@@ -129,7 +128,30 @@ const KEY = 'crepuscule.histoires';
 function load(): Record<string,string> { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') || {}; } catch { return {}; } }
 export const storyWon = (id: string) => !!load()[id];
 export const storyOpen = (story: FactionStory, i: number) => i === 0 || storyWon(story.chapters[i-1].id);
-export function winStory(id: string) { const story = storyForChapter(id); if (!story) return null; const i = story.chapters.findIndex(c => c.id === id); if (i < 0 || !storyOpen(story, i) || storyWon(id)) return null; const p = load(); p[id] = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} scheduleSync(); const reward = story.chapters[i].reward; const pack = reward.pack ? story.faction : null; const card = reward.card ?? null; if (pack) addPendingPack(pack); if (card) { try { if (reward.title && !localStorage.getItem('crepuscule.titre')) localStorage.setItem('crepuscule.titre', id); } catch {} collection.owned[card] = Math.max(1, collection.owned[card] ?? 0); saveCollection(); } return { gems: reward.gems ?? 0, pack, card, title: reward.title ? story.titleReward : null }; }
+/** Récompense de la 1re victoire d'un chapitre (gemmes, pack du peuple, carte, titre), ou null si le chapitre n'existe pas.
+ *  Partagée avec le serveur, qui la recalcule lui-même. */
+export function chapterReward(id: string): { gems: number; pack: Faction | null; card: string | null; title: string | null } | null {
+  const story = storyForChapter(id);
+  const chapter = story?.chapters.find(c => c.id === id);
+  if (!story || !chapter) return null;
+  const reward = chapter.reward;
+  return { gems: reward.gems ?? 0, pack: reward.pack ? story.faction : null, card: reward.card ?? null, title: reward.title ? story.titleReward : null };
+}
+
+/** Chapitre gagné : noté (et le titre posé) ; rend la récompense la première fois. Gemmes, pack et carte sont encaissés
+ *  par l'écran de fin de partie (claimReward : en ligne, c'est le serveur qui les donne). */
+export function winStory(id: string) {
+  const story = storyForChapter(id);
+  if (!story) return null;
+  const i = story.chapters.findIndex(c => c.id === id);
+  if (i < 0 || !storyOpen(story, i) || storyWon(id)) return null;
+  const p = load(); p[id] = new Date().toISOString();
+  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* ignoré */ }
+  scheduleSync();
+  const reward = chapterReward(id)!;
+  if (reward.card && reward.title) { try { if (!localStorage.getItem('crepuscule.titre')) localStorage.setItem('crepuscule.titre', id); } catch { /* ignoré */ } }
+  return reward;
+}
 
 /** Le dernier chapitre gagné suffit, y compris pour une progression synchronisée antérieure. */
 export const heroUnlocked = (hero: Hero) => !hero.hidden || !!(STORIES[hero.faction]?.chapters.length && storyWon(STORIES[hero.faction]!.chapters.at(-1)!.id));

@@ -17,7 +17,7 @@ import { CardView, RATIO, showPreview, tapOrHold } from '../card.ts';
 import { music, sfx, ouch } from '../audio.ts';
 import { account, call, report } from '../account.ts';
 import { addHistory, clearGame, loadGame, saveGame, type OnlineInfo, setHistoryTrophies } from '../session.ts';
-import { addGems, addPendingPack, collection, grantLegendary, LOSS_GEMS, pendingPacks, WIN_GEMS, type PackKind } from '../collection.ts';
+import { addGems, addPendingPack, claimReward, collection, grantCard, LOSS_GEMS, pendingPacks, WIN_GEMS, type PackKind, type RewardClaim } from '../collection.ts';
 import { CHALLENGE_BY_ID } from '../../challenges.ts';
 import { openBattleLog } from '../battle-log.ts';
 import { freeForBattle, LAZY_ON, loadLazy } from '../lazy-art.ts';
@@ -3650,19 +3650,32 @@ export class PlayScene extends Phaser.Scene {
     if (this.rewarded) return;
     this.rewarded = true;
     const g = this.g, won = g.winner === this.me, draw = g.winner === 'draw';
+    // récompense de la 1re victoire (histoire, campagne, défi) : notée ici, encaissée par claimEndReward
+    let claim: RewardClaim | null = null, packs: PackKind[] = [], card: string | null = null;
     if (won && this.start.campaign) {
       const story = storyChapter(this.start.campaign);
       const sr = story ? winStory(story.id) : null;
-      if (sr) { this.chReward = sr; if (sr.pack || sr.card) this.campReward = { faction: storyForChapter(story!.id)!.faction, n: sr.pack ? 1 : 0, legendary: sr.card }; }
+      if (sr) {
+        this.chReward = sr; claim = { kind: 'story', chapter: story!.id }; packs = sr.pack ? [sr.pack] : []; card = sr.card;
+        if (sr.pack || sr.card) this.campReward = { faction: storyForChapter(story!.id)!.faction, n: sr.pack ? 1 : 0, legendary: sr.card };
+      }
       const r = story ? null : winAgainst(this.start.campaign);
-      if (r) { r.packs.forEach((k) => addPendingPack(k)); this.campReward = { faction: r.packs[0], n: r.packs.length, legendary: r.legendary ? grantLegendary(r.faction) : null }; }
+      if (r) {
+        claim = { kind: 'campaign', hero: this.start.campaign }; packs = r.packs; card = r.card;
+        this.campReward = { faction: r.packs[0], n: r.packs.length, legendary: r.card };
+      }
     }
     if (won && this.start.challenge) {
       const r = winChallenge(this.start.challenge);
-      if (r) { this.chReward = r; if (r.pack || r.card) this.campReward = { faction: r.pack ?? CHALLENGE_BY_ID[this.start.challenge].faction, n: r.pack ? 1 : 0, legendary: r.card }; }
+      if (r) {
+        this.chReward = r; claim = { kind: 'challenge', id: this.start.challenge }; packs = r.pack ? [r.pack] : []; card = r.card;
+        if (r.pack || r.card) this.campReward = { faction: r.pack ?? CHALLENGE_BY_ID[this.start.challenge].faction, n: r.pack ? 1 : 0, legendary: r.card };
+      }
     }
     this.gainGems = this.tuto ? 0 : (this.start.challenge || storyChapter(this.start.campaign)) ? (this.chReward?.gems ?? 0) : this.start.campaign ? (this.campReward ? WIN_GEMS : 0) : won ? WIN_GEMS : LOSS_GEMS;   // LOSS_GEMS = 0 : perdre ou capituler ne rapporte rien
-    addGems(this.gainGems);
+    // victoire ordinaire contre l'ordinateur ; en ligne, c'est le serveur qui arbitre la partie et paie le vainqueur
+    if (!claim && won && !this.tuto && !this.start.campaign && !this.online) claim = { kind: 'win' };
+    if (claim && !this.online) this.claimEndReward(claim, packs, card);
     // quêtes du jour : parties jouées / gagnées (pas le tutoriel)
     if (!this.tuto) {
       const f = heroOf(g.players[this.me]).faction;
@@ -3676,6 +3689,16 @@ export class PlayScene extends Phaser.Scene {
       for (const { badge, tier } of gained) report('badge', { id: badge.id, name: badge.name, tier, single: badge.steps.length === 1 });   // journal du serveur
       this.toasts = { done, gained };
     }
+  }
+
+  /** Encaisse la récompense de la partie : en ligne, le serveur la vérifie et la donne (gemmes, packs, carte) ;
+   *  hors ligne, elle est appliquée ici. Mêmes règles des deux côtés : l'écran de fin affiche déjà le bon gain. */
+  private claimEndReward(claim: RewardClaim, packs: PackKind[], card: string | null) {
+    void claimReward(claim, () => {
+      addGems(this.gainGems);
+      packs.forEach((kind) => addPendingPack(kind));
+      if (card) grantCard(card);
+    });
   }
 
   private gameOver() {
