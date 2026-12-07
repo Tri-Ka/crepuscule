@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/hist_demons_ch5.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne. Au plus UN petit gag visuel dans toute l'image, seulement s'il est indiqué ci-dessous ; il ne change jamais l'émotion des personnages.
+
+LOGIQUE (impératif) : l'image doit raconter EXACTEMENT la situation du texte, sans contresens : qui est où (dedans / dehors, de quel côté d'un mur, d'un fossé), qui fait face à qui, à quel moment (jour / nuit). Relis la description de la scène et respecte chaque position.
+
+Illustration d'histoire du jeu de cartes original « Crépuscule ». Ouvre ces références : art/planches/old/ton3/hist_demons_ch5.png, art/heros/heros_h_marechal_cendre.png. La première est l'ANCIENNE version de cette image, illogique : garde son style, son décor et ses personnages, mais refais la scène comme décrit ci-dessous.
+
+Texte affiché avec l'image : « Le roi et les derniers survivants se sont retranchés dans la Citadelle du jour. Le maréchal Orren les défend : aucun démon n’a jamais pu corrompre cet homme intègre. Son âme vaut mille âmes ordinaires. La horde entière cerne les remparts. Au-dessus, la lune commence à dévorer le soleil. »
+
+Scène : La Citadelle du jour, haute forteresse blanche et or aux bannières à soleil d'or. Vue depuis SES REMPARTS : au premier plan, debout sur le chemin de ronde, le maréchal Orren (comme la référence : cape sombre au soleil d'or), droit, grave, déterminé, arme en main, entouré de ses derniers soldats humains ; derrière lui, plus bas dans la cour, le roi couronné et quelques survivants serrés, effrayés. En contrebas, HORS DES MURS, la horde des démons cerne entièrement la citadelle jusqu'à l'horizon : gueules monstrueuses, créatures ailées dans le ciel, hurleurs aux yeux blancs ; au premier rang de la horde, Soran (énorme démon rouge à crinière, chaîne au cou, jarre d'âmes bleues). Dans le ciel, la lune commence à mordre le soleil : éclipse PARTIELLE. Peur et détermination, personne ne sourit.
+
+Plan large ou moyen avec de la profondeur et beaucoup de détails, tous les personnages à la même échelle, proportions cohérentes. Rappel : aucune femme naine (tous les nains sont des hommes barbus).
+
+Style : cartoon comique PEINT de jeu mobile, contours sombres épais, ombrage doux, couleurs vives, riche et détaillé comme les références (le comique est dans le trait, pas dans la situation). Sans texte. À la fin, indique le chemin écrit et ses dimensions.

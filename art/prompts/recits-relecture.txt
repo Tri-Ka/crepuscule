@@ -1,0 +1,35 @@
+Tu travailles dans le jeu de cartes « Crépuscule » (TypeScript, dossier courant). Tâche : appliquer une liste PRÉCISE de corrections de textes de campagne, en français ET en anglais. Chaque texte visible est écrit L('français', 'english') : modifie toujours les deux, l'anglais étant une traduction fidèle du nouveau français. Apostrophe typographique ’ dans les textes. Ne change ni les clés, ni les identifiants, ni les noms d'images, ni la structure du code. Ne touche à aucun autre texte que ceux listés (ou ceux qui en dépendent directement pour rester cohérents).
+
+TON (impératif) : heroic fantasy en guerre, dans l'esprit de Tolkien. Peuples hostiles, alliances rares et intéressées. Récits profonds, graves, épiques. L'humour est RARE (quelques touches sur toute une campagne, jamais dans chaque réplique), jamais niais, jamais « bisounours ». Aucune femme naine (tous les nains sont des hommes).
+
+A. src/game/faction-stories.ts
+1. Humains, épilogue 3 (image hist_humains_epilogue3) : remplacer par « Les elfes repartent dès le siège levé, sans un mot pour Varn. La dette de la lisière brûlée n’est pas effacée, seulement suspendue. La cloche fêlée de la liche pend au-dessus de la porte nord, en mémoire des morts. »
+2. Elfes, épilogue 3 (hist_elfes_epilogue3) : « L’œuf ne s’est pas ouvert, mais il est chaud de nouveau : il respire. Gruk réclame sa pièce pour avoir gardé la page ; personne ne lui répond. Dans les nids, Cendrine compte les coquilles froides de ceux qui ne naîtront jamais. » (L'œuf de Cendrine ne doit PAS éclore dans cette histoire : c'est le « dernier œuf » de la campagne des Dragons.) Vérifie l'épilogue 2 des Elfes : « Cendrine partage le souffle de son œuf avec Aélune » reste valable.
+3. Nains : Ixa (chapitre 4) dit « Votre roi nous a pris nos grottes » alors que ce sont les flammes, sorties des galeries creusées par les nains, qui les ont chassés. Corrige en « Vos galeries ont livré nos grottes au feu. Je ne vous laisserai pas nos derniers abris. » Épilogue 2 des Nains : les nains n'ont jamais pris les grottes ; remplace « Les Nains rendent leurs grottes aux Sauriens et partagent leurs réserves. Ensemble, ils rouvrent les routes vers le monde d’en haut. » par « Les Nains aident les Sauriens à reprendre leurs grottes et partagent leurs maigres réserves : une dette, pas une amitié. Les deux peuples rouvrent les routes vers le monde d’en haut, chacun de son côté du tunnel. » Garde l'épilogue 3 (Hrolf et la petite cuillère) : c'est la seule touche d'humour de cette campagne.
+
+B. src/game/story-fees.ts
+4. Chapitre 1 : Sire Osric a perdu sa fille « la première mortelle sacrifiée » ; or Osric s'est noyé il y a cent ans (campagne des Pirates). Fais de sa fille la DERNIÈRE mortelle sacrifiée, il y a cent ans (celle que Morgane avait refusé de désigner). Adapte la phrase du récit et, si besoin, sa réplique.
+
+C. src/game/story-dragons.ts
+5. Chapitre 1 : « enveloppé de couvertures mouillées pour préserver le bois du feu » n'a pas de sens : écris que l'œuf est brûlant et qu'on l'enveloppe de couvertures mouillées pour qu'il ne mette pas le feu à la chaloupe.
+6. Chapitre 3 : Helgor appelle Cendrine « dragonne » ; elle n'est pas un dragon. Remplace par « dompteuse ».
+7. Épilogue, dernier paragraphe (confus : « Leurs morts ne verront pas la paix… ») : « Le dragonneau se nomme Braise. Il dort sur l’enclume et mange du charbon ; il a déjà mordu Gruk deux fois. Sur le mont Ardent, Cendrine laisse le nid vide tel quel, en mémoire de ceux qui sont morts pour cet œuf, des deux côtés. »
+
+D. src/game/story-sauriens.ts
+8. Chapitre 3, réplique de défaite de Mère Vipère « Ta peau tendue appellera les esprits du feu. » : remplace par « Ta peau tendra mon tambour. Les esprits du feu aiment ce son-là. »
+
+E. src/game/story-leviathan.ts (Pirates)
+9. Épilogue 3 : « Il le vole dès le lendemain : ses dettes demeurent. » n'a pas de sens. Remplace la fin par « …et rend le Fend-Marée à son propriétaire. Il le lui vole de nouveau le lendemain. » (c'est la touche d'humour de la campagne, garde-la courte).
+
+F. src/game/campaign.ts (campagne 1 « Crépuscule »)
+10. Fin (image histoire_fete) : « Les dix-huit héros se serrent la main. Grok veut une fête… » est trop joyeux. Remplace par « Les fils tombés, les dix-huit héros se regardent en silence. Les guerres avaient été provoquées, mais leurs morts sont bien réels. Chacun repart enterrer les siens ; une trêve fragile tient, pour l’instant. »
+11. Relis les répliques et contextes des 18 héros : ils sont envoûtés par un fil violet et se battent contre le joueur. Garde l'intrigue (fils, indices, Éclipse) mais retire les plaisanteries en trop ; garde au plus deux ou trois touches légères sur toute la campagne (par exemple « …Clac. Clac-clac. » des squelettes peut rester). Les héros libérés découvrent ce qu'ils ont fait : leurs réveils (« eveil ») expriment trouble, honte ou colère, pas d'amusement.
+
+G. src/game/campaign2-data.ts (campagne 2 « Les Éclats »)
+12. Cette campagne est trop guillerette : « Toi, tu brilles un peu », « Les fées ronflent et la reine sourit », le Borgne qui tire sur la mouette et le perroquet, « Même mon perroquet se tait », Vorlag qui a chassé « sa vieille tante » et « se trouve magnifique », « Tu bloques mon soleil, petit », « Ma peau est intacte. La tienne, pas tellement », la « grosse silhouette » de Gruk, Pic qui vole des éclats « dans les manches de ses voisines ». Réécris contextes, répliques et indices des 12 héros pour un ton grave : chaque éclat ronge son porteur et fait souffrir son peuple (Titania endort son royaume de force, Vieille Écaille laisse les petits mourir de froid, Anne trahit son équipage, Vorlag a chassé les siens du sommet, Gruk dépouille ses sujets affamés…). Garde l'intrigue, les indices et ce que chaque image montre ; au plus deux ou trois touches d'humour sur toute la campagne.
+13. Indice de Cendrine : l'œuf n'éclot PAS (« L’œuf éclôt… le petit dragon tousse un éclat ») : écris que l'œuf frémit et qu'en le soulevant elle trouve un éclat de verre minuscule collé à la coquille ; garde la phrase sur les douze pointes d'une couronne.
+14. Fin (image histoire_banquet) : remplace « Au banquet des dix peuples, Pic montre ses tours, Gruk compte les couverts et Zog prépare des feux. Les ennemis gardent leurs armes près d’eux ; les morts ne reviendront pas. » par « Personne ne parle. Les quatre peuples repartent chacun chez eux, armes à la main : ce qu’ils ont perdu ne se rachète pas. » (garde la première phrase « Chaque héros s’y regarde : Morgane sans sa couronne, Anne sans son or, Vorlag sans son trône. »).
+
+Chaque chaîne garde à peu près sa longueur (± 25 %) : ces textes s'affichent dans des cadres de taille fixe.
+
+À la fin : lance `source ~/.nvm/nvm.sh; npm run check` puis `node build-web.mjs && rm -f dist/_*` et corrige toute erreur. Puis écris dans art/prompts/recits-relecture-compte-rendu.md la liste de chaque texte modifié, AVANT → APRÈS (français seulement).

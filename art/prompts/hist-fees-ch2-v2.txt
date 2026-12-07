@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/hist-fees-ch2-v2.png. Ne crée ni ne modifie aucun autre fichier.
+
+C'est l'illustration d'ouverture du chapitre 2 de l'histoire des Fées du jeu de cartes original « Crépuscule ». Ouvre et regarde l'ancienne version art/planches/old/fees-ch-bandeaux/hist_fees_ch2.png : garde EXACTEMENT les mêmes personnages (mêmes visages, costumes, couleurs), le même lieu et le même style cartoon peint (contours sombres épais, couleurs vives, ciel violet et orangé du crépuscule). Ce qui change : l'ancienne image était un bandeau très allongé ; recompose la scène pour le format 3:2, personnages plus grands et plus proches, tous ENTIÈREMENT dans le cadre avec de la marge (aucune tête ni main coupée au bord).
+
+Scène : un pont fait d'os au-dessus d'une rivière violette. À gauche, la fée sombre qui prépare une sphère de magie violette, avec la paysanne à la lanterne. À droite, de l'autre côté du pont, face à elles, la liche squelette en robe violette étoilée et chapeau pointu, une main griffue tendue et un bâton à crâne enflammé, hostile. L'éclipse noire dans le ciel.
+
+Règles : les héros à gauche, l'adversaire à droite, ils se font FACE, l'adversaire est hostile (jamais souriant ni dans le groupe des héros). Poses variées, pas tout le monde en train de crier. Aucun texte, aucune lettre, aucun chiffre, aucune signature.
+
+À la fin, indique le chemin écrit et ses dimensions.

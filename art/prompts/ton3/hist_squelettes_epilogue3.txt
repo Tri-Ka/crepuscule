@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/hist_squelettes_epilogue3.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne. Au plus UN petit gag visuel dans toute l'image, seulement s'il est indiqué ci-dessous ; il ne change jamais l'émotion des personnages.
+
+LOGIQUE (impératif) : l'image doit raconter EXACTEMENT la situation du texte, sans contresens : qui est où (dedans / dehors, de quel côté d'un mur, d'un fossé), qui fait face à qui, à quel moment (jour / nuit). Relis la description de la scène et respecte chaque position.
+
+Illustration d'histoire du jeu de cartes original « Crépuscule ». Ouvre ces références : art/planches/old/ton3/hist_squelettes_epilogue3.png, art/decor/hist_squelettes_epilogue.png, art/decor/hist_squelettes_ch1.png. La première est l'ANCIENNE version de cette image : garde la Veilleuse, le décor et le gag, mais son général est FAUX. Le général est le squelette COURONNÉ des deux autres références (couronne dorée à pointes, cape rouge, armure sombre, yeux verts), JAMAIS un squelette à casque à plumet rouge.
+
+Texte affiché avec l'image : « Le général demande son nom à la Veilleuse. Elle le lui répète, sachant qu’il faudra bientôt le lui redire. »
+
+Scène : Au milieu d'un cimetière rendu aux morts, au crépuscule. Au premier plan, le général (squelette COURONNÉ, cape rouge, armure sombre, yeux verts, comme dans les références 2 et 3) regarde la Veilleuse avec perplexité, comme on regarde une inconnue. La Veilleuse (femme spectrale à la peau lavande pâle et aux longs cheveux lavande, robe violette, comme dans l'ancienne version) lui répond doucement, une main sur son épaule, le regard triste et tendre : elle ne sourit PAS. Le gag (le seul, en arrière-plan) : derrière eux, la guerre finie, des squelettes retournent leur pierre tombale pour s'en faire un oreiller et se rendorment dans leurs tombes. Le premier plan reste grave et mélancolique.
+
+Plan large ou moyen avec de la profondeur et beaucoup de détails, tous les personnages à la même échelle, proportions cohérentes. Rappel : aucune femme naine (tous les nains sont des hommes barbus).
+
+Style : cartoon comique PEINT de jeu mobile, contours sombres épais, ombrage doux, couleurs vives, riche et détaillé comme les références (le comique est dans le trait, pas dans la situation). Sans texte. À la fin, indique le chemin écrit et ses dimensions.

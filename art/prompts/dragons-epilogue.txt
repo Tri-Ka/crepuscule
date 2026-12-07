@@ -1,0 +1,16 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/dragons-epilogue.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées, petits gags visuels dans le décor. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne, rends-la drôle à regarder mais grave dans ce qu'elle raconte. Exemple du bon humour : des squelettes qui, la guerre finie, retournent leur pierre tombale pour s'en faire un oreiller et se rendormir ; le gag vient de la nature du peuple, il ne casse pas la gravité. Ces gags sont RARES : au plus un dans toute l'image, et seulement s'il vient naturellement ; la plupart des images n'en ont aucun. Il ne change jamais l'émotion des personnages.
+
+Épilogue de la campagne des Dragons du jeu de cartes original « Crépuscule ». Ouvre la référence art/planches/refs-dragons-epilogue.png (garde la forge, les fourneaux, le dragonneau, Cendrine et Brunnar, le style) et les portraits art/heros/heros_dr_gruk.png (GRUK, roi kobold : petit lézard vert à crête, couronne d'or, manteau d'hermine) et art/heros/heros_na_brunhilde.png (BRUNNAR, maître de forge nain, énorme barbe rousse tressée, lunettes).
+
+Récit : « La coquille éclate sur l'enclume. Un dragonneau rouge sort la tête, éternue une flamme et allume d'un coup tous les fourneaux de la forge. Les nains se taisent. Personne ne savait qu'un dragon pouvait faire ça sans en mourir. »
+
+Plan moyen, tout le monde à la même échelle, autour de l'enclume :
+- le dragonneau rouge, sorti de sa coquille sur l'enclume, éternue une flamme ; tous les fourneaux s'allument derrière ;
+- Cendrine (jeune dompteuse aux cheveux blancs, lunettes, manteau d'écailles) à genoux près de l'enclume, émue aux larmes, mains tendues vers le petit ;
+- Brunnar et plusieurs nains barbus (TOUS des hommes à grosse barbe) : bouche bée, stupéfaits, figés, l'un lâche son marteau ;
+- GRUK le roi kobold, à la place de l'orc de la référence : il n'y a AUCUN ORC dans cette scène ; Gruk, petit, se cache derrière la jambe de Cendrine, yeux écarquillés.
+Personne ne rit. Émerveillement silencieux et stupeur.
+
+Style : cartoon comique de jeu mobile, contours sombres épais, couleurs vives (le comique est dans le trait, pas dans la situation), contours sombres épais, couleurs vives, lumière orange des fourneaux. Sans texte. À la fin, indique le chemin écrit et ses dimensions.

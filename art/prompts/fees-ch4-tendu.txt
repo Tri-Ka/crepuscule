@@ -1,0 +1,10 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/fees-ch4-tendu.png. Ne crée ni ne modifie aucun autre fichier.
+
+Ouvre la référence art/planches/refs-fees-ch4.png (scène d'histoire du jeu de cartes original « Crépuscule ») et refais-la : même composition, mêmes personnages et costumes, même décor (portes de la Nécropole, légion de squelettes aux boucliers, le Général des tombes sur son cheval d'os), mêmes couleurs, même style.
+
+La scène : les héros doivent percer les rangs d'une légion de milliers de morts. Ambiance de menace écrasante :
+- Morgane : en garde, regard dur, magie qui crépite, mâchoire serrée ;
+- Pic : il NE RIT PAS ; il est intimidé, une goutte de sueur sur la tempe, sourire crispé et forcé de quelqu'un qui a peur, il se cache à moitié derrière Morgane ;
+- le Général des tombes pointe les héros d'un doigt accusateur, menaçant ; la légion lève ses lances vers eux.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives. Sans texte. À la fin, indique le chemin écrit et ses dimensions.

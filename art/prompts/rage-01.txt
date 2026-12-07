@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style des images de référence art/planches/effets-01.png et art/planches/evfx.png (ouvre-les pour les regarder) : une planche d'effets pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/rage-01.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre, aucune onomatopée écrite.
+
+Style : exactement celui des effets de la référence (même épaisseur de contour, mêmes couleurs vives) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, reflets brillants. Ce sont des ÉMOJIS DE RAGE qui surgissent au-dessus d'une créature qui entre en rage : lisibles en tout petit, très contrastés, occupant environ 75 % de la case. Neuf variantes différentes pour que l'auteur choisisse :
+
+1. Visage rond rouge vif furieux, sourcils froncés en V, dents serrées, jets de vapeur blanche qui sortent des deux côtés de la tête.
+2. Le symbole de colère de manga : veine en croix rouge vif (quatre arcs), gros et net.
+3. Visage rouge qui hurle, bouche grande ouverte avec crocs, yeux blancs plissés de colère, petites flammes au-dessus de la tête.
+4. Tête de taureau rouge furieuse qui souffle de la vapeur par les naseaux.
+5. Poing serré rouge-orange tremblant de colère, entouré de traits de tremblement et d'une petite veine de colère.
+6. Visage violet-rouge qui bout, gonflé, dents serrées, avec un nuage de fumée noire qui explose au-dessus.
+7. Paire d'yeux furieux rougeoyants avec sourcils en V, entourés d'une aura de flammes rouges.
+8. Visage rouge furieux grognant avec cornes de petit diable, vapeur qui sort des oreilles.
+9. Crâne cartoon rouge vif enragé, mâchoire serrée, yeux en feu (style comique, pas effrayant).
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

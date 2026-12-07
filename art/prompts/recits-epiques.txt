@@ -1,0 +1,22 @@
+Tu travailles dans le dépôt du jeu de cartes « Crépuscule » (dossier courant). Tâche : RÉÉCRIRE les textes de TOUTES les campagnes pour qu'ils soient PROFONDS et ÉPIQUES. Ne modifie que les chaînes de texte ; ne touche ni au code, ni aux identifiants, ni aux clés d'images, ni aux decks, ni à la structure.
+
+Fichiers concernés :
+- src/game/campaign.ts (campagne 1, l'Éclipse) et src/game/campaign2-data.ts (campagne 2, les Éclats) : seulement les textes (récits, répliques, titres de chapitres, pitchs) ;
+- src/game/faction-stories.ts (histoire des Humains, et toute autre histoire écrite en ligne dans ce fichier) ;
+- src/game/story-fees.ts, story-sauriens.ts, story-dragons.ts, story-leviathan.ts, story-empty-throne.ts.
+
+CONSIGNE DE L'AUTEUR (impérative) :
+- Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien, pas un dessin animé. Les peuples se haïssent et se font la guerre ; les alliances sont rares, logiques et intéressées (dette, ennemi commun, survie), et elles coûtent.
+- Les histoires doivent être profondes et épiques : enjeux lourds (un peuple, un royaume, des vies), motivations claires et ambiguës (chaque ennemi a ses raisons), choix moraux, sacrifices, pertes, trahisons, conséquences qui restent. Les héros paient le prix de leurs victoires. Fins douces-amères plutôt que happy ends.
+- L'humour existe mais reste une touche : au plus une réplique sèche ou un détail ironique par chapitre, jamais le ton dominant. Supprime les blagues gratuites, les personnages qui « trouvent ça amusant », les fins mignonnes (ailes « un peu petites », couronne « moins chère », etc.), les adversaires bonasses. Les ennemis sont menaçants et cruels, ou tragiques ; jamais ridicules.
+- Langue : français soutenu mais clair et rythmé (phrases courtes et fortes, images concrètes, pas de grandiloquence creuse). Anglais : traduction fidèle du même niveau, dans le 2e argument de chaque L('fr', 'en').
+- AUCUNE FEMME NAINE : tous les nains sont des hommes (Brunnar, Helgor, Hildor…). Les autres peuples gardent leurs personnages féminins.
+
+CONTRAINTES (impératives) :
+1. Garde la MÊME TRAME : mêmes événements, même ordre, mêmes lieux, mêmes personnages, mêmes adversaires par chapitre, même dénouement général. Les illustrations existantes montrent ces scènes : ne fais pas apparaître ou disparaître une scène, un lieu ou un personnage.
+2. Garde la même LONGUEUR pour chaque chaîne (à ±20 % près, en caractères) : les textes s'affichent dans des cadres fixes. Une réplique courte reste courte.
+3. Garde exactement le même nombre d'éléments dans chaque tableau et le même type de chaque champ ; ne change pas les noms des personnages déjà fixés.
+4. Apostrophes : utilise l'apostrophe typographique ’ dans les textes (comme le reste du fichier), jamais une apostrophe droite qui casserait les chaînes '…'. Vérifie qu'il n'y a pas de guillemet ou d'apostrophe non échappé.
+5. Après tes changements, lance `source ~/.nvm/nvm.sh; npm run check` puis `node build-web.mjs` et corrige toute erreur. Puis supprime `dist/_*` s'il en reste.
+
+À la fin, écris un compte rendu dans art/prompts/recits-epiques-compte-rendu.md : pour chaque campagne, en 3-5 lignes, ce qui a changé dans le ton et les enjeux, et 2 exemples avant → après. Termine par la liste des fichiers modifiés.

@@ -1,0 +1,22 @@
+Tu travailles dans le jeu de cartes Crépuscule (dossier courant, pas de git). Ne déploie rien. Ne modifie pas les textes des histoires.
+
+TÂCHE : produire TOUTES les images des trois nouvelles histoires de faction — Fées (src/game/story-fees.ts), Sauriens (src/game/story-sauriens.ts), Dragons (src/game/story-dragons.ts) — exactement comme cela a été fait pour l'histoire Pirates (src/game/story-leviathan.ts).
+
+1. INVENTAIRE : liste les images de l'histoire Pirates (`ls art/web | grep -E "pirates|pi_malo|sa_leviathan|fend_maree"`, art/planches/histoire-pirates*.json, couv-hist-pirates.*, heros-hist-pirates.*, fullart-histoire-pirates.*, art/prompts/couv-hist-pirates.txt, art/prompts/fullart-histoire-*.txt) et cherche dans le code (grep « hist_ », « couv_hist_ », « tr_hist_ », « heros_ », « avatar_ ») quelles clés d'images le jeu charge pour une histoire. Produis le même ensemble pour fees, sauriens, dragons : prologue (intro1-3), chapitres (ch1-5 : la scène d'ouverture AVANT le combat), scènes d'après-victoire (scene1-4), épilogue(s), lieux, couverture + vignette, trophées s'il y en a pour les autres histoires, portraits (et avatars s'il en faut) des nouveaux héros fe_brume, sa_tlaxi, dr_braise, sq_fossoyeur, sa_tzalok, et illustrations des nouvelles cartes fe_couronne_mortelle, sa_coeur_tzalok, dr_premiere_eclosion, sq_tombe_royale, sa_colere_tzalok, na_forge_eternelle (même format que les autres cartes).
+
+2. CHAQUE IMAGE COLLE AU TEXTE : lis l'histoire et décris dans le prompt ce qui se passe exactement dans le passage illustré (personnages présents, lieu, action, objets importants). Les personnages existants ont l'apparence de leur portrait (art/heros/heros_<id>.png, passés en référence). Ne fais apparaître que les personnages présents dans le passage.
+
+3. RÈGLES D'ILLUSTRATION (impératives, demandées par l'auteur du jeu) :
+- Style : celui des cartes du jeu (cartoon comique de jeu mobile, grosses têtes, grands yeux, contours sombres épais, couleurs vives) MAIS rendu PEINT riche et détaillé : ombrage doux, profondeur, textures, plans larges, lumière de crépuscule violet/ambre. Références de niveau : art/planches/couv-camp1.png, art/planches/couv-camp2.png, art/planches/levia/scene4.png, art/planches/levia/epilogue.png. Jamais réaliste, jamais en aplats, jamais style manga.
+- Proportions correctes, visages bien dessinés et non déformés.
+- Poses variées : chaque case a sa propre pose, action, expression et son cadrage (plan large, de dos, accroupi, en mouvement, calme, rusé, triste…) ; au plus une bouche qui crie par planche.
+- Scènes de chapitre (avant combat) : l'adversaire est clairement l'ENNEMI, du côté opposé (héros à gauche, adversaire à droite), face aux héros, posture hostile, jamais souriant au milieu d'eux. Composition lisible : on comprend qui va où et pourquoi.
+- Les orcs ne pleurent jamais. Les squelettes et les morts sont inquiétants (pas mignons), sans gore. Tzalok, le dieu-volcan, est gigantesque et terrifiant.
+- Aucun texte, lettre, chiffre ou logo dans les images.
+- Couverture : une image ENTIÈRE à part (manifeste 1×1, webSize 1280, prompt sur le modèle de art/prompts/couv-hist-pirates.txt), jamais une case de planche agrandie.
+
+4. MÉTHODE : planches 3×3 générées avec ton outil d'images (comme art/planches/masculin/prompts.mjs et les planches histoire-pirates), bandes noires, découpe `node slice-art.mjs <png>` avec manifeste .json. Ouvre et vérifie CHAQUE image découpée contre les règles ci-dessus ; regénère ce qui est raté (personnage absent ou en trop, ennemi du mauvais côté, visage déformé, texte, style différent).
+
+5. À la fin : `source ~/.nvm/nvm.sh; node build-web.mjs && rm -f dist/_*`, vérifie qu'aucune image de ces trois histoires ne manque (repli sur une autre image), et écris la liste des images produites dans art/prompts/art-histoires-fsd-resume.md.
+
+REPRISE : un premier passage s'est arrêté après la seule couverture Fées (voir art/prompts/art-histoires-fsd-resume.md). Dans CE passage, ne traite QUE l'histoire « sauriens » (et ses héros / cartes propres), mais traite-la EN ENTIER, sans t'arrêter avant d'avoir produit, découpé et vérifié toutes ses images. Ne refais pas ce qui existe déjà et est correct. Pour l'épilogue : si le code n'utilise qu'une clé hist_<faction>_epilogue, une seule image suffit. N'utilise pas rm ; laisse les fichiers dist/_* (je les nettoie). Mets à jour art/prompts/art-histoires-fsd-resume.md (section sauriens).

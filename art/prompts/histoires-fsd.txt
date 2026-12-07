@@ -1,0 +1,45 @@
+Tu travailles dans le jeu de cartes Crépuscule (dossier courant, TypeScript, pas de git). Tâche : écrire et brancher TROIS nouvelles histoires de faction (Fées, Sauriens, Dragons), exactement sur le modèle de l'histoire Pirates.
+
+LIS D'ABORD :
+- CAMPAGNES-FACTIONS.md (toutes les règles : ton épique, nuance, pas de spoil dans les titres, histoires indépendantes, etc.)
+- src/game/story-leviathan.ts (format à copier : story(), line(), intro 3 textes, 5 chapitres avec title/foe/pitch/tale/before/win/lose/aftermath, épilogue 3 textes, heart/mana au chapitre 5)
+- src/game/story-format.ts, src/game/faction-stories.ts (où STORIES.pirates est branché)
+- Fais `grep -rn "pi_malo\|pi_fend_maree\|sa_leviathan_marees\|LEVIATHAN_TREASURE" src` et reproduis CHAQUE branchement pour les nouvelles histoires (héros caché débloqué en fin d'histoire, carte de boss, carte légendaire de récompense, noms anglais dans src/cards/names-en.ts, raretés, EXCLUSIVE, etc.).
+
+FICHIERS À CRÉER : src/game/story-fees.ts, src/game/story-sauriens.ts, src/game/story-dragons.ts, branchés dans faction-stories.ts (STORIES.fees / .sauriens / .dragons).
+
+TEXTES : tout en L('français', 'anglais'). Français naturel et vivant, phrases courtes, dialogues qui claquent, touches d'humour du jeu, ton grave et épique. Chaque histoire est INDÉPENDANTE (jamais de référence à l'issue d'une autre histoire). Titres de chapitre sans spoil. Longueur de chaque texte comparable à story-leviathan.ts (pas plus long). Les adversaires sont hostiles, avec un but compréhensible ; personne n'est tout blanc ni tout noir.
+
+=== 1. FÉES — « La Reine sous la terre » / « The Queen Beneath the Earth » ===
+Ennemis : UNIQUEMENT des squelettes. Héroïne de l'histoire : Morgane (fe_morgane), la fée du mauvais œil que la cour méprise, avec Pic (fe_pic) ; Titania (fe_titania) est la reine.
+Secret : Titania vit depuis mille ans en trichant avec la mort : à chaque siècle, un mortel meurt à sa place. Les morts viennent réclamer la dette : la légion emporte Titania VIVANTE vers la Nécropole pour l'enterrer au septième coup de cloche de la nuit. Morgane mène la poursuite du cortège.
+Retournement (révélé au chapitre 3 ou 4, jamais dans un titre) : c'est Morgane qui a révélé aux morts où se cachait Titania, pour arrêter le marché des vies — elle ne pensait pas qu'ils l'enterreraient vivante. Elle la sauve quand même.
+Chapitres (foe) : 1 sq_osric (le cortège dans le bois), 2 sq_mortifer, 3 sq_ombrelle, 4 sq_general, 5 BOSS nouveau héros sq_fossoyeur « Le Fossoyeur » (titre « Creuseur de la tombe royale »), qui creuse la tombe de Titania depuis mille ans.
+Fin : Titania est sauvée mais renonce au marché : désormais elle vieillira. La jeune mortelle choisie pour ce siècle vit.
+Héros caché (faction fees) : fe_brume « Brume », la jeune mortelle qui devait mourir à la place de Titania ; elle rejoint le sauvetage et devient fée à la fin. Pouvoir de héros cohérent et équilibré (comparable aux autres héros Fées).
+Récompense finale : une NOUVELLE carte légendaire Fées exclusive, liée à l'histoire.
+
+=== 2. SAURIENS — « L'Éveil du Volcan » / « The Waking Volcano » ===
+Ennemis : orcs (3 chapitres) et pirates (1 chapitre). Héroïne : la chamane Ixa (sa_ixa) ; Vieille Écaille (sa_vieille_ecaille) l'ancienne qui met en garde ; Sssak (sa_sssak) le chasseur.
+Les orcs de Zog creusent le volcan endormi Tzalok pour son obsidienne de feu (pierre qui brûle sans s'éteindre) et alimenter leurs machines de guerre ; ils rasent la jungle et font travailler des Sauriens enchaînés dans les galeries. Des pirates leur vendent poudre et chaînes, et convoitent l'or des temples. Ixa décide de réveiller Tzalok pour noyer les envahisseurs sous la lave ; Vieille Écaille prévient qu'un dieu réveillé ne distingue pas amis et ennemis. Il les brûle tous, Sauriens compris : il faut le rendormir.
+Chapitres (foe) : 1 o_zog, 2 pi_borgne, 3 o_vipere, 4 o_grok, 5 BOSS nouveau héros sa_tzalok « Tzalok » (titre « Le dieu-volcan »).
+Héros caché (faction sauriens) : sa_tlaxi « Tlaxi », un enfant de braise né de la lave. Pouvoir cohérent et équilibré.
+Récompense finale : NOUVELLE carte légendaire Sauriens exclusive, liée à l'histoire.
+
+=== 3. DRAGONS — « Le Dernier Œuf » / « The Last Egg » ===
+Ennemis : pirates (2 chapitres) puis nains (3 chapitres). Héros de l'histoire : Cendrine (dr_cendrine, dompteuse d'œufs), Vorlag Cœur-de-braise (dr_vorlag), Gruk le Rusé (dr_gruk, roi des kobolds, comique).
+Les dragons s'éteignent ; il reste un dernier œuf. Pour allumer leur Forge éternelle, les nains de Brunhilde, maîtresse de forge, veulent un feu qui ne meurt jamais : celui d'un œuf de dragon. Les pirates d'Anne la Rouge volent l'œuf et le convoient par la mer jusqu'au port des nains. Les dragons le traquent de la côte jusqu'à la forge ; leur colère est terrible (ils brûlent, menacent), mais les nains ont leurs raisons (leur peuple a froid et faim depuis que les vieilles forges se sont éteintes ; des dragons ont jadis pillé leurs trésors).
+Chapitres (foe) : 1 pi_anne, 2 pi_barbe_grise, 3 na_helga, 4 na_durgan, 5 BOSS na_brunhilde (héros existant, comme le Maréchal Orren dans l'histoire Démons).
+Héros caché (faction dragons) : dr_braise « Braise », le dragonneau sorti de l'œuf. Pouvoir cohérent et équilibré.
+Récompense finale : NOUVELLE carte légendaire Dragons exclusive, liée à l'histoire.
+
+=== CARTES (src/cards/defis.ts, STORY_CARDS) ===
+- Pour chaque boss (sq_fossoyeur, sa_tzalok, na_brunhilde) : une carte légendaire propre au boss, jouée par lui seul, hors collection (comme sa_leviathan_marees).
+- Pour chaque histoire : la carte légendaire de récompense (comme pi_fend_maree), EXCLUSIVE (jamais en pack, jamais en légendaire offerte, jamais dans un deck aléatoire, jamais ailleurs).
+- RÈGLE IMPÉRATIVE : chacune de ces 6 cartes a un effet UNIQUE, qui n'est la copie d'AUCUNE autre carte du jeu (ni mêmes stats + même mot-clé + même effet). N'utilise que des effets/mots-clés qui existent déjà dans le moteur (src/engine.ts, src/types.ts) ; n'invente pas de mécanique.
+- Puis REFAIS aussi les cartes de récompense existantes qui sont des copies d'autres cartes : el_trait_astre (copie de h_defenseur_hautemure), o_etendard_cendres (copie de de_archiduc), sq_serment_general (copie de sq_grand_liche), na_rempart_profondeurs (copie de na_colosse_runes). Garde leur id, leur nom et leur rareté légendaire ; donne-leur un effet unique qui colle à leur histoire. Vérifie qu'aucune autre récompense de fin d'histoire (h_defenseur_hautemure, de_porte_couronne, pi_fend_maree…) n'est une copie.
+- Noms anglais de toutes les nouvelles cartes dans names-en.ts. Les cartes doivent passer `npm run check` (barème des légendaires).
+- Les nouveaux héros (sq_fossoyeur, sa_tzalok, fe_brume, sa_tlaxi, dr_braise) : définis comme les autres (voir src/heroes.ts : LEVIATHAN, pi_malo…), noms/titres/pouvoirs en L(fr,en). Pour l'art, référence `heros_<id>` comme les autres (les images viendront après, ne les génère pas).
+- Decks de boss : ajoute une entrée provisoire dans src/story-boss-decks.ts pour sq_fossoyeur, sa_tzalok, na_brunhilde (30 cartes de leur faction, la carte du boss incluse, construit comme les autres entrées) et un job dans src/story-boss-build.ts (heart 18, mana 2) ; je réglerai la difficulté moi-même.
+
+NE GÉNÈRE AUCUNE IMAGE. Ne déploie rien. À la fin : `source ~/.nvm/nvm.sh; node build-web.mjs && rm -f dist/_*` puis `npm run check`, corrige jusqu'à ce que les deux passent, et écris un résumé de ce que tu as créé (ids des cartes, héros, effets) dans art/prompts/histoires-fsd-resume.md.

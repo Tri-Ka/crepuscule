@@ -1,0 +1,18 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style des images de référence art/planches/effets-01.png et art/planches/evfx.png (ouvre-les pour les regarder) : une planche d'effets pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/impacts-02.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre, aucune onomatopée écrite.
+
+Style : exactement celui des effets de la référence (même épaisseur de contour, mêmes couleurs vives) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, lueurs et reflets brillants. Ce sont des ÉCLATS D'IMPACT de combat vus de face, animés par-dessus des cartes : lisibles en petit, très contrastés, occupant environ 75 % de la case. Jamais de griffures ni de traces de griffes.
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. Coup d'épée : UNE seule grande entaille courbe nette en arc de croissant, tracé d'acier blanc-bleuté brillant avec un éclat lumineux, quelques étincelles blanches (pas trois traits parallèles).
+2. Coup de poing : éclat de choc de bande dessinée en étoile irrégulière jaune et orange, avec des petites lignes de vitesse et des étoiles qui tournent (style « paf ! » mais SANS texte).
+3. Coup sanglant : la même entaille d'épée courbe, avec une gerbe de gouttes rouge vif cartoon qui gicle (style dessin animé, pas réaliste, pas gore, pas de chair).
+4. Coup sur une armure : gerbe d'étincelles orange et blanches qui rebondissent sur un éclat de métal argenté, petit choc en étoile métallique.
+5. Coup de hache : impact lourd en V, éclats de bois et de poussière qui volent, onde de choc brune.
+6. Coup de masse ou de marteau : onde de choc circulaire au sol avec fissures et cailloux qui sautent, nuage de poussière beige.
+7. Coup de lance : éclat d'impact étroit et allongé vers l'avant, comme une pointe qui perce, avec des traits de vitesse blancs.
+8. Morsure : deux rangées de crocs blancs stylisés qui se referment, avec un petit éclat de choc (pas de sang).
+9. Coup critique : grande étoile d'impact dorée et blanche très lumineuse, rayons et étincelles, pour un coup puissant.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -1,0 +1,10 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/nains-hommes-heros.png. Ne crée ni ne modifie aucun autre fichier.
+
+Deux portraits de héros nains pour le jeu de cartes original « Crépuscule ». Décision de l'auteur : AUCUNE FEMME NAINE ; ces deux héros, qui étaient des naines, deviennent des HOMMES NAINS barbus. Ouvre les références art/heros/heros_na_brunhilde.png et art/heros/heros_na_helga.png et art/heros/heros_na_durgan.png (style de portrait à suivre exactement : buste, cadrage, fond, épaisseur de contour).
+
+Mise en page (impératif) : 2 cases carrées côte à côte, de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur tout le pourtour. Chaque case : un portrait en buste, fond de scène comme les références, sans texte.
+
+1. Brunnar, Maître de forge : nain trapu à grosse barbe rousse tressée, tablier de cuir, gros marteau de forge sur l'épaule, braises et forge derrière lui, air fier et bourru (garde les couleurs et l'ambiance de la référence de Brunhilde).
+2. Helgor, Canonnier : nain à barbe blonde fournie, casque à lunettes, mèche de canon allumée à la main, boulets et canon derrière lui, sourire malicieux (garde les couleurs et l'ambiance de la référence d'Helga).
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives. Aucun texte. À la fin, indique le chemin écrit et ses dimensions.

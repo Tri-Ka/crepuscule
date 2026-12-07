@@ -1,0 +1,24 @@
+Tu travailles dans le jeu de cartes « Crépuscule » (TypeScript, dossier courant). Tâche : ÉCRIRE un seul nouveau fichier, src/game/hero-barks.ts, et ne modifier AUCUN autre fichier.
+
+Contenu attendu : les répliques des héros pendant les combats STANDARD (parties libres contre l'ordinateur ou en ligne, hors campagnes et histoires). Pour CHAQUE héros listé ci-dessous : 5 répliques de début de combat, 5 répliques de victoire (le héros vient de gagner), 5 répliques de défaite (le héros vient de perdre). Chaque réplique est bilingue via L('français', 'english') (import { L } from '../i18n.ts'). Format exact :
+
+import { L } from '../i18n.ts';
+export interface Barks { start: string[]; win: string[]; lose: string[] }
+export const BARKS: Record<string, Barks> = {
+  h_aube: {
+    start: [L('…', '…'), …5],
+    win: [… 5],
+    lose: [… 5],
+  },
+  …
+};
+
+Héros (identifiants exacts) : h_aube h_brandon h_fleche o_grok o_zog o_vipere sq_mortifer sq_ombrelle sq_osric el_sylwen el_faelar el_ilyra na_durgan na_brunhilde na_helga de_malva de_azrak de_vesper fe_morgane fe_titania fe_pic sa_sssak sa_vieille_ecaille sa_ixa pi_barbe_grise pi_anne pi_borgne dr_cendrine dr_gruk dr_vorlag h_varn_repenti o_chamane_cendres sq_general na_runa el_aelune de_sorya fe_brume sa_tlaxi dr_braise pi_malo
+
+Avant d'écrire, LIS pour connaître la voix de chacun : src/heroes.ts (nom affiché, titre, pouvoir, faction), les répliques existantes dans src/game/campaign.ts (LINES1) et src/game/campaign2-data.ts (LINES2), et les histoires src/game/faction-stories.ts, src/game/story-*.ts. Utilise le NOM AFFICHÉ et le caractère de chaque héros (ex. les nains ont des noms masculins : tous les nains sont des HOMMES, barbus ; jamais de naine, accorde au masculin).
+
+TON (impératif) : heroic fantasy en guerre, dans l'esprit de Tolkien. Peuples rivaux, rancunes, fierté, menace. Répliques graves, épiques, qui sonnent comme un défi ou un mot de fin de bataille ; la personnalité de chaque héros doit s'entendre (un orc brutal, une liche glaciale, une fée cruelle et capricieuse, un pirate retors, un nain rancunier…). L'humour est RARE : au plus une réplique légère par héros, jamais niaise. Les défaites : amertume, colère, promesse de revanche, ou dignité dans la chute — pas de jérémiades. Les victoires : pas de moquerie gratuite, plutôt la morgue ou le respect du héros envers un adversaire vaincu. Ces répliques sont GÉNÉRIQUES : elles ne citent PAS l'intrigue des campagnes (fils violets, éclats, Éclipse, lettres), ni un adversaire précis (le héros ne sait pas qui il affronte). Aucune réplique répétée d'un héros à l'autre.
+
+LONGUEUR (impératif, elles s'affichent dans une petite bulle) : 55 caractères au plus en français ET en anglais, une seule phrase ou deux très courtes. Apostrophe typographique ’ dans les textes (jamais d'apostrophe droite dans une chaîne : elle casserait la syntaxe), guillemets « » si besoin. L'anglais est une traduction naturelle et vivante, pas mot à mot.
+
+À la fin : vérifie que le fichier se charge avec `source ~/.nvm/nvm.sh; node -e "import('./src/game/hero-barks.ts').then(m=>{const k=Object.keys(m.BARKS);let bad=0;for(const id of k)for(const t of ['start','win','lose']){const a=m.BARKS[id][t];if(a.length!==5)bad++;}console.log(k.length,'héros',bad,'listes incomplètes')})"` — doit afficher 40 héros et 0 listes incomplètes (si l'import de i18n échoue hors navigateur, vérifie au moins la syntaxe avec node_modules/.bin/esbuild src/game/hero-barks.ts --bundle --platform=node --outfile=/dev/null). Vérifie aussi qu'aucune chaîne ne dépasse 55 caractères.

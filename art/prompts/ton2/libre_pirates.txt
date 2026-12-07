@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/libre_pirates.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées, petits gags visuels dans le décor. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne, rends-la drôle à regarder mais grave dans ce qu'elle raconte. Exemple du bon humour : des squelettes qui, la guerre finie, retournent leur pierre tombale pour s'en faire un oreiller et se rendormir ; le gag vient de la nature du peuple, il ne casse pas la gravité. Ces gags sont RARES : au plus un dans toute l'image, et seulement s'il vient naturellement ; la plupart des images n'en ont aucun. Il ne change jamais l'émotion des personnages.
+
+Illustration d'histoire du jeu de cartes original « Crépuscule ». Ouvre ces références (style, décor, personnages) : art/planches/old/ton2/libre_pirates.png, art/heros/heros_pi_barbe_grise.png, art/heros/heros_pi_anne.png, art/heros/heros_pi_borgne.png. La première est l'ANCIENNE version de cette image : garde son style et ses personnages, mais change la scène et les émotions comme décrit ci-dessous.
+
+Texte affiché avec l'image : « Les trois héros du royaume sont libres : le sortilège qui les tenait vient de se rompre. Mais la guerre qu’il a provoquée a laissé ses morts et ses ruines. »
+
+Scène : Barbe-Grise (vieux capitaine à barbe blanche), Anne la Rouge (pirate rousse) et le Borgne (canonnier barbu, bandeau, perroquet) sur un rafiot qui prend l’eau, à l’aube : l’équipage maigre et affamé écope ; Anne est assise seule sur son coffre de pièces, personne autour d’elle ; le Borgne regarde le morceau de verre qui lui servait d’œil. Le sortilège vient de se rompre : soulagement mêlé de honte et de deuil. Aucune fête, aucune chope, personne ne rit.
+
+Plan moyen, tous les personnages à la même échelle, proportions cohérentes. Rappel : aucune femme naine (tous les nains sont des hommes barbus).
+
+Style : cartoon comique de jeu mobile, contours sombres épais, couleurs vives (le comique est dans le trait, pas dans la situation). Sans texte. À la fin, indique le chemin écrit et ses dimensions.

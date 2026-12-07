@@ -1,0 +1,22 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/heros-de_azrak.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées, petits gags visuels dans le décor. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne, rends-la drôle à regarder mais grave dans ce qu'elle raconte. Exemple du bon humour : des squelettes qui, la guerre finie, retournent leur pierre tombale pour s'en faire un oreiller et se rendormir ; le gag vient de la nature du peuple, il ne casse pas la gravité. Ces gags sont RARES : au plus un dans toute l'image, et seulement s'il vient naturellement ; la plupart des images n'en ont aucun. Il ne change jamais l'émotion des personnages.
+
+Planche de 4 illustrations d'histoire pour le héros Azrak (Seigneur des abîmes) du jeu de cartes original « Crépuscule ». L'image est une GRILLE 2 × 2 de quatre cases EXACTEMENT égales (768 × 512 px chacune, format 3:2), séparées par un fin trait noir droit, sans marge, sans texte ni numéro. Chaque case est une scène complète et indépendante, cadrée pour son propre format.
+
+Références : art/heros/heros_de_azrak.png (portrait officiel : visage, tenue, couleurs, à respecter fidèlement), puis les ANCIENNES versions des quatre cases (art/planches/old/heros-scenes/scene_de_azrak.png, art/planches/old/heros-scenes/eveil_de_azrak.png, art/planches/old/heros-scenes/chap_de_azrak_1.png, art/planches/old/heros-scenes/chap_de_azrak_2.png) : reprends leurs décors et leurs idées visuelles quand elles collent au texte, mais REFAIS les émotions et la mise en scène dans le ton grave ci-dessus (les anciennes étaient trop joyeuses).
+
+Contexte : Azrak est envoûté(e) par un fin FIL VIOLET lumineux noué à son poignet, qui monte jusqu’au ciel, et une lueur violette dans les yeux. Il/elle combat le joueur sans le savoir ; sa folie fait souffrir son peuple. Une fois vaincu(e) en duel, le fil violet à son poignet se rompt et retombe en étincelles et il/elle découvre le mal qu'il/elle a fait.
+
+Case 1 (en haut à gauche) — AVANT LE DUEL. Texte : « Pour la première fois en mille ans, l’abîme d’Azrak a peur. Ses flammes se penchent toutes vers le soleil noir, comme des fleurs vers la lumière. »
+Montre exactement cette situation. Azrak est possédé(e) : regard fixe, obsédé, hostile ; aucun rire, aucun clin d'œil, aucun air mignon. Les autres personnages éventuels ont peur ou souffrent.
+
+Case 2 (en haut à droite) — LE RÉVEIL, juste après sa défaite : le fil violet à son poignet se rompt et retombe en étincelles. Azrak tombe à genoux ou chancelle, hagard(e), puis comprend : honte, effroi, chagrin (« Combien sont morts par ma faute ? »). Gros plan ou plan moyen sur son visage. Personne ne sourit.
+
+Case 3 (en bas à gauche) — CHAPITRE, page 1. Texte : « L’abîme d’Azrak se calme. Ses flammes se redressent et, pour la première fois, se détournent du soleil noir. »
+Case 4 (en bas à droite) — CHAPITRE, page 2. Texte : « Azrak te montre une faille dans la roche : tout au fond, l’ombre d’une tour que personne n’a jamais vue. »
+Illustre fidèlement chaque texte, détail par détail ; les émotions suivent le texte (soulagement grave, deuil, inquiétude, mystère), jamais de fête.
+
+Dans les quatre cases, Azrak garde exactement le même visage, la même tenue et les mêmes couleurs que sur le portrait. Échelle cohérente entre personnages. Aucune femme naine (tous les nains sont des hommes barbus). Au plus UN petit gag visuel discret sur toute la planche, et seulement s'il vient naturellement ; sinon aucun.
+
+Style : cartoon comique de jeu mobile, contours sombres épais, couleurs vives (le comique est dans le trait, pas dans la situation). Aucun texte dans l'image. À la fin, indique le chemin écrit et ses dimensions.

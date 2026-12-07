@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/hist-fees-ch4-v2.png. Ne crée ni ne modifie aucun autre fichier.
+
+C'est l'illustration d'ouverture du chapitre 4 de l'histoire des Fées du jeu de cartes original « Crépuscule ». Ouvre et regarde l'ancienne version art/planches/old/fees-ch-bandeaux/hist_fees_ch4.png : garde EXACTEMENT les mêmes personnages (mêmes visages, costumes, couleurs), le même lieu et le même style cartoon peint (contours sombres épais, couleurs vives, ciel violet et orangé du crépuscule). Ce qui change : l'ancienne image était un bandeau très allongé ; recompose la scène pour le format 3:2, personnages plus grands et plus proches, tous ENTIÈREMENT dans le cadre avec de la marge (aucune tête ni main coupée au bord).
+
+Scène : devant une grande porte de forteresse en ruines illuminée de l'intérieur. À gauche, la fée sombre qui prépare une magie violette et le jeune magicien roux qui brandit une carte, déterminés. À droite, face à eux, un officier squelette à cheval sur un cheval squelette, casque à plumet rouge et cape rouge, qui les désigne du doigt pour lancer l'attaque, avec derrière lui une rangée de soldats squelettes aux boucliers rouges.
+
+Règles : les héros à gauche, l'adversaire à droite, ils se font FACE, l'adversaire est hostile (jamais souriant ni dans le groupe des héros). Poses variées, pas tout le monde en train de crier. Aucun texte, aucune lettre, aucun chiffre, aucune signature.
+
+À la fin, indique le chemin écrit et ses dimensions.

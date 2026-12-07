@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images et enregistre-la exactement à art/planches/nains-hommes-01.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+C'est une planche de 9 illustrations de cartes pour le jeu de cartes original « Crépuscule », faction des NAINS. Décision de l'auteur : IL N'Y A AUCUNE FEMME NAINE dans ce jeu. Chaque case refait une illustration existante (ouvre chaque image de référence et regarde-la) en gardant la même scène, le même décor, les mêmes objets, les mêmes couleurs et le même cadrage, MAIS le personnage nain y est un HOMME NAIN : grosse barbe fournie (tressée ou non), carrure trapue, sourcils épais, traits masculins ; aucun trait féminin, pas de longues tresses sans barbe, pas de maquillage, pas de robe. Si la référence montre plusieurs nains, ce sont tous des hommes barbus (les enfants nains éventuels sont des garçons avec une petite barbe naissante). Les créatures et personnages d'autres peuples (orcs, gobelins, béliers, golems…) ne changent pas.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases carrées de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Chaque case est une illustration pleine (fond de scène, pas de magenta), sans cadre de carte, sans texte, sans lettre, sans chiffre.
+
+Style : exactement celui des références : cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives, ciel violet et orangé du crépuscule. Poses et expressions variées d'une case à l'autre (pas tous en train de crier).
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. Arbalétrier à vapeur — référence : art/nains/na_arb_vapeur.png
+2. Arbalétrier — référence : art/nains/na_arbaletriere.png
+3. Artificier du souffle — référence : art/nains/na_artificiere.png
+4. Brasseur de l'oubli — référence : art/nains/na_brasseuse_oubli.png
+5. Brunnar, le Forgeron (héros légendaire, maître de forge) — référence : art/nains/na_brunhilde.png
+6. Canonnier — référence : art/nains/na_canonniere.png
+7. Chauffeur de chaudière — référence : art/nains/na_chauffeuse.png
+8. Éleveur de béliers — référence : art/nains/na_eleveuse.png
+9. Forgeron de l'aube — référence : art/nains/na_forgeronne_aube.png
+
+À la fin, indique le chemin écrit et ses dimensions.

@@ -1,0 +1,7 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PORTRAIT 2:3 (1024 × 1536 px), et enregistre-la exactement à art/planches/na_valda-homme.png. Ne crée ni ne modifie aucun autre fichier.
+
+Illustration pleine (carte légendaire « pleine image ») pour le jeu de cartes original « Crépuscule ». Ouvre la référence art/nains/na_valda.png et garde la même composition, le même décor, les mêmes couleurs et le même style. Décision de l'auteur : AUCUNE FEMME NAINE ; le personnage principal devient un HOMME NAIN à grosse barbe, carrure trapue, sans aucun trait féminin.
+
+Valdor, Roi des Profondeurs : un roi nain à longue barbe tressée, couronne de cristaux, manteau de fourrure, lanterne levée, debout sur un pont suspendu au-dessus d'une caverne de cristaux et de cascades.
+
+Style : cartoon peint de jeu mobile casual, contours sombres épais, couleurs vives et lumineuses. Aucun texte, aucune lettre. À la fin, indique le chemin écrit et ses dimensions.

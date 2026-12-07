@@ -1,0 +1,7 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/nains-hommes-avatars.png. Ne crée ni ne modifie aucun autre fichier.
+
+Deux avatars ronds pour le jeu de cartes original « Crépuscule ». Ouvre les références : art/web/avatar_na_durgan.webp (le format exact à suivre : médaillon rond, cadre doré, tête et épaules qui remplissent le rond), art/heros/heros_na_brunhilde.png et art/heros/heros_na_helga.png (les deux héros à représenter : des HOMMES nains barbus ; aucune femme naine).
+1. à gauche : Brunnar, maître de forge, barbe rousse tressée, lunettes de forge, marteau, air fier et bourru.
+2. à droite : Helgor, canonnier, barbe blonde tressée, casque à plumet rouge et lunettes, mèche allumée, sourire malicieux.
+
+Mise en page : les deux médaillons ronds, de même taille, côte à côte, bien séparés, sur un fond MAGENTA PUR (#ff00ff) uni (pas de dégradé, pas d'ombre portée sur le fond). Style : cartoon comique de jeu mobile casual, contours sombres épais. Aucun texte. À la fin, indique le chemin écrit et ses dimensions.

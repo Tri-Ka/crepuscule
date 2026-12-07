@@ -1,0 +1,14 @@
+Tu travailles dans le jeu de cartes « Crépuscule » (TypeScript, dossier courant). Tâche : RELIRE et CORRIGER src/game/hero-barks.ts (600 répliques de héros pour le début, la victoire et la défaite des combats standard). Ne modifie aucun autre fichier, ne change ni la structure, ni les identifiants, ni le nombre de répliques (5 par liste).
+
+L'auteur a trouvé des répliques qui NE VEULENT RIEN DIRE, par exemple « Notre bannière tombera debout. » (une bannière ne tombe pas « debout » : image incohérente). Relis CHAQUE réplique, une par une, et réécris toute réplique qui :
+- contient une image incohérente, une métaphore bancale ou un mélange de métaphores (« le fer de ma forge ne connaît pas la peur », « chaque coup trempé dans la rancune »…), ou une formule pompeuse vide de sens ;
+- ne se comprend pas immédiatement par un joueur à la première lecture, ou demande de réfléchir pour deviner ce qu'elle veut dire ;
+- ne correspond pas à la situation : DÉBUT = le héros défie son adversaire juste avant la bataille ; VICTOIRE = il vient de gagner, il parle au vaincu ou à ses troupes ; DÉFAITE = il vient de perdre (amertume, colère, revanche, ou dignité) ;
+- sonne comme une traduction ou un texte généré (tournure artificielle, « Que… ! » à répétition, mots creux comme « destin », « ténèbres », « gloire » mis partout) ;
+- se répète trop avec les autres répliques du même héros (même idée, même structure).
+
+Ce qui est BIEN : des phrases simples, naturelles, qu'un personnage dirait vraiment à voix haute, avec du caractère. Exemples du ton visé : « Emportez les blessés. Je reste derrière. » — « Grok reviendra avec une hache plus lourde. » — « Tu t’es bien battu. Pas assez. » — « Rentrez chez vous. Dites-leur qui vous a battus. » Concret, direct, une idée par réplique. Chaque héros garde SA voix (lis src/heroes.ts : nom, titre, pouvoir ; et ses répliques de campagne dans src/game/campaign.ts LINES1 / src/game/campaign2-data.ts LINES2). Tous les nains sont des hommes (accord masculin). Ton heroic fantasy grave (Tolkien) ; humour rare, jamais niais. Pas d'allusion aux intrigues des campagnes (fils violets, éclats, Éclipse, lettres).
+
+Pour chaque réplique réécrite, réécris aussi l'anglais (traduction naturelle, pas mot à mot). Garde les bonnes répliques telles quelles. Contraintes : 55 caractères au plus par chaîne (FR et EN), apostrophe typographique ’ uniquement.
+
+À la fin : vérifie le fichier (40 héros, 5 répliques par liste, aucune chaîne > 55 caractères, aucun doublon) avec `source ~/.nvm/nvm.sh; node_modules/.bin/esbuild src/game/hero-barks.ts --bundle --platform=node --outfile=/dev/null` et un petit script node de comptage, puis écris dans art/prompts/repliques-relecture-compte-rendu.md la liste des répliques changées, AVANT → APRÈS (français seulement), regroupées par héros.

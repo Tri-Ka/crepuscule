@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/histoire_verite.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées, petits gags visuels dans le décor. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne, rends-la drôle à regarder mais grave dans ce qu'elle raconte. Exemple du bon humour : des squelettes qui, la guerre finie, retournent leur pierre tombale pour s'en faire un oreiller et se rendormir ; le gag vient de la nature du peuple, il ne casse pas la gravité. Ces gags sont RARES : au plus un dans toute l'image, et seulement s'il vient naturellement ; la plupart des images n'en ont aucun. Il ne change jamais l'émotion des personnages.
+
+Illustration d'histoire du jeu de cartes original « Crépuscule ». Ouvre ces références (style, décor, personnages) : art/planches/old/ton2/histoire_verite.png, art/decor/histoire_secret.png, art/decor/histoire_salle.png. La première est l'ANCIENNE version de cette image : garde son style et ses personnages, mais change la scène et les émotions comme décrit ci-dessous.
+
+Texte affiché avec l'image : « Le Reflet se brise en mille morceaux, et les douze éclats se rejoignent dans les airs. Ils forment un grand miroir sans une fissure, qui ne montre plus que la vérité. »
+
+Scène : Dans la salle sans fin aux piliers violets, les douze éclats de verre se rejoignent en l’air et forment un grand miroir ovale encadré d’or, intact. Le héros (jeune homme aux cheveux bruns, cape bleue, médaillon de soleil, le même que dans la référence histoire_secret) se tient seul devant, de dos ou de trois quarts, et y voit son vrai reflet : visage marqué, fatigué, cicatrice, armure entaillée. Débris de verre au sol. Grave et solennel. Aucun personnage qui rit dans le miroir.
+
+Plan moyen, tous les personnages à la même échelle, proportions cohérentes. Rappel : aucune femme naine (tous les nains sont des hommes barbus).
+
+Style : cartoon comique de jeu mobile, contours sombres épais, couleurs vives (le comique est dans le trait, pas dans la situation). Sans texte. À la fin, indique le chemin écrit et ses dimensions.

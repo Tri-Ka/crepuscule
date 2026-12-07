@@ -1,0 +1,18 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant du style des images de référence art/planches/effets-01.png et art/planches/evfx.png (ouvre-les pour les regarder) : une planche d'effets pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/poings-01.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre, aucune onomatopée écrite.
+
+Style : exactement celui des effets de la référence (même épaisseur de contour, mêmes couleurs vives) : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, reflets brillants. Ce sont des POINGS qui frappent, posés par-dessus un éclat d'impact jaune déjà existant : lisibles en petit, très contrastés, occupant environ 70 % de la case. Le poing seul, sans éclat derrière, sans étoiles.
+
+Neuf variantes différentes pour que l'auteur choisisse :
+1. Poing fermé vu de face qui fonce vers le spectateur (on voit les phalanges), peau beige, petites lignes de vitesse sur les côtés.
+2. Le même poing vu de face, peau verte d'orc, phalanges marquées.
+3. Poing dans un gant de cuir brun clouté, vu de face.
+4. Poing dans un gantelet d'acier argenté, vu de face.
+5. Poing beige vu de trois quarts qui frappe vers la droite, avec un trait de vitesse derrière le bras.
+6. Gros poing de brute très musclé, peau grise, avec bandages blancs autour des phalanges.
+7. Poing de pierre de golem, vu de face, fissures et mousse.
+8. Poing beige légèrement écrasé par l'impact (déformation comique de dessin animé), vu de face.
+9. Poing beige vu de face avec un petit bandage sur une phalange et un pansement en croix.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

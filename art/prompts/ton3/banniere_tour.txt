@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/banniere_tour.png. Ne crée ni ne modifie aucun autre fichier.
+
+Élément d'interface du jeu de cartes « Crépuscule » : la BANNIÈRE DE DÉBUT DE TOUR, sur laquelle le jeu écrira « À toi de jouer ! ». Ouvre la référence art/planches/old/ui/banniere_tour-v1.png : c'est l'ancienne version, toute petite et grossière. Garde EXACTEMENT la même forme et les mêmes couleurs, mais en bien plus fin et plus riche :
+- une bannière de tissu horizontale, beaucoup plus large que haute (environ 2,1 fois plus large que haute), vue de face, bien à plat ;
+- tissu de velours VIOLET profond, avec un grain de tissu fin et régulier, de légers plis doux et des reflets satinés subtils (pas de texture grossière, pas de grosses taches) ;
+- bordure de GALON DORÉ sur tout le tour, brodée, avec un fin liseré et un léger relief ;
+- les deux extrémités gauche et droite découpées en QUEUE D'ARONDE (pointe rentrante en V), comme la référence ;
+- le haut et le bas légèrement incurvés, comme la référence ;
+- le CENTRE reste UNI et dégagé (on y écrira du texte en blanc et or) : aucun motif, aucun blason, aucun texte au centre.
+
+Fond : la bannière occupe environ 90 % de la largeur de l'image, centrée, sur un fond MAGENTA PUR (#ff00ff) parfaitement uni, sans ombre portée, sans dégradé ni halo, pour pouvoir le détourer. Aucune autre chose dans l'image.
+
+Style : cartoon PEINT de jeu mobile, contours sombres nets, couleurs vives, ombrage doux, très net et détaillé. Sans texte. À la fin, indique le chemin écrit et ses dimensions.

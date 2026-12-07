@@ -1,0 +1,7 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PORTRAIT 2:3 (1024 × 1536 px), et enregistre-la exactement à art/planches/na_forge_eternelle-homme.png. Ne crée ni ne modifie aucun autre fichier.
+
+Illustration pleine (carte légendaire « pleine image ») pour le jeu de cartes original « Crépuscule ». Ouvre la référence art/nains/na_forge_eternelle.png et garde la même composition, le même décor, les mêmes couleurs et le même style. Décision de l'auteur : AUCUNE FEMME NAINE ; le personnage principal devient un HOMME NAIN à grosse barbe, carrure trapue, sans aucun trait féminin.
+
+La Forge éternelle : un forgeron nain barbu (homme) lève son marteau au-dessus d'une enclume où brille un œuf de dragon rouge, dans une immense forge souterraine dorée ; autres nains barbus au travail à l'arrière-plan.
+
+Style : cartoon peint de jeu mobile casual, contours sombres épais, couleurs vives et lumineuses. Aucun texte, aucune lettre. À la fin, indique le chemin écrit et ses dimensions.

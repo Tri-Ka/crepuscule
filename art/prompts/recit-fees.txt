@@ -1,0 +1,17 @@
+Tu travailles dans le dépôt du jeu de cartes « Crépuscule » (dossier courant). Tâche : RÉÉCRIRE ENTIÈREMENT les textes de UN SEUL fichier : src/game/story-fees.ts (Histoire des Fées — la Reine sous la terre). Chaque chaîne de récit, chaque réplique, chaque titre, chaque pitch de ce fichier doit être relu et réécrit si besoin — pas seulement quelques passages. Ne modifie que les chaînes de texte ; ne touche ni au code, ni aux identifiants, ni aux clés d'images, ni aux decks, ni à la structure, ni aux autres fichiers.
+
+CONSIGNE DE L'AUTEUR (impérative) :
+- Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien, pas un dessin animé. Les peuples se haïssent et se font la guerre ; les alliances sont rares, logiques et intéressées (dette, ennemi commun, survie), et elles coûtent.
+- Le FOND de l'histoire est SÉRIEUX, PROFOND et ÉPIQUE : enjeux lourds (un peuple, un royaume, des vies), motivations claires et souvent ambiguës (chaque ennemi a ses raisons), choix moraux, sacrifices, pertes, trahisons, conséquences qui restent. Les héros paient le prix de leurs victoires. Fins douces-amères plutôt que happy ends.
+- Humour DOSÉ : au plus UNE ou DEUX touches légères dans toute la campagne (une réplique sèche, un détail ironique), jamais dans chaque chapitre, jamais le ton dominant. Supprime les blagues gratuites, les personnages qui « trouvent ça amusant », les fins mignonnes, les adversaires bonasses ou ridicules. Les ennemis sont menaçants et cruels, ou tragiques.
+- Langue : français soutenu mais clair et rythmé (phrases courtes et fortes, images concrètes, pas de grandiloquence creuse, pas de clichés). Anglais : traduction fidèle du même niveau, dans le 2e argument de chaque L('fr', 'en') (ou le champ anglais correspondant).
+- AUCUNE FEMME NAINE : tous les nains sont des hommes (Brunnar, Helgor, Hildor…). Les autres peuples gardent leurs personnages féminins.
+
+CONTRAINTES (impératives) :
+1. Garde la MÊME TRAME : mêmes événements, même ordre, mêmes lieux, mêmes personnages, mêmes adversaires par chapitre, même dénouement général. Les illustrations existantes montrent ces scènes : ne fais apparaître ou disparaître aucune scène, aucun lieu, aucun personnage.
+2. Garde la même LONGUEUR pour chaque chaîne (à ±20 % près, en caractères) : les textes s'affichent dans des cadres fixes.
+3. Même nombre d'éléments dans chaque tableau, même type de chaque champ ; ne change pas les noms des personnages.
+4. Utilise l'apostrophe typographique ’ dans les textes, jamais une apostrophe droite qui casserait les chaînes '…' ; pas de guillemet non échappé.
+5. Ensuite lance `source ~/.nvm/nvm.sh; npm run check` puis `node build-web.mjs` et corrige toute erreur ; supprime `dist/_*` s'il en reste.
+
+À la fin, AJOUTE (sans effacer le reste) à art/prompts/recits-epiques-compte-rendu.md une section « ## Histoire des Fées — la Reine sous la terre (réécriture complète) » : 3-5 lignes sur le ton et les enjeux, puis 3 exemples avant → après, et le nombre de chaînes réécrites sur le total.

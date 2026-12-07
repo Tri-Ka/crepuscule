@@ -1,0 +1,7 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/titania-enlevee.png. Ne crée ni ne modifie aucun autre fichier.
+
+Ouvre la référence art/planches/refs-titania.png (scène d'histoire du jeu de cartes original « Crépuscule ») et refais-la à l'identique : même décor (château, bannières, armée de squelettes, champignons géants), même cadrage, mêmes couleurs, même style, les petites fées cachées sous les champignons en bas à gauche.
+
+UN SEUL CHANGEMENT, essentiel : la reine des fées Titania (cheveux verts, couronne de fleurs) est ENLEVÉE de force. Elle ne sourit PAS du tout : elle se débat violemment dans les racines noires qui la ligotent, le visage furieux et effrayé, sourcils froncés, bouche ouverte qui crie, une larme de rage, une main tendue vers sa cour pour appeler à l'aide, ses ailes froissées. Les squelettes qui la tirent sont menaçants, mâchoires serrées. Les petites fées cachées ont l'air terrifiées.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives. Sans texte. À la fin, indique le chemin écrit et ses dimensions.

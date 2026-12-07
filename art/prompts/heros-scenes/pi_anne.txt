@@ -1,0 +1,22 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/heros-pi_anne.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées, petits gags visuels dans le décor. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne, rends-la drôle à regarder mais grave dans ce qu'elle raconte. Exemple du bon humour : des squelettes qui, la guerre finie, retournent leur pierre tombale pour s'en faire un oreiller et se rendormir ; le gag vient de la nature du peuple, il ne casse pas la gravité. Ces gags sont RARES : au plus un dans toute l'image, et seulement s'il vient naturellement ; la plupart des images n'en ont aucun. Il ne change jamais l'émotion des personnages.
+
+Planche de 4 illustrations d'histoire pour le héros Anne la Rouge (Reine du pillage) du jeu de cartes original « Crépuscule ». L'image est une GRILLE 2 × 2 de quatre cases EXACTEMENT égales (768 × 512 px chacune, format 3:2), séparées par un fin trait noir droit, sans marge, sans texte ni numéro. Chaque case est une scène complète et indépendante, cadrée pour son propre format.
+
+Références : art/heros/heros_pi_anne.png (portrait officiel : visage, tenue, couleurs, à respecter fidèlement), puis les ANCIENNES versions des quatre cases (art/planches/old/heros-scenes/scene_pi_anne.png, art/planches/old/heros-scenes/eveil_pi_anne.png, art/planches/old/heros-scenes/chap_pi_anne_1.png, art/planches/old/heros-scenes/chap_pi_anne_2.png) : reprends leurs décors et leurs idées visuelles quand elles collent au texte, mais REFAIS les émotions et la mise en scène dans le ton grave ci-dessus (les anciennes étaient trop joyeuses).
+
+Contexte : Anne la Rouge est envoûté(e) par un ÉCLAT DE MIROIR pendu à son cou par un cordon, qui jette un reflet d’argent dans ses yeux. Il/elle combat le joueur sans le savoir ; sa folie fait souffrir son peuple. Une fois vaincu(e) en duel, l’éclat de miroir à son cou se fend en étoile et son reflet doré s’éteint et il/elle découvre le mal qu'il/elle a fait.
+
+Case 1 (en haut à gauche) — AVANT LE DUEL. Texte : « Anne la Rouge a pillé quatre navires pour remplir un coffre que son éclat lui montre sans fond. Elle a trahi son équipage pour garder le butin ; les survivants la craignent autant que leurs ennemis. »
+Montre exactement cette situation. Anne la Rouge est possédé(e) : regard fixe, obsédé, hostile ; aucun rire, aucun clin d'œil, aucun air mignon. Les autres personnages éventuels ont peur ou souffrent.
+
+Case 2 (en haut à droite) — LE RÉVEIL, juste après sa défaite : l’éclat de miroir à son cou se fend en étoile et son reflet doré s’éteint. Anne la Rouge tombe à genoux ou chancelle, hagard(e), puis comprend : honte, effroi, chagrin (« Combien sont morts par ma faute ? »). Gros plan ou plan moyen sur son visage. Personne ne sourit.
+
+Case 3 (en bas à gauche) — CHAPITRE, page 1. Texte : « Anne la Rouge rend le butin aux marchands ; les mouettes tournent au-dessus du port. Son or diminue, et ses amis gardent leurs distances. »
+Case 4 (en bas à droite) — CHAPITRE, page 2. Texte : « Elle te donne son registre : « Cherche la même écriture sur l’île au cadre. Celui qui l’a tracée n’a jamais rien volé… il se contente d’attendre. » »
+Illustre fidèlement chaque texte, détail par détail ; les émotions suivent le texte (soulagement grave, deuil, inquiétude, mystère), jamais de fête.
+
+Dans les quatre cases, Anne la Rouge garde exactement le même visage, la même tenue et les mêmes couleurs que sur le portrait. Échelle cohérente entre personnages. Aucune femme naine (tous les nains sont des hommes barbus). Au plus UN petit gag visuel discret sur toute la planche, et seulement s'il vient naturellement ; sinon aucun.
+
+Style : cartoon comique de jeu mobile, contours sombres épais, couleurs vives (le comique est dans le trait, pas dans la situation). Aucun texte dans l'image. À la fin, indique le chemin écrit et ses dimensions.

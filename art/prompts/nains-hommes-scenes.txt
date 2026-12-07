@@ -1,0 +1,10 @@
+Génère UNE SEULE image avec ton outil de génération d'images, CARRÉE (la plus grande résolution disponible), et enregistre-la exactement à art/planches/nains-hommes-scenes.png. Ne crée ni ne modifie aucun autre fichier.
+
+Six scènes d'histoire du jeu de cartes original « Crépuscule ». Décision de l'auteur : IL N'Y A AUCUNE FEMME NAINE. Ouvre la planche de référence art/planches/refs-nains-hommes-scenes.png (même disposition : 2 colonnes × 3 rangées) et les portraits art/heros/heros_na_brunhilde.png et art/heros/heros_na_helga.png (les nouveaux héros, des HOMMES nains barbus). Chaque case refait la scène de référence à la même place : même décor, mêmes objets, mêmes couleurs, même cadrage, même action, MAIS le nain est un HOMME : grosse barbe fournie, carrure trapue, traits masculins, aucun trait féminin.
+- Rangée 1 (les deux cases) : Brunnar, maître de forge, barbe ROUSSE tressée, lunettes de forge (comme son portrait).
+- Rangée 2 : case gauche Brunnar ; case droite Helgor, canonnier, barbe BLONDE tressée, casque à plumet rouge et lunettes (comme son portrait).
+- Rangée 3 : les deux cases Helgor.
+
+Mise en page (impératif) : 2 colonnes × 3 rangées de cases au format paysage 3:2, toutes de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande sur le pourtour. Chaque case est une illustration pleine, sans texte, sans lettre.
+
+Style : celui des références : cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives, ambiance violette et orangée. Expressions variées. À la fin, indique le chemin écrit et ses dimensions.

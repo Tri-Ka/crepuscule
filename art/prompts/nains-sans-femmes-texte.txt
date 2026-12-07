@@ -1,0 +1,23 @@
+Tu travailles dans le jeu de cartes « Crépuscule » (TypeScript, dossier courant). Décision de l'auteur : IL N'Y A PAS DE FEMMES NAINES dans ce jeu. Tous les nains sont des hommes (barbus). Retire de PARTOUT la notion de femme naine : noms de cartes, titres, textes d'ambiance, dialogues, récits, pronoms et accords, en français ET en anglais. Les identifiants (id) des cartes et des héros NE CHANGENT PAS (sauvegardes des joueurs). Ne touche à aucune image.
+
+Fichiers à parcourir au minimum : src/cards/nains*.ts, src/cards/names-en.ts (noms anglais), src/heroes.ts, src/game/faction-stories.ts, src/game/story-*.ts (surtout story-dragons.ts et l'histoire Squelettes), src/game/campaign.ts, et tout autre fichier de src/ qui parle de ces personnages (cherche aussi « naine », « Brunhilde », « Helga », « Hilda », « elle », « sa », « la » autour des nains).
+
+Renommages imposés (garde le même id) :
+- na_brunhilde : Brunhilde → Brunnar ; titre « Maîtresse de forge » → « Maître de forge » (EN « Forge Master ») ; la carte « Brunhilde, la Forgeronne » → « Brunnar, le Forgeron » (EN « Brunnar, the Smith »).
+- na_helga : Helga → Helgor ; titre « Canonnière » → « Canonnier » (EN « Cannoneer »).
+- na_hilda : « Hilda la Brasseuse » → « Hildor le Brasseur » (EN « Hildor the Brewer »).
+- na_pinte : « Mère Pinte, l’aubergiste » → « Père Pinte, l’aubergiste ».
+- na_ottilie : « Ottilie, Reine des arbalètes » → « Ottmar, Roi des arbalètes ».
+- na_valda : « Valda, Reine des Profondeurs » → « Valdor, Roi des Profondeurs ».
+- na_orsolde : « Dame Orsolde, banquière du roi » → « Sire Orsold, banquier du roi ».
+- na_reine_runes : « La Reine des runes » → « Le Roi des runes » (EN « The Rune King »).
+- Toutes les autres cartes naines au féminin passent au masculin : Classeuse des rancunes → Classeur des rancunes, Éleveuse de béliers → Éleveur de béliers, Canonnière → Canonnier, Lanterneuse → Lanternier, Arbalétrière → Arbalétrier, Gardienne des runes → Gardien des runes, Forgeronne de l’aube → Forgeron de l’aube, Tireuse au vitriol → Tireur au vitriol, Brasseuse de l’oubli → Brasseur de l’oubli, Guetteuse de créneau → Guetteur de créneau, Orpailleuse → Orpailleur, Artificière du souffle → Artificier du souffle, Remonteuse de ressorts → Remonteur de ressorts, Veuve vengeresse → Vengeur endeuillé, Chauffeuse de chaudière → Chauffeur de chaudière, Arbalétrière à vapeur → Arbalétrier à vapeur, Pleureuse du clan → Pleureur du clan, Tueuse de géants → Tueur de géants, Inventeuse farfelue → Inventeur farfelu, Tueuse de dragons → Tueur de dragons. Anglais correspondant au masculin (ex. « Crossbow Lass » → « Crossbowman »).
+- Si un nouveau nom existe déjà pour une autre carte (même nom affiché), choisis un nom masculin proche et unique, et note-le dans le compte rendu.
+- Dans l'histoire des Dragons et partout ailleurs, tout personnage nain féminin devient masculin : accorde les pronoms, adjectifs, participes (« elle » → « il », « la maîtresse de forge » → « le maître de forge », etc.), en français et en anglais (she → he, her → his/him, lady → lord…). Les personnages féminins d'AUTRES peuples (humaines, elfes, fées, pirates comme Anne la Rouge, dragonnes…) ne changent pas.
+- Les mots « naine/naines » appliqués à des objets (« baliste naine ») peuvent rester ; appliqués à des personnes, ils disparaissent.
+
+Règles du projet : tout texte visible passe par L('fr','en') ; garde le style et la longueur des textes ; ne change ni les effets ni les statistiques.
+
+Vérifications obligatoires à la fin : `source ~/.nvm/nvm.sh; npm run check` puis `node build-web.mjs && rm -f dist/_*` doivent réussir. Puis `grep -rniE "brunhilde|helga|hilda|ottilie|valda|orsolde|reine des runes|mère pinte|euse\b|ière\b" src/cards/nains*.ts src/heroes.ts` ne doit plus rien montrer qui désigne une femme naine.
+
+Écris un compte rendu court dans art/prompts/nains-sans-femmes-texte-compte-rendu.md : fichiers modifiés, renommages faits (FR/EN), noms changés pour éviter un doublon, et toute phrase dont le sens a dû être réécrit.

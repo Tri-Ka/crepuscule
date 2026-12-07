@@ -1,0 +1,12 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/humeur-02.png. Ne crée ni ne modifie aucun autre fichier.
+
+Quatre scènes d'histoire du jeu de cartes original « Crépuscule » (campagne des Sauriens). Ouvre la référence art/planches/refs-humeur-02.png (les 4 scènes d'origine, même disposition 2 × 2) pour les personnages, costumes, couleurs et le style : Ixa (chamane saurienne, manteau de peau de mue, coiffe de plumes), Sssak (guerrier saurien à crête jaune), Vieille Écaille (vieille saurienne aux cheveux blancs, bâton fleuri), le Borgne (capitaine pirate), Mère Vipère (chamane orque).
+
+Les références ont deux défauts à corriger : tout le monde sourit à tort, et les héros sont en gros plan énorme qui écrase la scène. Recompose chaque case en PLAN MOYEN, personnages à la même échelle, décor lisible, et des ÉMOTIONS qui collent au récit :
+
+1. (haut gauche) Baie cachée : le Borgne décharge des tonneaux de poudre et des chaînes pour les orcs, et emporte l'or des temples sauriens fondus en lingots. Ixa et Sssak surgissent des palmiers. Le Borgne, méfiant et cupide, la main sur son sabre ; Ixa furieuse devant les statues sacrées fondues ; Sssak gronde. Personne ne sourit.
+2. (haut droite) Galeries brûlantes au cœur du volcan : Mère Vipère fait chanter les esprits du feu. Face à elle, Ixa et Vieille Écaille. Mère Vipère est menaçante et avide (pas souriante) ; Ixa tendue, en garde ; Vieille Écaille inquiète. Atmosphère étouffante.
+3. (bas gauche) Après la victoire, au camp orque : Sssak brise les chaînes des prisonniers sauriens, épuisés, maigres, couverts de marques de fouet, soulagés mais encore effrayés ; l'un d'eux montre le volcan qui fume. Ixa regarde la montagne avec un petit sourire froid et inquiétant, les yeux brillants d'une idée dangereuse ; Vieille Écaille, à côté, la fixe avec inquiétude. Sssak est grave. Pas de fête.
+4. (bas droite) Au fond de la galerie, Ixa pose ses jarres de poudre contre la paroi brûlante et entonne le chant de la mue, yeux fermés, en transe, visage grave et solennel ; la roche se fissure, la lave suinte, la montagne gronde. Inquiétant, pas joyeux.
+
+Mise en page (impératif) : 2 × 2 cases paysage 3:2, même taille, séparées par une bande NOIR PUR (#000000) bien droite, même bande sur le pourtour. Sans texte. Style : cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives. À la fin, indique le chemin écrit et ses dimensions.

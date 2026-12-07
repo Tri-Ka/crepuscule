@@ -1,0 +1,9 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/sauriens-ch1-tendu.png. Ne crée ni ne modifie aucun autre fichier.
+
+Ouvre la référence art/planches/refs-sauriens-ch1.png (scène d'histoire du jeu de cartes original « Crépuscule ») : garde les mêmes personnages, costumes, couleurs et style (Ixa la chamane saurienne au manteau de mue et coiffe de plumes, Sssak le guerrier saurien à crête jaune et lance, le gobelin mécanicien de Zog à lunettes sur sa machine à scies).
+
+Mission du chapitre : « Arrêtez les machines qui dévorent la jungle et libérez les prisonniers. »
+Recompose la scène avec des PROPORTIONS JUSTES : plan large, personnages en pied à la même échelle, pas de héros en gros plan. À gauche, Ixa et Sssak, petits face à la menace, en position de combat. À droite, une ÉNORME machine de guerre orque à vapeur, haute comme une maison, avec ses scies circulaires qui hurlent et abattent les arbres (troncs qui tombent, copeaux, fumée noire) ; le gobelin la pilote du haut de sa cabine, et deux orcs costauds l'escortent. Au fond, des Sauriens enchaînés tirent des chariots de bois sous le fouet.
+ÉMOTIONS : PERSONNE NE SOURIT. Ixa est grave et furieuse, sa magie verte crépite ; Sssak montre les crocs, rugit de colère ; le gobelin et les orcs sont menaçants et méchants (rictus cruel, pas de sourire amusé) ; les prisonniers sont épuisés.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives, jungle au crépuscule violet et orangé. Sans texte. À la fin, indique le chemin écrit et ses dimensions.

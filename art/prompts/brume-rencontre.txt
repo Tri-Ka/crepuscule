@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/brume-rencontre.png. Ne crée ni ne modifie aucun autre fichier.
+
+Ouvre la référence art/planches/refs-brume.png (scène d'histoire du jeu de cartes original « Crépuscule ») et refais-la : mêmes trois personnages, mêmes costumes, même décor (orée du bois au crépuscule, ruines au loin), mêmes couleurs, même style.
+
+Ce que raconte la scène : la reine des fées vient d'être enlevée par les morts. Morgane, la fée noire bannie, part la sauver ; Pic, le petit lutin magicien, la suit ; Brume, la jeune mortelle pieds nus à la lanterne, les attend : c'est elle qui devait être sacrifiée cette année. C'est un moment GRAVE et tendu, PERSONNE NE SOURIT :
+- Morgane, debout, les yeux ouverts et durs, sourcils froncés, mâchoire serrée, regarde Brume avec méfiance, la main sur la poignée de sa baguette ;
+- Pic, accroupi, inquiet, oreilles basses, il jette un regard nerveux vers la forêt sombre derrière eux ;
+- Brume, debout, serre sa lanterne à deux mains contre elle, visage pâle et sérieux, regard courageux mais apeuré, lèvres pincées.
+Lumière plus froide et inquiétante : ombres longues, brume qui rampe au sol, silhouettes de squelettes à peine visibles au loin dans les ruines.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives. Sans texte. À la fin, indique le chemin écrit et ses dimensions.

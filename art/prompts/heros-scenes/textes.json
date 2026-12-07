@@ -1,0 +1,272 @@
+{
+ "h_aube": {
+  "name": "Dame Aube",
+  "title": "Prêtresse de guerre",
+  "ctx": "Un matin, un vitrail inconnu est apparu dans la chapelle de Dame Aube : un soleil noir. Depuis, elle croit que la lumière lui ordonne de te combattre.",
+  "chap": [
+   "Dans la chapelle, le vitrail au soleil noir se fissure. Pour la première fois depuis sept lunes, les cloches se taisent une heure entière.",
+   "Dame Aube prie pour les morts et pour la paix. Elle te confie une bougie : « Pour éclairer ton chemin. »"
+  ]
+ },
+ "h_brandon": {
+  "name": "Sire Brandon",
+  "title": "Capitaine",
+  "ctx": "Sur la carte de Sire Brandon, une lettre clouée d’une dague désigne « l’Est ». Il y envoie des recrues qui n’ont jamais tenu une épée.",
+  "chap": [
+   "Au camp, les recrues rentrent chez leurs mères. Brandon brûle sa carte de « l’Est » : il n’y avait rien, à l’Est.",
+   "Mais la lettre au sceau noir, elle, ne brûle pas. Au milieu des flammes, la cire reste froide."
+  ]
+ },
+ "h_fleche": {
+  "name": "Maître Flèche",
+  "title": "Arbalétrier vétéran",
+  "ctx": "Chaque nuit, Maître Flèche tire sur une lueur violette dans le ciel. Ses carreaux passent au travers. Il commence à croire que cette lueur, c’est toi.",
+  "chap": [
+   "Les villageois sortent sur la place et regardent le ciel en silence. Un chat dort au pied du clocher.",
+   "Maître Flèche pointe l’horizon : « Là-bas aussi, des fils brillent. Ils remontent tous au même endroit. Va. »"
+  ]
+ },
+ "o_grok": {
+  "name": "Grok le Furieux",
+  "title": "Chef de guerre",
+  "ctx": "Le tambour sacré de la horde a disparu. Seules traces : des empreintes d’ombre. Grok te croit coupable et veut protéger les siens.",
+  "chap": [
+   "Grok rassemble la horde et annonce : « Je me suis trompé. » Les siens écoutent en silence, auprès de leurs morts.",
+   "La horde suit les empreintes d’ombre jusqu’au bord d’une falaise. Elles s’arrêtent net, au-dessus du vide."
+  ]
+ },
+ "o_zog": {
+  "name": "Zog le Bricoleur",
+  "title": "Gobelin de génie",
+  "ctx": "Zog a reçu des plans magnifiques, sous un sceau de cire noire. Il ne sait pas ce que fait la machine. Il sait seulement qu’elle doit marcher vers toi.",
+  "chap": [
+   "Zog démonte sa machine pièce par pièce. Au cœur, à la place du moteur : le tambour sacré de la horde, qui bat tout seul.",
+   "Chaque battement résonne vers le ciel violet, comme un signal. Quelqu’un, là-haut, écoutait."
+  ]
+ },
+ "o_vipere": {
+  "name": "Mère Vipère",
+  "title": "Chamane",
+  "ctx": "La fumée du chaudron de Mère Vipère lui parle. Elle dit que les autres peuples empoisonnent les puits. Mère Vipère veut sauver la horde, quel qu’en soit le prix.",
+  "chap": [
+   "Le tambour sacré retrouve sa place. La horde veille autour jusqu’à l’aube… qui ne vient toujours pas.",
+   "Mère Vipère verse ses fioles dans le feu. Dans la fumée, une silhouette encapuchonnée apparaît une seconde, puis se dissipe."
+  ]
+ },
+ "sq_mortifer": {
+  "name": "Mortifer",
+  "title": "Sorcier squelette",
+  "ctx": "Toutes les nuits, les squelettes de Mortifer dansent, comme tirés par des cordes invisibles. Ce n’est pas sa magie. Il redoute ce pouvoir étranger.",
+  "chap": [
+   "Les squelettes retournent dans leurs tombes. Sur le champ restent les traces de leur marche.",
+   "Mortifer cherche la vérité : la magie qui les animait ne vient pas de la terre. Elle vient d’en haut."
+  ]
+ },
+ "sq_ombrelle": {
+  "name": "Dame Ombrelle",
+  "title": "Nécromancienne",
+  "ctx": "Dame Ombrelle a reçu en cadeau une âme dans un bocal noir. Elle n’arrive pas à l’ouvrir. Et l’âme… la regarde.",
+  "chap": [
+   "Dame Ombrelle libère les âmes de sa collection, une à une. Elles s’envolent sans un regard pour elle.",
+   "Seul le bocal noir refuse de s’ouvrir. Dedans, la lueur en forme de soleil éteint bat de plus en plus vite."
+  ]
+ },
+ "sq_osric": {
+  "name": "Sire Osric",
+  "title": "Chevalier mort",
+  "ctx": "Il y a trois siècles, Sire Osric a juré de garder ce champ pour une reine voilée. Il a oublié son visage. Pas sa couronne : un soleil noir.",
+  "chap": [
+   "Le cimetière s’endort enfin. Osric plante son épée dans le champ qu’il gardait depuis trois siècles, et s’assoit.",
+   "« La reine voilée reviendra, dit-il. Elle revient toujours quand le soleil s’arrête. »"
+  ]
+ },
+ "el_sylwen": {
+  "name": "Sylwen",
+  "title": "Archère des cimes",
+  "ctx": "Du haut de sa vigie, Sylwen compte des lueurs violettes qui descendent du ciel. Elle en a compté dix-huit. Elle ne sait pas pourquoi ce nombre l’inquiète.",
+  "chap": [
+   "Sylwen descend de sa vigie et refait ses comptes : dix-huit lueurs, une par héros. Et une dix-neuvième, plus grande, tout en haut.",
+   "Les racines qui bloquaient les chemins frémissent, comme si la forêt hésitait à se rouvrir."
+  ]
+ },
+ "el_faelar": {
+  "name": "Faelar",
+  "title": "Druide",
+  "ctx": "Les blessés affluent à la source de Faelar. Leurs plaies brillent de violet et refusent de guérir. Il est sûr que c’est ta faute.",
+  "chap": [
+   "À la source, les plaies violettes se referment enfin. Les blessés se relèvent, marqués par la souffrance.",
+   "Faelar garde une goutte de lumière violette dans une fiole. « Il faut savoir ce qui nous a bus », dit-il."
+  ]
+ },
+ "el_ilyra": {
+  "name": "Ilyra",
+  "title": "Reine des elfes",
+  "ctx": "La reine Ilyra a fermé la forêt après un rêve. Une voix lui promettait l’éternité. Depuis, elle ne se réveille presque plus.",
+  "chap": [
+   "Les racines se retirent et les portes de la forêt se rouvrent. Les elfes sortent en plissant les yeux, comme après un très long sommeil.",
+   "Ilyra se souvient de la voix de son rêve. Elle ne promettait pas l’éternité aux elfes. Elle se la promettait à elle-même."
+  ]
+ },
+ "na_durgan": {
+  "name": "Durgan",
+  "title": "Haut-roi",
+  "ctx": "Un messager sans visage paie Durgan en or noir pour des armes. Beaucoup d’armes. Pour tout le monde.",
+  "chap": [
+   "Durgan ferme sa caisse d’or noir à double tour. Dans la nuit, l’or fond et coule sous la porte, vers le ciel.",
+   "Les forges ralentissent. Pour la première fois, les nains se demandent pour qui ils forgent."
+  ]
+ },
+ "na_brunhilde": {
+  "name": "Brunnar",
+  "title": "Maître de forge",
+  "ctx": "Brunnar forge une armure immense pour un client qu’il n’a jamais vu. Les mesures sont arrivées par lettre, sous un sceau noir.",
+  "chap": [
+   "Brunnar démonte l’armure immense. Gravés à l’intérieur du casque : un soleil éteint, et une couronne d’étoiles.",
+   "« Cette armure n’est pas faite pour se battre, dit-il. Elle est faite pour régner. »"
+  ]
+ },
+ "na_helga": {
+  "name": "Helgor",
+  "title": "Canonnier",
+  "ctx": "Les canons de Helgor visent les six royaumes à la fois. Sur chacun, un petit soleil noir gravé. « Pour la guerre », dit-il.",
+  "chap": [
+   "Helgor tourne ses canons vers le ciel. « Ils ne viseront plus aucun royaume. »",
+   "Sous la montagne, les forges se taisent. Dans le registre, l’initiale « É » est entourée de rouge."
+  ]
+ },
+ "de_malva": {
+  "name": "Malva",
+  "title": "Démoniste",
+  "ctx": "Les diablotins de Malva tirent sur une lueur violette qui monte jusqu’au ciel. À chaque secousse, quelque part, une guerre se rallume.",
+  "chap": [
+   "Les diablotins de Malva enterrent le fil sous un tas de cendres, puis montent la garde autour.",
+   "Mais la cendre bouge. Dessous, quelque chose cherche encore à remonter vers le soleil noir."
+  ]
+ },
+ "de_azrak": {
+  "name": "Azrak",
+  "title": "Seigneur des abîmes",
+  "ctx": "Pour la première fois en mille ans, l’abîme d’Azrak a peur. Ses flammes se penchent toutes vers le soleil noir, comme des fleurs vers la lumière.",
+  "chap": [
+   "L’abîme d’Azrak se calme. Ses flammes se redressent et, pour la première fois, se détournent du soleil noir.",
+   "Azrak te montre une faille dans la roche : tout au fond, l’ombre d’une tour que personne n’a jamais vue."
+  ]
+ },
+ "de_vesper": {
+  "name": "Vesper",
+  "title": "Reine des succubes",
+  "ctx": "Vesper sourit devant son miroir. Elle sait qui tire les fils, et croit qu’on lui a promis une place à ses côtés.",
+  "chap": [
+   "Vesper brise ses derniers miroirs. Dans chaque éclat, la même silhouette lui tourne le dos.",
+   "« Elle se croit à l’abri dans sa tour, dit Vesper. Libère les autres, et elle devra descendre. »"
+  ]
+ },
+ "fe_morgane": {
+  "name": "Morgane",
+  "title": "Fée du mauvais œil",
+  "ctx": "Un éclat pend au cou de Morgane. Il lui montre son visage couronné, le plus beau du royaume. Depuis, son mauvais œil frappe les fées qu’elle jalouse. Elle te voit comme une menace de plus.",
+  "chap": [
+   "Dans la clairière aux champignons, les fées rangent leurs miroirs, une à une. Morgane parle à sa voisine ; entre elles, la peur demeure malgré les excuses.",
+   "Morgane garde l’éclat fendu au creux de sa main : « Pour me rappeler ce que j’ai fait au nom de la beauté. »"
+  ]
+ },
+ "fe_titania": {
+  "name": "Titania",
+  "title": "Reine des fées",
+  "ctx": "Titania n’a regardé son éclat qu’une nuit : il lui a montré un royaume endormi, à l’abri de la guerre. Depuis, elle plonge ses fées dans le sommeil de force. Certaines ne se réveilleront peut-être jamais.",
+  "chap": [
+   "Dans le palais-fleur, les fées se réveillent une à une. Titania les compte : il en manque une, toujours endormie. La reine veille auprès de son lit.",
+   "La reine te glisse une fiole de poudre de rêve : « Pour les nuits où tu rêveras mal. Mais pas pour tes jours. »"
+  ]
+ },
+ "fe_pic": {
+  "name": "Pic",
+  "title": "Lutin illusionniste",
+  "ctx": "Pic a volé trois éclats aux fées de sa cour et en cache un dernier dans son chapeau. Chacun lui montre une foule qui l’acclame. Pour garder ces visions, il a dépouillé les siens et les tient sous sa coupe.",
+  "chap": [
+   "Sur la scène, Pic rend les éclats volés à leurs propriétaires, un par un. Dix fées le regardent en silence ; leur confiance ne reviendra pas si vite.",
+   "Dans les coulisses, l’éclat caché dans le chapeau de Pic a fondu en une flaque d’argent qui coule vers l’horizon, comme appelée."
+  ]
+ },
+ "sa_sssak": {
+  "name": "Sssak",
+  "title": "Chasseur de venin",
+  "ctx": "Sssak chasse depuis une semaine la proie que son éclat lui montre dans les roseaux. Il vise son propre reflet sans le savoir. Pendant sa traque, les siens ont faim et les nids restent sans défense.",
+  "chap": [
+   "Sssak range ses fléchettes et mange enfin un vrai poisson. Les petits sauriens reviennent dans les roseaux, encore craintifs.",
+   "Sssak trace dans la vase la piste des reflets : des centaines de lignes brillantes, qui se rejoignent toutes bien au-delà de l’horizon."
+  ]
+ },
+ "sa_vieille_ecaille": {
+  "name": "Vieille Écaille",
+  "title": "Gardienne du marais",
+  "ctx": "Vieille Écaille garde le plus beau rocher du marais, qu’un éclat inonde d’un soleil sans fin. Elle ne veut plus que personne s’y réchauffe. Les petits sauriens meurent de froid à l’ombre.",
+  "chap": [
+   "Le rocher chaud est de nouveau ouvert à tous. Les petits sauriens s’y pressent ; Vieille Écaille veille sur eux sans effacer leur souffrance.",
+   "Au bord du marais, le soleil se couche enfin. La vieille gardienne veille : certains des siens ne survivront peut-être pas à la nuit."
+  ]
+ },
+ "sa_ixa": {
+  "name": "Ixa",
+  "title": "Chamane de la mue",
+  "ctx": "Ixa refuse de muer depuis qu’elle s’est vue dans son éclat : une peau parfaite, sans une rayure. Sa peau se craquelle ; ses plaies la rongent, et son village reste sans chamane.",
+  "chap": [
+   "Ixa mue enfin, au milieu du village. Sa peau immense et transparente tombe ; les enfants regardent les plaies qu’elle cachait.",
+   "Dans la peau abandonnée, Ixa trouve un cordon d’argent qui monte vers le ciel, tendu vers une présence encore lointaine."
+  ]
+ },
+ "pi_barbe_grise": {
+  "name": "Capitaine Barbe-Grise",
+  "title": "Capitaine de la flotte",
+  "ctx": "Barbe-Grise voit dans son éclat son galion plaqué d’or, cent vaisseaux derrière lui, et le monde qui lui fait la révérence. Dans la réalité, son rafiot prend l’eau et son équipage a faim.",
+  "chap": [
+   "Barbe-Grise jette l’éclat par-dessus bord. La mer lui apparaît enfin telle qu’elle est ; il ramène au port son équipage affamé et son navire meurtri.",
+   "Dans la cabine, la carte aux mille îles est dépliée sur la table. Une seule est dessinée en cadre vide, au milieu des flots."
+  ]
+ },
+ "pi_anne": {
+  "name": "Anne la Rouge",
+  "title": "Reine du pillage",
+  "ctx": "Anne la Rouge a pillé quatre navires pour remplir un coffre que son éclat lui montre sans fond. Elle a trahi son équipage pour garder le butin ; les survivants la craignent autant que leurs ennemis.",
+  "chap": [
+   "Anne la Rouge rend le butin aux marchands ; les mouettes tournent au-dessus du port. Son or diminue, et ses amis gardent leurs distances.",
+   "Elle te donne son registre : « Cherche la même écriture sur l’île au cadre. Celui qui l’a tracée n’a jamais rien volé… il se contente d’attendre. »"
+  ]
+ },
+ "pi_borgne": {
+  "name": "Le Borgne",
+  "title": "Maître canonnier",
+  "ctx": "Le Borgne a coincé un éclat dans son bandeau : il croit voir de ses deux yeux. Il tire sur les ombres que lui montre le verre ; des marins sont morts sous ses boulets, et son équipage tremble.",
+  "chap": [
+   "Le Borgne fait taire ses canons. Devant les tombes de ses victimes, il songe aux ombres qui les lui ont fait prendre pour des ennemis.",
+   "Au bord de la falaise, il pointe sa longue-vue vers l’horizon : très loin, un éclat plus grand que les autres brille comme une étoile en plein jour."
+  ]
+ },
+ "dr_cendrine": {
+  "name": "Cendrine",
+  "title": "Dompteuse d’œufs",
+  "ctx": "Cendrine veille sur un œuf depuis un mois : dans son éclat, il donne naissance à un dragon immense. Elle ne quitte plus le nid ; ailleurs, les autres œufs refroidissent faute de soins.",
+  "chap": [
+   "Dans le nid, l’œuf demeure fermé. Cendrine le serre contre elle, les yeux pleins de larmes : elle a failli le perdre.",
+   "Cendrine éloigne l’éclat du nid : « Je me souviendrai toujours de ce que le reflet nous a pris. »"
+  ]
+ },
+ "dr_gruk": {
+  "name": "Gruk le Rusé",
+  "title": "Roi des kobolds",
+  "ctx": "Gruk le Rusé a empilé de l’or jusqu’au plafond, puis il a regardé son éclat : il y a vu une montagne d’or encore plus grande. Maintenant, il dépouille ses propres sujets, même ceux qui meurent de faim.",
+  "chap": [
+   "Gruk ouvre ses coffres et rend des pièces à ses sujets. Ils les prennent sans le remercier : l’or ne rendra pas les jours de faim.",
+   "Sur la porte du trésor, Gruk accroche une pancarte griffonnée. Les kobolds attendent leur part, mais nul ne lui tourne le dos."
+  ]
+ },
+ "dr_vorlag": {
+  "name": "Vorlag Cœur-de-braise",
+  "title": "Grand dragon",
+  "ctx": "Vorlag Cœur-de-braise se croit le dernier vrai dragon : son éclat le lui répète chaque matin. Il a chassé les siens du sommet. Seul sur son rocher, il regarde les feux de leurs refuges s’éteindre dans la neige.",
+  "chap": [
+   "Les dragons exilés reviennent au sommet, l’un après l’autre. Vorlag leur fait place sur son rocher : « Je ne peux effacer ce que je vous ai fait. »",
+   "Au loin, au-delà de douze pics, une lueur argentée palpite au sommet d’une tour que personne n’a jamais vue : le reflet se prépare."
+  ]
+ }
+}

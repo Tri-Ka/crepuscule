@@ -1,0 +1,15 @@
+Tu travailles dans le jeu de cartes Crépuscule (dossier courant, TypeScript, pas de git). Ne déploie rien.
+
+CONTEXTE : les joueurs se retrouvent vite avec une seule carte en main. Le Ravitaillement (piocher contre de la Lueur) n'est plus limité à une fois par tour, mais il manque des cartes qui font PIOCHER BEAUCOUP, par exemple « En arrivant : pioche 3 cartes ». Aujourd'hui presque toutes les cartes qui piochent ne piochent qu'1 carte, et les Sauriens n'en ont qu'une seule (Batelier du marais).
+
+TÂCHE : ajouter de nouvelles cartes de pioche, collectibles (dans les packs de leur faction), pour les 10 factions.
+- 4 nouvelles cartes par faction, et 8 pour les Sauriens (44 cartes en tout).
+- Dans chaque faction, au moins : une créature « En arrivant : pioche 2 cartes », une créature ou un sort qui pioche 3 cartes, et au moins une carte de pioche bon marché (coût 1-2). Varie les formes (créature, sort, pioche à la mort, pioche à chaque début de tour, pioche + petit effet), en n'utilisant QUE des effets et déclencheurs qui existent déjà dans le moteur (src/engine.ts, src/types.ts, src/cards/helpers.ts) : n'invente aucune mécanique.
+- Chaque carte colle à l'identité de sa faction (lis l'en-tête des fichiers src/cards/<faction>*.ts : thèmes, tags, ton) et a un nom français savoureux + nom anglais, une rareté, et une description d'art comme les autres cartes. Aucune copie d'une carte existante.
+- Équilibrage : même barème que les autres cartes ; `npm run check` doit passer. Pioche 3 = carte chère ou corps faible.
+- Range-les dans un nouveau fichier par faction ou à la fin de l'extension la plus récente de la faction, en suivant exactement la façon dont les extensions existantes sont déclarées et branchées (src/cards/index.ts, names-en.ts, raretés, etc.).
+- Le texte de règle affiché des cartes doit être généré comme pour les autres (vérifie qu'un « pioche 3 cartes » s'affiche correctement en FR et en EN).
+
+ILLUSTRATIONS : génère les illustrations de ces 44 cartes avec la MÊME méthode que les dernières cartes ajoutées (regarde art/prompts/cartes6.mjs et cartes5.mjs, les planches art/planches/planche-*, le découpage `node slice-art.mjs <png>` avec son manifeste .json, et les dossiers de sortie). Planches en grille 3×3, style exact des cartes du jeu (cartoon comique, grosses têtes, contours épais, couleurs vives, rendu peint), une pose / expression / cadrage différent par case, au plus une bouche qui crie par planche. Vérifie chaque case découpée (ouvre les images) et regénère celles qui sont ratées.
+
+À la fin : `source ~/.nvm/nvm.sh; node build-web.mjs && rm -f dist/_*` puis `npm run check` ; corrige jusqu'à ce que les deux passent. Écris un résumé (liste des cartes par faction : nom, coût, stats, effet) dans art/prompts/cartes-pioche-resume.md.

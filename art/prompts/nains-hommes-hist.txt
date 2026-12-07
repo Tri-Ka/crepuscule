@@ -1,0 +1,20 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/nains-hommes-hist.png. Ne crée ni ne modifie aucun autre fichier.
+
+Neuf scènes d'histoire du jeu de cartes original « Crépuscule ». Décision de l'auteur : IL N'Y A AUCUNE FEMME NAINE, NI FILLETTE NAINE. Ouvre :
+- art/planches/refs-nains-hommes-hist.png : les 9 scènes d'origine (même disposition 3 × 3) ; chaque case refait la scène de la même place : même décor, mêmes objets, mêmes couleurs, même cadrage, même action ;
+- art/planches/refs-brunnar-helgor.png : à gauche BRUNNAR (maître de forge : vieux nain bourru, énorme barbe ROUSSE tressée, lunettes de forge, marteau), à droite HELGOR (canonnier : vieux nain, énorme barbe BLONDE tressée, casque à plumet rouge et lunettes). Partout où la référence montre une naine rousse à lunettes, c'est Brunnar ; une naine blonde au casque à plumet, c'est Helgor. Ils doivent avoir exactement ces visages : barbe énorme, visage carré, gros nez, sourcils broussailleux.
+Tous les nains sont des HOMMES barbus ; les enfants nains sont des GARÇONS (bonnets, joues rondes, sans tresses). INTERDIT : cils marqués, lèvres pulpeuses, visages lisses de fille, longues tresses sans barbe.
+Les autres personnages ne changent pas : Cendrine, la jeune dompteuse de dragons aux cheveux blancs et lunettes (elle n'est PAS naine, elle reste telle quelle), les dragons, les squelettes, la dame squelette violette, le roi nain à barbe blanche, les pirates.
+
+Cases (de gauche à droite, de haut en bas) :
+1. forge de Durgan : trois nains barbus pensifs appuyés sur une enclume ;
+2. Brunnar et Helgor trinquent en riant au banquet (chopes de bière) ;
+3. le roi nain reçoit un coffre d'or noir d'un client encapuchonné ; Helgor pointe ses canons au fond, Brunnar forge à droite ;
+4. Cendrine et Helgor devant les canons ;
+5. Cendrine face à Brunnar (marteau levé) et ses nains, autour de l'œuf de dragon sur un autel de lave ;
+6. Cendrine et Brunnar autour d'un bébé dragon qui éclot dans la forge ;
+7. Brunnar lit un vieux grimoire, l'air soucieux ;
+8. Cendrine accroupie avec trois petits GARÇONS nains autour d'un brasero ;
+9. armée de squelettes (au premier plan, de dos) face à Brunnar qui lève son marteau devant ses nains, dans la grande forge.
+
+Mise en page (impératif) : 3 colonnes × 3 rangées de cases paysage 3:2, même taille, séparées par une bande NOIR PUR (#000000) bien droite, même bande sur le pourtour. Sans texte. Style : celui des références (cartoon comique de jeu mobile casual, contours sombres épais, couleurs vives, ambiance violette et orangée). À la fin, indique le chemin écrit et ses dimensions.

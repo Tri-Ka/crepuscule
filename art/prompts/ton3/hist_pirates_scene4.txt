@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/hist_pirates_scene4.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne. Au plus UN petit gag visuel dans toute l'image, seulement s'il est indiqué ci-dessous ; il ne change jamais l'émotion des personnages.
+
+LOGIQUE (impératif) : l'image doit raconter EXACTEMENT la situation du texte, sans contresens : qui est où (dedans / dehors, de quel côté d'un mur, d'un fossé), qui fait face à qui, à quel moment (jour / nuit). Relis la description de la scène et respecte chaque position.
+
+Illustration d'histoire du jeu de cartes original « Crépuscule ». Ouvre ces références : art/planches/old/ton3/hist_pirates_scene4.png, art/heros/heros_pi_barbe_grise.png, art/heros/heros_pi_malo.png. La première est l'ANCIENNE version de cette image, illogique : garde son style, son décor et ses personnages, mais refais la scène comme décrit ci-dessous.
+
+Texte affiché avec l'image : « La chaloupe gagne le large tandis que le navire de feu s’enfonce dans sa propre vapeur. Derrière eux, la forteresse sonne l’alarme. Devant, la mer est vide jusqu’à la Fosse aux Cloches, où quelque chose d’immense remonte. »
+
+Scène : Fin de nuit. Une petite chaloupe où Barbe-Grise et Malo (comme les références) rament vers le large, épuisés, tendus, le regard tourné vers l'avant. Derrière eux, au loin, le navire de feu de Vesper (coque de fer rougie) s'enfonce dans un énorme nuage de vapeur blanche ; plus loin sur la côte, la forteresse démoniaque sonne l'alarme (feux qui s'allument, cloches). DEVANT eux, la mer est VIDE et calme jusqu'à l'horizon ; seul indice, très loin, une large zone où l'eau bouillonne doucement et une ombre immense sous la surface. Le Léviathan N'EST PAS visible hors de l'eau : on ne fait que le deviner.
+
+Plan large ou moyen avec de la profondeur et beaucoup de détails, tous les personnages à la même échelle, proportions cohérentes. Rappel : aucune femme naine (tous les nains sont des hommes barbus).
+
+Style : cartoon comique PEINT de jeu mobile, contours sombres épais, ombrage doux, couleurs vives, riche et détaillé comme les références (le comique est dans le trait, pas dans la situation). Sans texte. À la fin, indique le chemin écrit et ses dimensions.

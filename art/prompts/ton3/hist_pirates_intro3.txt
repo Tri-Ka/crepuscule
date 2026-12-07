@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/hist_pirates_intro3.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne. Au plus UN petit gag visuel dans toute l'image, seulement s'il est indiqué ci-dessous ; il ne change jamais l'émotion des personnages.
+
+LOGIQUE (impératif) : l'image doit raconter EXACTEMENT la situation du texte, sans contresens : qui est où (dedans / dehors, de quel côté d'un mur, d'un fossé), qui fait face à qui, à quel moment (jour / nuit). Relis la description de la scène et respecte chaque position.
+
+Illustration d'histoire du jeu de cartes original « Crépuscule ». Ouvre ces références : art/planches/old/ton3/hist_pirates_intro3.png, art/heros/heros_pi_barbe_grise.png. La première est l'ANCIENNE version de cette image, illogique : garde son style, son décor et ses personnages, mais refais la scène comme décrit ci-dessous.
+
+Texte affiché avec l'image : « Le Fend-Marée quitte Port-Franc de nuit, sans payer la taverne. Quatre flottes suivent la même route : Sauriens, morts, fées et démons. Barbe-Grise sait qu’il ne sera pas le plus rapide ; il compte laisser ses rivaux derrière lui, brisés. »
+
+Scène : NUIT noire, lune. Le Fend-Marée (le navire pirate de la référence, voiles rouges) quitte le port de Port-Franc en douce, lanternes éteintes, voiles gonflées. Le seul gag : sur le quai, le tavernier furieux en tablier brandit sa note impayée. Barbe-Grise (comme la référence) à la proue, regard dur et calculateur, ne se retourne pas. Au loin, sur la mer, quatre flottes rivales prennent la même route, chacune reconnaissable : canoës-tortues des Sauriens, galion fantôme verdâtre des morts, nefs-feuilles lumineuses des fées, navire de fer rougeoyant des démons.
+
+Plan large ou moyen avec de la profondeur et beaucoup de détails, tous les personnages à la même échelle, proportions cohérentes. Rappel : aucune femme naine (tous les nains sont des hommes barbus).
+
+Style : cartoon comique PEINT de jeu mobile, contours sombres épais, ombrage doux, couleurs vives, riche et détaillé comme les références (le comique est dans le trait, pas dans la situation). Sans texte. À la fin, indique le chemin écrit et ses dimensions.

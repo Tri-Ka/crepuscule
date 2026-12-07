@@ -1,0 +1,18 @@
+Génère UNE SEULE image avec ton outil de génération d'images, en t'inspirant de l'image de référence art/icones/i_coeur.png (ouvre-la et regarde-la bien : c'est le Cœur de cristal du jeu, rubis rouge facetté dans un cadre doré en forme de cœur avec quatre petits diamants dorés) et du style des effets art/planches/effets-01.png : une planche d'animation pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/coeur-brise-01.png (PNG carré, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 3 rangées, 9 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : exactement celui de la référence (même cœur, même cadre doré, mêmes couleurs, même contour sombre épais) : cartoon de jeu mobile casual, aplats vifs, reflets brillants. Le cœur est TOUJOURS dessiné à la même taille et à la même place dans les cases 1 à 4 (pour qu'on puisse enchaîner les images en animation).
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. Le Cœur intact, identique à la référence.
+2. Le même Cœur avec une première fissure blanche lumineuse qui traverse le rubis.
+3. Le même Cœur couvert de fissures lumineuses, le cadre doré tordu, une lumière blanche qui fuit des fissures.
+4. Le Cœur qui éclate : le rubis se brise en gros éclats qui s'écartent du centre, éclair de lumière blanche et rouge au milieu, le cadre doré cassé en deux.
+5. Un gros éclat de rubis rouge facetté isolé (forme de triangle irrégulier).
+6. Un autre éclat de rubis rouge isolé, plus petit et allongé.
+7. Un morceau du cadre doré cassé (une moitié de cœur dorée tordue) isolé, avec un petit diamant doré.
+8. L'autre morceau du cadre doré cassé isolé.
+9. Le cadre doré vide, sombre et fendu, sans rubis (ce qui reste après l'explosion), avec une petite fumée grise.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

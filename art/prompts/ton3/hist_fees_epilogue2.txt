@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/hist_fees_epilogue2.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne. Au plus UN petit gag visuel dans toute l'image, seulement s'il est indiqué ci-dessous ; il ne change jamais l'émotion des personnages.
+
+LOGIQUE (impératif) : l'image doit raconter EXACTEMENT la situation du texte, sans contresens : qui est où (dedans / dehors, de quel côté d'un mur, d'un fossé), qui fait face à qui, à quel moment (jour / nuit). Relis la description de la scène et respecte chaque position.
+
+Illustration d'histoire du jeu de cartes original « Crépuscule ». Ouvre ces références : art/decor/hist_fees_epilogue.png, art/heros/heros_fe_titania.png, art/heros/heros_fe_morgane.png, art/heros/heros_fe_brume.png. La première sert de référence de style et de décor (même histoire) ; les suivantes sont les personnages, à reproduire fidèlement.
+
+Texte affiché avec l'image : « Au matin, une ride marque le coin de l’œil de la reine, la première depuis mille ans. Devant la cour, elle demande pardon à Morgane et lui rend sa place. Morgane accepte à une condition : que Brume demeure auprès d’elle, devant tous. »
+
+Scène : La salle du trône du palais des fées, au matin, lumière douce entre les arbres dorés. La reine Titania (comme la référence), une toute première petite ride au coin de l'œil, s'incline gravement devant Morgane, la fée au mauvais œil (comme la référence), et lui demande pardon devant toute la cour assemblée (fées qui chuchotent, inquiètes). Morgane, droite et digne, ne sourit pas ; elle tient la main de Brume (jeune mortelle pieds nus, fichu sur la tête, lanterne, comme la référence), qui se tient à ses côtés devant tous. Gravité, réconciliation difficile, personne ne sourit.
+
+Plan large ou moyen avec de la profondeur et beaucoup de détails, tous les personnages à la même échelle, proportions cohérentes. Rappel : aucune femme naine (tous les nains sont des hommes barbus).
+
+Style : cartoon comique PEINT de jeu mobile, contours sombres épais, ombrage doux, couleurs vives, riche et détaillé comme les références (le comique est dans le trait, pas dans la situation). Sans texte. À la fin, indique le chemin écrit et ses dimensions.
