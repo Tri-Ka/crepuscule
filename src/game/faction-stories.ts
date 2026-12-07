@@ -36,6 +36,11 @@ export interface FactionStory {
      */
     id: string;
     faction: Faction;
+    /**
+     * Héros cachés débloqués en finissant cette histoire. Sans liste, la première histoire d'un peuple débloque les
+     * héros cachés de ce peuple qu'aucune autre histoire ne réclame.
+     */
+    unlocks?: string[];
     title: string;
     pitch: string;
     intro: Line[];
@@ -2022,8 +2027,21 @@ export function winStory(id: string) {
     return reward;
 }
 
+/**
+ * L'histoire qui débloque ce héros caché : celle qui le nomme dans `unlocks`, sinon la première histoire de son peuple.
+ */
+export function storyUnlocking(hero: Hero): FactionStory | undefined {
+    return allStories().find((story) => story.unlocks?.includes(hero.id)) ?? STORIES[hero.faction];
+}
+
 /** Le dernier chapitre gagné suffit, y compris pour une progression synchronisée antérieure. */
 export const heroUnlocked = (hero: Hero) => heroUnlockedBy(hero, storyWon);
 /** Même règle, avec « chapitre gagné ? » fourni par l'appelant (le serveur lit ses propres notes). */
-export const heroUnlockedBy = (hero: Hero, won: (id: string) => boolean) =>
-    !hero.hidden || !!(STORIES[hero.faction]?.chapters.length && won(STORIES[hero.faction]!.chapters.at(-1)!.id));
+export function heroUnlockedBy(hero: Hero, won: (id: string) => boolean): boolean {
+    if (!hero.hidden) {
+        return true;
+    }
+    const last = storyUnlocking(hero)?.chapters.at(-1);
+
+    return !!last && won(last.id);
+}

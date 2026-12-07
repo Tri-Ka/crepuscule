@@ -1,4 +1,4 @@
-import { heroUnlocked, STORIES } from '../faction-stories.ts';
+import { heroUnlocked, storyUnlocking } from '../faction-stories.ts';
 // Choix du héros : portrait, nom, pouvoir. Toucher un héros disponible ouvre le deck.
 import * as Phaser from 'phaser';
 import { PLAYABLE_HEROES_OF, type Hero } from '../../heroes.ts';
@@ -133,7 +133,7 @@ export function heroCarousel(
         list.add([...portrait, name]);
         if (locked) {
             const face = portrait[0].setTint(0x171820);
-            const story = STORIES[hero.faction];
+            const story = storyUnlocking(hero);
             const message = story
                 ? L(
                       `Termine la campagne ${story.title} pour débloquer ce héros.`,
