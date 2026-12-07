@@ -1,0 +1,20 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "dir": "decor",
+  "square": false,
+  "inset": 0.012,
+  "trim": false,
+  "webSize": 640,
+  "cards": [
+    "hist_demons_intro1",
+    "hist_demons_intro2",
+    "hist_demons_intro3",
+    "hist_demons_scene1",
+    "hist_demons_scene2",
+    "hist_demons_scene3",
+    "hist_demons_scene4",
+    "hist_demons_epilogue",
+    "couv_hist_demons_vignette"
+  ]
+}

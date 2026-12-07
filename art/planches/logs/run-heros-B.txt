@@ -1,0 +1,91 @@
+art/planches/heros-de_malva.png : 1536×1024, bandes détectées
+  scene_de_malva       766×509 px  (x 1, y 1)
+  eveil_de_malva       765×509 px  (x 771, y 1)
+  chap_de_malva_1      766×510 px  (x 1, y 513)
+  chap_de_malva_2      765×510 px  (x 771, y 513)
+OK de_malva
+art/planches/heros-de_azrak.png : 1536×1024, bandes détectées
+  scene_de_azrak       767×509 px  (x 0, y 1)
+  eveil_de_azrak       766×509 px  (x 770, y 1)
+  chap_de_azrak_1      767×510 px  (x 0, y 513)
+  chap_de_azrak_2      766×510 px  (x 770, y 513)
+OK de_azrak
+art/planches/heros-de_vesper.png : 1536×1024, bandes détectées
+  scene_de_vesper      766×508 px  (x 1, y 2)
+  eveil_de_vesper      765×508 px  (x 770, y 2)
+  chap_de_vesper_1     766×510 px  (x 1, y 513)
+  chap_de_vesper_2     765×510 px  (x 770, y 513)
+OK de_vesper
+art/planches/heros-fe_morgane.png : 1536×1024, bandes détectées
+  scene_fe_morgane     766×509 px  (x 0, y 1)
+  eveil_fe_morgane     766×509 px  (x 770, y 1)
+  chap_fe_morgane_1    766×509 px  (x 0, y 514)
+  chap_fe_morgane_2    766×509 px  (x 770, y 514)
+OK fe_morgane
+art/planches/heros-fe_titania.png : 1536×1024, bandes détectées
+  scene_fe_titania     767×510 px  (x 0, y 1)
+  eveil_fe_titania     766×510 px  (x 770, y 1)
+  chap_fe_titania_1    767×511 px  (x 0, y 513)
+  chap_fe_titania_2    766×511 px  (x 770, y 513)
+OK fe_titania
+art/planches/heros-fe_pic.png : 1536×1024, bandes détectées
+  scene_fe_pic         767×510 px  (x 0, y 0)
+  eveil_fe_pic         766×510 px  (x 770, y 0)
+  chap_fe_pic_1        767×512 px  (x 0, y 512)
+  chap_fe_pic_2        766×512 px  (x 770, y 512)
+OK fe_pic
+art/planches/heros-sa_sssak.png : 1536×1024, bandes détectées
+  scene_sa_sssak       764×508 px  (x 2, y 2)
+  eveil_sa_sssak       764×508 px  (x 770, y 2)
+  chap_sa_sssak_1      764×508 px  (x 2, y 514)
+  chap_sa_sssak_2      764×508 px  (x 770, y 514)
+OK sa_sssak
+art/planches/heros-sa_vieille_ecaille.png : 1536×1024, bandes détectées
+  scene_sa_vieille_ecaille 766×509 px  (x 1, y 1)
+  eveil_sa_vieille_ecaille 765×509 px  (x 770, y 1)
+  chap_sa_vieille_ecaille_1 766×510 px  (x 1, y 513)
+  chap_sa_vieille_ecaille_2 765×510 px  (x 770, y 513)
+OK sa_vieille_ecaille
+art/planches/heros-sa_ixa.png : 1536×1024, bandes détectées
+  scene_sa_ixa         767×510 px  (x 0, y 1)
+  eveil_sa_ixa         765×510 px  (x 771, y 1)
+  chap_sa_ixa_1        767×510 px  (x 0, y 513)
+  chap_sa_ixa_2        765×510 px  (x 771, y 513)
+OK sa_ixa
+art/planches/heros-pi_barbe_grise.png : 1536×1024, bandes détectées
+  scene_pi_barbe_grise 764×507 px  (x 1, y 2)
+  eveil_pi_barbe_grise 764×507 px  (x 771, y 2)
+  chap_pi_barbe_grise_1 764×507 px  (x 1, y 515)
+  chap_pi_barbe_grise_2 764×507 px  (x 771, y 515)
+OK pi_barbe_grise
+art/planches/heros-pi_anne.png : 1536×1024, bandes détectées
+  scene_pi_anne        766×509 px  (x 1, y 2)
+  eveil_pi_anne        765×509 px  (x 770, y 2)
+  chap_pi_anne_1       766×510 px  (x 1, y 513)
+  chap_pi_anne_2       765×510 px  (x 770, y 513)
+OK pi_anne
+art/planches/heros-pi_borgne.png : 1536×1024, bandes détectées
+  scene_pi_borgne      767×508 px  (x 1, y 1)
+  eveil_pi_borgne      763×508 px  (x 773, y 1)
+  chap_pi_borgne_1     767×513 px  (x 1, y 511)
+  chap_pi_borgne_2     763×513 px  (x 773, y 511)
+OK pi_borgne
+art/planches/heros-dr_cendrine.png : 1536×1024, bandes détectées
+  scene_dr_cendrine    766×509 px  (x 1, y 1)
+  eveil_dr_cendrine    766×509 px  (x 769, y 1)
+  chap_dr_cendrine_1   766×510 px  (x 1, y 513)
+  chap_dr_cendrine_2   766×510 px  (x 769, y 513)
+OK dr_cendrine
+art/planches/heros-dr_gruk.png : 1536×1024, bandes détectées
+  scene_dr_gruk        767×510 px  (x 0, y 1)
+  eveil_dr_gruk        766×510 px  (x 770, y 1)
+  chap_dr_gruk_1       767×510 px  (x 0, y 513)
+  chap_dr_gruk_2       766×510 px  (x 770, y 513)
+OK dr_gruk
+art/planches/heros-dr_vorlag.png : 1536×1024, bandes détectées
+  scene_dr_vorlag      766×509 px  (x 1, y 1)
+  eveil_dr_vorlag      765×509 px  (x 770, y 1)
+  chap_dr_vorlag_1     766×510 px  (x 1, y 513)
+  chap_dr_vorlag_2     765×510 px  (x 770, y 513)
+OK dr_vorlag
+Terminé

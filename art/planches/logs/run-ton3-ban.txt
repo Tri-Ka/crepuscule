@@ -1,0 +1,4 @@
+art/planches/banniere_tour.png : 1536×1024, bandes détectées
+  banniere_tour        1536×1024 px  (x 0, y 0)
+OK banniere_tour
+Terminé

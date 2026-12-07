@@ -1,0 +1,17 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "dir": "decor",
+  "square": false,
+  "inset": 0.012,
+  "trim": false,
+  "webSize": 640,
+  "cards": [
+    "hist_orcs_ch1",
+    "hist_orcs_ch2",
+    "hist_orcs_ch3",
+    "hist_orcs_ch4",
+    "hist_orcs_ch5",
+    "hist_orcs_lieu3"
+  ]
+}

@@ -1,0 +1,1318 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.172.0
+--------
+workdir: /home/datch/projects/Crépuscule/jeu-cartes
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a24e3f-0f7e-7452-8368-56af84b3cb20
+--------
+user
+Tu travailles dans le jeu de cartes Crépuscule (dossier courant, pas de git). Ne déploie rien. Ne modifie pas les textes des histoires.
+
+TÂCHE : produire TOUTES les images des trois nouvelles histoires de faction — Fées (src/game/story-fees.ts), Sauriens (src/game/story-sauriens.ts), Dragons (src/game/story-dragons.ts) — exactement comme cela a été fait pour l'histoire Pirates (src/game/story-leviathan.ts).
+
+1. INVENTAIRE : liste les images de l'histoire Pirates (`ls art/web | grep -E "pirates|pi_malo|sa_leviathan|fend_maree"`, art/planches/histoire-pirates*.json, couv-hist-pirates.*, heros-hist-pirates.*, fullart-histoire-pirates.*, art/prompts/couv-hist-pirates.txt, art/prompts/fullart-histoire-*.txt) et cherche dans le code (grep « hist_ », « couv_hist_ », « tr_hist_ », « heros_ », « avatar_ ») quelles clés d'images le jeu charge pour une histoire. Produis le même ensemble pour fees, sauriens, dragons : prologue (intro1-3), chapitres (ch1-5 : la scène d'ouverture AVANT le combat), scènes d'après-victoire (scene1-4), épilogue(s), lieux, couverture + vignette, trophées s'il y en a pour les autres histoires, portraits (et avatars s'il en faut) des nouveaux héros fe_brume, sa_tlaxi, dr_braise, sq_fossoyeur, sa_tzalok, et illustrations des nouvelles cartes fe_couronne_mortelle, sa_coeur_tzalok, dr_premiere_eclosion, sq_tombe_royale, sa_colere_tzalok, na_forge_eternelle (même format que les autres cartes).
+
+2. CHAQUE IMAGE COLLE AU TEXTE : lis l'histoire et décris dans le prompt ce qui se passe exactement dans le passage illustré (personnages présents, lieu, action, objets importants). Les personnages existants ont l'apparence de leur portrait (art/heros/heros_<id>.png, passés en référence). Ne fais apparaître que les personnages présents dans le passage.
+
+3. RÈGLES D'ILLUSTRATION (impératives, demandées par l'auteur du jeu) :
+- Style : celui des cartes du jeu (cartoon comique de jeu mobile, grosses têtes, grands yeux, contours sombres épais, couleurs vives) MAIS rendu PEINT riche et détaillé : ombrage doux, profondeur, textures, plans larges, lumière de crépuscule violet/ambre. Références de niveau : art/planches/couv-camp1.png, art/planches/couv-camp2.png, art/planches/levia/scene4.png, art/planches/levia/epilogue.png. Jamais réaliste, jamais en aplats, jamais style manga.
+- Proportions correctes, visages bien dessinés et non déformés.
+- Poses variées : chaque case a sa propre pose, action, expression et son cadrage (plan large, de dos, accroupi, en mouvement, calme, rusé, triste…) ; au plus une bouche qui crie par planche.
+- Scènes de chapitre (avant combat) : l'adversaire est clairement l'ENNEMI, du côté opposé (héros à gauche, adversaire à droite), face aux héros, posture hostile, jamais souriant au milieu d'eux. Composition lisible : on comprend qui va où et pourquoi.
+- Les orcs ne pleurent jamais. Les squelettes et les morts sont inquiétants (pas mignons), sans gore. Tzalok, le dieu-volcan, est gigantesque et terrifiant.
+- Aucun texte, lettre, chiffre ou logo dans les images.
+- Couverture : une image ENTIÈRE à part (manifeste 1×1, webSize 1280, prompt sur le modèle de art/prompts/couv-hist-pirates.txt), jamais une case de planche agrandie.
+
+4. MÉTHODE : planches 3×3 générées avec ton outil d'images (comme art/planches/masculin/prompts.mjs et les planches histoire-pirates), bandes noires, découpe `node slice-art.mjs <png>` avec manifeste .json. Ouvre et vérifie CHAQUE image découpée contre les règles ci-dessus ; regénère ce qui est raté (personnage absent ou en trop, ennemi du mauvais côté, visage déformé, texte, style différent).
+
+5. À la fin : `source ~/.nvm/nvm.sh; node build-web.mjs && rm -f dist/_*`, vérifie qu'aucune image de ces trois histoires ne manque (repli sur une autre image), et écris la liste des images produites dans art/prompts/art-histoires-fsd-resume.md.
+
+REPRISE : un premier passage s'est arrêté après la seule couverture Fées (voir art/prompts/art-histoires-fsd-resume.md). Dans CE passage, ne traite QUE l'histoire « dragons » (et ses héros / cartes propres), mais traite-la EN ENTIER, sans t'arrêter avant d'avoir produit, découpé et vérifié toutes ses images. Ne refais pas ce qui existe déjà et est correct. Pour l'épilogue : si le code n'utilise qu'une clé hist_<faction>_epilogue, une seule image suffit. N'utilise pas rm ; laisse les fichiers dist/_* (je les nettoie). Mets à jour art/prompts/art-histoires-fsd-resume.md (section dragons).
+
+codex
+Je vais reprendre uniquement la partie Dragons : inventorier les clés et les éléments déjà présents, puis produire et vérifier les images nécessaires avant de lancer la construction. Je conserve les textes des histoires et les fichiers temporaires de `dist`.
+exec
+/bin/bash -lc 'cat /home/datch/.codex/skills/.system/imagegen/SKILL.md' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+codex
+J’utilise la compétence imagegen pour créer les illustrations en conservant le style et les références du jeu. Je commence par relever les scènes exactes et les conventions de découpe.
+exec
+/bin/bash -lc 'ls art/planches/histoire-pirates* art/planches/*dragons* art/prompts/*dragons* 2>/dev/null' in /home/datch/projects/Crépuscule/jeu-cartes
+exec
+/bin/bash -lc 'cat src/game/story-dragons.ts' in /home/datch/projects/Crépuscule/jeu-cartes
+exec
+/bin/bash -lc 'cat art/planches/histoire-pirates*.json' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+{
+  "cols": 3,
+  "rows": 2,
+  "dir": "decor",
+  "key": "#ff00ff",
+  "square": false,
+  "inset": 0.004,
+  "clearEdges": true,
+  "trim": true,
+  "webSize": 320,
+  "cards": [
+    "tr_hist_pirates_1",
+    "tr_hist_pirates_2",
+    "tr_hist_pirates_3",
+    "tr_hist_pirates_4",
+    "tr_hist_pirates_5",
+    "tr_hist_pirates_reserve"
+  ]
+}
+{
+  "cols": 3,
+  "rows": 3,
+  "dir": "decor",
+  "square": false,
+  "inset": 0.012,
+  "trim": false,
+  "webSize": 640,
+  "cards": [
+    "hist_pirates_intro1",
+    "hist_pirates_intro2",
+    "hist_pirates_intro3",
+    "hist_pirates_scene1",
+    "hist_pirates_scene2",
+    "hist_pirates_scene3",
+    "hist_pirates_scene4",
+    "hist_pirates_epilogue",
+    "couv_hist_pirates_vignette"
+  ]
+}
+
+exec
+/bin/bash -lc "rg -n 'hist_|couv_hist_|tr_hist_|heros_|avatar_' src/game | head -150" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 5ms:
+import { L } from '../i18n.ts';
+import { line, story } from './story-format.ts';
+
+// Dragons — « Le Dernier Œuf » : les nains, qui ont froid depuis que leurs forges s'éteignent, paient les pirates d'Anne la Rouge
+// pour voler le dernier œuf de dragon et allumer avec lui une Forge éternelle. Cendrine et Vorlag le traquent de la côte jusqu'à
+// la forge. Ennemis : pirates (2), puis nains (3), boss Brunhilde.
+const CENDRINE = 'dr_cendrine';
+const VORLAG = 'dr_vorlag';
+const GRUK = 'dr_gruk';
+
+export const LAST_EGG = story({
+  faction: 'dragons',
+  title: L('Le Dernier Œuf', 'The Last Egg'),
+  pitch: L('Les pirates ont volé le dernier œuf de dragon pour les nains, qui veulent en tirer un feu éternel. Les dragons partent le reprendre.', 'Pirates have stolen the last dragon egg for the dwarves, who mean to draw an eternal fire from it. The dragons set out to take it back.'),
+  card: 'dr_premiere_eclosion',
+  titleReward: L('Gardien de la couvée', 'Keeper of the Brood'),
+  intro: [
+    L('Autrefois, les dragons couvraient le ciel. Il n’en reste qu’une poignée, vieux et fatigués, et un seul œuf : le dernier, couvé par Cendrine, la dompteuse d’œufs, dans le nid de braises du mont Ardent. Les dragons comptent les jours jusqu’à l’éclosion.', 'Once, dragons filled the sky. Only a handful remain, old and weary, and a single egg: the last one, brooded by Cendrine the egg tamer in the ember nest of Mount Ardent. The dragons count the days until it hatches.'),
+    L('Loin sous les montagnes, les nains ont froid. Leurs vieilles forges se sont éteintes une à une, et avec elles les armes, les outils et le pain. Brunhilde, la maîtresse de forge, a trouvé la solution dans un vieux grimoire : un œuf de dragon donne un feu qui ne s’éteint jamais. De quoi allumer une Forge éternelle.', 'Far beneath the mountains, the dwarves are cold. Their old forges have gone out one by one, and with them their weapons, their tools and their bread. Brunhilde, the forge mistress, found the answer in an old grimoire: a dragon egg gives a fire that never dies. Enough to light an Eternal Forge.'),
+    L('Les nains ne volent pas. Alors Brunhilde paie Anne la Rouge. Une nuit sans lune, les pirates escaladent le mont, endorment Gruk et ses kobolds avec un tonneau de rhum et emportent l’œuf vers la mer. Au matin, Cendrine trouve le nid vide. Vorlag déploie ses ailes.', 'Dwarves cannot fly. So Brunhilde pays Red Anne. On a moonless night, the pirates climb the mountain, put Gruk and his kobolds to sleep with a barrel of rum, and carry the egg off to the sea. In the morning, Cendrine finds the nest empty. Vorlag spreads his wings.'),
+  ],
+  chapters: [
+    {
+      title: L('La Côte noire', 'The Black Coast'), foe: 'pi_anne',
+      pitch: L('Rattrapez les voleurs sur la plage avant qu’ils ne prennent la mer.', 'Catch the thieves on the beach before they put to sea.'),
+      tale: L('Les pirates ont deux heures d’avance. Sur la côte, Anne la Rouge fait charger l’œuf dans une chaloupe, enveloppé de couvertures mouillées pour qu’il ne brûle pas le bois. Quand l’ombre de Vorlag passe sur le sable, ses hommes sortent les harpons.', 'The pirates have a two-hour lead. On the coast, Red Anne has the egg loaded into a longboat, wrapped in wet blankets so it will not burn the wood. When Vorlag’s shadow sweeps across the sand, her crew reach for their harpoons.'),
+      before: [
+        line('pi_anne', L('Un dragon ! Tout le monde aux harpons. Et personne ne touche à la marchandise.', 'A dragon! Everyone to the harpoons. And nobody touches the goods.')),
+        line(CENDRINE, L('Ce n’est pas une marchandise. C’est le dernier de son peuple.', 'That is not goods. That is the last of its kind.')),
+        line('pi_anne', L('Raison de plus. Ce qui est rare coûte cher.', 'All the more reason. What is rare is expensive.')),
+      ],
+      win: line('pi_anne', L('Gardez la plage. L’œuf est déjà au large, et Barbe-Grise ne s’arrête jamais en mer.', 'Keep the beach. The egg is already out at sea, and Graybeard never stops at sea.')),
+      lose: line('pi_anne', L('Deux dragons pour le prix d’un. Brunhilde va devoir payer le supplément.', 'Two dragons for the price of one. Brunhilde will have to pay extra.')),
+      aftermath: L('Sur la plage, Gruk trouve une carte oubliée par les pirates : la route du navire, jusqu’au port des nains. Il prétend l’avoir dérobée par ruse. En vérité, il a trébuché dessus. Vorlag ne dit rien et s’envole vers le large.', 'On the beach, Gruk finds a map the pirates left behind: the ship’s route, all the way to the dwarves’ port. He claims he stole it by cunning. In truth, he tripped over it. Vorlag says nothing and takes off over the sea.'),
+    },
+    {
+      title: L('La Mer des brumes', 'The Sea of Mists'), foe: 'pi_barbe_grise',
+      pitch: L('Abordez le navire qui emporte l’œuf, au milieu du brouillard.', 'Board the ship carrying the egg, in the middle of the fog.'),
+      tale: L('Le navire de Barbe-Grise file dans le brouillard, l’œuf enchaîné au fond de la cale. Les voiles sont trempées pour résister au feu, les canons chargés de chaînes pour briser une aile. Barbe-Grise a déjà chassé la baleine. Un dragon, à son avis, ce n’est pas si différent.', 'Graybeard’s ship races through the fog, the egg chained deep in the hold. The sails are soaked to resist fire, the cannons loaded with chain to break a wing. Graybeard has hunted whales before. A dragon, in his view, is not so different.'),
+      before: [
+        line('pi_barbe_grise', L('Approche, gros lézard ! J’ai une chaîne qui porte ton nom.', 'Come closer, big lizard! I have a chain with your name on it.')),
+        line(VORLAG, L('J’ai brûlé des flottes entières quand ton grand-père apprenait encore à marcher.', 'I burned whole fleets when your grandfather was still learning to walk.')),
+        line(GRUK, L('Et moi, pendant que vous criez, je descends dans la cale. Discrètement.', 'And while you two shout, I am going down to the hold. Quietly.')),
+      ],
+      win: line('pi_barbe_grise', L('Le navire est à vous, mais la cale est vide ! Le contrat disait : livrer l’œuf. On l’a livré hier.', 'The ship is yours, but the hold is empty! The contract said: deliver the egg. We delivered it yesterday.')),
+      lose: line('pi_barbe_grise', L('Visez l’aile gauche. Un dragon qui nage, ça ne fait plus peur à personne.', 'Aim for the left wing. A swimming dragon scares nobody.')),
+      aftermath: L('La cale est vide. L’œuf a été débarqué la veille dans un port de pierre taillé dans la falaise, où les nains l’attendaient. Pour la première fois depuis des siècles, Vorlag brûle un navire entier, de colère. Cendrine ne l’arrête pas.', 'The hold is empty. The egg was landed the day before in a stone port carved into the cliff, where the dwarves were waiting. For the first time in centuries, Vorlag burns a whole ship, out of rage. Cendrine does not stop him.'),
+    },
+    {
+      title: L('Le Port de pierre', 'The Stone Port'), foe: 'na_helga',
+      pitch: L('Forcez le port des nains, hérissé de canons.', 'Force your way into the dwarves’ port, bristling with cannons.'),
+      tale: L('Le port des nains est une forteresse : des quais de granit, une chaîne tendue en travers de la passe et des canons sur chaque rempart. Helga la canonnière les commande. Ce matin, elle a vu passer la caisse de l’œuf sous escorte, sur la route des montagnes.', 'The dwarves’ port is a fortress: granite quays, a chain stretched across the channel and cannons on every rampart. Helga the gunner commands them. This morning she watched the egg’s crate pass under escort, onto the mountain road.'),
+      before: [
+        line('na_helga', L('Un battement d’ailes de plus et je vous change en confettis ! Ces canons ont été coulés pour des bêtes comme vous.', 'One more wingbeat and I turn you into confetti! These cannons were cast for beasts like you.')),
+        line(CENDRINE, L('Rendez-nous l’œuf, et nous repartirons sans brûler une seule pierre.', 'Give us back the egg, and we will leave without burning a single stone.')),
+        line('na_helga', L('Mon peuple a froid, dragonne. Va expliquer ça à tes ailes.', 'My people are cold, dragon lady. Go explain that to your wings.')),
+      ],
+      win: line('na_helga', L('Allez-y, courez après la caisse. Mais vous ne passerez pas les portes de fer. Personne ne les a jamais passées.', 'Go on, chase the crate. But you will never get through the iron gates. No one ever has.')),
+      lose: line('na_helga', L('Rechargez ! On gardera les écailles pour en faire des boucliers.', 'Reload! We will keep the scales to make shields.')),
+      aftermath: L('Les canons se taisent. Dans les ruines du port, Cendrine trouve des enfants nains roulés dans des couvertures, autour d’un brasero presque éteint. Ils n’ont pas peur d’elle. Ils ont trop froid pour ça. Elle repart plus silencieuse qu’avant.', 'The cannons fall silent. In the ruins of the port, Cendrine finds dwarf children rolled up in blankets around a brazier that has almost gone out. They are not afraid of her. They are too cold for that. She leaves quieter than she came.'),
+    },
+    {
+      title: L('Les Portes de fer', 'The Iron Gates'), foe: 'na_durgan',
+      pitch: L('Ouvrez de force les portes du royaume nain.', 'Break open the gates of the dwarf kingdom.'),
+      tale: L('La route des montagnes s’arrête devant les portes de fer du royaume nain, hautes comme dix dragons. Le Haut-roi Durgan les garde en personne. Il n’aime ni Brunhilde ni son grimoire, mais un roi défend ses portes, quoi qu’il pense de ce qu’il y a derrière.', 'The mountain road ends before the iron gates of the dwarf kingdom, as tall as ten dragons. High King Durgan guards them himself. He likes neither Brunhilde nor her grimoire, but a king defends his gates, whatever he thinks of what lies behind them.'),
+      before: [
+        line('na_durgan', L('Vos ancêtres ont pillé les miens. Nos trésors dorment encore dans vos cavernes.', 'Your ancestors plundered mine. Our treasures still sleep in your caves.')),
+        line(VORLAG, L('Et vous vous payez avec nos enfants ?', 'And you pay yourselves back with our children?')),
+        line('na_durgan', L('Je n’ai pas volé cet œuf. Mais aucun dragon n’entrera chez moi.', 'I did not steal that egg. But no dragon is entering my halls.')),
+      ],
+      win: line('na_durgan', L('Passez. Et quand vous trouverez Brunhilde… souvenez-vous que mon peuple a froid.', 'Go through. And when you find Brunhilde… remember that my people are cold.')),
+      lose: line('na_durgan', L('Fermez les portes. Qu’ils aillent pleurer sur leur montagne.', 'Shut the gates. Let them go weep on their mountain.')),
+      aftermath: L('Les portes s’ouvrent. Au fond du royaume, une lueur orange bat à travers la roche, comme un cœur. Gruk colle son oreille contre la pierre et devient tout pâle : « Il est en train d’éclore. Dans la forge. »', 'The gates swing open. Deep in the kingdom, an orange glow pulses through the rock, like a heart. Gruk presses his ear to the stone and goes pale: “It is hatching. In the forge.”'),
+    },
+    {
+      title: L('La Forge éternelle', 'The Eternal Forge'), foe: 'na_brunhilde', heart: 18, mana: 1,
+      pitch: L('Arrachez l’œuf à l’enclume avant le coup de marteau.', 'Snatch the egg from the anvil before the hammer falls.'),
+      tale: L('La Forge éternelle est immense, et presque prête. Au centre, sur l’enclume, l’œuf rougeoie et se fend. Brunhilde lève son marteau au-dessus de lui : un seul coup au bon moment, et le feu du dragonneau passera dans la forge pour toujours. Tous les forgerons du royaume se tiennent à ses côtés.', 'The Eternal Forge is vast, and nearly ready. At its center, on the anvil, the egg glows red and cracks. Brunhilde raises her hammer above it: a single blow at the right moment, and the hatchling’s fire will pass into the forge forever. Every smith in the kingdom stands at her side.'),
+      before: [
+        line('na_brunhilde', L('Un dragon de plus ou de moins, qui s’en souviendra ? Mon peuple, lui, vivra mille ans au chaud.', 'One dragon more or less, who will remember? My people will live a thousand years in the warm.')),
+        line(CENDRINE, L('Il est vivant, Brunhilde. Tu l’entends ? Il gratte la coquille.', 'He is alive, Brunhilde. Do you hear him? He is scratching at the shell.')),
+        line('na_brunhilde', L('Je l’entends. C’est pour ça qu’il faut frapper maintenant.', 'I hear him. That is why I must strike now.')),
+      ],
+      win: line('na_brunhilde', L('Le marteau… Je n’ai pas pu. Il m’a regardée, à travers la coquille.', 'The hammer… I could not. He looked at me, through the shell.')),
+      lose: line('na_brunhilde', L('Le feu ne s’éteindra jamais. On l’appellera la Forge du Dernier Dragon.', 'The fire will never go out. They will call it the Forge of the Last Dragon.')),
+    },
+  ],
+  epilogue: [
+    L('La coquille éclate sur l’enclume. Un dragonneau rouge sort la tête, éternue une flamme et allume d’un coup tous les fourneaux de la forge. Les nains se taisent. Personne ne savait qu’un dragon pouvait faire ça sans en mourir.', 'The shell bursts on the anvil. A red hatchling pokes its head out, sneezes a flame, and lights every furnace in the forge at once. The dwarves fall silent. No one knew a dragon could do that without dying of it.'),
+    L('Cendrine passe un marché avec Durgan : chaque hiver, le petit reviendra allumer les forges du royaume. En échange, les nains rendront aux dragons ce qu’ils leur doivent, et plus personne ne touchera jamais à un œuf. Brunhilde signe la première. Vorlag grogne, puis signe d’une griffe.', 'Cendrine strikes a bargain with Durgan: every winter, the little one will come back to light the kingdom’s forges. In exchange, the dwarves will repay what they owe the dragons, and no one will ever touch an egg again. Brunhilde signs first. Vorlag growls, then signs with a claw.'),
+    L('Le dragonneau s’appelle Braise. Il dort sur l’enclume, mange du charbon et a déjà mordu Gruk deux fois. Gruk raconte partout qu’il l’a sauvé tout seul. Personne ne le croit, mais Braise le laisse dire.', 'The hatchling is called Ember. He sleeps on the anvil, eats coal, and has already bitten Gruk twice. Gruk tells everyone he saved him single-handed. No one believes him, but Ember lets him talk.'),
+  ],
+});
+
+exec
+/bin/bash -lc 'cat art/prompts/couv-hist-pirates.txt' in /home/datch/projects/Crépuscule/jeu-cartes
+exec
+/bin/bash -lc 'cat art/prompts/art-histoires-fsd-resume.md' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 10ms:
+src/game/story-format.ts:15:  const prefix = `hist_${info.faction}`;
+src/game/lazy-art.ts:16:export const LAZY = /^(carte_|faction_|emote_|couv_camp|fond_campagne|fond_eclipse|fond_profil|cadre_heros_)/;
+src/game/faction-stories.ts:20: { id:"hist_humains_1", tale:L("À minuit, la porte nord s’entrouvre juste assez pour laisser passer un cheval. Varn a juré qu’elle était la moins gardée. Pourtant, de l’autre côté du fossé, des dizaines de torches s’allument d’un coup : Grok et ses meilleurs guerriers attendaient là, comme s’ils savaient.","At midnight, the north gate opens just wide enough for a horse. Varn swore it was the least guarded. Yet beyond the moat, dozens of torches flare up at once: Grok and his best warriors were waiting there, as if they knew."), pitch:L("Sortez de Hautemure par la porte nord et percez les lignes orques.","Leave Hautemure by the north gate and break through the orc lines."), reward:{gems:100}, trophy:"tr_hist_humains_1", title:L("La sortie de nuit","The Night Sortie"), foe:"o_grok",
+src/game/faction-stories.ts:21: before:[line('o_grok',L("Un cavalier, seul, par la porte nord. Exactement comme on me l’avait dit.","A lone rider, by the north gate. Exactly as I was told.")),line(H,L("Qui t’a dit ça ?","Who told you that?")),line('o_grok',L("Les morts parlent beaucoup. Et pas seulement entre eux.","The dead talk a lot. And not only to each other.")),line(H,L("Alors je vais devoir passer en force. Désolé pour tes guerriers.","Then I will have to force my way through. Sorry about your warriors.")),line('o_grok',L("Essaie, petit humain. Ma hache a faim.","Try it, little human. My axe is hungry."))], win:line('o_grok',L("Passe, alors. Tu reviendras trouver une ville vide.","Go on, then. You will come back to an empty city.")), lose:line('o_grok',L("Personne ne sort de Hautemure. Personne n’y entre.","Nobody leaves Hautemure. Nobody gets in.")), scene:narration("hist_humains_scene1",L("Les orcs se ruent vers la porte restée entrouverte. Les volontaires la referment à bras-le-corps et la calent avec des poutres. Tous ne rentrent pas. Le héros, lui, est dehors, et une question ne le quitte plus : qui a prévenu Grok ?","The orcs rush at the half-open gate. The volunteers shove it closed by hand and wedge it with beams. Not all of them make it back inside. The hero is outside, and one question will not leave him: who warned Grok?")) },
+src/game/faction-stories.ts:22: { id:"hist_humains_2", tale:L("Au lever du jour, le héros traverse les champs où l’on s’est battu pendant quarante jours. Les morts s’y relèvent un à un, tirés de la boue par une magie violette. Sur la seule route qui mène à la forêt, Mortifer, le lieutenant de la liche, l’attend tranquillement.","At daybreak, the hero rides across the fields where the armies fought for forty days. The dead rise there one by one, pulled from the mud by violet magic. On the only road to the forest, Mortifer, the lich’s lieutenant, is calmly waiting for him."), pitch:L("Traversez les champs où la liche relève les morts du siège.","Cross the fields where the lich raises the dead of the siege."), reward:{pack:true}, trophy:"tr_hist_humains_2", title:L("Les terres mortes","The Dead Lands"), foe:"sq_mortifer",
+src/game/faction-stories.ts:23: before:[line('sq_mortifer',L("Le maître m’a dit de t’attendre ici. Il connaît ta route mieux que toi.","The master told me to wait for you here. He knows your road better than you do.")),line(H,L("Personne ne la connaissait. Personne, à part…","Nobody knew it. Nobody except…")),line('sq_mortifer',L("À part ? Continue, c’est amusant de te voir réfléchir.","Except? Go on, it is fun watching you think.")),line(H,L("Ces morts étaient des soldats et des paysans. Laisse-les reposer.","These dead were soldiers and farmers. Let them rest.")),line('sq_mortifer',L("Ils se reposeront quand Hautemure sera à nous. Bientôt.","They will rest when Hautemure is ours. Soon."))], win:line('sq_mortifer',L("Cours chez les elfes. Quand tu reviendras, la porte sera déjà ouverte. De l’intérieur.","Run to the elves. When you come back, the gate will already be open. From the inside.")), lose:line('sq_mortifer',L("Un soldat de plus pour le siège. Merci de t’être déplacé.","One more soldier for the siege. Thank you for coming.")), scene:narration("hist_humains_scene2",L("Les morts retombent dans la boue derrière lui. Le héros galope vers la forêt sans se retourner. Quelqu’un, à Hautemure, parle à la liche. Et cette personne savait par quelle porte il sortirait.","The dead fall back into the mud behind him. The hero gallops toward the forest without looking back. Someone in Hautemure is talking to the lich. And that someone knew which gate he would take.")) },
+src/game/faction-stories.ts:24: { id:"hist_humains_3", tale:L("À l’orée de la forêt, cent arcs se tendent vers le héros. Il y a vingt ans, des soldats de Hautemure ont brûlé cette lisière sur ordre du roi. Celui qui les commandait s’appelait Varn. Le héros pose son arme à terre et demande à parler à quelqu’un qui voudra bien l’écouter.","At the forest’s edge, a hundred bows are drawn on the hero. Twenty years ago, soldiers from Hautemure burned this treeline on the king’s orders. The man who led them was named Varn. The hero lays down his weapon and asks to speak with someone who will hear him out."), pitch:L("Convainquez les elfes de secourir une ville qu’ils ont toutes les raisons de haïr.","Convince the elves to rescue a city they have every reason to hate."), reward:{gems:100, card:'h_passeuse_nuit'}, trophy:"tr_hist_humains_3", title:L("La forêt fermée","The Closed Forest"), foe:"el_sylwen",
+src/game/faction-stories.ts:25: before:[line('el_sylwen',L("Hautemure ? Le général qui a brûlé nos arbres s’appelle Varn. Qu’il brûle à son tour.","Hautemure? The general who burned our trees is named Varn. Let him burn in turn.")),line(H,L("Dix mille réfugiés vivent derrière ses murs. Eux n’ont rien brûlé.","Ten thousand refugees live behind his walls. They burned nothing.")),line('el_sylwen',L("Nos arbres non plus n’avaient rien fait.","Neither had our trees.")),line(H,L("Alors fais-le payer à moi. Un duel. Si je gagne, vous venez.","Then make me pay for it. A duel. If I win, you come.")),line('el_sylwen',L("Et si tu perds, tu rentres seul leur annoncer la nouvelle.","And if you lose, you go back alone to tell them."))], win:line('el_sylwen',L("Tu te bats comme quelqu’un qui n’a plus rien à perdre. Nous viendrons. Pas pour Varn : pour les autres.","You fight like someone with nothing left to lose. We will come. Not for Varn: for the others.")), lose:line('el_sylwen',L("Rentre chez toi, humain. La forêt a assez donné à Hautemure.","Go home, human. The forest has given Hautemure enough.")), scene:narration("hist_humains_scene3",L("Le Seigneur des cimes rassemble ses archers. L’armée elfe partira dans deux jours ; il lui faut ce temps pour traverser les marais. Le héros repart devant pour annoncer aux défenseurs que le secours arrive.","The Lord of the Treetops gathers his archers. The elven army will leave in two days; it needs that long to cross the marshes. The hero rides ahead to tell the defenders that help is on its way.")) },
+src/game/faction-stories.ts:26: { id:"hist_humains_4", tale:L("À une heure de Hautemure, un carreau d’arbalète se plante dans le chemin, juste devant le cheval. Maître Flèche, le plus vieil arbalétrier de la garde, sort des fourrés avec une patrouille. Il sert Varn depuis trente ans, et il a reçu un ordre.","An hour from Hautemure, a crossbow bolt thuds into the road just ahead of the horse. Master Arrow, the oldest crossbowman of the guard, steps out of the bushes with a patrol. He has served Varn for thirty years, and he has been given an order."), pitch:L("Rentrez à Hautemure avant qu’elle tombe. Quelqu’un ne veut pas que vous arriviez.","Get back to Hautemure before it falls. Someone does not want you to arrive."), reward:{pack:true}, trophy:"tr_hist_humains_4", title:L("Le chemin du retour","The Road Back"), foe:"h_fleche",
+src/game/faction-stories.ts:27: before:[line('h_fleche',L("Halte. Ordre du général : tu es arrêté. Tu as ouvert la porte nord aux orcs.","Halt. General’s orders: you are under arrest. You opened the north gate to the orcs.")),line(H,L("J’ai failli mourir devant cette porte ! Qui a pu prévenir Grok, à ton avis ?","I nearly died at that gate! Who do you think warned Grok?")),line('h_fleche',L("Le général dit que c’est toi. Et le général ne m’a jamais menti.","The general says it was you. And the general has never lied to me.")),line(H,L("Alors demande-toi pourquoi il a tant besoin que je ne rentre pas.","Then ask yourself why he needs so badly for me not to come back.")),line('h_fleche',L("Pose ton arme, petit. Je n’ai pas envie de te faire un trou.","Put down your weapon, lad. I would rather not put a hole in you."))], win:line('h_fleche',L("Assez. Tu ne te bats pas comme un traître… Viens. J’ai quelque chose à te montrer.","Enough. You do not fight like a traitor… Come. I have something to show you.")), lose:line('h_fleche',L("Désolé, petit. Le général jugera.","Sorry, lad. The general will judge you.")), scene:narration("hist_humains_scene4",L("Flèche sort de sa cape une cloche d’or trouvée dans la tente de Varn : un cadeau de la liche. Quand Varn la sonnerait, les morts sauraient que la grande porte était ouverte. Flèche l’a fêlée d’un coup de botte. Trop tard : derrière eux, Hautemure brûle déjà. Varn n’a pas attendu le signal.","Arrow draws from his cloak a golden bell he found in Varn’s tent: a gift from the lich. When Varn rang it, the dead would know the great gate stood open. Arrow cracked it with his boot. Too late: behind them, Hautemure is already burning. Varn did not wait for the signal.")) },
+src/game/faction-stories.ts:28: { id:"hist_humains_5", tale:L("Flèche connaît un escalier de service qui monte derrière la grande porte. La fumée descend entre les marches et leur pique les yeux. Ils débouchent sur le chemin de ronde au moment où Varn ordonne de lever la herse. En bas, les morts attendent en silence.","Arrow knows a service stairway that climbs behind the great gate. Smoke drifts down the steps and stings their eyes. They come out on the wall walk just as Varn orders the portcullis raised. Below, the dead wait in silence."), pitch:L("Arrêtez Varn sur les remparts avant que la grande porte s’ouvre.","Stop Varn on the ramparts before the great gate opens."), reward:{gems:100, card:'h_defenseur_hautemure', title:true}, trophy:"tr_hist_humains_5", title:L("Les remparts en feu","The Burning Ramparts"), foe:"h_varn", heart:15, mana:1,
+src/game/faction-stories.ts:31:export const STORIES: Partial<Record<Faction, FactionStory>> = { humains: { faction:'humains', title:L('Le Siège de Hautemure','The Siege of Hautemure'), pitch:L('Brisez le siège et ralliez les elfes avant la chute de la dernière forteresse.','Break the siege and rally the elves before the last fortress falls.'), card:'h_defenseur_hautemure', titleReward:L('Sauveur de Hautemure','Savior of Hautemure'), intro:[narration("hist_humains_intro1",L("Hautemure, dernière forteresse du royaume, est assiégée depuis quarante jours : au nord par la horde orque de Grok, au sud par les morts d’une liche. Dix mille réfugiés s’entassent derrière ses murs.","Hautemure, the kingdom’s last fortress, has been under siege for forty days: from the north by Grok’s orc horde, from the south by a lich’s dead. Ten thousand refugees are crammed behind its walls.")),narration("hist_humains_intro2",L("Orcs et morts se sont entendus : aux uns le pillage, aux autres les corps. Le général Varn tient les remparts depuis le premier jour. Mais les vivres s’épuisent et les murs cèdent. Le seul secours possible : les elfes de la forêt voisine, qui n’ont aucune raison d’aimer Hautemure.","Orcs and dead have struck a deal: plunder for one, bodies for the other. General Varn has held the walls since the first day. But food is running out and the walls are crumbling. The only possible help: the elves of the nearby forest, who have no reason to love Hautemure.")),narration("hist_humains_intro3",L("Varn choisit lui-même le messager : le héros, un jeune capitaine de la garde. Il lui indique la porte nord, la moins surveillée selon lui. À minuit, des volontaires entrouvrent les battants, et le héros s’élance dans la nuit.","Varn picks the messenger himself: the hero, a young captain of the guard. He points him to the north gate, the least watched by his account. At midnight, volunteers ease the doors open, and the hero rides out into the night."))], chapters, epilogue:[narration("hist_humains_epilogue",L("À l’aube, les cors elfes sonnent. Archers et défenseurs repoussent ensemble orcs et morts. La liche se retire dans la brume, et Grok rappelle sa horde.","At dawn, the elven horns sound. Archers and defenders drive back orcs and dead together. The lich withdraws into the mist, and Grok calls back his horde.")),narration("hist_humains_epilogue",L("Varn n’a pas fui. Il est descendu se battre à la herse, aux côtés de ceux qu’il avait voulu livrer. Le conseil l’a condamné à l’exil plutôt qu’à la mort ; on dit qu’il cherche encore comment réparer ce qu’il a fait.","Varn did not flee. He went down to fight at the portcullis, beside the people he had meant to hand over. The council sentenced him to exile rather than death; they say he is still looking for a way to make amends.")),narration("hist_humains_epilogue",L("Humains et elfes rebâtiront ensemble. La cloche fêlée de la liche pend désormais au-dessus de la porte nord, pour qu’on n’oublie pas. Elle sonne terriblement faux. Flèche jure que c’est voulu.","Humans and elves will rebuild together. The lich’s cracked bell now hangs over the north gate, so no one forgets. It sounds terribly out of tune. Arrow swears that is on purpose."))] } };
+src/game/faction-stories.ts:35: { id:"hist_orcs_1", tale:L("La horde descend de la steppe et entre dans les terres de l’Alliance. La première cité sur sa route est riche, bien nourrie et mal défendue : son baron compte depuis toujours sur l’anneau qu’il porte au doigt. Grok, lui, ne compte que sur ses haches.","The horde comes down from the steppe into the lands of the Alliance. The first city on its path is rich, well fed and poorly defended: its baron has always relied on the ring he wears. Grok relies only on his axes."), pitch:L("Marchez sur la première cité de l’Alliance et arrachez son anneau au baron.","March on the first city of the Alliance and tear the ring from its baron."), reward:{gems:100}, trophy:"tr_hist_orcs_1", title:L("La cité du baron","The Baron’s City"), foe:"h_brandon",
+src/game/faction-stories.ts:36: before:[line('h_brandon',L("Je suis le baron de cette cité. Tes pillards ne passeront pas.","I am the baron of this city. Your raiders will not pass.")),line(O,L("Tu portes notre héritage au doigt. Viens me le rendre.","You wear our inheritance on your finger. Come and give it back.")),line('h_brandon',L("Cet anneau protège nos récoltes depuis des siècles.","This ring has protected our harvests for centuries.")),line(O,L("Avec la force volée à nos esprits. Je prends l’anneau, et tes greniers avec.","With strength stolen from our spirits. I am taking the ring, and your granaries with it.")),line('h_brandon',L("Il faudra d’abord passer sur mes soldats !","You will have to get through my soldiers first!"))], win:line('h_brandon',L("Je suis vaincu… Épargne au moins ceux qui fuient.","I am beaten… At least spare those who flee.")), lose:line('h_brandon',L("Rentre dans ta steppe. Cet anneau reste ici.","Go back to your steppe. This ring stays here.")), scene:narration("hist_orcs_scene1",L("La cité est pillée et le baron, dépouillé de son anneau. Dès que Grok le passe à son doigt, l’un des esprits enchaînés brise sa chaîne et rentre en hurlant vers la steppe. Un anneau sur sept. La horde acclame son Khan.","The city is plundered and the baron stripped of his ring. As soon as Grok slips it on, one of the chained spirits breaks free and flies home to the steppe with a howl. One ring out of seven. The horde cheers its Khan.")) },
+src/game/faction-stories.ts:37: { id:"hist_orcs_2", tale:L("Le deuxième anneau dort au fond de la Forêt d’argent, dans un sanctuaire que les elfes protègent depuis mille ans. Ses arbres pâles poussent grâce à lui. Les archers elfes guettent la horde depuis les branches, et leur gardienne Sylwen l’attend sur le sentier.","The second ring lies deep in the Silver Forest, in a sanctuary the elves have guarded for a thousand years. Its pale trees grow thanks to it. Elven archers watch the horde from the branches, and their guardian Sylwen waits for it on the trail."), pitch:L("Prenez le deuxième anneau, gardé au cœur d’une forêt sacrée des elfes.","Take the second ring, kept at the heart of a sacred elven forest."), reward:{pack:true}, trophy:"tr_hist_orcs_2", title:L("La Forêt d’argent","The Silver Forest"), foe:"el_sylwen",
+src/game/faction-stories.ts:38: before:[line('el_sylwen',L("Je garde cette forêt. Vous n’irez pas plus loin.","I guard this forest. You will go no farther.")),line(O,L("Ton anneau ira mieux à mon doigt. Écarte tes arbres.","Your ring will suit my finger better. Move your trees.")),line('el_sylwen',L("Il garde nos racines en vie. Sans lui, la forêt mourra.","It keeps our roots alive. Without it, the forest will die.")),line(O,L("Notre steppe meurt depuis mille ans pendant que votre forêt pousse sur ce que vous nous avez volé.","Our steppe has been dying for a thousand years while your forest grows on what you stole from us.")),line('el_sylwen',L("Alors la forêt entière se battra contre vous !","Then the whole forest will fight you!"))], win:line('el_sylwen',L("Prends l’anneau… mais tes flammes brûlent aussi des innocents.","Take the ring… but your flames burn innocents too.")), lose:line('el_sylwen',L("Les racines tiendront contre vos haches.","The roots will hold against your axes.")), scene:narration("hist_orcs_scene2",L("La Forêt d’argent brûle et son sanctuaire s’écroule. Des familles elfes périssent avec leurs défenseurs. Grok ramasse le deuxième anneau dans les cendres ; la chamane voit une autre chaîne céder, et remarque que le Khan ne regarde plus les morts.","The Silver Forest burns and its sanctuary collapses. Elven families die alongside their defenders. Grok picks the second ring out of the ashes; the shaman sees another chain give way, and notices the Khan no longer looks at the dead.")) },
+src/game/faction-stories.ts:39: { id:"hist_orcs_3", tale:L("Une forteresse humaine ferme le col qui mène au cœur de l’Alliance. Son seigneur porte le troisième anneau, et sa magie rend les murs presque indestructibles. La horde taille un bélier dans les troncs de la forêt brûlée. Sur le rempart, Maître Flèche et ses arbalétriers attendent.","A human fortress closes the pass into the heart of the Alliance. Its lord wears the third ring, and its magic makes the walls nearly unbreakable. The horde carves a ram from the trunks of the burned forest. On the rampart, Master Arrow and his crossbowmen are waiting."), pitch:L("Enfoncez la forteresse qui barre la route de la horde.","Break the fortress that blocks the horde’s path."), reward:{gems:100,card:'o_gardienne_braises'}, trophy:"tr_hist_orcs_3", title:L("Les portes de pierre","The Stone Gates"), foe:"h_fleche",
+src/game/faction-stories.ts:40: before:[line('h_fleche',L("Vos incendies ont tué des familles. Cette porte tiendra.","Your fires killed families. This gate will hold.")),line(O,L("Alors mes guerriers l’abattront. Ton seigneur porte un anneau qui m’appartient.","Then my warriors will bring it down. Your lord wears a ring that belongs to me.")),line('h_fleche',L("Cet anneau tient nos murs debout. Nous savons ce qu’il a coûté.","That ring keeps our walls standing. We know what it cost.")),line(O,L("Non. C’est nous qui avons payé. Je prendrai ses murs, et son anneau.","No. We are the ones who paid. I will take his walls, and his ring.")),line('h_fleche',L("Mes arbalètes défendront chaque pierre !","My crossbows will defend every stone!"))], win:line('h_fleche',L("La porte cède… Le seigneur vous attend dans la cour.","The gate is giving way… The lord is waiting for you in the courtyard.")), lose:line('h_fleche',L("La forteresse tient encore. Revenez avec un plus gros bélier.","The fortress still stands. Come back with a bigger ram.")), scene:narration("hist_orcs_scene3",L("Au troisième coup de bélier, la porte vole en éclats. La horde s’engouffre dans la cour en hurlant et balaie les arbalétriers. Grok abat le seigneur d’un coup de hache et lui arrache le troisième anneau. Les orcs pillent la forteresse jusqu’à la dernière pierre.","On the third blow of the ram, the gate bursts apart. The horde pours into the courtyard, howling, and sweeps the crossbowmen aside. Grok cuts down the lord with one blow of his axe and tears the third ring from him. The orcs loot the fortress down to the last stone.")) },
+src/game/faction-stories.ts:41: { id:"hist_orcs_4", tale:L("Pour atteindre la capitale de l’Alliance, la horde doit traverser un vallon si boisé qu’il y fait nuit en plein jour. C’est là que la reine elfe Ilyra a tendu son embuscade. Elle porte le quatrième anneau, et elle sait mieux que personne ce qu’il fait à ceux qui le portent.","To reach the Alliance’s capital, the horde must cross a valley so thickly wooded that it is dark at midday. That is where the elven queen Ilyra has laid her ambush. She wears the fourth ring, and she knows better than anyone what it does to those who wear it."), pitch:L("Traversez les terres elfes et prenez l’anneau de leur reine.","Cross the elven lands and take their queen’s ring."), reward:{pack:true}, trophy:"tr_hist_orcs_4", title:L("Le sentier des ombres","The Shadow Trail"), foe:"el_ilyra",
+src/game/faction-stories.ts:42: before:[line('el_ilyra',L("Mes archers vous encerclent. Ta conquête s’arrête ici.","My archers surround you. Your conquest ends here.")),line(O,L("Encore une reine, encore un anneau. Je les veux tous.","Another queen, another ring. I want them all.")),line('el_ilyra',L("Ces anneaux ont rendu fous tous ceux qui les ont portés. Renonce !","These rings have driven mad everyone who wore them. Give them up!")),line(O,L("Tu dis ça pour garder le tien. Je prendrai ton anneau et ton trône.","You say that to keep yours. I will take your ring and your throne.")),line('el_ilyra',L("Alors mes flèches t’arrêteront avant eux.","Then my arrows will stop you before they do."))], win:line('el_ilyra',L("Regarde tes mains, Khan. Tu commences déjà à leur ressembler.","Look at your hands, Khan. You are already starting to look like them.")), lose:line('el_ilyra',L("Tes anneaux ne te sauveront pas.","Your rings will not save you.")), scene:narration("hist_orcs_scene4",L("Ilyra est vaincue et le quatrième anneau change de main. Dans les archives de la reine, la chamane lit l’histoire de rois rendus fous par ces bijoux. Deux souverains terrifiés livrent leurs anneaux sans combattre : six chaînes sur sept sont brisées. Grok refuse de les retirer, même pour dormir.","Ilyra is defeated and the fourth ring changes hands. In the queen’s archives, the shaman reads of kings driven mad by these jewels. Two terrified rulers hand over their rings without a fight: six chains out of seven are broken. Grok refuses to take them off, even to sleep.")) },
+src/game/faction-stories.ts:43: { id:"hist_orcs_5", tale:L("Le dernier anneau est au doigt du Haut-Paladin Solmar, champion de l’Alliance, qui défend la capitale avec ce qui reste des armées humaines. Les tambours de la horde résonnent d’une colline à l’autre. Grok s’avance seul jusqu’au pied des murailles. Ses six anneaux sont glacés.","The last ring is on the finger of High Paladin Solmar, champion of the Alliance, who defends the capital with what remains of the human armies. The horde’s drums echo from hill to hill. Grok walks alone to the foot of the walls. His six rings are ice cold."), pitch:L("Affrontez le champion de l’Alliance sous les murs de sa capitale.","Face the Alliance’s champion beneath the walls of its capital."), reward:{gems:100,card:'o_etendard_cendres',title:true}, trophy:"tr_hist_orcs_5", title:L("Le dernier rempart","The Last Rampart"), foe:"h_paladin", heart:15, mana:1,
+src/game/faction-stories.ts:47: intro:[narration("hist_orcs_intro1",L("Il y a mille ans, les rois humains et elfes ont volé la Couronne d’Ourzak, le dieu des orcs. Ils l’ont fondue en sept Anneaux du Serment, un pour chaque souverain de leur Alliance.","A thousand years ago, the human and elven kings stole the Crown of Ourzak, god of the orcs. They melted it down into seven Oath Rings, one for each ruler of their Alliance.")),narration("hist_orcs_intro2",L("Depuis, les anneaux rendent l’Alliance riche et prospère. Mais ils tiennent enchaînés les esprits des orcs. Sans eux, les chamanes n’ont plus de magie, et la steppe se meurt un peu plus chaque année.","Since then, the rings have made the Alliance rich and prosperous. But they keep the orc spirits in chains. Without the spirits, the shamans have no magic, and the steppe dies a little more each year.")),narration("hist_orcs_intro3",L("La Chamane des cendres révèle aux clans la vérité sur ce vol. Le Khan Grok jure de reprendre les sept anneaux et de reforger la Couronne. Pour cela, la horde devra conquérir l’Alliance tout entière.","The Ash Shaman reveals the truth about the theft to the clans. Khan Grok swears to take back all seven rings and reforge the Crown. To do it, the horde will have to conquer the entire Alliance."))],
+src/game/faction-stories.ts:48: epilogue:[narration("hist_orcs_epilogue",L("Solmar tombe et le septième anneau rejoint les six autres. Dans la capitale en flammes, les forgerons de la horde les fondent ensemble : la Couronne d’Ourzak renaît, et les dernières chaînes des esprits se brisent.","Solmar falls and the seventh ring joins the other six. In the burning capital, the horde’s smiths melt them down together: the Crown of Ourzak is reborn, and the spirits’ last chains shatter.")),narration("hist_orcs_epilogue",L("La magie revient aux chamanes et la steppe reverdit. La horde règne désormais sur les royaumes conquis, mais les morts des deux camps jonchent sa route. La Chamane des cendres met Grok en garde : cette couronne a déjà rendu des rois fous.","Magic returns to the shamans and the steppe turns green again. The horde now rules the conquered kingdoms, but the dead of both sides litter its path. The Ash Shaman warns Grok: this crown has driven kings mad before.")),narration("hist_orcs_epilogue",L("Grok promet de l’écouter. Puis il réclame un trône plus grand : sa nouvelle couronne ne passe pas sous la porte.","Grok promises to listen. Then he demands a bigger throne: his new crown does not fit through the door."))] };
+src/game/faction-stories.ts:51: { id:"hist_squelettes_1", tale:L("La légion descend l’ancienne route de la guerre, envahie d’herbes. Au bord du chemin, le général reconnaît une borne qu’il a lui-même fait planter : elle marquait l’entrée du grand cimetière des héros. Aujourd’hui, une cité humaine s’étend dessus, et ses caves descendent jusqu’aux tombes.","The legion marches down the old war road, overgrown with grass. By the roadside, the general recognizes a marker he had planted himself: it marked the entrance to the great cemetery of heroes. Today a human city sprawls over it, and its cellars reach down into the graves."), pitch:L("Marchez sur la cité humaine bâtie sur vos tombes.","March on the human city built over your graves."), reward:{gems:100}, trophy:"tr_hist_squelettes_1", title:L("La cité sous la pierre","The City Under the Stone"), foe:"h_aube",
+src/game/faction-stories.ts:52: before:[line('h_aube',L("Vos légions encerclent notre cité. Des familles vivent ici !","Your legions surround our city. Families live here!")),line(S,L("Sous leurs maisons dorment ceux qui ont sauvé vos ancêtres.","Under their houses sleep the ones who saved your ancestors.")),line('h_aube',L("Personne ne nous l’a jamais dit. Laissez-nous le temps de comprendre.","Nobody ever told us. Give us time to understand.")),line(S,L("Vous avez eu mille ans. Partez, ou rejoignez nos rangs.","You have had a thousand years. Leave, or join our ranks.")),line('h_aube',L("Je défendrai les vivants, même contre ceux qui les ont sauvés !","I will defend the living, even against those who saved them!"))], win:line('h_aube',L("Les portes tombent… Laissez au moins fuir les familles.","The gates are falling… At least let the families flee.")), lose:line('h_aube',L("La cité tient encore. Retournez dormir.","The city still stands. Go back to sleep.")), scene:narration("hist_squelettes_scene1",L("La légion chasse les habitants et abat leurs maisons pour dégager les tombes. Dans les fondations, le général trouve un sceau magique gravé sur chaque cercueil. Les morts n’ont pas seulement été oubliés : quelqu’un les a enfermés.","The legion drives out the inhabitants and tears down their houses to clear the graves. In the foundations, the general finds a magic seal carved on every coffin. The dead were not just forgotten: someone locked them in.")) },
+src/game/faction-stories.ts:53: { id:"hist_squelettes_2", tale:L("Le même sceau mène la légion jusqu’à une montagne naine. Dans les galeries, les mineurs creusent un filon blanc qui n’est pas de la pierre : ce sont des ossements. Les forgerons les broient pour graver leurs runes. Au fond, la maîtresse de forge Brunhilde fait barrer le passage.","The same seal leads the legion to a dwarven mountain. In the tunnels, miners dig a white vein that is not stone: it is bone. The smiths grind it up to carve their runes. Deep inside, the forge mistress Brunhilde has the passage barred."), pitch:L("Descendez dans les mines naines où l’on broie les os de vos soldats.","Go down into the dwarven mines where your soldiers’ bones are ground up."), reward:{pack:true}, trophy:"tr_hist_squelettes_2", title:L("Les profondeurs de la forge","The Depths of the Forge"), foe:"na_brunhilde",
+src/game/faction-stories.ts:54: before:[line('na_brunhilde',L("Mes forges arment tout un royaume. Vous ne les éteindrez pas !","My forges arm a whole kingdom. You will not put them out!")),line(S,L("Tes runes sont faites avec les os de mes soldats.","Your runes are made from my soldiers’ bones.")),line('na_brunhilde',L("Nos rois le savaient peut-être. Mes mineurs, eux, n’en savaient rien.","Our kings may have known. My miners knew nothing.")),line(S,L("Qu’ils sortent de la mine. Vos rois paieront pour eux.","Let them leave the mine. Your kings will pay for them.")),line('na_brunhilde',L("Je ne vous laisserai pas les poursuivre !","I will not let you hunt them down!"))], win:line('na_brunhilde',L("Prenez vos morts… Les miens fuient par les galeries.","Take your dead… Mine are fleeing through the tunnels.")), lose:line('na_brunhilde',L("La montagne ne cède pas aux morts.","The mountain does not yield to the dead.")), scene:narration("hist_squelettes_scene2",L("Les forges s’effondrent et les royaumes nains perdent leurs armes. La légion relève les os de ses camarades, un à un. Sur chaque rune brisée, le général retrouve le même sceau, signé d’une main humaine.","The forges collapse and the dwarven kingdoms lose their weapons. The legion raises its comrades’ bones, one by one. On every broken rune, the general finds the same seal, signed by a human hand.")) },
+src/game/faction-stories.ts:55: { id:"hist_squelettes_3", tale:L("Plus loin, les elfes ont planté des vergers sacrés sur un autre champ de tombes. La Veilleuse des tombes, gardienne des morts, s’agenouille devant une stèle presque mangée par les racines. Les elfes ont gardé les archives de ces lieux : elles disent qui a posé le sceau. Le druide Faelar refuse de les livrer.","Farther on, the elves planted sacred orchards over another field of graves. The Grave Warden, keeper of the dead, kneels before a headstone almost swallowed by roots. The elves kept the archives of this place: they say who laid the seal. The druid Faelar refuses to hand them over."), pitch:L("Traversez les jardins elfes qui ont poussé sur vos tombes.","Cross the elven gardens that grew over your graves."), reward:{gems:100,card:'sq_gardienne_tombes'}, trophy:"tr_hist_squelettes_3", title:L("Les jardins silencieux","The Silent Gardens"), foe:"el_faelar",
+src/game/faction-stories.ts:56: before:[line('el_faelar',L("Ces jardins nourrissent nos enfants. Pourquoi les détruire ?","These gardens feed our children. Why destroy them?")),line(S,L("Vos racines étouffent les tombes de mes compagnons.","Your roots are choking my companions’ graves.")),line('el_faelar',L("Nous pensions protéger ces pierres, pas les profaner.","We thought we were protecting these stones, not defiling them.")),line(S,L("Alors donne-moi vos archives. Je veux le nom de celui qui nous a enfermés.","Then give me your archives. I want the name of whoever locked us in.")),line('el_faelar',L("Ces écrits sont sacrés. La forêt se dressera contre vous !","These writings are sacred. The forest will rise against you!"))], win:line('el_faelar',L("Prenez les archives… et laissez partir les enfants.","Take the archives… and let the children go.")), lose:line('el_faelar',L("Les racines défendront les vivants.","The roots will defend the living.")), scene:narration("hist_squelettes_scene3",L("La Veilleuse arrache les racines pendant que la légion brûle les vergers. Des familles elfes fuient. Dans les archives, un nom revient sur chaque page : Malrec, archimage humain, Maître des sceaux. Et une adresse : le palais des fées.","The Warden tears out the roots while the legion burns the orchards. Elven families flee. In the archives, one name appears on every page: Malrec, human archmage, Master of Seals. And a place: the fairy palace.")) },
+src/game/faction-stories.ts:57: { id:"hist_squelettes_4", tale:L("Le palais des fées se dresse sur un lac noyé de brume. Les archives disent qu’il a été bâti sur le dernier tombeau, celui des chefs de l’armée. Sur l’autre rive, les lanternes s’éteignent une à une à l’approche des morts. La reine Titania attend sur la chaussée.","The fairy palace stands on a lake drowned in mist. The archives say it was built on the last tomb, the tomb of the army’s leaders. On the far shore, the lanterns go out one by one as the dead approach. Queen Titania waits on the causeway."), pitch:L("Franchissez les brumes et prenez le palais des fées.","Cross the mists and take the fairy palace."), reward:{pack:true}, trophy:"tr_hist_squelettes_4", title:L("Le palais des brumes","The Palace of Mists"), foe:"fe_titania",
+src/game/faction-stories.ts:58: before:[line('fe_titania',L("Mon palais abrite des réfugiés. Vous ne toucherez pas à ses portes.","My palace shelters refugees. You will not touch its gates.")),line(S,L("Il a été bâti sur notre dernier tombeau. Rends-le.","It was built on our last tomb. Give it back.")),line('fe_titania',L("L’archimage Malrec nous a juré que ces pierres étaient vides.","The archmage Malrec swore to us that these stones were empty.")),line(S,L("Il a menti à tout le monde. Tes tours tomberont avec son mensonge.","He lied to everyone. Your towers will fall with his lie.")),line('fe_titania',L("Alors je gagnerai le temps qu’il faut pour sauver les miens !","Then I will buy the time I need to save my people!"))], win:line('fe_titania',L("Le passage est ouvert… Fuyez, tous !","The way is open… Everyone, flee!")), lose:line('fe_titania',L("Les brumes cachent encore mon peuple.","The mists still hide my people.")), scene:narration("hist_squelettes_scene4",L("Le palais s’écroule. Dans la crypte, le général lit la vérité : après la victoire, Malrec a scellé l’armée des héros pour qu’aucun d’eux ne lui dispute le pouvoir. Et son sort final est prêt : asservir tous les morts du monde.","The palace collapses. In the crypt, the general reads the truth: after the victory, Malrec sealed away the army of heroes so none of them could challenge his power. And his final spell is ready: to enslave every dead soul in the world.")) },
+src/game/faction-stories.ts:59: { id:"hist_squelettes_5", tale:L("La légion gravit la route en lacets qui mène à la tour de Malrec. Des éclairs silencieux traversent les fenêtres et une poussière bleue se dépose sur les armures : le sort a déjà commencé. Le général sent ses propres os lui désobéir. Il fait l’appel ; chaque soldat répond d’un coup sur son bouclier.","The legion climbs the winding road to Malrec’s tower. Silent lightning flashes behind the windows and blue dust settles on the armor: the spell has already begun. The general feels his own bones disobeying him. He calls the roll; each soldier answers with a blow on his shield."), pitch:L("Montez jusqu’à la tour de l’archimage et brisez son sceau.","Climb to the archmage’s tower and break his seal."), reward:{gems:100,card:'sq_serment_general',title:true}, trophy:"tr_hist_squelettes_5", title:L("La tour au crépuscule","The Tower at Dusk"), foe:"h_archimage", heart:12, mana:1,
+src/game/faction-stories.ts:63: intro:[narration("hist_squelettes_intro1",L("Il y a mille ans, le ciel s’est déchiré et une tempête de feu s’est abattue sur le monde. Une armée de héros a donné sa vie pour refermer la Déchirure et sauver tous les peuples vivants.","A thousand years ago, the sky tore open and a firestorm fell upon the world. An army of heroes gave their lives to close the Rift and save every living people.")),narration("hist_squelettes_intro2",L("Humains, nains, elfes et fées ont juré d’honorer leurs tombes pour toujours. Puis les siècles ont passé. Des cités, des mines, des jardins et des palais ont recouvert les sépultures, et plus personne ne se souvient de rien.","Humans, dwarves, elves and fairies swore to honor their graves forever. Then the centuries passed. Cities, mines, gardens and palaces covered the burial grounds, and nobody remembers anything anymore.")),narration("hist_squelettes_intro3",L("Quand un chantier éventre sa tombe, le général des héros se relève. Il appelle ses soldats, et des milliers de morts répondent. Ensemble, ils marchent sur les royaumes pour reprendre leurs tombes. Les vivants apprendront à craindre ceux qui les ont sauvés.","When a building site breaks open his grave, the general of the heroes rises. He calls his soldiers, and thousands of dead answer. Together they march on the kingdoms to take back their graves. The living will learn to fear those who saved them."))],
+src/game/faction-stories.ts:64: epilogue:[narration("hist_squelettes_epilogue",L("Malrec tombe. Pour briser son sceau, il faut un prix : le général offre sa propre mémoire. Il ne reconnaîtra plus les compagnons qu’il a menés au combat, mais la légion est libre.","Malrec falls. Breaking his seal has a price: the general offers up his own memory. He will no longer recognize the companions he led into battle, but the legion is free.")),narration("hist_squelettes_epilogue",L("Les royaumes sont ravagés. Les survivants jurent de rendre les tombes aux morts et gravent un nouveau serment dans la pierre, sous la garde de la légion. Il a coûté des vies innombrables.","The kingdoms lie in ruins. The survivors swear to give the graves back to the dead and carve a new oath in stone, under the legion’s guard. It cost countless lives.")),narration("hist_squelettes_epilogue",L("Le général demande son nom à la Veilleuse. Elle le lui répète, puis ajoute : « Et cette fois, essaie de le retenir. »","The general asks the Warden for his name. She tells him again, then adds: “And this time, try to remember it.”"))] };
+src/game/faction-stories.ts:68: { id:"hist_elfes_1", tale:L("Aélune guide les archers par un sentier de ronces jusqu’aux anciennes ruines elfes. Les dragons s’y sont installés depuis longtemps, et les kobolds qui les servent ont entassé leur trésor sous les arches. Gruk, leur roi, compte ses pièces assis sur un rocher. Les Arcs de lune sont quelque part sous son or.","Aélune leads the archers along a bramble path to the old elven ruins. Dragons settled there long ago, and the kobolds who serve them have piled up their treasure beneath the arches. Gruk, their king, sits on a rock counting his coins. The Moon Bows are somewhere under his gold."), pitch:L("Retrouvez les Arcs de lune dans les ruines occupées par les dragons.","Find the Moon Bows in the ruins the dragons have taken over."), reward:{gems:100}, trophy:"tr_hist_elfes_1", title:L("Les ruines sous les ailes","The Ruins Beneath the Wings"), foe:"dr_gruk",
+src/game/faction-stories.ts:69: before:[line('dr_gruk',L("Ces ruines sont à moi, avec tout ce qui brille dedans !","These ruins are mine, along with everything shiny in them!")),line(E,L("Les Arcs de lune y sont cachés. Sans eux, notre forêt brûlera.","The Moon Bows are hidden here. Without them, our forest will burn.")),line('dr_gruk',L("Des arcs ? En or ? Alors ils sont à moi aussi.","Bows? Made of gold? Then they are mine too.")),line(E,L("Nous prendrons les arcs. Ton trésor, tu peux le garder.","We will take the bows. You can keep your treasure.")),line('dr_gruk',L("C’est exactement ce que dirait un voleur de trésor !","That is exactly what a treasure thief would say!"))], win:line('dr_gruk',L("Prenez vos arcs ! Mais je recompte tout après votre départ.","Take your bows! But I am counting everything again after you leave.")), lose:line('dr_gruk',L("Mon trésor est sauf ! Enfin, notre trésor. Enfin, mon trésor.","My treasure is safe! Well, our treasure. Well, mine.")), scene:narration("hist_elfes_scene1",L("Sous les arches, les elfes retrouvent les Arcs de lune, intacts. Aélune, qui a grandi parmi les dragons avant de revenir chez les elfes, reconnaît des nids abandonnés. Elle interdit de les brûler : les dragons ne sont pas partis sans raison.","Beneath the arches, the elves find the Moon Bows, intact. Aélune, who grew up among dragons before returning to the elves, recognizes abandoned nests. She forbids anyone to burn them: the dragons did not leave without a reason.")) },
+src/game/faction-stories.ts:70: { id:"hist_elfes_2", tale:L("Pour atteindre le sanctuaire lunaire, il faut passer par un défilé de cendres, au pied du volcan. Les elfes y montent les arcs enveloppés de toile sur le dos. Au sommet, Vorlag Cœur-de-braise garde le passage pour protéger les familles dragonnes réfugiées derrière lui.","To reach the moon sanctuary, they must go through an ash-choked pass at the foot of the volcano. The elves climb it with the bows wrapped in cloth on their backs. At the top, Vorlag Emberheart guards the pass to protect the dragon families sheltering behind him."), pitch:L("Franchissez le défilé gardé par le grand dragon Vorlag.","Cross the pass guarded by the great dragon Vorlag."), reward:{pack:true}, trophy:"tr_hist_elfes_2", title:L("Le passage des cendres","The Ash Pass"), foe:"dr_vorlag",
+src/game/faction-stories.ts:71: before:[line('dr_vorlag',L("Je suis Vorlag Cœur-de-braise. Aucun elfe ne franchira mon sommet.","I am Vorlag Emberheart. No elf will cross my summit.")),line(E,L("La lune se fissure. Si elle tombe, ton sommet brûlera avec notre forêt.","The moon is cracking. If it falls, your summit will burn along with our forest.")),line('dr_vorlag',L("Les miens se cachent derrière moi. Je ne les abandonnerai pas.","My people are hiding behind me. I will not abandon them.")),line(E,L("Nous ne leur voulons aucun mal. Laisse-nous passer.","We mean them no harm. Let us through.")),line('dr_vorlag',L("Les elfes disaient déjà ça il y a mille ans. Prouve-le contre mes flammes !","Elves said that a thousand years ago too. Prove it against my flames!"))], win:line('dr_vorlag',L("Passe. Mais si tu mens, je te retrouverai.","Go. But if you are lying, I will find you.")), lose:line('dr_vorlag',L("Ma montagne tient encore.","My mountain still stands.")), scene:narration("hist_elfes_scene2",L("Le passage est ouvert, mais pendant le combat, des braises ont atteint la forêt. Une partie des archers reste en arrière pour protéger les familles elfes. Aélune emmène les autres vers le sanctuaire.","The pass is open, but during the fight, embers reached the forest. Some of the archers stay behind to protect the elven families. Aélune takes the rest toward the sanctuary.")) },
+src/game/faction-stories.ts:72: { id:"hist_elfes_3", tale:L("Le sanctuaire lunaire est en ruines. Sur la mosaïque du sol, une griffe a lacéré le grand croissant de lune. Aélune y retrouve Cendrine, une amie d’enfance. Elle s’est installée là pour couver un œuf qui refuse d’éclore. Les anciens écrits du conseil elfe sont cachés derrière son nid.","The moon sanctuary lies in ruins. On the mosaic floor, a claw has slashed through the great crescent moon. Here Aélune finds Cendrine, a childhood friend. She has settled here to brood an egg that refuses to hatch. The elven council’s old writings are hidden behind her nest."), pitch:L("Traversez le sanctuaire où Cendrine, une amie d’enfance, veille sur son œuf de dragon.","Cross the sanctuary where Cendrine, a childhood friend, guards her dragon egg."), reward:{gems:100,card:'el_arc_aurore'}, trophy:"tr_hist_elfes_3", title:L("Le nid dans la pierre","The Nest in the Stone"), foe:"dr_cendrine",
+src/game/faction-stories.ts:73: before:[line('dr_cendrine',L("Reculez. Mon œuf n’éclot pas, et je ne le laisserai pas seul.","Stay back. My egg will not hatch, and I will not leave it alone.")),line(E,L("Cendrine, c’est moi. J’ai besoin des écrits qui sont derrière toi.","Cendrine, it is me. I need the writings behind you.")),line('dr_cendrine',L("Partout, les petits dragons meurent avant de naître. Quelque chose leur vole leur souffle.","Everywhere, baby dragons are dying before they are born. Something is stealing their breath.")),line(E,L("Alors laisse-moi lire. La réponse est peut-être dans ces écrits.","Then let me read. The answer may be in those writings.")),line('dr_cendrine',L("Je ne risquerai pas sa vie sur une promesse d’elfe !","I will not risk its life on an elf’s promise!"))], win:line('dr_cendrine',L("Les écrits sont derrière le nid. Ne touche pas à mon petit.","The writings are behind the nest. Do not touch my little one.")), lose:line('dr_cendrine',L("Personne n’approchera de mon œuf.","No one will come near my egg.")), scene:narration("hist_elfes_scene3",L("Derrière le nid, Aélune trouve les registres scellés de l’ancien conseil. Une page a été arrachée, celle qui explique comment la prison fonctionne. Cendrine décide de suivre les elfes, son œuf serré contre elle.","Behind the nest, Aélune finds the old council’s sealed records. A page has been torn out: the one that explains how the prison works. Cendrine decides to follow the elves, her egg held tight against her.")) },
+src/game/faction-stories.ts:74: { id:"hist_elfes_4", tale:L("La route argentée monte vers la prison, sous une lune devenue rouge. À chaque secousse, des pierres tombent du ciel. Au milieu de la route, Gruk attend avec sa bande de kobolds. Il agite une vieille feuille de parchemin : la page arrachée. Les dragons l’ont payé pour la garder.","The silver road climbs toward the prison, beneath a moon turned red. With every tremor, stones fall from the sky. In the middle of the road, Gruk waits with his band of kobolds. He waves an old sheet of parchment: the torn-out page. The dragons paid him to keep it."), pitch:L("Reprenez la page manquante avant que la lune ne se brise.","Get back the missing page before the moon breaks."), reward:{pack:true}, trophy:"tr_hist_elfes_4", title:L("La route argentée","The Silver Road"), foe:"dr_gruk",
+src/game/faction-stories.ts:75: before:[line('dr_gruk',L("Vous cherchez ça ? Ça vaut sûrement une fortune.","Looking for this? It must be worth a fortune.")),line(E,L("Cette page explique ce qui arrive aux œufs. Donne-la-nous.","That page explains what is happening to the eggs. Give it to us.")),line('dr_gruk',L("Les dragons m’ont payé pour la garder. Je prends mes contrats au sérieux.","The dragons paid me to keep it. I take my contracts seriously.")),line('dr_cendrine',L("Gruk, mon petit est en train de mourir. Nous devons savoir.","Gruk, my little one is dying. We have to know.")),line('dr_gruk',L("Alors venez la gagner. Et ne froissez pas les coins !","Then come and win it. And do not crumple the corners!"))], win:line('dr_gruk',L("Tenez. J’espère que vous savez lire : moi, je la tenais à l’envers.","Here. I hope you can read: I was holding it upside down.")), lose:line('dr_gruk',L("Un contrat est un contrat !","A contract is a contract!")), scene:narration("hist_elfes_scene4",L("La page révèle le crime du conseil elfe : depuis mille ans, la prison se nourrit de la vie des dragons à naître. Les Arcs de lune peuvent couper ce lien, mais quelqu’un devra retenir Zyrathiel avec son propre cœur pendant ce temps. Aélune décide que ce sera elle.","The page reveals the elven council’s crime: for a thousand years, the prison has fed on the life of unborn dragons. The Moon Bows can cut that link, but someone will have to hold Zyrathiel back with their own heart while it is done. Aélune decides it will be her.")) },
+src/game/faction-stories.ts:76: { id:"hist_elfes_5", tale:L("Au pied de la prison, la poussière de lune tourbillonne autour des archers. Aélune leur montre où se placer, chacun avec son arc. Puis la pierre éclate : Zyrathiel passe la tête par la fissure, plus grand qu’une montagne. Cendrine reste près d’Aélune, sans un mot.","At the foot of the prison, moon dust swirls around the archers. Aélune shows them where to stand, each with a bow. Then the stone bursts: Zyrathiel thrusts his head through the crack, bigger than a mountain. Cendrine stays close to Aélune, without a word."), pitch:L("Affrontez le dragon ancestral au pied de la prison qui se brise.","Face the ancestral dragon at the foot of the breaking prison."), reward:{gems:100,card:'el_trait_astre',title:true}, trophy:"tr_hist_elfes_5", title:L("Au bord de la lune","At the Edge of the Moon"), foe:"dr_zyrathiel", heart:12, mana:1,
+src/game/faction-stories.ts:80: intro:[narration("hist_elfes_intro1",L("Il y a mille ans, le dragon ancestral Zyrathiel a voulu brûler le monde. Les elfes l’ont enfermé dans la lune, au prix d’une guerre terrible.","A thousand years ago, the ancestral dragon Zyrathiel tried to burn the world. The elves locked him inside the moon, at the cost of a terrible war.")),narration("hist_elfes_intro2",L("Aujourd’hui, des fissures lumineuses courent sur la lune et les nuits deviennent rouges. Les dragons se rassemblent, et la forêt elfe tremble.","Today, glowing cracks are spreading across the moon and the nights are turning red. The dragons are gathering, and the elven forest trembles.")),narration("hist_elfes_intro3",L("Pour réparer la prison, il faut les Arcs de lune, cachés dans d’anciennes ruines elfes que les dragons occupent aujourd’hui. Aélune, une elfe qui a grandi parmi les dragons, connaît le chemin.","To repair the prison, the elves need the Moon Bows, hidden in old elven ruins that the dragons now occupy. Aélune, an elf who grew up among dragons, knows the way."))],
+src/game/faction-stories.ts:81: epilogue:[narration("hist_elfes_epilogue",L("Aélune offre son cœur à la prison et retient Zyrathiel. Les archers tirent : le lien qui volait la vie des dragons à naître est coupé. Désormais, c’est le feu de Zyrathiel lui-même qui nourrit ses chaînes.","Aélune offers her heart to the prison and holds Zyrathiel back. The archers loose their arrows: the link that stole the life of unborn dragons is cut. From now on, Zyrathiel’s own fire feeds his chains.")),narration("hist_elfes_epilogue",L("Cendrine partage le souffle de son œuf avec Aélune et la ramène à la vie. Mais l’elfe ne verra plus jamais la lune : ses yeux ont servi de passage. La forêt et les dragons sont sauvés, et les elfes révèlent à tous le crime de leur conseil.","Cendrine shares her egg’s breath with Aélune and brings her back to life. But the elf will never see the moon again: her eyes served as the passage. The forest and the dragons are saved, and the elves reveal their council’s crime to everyone.")),narration("hist_elfes_epilogue",L("L’œuf éclot enfin. Gruk réclame une pièce pour avoir bien gardé la page. Le dragonnet lui rend sa bourse, après l’avoir mâchouillée.","The egg finally hatches. Gruk demands a coin for keeping the page safe. The baby dragon gives him back his purse, after chewing on it."))] };
+src/game/faction-stories.ts:85: { id:"hist_nains_1", tale:L("Runar et Bardin descendent les marches taillées par les dernières équipes de mineurs. Les lampes abandonnées fument encore et une odeur de soufre a remplacé celle du métal. Les mineurs sont coincés au fond de la galerie. Entre eux et les secours, la démoniste Malva et ses diablotins.","Runar and Bardin go down the steps cut by the last mining crews. Abandoned lamps are still smoking, and a smell of sulfur has replaced the smell of metal. The miners are trapped at the bottom of the tunnel. Between them and their rescuers stand the warlock Malva and her imps."), pitch:L("Repoussez les premiers démons et sauvez les mineurs pris au piège.","Drive back the first demons and save the trapped miners."), reward:{gems:100}, trophy:"tr_hist_nains_1", title:L("Les galeries nouvelles","The New Tunnels"), foe:"de_malva",
+src/game/faction-stories.ts:86: before:[line('de_malva',L("Vos mineurs ont ouvert une porte. Mes diablotins adorent les portes ouvertes.","Your miners opened a door. My imps love open doors.")),line(D,L("Ils sont coincés derrière toi. Laisse-nous les sortir de là.","They are trapped behind you. Let us get them out.")),line('de_malva',L("Et renoncer à cette jolie galerie ? Elle mène tout droit à vos greniers.","And give up this lovely tunnel? It leads straight to your granaries.")),line(D,L("Nos greniers sont vides. Il n’y a même plus de quoi nourrir une souris.","Our granaries are empty. There is not even enough to feed a mouse.")),line('de_malva',L("Alors mes diablotins mangeront la souris !","Then my imps will eat the mouse!"))], win:line('de_malva',L("Prenez vos mineurs. Il y a bien d’autres passages.","Take your miners. There are plenty of other ways in.")), lose:line('de_malva',L("Une galerie de plus pour mes petits !","One more tunnel for my little ones!")), scene:narration("hist_nains_scene1",L("Runar et Bardin ramènent les mineurs à la surface. Sous les décombres, Runar, graveur de runes, remarque une pierre ancienne couverte de signes. Quelqu’un les a effacés à coups de marteau.","Runar and Bardin bring the miners back up. Under the rubble, Runar, a rune carver, notices an ancient stone covered in signs. Someone has hammered them away.")) },
+src/game/faction-stories.ts:87: { id:"hist_nains_2", tale:L("Les démons montent dans la cité et les familles naines doivent fuir. La seule route passe par les grottes chaudes des Sauriens, qui ont eux aussi été chassés de chez eux par les flammes. Dans la vapeur, Sssak, chasseur de venin, barre le passage.","The demons are climbing into the city and the dwarven families must flee. The only road runs through the warm caves of the Saurians, who were also driven from their homes by the flames. In the steam, Sssak, the venom hunter, blocks the way."), pitch:L("Ouvrez une route aux familles naines à travers les grottes des Sauriens.","Open a road for the dwarven families through the Saurian caves."), reward:{pack:true}, trophy:"tr_hist_nains_2", title:L("Les grottes chaudes","The Warm Caves"), foe:"sa_sssak",
+src/game/faction-stories.ts:88: before:[line('sa_sssak',L("Vos pioches ont réveillé ce feu et chassé les miens de leurs grottes. Vous ne passerez pas.","Your picks woke this fire and drove my people from their caves. You will not pass.")),line(D,L("Nos familles fuient les mêmes flammes que les vôtres. Laisse-les traverser.","Our families are fleeing the same flames as yours. Let them through.")),line('sa_sssak',L("Les miennes ont perdu leurs nids. Qui leur ouvrira un chemin, à elles ?","Mine have lost their nests. Who will open a road for them?")),line(D,L("Nous partagerons la route. Mais nous ne pouvons pas rester ici.","We will share the road. But we cannot stay here.")),line('sa_sssak',L("Alors avance, et voyons si ton marteau résiste au venin.","Then come forward, and let us see if your hammer can stand the venom."))], win:line('sa_sssak',L("Je laisse passer vos petits. Les miens viennent avec eux.","I will let your little ones through. Mine are coming with them.")), lose:line('sa_sssak',L("Les miens trouveront un refuge avant les vôtres.","My people will find shelter before yours.")), scene:narration("hist_nains_scene2",L("Nains et Sauriens s’enfuient ensemble par un étroit passage. Hrolf, le guerrier, couvre leur retraite. Derrière eux, la chaleur fend la roche et toute la cité tremble.","Dwarves and Saurians escape together through a narrow passage. Hrolf, the warrior, covers their retreat. Behind them, the heat splits the rock and the whole city shakes.")) },
+src/game/faction-stories.ts:89: { id:"hist_nains_3", tale:L("Les forges du clan sont reliées au reste de la cité par un seul pont de pierre. Si les démons le prennent, la cité sera coupée en deux. Sur le pont, les forgerons empilent des lingots pour se faire un rempart. En face, le seigneur démon Azrak s’avance.","The clan’s forges are linked to the rest of the city by a single stone bridge. If the demons take it, the city will be cut in two. On the bridge, the smiths stack ingots to make a wall. Across from them, the demon lord Azrak steps forward."), pitch:L("Défendez le pont des forges avant que la cité soit coupée en deux.","Defend the forge bridge before the city is cut in two."), reward:{gems:100,card:'na_marteau_braise'}, trophy:"tr_hist_nains_3", title:L("Le pont des forges","The Forge Bridge"), foe:"de_azrak",
+src/game/faction-stories.ts:90: before:[line('de_azrak',L("Vos forges sont belles. Je vais les prendre pour les miens.","Your forges are beautiful. I am taking them for my people.")),line('na_durgan',L("Elles nourrissent le clan depuis des siècles. Tu n’en auras pas une enclume.","They have fed the clan for centuries. You will not get a single anvil.")),line('de_azrak',L("La chose qui dort en bas s’éveille. Même mes flammes la craignent.","The thing sleeping below is waking up. Even my flames fear it.")),line(D,L("Alors aide-nous à refermer le passage.","Then help us close the passage.")),line('de_azrak',L("Je préfère régner sur ce qui restera de vous.","I would rather rule over whatever is left of you."))], win:line('de_azrak',L("Gardez vos forges. Les profondeurs vous les reprendront bientôt.","Keep your forges. The depths will take them back soon enough.")), lose:line('de_azrak',L("Ces enclumes sont à moi, maintenant.","These anvils are mine now.")), scene:narration("hist_nains_scene3",L("Le pont tient, mais des forgerons restent en arrière pour ralentir les démons. Runar assemble les morceaux de la pierre effacée : c’était un sceau, posé par les ancêtres pour garder quelque chose enfermé. Pour comprendre, il lui faut le registre des premières mines.","The bridge holds, but some smiths stay behind to slow the demons. Runar fits the pieces of the scratched-out stone together: it was a seal, laid by the ancestors to keep something locked away. To understand it, he needs the register of the first mines.")) },
+src/game/faction-stories.ts:91: { id:"hist_nains_4", tale:L("Runar emporte la pierre du sceau et prend la route des anciennes galeries avec Hrolf. Les archives des premières mines y sont enfouies, mais les Sauriens chassés de leurs grottes s’y sont réfugiés avec leurs œufs. Leur chamane, Ixa, refuse de laisser entrer d’autres Nains.","Runar takes the seal stone and heads for the old tunnels with Hrolf. The archives of the first mines are buried there, but the Saurians driven from their caves have taken refuge there with their eggs. Their shaman, Ixa, refuses to let any more dwarves in."), pitch:L("Retrouvez les archives des premières mines avant que les galeries s’effondrent.","Find the archives of the first mines before the tunnels collapse."), reward:{pack:true}, trophy:"tr_hist_nains_4", title:L("Les archives enfouies","The Buried Archives"), foe:"sa_ixa",
+src/game/faction-stories.ts:92: before:[line('sa_ixa',L("Votre roi nous a pris nos grottes. Je ne vous laisserai pas nos derniers abris.","Your king took our caves. I will not give you our last shelters.")),line(D,L("Les archives disent peut-être comment arrêter ces flammes.","The archives may tell us how to stop these flames.")),line('sa_ixa',L("Vos promesses n’ont pas protégé nos œufs.","Your promises did not protect our eggs.")),line(D,L("Ni nos enfants. Si nous échouons, le feu montera jusqu’au monde d’en haut.","Nor our children. If we fail, the fire will climb to the world above.")),line('sa_ixa',L("Alors montrez-moi que vous êtes capables de protéger quelqu’un.","Then show me you are able to protect someone."))], win:line('sa_ixa',L("Je vous mène aux archives. Ensuite, vous écouterez ce que les miens ont perdu.","I will take you to the archives. Then you will listen to what my people have lost.")), lose:line('sa_ixa',L("Mes petits ne risqueront pas leur vie pour vos secrets.","My little ones will not risk their lives for your secrets.")), scene:narration("hist_nains_scene4",L("Les registres disent la vérité : le Haut-roi Durgan a fait briser le sceau des ancêtres pour atteindre un filon d’or et acheter du grain au clan. Devant Bardin, il avoue tout. Runar sait regraver le sceau, mais quelqu’un devra retenir la Chose pendant qu’il travaille.","The records tell the truth: High King Durgan had the ancestors’ seal broken to reach a vein of gold and buy grain for the clan. Before Bardin, he confesses everything. Runar knows how to carve the seal again, but someone will have to hold the Thing back while he works.")) },
+src/game/faction-stories.ts:93: { id:"hist_nains_5", tale:L("Graveurs, guerriers et Sauriens descendent ensemble jusqu’à la brèche. Durgan marche parmi eux, en silence, la couronne sur la tête. Au fond, la roche s’ouvre sur un œil immense : Tharok, la Chose sous la montagne, qui remonte vers le monde.","Carvers, warriors and Saurians go down to the breach together. Durgan walks among them in silence, his crown on his head. At the bottom, the rock opens onto an enormous eye: Tharok, the Thing Beneath the Mountain, rising toward the world."), pitch:L("Descendez jusqu’au foyer des flammes et refermez la brèche.","Go down to the heart of the flames and close the breach."), reward:{gems:100,card:'na_rempart_profondeurs',title:true}, trophy:"tr_hist_nains_5", title:L("Sous la montagne","Beneath the Mountain"), foe:"de_tharok", heart:15, mana:1,
+src/game/faction-stories.ts:97: intro:[narration("hist_nains_intro1",L("Les filons s’épuisent sous la montagne et les greniers du clan se vident. Les repas sont de plus en plus maigres, et même les forges commencent à se taire.","The veins are running dry beneath the mountain and the clan’s granaries are emptying. Meals are getting thinner, and even the forges are starting to fall silent.")),narration("hist_nains_intro2",L("Le Haut-roi Durgan ordonne de creuser plus profond que jamais. Les mineurs espèrent trouver de quoi acheter du grain avant l’hiver.","High King Durgan orders his people to dig deeper than ever before. The miners hope to find enough to buy grain before winter.")),narration("hist_nains_intro3",L("Mais au fond des nouvelles galeries, la roche s’ouvre et des démons en sortent. Les flammes chassent aussi les Sauriens de leurs grottes, et ils accusent les Nains. Runar, graveur de runes, descend avec le maître de forge Bardin pour sauver les mineurs.","But at the bottom of the new tunnels, the rock splits open and demons pour out. The flames also drive the Saurians from their caves, and they blame the dwarves. Runar, a rune carver, goes down with the forge master Bardin to save the miners."))],
+src/game/faction-stories.ts:98: epilogue:[narration("hist_nains_epilogue",L("Durgan retient Tharok dans la brèche pendant que Runar regrave le sceau. Il reste de l’autre côté quand la pierre se referme : le roi donne sa vie pour réparer sa faute.","Durgan holds Tharok in the breach while Runar carves the seal again. He stays on the other side when the stone closes: the king gives his life to make up for his mistake.")),narration("hist_nains_epilogue",L("Bardin fait graver la vérité sur la porte de la cité. Les Nains rendent leurs grottes aux Sauriens et partagent leurs réserves. Ensemble, ils rouvrent les routes vers le monde d’en haut.","Bardin has the truth carved on the city gate. The dwarves give the Saurians back their caves and share their stores. Together, they reopen the roads to the world above.")),narration("hist_nains_epilogue",L("Au premier repas commun, Hrolf réclame une plus grosse portion. Ixa lui tend une cuillère si petite que toute la table éclate de rire.","At the first shared meal, Hrolf asks for a bigger helping. Ixa hands him a spoon so tiny that the whole table bursts out laughing."))] };
+src/game/faction-stories.ts:107:// une illustration par page d'épilogue : hist_<faction>_epilogue, puis _epilogue2, _epilogue3
+src/game/opponent.ts:45:      `<button class="h" data-h="${h.id}" title="${h.name} · ${h.power.name}"><img src="art/avatar_${h.id}.webp" alt=""${h.id === 'na_runa' ? ` onerror="this.onerror=null;this.src='art/heros_na_runa.webp'"` : h.id === 'el_aelune' ? ` onerror="this.onerror=null;this.src='art/heros_el_aelune.webp'"` : h.id === 'sq_general' ? ` onerror="this.onerror=null;this.src='art/heros_sq_general.webp'"` : h.id === 'h_varn_repenti' ? ` onerror="this.onerror=null;this.src='art/heros_h_brandon.webp'"` : h.id === 'o_chamane_cendres' ? ` onerror="this.onerror=null;this.src='art/heros_o_zog.webp'"` : ''}><span>${h.name}</span></button>`).join('')}</div></div>`).join('')}</div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
+src/game/scenes/Menu.ts:33:  { icons: ['avatar_h_aube', 'avatar_o_grok'], title: L('Les héros', 'Heroes'),
+src/game/scenes/Menu.ts:293:    const av = this.add.image(W / 2, ay, 'avatar_h_aube').setDisplaySize(ad, ad);   // médaillon rond déjà bordé d'or
+src/game/scenes/Heroes.ts:12:/** Fenêtre de chaque cadre de portrait (fractions de l'image : gauche, haut, droite, bas), mesurée sur art/web/cadre_heros_*. */
+src/game/scenes/Heroes.ts:16:  // nouvelles factions : cadres dessinés (planche cadres-heros-02), fenêtre mesurée sur art/web/cadre_heros_*
+src/game/scenes/Heroes.ts:22:  preload() { loadLazy(this, FACTION_IDS.map((f) => `cadre_heros_${f}`)); }   // téléphone : chargés ici seulement
+src/game/scenes/Heroes.ts:122:/** Portrait du héros dans le cadre ornementé de sa faction (cadre_heros_*), centré en (x, y) ; fw : largeur du cadre.
+src/game/scenes/Heroes.ts:125:  const key = `cadre_heros_${h.faction}`;
+src/game/scenes/Heroes.ts:126:  if (!s.textures.exists(key)) return [s.add.image(x, y, `heros_${h.id}`).setDisplaySize(fw * 0.85, fw * 0.85)];
+src/game/scenes/Heroes.ts:132:  const p = s.add.image(wx, wy, `heros_${h.id}`).setDisplaySize(side, side);
+src/game/scenes/Challenges.ts:102:    const por = (id: string, x: number, y: number, ps: number) => this.add.image(x, y, this.textures.exists(`avatar_${id}`) ? `avatar_${id}` : `heros_${id}`).setDisplaySize(ps, ps);
+src/game/scenes/Boot.ts:39:const DECOR = [...FACTIONS.map((f) => `pack_${f.id}`), 'pack_mystere', 'pack_cadeau', 'gemme_verte', 'gemmes_tas', 'tampon_vaincu', 'i_cadeau', 'mode_solo', 'mode_campagne', 'couv_camp1', 'couv_camp2', 'mode_multi', 'mode_defi', 'i_vaincu', 'i_verrou', 'i_recompense', 'carte_humains', 'carte_humains_l', 'carte_orcs', 'carte_orcs_l', 'carte_squelettes', 'carte_squelettes_l', 'carte_elfes', 'carte_elfes_l', 'carte_nains', 'carte_nains_l', 'carte_demons', 'carte_demons_l', 'histoire_ciel', 'histoire_lettres', 'histoire_guerre', 'histoire_fils', 'histoire_ombre', 'histoire_aube', 'indice_lettre', 'indice_fil', 'indice_bocal', 'scene_h_aube', 'scene_h_brandon', 'scene_h_fleche', 'scene_o_grok', 'scene_o_zog', 'scene_o_vipere', 'scene_sq_mortifer', 'scene_sq_ombrelle', 'scene_sq_osric', 'scene_el_sylwen', 'scene_el_faelar', 'scene_el_ilyra', 'scene_na_durgan', 'scene_na_brunhilde', 'scene_na_helga', 'scene_de_malva', 'scene_de_azrak', 'scene_de_vesper', 'royaume_humains', 'royaume_orcs', 'royaume_squelettes', 'royaume_elfes', 'royaume_nains', 'royaume_demons', 'histoire_tour', 'histoire_fete', 'histoire_champion', 'cadre_vide', 'fond_campagne', 'fond_campagne_l', 'fond_eclipse', 'fond_eclipse_l', 'i_chronique', 'i_soleil_noir', 'medaille_champion', 'i_combat', 'i_parchemin', 'i_etoile', 'fond_menu', 'plateau_jour', 'plateau_nuit', 'fond_menu_l', 'plateau_jour_l', 'plateau_nuit_l', 'logo', 'fin_coupe', 'fin_crane', 'fx_lune', 'fx_soleil', 'fx_brume_a', 'fx_brume_b', 'fx_eclair', 'fx_eclair_b', 'fx_orage', 'fx_nuage', 'fx_chariot', 'fx_eclipse', 'fx_rayon', 'fx_flamme', 'fx_cavalier', 'fx_piece', 'fx_bourse', 'royaume_humains_2', 'royaume_humains_3', 'eveil_h_aube', 'indice_h_aube', 'chap_h_aube_1', 'chap_h_aube_2', 'eveil_h_brandon', 'chap_h_brandon_1', 'chap_h_brandon_2', 'eveil_h_fleche', 'chap_h_fleche_1', 'chap_h_fleche_2', 'libre_humains', 'royaume_orcs_2', 'royaume_orcs_3', 'eveil_o_grok', 'indice_o_grok', 'chap_o_grok_1', 'chap_o_grok_2', 'eveil_o_zog', 'indice_o_zog', 'chap_o_zog_1', 'chap_o_zog_2', 'eveil_o_vipere', 'indice_o_vipere', 'chap_o_vipere_1', 'chap_o_vipere_2', 'libre_orcs', 'royaume_squelettes_2', 'royaume_squelettes_3', 'eveil_sq_mortifer', 'indice_sq_mortifer', 'chap_sq_mortifer_1', 'chap_sq_mortifer_2', 'eveil_sq_ombrelle', 'chap_sq_ombrelle_1', 'chap_sq_ombrelle_2', 'eveil_sq_osric', 'indice_sq_osric', 'chap_sq_osric_1', 'chap_sq_osric_2', 'libre_squelettes', 'royaume_elfes_2', 'royaume_elfes_3', 'eveil_el_sylwen', 'indice_el_sylwen', 'chap_el_sylwen_1', 'chap_el_sylwen_2', 'eveil_el_faelar', 'indice_el_faelar', 'chap_el_faelar_1', 'chap_el_faelar_2', 'eveil_el_ilyra', 'indice_el_ilyra', 'chap_el_ilyra_1', 'chap_el_ilyra_2', 'libre_elfes', 'royaume_nains_2', 'royaume_nains_3', 'eveil_na_durgan', 'indice_na_durgan', 'chap_na_durgan_1', 'chap_na_durgan_2', 'eveil_na_brunhilde', 'indice_na_brunhilde', 'chap_na_brunhilde_1', 'chap_na_brunhilde_2', 'eveil_na_helga', 'indice_na_helga', 'chap_na_helga_1', 'chap_na_helga_2', 'libre_nains', 'royaume_demons_2', 'royaume_demons_3', 'eveil_de_malva', 'indice_de_malva', 'chap_de_malva_1', 'chap_de_malva_2', 'eveil_de_azrak', 'indice_de_azrak', 'chap_de_azrak_1', 'chap_de_azrak_2', 'eveil_de_vesper', 'indice_de_vesper', 'chap_de_vesper_1', 'chap_de_vesper_2', 'libre_demons', 'nav_boutique', 'nav_collection', 'nav_classement', 'nav_historique', 'nav_regles', 'nav_tutoriel', 'nav_quetes', 'i_sac_gemmes', 'nav_installer', 'cadre_heros_humains', 'cadre_heros_orcs', 'cadre_heros_squelettes', 'cadre_heros_elfes', 'cadre_heros_nains', 'cadre_heros_demons', 'cadre_heros_fees', 'cadre_heros_sauriens', 'cadre_heros_pirates', 'cadre_heros_dragons', 'nav_profil', 'i_haut_fait', 'fond_profil', 'fond_profil_l', 'med_bronze', 'med_argent', 'med_or', 'med_verrou', ...BADGE_ART, ...TROPHY_ART, ...CAMP2];
+src/game/scenes/Boot.ts:69:export const STORY_KEYS = () => [...DECOR.filter((k) => STORY.test(k)), ...allStories().flatMap(s => [...['intro1', 'intro2', 'intro3', 'scene1', 'scene2', 'scene3', 'scene4', 'epilogue', 'epilogue2', 'epilogue3', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5'].map(k => `hist_${s.faction}_${k}`), `couv_hist_${s.faction}`])];
+src/game/scenes/Boot.ts:130:      if (/^(heros|avatar)_h_paladin$/.test(file.key) && !file.url.includes('heros_h_aube.webp')) { this.load.image(file.key, 'heros_h_aube.webp'); return; }
+src/game/scenes/Boot.ts:131:      if (/^(heros|avatar)_o_chamane_cendres$/.test(file.key) && !file.url.includes('heros_o_zog.webp')) { this.load.image(file.key, 'heros_o_zog.webp'); return; }
+src/game/scenes/Boot.ts:132:      if ((file.key === 'heros_h_varn_repenti' || file.key === 'avatar_h_varn_repenti') && !file.url.includes('heros_h_brandon.webp')) { this.load.image(file.key, file.url.includes('heros_h_varn.webp') ? 'heros_h_brandon.webp' : 'heros_h_varn.webp'); return; }
+src/game/scenes/Boot.ts:133:      if ((file.key === 'heros_h_varn' || file.key === 'avatar_h_varn') && !file.url.includes('heros_h_brandon.webp')) this.load.image(file.key, 'heros_h_brandon.webp');
+src/game/scenes/Boot.ts:135:    this.load.image('heros_de_tharok', 'heros_de_tharok.webp');
+src/game/scenes/Boot.ts:136:    this.load.image('avatar_de_tharok', 'heros_de_tharok.webp');
+src/game/scenes/Boot.ts:137:    this.load.image('heros_dr_zyrathiel', 'heros_dr_zyrathiel.webp');
+src/game/scenes/Boot.ts:138:    this.load.image('avatar_dr_zyrathiel', 'heros_dr_zyrathiel.webp');
+src/game/scenes/Boot.ts:139:    this.load.image('heros_h_archimage', 'heros_h_archimage.webp');
+src/game/scenes/Boot.ts:140:    this.load.image('avatar_h_archimage', 'heros_h_archimage.webp');
+src/game/scenes/Boot.ts:141:    this.load.image('heros_h_paladin', 'heros_h_paladin.webp');
+src/game/scenes/Boot.ts:142:    this.load.image('avatar_h_paladin', 'heros_h_paladin.webp');
+src/game/scenes/Boot.ts:143:    this.load.image('heros_h_varn', 'heros_h_varn.webp');
+src/game/scenes/Boot.ts:144:    this.load.image('avatar_h_varn', 'heros_h_varn.webp');
+src/game/scenes/Boot.ts:145:    this.load.image('heros_h_marechal_cendre', 'heros_h_marechal_cendre.webp');
+src/game/scenes/Boot.ts:146:    this.load.image('avatar_h_marechal_cendre', 'avatar_h_marechal_cendre.webp');
+src/game/scenes/Boot.ts:147:    this.load.image('heros_sa_leviathan', 'heros_sa_leviathan.webp');
+src/game/scenes/Boot.ts:148:    this.load.image('avatar_sa_leviathan', 'avatar_sa_leviathan.webp');
+src/game/scenes/Boot.ts:150:    const HEROS_FILE: Record<string, string> = { h_varn_repenti: 'heros_h_varn' };
+src/game/scenes/Boot.ts:151:    const AVATAR_FILE: Record<string, string> = { na_runa: 'heros_na_runa', de_sorya: 'heros_de_sorya', el_aelune: 'heros_el_aelune', sq_general: 'heros_sq_general', h_varn_repenti: 'heros_h_varn', o_chamane_cendres: 'heros_o_chamane_cendres' };
+src/game/scenes/Boot.ts:152:    for (const h of [...HEROES, ...HIDDEN_HEROES, BOSS, BOSS2]) { this.load.image(`heros_${h.id}`, `${HEROS_FILE[h.id] ?? `heros_${h.id}`}.webp`); this.load.image(`avatar_${h.id}`, `${AVATAR_FILE[h.id] ?? `avatar_${h.id}`}.webp`); }
+src/game/scenes/Play.ts:578:    const av = this.add.image(-bw / 2 + 80, -bh / 2 + (LAND ? 62 : 10), 'avatar_h_aube').setDisplaySize(136, 136);   // ordinateur : sous le bouton retour
+src/game/scenes/Play.ts:1398:      const medal = this.add.image(0, 0, `avatar_${hero.id}`).setDisplaySize(AD, AD);
+src/game/scenes/Play.ts:1468:    loadLazy(this, [...fs.flatMap((f) => PlayScene.EMOTES.map((e) => `emote_${f}_${e.id}`)), ...fs.map((f) => `cadre_heros_${f}`)]);   // cadres de portrait : fiche du pouvoir
+src/game/dialogue.ts:98:      const key = scene.textures.exists(`avatar_${ln.who}`) ? `avatar_${ln.who}` : `heros_${ln.who}`;
+src/game/scenes/Campaign.ts:71:    const keys = this.stories ? ['intro1', 'intro2', 'intro3', 'scene1', 'scene2', 'scene3', 'scene4', 'epilogue', 'epilogue2', 'epilogue3', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5'].map(k => `hist_${this.storyFaction}_${k}`) : [];
+src/game/scenes/Campaign.ts:72:    if (!this.stories && this.camp) keys.push(...STORY_KEYS().filter(k => !k.startsWith('hist_') && !k.startsWith('couv_hist_')));
+src/game/scenes/Campaign.ts:73:    keys.push(...allStories().map(s => `couv_hist_${s.faction}`));
+src/game/scenes/Campaign.ts:77:    if (this.stories) for (const c of STORIES[this.storyFaction]?.chapters ?? []) for (const k of [`avatar_${c.foe}`, `heros_${c.foe}`]) if (!this.textures.exists(k) && !/^(avatar|heros)_(h_varn_repenti|o_chamane_cendres)$/.test(k)) this.load.image(k, `${k}.webp${v ? `?v=${v}` : ''}`);
+src/game/scenes/Campaign.ts:78:    if (this.stories) loadLazy(this, [`cadre_heros_${this.storyFaction}`]);
+src/game/scenes/Campaign.ts:79:    loadLazy(this, [...FACTIONS.flatMap((f) => [`carte_${f.id}`, `faction_${f.id}`]), 'fond_campagne', 'fond_eclipse', 'couv_camp1', 'couv_camp2', ...allStories().map(s => `couv_hist_${s.faction}`)]);   // téléphone
+src/game/scenes/Campaign.ts:169:      entries.push({ title: story.title, img: [`couv_hist_${story.faction}`, `hist_${story.faction}_intro1`].find((k) => this.textures.exists(k)) ?? 'mode_campagne', fy: 0.4,
+src/game/scenes/Campaign.ts:293:    const bgKey = [`couv_hist_${f}`, `hist_${f}_intro1`, 'fond_menu'].find((k) => this.textures.exists(k))!;
+src/game/scenes/Campaign.ts:320:          const pic = picture(lines[0]?.img ?? `hist_${f}_intro1`, A, A.h * 0.62); L0.push(...pic.objs);
+src/game/scenes/Campaign.ts:338:          const own = `hist_${f}_ch${i + 1}`, key = this.textures.exists(own) ? own : i < 4 ? `hist_${f}_scene${i + 1}` : `couv_hist_${f}`;
+src/game/scenes/Campaign.ts:357:          R0.push(this.add.image(B.x + ps / 2, y + ps / 2, this.textures.exists(`avatar_${c.foe}`) ? `avatar_${c.foe}` : `heros_${c.foe}`).setDisplaySize(ps, ps));
+src/game/scenes/Campaign.ts:453:        const scene = c.scene, key = [scene?.img, `hist_${f}_scene${i + 1}`, `hist_${f}_ch${i + 1}`].find((k) => k && this.textures.exists(k)) ?? `couv_hist_${f}`;
+src/game/scenes/Campaign.ts:520:    const avatar = this.textures.exists(`avatar_${hero.id}`) ? `avatar_${hero.id}` : `heros_${hero.id}`;
+src/game/scenes/Campaign.ts:613:      const av = this.add.image(ax, ay, this.textures.exists(`avatar_${o.hero}`) ? `avatar_${o.hero}` : `heros_${o.hero}`).setDisplaySize(as, as);
+src/game/scenes/Campaign.ts:689:    const por = this.add.image(0, 0, this.textures.exists(`avatar_${foe.hero}`) ? `avatar_${foe.hero}` : `heros_${foe.hero}`).setDisplaySize(ps, ps);
+src/game/scenes/Campaign.ts:743:    const por = this.add.image(px, py, this.textures.exists(`avatar_${BOSS.id}`) ? `avatar_${BOSS.id}` : `heros_${BOSS.id}`).setDisplaySize(ps, ps);
+src/game/scenes/Campaign.ts:786:    const por = this.add.image(cx, y0 + ps / 2, `heros_${foe.hero}`).setDisplaySize(ps, ps);
+
+exec
+/bin/bash -lc "ls art/web | grep -E 'pirates|pi_malo|sa_leviathan|fend_maree|dragons|dr_braise|premiere_eclosion|forge_eternelle'" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 19ms:
+art/planches/emotes-dragons.json
+art/planches/emotes-dragons.png
+art/planches/histoire-pirates-2.json
+art/planches/histoire-pirates-2.png
+art/planches/histoire-pirates.json
+art/planches/histoire-pirates.png
+art/prompts/art-hist-dragons.txt
+art/prompts/camp2-carte-dragons.txt
+art/prompts/emotes-dragons.txt
+
+ succeeded in 15ms:
+# Illustrations des histoires Fées, Sauriens et Dragons
+
+## Fées — produites
+
+- Couverture entière `couv_hist_fees` et `couv_hist_fees_vignette` ; source et manifeste 1×1 : `art/planches/couv-hist-fees.{png,json}`, prompt `art/prompts/couv-hist-fees.txt`. La vignette provient de la couverture entière.
+- Prologue : `hist_fees_intro1`, `hist_fees_intro2`, `hist_fees_intro3`.
+- Scènes d'ouverture des combats : `hist_fees_ch1`, `hist_fees_ch2`, `hist_fees_ch3`, `hist_fees_ch4`, `hist_fees_ch5`.
+- Après-victoires : `hist_fees_scene1`, `hist_fees_scene2`, `hist_fees_scene3`, `hist_fees_scene4` ; épilogue : `hist_fees_epilogue`.
+- Lieux : `hist_fees_lieu1`, `hist_fees_lieu2`, `hist_fees_lieu3`.
+- Trophées : `tr_hist_fees_1`, `tr_hist_fees_2`, `tr_hist_fees_3`, `tr_hist_fees_4`, `tr_hist_fees_5`, `tr_hist_fees_reserve`.
+- Portraits et avatars : `heros_fe_brume`, `avatar_fe_brume`, `heros_sq_fossoyeur`, `avatar_sq_fossoyeur`.
+- Carte pleine image : `fe_couronne_mortelle`, source `art/planches/fullart-histoire-fees.{png,json}`, prompt `art/prompts/fullart-histoire-fees.txt`.
+
+Sources et manifests des planches : `art/planches/histoire-fees-elements`, `histoire-fees-lieux`, `histoire-fees-narration`, `histoire-fees-chapitres`, `histoire-fees-reprises` et `histoire-fees-trophees` (extensions `.png` et `.json`). Descriptions dans `art/prompts/histoire-fees-planches.txt`. Sorties PNG dans `art/decor`, `art/heros`, `art/fees` et sorties WebP dans `art/web`. Les découpes ont été examinées visuellement ; trois cases ont été reprises pour corriger la confrontation et éviter des marques ressemblant à de l'écriture. La compilation locale a réussi et les 29 fichiers attendus sont présents dans `art/web` et `dist/art`.
+
+`story-format.ts` affecte les trois paragraphes d'épilogue à la même clé `hist_fees_epilogue` : une seule illustration est utilisée. `Boot.ts` et `Campaign.ts` demandent aussi les clés `epilogue2` et `epilogue3` de façon générique, mais le récit Fées ne les référence pas.
+
+## Sauriens — produites
+
+- Couverture entière `couv_hist_sauriens` et vignette `couv_hist_sauriens_vignette` : `art/planches/couv-hist-sauriens.{png,json}`, prompt `art/prompts/couv-hist-sauriens.txt`.
+- Prologue : `hist_sauriens_intro1`, `hist_sauriens_intro2`, `hist_sauriens_intro3`.
+- Ouvertures des combats : `hist_sauriens_ch1`, `hist_sauriens_ch2`, `hist_sauriens_ch3`, `hist_sauriens_ch4`, `hist_sauriens_ch5`.
+- Après-victoires : `hist_sauriens_scene1`, `hist_sauriens_scene2`, `hist_sauriens_scene3`, `hist_sauriens_scene4` ; épilogue : `hist_sauriens_epilogue`.
+- Lieux : `hist_sauriens_lieu1`, `hist_sauriens_lieu2`, `hist_sauriens_lieu3`.
+- Trophées : `tr_hist_sauriens_1`, `tr_hist_sauriens_2`, `tr_hist_sauriens_3`, `tr_hist_sauriens_4`, `tr_hist_sauriens_5`, `tr_hist_sauriens_reserve`.
+- Portraits et avatars : `heros_sa_tlaxi`, `avatar_sa_tlaxi`, `heros_sa_tzalok`, `avatar_sa_tzalok`.
+- Cartes : `sa_coeur_tzalok`, `sa_colere_tzalok`, sources `art/planches/fullart-histoire-sauriens-{coeur,colere}.{png,json}`, prompt `art/prompts/fullart-histoire-sauriens.txt`.
+
+Sources et manifestes : `art/planches/histoire-sauriens-narration`, `histoire-sauriens-reprises`, `histoire-sauriens-lieux`, `histoire-sauriens-chapitres`, `histoire-sauriens-combats-reprises`, `histoire-sauriens-grok`, `histoire-sauriens-trophees` et `histoire-sauriens-trophees-reprises` (extensions `.png` et `.json`). Portraits : `art/planches/heros-hist-sauriens-{tlaxi,tzalok}.{png,json}`. Descriptions des planches : `art/prompts/histoire-sauriens-planches.txt`.
+
+Les trois paragraphes d'épilogue utilisent la même clé `hist_sauriens_epilogue`. Les cases écartées lors des reprises restent dans les planches sources mais ne figurent pas dans les manifestes.
+
+## Dragons — non traités dans cette reprise
+
+Leurs images restent à produire.
+
+ succeeded in 17ms:
+UNE seule couverture paysage 3:2 « Le Trésor du Léviathan », sans bordure. Style exact du jeu Crépuscule tel que montré par les références : cartoon comique de jeu mobile casual, personnages aux grosses têtes et grands yeux expressifs, grosses mains et bottes, silhouettes ramassées, formes rondes, contours sombres épais, couleurs vives et saturées, rendu peint détaillé, volumes et ombrage doux. Ombres violettes, lumière ambrée de fin de journée, reflets turquoise des îles. Jamais réaliste, jamais en aplats, jamais en concept art générique. Aucun texte, logo, chiffre, bulle ou symbole religieux réel. Le capitaine Barbe-Grise est exactement l’homme du portrait de référence : grosse barbe gris argent à deux tresses épaisses cerclées d’or, tricorne noir à bord doré et plume rouge, manteau de capitaine bleu nuit à galons dorés et parements rouges. Équipage exclusivement composé de pirates hommes, avec des silhouettes et tenues variées. Le Léviathan est un énorme serpent marin cartoon, écailles bleu pétrole, large tête à nageoires et cornes de corail courts, grands yeux turquoise et un énorme croc nacré veinuré de turquoise. Une bête, aucune figure humanoïde. Vue large depuis la mer, galion du capitaine Barbe-Grise vu de trois quarts entre des îlots tropicaux et la gueule géante de la bête qui monte des vagues, ciel violet et gerbes d’eau turquoise. Barbe-Grise minuscule sur sa proue pour donner l’échelle. Le navire et le regard de la bête lisibles dans la bande centrale pour recadrage en vignette large. L’image de couverture jointe définit le cadrage et la finition, aucune forteresse ni paysage infernal à reproduire.
+
+Références : art/planches/couv-hist-demons.png, art/heros/heros_pi_barbe_grise.png, art/decor/src/carte_pirates_l.png.
+
+ succeeded in 5ms:
+avatar_pi_malo.webp
+avatar_sa_leviathan.webp
+cadre_heros_dragons.webp
+cadre_heros_pirates.webp
+carte_dragons.webp
+carte_dragons_l.webp
+carte_pirates.webp
+carte_pirates_l.webp
+couv_hist_pirates.webp
+couv_hist_pirates_vignette.webp
+cur_dragons.webp
+cur_pirates.webp
+dr_mere_des_dragons.webp
+dr_reine_dragons.webp
+emote_dragons_attends.webp
+emote_dragons_bravo.webp
+emote_dragons_grr.webp
+emote_dragons_hein.webp
+emote_dragons_merci.webp
+emote_dragons_oups.webp
+emote_dragons_salut.webp
+emote_dragons_wow.webp
+emote_pirates_attends.webp
+emote_pirates_bravo.webp
+emote_pirates_grr.webp
+emote_pirates_hein.webp
+emote_pirates_merci.webp
+emote_pirates_oups.webp
+emote_pirates_salut.webp
+emote_pirates_wow.webp
+faction_dragons.webp
+faction_pirates.webp
+heros_pi_malo.webp
+heros_sa_leviathan.webp
+hist_pirates_ch1.webp
+hist_pirates_ch2.webp
+hist_pirates_ch3.webp
+hist_pirates_ch4.webp
+hist_pirates_ch5.webp
+hist_pirates_epilogue.webp
+hist_pirates_epilogue2.webp
+hist_pirates_epilogue3.webp
+hist_pirates_intro1.webp
+hist_pirates_intro2.webp
+hist_pirates_intro3.webp
+hist_pirates_lieu1.webp
+hist_pirates_lieu2.webp
+hist_pirates_lieu3.webp
+hist_pirates_scene1.webp
+hist_pirates_scene2.webp
+hist_pirates_scene3.webp
+hist_pirates_scene4.webp
+i_embleme_dragons.webp
+i_embleme_pirates.webp
+libre_dragons.webp
+libre_pirates.webp
+na_tueuse_dragons.webp
+pack_dragons.webp
+pack_pirates.webp
+pi_fend_maree.webp
+royaume_dragons.webp
+royaume_dragons_2.webp
+royaume_dragons_3.webp
+royaume_pirates.webp
+royaume_pirates_2.webp
+royaume_pirates_3.webp
+sa_leviathan_marees.webp
+tapis_dragons.webp
+tapis_pirates.webp
+tr_hist_pirates_1.webp
+tr_hist_pirates_2.webp
+tr_hist_pirates_3.webp
+tr_hist_pirates_4.webp
+tr_hist_pirates_5.webp
+tr_hist_pirates_reserve.webp
+
+exec
+/bin/bash -lc 'cat art/prompts/art-hist-dragons.txt' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+Tu travailles dans le jeu de cartes Crépuscule (dossier courant, pas de git). Ne déploie rien. Ne modifie pas les textes des histoires.
+
+TÂCHE : produire TOUTES les images des trois nouvelles histoires de faction — Fées (src/game/story-fees.ts), Sauriens (src/game/story-sauriens.ts), Dragons (src/game/story-dragons.ts) — exactement comme cela a été fait pour l'histoire Pirates (src/game/story-leviathan.ts).
+
+1. INVENTAIRE : liste les images de l'histoire Pirates (`ls art/web | grep -E "pirates|pi_malo|sa_leviathan|fend_maree"`, art/planches/histoire-pirates*.json, couv-hist-pirates.*, heros-hist-pirates.*, fullart-histoire-pirates.*, art/prompts/couv-hist-pirates.txt, art/prompts/fullart-histoire-*.txt) et cherche dans le code (grep « hist_ », « couv_hist_ », « tr_hist_ », « heros_ », « avatar_ ») quelles clés d'images le jeu charge pour une histoire. Produis le même ensemble pour fees, sauriens, dragons : prologue (intro1-3), chapitres (ch1-5 : la scène d'ouverture AVANT le combat), scènes d'après-victoire (scene1-4), épilogue(s), lieux, couverture + vignette, trophées s'il y en a pour les autres histoires, portraits (et avatars s'il en faut) des nouveaux héros fe_brume, sa_tlaxi, dr_braise, sq_fossoyeur, sa_tzalok, et illustrations des nouvelles cartes fe_couronne_mortelle, sa_coeur_tzalok, dr_premiere_eclosion, sq_tombe_royale, sa_colere_tzalok, na_forge_eternelle (même format que les autres cartes).
+
+2. CHAQUE IMAGE COLLE AU TEXTE : lis l'histoire et décris dans le prompt ce qui se passe exactement dans le passage illustré (personnages présents, lieu, action, objets importants). Les personnages existants ont l'apparence de leur portrait (art/heros/heros_<id>.png, passés en référence). Ne fais apparaître que les personnages présents dans le passage.
+
+3. RÈGLES D'ILLUSTRATION (impératives, demandées par l'auteur du jeu) :
+- Style : celui des cartes du jeu (cartoon comique de jeu mobile, grosses têtes, grands yeux, contours sombres épais, couleurs vives) MAIS rendu PEINT riche et détaillé : ombrage doux, profondeur, textures, plans larges, lumière de crépuscule violet/ambre. Références de niveau : art/planches/couv-camp1.png, art/planches/couv-camp2.png, art/planches/levia/scene4.png, art/planches/levia/epilogue.png. Jamais réaliste, jamais en aplats, jamais style manga.
+- Proportions correctes, visages bien dessinés et non déformés.
+- Poses variées : chaque case a sa propre pose, action, expression et son cadrage (plan large, de dos, accroupi, en mouvement, calme, rusé, triste…) ; au plus une bouche qui crie par planche.
+- Scènes de chapitre (avant combat) : l'adversaire est clairement l'ENNEMI, du côté opposé (héros à gauche, adversaire à droite), face aux héros, posture hostile, jamais souriant au milieu d'eux. Composition lisible : on comprend qui va où et pourquoi.
+- Les orcs ne pleurent jamais. Les squelettes et les morts sont inquiétants (pas mignons), sans gore. Tzalok, le dieu-volcan, est gigantesque et terrifiant.
+- Aucun texte, lettre, chiffre ou logo dans les images.
+- Couverture : une image ENTIÈRE à part (manifeste 1×1, webSize 1280, prompt sur le modèle de art/prompts/couv-hist-pirates.txt), jamais une case de planche agrandie.
+
+4. MÉTHODE : planches 3×3 générées avec ton outil d'images (comme art/planches/masculin/prompts.mjs et les planches histoire-pirates), bandes noires, découpe `node slice-art.mjs <png>` avec manifeste .json. Ouvre et vérifie CHAQUE image découpée contre les règles ci-dessus ; regénère ce qui est raté (personnage absent ou en trop, ennemi du mauvais côté, visage déformé, texte, style différent).
+
+5. À la fin : `source ~/.nvm/nvm.sh; node build-web.mjs && rm -f dist/_*`, vérifie qu'aucune image de ces trois histoires ne manque (repli sur une autre image), et écris la liste des images produites dans art/prompts/art-histoires-fsd-resume.md.
+
+REPRISE : un premier passage s'est arrêté après la seule couverture Fées (voir art/prompts/art-histoires-fsd-resume.md). Dans CE passage, ne traite QUE l'histoire « dragons » (et ses héros / cartes propres), mais traite-la EN ENTIER, sans t'arrêter avant d'avoir produit, découpé et vérifié toutes ses images. Ne refais pas ce qui existe déjà et est correct. Pour l'épilogue : si le code n'utilise qu'une clé hist_<faction>_epilogue, une seule image suffit. N'utilise pas rm ; laisse les fichiers dist/_* (je les nettoie). Mets à jour art/prompts/art-histoires-fsd-resume.md (section dragons).
+
+exec
+/bin/bash -lc 'cat art/planches/histoire-fees-narration.json art/planches/histoire-fees-lieux.json art/planches/couv-hist-fees.json art/planches/heros-hist-sauriens-tlaxi.json art/planches/fullart-histoire-fees.json' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+{"cols":3,"rows":3,"dir":"decor","square":false,"inset":0.012,"webSize":640,"cards":["hist_fees_intro1","hist_fees_intro2","hist_fees_intro3","hist_fees_scene1",null,"hist_fees_scene3","hist_fees_scene4","hist_fees_epilogue"]}
+{"cols":3,"rows":3,"dir":"decor","square":false,"inset":0.012,"webSize":640,"cards":[null,null,null,"hist_fees_lieu1","hist_fees_lieu2","hist_fees_lieu3"]}
+{"cols":1,"rows":1,"dir":"decor","square":false,"inset":0,"webSize":1280,"cards":["couv_hist_fees"]}
+{"cols":1,"rows":1,"dir":"heros","square":true,"inset":0,"webSize":640,"cards":["heros_sa_tlaxi"]}
+{"cols":1,"rows":1,"square":false,"inset":0,"webSize":560,"cards":["fe_couronne_mortelle"]}
+
+exec
+/bin/bash -lc 'cat slice-art.mjs | head -100' in /home/datch/projects/Crépuscule/jeu-cartes
+exec
+/bin/bash -lc 'ls art/heros/heros_{dr_cendrine,dr_vorlag,dr_gruk,pi_anne,pi_barbe_grise,na_helga,na_durgan,na_brunhilde}.png' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+// Découpe une planche d'illustrations (grille séparée par des bandes noires) en une image par carte.
+// Usage : node slice-art.mjs art/planches/planche-01.png [...]
+// Chaque planche a un manifeste voisin (même nom, .json) :
+//   { "cols": 3, "rows": 3, "cards": ["h_archer", "h_vieux_soldat", …] }   // ordre : gauche→droite, haut→bas
+//   options : "dir", "key", "square", "inset", "webSize", "trim" (voir plus bas)
+// Sorties : art/<faction>/<id>.png (case entière, carrée) et art/web/<id>.webp (WEB_SIZE px, pour l'interface).
+import fs from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+
+const WEB_SIZE = Number(process.env.WEB_SIZE ?? 384);
+const DARK = 28;        // luminance sous laquelle un pixel compte comme « bande noire »
+const LINE = 0.9;       // part de pixels sombres pour qu'une ligne/colonne soit une bande
+const INSET = 0.015;    // marge rognée dans chaque case, pour ne pas garder de liseré de bande
+
+const FACTION_DIR = { h: 'humains', o: 'orcs', na: 'nains', de: 'demons', fe: 'fees', sa: 'sauriens', pi: 'pirates', dr: 'dragons' };
+
+/** Repère les cases le long d'un axe : segments entre les bandes sombres, sinon découpage régulier. */
+function cells(profile, n) {
+  // Une seule case : image entière (une scène sombre ressemblerait sinon à des bandes noires).
+  if (n === 1) return { segs: [[0, profile.length - 1]], detected: true };
+  const runs = [];
+  let start = -1;
+  profile.forEach((v, i) => {
+    if (v >= LINE && start < 0) start = i;
+    if ((v < LINE || i === profile.length - 1) && start >= 0) { runs.push([start, v >= LINE ? i : i - 1]); start = -1; }
+  });
+  // Ajoute des bandes virtuelles aux bords si la planche n'a pas de pourtour noir.
+  if (!runs.length || runs[0][0] > 0) runs.unshift([-1, -1]);
+  if (runs[runs.length - 1][1] < profile.length - 1) runs.push([profile.length, profile.length]);
+  const segs = [];
+  for (let i = 0; i + 1 < runs.length; i++) segs.push([runs[i][1] + 1, runs[i + 1][0] - 1]);
+  const min = profile.length / n / 2;
+  const kept = segs.filter(([a, b]) => b - a >= min);
+  if (kept.length === n) return { segs: kept, detected: true };
+  const step = profile.length / n;
+  return { segs: Array.from({ length: n }, (_, i) => [Math.round(i * step), Math.round((i + 1) * step) - 1]), detected: false };
+}
+
+async function slice(planche) {
+  const manifest = JSON.parse(fs.readFileSync(planche.replace(/\.png$/, '.json'), 'utf8'));
+  const { cols, rows, cards } = manifest;
+  if (cards.length > cols * rows) throw new Error(`${planche} : ${cards.length} ids pour ${cols}×${rows} cases`);
+
+  const { data, info } = await sharp(planche).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const { width: W, height: H } = info;
+  const colProfile = Array.from({ length: W }, (_, x) => {
+    let d = 0;
+    for (let y = 0; y < H; y++) if (data[y * W + x] < DARK) d++;
+    return d / H;
+  });
+  const rowProfile = Array.from({ length: H }, (_, y) => {
+    let d = 0;
+    for (let x = 0; x < W; x++) if (data[y * W + x] < DARK) d++;
+    return d / W;
+  });
+  const cx = cells(colProfile, cols);
+  const cy = cells(rowProfile, rows);
+  console.log(`${planche} : ${W}×${H}, bandes ${cx.detected && cy.detected ? 'détectées' : 'NON détectées (découpage régulier)'}`);
+
+  // Options du manifeste : dir (sous-dossier de art/ au lieu de la faction), key (couleur de fond à rendre
+  // transparente, ex. "#ff00ff"), square (false = garder la case entière), inset, webSize.
+  const inset = manifest.inset ?? INSET;
+  const webSize = manifest.webSize ?? WEB_SIZE;
+  fs.mkdirSync('art/web', { recursive: true });
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const id = cards[r * cols + c];
+      if (!id) continue;   // dernière rangée incomplète : cases vides
+      const [x0, x1] = cx.segs[c];
+      const [y0, y1] = cy.segs[r];
+      let width = x1 - x0 + 1, height = y1 - y0 + 1;
+      if (manifest.square !== false) width = height = Math.min(width, height);
+      width = Math.floor(width * (1 - 2 * inset));
+      height = Math.floor(height * (1 - 2 * inset));
+      const left = Math.round((x0 + x1 + 1 - width) / 2);
+      const top = Math.round((y0 + y1 + 1 - height) / 2);
+      const dir = path.join('art', manifest.dir ?? FACTION_DIR[id.split('_')[0]] ?? 'autres');
+      fs.mkdirSync(dir, { recursive: true });
+      let cell = sharp(planche).extract({ left, top, width, height });
+      if (manifest.key) cell = await chromaKey(cell, manifest.key);
+      if (manifest.clearEdges) cell = await clearEdges(cell);
+      // trim : rogne les marges devenues transparentes (boutons, rubans… plus larges que hauts).
+      if (manifest.trim) cell = sharp(await cell.png().trim({ threshold: 1 }).toBuffer());
+      await cell.clone().png().toFile(path.join(dir, `${id}.png`));
+      await cell.clone().resize({ width: webSize }).webp({ quality: 82, alphaQuality: 90 }).toFile(path.join('art/web', `${id}.webp`));
+      console.log(`  ${id.padEnd(20)} ${width}×${height} px  (x ${left}, y ${top})`);
+    }
+  }
+}
+
+/** clearEdges : rend transparent le noir (reste des bandes, coins arrondis) relié au bord de la case. */
+async function clearEdges(img) {
+  const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: W, height: H } = info;
+  // Noir quasi pur et opaque uniquement : ne traverse ni les contours sombres du dessin ni les zones déjà transparentes.
+  const dark = (i) => data[i * 4 + 3] >= 128 && data[i * 4] + data[i * 4 + 1] + data[i * 4 + 2] < 40;
+  const seen = new Uint8Array(W * H);
+  const stack = [];
+  for (let x = 0; x < W; x++) stack.push(x, (H - 1) * W + x);
+
+exec
+/bin/bash -lc "rg -n 'dr_braise|dr_premiere_eclosion|na_forge_eternelle' src" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+art/heros/heros_dr_cendrine.png
+art/heros/heros_dr_gruk.png
+art/heros/heros_dr_vorlag.png
+art/heros/heros_na_brunhilde.png
+art/heros/heros_na_durgan.png
+art/heros/heros_na_helga.png
+art/heros/heros_pi_anne.png
+art/heros/heros_pi_barbe_grise.png
+
+ succeeded in 0ms:
+src/cards/defis.ts:45:for (const c of STORY_CARDS) if (['sq_tombe_royale', 'sa_colere_tzalok', 'na_forge_eternelle'].includes(c.id)) c.collectible = false;
+src/cards/defis.ts:47:export const RARITY_DEFIS = { ...Object.fromEntries([...DEFIS, STORY_CARDS[0], ...STORY_CARDS.filter(c => ['fe_couronne_mortelle', 'sa_coeur_tzalok', 'dr_premiere_eclosion', 'sq_tombe_royale', 'sa_colere_tzalok', 'na_forge_eternelle'].includes(c.id))].map((c) => [c.id, 'legendaire' as const])), h_passeuse_nuit: 'rare' as const, o_etendard_cendres: 'legendaire' as const, o_gardienne_braises: 'rare' as const, sq_serment_general: 'legendaire' as const, sq_gardienne_tombes: 'rare' as const, na_rempart_profondeurs: 'legendaire' as const, na_marteau_braise: 'rare' as const, el_trait_astre: 'legendaire' as const, el_arc_aurore: 'rare' as const, de_porte_couronne: 'legendaire' as const, pi_fend_maree: 'legendaire' as const, sa_leviathan_marees: 'legendaire' as const, sq_liche_siege: 'legendaire' as const, h_griffon_solmar: 'legendaire' as const, h_gardien_sceaux: 'legendaire' as const, dr_zyrathiel_ancestral: 'legendaire' as const, de_rejeton_abimes: 'legendaire' as const, h_soleil_citadelle: 'legendaire' as const };
+src/cards/names-en.ts:188:  dr_premiere_eclosion: 'The First Hatching',
+src/cards/names-en.ts:191:  na_forge_eternelle: 'The Eternal Forge',
+src/story-boss-decks.ts:32:    "na_forge_eternelle",
+src/heroes.ts:82:  { id: 'dr_braise', faction: 'dragons', hidden: true, name: L('Braise', 'Ember'), title: L('Dernier dragonneau', 'Last Hatchling'), power: { name: L('Première flamme', 'First Flame'), text: L('+1 ATQ à un allié, puis pioche une carte', '+1 ATK to an ally, then draw a card'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 0 }, { t: 'draw', n: 1 }], fx: 'rage' } },
+src/cards/legendes.ts:80:for (const id of ['fe_couronne_mortelle', 'sa_coeur_tzalok', 'dr_premiere_eclosion', 'sq_tombe_royale', 'sa_colere_tzalok', 'na_forge_eternelle']) FULL_ART.add(id);
+src/game/story-dragons.ts:15:  card: 'dr_premiere_eclosion',
+
+codex
+Le récit utilise une seule image d’épilogue, et les ressources Dragons sont absentes. Les cinq scènes de combat doivent montrer successivement Anne, Barbe-Grise, Helga, Durgan et Brunhilde face aux dragons ; je prépare aussi Braise et les deux cartes liées à cette histoire.
+2026-12-07T02:04:57.891929Z ERROR codex_core::tools::router: error=AbsolutePathBuf deserialized without a base path at line 1 column 840
+exec
+/bin/bash -lc "rg -n 'premiere_eclosion|forge_eternelle|hist_dragons' src/cards src/game/story-format.ts src/game/scenes/Boot.ts art/prompts/fullart-histoire*" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+src/cards/legendes.ts:80:for (const id of ['fe_couronne_mortelle', 'sa_coeur_tzalok', 'dr_premiere_eclosion', 'sq_tombe_royale', 'sa_colere_tzalok', 'na_forge_eternelle']) FULL_ART.add(id);
+src/cards/names-en.ts:188:  dr_premiere_eclosion: 'The First Hatching',
+src/cards/names-en.ts:191:  na_forge_eternelle: 'The Eternal Forge',
+src/cards/defis.ts:40:STORY_CARDS.push(DR.creature('premiere_eclosion', 'La Première éclosion', 6, 6, 5, { tags: ['dragon'], kw: ['raid'], onPlay: [{ t: 'draw', n: 1 }], onDeath: [{ t: 'hitAllEnemies', n: 1 }] }));
+src/cards/defis.ts:43:STORY_CARDS.push(NA.creature('forge_eternelle', 'La Forge éternelle', 6, 6, 5, { tags: ['nain'], kw: ['armure'], onPlay: [{ t: 'draw', n: 1 }] }));
+src/cards/defis.ts:45:for (const c of STORY_CARDS) if (['sq_tombe_royale', 'sa_colere_tzalok', 'na_forge_eternelle'].includes(c.id)) c.collectible = false;
+src/cards/defis.ts:47:export const RARITY_DEFIS = { ...Object.fromEntries([...DEFIS, STORY_CARDS[0], ...STORY_CARDS.filter(c => ['fe_couronne_mortelle', 'sa_coeur_tzalok', 'dr_premiere_eclosion', 'sq_tombe_royale', 'sa_colere_tzalok', 'na_forge_eternelle'].includes(c.id))].map((c) => [c.id, 'legendaire' as const])), h_passeuse_nuit: 'rare' as const, o_etendard_cendres: 'legendaire' as const, o_gardienne_braises: 'rare' as const, sq_serment_general: 'legendaire' as const, sq_gardienne_tombes: 'rare' as const, na_rempart_profondeurs: 'legendaire' as const, na_marteau_braise: 'rare' as const, el_trait_astre: 'legendaire' as const, el_arc_aurore: 'rare' as const, de_porte_couronne: 'legendaire' as const, pi_fend_maree: 'legendaire' as const, sa_leviathan_marees: 'legendaire' as const, sq_liche_siege: 'legendaire' as const, h_griffon_solmar: 'legendaire' as const, h_gardien_sceaux: 'legendaire' as const, dr_zyrathiel_ancestral: 'legendaire' as const, de_rejeton_abimes: 'legendaire' as const, h_soleil_citadelle: 'legendaire' as const };
+
+codex
+L’inventaire confirme que la couverture, les 13 scènes narratives, les lieux, les trophées, le portrait et les cartes sont à créer. La génération de la couverture est en cours avec les portraits existants en référence.
+codex
+Les illustrations sont en génération par groupes : scènes et confrontations d’un côté, portrait, cartes et trophées de l’autre. Une première couverture a été écartée, car elle ajoutait un dragonneau avant l’éclosion et un emblème.
+2026-12-07T02:07:10.588491Z ERROR codex_core::tools::router: error=`referenced_image_paths` must contain at most 5 paths
+2026-12-07T02:07:10.590800Z ERROR codex_core::tools::router: error=`referenced_image_paths` must contain at most 5 paths
+exec
+/bin/bash -lc "find /home/datch/.codex/generated_images -type f -mmin -5 -printf '%T@ %p\\n' | sort -n | tail -15" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 88ms:
+1796609035.7444068210 /home/datch/.codex/generated_images/01a24e33-03a8-7281-8434-d42b90e39308/exec-38a09a46-3718-421d-b26c-1cc92f8318df.png
+1796609162.0745686220 /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-e050798c-740c-476d-8a01-b50aa8c632fd.png
+1796609230.5069951710 /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-56661587-6070-436f-b713-e6a00321d6fb.png
+
+exec
+/bin/bash -lc "cat art/planches/heros-hist-sauriens-tlaxi.json; rg -n 'vignette|avatar_' slice-art.mjs build-web.mjs | head -50; ls art/prompts/fullart-histoire*" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+{"cols":1,"rows":1,"dir":"heros","square":true,"inset":0,"webSize":640,"cards":["heros_sa_tlaxi"]}
+art/prompts/fullart-histoire-demons.txt
+art/prompts/fullart-histoire-elfes.txt
+art/prompts/fullart-histoire-fees.txt
+art/prompts/fullart-histoire-humains.txt
+art/prompts/fullart-histoire-nains.txt
+art/prompts/fullart-histoire-orcs.txt
+art/prompts/fullart-histoire-pirates.txt
+art/prompts/fullart-histoire-sauriens.txt
+art/prompts/fullart-histoire-squelettes.txt
+
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-56661587-6070-436f-b713-e6a00321d6fb.png art/planches/couv-hist-dragons.png
+cat > art/planches/couv-hist-dragons.json <<'EOF'
+{\"cols\":1,\"rows\":1,\"dir\":\"decor\",\"square\":false,\"inset\":0,\"webSize\":1280,\"cards\":[\"couv_hist_dragons\"]}
+EOF
+cat > art/prompts/couv-hist-dragons.txt <<'EOF'
+Une seule couverture entière paysage : sur la côte noire, Cendrine et Vorlag poursuivent le navire pirate emportant le dernier œuf enveloppé. Uniquement ces deux héros au premier plan, bateau distant, aucun dragonneau. Respecter les portraits fournis. Cartoon comique de jeu mobile, grosses têtes, grands yeux, contours épais, couleurs vives, rendu peint riche, ombrage doux et textures, profondeur atmosphérique, lumière de crépuscule violette et ambrée. Jamais réaliste, manga ni aplats ; anatomie correcte. Aucun texte, chiffre, lettre, logo ou emblème. Références : art/planches/couv-camp1.png, art/planches/couv-camp2.png, art/heros/heros_dr_cendrine.png, art/heros/heros_dr_vorlag.png.
+EOF
+node slice-art.mjs art/planches/couv-hist-dragons.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 242ms:
+art/planches/couv-hist-dragons.png : 1536×1024, bandes détectées
+  couv_hist_dragons    1536×1024 px  (x 0, y 0)
+
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-ae3fd83a-9144-497c-a406-2ac379993c9f.png art/planches/histoire-dragons-trophees.png
+cat > art/planches/histoire-dragons-trophees.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"key\":\"#ff00ff\",\"square\":false,\"inset\":0.004,\"clearEdges\":true,\"trim\":true,\"webSize\":320,\"cards\":[\"tr_hist_dragons_1\",\"tr_hist_dragons_2\",\"tr_hist_dragons_3\",\"tr_hist_dragons_4\",\"tr_hist_dragons_5\",\"tr_hist_dragons_reserve\"]}
+EOF
+node slice-art.mjs art/planches/histoire-dragons-trophees.png
+node -e \"const s=require('sharp'); Promise.all(['art/web/couv_hist_pirates_vignette.webp','art/web/avatar_sa_tlaxi.webp','art/web/heros_sa_tlaxi.webp'].map(async p=>console.log(p,await s(p).metadata())))\"" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 588ms:
+art/planches/histoire-dragons-trophees.png : 1536×1024, bandes détectées
+  tr_hist_dragons_1    496×325 px  (x 9, y 10)
+  tr_hist_dragons_2    496×325 px  (x 520, y 10)
+  tr_hist_dragons_3    496×325 px  (x 1031, y 10)
+  tr_hist_dragons_4    496×326 px  (x 9, y 347)
+  tr_hist_dragons_5    496×326 px  (x 520, y 347)
+  tr_hist_dragons_reserve 496×326 px  (x 1031, y 347)
+art/web/couv_hist_pirates_vignette.webp {
+  format: 'webp',
+  mediaType: 'image/webp',
+  width: 640,
+  height: 357,
+  space: 'srgb',
+  channels: 3,
+  depth: 'uchar',
+  isProgressive: false,
+  isPalette: false,
+  hasProfile: false,
+  hasAlpha: false,
+  autoOrient: { width: 640, height: 357 }
+}
+art/web/avatar_sa_tlaxi.webp {
+  format: 'webp',
+  mediaType: 'image/webp',
+  width: 256,
+  height: 256,
+  space: 'srgb',
+  channels: 3,
+  depth: 'uchar',
+  isProgressive: false,
+  isPalette: false,
+  hasProfile: false,
+  hasAlpha: false,
+  autoOrient: { width: 256, height: 256 }
+}
+art/web/heros_sa_tlaxi.webp {
+  format: 'webp',
+  mediaType: 'image/webp',
+  width: 640,
+  height: 640,
+  space: 'srgb',
+  channels: 3,
+  depth: 'uchar',
+  isProgressive: false,
+  isPalette: false,
+  hasProfile: false,
+  hasAlpha: false,
+  autoOrient: { width: 640, height: 640 }
+}
+
+codex
+La couverture retenue et les six trophées ont été découpés. La première demande de planches dépassait la limite de cinq références de l’outil ; je l’ai scindée pour garder les portraits nécessaires.
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-052a9904-2180-4e48-b381-31e32d2f7f74.png art/planches/heros-hist-dragons-braise.png
+cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-bb631e92-e958-4d2f-a5bf-d8c6bd9b83b1.png art/planches/fullart-histoire-dragons-forge.png
+cat > art/planches/heros-hist-dragons-braise.json <<'EOF'
+{\"cols\":1,\"rows\":1,\"dir\":\"heros\",\"square\":true,\"inset\":0,\"webSize\":640,\"cards\":[\"heros_dr_braise\"]}
+EOF
+cat > art/planches/fullart-histoire-dragons-forge.json <<'EOF'
+{\"cols\":1,\"rows\":1,\"square\":false,\"inset\":0,\"webSize\":560,\"cards\":[\"na_forge_eternelle\"]}
+EOF
+node slice-art.mjs art/planches/heros-hist-dragons-braise.png art/planches/fullart-histoire-dragons-forge.png
+node -e \"const s=require('sharp'); Promise.all([s('art/heros/heros_dr_braise.png').resize(256,256).webp({quality:82}).toFile('art/web/avatar_dr_braise.webp'),s('art/planches/couv-hist-dragons.png').resize(640,357,{fit:'cover'}).webp({quality:82}).toFile('art/web/couv_hist_dragons_vignette.webp')]).catch(e=>{console.error(e);process.exit(1)})\"" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 496ms:
+art/planches/heros-hist-dragons-braise.png : 1254×1254, bandes détectées
+  heros_dr_braise      1254×1254 px  (x 0, y 0)
+art/planches/fullart-histoire-dragons-forge.png : 1024×1536, bandes détectées
+  na_forge_eternelle   1024×1536 px  (x 0, y 0)
+
+codex
+Le portrait de Braise et la carte de la Forge éternelle sont prêts. Je reprends l’illustration de l’éclosion, car plusieurs personnages y criaient malgré la contrainte de mise en scène.
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-5a12afba-c71e-4984-b419-0e958d4e8ab7.png art/planches/histoire-dragons-narration.png
+cat > art/planches/histoire-dragons-narration.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"square\":false,\"inset\":0.012,\"webSize\":640,\"cards\":[\"hist_dragons_intro1\",\"hist_dragons_intro2\",\"hist_dragons_intro3\",\"hist_dragons_scene1\",\"hist_dragons_scene2\",\"hist_dragons_scene3\",null,\"hist_dragons_epilogue\",null]}
+EOF
+node slice-art.mjs art/planches/histoire-dragons-narration.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 458ms:
+art/planches/histoire-dragons-narration.png : 1536×1024, bandes détectées
+  hist_dragons_intro1  489×323 px  (x 13, y 9)
+  hist_dragons_intro2  488×323 px  (x 525, y 9)
+  hist_dragons_intro3  489×323 px  (x 1036, y 9)
+  hist_dragons_scene1  489×324 px  (x 13, y 349)
+  hist_dragons_scene2  488×324 px  (x 525, y 349)
+  hist_dragons_scene3  489×324 px  (x 1036, y 349)
+  hist_dragons_epilogue 488×324 px  (x 525, y 690)
+
+codex
+Les scènes de prologue et trois scènes d’après-victoire sont découpées. Je reprends la quatrième : l’image générée ne montre pas assez clairement Gruk collant son oreille à la pierre, comme le demande le récit.
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-fddc3fd4-aa42-49dd-8531-80153350259b.png art/planches/fullart-histoire-dragons-eclosion.png
+cat > art/planches/fullart-histoire-dragons-eclosion.json <<'EOF'
+{\"cols\":1,\"rows\":1,\"square\":false,\"inset\":0,\"webSize\":560,\"cards\":[\"dr_premiere_eclosion\"]}
+EOF
+node slice-art.mjs art/planches/fullart-histoire-dragons-eclosion.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 182ms:
+art/planches/fullart-histoire-dragons-eclosion.png : 1024×1536, bandes détectées
+  dr_premiere_eclosion 1024×1536 px  (x 0, y 0)
+
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-b51bdf2a-228b-464c-833f-93d977fc35e7.png art/planches/histoire-dragons-lieux.png
+cat > art/planches/histoire-dragons-lieux.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"square\":false,\"inset\":0.012,\"webSize\":640,\"cards\":[null,null,null,\"hist_dragons_lieu1\",\"hist_dragons_lieu2\",null,\"hist_dragons_lieu3\"]}
+EOF
+node slice-art.mjs art/planches/histoire-dragons-lieux.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 236ms:
+art/planches/histoire-dragons-lieux.png : 1536×1024, bandes détectées
+  hist_dragons_lieu1   495×285 px  (x 10, y 377)
+  hist_dragons_lieu2   485×285 px  (x 525, y 377)
+  hist_dragons_lieu3   495×337 px  (x 10, y 679)
+
+codex
+Les premières confrontations générées ajoutaient un petit dragon absent du passage et ne respectaient pas assez les portraits de certains adversaires. Je les écarte et les relance séparément avec les références propres à chaque rencontre.
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-60a3f2fe-1565-419b-a45e-688c58ad36da.png art/planches/histoire-dragons-gruk.png
+cat > art/planches/histoire-dragons-gruk.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"square\":false,\"inset\":0.012,\"webSize\":640,\"cards\":[null,null,null,null,null,\"hist_dragons_scene4\"]}
+EOF
+node slice-art.mjs art/planches/histoire-dragons-gruk.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 91ms:
+art/planches/histoire-dragons-gruk.png : 1536×1024, bandes détectées
+  hist_dragons_scene4  488×323 px  (x 1036, y 351)
+
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-27b15aca-5797-4137-be18-0a2c7b611e75.png art/planches/histoire-dragons-ch2.png
+cat > art/planches/histoire-dragons-ch2.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"square\":false,\"inset\":0.012,\"webSize\":640,\"cards\":[null,null,null,null,null,null,null,\"hist_dragons_ch2\"]}
+EOF
+node slice-art.mjs art/planches/histoire-dragons-ch2.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 137ms:
+art/planches/histoire-dragons-ch2.png : 1254×1254, bandes détectées
+  hist_dragons_ch2     399×399 px  (x 428, y 846)
+
+exec
+/bin/bash -lc "cat > art/prompts/fullart-histoire-dragons.txt <<'EOF'
+La Première éclosion : illustration verticale de carte, dans une immense forge naine le dragonneau rouge Braise vient de sortir de son œuf sur une enclume et éternue une flamme qui allume les fourneaux ; les forgerons nains stupéfaits regardent en silence. Références : art/planches/couv-camp1.png et art/planches/heros-hist-dragons-braise.png.
+La Forge éternelle : illustration verticale de carte, Brunhilde lève un marteau sur le dernier œuf rouge posé sur une enclume dans une immense forge, avec les forgerons du royaume. Références : art/planches/couv-camp2.png et art/heros/heros_na_brunhilde.png.
+Pour les deux : style cartoon de jeu mobile peint riche, grosses têtes et grands yeux, contours épais, couleurs vives, ombrage doux, lumière violette et ambrée ; aucun texte, chiffre, lettre, logo ou emblème ; pas de réalisme, manga ni aplats.
+EOF
+cat > art/prompts/histoire-dragons-planches.txt <<'EOF'
+Style commun : cartoon comique mobile peint riche, grosses têtes, grands yeux, contours épais, couleurs vives, ombrage doux et lumière violette et ambrée. Visages et anatomie corrects. Aucun texte, chiffre, lettre ni logo. Planches 3×3 à bandes noires. Respecter les portraits de référence. Au maximum une bouche qui crie par planche.
+Narration : Cendrine couve le dernier œuf sur le mont Ardent ; Brunhilde étudie son grimoire dans la forge froide ; Cendrine trouve le nid vide et Vorlag déploie ses ailes ; Gruk trébuche sur une carte sur la plage et Vorlag s'envole ; Vorlag brûle le navire vide, Cendrine observe ; Cendrine découvre les enfants nains frigorifiés autour du brasero ; après l'ouverture des portes, Gruk colle l'oreille à la pierre, lueur orange ; dans la forge Braise éclot sur l'enclume et allume les fourneaux. Références : couv-camp1, heros_dr_cendrine, heros_dr_vorlag, heros_dr_gruk et heros_na_brunhilde.
+Chapitres avant combat : héros à gauche, adversaire hostile à droite. Plage noire : Cendrine et Vorlag face à Anne et ses pirates, œuf dans la chaloupe ; pont dans le brouillard : Vorlag et Gruk face à Barbe-Grise et son canon à chaîne ; port de pierre : Cendrine face à Helga et ses canons ; portes de fer : Vorlag face au roi Durgan ; forge : Cendrine face à Brunhilde levant son marteau sur l'œuf fendu, forgerons derrière elle. Chaque confrontation utilise les portraits correspondants.
+Lieux sans personnages : nid de braises volcanique, côte noire, forge naine.
+Trophées isolés sur fond magenta : harpon et coquillage ; ancre et chaîne ; canon et granit ; porte et couronne ; marteau et œuf ; nid et coquille. Référence : couv-camp1.
+Portrait : Braise dragonneau rouge aux grands yeux et petites cornes, sur une enclume dans une forge, un morceau de coquille à côté. Références : couv-camp2 et heros_dr_vorlag.
+EOF" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+codex
+La scène du navire est retenue après correction. La confrontation sur la plage a encore un défaut narratif : Cendrine tient un second œuf alors que les pirates emportent le seul œuf ; je la relance.
+exec
+/bin/bash -lc 'source ~/.nvm/nvm.sh
+node build-web.mjs' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 2235ms:
+dist/index.html : 2624 Ko (Phaser)
+dist/admin.html : 467 Ko (admin)
+dist/art : 3218 images, 186206 Ko
+dist/art/m : 2212 illustrations téléphone (0 refaites), 96172 Ko
+dist/regles.html : 27 Ko (règles)
+dist/regles-en.html : 26 Ko (règles)
+dist/art/son : 131 sons, 84007 Ko
+
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-00d2901f-d6cb-44fd-93ef-28c602f59128.png art/planches/histoire-dragons-ch4.png
+cat > art/planches/histoire-dragons-ch4.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"square\":false,\"inset\":0.012,\"webSize\":640,\"cards\":[\"hist_dragons_ch4\"]}
+EOF
+node slice-art.mjs art/planches/histoire-dragons-ch4.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 94ms:
+art/planches/histoire-dragons-ch4.png : 1254×1254, bandes détectées
+  hist_dragons_ch4     399×399 px  (x 9, y 8)
+
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-553b5cee-27ca-4592-bd90-0d1c99157757.png art/planches/histoire-dragons-ch1.png
+cat > art/planches/histoire-dragons-ch1.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"square\":false,\"inset\":0.012,\"webSize\":640,\"cards\":[null,\"hist_dragons_ch1\"]}
+EOF
+node slice-art.mjs art/planches/histoire-dragons-ch1.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 69ms:
+art/planches/histoire-dragons-ch1.png : 1536×1024, bandes détectées
+  hist_dragons_ch1     491×325 px  (x 523, y 8)
+
+codex
+La scène des portes et la confrontation sur la plage sont maintenant découpées. Je termine les deux dernières confrontations et je contrôlerai ensuite les fichiers réellement chargés par le jeu, puis la construction locale.
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-09665021-ea7e-4200-ab0a-f5a2703ab0ec.png art/planches/histoire-dragons-ch5.png
+cat > art/planches/histoire-dragons-ch5.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"square\":false,\"inset\":0.012,\"webSize\":640,\"cards\":[null,null,null,null,\"hist_dragons_ch5\"]}
+EOF
+node slice-art.mjs art/planches/histoire-dragons-ch5.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 95ms:
+art/planches/histoire-dragons-ch5.png : 1536×1024, bandes détectées
+  hist_dragons_ch5     487×321 px  (x 525, y 350)
+
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-a643022d-b383-47da-9dcb-cc00d71f51cf.png art/planches/histoire-dragons-ch3.png
+cat > art/planches/histoire-dragons-ch3.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"square\":false,\"inset\":0.012,\"webSize\":640,\"cards\":[null,null,\"hist_dragons_ch3\"]}
+EOF
+node slice-art.mjs art/planches/histoire-dragons-ch3.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 94ms:
+art/planches/histoire-dragons-ch3.png : 1261×1247, bandes détectées
+  hist_dragons_ch3     401×396 px  (x 850, y 11)
+
+exec
+/bin/bash -lc "node - <<'NODE'
+const sharp=require('sharp'),fs=require('fs');
+(async()=>{const names=fs.readdirSync('art/web').filter(x=>/"'^(hist_dragons_|tr_hist_dragons_|couv_hist_dragons|heros_dr_braise|avatar_dr_braise|dr_premiere_eclosion|na_forge_eternelle)/.test(x)); const tiles=await Promise.all(names.map(async (n,i)=>({input:await sharp('"'art/web/'+n).resize(240,150,{fit:'contain',background:'#222'}).png().toBuffer(),left:i%5*240,top:Math.floor(i/5)*150})));await sharp({create:{width:1200,height:Math.ceil(names.length/5)*150,channels:3,background:'#222'}}).composite(tiles).png().toFile('/tmp/dragons-contact.png');console.log(names.join('\\n'))})()
+NODE" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 162ms:
+avatar_dr_braise.webp
+couv_hist_dragons.webp
+couv_hist_dragons_vignette.webp
+dr_premiere_eclosion.webp
+heros_dr_braise.webp
+hist_dragons_ch1.webp
+hist_dragons_ch2.webp
+hist_dragons_ch3.webp
+hist_dragons_ch4.webp
+hist_dragons_ch5.webp
+hist_dragons_epilogue.webp
+hist_dragons_intro1.webp
+hist_dragons_intro2.webp
+hist_dragons_intro3.webp
+hist_dragons_lieu1.webp
+hist_dragons_lieu2.webp
+hist_dragons_lieu3.webp
+hist_dragons_scene1.webp
+hist_dragons_scene2.webp
+hist_dragons_scene3.webp
+hist_dragons_scene4.webp
+na_forge_eternelle.webp
+tr_hist_dragons_1.webp
+tr_hist_dragons_2.webp
+tr_hist_dragons_3.webp
+tr_hist_dragons_4.webp
+tr_hist_dragons_5.webp
+tr_hist_dragons_reserve.webp
+
+exec
+/bin/bash -lc "ls art/heros/avatar_sa_tlaxi* art/decor/couv_hist_sauriens_vignette* 2>/dev/null
+rg -n 'couv_hist_.*vignette|hist_.*lieu' src/game | head -35
+cat src/game/story-format.ts | head -120" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+src/game/faction-stories.ts:22: { id:"hist_humains_2", tale:L("Au lever du jour, le héros traverse les champs où l’on s’est battu pendant quarante jours. Les morts s’y relèvent un à un, tirés de la boue par une magie violette. Sur la seule route qui mène à la forêt, Mortifer, le lieutenant de la liche, l’attend tranquillement.","At daybreak, the hero rides across the fields where the armies fought for forty days. The dead rise there one by one, pulled from the mud by violet magic. On the only road to the forest, Mortifer, the lich’s lieutenant, is calmly waiting for him."), pitch:L("Traversez les champs où la liche relève les morts du siège.","Cross the fields where the lich raises the dead of the siege."), reward:{pack:true}, trophy:"tr_hist_humains_2", title:L("Les terres mortes","The Dead Lands"), foe:"sq_mortifer",
+src/game/faction-stories.ts:55: { id:"hist_squelettes_3", tale:L("Plus loin, les elfes ont planté des vergers sacrés sur un autre champ de tombes. La Veilleuse des tombes, gardienne des morts, s’agenouille devant une stèle presque mangée par les racines. Les elfes ont gardé les archives de ces lieux : elles disent qui a posé le sceau. Le druide Faelar refuse de les livrer.","Farther on, the elves planted sacred orchards over another field of graves. The Grave Warden, keeper of the dead, kneels before a headstone almost swallowed by roots. The elves kept the archives of this place: they say who laid the seal. The druid Faelar refuses to hand them over."), pitch:L("Traversez les jardins elfes qui ont poussé sur vos tombes.","Cross the elven gardens that grew over your graves."), reward:{gems:100,card:'sq_gardienne_tombes'}, trophy:"tr_hist_squelettes_3", title:L("Les jardins silencieux","The Silent Gardens"), foe:"el_faelar",
+src/game/faction-stories.ts:74: { id:"hist_elfes_4", tale:L("La route argentée monte vers la prison, sous une lune devenue rouge. À chaque secousse, des pierres tombent du ciel. Au milieu de la route, Gruk attend avec sa bande de kobolds. Il agite une vieille feuille de parchemin : la page arrachée. Les dragons l’ont payé pour la garder.","The silver road climbs toward the prison, beneath a moon turned red. With every tremor, stones fall from the sky. In the middle of the road, Gruk waits with his band of kobolds. He waves an old sheet of parchment: the torn-out page. The dragons paid him to keep it."), pitch:L("Reprenez la page manquante avant que la lune ne se brise.","Get back the missing page before the moon breaks."), reward:{pack:true}, trophy:"tr_hist_elfes_4", title:L("La route argentée","The Silver Road"), foe:"dr_gruk",
+import type { Line } from './campaign.ts';
+import type { FactionStory, StoryChapter } from './faction-stories.ts';
+
+type Chapter = Omit<StoryChapter, 'id' | 'trophy' | 'scene' | 'reward'> & { aftermath?: string };
+type Story = Omit<FactionStory, 'intro' | 'epilogue' | 'chapters'> & {
+  intro: [string, string, string];
+  epilogue: [string, string, string];
+  chapters: [Chapter, Chapter, Chapter, Chapter, Chapter];
+};
+
+export const line = (who: string, text: string): Line => ({ who, text });
+const narration = (img: string, text: string): Line => ({ who: 'narrateur', img, text });
+
+export function story({ intro, epilogue, chapters, ...info }: Story): FactionStory {
+  const prefix = `hist_${info.faction}`;
+  return {
+    ...info,
+    intro: intro.map((text, i) => narration(`${prefix}_intro${i + 1}`, text)),
+    epilogue: epilogue.map(text => narration(`${prefix}_epilogue`, text)),
+    chapters: chapters.map(({ aftermath, ...chapter }, i) => {
+      const id = `${prefix}_${i + 1}`;
+      return {
+        ...chapter, id, trophy: `tr_${id}`,
+        scene: aftermath ? narration(`${prefix}_scene${i + 1}`, aftermath) : undefined,
+        reward: i === 4 ? { gems: 100, card: info.card, title: true } : i % 2 ? { pack: true } : { gems: 100 },
+      };
+    }),
+  };
+}
+
+codex
+Les 28 ressources attendues sont présentes dans `art/web`. Le contrôle visuel a révélé une dernière incohérence sur la plage après la victoire : Gruk ne ressemblait pas à son portrait ; sa reprise est en cours avant la vérification finale.
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24e3f-0f7e-7452-8368-56af84b3cb20/exec-9328989d-9dd3-4601-be73-095d9aac742b.png art/planches/histoire-dragons-scene1.png
+cat > art/planches/histoire-dragons-scene1.json <<'EOF'
+{\"cols\":3,\"rows\":3,\"dir\":\"decor\",\"square\":false,\"inset\":0.012,\"webSize\":640,\"cards\":[null,null,null,null,\"hist_dragons_scene1\"]}
+EOF
+node - <<'NODE'
+const fs=require('fs');const p='art/planches/histoire-dragons-narration.json';const m=JSON.parse(fs.readFileSync(p));m.cards[3]=null;fs.writeFileSync(p,JSON.stringify(m)+'\\n');
+NODE
+node slice-art.mjs art/planches/histoire-dragons-scene1.png
+source ~/.nvm/nvm.sh
+node build-web.mjs" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 2394ms:
+art/planches/histoire-dragons-scene1.png : 1536×1024, bandes détectées
+  hist_dragons_scene1  486×318 px  (x 525, y 353)
+dist/index.html : 2625 Ko (Phaser)
+dist/admin.html : 467 Ko (admin)
+dist/art : 3223 images, 186499 Ko
+dist/art/m : 2212 illustrations téléphone (0 refaites), 96172 Ko
+dist/regles.html : 27 Ko (règles)
+dist/regles-en.html : 26 Ko (règles)
+dist/art/son : 131 sons, 84012 Ko
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('art/prompts/art-histoires-fsd-resume.md')
+s=p.read_text(); s=s[:s.index('## Dragons —')]+'''## Dragons — produites
+
+- Couverture entière "'`couv_hist_dragons` et vignette `couv_hist_dragons_vignette` : `art/planches/couv-hist-dragons.{png,json}`, prompt `art/prompts/couv-hist-dragons.txt`.
+- Prologue : `hist_dragons_intro1`, `hist_dragons_intro2`, `hist_dragons_intro3`.
+- Ouvertures des combats : `hist_dragons_ch1`, `hist_dragons_ch2`, `hist_dragons_ch3`, `hist_dragons_ch4`, `hist_dragons_ch5`.
+- Après-victoires : `hist_dragons_scene1`, `hist_dragons_scene2`, `hist_dragons_scene3`, `hist_dragons_scene4` ; épilogue : `hist_dragons_epilogue`.
+- Lieux : `hist_dragons_lieu1`, `hist_dragons_lieu2`, `hist_dragons_lieu3`.
+- Trophées : `tr_hist_dragons_1`, `tr_hist_dragons_2`, `tr_hist_dragons_3`, `tr_hist_dragons_4`, `tr_hist_dragons_5`, `tr_hist_dragons_reserve`.
+- Portrait et avatar : `heros_dr_braise`, `avatar_dr_braise`, source `art/planches/heros-hist-dragons-braise.{png,json}`.
+- Cartes : `dr_premiere_eclosion`, `na_forge_eternelle`, sources `art/planches/fullart-histoire-dragons-{eclosion,forge}.{png,json}`, prompt `art/prompts/fullart-histoire-dragons.txt`.
+
+Sources et manifestes : `art/planches/histoire-dragons-narration`, `histoire-dragons-lieux`, `histoire-dragons-gruk`, `histoire-dragons-scene1`, `histoire-dragons-ch1` à `histoire-dragons-ch5` et `histoire-dragons-trophees` (extensions `.png` et `.json`). Descriptions : `art/prompts/histoire-dragons-planches.txt`. Les cases écartées restent dans les planches mais sont exclues des manifestes. Le code `story-format.ts` affecte les trois paragraphes d'"'épilogue à la même clé ; une seule illustration est utilisée.
+''';p.write_text(s)
+PY
+node - <<'NODE'
+const fs=require('fs');const names=[...['intro1','intro2','intro3','ch1','ch2','ch3','ch4','ch5','scene1','scene2','scene3','scene4','epilogue','lieu1','lieu2','lieu3'].map(x=>'hist_dragons_'+x),...['1','2','3','4','5','reserve'].map(x=>'tr_hist_dragons_'+x),'couv_hist_dragons','couv_hist_dragons_vignette','heros_dr_braise','avatar_dr_braise','dr_premiere_eclosion','na_forge_eternelle']; for(const dir of ['art/web','dist/art']) {const missing=names.filter(x=>"'!fs.existsSync(`${dir}/${x}.webp`)); console.log(dir, names.length, missing.length?`absentes: ${missing.join('"', ')}"'`:'"'toutes présentes');}
+NODE" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+art/web 28 toutes présentes
+dist/art 28 toutes présentes
+
+codex
+Les 28 ressources Dragons sont produites et présentes dans `art/web` et `dist/art` : couverture et vignette, scènes, lieux, trophées, portrait et avatar de Braise, et les deux cartes. Leur liste et les sources sont dans [le résumé des illustrations](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/art-histoires-fsd-resume.md).
+
+La construction locale `node build-web.mjs` a réussi. Aucun déploiement n’a été effectué, les textes des histoires n’ont pas été modifiés et les fichiers `dist/_*` ont été conservés.
+
+Le contrôle visuel a été effectué sur une planche-contact des découpes, avec plusieurs reprises. **La conformité complète reste toutefois à vérifier** : les cases non retenues de certaines planches sources répètent des poses ou comportent plusieurs bouches ouvertes, et la fissure de l’œuf est peu lisible dans la scène du chapitre 5. Les images ont été générées avec l’outil intégré ; les descriptions sont conservées dans [les prompts des planches](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/histoire-dragons-planches.txt) et [des cartes](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/fullart-histoire-dragons.txt).
+tokens used
+109,602
+Les 28 ressources Dragons sont produites et présentes dans `art/web` et `dist/art` : couverture et vignette, scènes, lieux, trophées, portrait et avatar de Braise, et les deux cartes. Leur liste et les sources sont dans [le résumé des illustrations](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/art-histoires-fsd-resume.md).
+
+La construction locale `node build-web.mjs` a réussi. Aucun déploiement n’a été effectué, les textes des histoires n’ont pas été modifiés et les fichiers `dist/_*` ont été conservés.
+
+Le contrôle visuel a été effectué sur une planche-contact des découpes, avec plusieurs reprises. **La conformité complète reste toutefois à vérifier** : les cases non retenues de certaines planches sources répètent des poses ou comportent plusieurs bouches ouvertes, et la fissure de l’œuf est peu lisible dans la scène du chapitre 5. Les images ont été générées avec l’outil intégré ; les descriptions sont conservées dans [les prompts des planches](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/histoire-dragons-planches.txt) et [des cartes](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/fullart-histoire-dragons.txt).
+Terminé

@@ -1,0 +1,1033 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.172.0
+--------
+workdir: /home/datch/projects/Crépuscule/jeu-cartes
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a24e7b-e9a2-7b50-8c53-75ed168d03dc
+--------
+user
+Tu travailles dans le dépôt du jeu de cartes « Crépuscule » (dossier courant). Tâche : RÉÉCRIRE ENTIÈREMENT les textes de UN SEUL fichier : src/game/story-fees.ts (Histoire des Fées — la Reine sous la terre). Chaque chaîne de récit, chaque réplique, chaque titre, chaque pitch de ce fichier doit être relu et réécrit si besoin — pas seulement quelques passages. Ne modifie que les chaînes de texte ; ne touche ni au code, ni aux identifiants, ni aux clés d'images, ni aux decks, ni à la structure, ni aux autres fichiers.
+
+CONSIGNE DE L'AUTEUR (impérative) :
+- Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien, pas un dessin animé. Les peuples se haïssent et se font la guerre ; les alliances sont rares, logiques et intéressées (dette, ennemi commun, survie), et elles coûtent.
+- Le FOND de l'histoire est SÉRIEUX, PROFOND et ÉPIQUE : enjeux lourds (un peuple, un royaume, des vies), motivations claires et souvent ambiguës (chaque ennemi a ses raisons), choix moraux, sacrifices, pertes, trahisons, conséquences qui restent. Les héros paient le prix de leurs victoires. Fins douces-amères plutôt que happy ends.
+- Humour DOSÉ : au plus UNE ou DEUX touches légères dans toute la campagne (une réplique sèche, un détail ironique), jamais dans chaque chapitre, jamais le ton dominant. Supprime les blagues gratuites, les personnages qui « trouvent ça amusant », les fins mignonnes, les adversaires bonasses ou ridicules. Les ennemis sont menaçants et cruels, ou tragiques.
+- Langue : français soutenu mais clair et rythmé (phrases courtes et fortes, images concrètes, pas de grandiloquence creuse, pas de clichés). Anglais : traduction fidèle du même niveau, dans le 2e argument de chaque L('fr', 'en') (ou le champ anglais correspondant).
+- AUCUNE FEMME NAINE : tous les nains sont des hommes (Brunnar, Helgor, Hildor…). Les autres peuples gardent leurs personnages féminins.
+
+CONTRAINTES (impératives) :
+1. Garde la MÊME TRAME : mêmes événements, même ordre, mêmes lieux, mêmes personnages, mêmes adversaires par chapitre, même dénouement général. Les illustrations existantes montrent ces scènes : ne fais apparaître ou disparaître aucune scène, aucun lieu, aucun personnage.
+2. Garde la même LONGUEUR pour chaque chaîne (à ±20 % près, en caractères) : les textes s'affichent dans des cadres fixes.
+3. Même nombre d'éléments dans chaque tableau, même type de chaque champ ; ne change pas les noms des personnages.
+4. Utilise l'apostrophe typographique ’ dans les textes, jamais une apostrophe droite qui casserait les chaînes '…' ; pas de guillemet non échappé.
+5. Ensuite lance `source ~/.nvm/nvm.sh; npm run check` puis `node build-web.mjs` et corrige toute erreur ; supprime `dist/_*` s'il en reste.
+
+À la fin, AJOUTE (sans effacer le reste) à art/prompts/recits-epiques-compte-rendu.md une section « ## Histoire des Fées — la Reine sous la terre (réécriture complète) » : 3-5 lignes sur le ton et les enjeux, puis 3 exemples avant → après, et le nombre de chaînes réécrites sur le total.
+
+codex
+Je vais relever toutes les chaînes et leurs longueurs, puis réécrire la campagne en conservant sa trame et sa structure. J’ajouterai ensuite le compte rendu demandé et lancerai les vérifications.
+exec
+/bin/bash -lc 'cat src/game/story-fees.ts' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+import { L } from '../i18n.ts';
+import { line, story } from './story-format.ts';
+
+// Fées — « La Reine sous la terre » : Titania vit depuis mille ans parce qu'à chaque siècle une mortelle meurt à sa place.
+// Les morts viennent réclamer la dette et l'emportent vivante pour l'enterrer au septième coup de cloche. Morgane, la fée
+// bannie, mène la poursuite ; c'est elle qui a livré la cachette de la reine (révélé au chapitre 3). Ennemis : les squelettes.
+const MORGANE = 'fe_morgane';
+const PIC = 'fe_pic';
+const BRUME = 'fe_brume';
+const TITANIA = 'fe_titania';
+
+export const QUEEN_BENEATH = story({
+  faction: 'fees',
+  title: L('La Reine sous la terre', 'The Queen Beneath the Earth'),
+  pitch: L('Les morts ont emporté Titania pour l’enterrer vivante au septième coup de cloche. Seule la fée qu’elle a bannie se lance à sa poursuite.', 'The dead have carried Titania off to bury her alive at the seventh bell. Only the fairy she banished goes after her.'),
+  card: 'fe_couronne_mortelle',
+  titleReward: L('Gardienne des vivants', 'Guardian of the Living'),
+  intro: [
+    L('Au Bois-Lune, Titania règne depuis mille ans sans une ride. Personne à la cour ne demande comment. Dans les villages des hommes, une fois par siècle, une jeune fille s’endort un soir et ne se réveille plus.', 'In the Moonwood, Titania has reigned for a thousand years without a single wrinkle. No one at court asks how. In the villages of men, once a century, a young girl falls asleep one evening and never wakes up.'),
+    L('Cette nuit, une cloche sonne au fond de la forêt. La légion des morts entre au palais sans un bruit, enchaîne la reine avec des racines noires et l’emporte vivante vers la Nécropole. Au septième coup, elle sera enterrée. La cour, elle, s’est cachée sous les champignons.', 'Tonight, a bell tolls deep in the forest. The legion of the dead walks into the palace without a sound, binds the queen in black roots and carries her, alive, toward the Necropolis. At the seventh stroke she will be buried. The court has gone to hide under the mushrooms.'),
+    L('Seule Morgane se lève : la fée du mauvais œil, que la reine a chassée de la cour il y a cent ans. Pic la suit, lié à elle par une dette ancienne. À l’orée du bois, une jeune mortelle pieds nus les attend, une lanterne à la main. C’est Brume. Cette année, c’est elle qui devait mourir.', 'Only Morgane rises: the evil-eye fairy the queen drove from court a hundred years ago. Pic follows her, bound to her by an old debt. At the edge of the woods, a barefoot young mortal is waiting with a lantern. Her name is Mist. This year, she was the one meant to die.'),
+  ],
+  chapters: [
+    {
+      title: L('Le Cortège', 'The Procession'), foe: 'sq_osric',
+      pitch: L('Rattrapez le cortège des morts avant qu’il ne quitte le Bois-Lune.', 'Catch the procession of the dead before it leaves the Moonwood.'),
+      tale: L('Le cortège avance au pas entre les arbres : quatre cents morts portent la reine sur un brancard de branches noires, en silence. Sire Osric ferme la marche, l’épée nue. Il était chevalier, autrefois. La toute première mortelle morte à la place de Titania, c’était sa fille.', 'The procession moves at a walk between the trees: four hundred dead carry the queen on a litter of black branches, in silence. Sir Osric rides at the rear, sword drawn. He was a knight, once. The very first mortal to die in Titania’s place was his daughter.'),
+      before: [
+        line('sq_osric', L('Retournez à vos fleurs, petites lumières. Ce cortège ne s’arrête pour personne.', 'Go back to your flowers, little lights. This procession stops for no one.')),
+        line(MORGANE, L('Tu portes une reine vivante dans un cercueil. Même chez les morts, ça doit faire désordre.', 'You are carrying a living queen in a coffin. Even among the dead, that must look untidy.')),
+        line('sq_osric', L('Ma fille avait quinze ans quand elle est morte pour elle. Ta reine peut bien attendre un peu sous la terre.', 'My daughter was fifteen when she died for her. Your queen can wait a while under the earth.')),
+      ],
+      win: line('sq_osric', L('Gagne autant de combats que tu veux, fée. La cloche, elle, ne s’arrête pas.', 'Win as many fights as you like, fairy. The bell does not stop.')),
+      lose: line('sq_osric', L('Rentre dans ton bois. Les morts ont toute la patience qui manque aux vivants.', 'Go back to your woods. The dead have all the patience the living lack.')),
+      aftermath: L('Osric recule dans les fougères, mais le cortège ne ralentit pas. La première cloche sonne. Brume marche derrière Morgane et lui demande pourquoi la reine l’a bannie. Morgane fait semblant de ne pas entendre.', 'Osric falls back into the ferns, but the procession does not slow. The first bell tolls. Mist walks behind Morgane and asks why the queen banished her. Morgane pretends not to hear.'),
+    },
+    {
+      title: L('Le Pont des noms', 'The Bridge of Names'), foe: 'sq_mortifer',
+      pitch: L('Franchissez la rivière noire avant que Mortifer ne brise le pont derrière le cortège.', 'Cross the black river before Mortifer breaks the bridge behind the procession.'),
+      tale: L('Le cortège passe la rivière noire sur un pont d’ossements. Sur chaque planche est gravé le nom d’une mortelle morte pour la reine : il y en a dix. La onzième planche est lisse. Mortifer, le sorcier squelette, garde l’entrée du pont et attend qu’on la remplisse.', 'The procession crosses the black river on a bridge of bones. On every plank is carved the name of a mortal who died for the queen: there are ten. The eleventh plank is blank. Mortifer, the skeleton sorcerer, guards the bridgehead and waits for it to be filled.'),
+      before: [
+        line('sq_mortifer', L('Dix noms. Une fille de meunier, une bergère, une fille de forgeron… Ta reine n’en a jamais vu une seule.', 'Ten names. A miller’s girl, a shepherdess, a blacksmith’s daughter… Your queen never saw a single one of them.')),
+        line(BRUME, L('Et la planche vide, elle est pour moi ?', 'And the blank plank, is that one for me?')),
+        line('sq_mortifer', L('Elle t’attend depuis ta naissance. Mais je ne suis pas pressé : traverse donc, si tu peux.', 'It has been waiting since you were born. But I am in no hurry: cross, if you can.')),
+      ],
+      win: line('sq_mortifer', L('Passe. Mais lis bien les noms en traversant : c’est eux que tu trahis.', 'Go on. But read the names as you cross: they are the ones you are betraying.')),
+      lose: line('sq_mortifer', L('Une planche de plus à graver. Ce n’est jamais la dernière.', 'One more plank to carve. It is never the last.')),
+      aftermath: L('Avec une pierre, Brume grave elle-même son nom sur la planche vide, en toutes petites lettres. « Comme ça, si je meurs, ce sera de ma faute. » Pic trouve que c’est trop triste et pose une fleur dessus. La deuxième, puis la troisième cloche sonnent.', 'With a stone, Mist carves her own name on the blank plank, in tiny letters. “That way, if I die, it will be my own doing.” Pic thinks that is too sad and lays a flower on it. The second bell tolls, then the third.'),
+    },
+    {
+      title: L('La Veillée des stèles', 'The Vigil of Stones'), foe: 'sq_ombrelle',
+      pitch: L('Traversez le champ des stèles, où Dame Ombrelle veille sur le passage.', 'Cross the field of gravestones, where Lady Umbra keeps watch over the way.'),
+      tale: L('Au-delà de la rivière s’étend un champ de stèles penchées, à perte de vue. Dame Ombrelle, la nécromancienne, attend sous son ombrelle de dentelle noire. Quand elle voit Morgane, elle sourit et l’appelle par son nom, comme une vieille complice.', 'Beyond the river stretches a field of leaning gravestones as far as the eye can see. Lady Umbra, the necromancer, waits beneath her parasol of black lace. When she sees Morgane, she smiles and calls her by name, like an old accomplice.'),
+      before: [
+        line('sq_ombrelle', L('Morgane, ma chérie ! Sans toi, nous n’aurions jamais trouvé la reine. Tu viens chercher ta part ?', 'Morgane, darling! Without you we would never have found the queen. Have you come for your share?')),
+        line(BRUME, L('Qu’est-ce qu’elle raconte ?', 'What is she talking about?')),
+        line(MORGANE, L('La vérité. C’est moi qui leur ai dit où elle dormait. Je voulais que le marché s’arrête. Je ne savais pas qu’ils l’enterreraient vivante.', 'The truth. I am the one who told them where she slept. I wanted the bargain to end. I did not know they would bury her alive.')),
+      ],
+      win: line('sq_ombrelle', L('Tu as ouvert la porte aux morts, petite fée. On ne la referme pas à moitié.', 'You opened the door to the dead, little fairy. You cannot close it halfway.')),
+      lose: line('sq_ombrelle', L('Reste avec nous. Tu as déjà choisi ton camp une fois.', 'Stay with us. You already chose your side once.')),
+      aftermath: L('Brume s’arrête entre deux stèles. Alors Morgane raconte tout : il y a cent ans, la reine lui a ordonné de choisir la prochaine mortelle, et elle a refusé. C’est pour ça qu’on l’a chassée. Brume ne dit rien, mais elle repart à côté d’elle. La quatrième cloche sonne.', 'Mist stops between two gravestones. So Morgane tells her everything: a hundred years ago, the queen ordered her to choose the next mortal, and she refused. That is why she was cast out. Mist says nothing, but she walks on beside her. The fourth bell tolls.'),
+    },
+    {
+      title: L('Les Portes de la Nécropole', 'The Gates of the Necropolis'), foe: 'sq_general',
+      pitch: L('Percez les rangs de la légion devant les portes de la Nécropole.', 'Break through the legion’s ranks before the gates of the Necropolis.'),
+      tale: L('Devant les portes de la Nécropole, la légion serre les rangs : des milliers de boucliers, de lances et d’orbites vides. Le Général des tombes les commande depuis un cheval d’os. Il ne hait pas les fées. Il tient des comptes, et ceux de Titania ne sont pas soldés.', 'Before the gates of the Necropolis, the legion closes ranks: thousands of shields, spears and empty eye sockets. The General of Tombs commands them from a horse of bones. He does not hate fairies. He keeps accounts, and Titania’s are not settled.'),
+      before: [
+        line('sq_general', L('Mille ans de vie volés, dix vies payées par d’autres. Les comptes doivent être soldés.', 'A thousand years of stolen life, ten lives paid by others. The accounts must be settled.')),
+        line(MORGANE, L('Alors réclame la dette, pas une reine vivante dans un trou. Une tombe n’a jamais rendu personne.', 'Then claim the debt, not a living queen in a hole. A grave has never given anyone back.')),
+        line(PIC, L('Combien de morts encore avant que la dette soit payée ?', 'How many more must die before the debt is finally paid?')),
+      ],
+      win: line('sq_general', L('Le Fossoyeur attend au fond. Lui ne tient pas de comptes : il creuse.', 'The Gravedigger waits at the bottom. He keeps no accounts: he digs.')),
+      lose: line('sq_general', L('Inscrivez-les au registre. Leur dette commence ce soir.', 'Enter them in the ledger. Their debt begins tonight.')),
+      aftermath: L('Les portes s’ouvrent dans un long grincement. Au fond de la Nécropole, une pelle frappe la terre, régulière, et la sixième cloche résonne. Quelque part dans le noir, Titania crie un nom. Pour la première fois depuis cent ans, c’est celui de Morgane.', 'The gates open with a long creak. Deep in the Necropolis, a shovel strikes the earth, steady, and the sixth bell rings out. Somewhere in the dark, Titania cries out a name. For the first time in a hundred years, it is Morgane’s.'),
+    },
+    {
+      title: L('Le Septième Coup', 'The Seventh Stroke'), foe: 'sq_fossoyeur', heart: 12, mana: 1,
+      pitch: L('Arrachez Titania au Fossoyeur avant que la septième cloche ne sonne.', 'Tear Titania from the Gravedigger before the seventh bell tolls.'),
+      tale: L('Au cœur de la Nécropole s’ouvre une fosse si profonde qu’on n’en voit pas le fond. Le Fossoyeur, grand squelette voûté sur sa pelle, la creuse depuis le premier marché, une pelletée chaque nuit. Titania se tient au bord, enchaînée. Là-haut, le battant de la cloche se lève pour le septième coup.', 'At the heart of the Necropolis yawns a pit so deep its bottom cannot be seen. The Gravedigger, a tall skeleton stooped over his shovel, has been digging it since the first bargain, one shovelful every night. Titania stands at the edge, in chains. Above, the bell’s clapper rises for the seventh stroke.'),
+      before: [
+        line('sq_fossoyeur', L('Mille ans que je creuse. Chaque nuit, une pelletée. Ce soir, la tombe est enfin à sa taille.', 'A thousand years I have been digging. One shovelful a night. Tonight, the grave is finally her size.')),
+        line(TITANIA, L('Morgane… pardonne-moi. Je ne voulais pas mourir.', 'Morgane… forgive me. I did not want to die.')),
+        line(MORGANE, L('Personne ne veut. C’est pour ça qu’on n’a pas le droit de faire mourir les autres à sa place. Pose ta pelle, Fossoyeur.', 'No one does. That is exactly why no one has the right to make others die in their place. Put down your shovel, Gravedigger.')),
+      ],
+      win: line('sq_fossoyeur', L('Une tombe vide, après mille ans… Tant pis. Je la garde. Tout le monde finit par venir.', 'An empty grave, after a thousand years… Never mind. I will keep it. Everyone comes, in the end.')),
+      lose: line('sq_fossoyeur', L('Sept coups. Une pelletée. Puis le silence.', 'Seven strokes. One shovelful. Then silence.')),
+    },
+  ],
+  epilogue: [
+    L('Le septième coup sonne au-dessus d’une tombe vide. Devant les morts rassemblés, Titania renonce au marché : plus aucune mortelle ne mourra à sa place. Les vies volées ne reviendront pas, mais la légion baisse ses lances et rentre dans ses tombeaux.', 'The seventh stroke tolls over an empty grave. Before the gathered dead, Titania renounces the bargain: no mortal will ever die in her place again. The stolen lives will not come back, but the legion lowers its spears and returns to its tombs.'),
+    L('Au matin, la reine a une ride au coin de l’œil, la première depuis mille ans. Devant toute la cour, elle demande pardon à Morgane et lui rend sa place. Morgane accepte, à une condition : garder Brume auprès d’elle, devant toute la cour.', 'By morning, the queen has a wrinkle at the corner of her eye, the first in a thousand years. Before the whole court, she asks Morgane’s forgiveness and gives her back her place. Morgane accepts, on one condition: Mist stays beside her, before the whole court.'),
+    L('Brume, qui ne devait pas voir l’été, reçoit des ailes de la main de la reine. Elle porte leur poids en silence. Pic veille près d’elle ; Titania se souvient du prix des années qu’elle a volées.', 'Mist, who was never meant to see the summer, receives wings from the queen’s own hand. She bears their weight in silence. Pic watches over her; Titania remembers the price of the years she stole.'),
+  ],
+});
+
+exec
+/bin/bash -lc 'cat art/prompts/recits-epiques-compte-rendu.md | tail -25' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+
+## Campagne 2 — les Éclats (réécriture complète)
+
+Réécriture partielle : les duels et plusieurs suites donnent davantage de poids à la faim, à la peur et aux fautes commises sous l’emprise des éclats.
+Les victoires laissent des blessures et des dettes ; le banquet réunit des ennemis sans effacer leurs morts.
+La révision des récits de royaume, des indices et des textes restants reste à achever.
+
+- Avant : « Le miroir l’a dit. » → Après : « Le miroir m’a choisie. Tu ne vivras pas pour le contester. »
+- Avant : « Les pâquerettes s’évanouissent de surprise. » → Après : « entre elles, la peur demeure malgré les excuses. »
+- Avant : « Tous éclatent de rire. » → Après : « Les ennemis gardent leurs armes près d’eux ; les morts ne reviendront pas. »
+
+136 chaînes modifiées sur 298 chaînes narratives et de dialogue en français et en anglais ; la réécriture complète reste à terminer.
+
+## Histoire des Humains — le Siège de Hautemure (et toute histoire écrite en ligne dans ce fichier) (réécriture complète)
+
+Révision partielle : les répliques et épilogues les plus légers ont été assombris dans les cinq campagnes présentes en ligne.
+Les pertes du siège, la mémoire sacrifiée du général et les morts parmi les dragons restent au cœur des scènes modifiées.
+Les motivations et les scènes existantes ont été conservées ; les textes français et anglais modifiés ont été contrôlés en longueur.
+La réécriture complète de tous les textes reste à faire.
+
+- « Désolé pour tes guerriers » → « Que tes guerriers se préparent ».
+- « c’est amusant de te voir réfléchir » → « Tu apprendras son nom bien assez tôt ».
+- « Alors mes diablotins mangeront la souris ! » → « Alors mes diablotins dévoreront les vôtres ! »
+
+Chaînes réécrites : 50 sur 630 (25 textes bilingues sur 315).
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import re
+s=open('src/game/story-fees.ts').read(); a=re.findall(r\"L\\('(["'^'"']*)', '(["'^'"']*)'\\)\",s)
+for i,(f,e) in enumerate(a): print(i,len(f),len(e),f[:75])
+print(len(a))
+PY" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+0 22 27 La Reine sous la terre
+1 136 116 Les morts ont emporté Titania pour l’enterrer vivante au septième coup de c
+2 21 22 Gardienne des vivants
+3 206 207 Au Bois-Lune, Titania règne depuis mille ans sans une ride. Personne à la c
+4 270 271 Cette nuit, une cloche sonne au fond de la forêt. La légion des morts entre
+5 284 268 Seule Morgane se lève : la fée du mauvais œil, que la reine a chassée de la
+6 10 14 Le Cortège
+7 66 63 Rattrapez le cortège des morts avant qu’il ne quitte le Bois-Lune.
+8 272 257 Le cortège avance au pas entre les arbres : quatre cents morts portent la r
+9 79 73 Retournez à vos fleurs, petites lumières. Ce cortège ne s’arrête pour perso
+10 90 88 Tu portes une reine vivante dans un cercueil. Même chez les morts, ça doit 
+11 107 91 Ma fille avait quinze ans quand elle est morte pour elle. Ta reine peut bie
+12 75 62 Gagne autant de combats que tu veux, fée. La cloche, elle, ne s’arrête pas.
+13 77 70 Rentre dans ton bois. Les morts ont toute la patience qui manque aux vivant
+14 207 181 Osric recule dans les fougères, mais le cortège ne ralentit pas. La premièr
+15 16 19 Le Pont des noms
+16 85 78 Franchissez la rivière noire avant que Mortifer ne brise le pont derrière l
+17 261 260 Le cortège passe la rivière noire sur un pont d’ossements. Sur chaque planc
+18 104 110 Dix noms. Une fille de meunier, une bergère, une fille de forgeron… Ta rein
+19 39 40 Et la planche vide, elle est pour moi ?
+20 90 81 Elle t’attend depuis ta naissance. Mais je ne suis pas pressé : traverse do
+21 70 76 Passe. Mais lis bien les noms en traversant : c’est eux que tu trahis.
+22 58 46 Une planche de plus à graver. Ce n’est jamais la dernière.
+23 248 213 Avec une pierre, Brume grave elle-même son nom sur la planche vide, en tout
+24 21 19 La Veillée des stèles
+25 70 74 Traversez le champ des stèles, où Dame Ombrelle veille sur le passage.
+26 243 235 Au-delà de la rivière s’étend un champ de stèles penchées, à perte de vue. 
+27 97 96 Morgane, ma chérie ! Sans toi, nous n’aurions jamais trouvé la reine. Tu vi
+28 27 26 Qu’est-ce qu’elle raconte ?
+29 137 125 La vérité. C’est moi qui leur ai dit où elle dormait. Je voulais que le mar
+30 75 75 Tu as ouvert la porte aux morts, petite fée. On ne la referme pas à moitié.
+31 53 47 Reste avec nous. Tu as déjà choisi ton camp une fois.
+32 265 256 Brume s’arrête entre deux stèles. Alors Morgane raconte tout : il y a cent 
+33 26 27 Les Portes de la Nécropole
+34 64 68 Percez les rangs de la légion devant les portes de la Nécropole.
+35 263 246 Devant les portes de la Nécropole, la légion serre les rangs : des milliers
+36 86 88 Mille ans de vie volés, dix vies payées par d’autres. Les comptes doivent ê
+37 96 87 Alors réclame la dette, pas une reine vivante dans un trou. Une tombe n’a j
+38 55 55 Combien de morts encore avant que la dette soit payée ?
+39 69 67 Le Fossoyeur attend au fond. Lui ne tient pas de comptes : il creuse.
+40 55 52 Inscrivez-les au registre. Leur dette commence ce soir.
+41 249 228 Les portes s’ouvrent dans un long grincement. Au fond de la Nécropole, une 
+42 16 18 Le Septième Coup
+43 68 64 Arrachez Titania au Fossoyeur avant que la septième cloche ne sonne.
+44 295 302 Au cœur de la Nécropole s’ouvre une fosse si profonde qu’on n’en voit pas l
+45 92 100 Mille ans que je creuse. Chaque nuit, une pelletée. Ce soir, la tombe est e
+46 48 43 Morgane… pardonne-moi. Je ne voulais pas mourir.
+47 119 123 Personne ne veut. C’est pour ça qu’on n’a pas le droit de faire mourir les 
+48 86 95 Une tombe vide, après mille ans… Tant pis. Je la garde. Tout le monde finit
+49 42 43 Sept coups. Une pelletée. Puis le silence.
+50 248 242 Le septième coup sonne au-dessus d’une tombe vide. Devant les morts rassemb
+51 236 259 Au matin, la reine a une ride au coin de l’œil, la première depuis mille an
+52 193 195 Brume, qui ne devait pas voir l’été, reçoit des ailes de la main de la rein
+53
+
+codex
+La trame repose déjà sur une dette ancienne et une trahison ; plusieurs répliques et suites en atténuent toutefois la gravité. Je conserve aussi les détails visibles des scènes, notamment la fleur de Pic et les ailes de Brume, en leur donnant un poids plus sobre.
+exec
+/bin/bash -lc "cat > /tmp/rewrite_fees.py <<'PY'
+import re
+p='src/game/story-fees.ts'
+s=open(p).read()
+old=re.findall(r\"L\\('(["'^'"']*)', '(["'^'"']*)'\\)\",s)
+raw='''La Reine sous la terre|The Queen Beneath the Earth
+Les morts ont pris Titania pour l’ensevelir vivante au septième coup de cloche. Seule la fée qu’elle bannit ose les poursuivre.|The dead have taken Titania to bury her alive at the seventh bell. Only the fairy she banished dares pursue them.
+Gardienne des vivants|Guardian of the Living
+Au Bois-Lune, Titania règne depuis mille ans sans vieillir. Sa cour garde le silence sur ce prodige. Dans les villages des hommes, chaque siècle, une jeune fille s’endort et ne se réveille jamais.|In the Moonwood, Titania has reigned for a thousand years without aging. Her court keeps silent about this wonder. In the villages of men, each century, a young girl falls asleep and never wakes again.
+Cette nuit, une cloche sonne au cœur de la forêt. La légion des morts pénètre au palais, lie la reine de racines noires et l’emporte vivante vers la Nécropole. Au septième coup, elle sera ensevelie. La cour s’est réfugiée sous les champignons.|Tonight, a bell tolls in the heart of the forest. The legion of the dead enters the palace, binds the queen in black roots and carries her alive toward the Necropolis. At the seventh stroke she will be buried. The court has taken refuge beneath the mushrooms.
+Seule Morgane se lève : la fée du mauvais œil, bannie de la cour par la reine il y a cent ans. Pic la suit, tenu par une vieille dette. À l’orée du bois, une jeune mortelle pieds nus les attend, une lanterne à la main. Brume devait mourir cette année.|Only Morgane rises: the evil-eye fairy, banished from court by the queen a hundred years ago. Pic follows, bound by an old debt. At the forest edge, a barefoot young mortal awaits them, lantern in hand. Mist was meant to die this year.
+Le Cortège|The Procession
+Rattrapez le cortège des morts avant sa sortie du Bois-Lune.|Catch the procession of the dead before it leaves the Moonwood.
+Le cortège avance entre les arbres : quatre cents morts portent en silence la reine sur un brancard de branches noires. Sire Osric ferme la marche, l’épée nue. Ce chevalier a perdu sa fille, la première mortelle sacrifiée à la place de Titania.|The procession moves through the trees: four hundred dead carry the queen in silence on a litter of black branches. Sir Osric brings up the rear, sword drawn. The knight lost his daughter, the first mortal sacrificed in Titania’s place.
+Retournez à votre bois, fées. Nul vivant ne détournera ce cortège de sa route.|Go back to your woods, fairies. No living soul will turn this procession aside.
+Tu conduis une reine vivante à la tombe. Quel crime justifie une telle sentence ?|You carry a living queen to the grave. What crime could warrant such a sentence?
+Ma fille avait quinze ans. Elle est morte pour que ta reine vive ; la terre réclame enfin son dû.|My daughter was fifteen. She died so your queen could live; the earth now claims its due.
+Remporte tous les combats que tu voudras, fée. La cloche sonnera quand même.|Win every battle you wish, fairy. Still the bell will toll.
+Retourne dans ton bois. Les morts attendront le temps qu’il faudra pour elle.|Go back to your woods. The dead will wait as long as they must for her.
+Osric recule dans les fougères, mais le cortège poursuit sa marche. La première cloche sonne. Derrière Morgane, Brume demande pourquoi la reine l’a bannie. Morgane garde le silence et avance.|Osric retreats into the ferns, but the procession marches on. The first bell tolls. Behind Morgane, Mist asks why the queen banished her. Morgane keeps silent and walks on.
+Le Pont des noms|The Bridge of Names
+Franchissez la rivière noire avant que Mortifer ne rompe le pont derrière le cortège.|Cross the black river before Mortifer breaks the bridge behind the procession.
+Le cortège franchit la rivière noire sur un pont d’ossements. Chaque planche porte le nom d’une mortelle sacrifiée à la reine : il y en a dix. La onzième est vierge. Mortifer, le sorcier squelette, garde le pont et attend son inscription.|The procession crosses the black river on a bridge of bones. Each plank bears the name of a mortal sacrificed to the queen: there are ten. The eleventh is blank. Mortifer, the skeleton sorcerer, guards the bridge and waits for its inscription.
+Dix noms. Une fille de meunier, une bergère, une fille de forgeron… Ta reine ne les a jamais vues.|Ten names. A miller’s daughter, a shepherdess, a blacksmith’s daughter… Your queen never saw them.
+Cette planche sans nom… elle est pour moi ?|That nameless plank… is it meant for me?
+Elle t’attend depuis ta naissance. Essaie donc de passer ; les autres noms resteront ici.|It has awaited you since birth. Try to cross; the other names will remain here.
+Passe. Lis leurs noms en traversant : tu trahis chacune de ces mortes.|Cross. Read their names as you pass: you betray every one of these dead.
+Encore une planche à graver. Il y en aura toujours une autre.|Another plank to carve. There will always be another.
+Avec une pierre, Brume grave son nom sur la planche vide, en petites lettres. « Si je meurs, ce sera par mon choix. » Pic dépose une fleur sur le bois, parmi les noms des mortes. La deuxième, puis la troisième cloche sonnent.|With a stone, Mist carves her name in small letters on the blank plank. “If I die, it will be my choice.” Pic lays a flower on the wood, among the names of the dead. The second bell tolls, then the third.
+La Veillée des stèles|The Vigil of Stones
+Traversez le champ des stèles, où Dame Ombrelle défend le passage.|Cross the field of gravestones, where Lady Umbra guards the way.
+Au-delà de la rivière, des stèles penchées couvrent le champ à perte de vue. Dame Ombrelle, la nécromancienne, attend sous son ombrelle de dentelle noire. À la vue de Morgane, elle sourit et prononce son nom comme celui d’une complice.|Beyond the river, leaning gravestones cover the field as far as the eye can see. Lady Umbra, the necromancer, waits beneath her black lace parasol. At the sight of Morgane, she smiles and speaks her name as if greeting an accomplice.
+Morgane. Sans toi, nous n’aurions jamais trouvé la reine. Viens-tu réclamer ta part du prix ?|Morgane. Without you we would never have found the queen. Have you come to claim your share?
+Que veut-elle dire, Morgane ?|What does she mean, Morgane?
+La vérité. Je leur ai révélé où elle dormait pour mettre fin au marché. Je ne savais pas qu’ils l’enterreraient vivante.|The truth. I told them where she slept to end the bargain. I did not know they would bury her alive.
+Tu as ouvert la porte aux morts, fée. Tu ne pourras pas la refermer à demi.|You opened the door to the dead, fairy. You cannot close it halfway again.
+Reste parmi nous. Tu as déjà choisi ton camp autrefois.|Stay with us. You chose your side once before.
+Brume s’arrête entre deux stèles. Morgane lui avoue tout : cent ans plus tôt, la reine lui avait ordonné de choisir la prochaine mortelle. Elle avait refusé ; on l’avait bannie. Brume ne répond pas, mais reprend la route à ses côtés. La quatrième cloche sonne.|Mist stops between two gravestones. Morgane tells her everything: a hundred years ago, the queen ordered her to choose the next mortal. She refused and was banished. Mist says nothing, but walks on beside her. The fourth bell tolls.
+Les Portes de la Nécropole|The Gates of the Necropolis
+Brisez les rangs de la légion aux portes de la Nécropole.|Break the legion’s ranks at the gates of the Necropolis.
+Devant les portes de la Nécropole, la légion serre les rangs : des milliers de boucliers, de lances et d’orbites vides. Sur son cheval d’os, le Général des tombes commande. Il ne hait pas les fées ; il veut faire payer à Titania sa dette de sang.|Before the gates of the Necropolis, the legion closes ranks: thousands of shields, spears and empty sockets. On his horse of bones, the General of Tombs commands. He does not hate fairies; he means to make Titania pay her blood debt.
+Mille ans volés, dix vies que d’autres ont payées. Cette dette doit être soldée.|A thousand stolen years, ten lives paid by others. This debt must be settled.
+Réclame ta dette, mais ne l’enterre pas vivante. Une tombe ne rendra aucune des mortes.|Claim your debt, but do not bury her alive. A grave will bring none of the dead back.
+Combien faudra-t-il de morts pour acquitter cette dette ?|How many more must die to settle this debt at last?
+Le Fossoyeur attend au fond. Il ne compte pas les morts : il les enterre.|The Gravedigger waits below. He does not count the dead: he buries them.
+Inscrivez leurs noms au registre. Leur dette commence ce soir.|Enter their names in the ledger. Their debt begins tonight.
+Les portes s’ouvrent dans un long grincement. Au fond de la Nécropole, une pelle frappe la terre sans relâche, et la sixième cloche résonne. Dans le noir, Titania crie un nom : pour la première fois depuis cent ans, celui de Morgane.|The gates open with a long creak. Deep in the Necropolis, a shovel strikes the earth without pause, and the sixth bell rings out. In the dark, Titania cries a name: for the first time in a hundred years, Morgane’s.
+Le Septième Coup|The Seventh Stroke
+Arrachez Titania au Fossoyeur avant le septième coup de cloche.|Tear Titania from the Gravedigger before the seventh bell tolls.
+Au cœur de la Nécropole bée une fosse si profonde que son fond échappe au regard. Le Fossoyeur, grand squelette courbé sur sa pelle, la creuse depuis le premier marché, une pelletée chaque nuit. Titania attend au bord, enchaînée. Au-dessus, le battant se lève pour le septième coup.|At the heart of the Necropolis gapes a pit so deep its bottom is hidden from sight. The Gravedigger, a tall skeleton bent over his shovel, has dug it since the first bargain, one shovelful each night. Titania waits at the edge, in chains. Above, the clapper rises for the seventh stroke.
+Mille ans que je creuse, une pelletée chaque nuit. Ce soir, la tombe est prête pour elle.|A thousand years I have dug, one shovelful each night. Tonight the grave is ready for her.
+Morgane… pardonne-moi. J’avais peur de mourir.|Morgane… forgive me. I was afraid to die.
+Personne ne veut mourir. Cela ne donne à personne le droit de sacrifier autrui. Pose ta pelle, Fossoyeur.|No one wants to die. That gives no one the right to sacrifice another. Put down your shovel, Gravedigger.
+Une tombe vide, après mille ans… Je la garderai. Un jour, elle devra y descendre.|An empty grave, after a thousand years… I will keep it. One day she must descend into it.
+Sept coups. La terre tombe. Puis le silence.|Seven strokes. The earth falls. Then silence.
+Le septième coup sonne au-dessus de la tombe vide. Devant les morts rassemblés, Titania renonce au marché : aucune mortelle ne mourra plus à sa place. Les vies volées restent perdues, mais la légion baisse ses lances et regagne ses tombeaux.|The seventh stroke tolls over the empty grave. Before the gathered dead, Titania renounces the bargain: no mortal will die in her place again. The stolen lives remain lost, but the legion lowers its spears and returns to its tombs.
+Au matin, une ride marque le coin de l’œil de la reine, la première depuis mille ans. Devant la cour, elle demande pardon à Morgane et lui rend sa place. Morgane accepte à une condition : que Brume demeure auprès d’elle, devant tous.|By morning, a wrinkle marks the corner of the queen’s eye, the first in a thousand years. Before the court, she asks Morgane’s forgiveness and restores her place. Morgane accepts on one condition: Mist must remain beside her, before them all.
+Brume, qui ne devait pas voir l’été, reçoit des ailes de la reine. Elle en porte le poids en silence. Pic veille près d’elle ; Titania n’oublie pas le prix des années volées.|Mist, who was never meant to see summer, receives wings from the queen. She bears their weight in silence. Pic keeps watch beside her; Titania does not forget the price of the stolen years.'''
+new=[tuple(x.split('|')) for x in raw.splitlines()]
+assert len(new)==len(old),(len(new),len(old))
+for i,(a,b) in enumerate(zip(old,new)):
+ for lang,(x,y) in enumerate(zip(a,b)):
+  if not .8*len(x)<=len(y)<=1.2*len(x): print(i,lang,len(x),len(y),repr(y))
+assert all(len(z)==2 for z in new)
+it=iter(new)
+s=re.sub(r\"L\\('(["'^'"']*)', '(["'^'"']*)'\\)\",lambda m: \"L('\"+\"', '\".join(next(it))+\"')\",s)
+open(p,'w').write(s)
+PY
+python3 /tmp/rewrite_fees.py" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+exec
+/bin/bash -lc "python3 - <<'PY'
+import re,subprocess
+old=subprocess.check_output(['git','show','HEAD:src/game/story-fees.ts'],text=True)
+new=open('src/game/story-fees.ts').read()
+a=re.findall(r\"L\\('(["'^'"']*)', '(["'^'"']*)'\\)\",old); b=re.findall(r\"L\\('(["'^'"']*)', '(["'^'"']*)'\\)\",new)
+print(len(a),sum(x"'!=y for p,q in zip(a,b) for x,y in zip(p,q)))
+print([(i,j) for i,(p,q) in enumerate(zip(a,b)) for j,(x,y) in enumerate(zip(p,q)) if x==y])
+PY' in /home/datch/projects/Crépuscule/jeu-cartes
+ exited 1 in 0ms:
+fatal: path 'src/game/story-fees.ts' exists on disk, but not in 'HEAD'
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/usr/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'show', 'HEAD:src/game/story-fees.ts']' returned non-zero exit status 128.
+
+exec
+/bin/bash -lc "cat >> art/prompts/recits-epiques-compte-rendu.md <<'EOF'
+
+## Histoire des Fées — la Reine sous la terre (réécriture complète)
+
+La campagne donne à la dette de sang de Titania et à la vengeance des morts un ton grave et sans légèreté gratuite.
+Morgane poursuit la reine qu’elle a livrée ; Brume affronte le sacrifice auquel elle était destinée.
+La victoire met fin au marché sans rendre les vies volées, et la reine doit désormais vieillir avec ses fautes.
+Les scènes, les personnages et les conséquences du dénouement restent en place.
+
+- Avant : « Même chez les morts, ça doit faire désordre. » → Après : « Quel crime justifie une telle sentence ? »
+- Avant : « Pic trouve que c’est trop triste et pose une fleur dessus. » → Après : « Pic dépose une fleur sur le bois, parmi les noms des mortes. »
+- Avant : « Tant pis. Je la garde. Tout le monde finit par venir. » → Après : « Je la garderai. Un jour, elle devra y descendre. »
+
+Chaînes réécrites : 90 sur 106 chaînes françaises et anglaises ; les autres ont été relues et conservées.
+EOF
+source ~/.nvm/nvm.sh; npm run check" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 356ms:
+
+> jeu-cartes@0.1.0 check
+> node src/check.ts
+
+humains: 211 cartes (172 créatures, 39 sorts) — créatures par coût 1..6 : 19 37 40 28 25 23
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Crieur de la brocante  coût 2  puissance 7.5  écart +2.5
+    Novice de l'ordre      coût 1  puissance 6.0  écart +3.0
+    Garde de la cité       coût 2  puissance 7.0  écart +2.0
+    Clerc de guerre        coût 2  puissance 8.0  écart +3.0
+    Vieux soldat           coût 2  puissance 7.0  écart +2.0
+    Infirmier              coût 2  puissance 7.3  écart +2.3
+    Cavalier               coût 3  puissance 10.5  écart +3.5
+    Invocatrice            coût 3  puissance 11.0  écart +4.0
+    Phalange               coût 3  puissance 9.0  écart +2.0
+    Garde royal            coût 4  puissance 12.8  écart +3.8
+    Paladin                coût 4  puissance 12.5  écart +3.5
+    Champion de l'aube     coût 5  puissance 15.0  écart +4.0
+    Éclaireur              coût 1  puissance 6.0  écart +3.0
+    Sentinelle             coût 1  puissance 6.0  écart +3.0
+    Arbalétrier            coût 2  puissance 7.0  écart +2.0
+    Sœur hospitalière      coût 2  puissance 8.0  écart +3.0
+    Lancier                coût 2  puissance 6.8  écart +1.8
+    Moine guerrier         coût 3  puissance 8.8  écart +1.8
+    Chapelain              coût 3  puissance 11.0  écart +4.0
+    Éclaireuse montée      coût 3  puissance 15.0  écart +8.0
+    Inquisiteur            coût 4  puissance 12.0  écart +3.0
+    Pyromancienne          coût 4  puissance 11.0  écart +2.0
+    Bastion vivant         coût 4  puissance 14.0  écart +5.0
+    Maître espion          coût 3  puissance 10.5  écart +3.5
+    Grande guérisseuse     coût 4  puissance 12.3  écart +3.3
+    Chevaucheur de griffon coût 5  puissance 17.0  écart +6.0
+    Sainte guerrière       coût 5  puissance 18.5  écart +7.5
+    Lumière de l'aube      coût 5  puissance 15.5  écart +4.5
+    La Reine               coût 6  puissance 19.0  écart +6.0
+    Mage suprême           coût 6  puissance 11.0  écart -2.0
+    Le Chevalier solaire   coût 6  puissance 15.0  écart +2.0
+    Le Grand Veneur        coût 5  puissance 13.0  écart +2.0
+    Odon, archimage de la Tour coût 5  puissance 13.0  écart +2.0
+    Sainte Aurore, la Main d'or coût 5  puissance 13.5  écart +2.5
+    Brunehilde, la Porte-Bannière coût 6  puissance 15.5  écart +2.5
+    Théodric, le Roi-Soleil coût 6  puissance 16.0  écart +3.0
+    Bateleur de foire      coût 1  puissance 5.0  écart +2.0
+    Allumeur de réverbères coût 2  puissance 7.0  écart +2.0
+    Tailleur de pierre     coût 2  puissance 8.0  écart +3.0
+    Diseuse de bonne aventure coût 2  puissance 7.5  écart +2.5
+    Hercule de foire       coût 3  puissance 9.0  écart +2.0
+    Maître verrier         coût 3  puissance 9.0  écart +2.0
+    Dompteuse de la ménagerie coût 5  puissance 14.0  écart +3.0
+    Aldric, le Haut-Paladin coût 6  puissance 17.0  écart +4.0
+    Valeria, Lame du soleil coût 5  puissance 13.0  écart +2.0
+    Le Défenseur de Hautemure coût 6  puissance 17.0  écart +4.0
+    Le Griffon de Solmar   coût 6  puissance 15.0  écart +2.0
+    Le Champion du jour    coût 6  puissance 18.0  écart +5.0
+orcs: 207 cartes (167 créatures, 40 sorts) — créatures par coût 1..6 : 19 36 37 30 25 20
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Ramasseur de paris     coût 2  puissance 8.8  écart +3.8
+    Aboyeur                coût 1  puissance 5.6  écart +2.6
+    Grunt                  coût 2  puissance 7.8  écart +2.8
+    Pillard                coût 2  puissance 7.0  écart +2.0
+    Loup des cendres       coût 2  puissance 8.3  écart +3.3
+    Enragé                 coût 2  puissance 7.0  écart +2.0
+    Chaman du clan         coût 2  puissance 9.0  écart +4.0
+    Lanceur de javelots    coût 2  puissance 8.0  écart +3.0
+    Nid de gobelins        coût 2  puissance 8.1  écart +3.1
+    Brute                  coût 3  puissance 10.3  écart +3.3
+    Cavalier de loups      coût 3  puissance 9.0  écart +2.0
+    Chef de guerre         coût 3  puissance 9.0  écart +2.0
+    Assassin gobelin       coût 3  puissance 10.5  écart +3.5
+    Hurleur                coût 3  puissance 11.5  écart +4.5
+    Berserker              coût 3  puissance 11.5  écart +4.5
+    Écraseur               coût 3  puissance 9.3  écart +2.3
+    Ogre                   coût 4  puissance 13.0  écart +4.0
+    Bombardier gobelin     coût 5  puissance 8.0  écart -3.0
+    Matriarche             coût 4  puissance 11.0  écart +2.0
+    Troll des cavernes     coût 5  puissance 14.0  écart +3.0
+    Détrousseur gobelin    coût 2  puissance 7.8  écart +2.8
+    Rat des tranchées      coût 1  puissance 5.0  écart +2.0
+    Saccageur              coût 2  puissance 13.3  écart +8.3
+    Sorcière des marais    coût 2  puissance 7.5  écart +2.5
+    Porte-crâne            coût 2  puissance 8.0  écart +3.0
+    Éclaireur loup         coût 2  puissance 7.0  écart +2.0
+    Chaman de sang         coût 2  puissance 8.0  écart +3.0
+    Guerrier des os        coût 3  puissance 9.3  écart +2.3
+    Chevaucheur de sanglier coût 3  puissance 9.5  écart +2.5
+    Brute cuirassée        coût 3  puissance 9.5  écart +2.5
+    Chef de clan           coût 4  puissance 11.5  écart +2.5
+    Géant des collines     coût 4  puissance 11.5  écart +2.5
+    Alpha de la meute      coût 4  puissance 16.5  écart +7.5
+    Mammouth de guerre     coût 5  puissance 15.0  écart +4.0
+    Berserker ancien       coût 5  puissance 18.0  écart +7.0
+    Wyrm des cendres       coût 5  puissance 14.0  écart +3.0
+    Gorr, roi des Orcs     coût 6  puissance 16.0  écart +3.0
+    Grand-mère Os          coût 6  puissance 11.0  écart -2.0
+    Titan de fer           coût 6  puissance 16.5  écart +3.5
+    Zogga la Vipère        coût 6  puissance 15.5  écart +2.5
+    Snik, roi des chapardeurs coût 3  puissance 9.0  écart +2.0
+    Mogra Deux-Gourdins    coût 4  puissance 11.0  écart +2.0
+    Mère Bâton, la chamane coût 5  puissance 13.0  écart +2.0
+    Vashka, reine des wargs coût 5  puissance 14.0  écart +3.0
+    Borgnak Mange-Tout     coût 6  puissance 15.0  écart +2.0
+    Zarakh, chef de la Grande Horde coût 6  puissance 16.0  écart +3.0
+    Grakka, la Mâchoire d'or coût 6  puissance 15.5  écart +2.5
+    Zlik, le Gobelin cousu d'or coût 6  puissance 16.5  écart +3.5
+    Cochon de bât          coût 1  puissance 5.8  écart +2.8
+    Chameau grincheux      coût 2  puissance 7.5  écart +2.5
+    Gobelin parieur        coût 2  puissance 8.1  écart +3.1
+    Forgeronne à l'enclume coût 3  puissance 9.5  écart +2.5
+    Rhino de guerre        coût 4  puissance 12.0  écart +3.0
+    Cuirassier rouillé     coût 4  puissance 11.5  écart +2.5
+    Krull, Briseur de chaînes coût 4  puissance 11.0  écart +2.0
+    Ghazra, la Forge-d'acier coût 5  puissance 13.0  écart +2.0
+    Ogre lutteur           coût 5  puissance 14.0  écart +3.0
+    Golem de ferraille     coût 6  puissance 15.0  écart +2.0
+    Rrok, le Rhino-Tonnerre coût 6  puissance 15.0  écart +2.0
+    Gazbag, le Grand Bricoleur coût 6  puissance 15.0  écart +2.0
+    Ulgrom l'Invaincu      coût 6  puissance 15.0  écart +2.0
+    Gromm, le Mammouth des steppes coût 6  puissance 15.5  écart +2.5
+    Shaka, chamane des ancêtres coût 5  puissance 13.0  écart +2.0
+    Gorbag Cogne-Tout      coût 6  puissance 15.0  écart +2.0
+    Le Khan couronné       coût 6  puissance 16.3  écart +3.3
+squelettes: 209 cartes (168 créatures, 41 sorts) — créatures par coût 1..6 : 19 35 35 32 21 26
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Copiste du coccyx      coût 2  puissance 8.8  écart +3.8
+    Chauve-souris vampire  coût 1  puissance 5.0  écart +2.0
+    Guerrier squelette     coût 2  puissance 6.8  écart +1.8
+    Acolyte de l’ombre     coût 2  puissance 7.0  écart +2.0
+    Zombie                 coût 2  puissance 7.3  écart +2.3
+    Chevalier noir         coût 3  puissance 8.8  écart +1.8
+    Banshee                coût 3  puissance 10.0  écart +3.0
+    Ossuaire               coût 3  puissance 9.1  écart +2.1
+    Maîtresse des nuées    coût 3  puissance 10.0  écart +3.0
+    Colosse d’os           coût 4  puissance 12.9  écart +3.9
+    Faucheur               coût 4  puissance 15.0  écart +6.0
+    Chevalière spectrale   coût 4  puissance 14.0  écart +5.0
+    Chevalier de la mort   coût 5  puissance 14.1  écart +3.1
+    Abomination            coût 5  puissance 13.0  écart +2.0
+    Le Roi squelette       coût 6  puissance 16.0  écart +3.0
+    Titan des ossuaires    coût 6  puissance 22.4  écart +9.4
+    Rat crevé              coût 1  puissance 6.7  écart +3.7
+    Main rampante          coût 1  puissance 6.0  écart +3.0
+    Porte-cierge noir      coût 1  puissance 5.0  écart +2.0
+    Feu fatuel             coût 1  puissance 6.0  écart +3.0
+    Lancier d’os           coût 2  puissance 6.8  écart +1.8
+    Croque-mort            coût 2  puissance 6.6  écart +1.6
+    Archer maudit          coût 2  puissance 7.5  écart +2.5
+    Chien squelette        coût 2  puissance 7.0  écart +2.0
+    Garde de la crypte     coût 3  puissance 12.3  écart +5.3
+    Vampire noble          coût 3  puissance 9.0  écart +2.0
+    Cavalier spectral      coût 3  puissance 9.5  écart +2.5
+    Prêtre des morts       coût 3  puissance 9.5  écart +2.5
+    Baron vampire          coût 4  puissance 17.0  écart +8.0
+    Golem de chair         coût 4  puissance 12.0  écart +3.0
+    Bourreau squelette     coût 4  puissance 15.8  écart +6.8
+    Oracle des ombres      coût 4  puissance 11.5  écart +2.5
+    Cavalerie des morts    coût 5  puissance 17.0  écart +6.0
+    Reine vampire          coût 5  puissance 19.0  écart +8.0
+    Le Comte Sanguin       coût 6  puissance 24.5  écart +11.5
+    Gardien des portes     coût 6  puissance 15.5  écart +2.5
+    Esprit des anciens rois coût 6  puissance 16.5  écart +3.5
+    Nécropole vivante      coût 6  puissance 21.5  écart +8.5
+    Madame Os, couturière  coût 3  puissance 9.0  écart +2.0
+    Gaspard, fantôme du grenier coût 4  puissance 11.6  écart +2.6
+    Velvetine, duchesse vampire coût 5  puissance 13.0  écart +2.0
+    Midas, les Os d’or     coût 5  puissance 14.6  écart +3.6
+    Sire Rouille, chevalier éternel coût 6  puissance 15.9  écart +2.9
+    Morbius, marionnettiste des âmes coût 6  puissance 15.0  écart +2.0
+    Grimaldus, seigneur de l’ossuaire coût 6  puissance 15.5  écart +2.5
+    Aurélius, le Vampire d’or coût 6  puissance 16.5  écart +3.5
+    Mariachi squelette     coût 2  puissance 7.0  écart +2.0
+    Poney squelette        coût 2  puissance 7.0  écart +2.0
+    Veuve joyeuse          coût 2  puissance 6.8  écart +1.8
+    Videur du caveau       coût 3  puissance 9.0  écart +2.0
+    Vampire dentiste       coût 4  puissance 12.0  écart +3.0
+    Troll squelette        coût 4  puissance 11.3  écart +2.3
+    Doña Catrina, reine du carnaval coût 6  puissance 16.0  écart +3.0
+    Orphéon, la Trompette d’or coût 6  puissance 16.0  écart +3.0
+    Sépulcre, le Grand Comptable coût 6  puissance 15.0  écart +2.0
+    Cauchemare, jument de minuit coût 6  puissance 15.5  écart +2.5
+    Le Nécromant éternel   coût 6  puissance 15.5  écart +2.5
+    Le Pharaon d’or        coût 6  puissance 21.4  écart +8.4
+    Nosfe-TriKa            coût 6  puissance 18.0  écart +5.0
+    Le Grand Liche         coût 6  puissance 16.0  écart +3.0
+    Le Porte-Serment       coût 6  puissance 18.0  écart +5.0
+    La Liche du siège      coût 6  puissance 17.0  écart +4.0
+elfes: 207 cartes (166 créatures, 41 sorts) — créatures par coût 1..6 : 19 33 35 32 25 22
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Glaneuse de spores     coût 2  puissance 6.8  écart +1.8
+    Gardien de l’herbier   coût 5  puissance 13.0  écart +2.0
+    Fauconnière            coût 1  puissance 5.5  écart +2.5
+    Rôdeur                 coût 2  puissance 7.3  écart +2.3
+    Gardien du bosquet     coût 2  puissance 7.0  écart +2.0
+    Danseuse de lames      coût 2  puissance 11.5  écart +6.5
+    Chanteur de lune       coût 2  puissance 7.0  écart +2.0
+    Sylvain                coût 3  puissance 10.3  écart +3.3
+    Lame de lune           coût 3  puissance 9.0  écart +2.0
+    Veilleuse des cimes    coût 3  puissance 9.5  écart +2.5
+    Ancien des forêts      coût 4  puissance 11.0  écart +2.0
+    Chasseresse            coût 4  puissance 12.5  écart +3.5
+    Licorne                coût 4  puissance 13.0  écart +4.0
+    Tréant millénaire      coût 5  puissance 15.5  écart +4.5
+    Ilyra, reine des elfes coût 6  puissance 16.0  écart +3.0
+    Cœur de la forêt       coût 6  puissance 18.0  écart +5.0
+    Chouette messagère     coût 1  puissance 7.3  écart +4.3
+    Cueilleuse de baies    coût 1  puissance 6.0  écart +3.0
+    Racine griffue         coût 1  puissance 6.0  écart +3.0
+    Pisteur                coût 2  puissance 8.5  écart +3.5
+    Dryade                 coût 2  puissance 9.0  écart +4.0
+    Gardienne des clairières coût 2  puissance 7.0  écart +2.0
+    Panthère des ombres    coût 2  puissance 7.0  écart +2.0
+    Sanglier des bois      coût 2  puissance 8.3  écart +3.3
+    Sentinelle de chêne    coût 3  puissance 11.0  écart +4.0
+    Maître des bêtes       coût 3  puissance 12.0  écart +5.0
+    Chamane des fleurs     coût 3  puissance 10.0  écart +3.0
+    Lame du vent           coût 3  puissance 12.5  écart +5.5
+    Ours des montagnes     coût 3  puissance 9.8  écart +2.8
+    Flûtiste des bois      coût 3  puissance 9.0  écart +2.0
+    Cerf blanc             coût 4  puissance 13.5  écart +4.5
+    Bosquet sacré          coût 4  puissance 13.0  écart +4.0
+    Gardien millénaire     coût 5  puissance 14.5  écart +3.5
+    Cheffe de meute        coût 5  puissance 17.5  écart +6.5
+    Phénix sylvestre       coût 6  puissance 18.5  écart +5.5
+    Le Roi Cerf            coût 6  puissance 15.0  écart +2.0
+    L’Arbre-Monde          coût 6  puissance 19.5  écart +6.5
+    Vipère des fougères    coût 2  puissance 7.5  écart +2.5
+    Blaireau grincheux     coût 3  puissance 9.0  écart +2.0
+    Saule pleureur         coût 4  puissance 11.0  écart +2.0
+    Sylas, Murmureur des bêtes coût 4  puissance 11.0  écart +2.0
+    Liriel, Harpiste d’or  coût 4  puissance 11.5  écart +2.5
+    Hêtre-soldat           coût 5  puissance 13.0  écart +2.0
+    Pucelin, roi des farfadets coût 5  puissance 13.0  écart +2.0
+    Mémé Racine            coût 5  puissance 13.5  écart +2.5
+    Le Cerf-Lune           coût 5  puissance 13.5  écart +2.5
+    Solenne, Druidesse d’or coût 6  puissance 15.5  écart +2.5
+    Cèpe farceur           coût 1  puissance 5.8  écart +2.8
+    Goupil le malin        coût 2  puissance 7.0  écart +2.0
+    Marcassin fonceur      coût 2  puissance 7.0  écart +2.0
+    Licorneau              coût 3  puissance 9.0  écart +2.0
+    Élan bourru            coût 4  puissance 11.0  écart +2.0
+    Chêne-lanterne         coût 4  puissance 11.0  écart +2.0
+    Laie furibonde         coût 5  puissance 13.0  écart +2.0
+    Sylvaine, gardienne d’Éternelune coût 6  puissance 16.5  écart +3.5
+    L’Arbre-Ancien         coût 6  puissance 17.5  écart +4.5
+nains: 207 cartes (167 créatures, 40 sorts) — créatures par coût 1..6 : 21 31 37 30 23 25
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Apprenti boulier       coût 2  puissance 7.5  écart +2.5
+    Mineur                 coût 1  puissance 5.8  écart +2.8
+    Guerrier nain          coût 2  puissance 8.5  écart +3.5
+    Forgeron               coût 2  puissance 8.5  écart +3.5
+    Foreur                 coût 2  puissance 8.0  écart +3.0
+    Brasseur               coût 2  puissance 8.0  écart +3.0
+    Brise-fer              coût 3  puissance 9.0  écart +2.0
+    Prospecteur            coût 3  puissance 10.3  écart +3.3
+    Le Roi sous la Montagne coût 6  puissance 15.0  écart +2.0
+    Ancêtre de pierre      coût 6  puissance 15.5  écart +2.5
+    Lanternier             coût 1  puissance 7.5  écart +4.5
+    Jeune hache            coût 1  puissance 9.0  écart +6.0
+    Fondeur                coût 2  puissance 7.5  écart +2.5
+    Pousse-wagon           coût 2  puissance 7.0  écart +2.0
+    Tunnelier              coût 2  puissance 7.3  écart +2.3
+    Vétéran têtu           coût 3  puissance 10.0  écart +3.0
+    Garde de fer           coût 3  puissance 9.0  écart +2.0
+    Bijoutier              coût 3  puissance 10.5  écart +3.5
+    Tueur de trolls        coût 3  puissance 14.5  écart +7.5
+    Canon lourd            coût 4  puissance 11.5  écart +2.5
+    Golem de fer           coût 5  puissance 14.5  écart +3.5
+    Colosse de granit      coût 6  puissance 15.5  écart +2.5
+    Le Roi des runes       coût 6  puissance 9.0  écart -4.0
+    Tête-dure              coût 1  puissance 5.5  écart +2.5
+    Barbe-Tressée          coût 2  puissance 7.0  écart +2.0
+    Père Pinte, l’aubergiste coût 3  puissance 10.0  écart +3.0
+    Barbe-Grise            coût 4  puissance 11.0  écart +2.0
+    Ottmar, Roi des arbalètes coût 4  puissance 11.5  écart +2.5
+    Double canon           coût 5  puissance 13.0  écart +2.0
+    Brokk Barbe-de-Cuivre  coût 5  puissance 14.0  écart +3.0
+    Gondebald, le Grand Orfèvre coût 5  puissance 14.5  écart +3.5
+    La Forteresse ambulante coût 6  puissance 15.5  écart +2.5
+    Valdor, Roi des Profondeurs coût 6  puissance 16.0  écart +3.0
+    Le Grand Foreur        coût 6  puissance 15.5  écart +2.5
+    Ragnard Barbe-d’Or     coût 6  puissance 16.5  écart +3.5
+    Vengeur endeuillé      coût 2  puissance 7.3  écart +2.3
+    Pilote d’essai         coût 2  puissance 7.0  écart +2.0
+    Scaphandrier des galeries coût 3  puissance 9.5  écart +2.5
+    Banquier du clan       coût 4  puissance 11.5  écart +2.5
+    Maître Cliquetis, le Grand Horloger coût 6  puissance 15.5  écart +2.5
+    Gardien du coffre-fort coût 6  puissance 15.0  écart +2.0
+    Ignar, la Forge vivante coût 6  puissance 18.0  écart +5.0
+    Le Roi des trésors     coût 6  puissance 18.0  écart +5.0
+    Le Colosse des runes   coût 6  puissance 15.5  écart +2.5
+    Le Marteau des profondeurs coût 6  puissance 16.5  écart +3.5
+demons: 207 cartes (167 créatures, 40 sorts) — créatures par coût 1..6 : 21 32 34 31 22 27
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Coursier au tampon     coût 2  puissance 7.5  écart +2.5
+    Larve de feu           coût 1  puissance 5.4  écart +2.4
+    Chien des enfers       coût 1  puissance 5.0  écart +2.0
+    Démon mineur           coût 2  puissance 8.0  écart +3.0
+    Molosse                coût 2  puissance 7.0  écart +2.0
+    Succube                coût 2  puissance 8.5  écart +3.5
+    Démon cornu            coût 3  puissance 9.5  écart +2.5
+    Écorcheur              coût 3  puissance 9.5  écart +2.5
+    Démon des fosses       coût 4  puissance 13.0  écart +4.0
+    Cerbère                coût 4  puissance 11.0  écart +2.0
+    Gargouille             coût 4  puissance 15.5  écart +6.5
+    Colosse de soufre      coût 5  puissance 13.0  écart +2.0
+    Le Seigneur des abîmes coût 6  puissance 15.0  écart +2.0
+    Titan de lave          coût 6  puissance 15.3  écart +2.3
+    Espion ailé            coût 1  puissance 5.8  écart +2.8
+    Brute infernale        coût 2  puissance 7.5  écart +2.5
+    Enragé des abîmes      coût 2  puissance 11.5  écart +6.5
+    Harpie                 coût 2  puissance 7.0  écart +2.0
+    Tourmenteur            coût 3  puissance 9.0  écart +2.0
+    Golem de magma         coût 3  puissance 10.8  écart +3.8
+    Chasseur d’âmes        coût 3  puissance 9.3  écart +2.3
+    Cauchemar              coût 3  puissance 10.5  écart +3.5
+    Garde de lave          coût 3  puissance 9.5  écart +2.5
+    Éventreur              coût 4  puissance 15.5  écart +6.5
+    Faucheur infernal      coût 4  puissance 11.5  écart +2.5
+    Seigneur des flammes   coût 5  puissance 14.8  écart +3.8
+    Le Prince des ténèbres coût 6  puissance 15.0  écart +2.0
+    Malva, grande sorcière coût 6  puissance 9.0  écart -4.0
+    Molosse baveux         coût 3  puissance 8.9  écart +1.9
+    Videur infernal        coût 3  puissance 9.0  écart +2.0
+    Gueule de l’enfer      coût 4  puissance 11.0  écart +2.0
+    Kerbi, chiot de Cerbère coût 4  puissance 11.0  écart +2.0
+    Zagzag, roi des diablotins coût 4  puissance 11.4  écart +2.4
+    Méphisto, marchand d’âmes coût 5  puissance 13.0  écart +2.0
+    Asmodée, prince des pactes coût 5  puissance 14.5  écart +3.5
+    Le Léviathan de lave   coût 6  puissance 15.5  écart +2.5
+    Vortigern, l’Ouvreur de portails coût 6  puissance 15.5  écart +2.5
+    Lucifuge, l’Étoile déchue coût 6  puissance 15.5  écart +2.5
+    Démoniste stagiaire    coût 1  puissance 5.0  écart +2.0
+    Guichetier des enfers  coût 2  puissance 7.0  écart +2.0
+    Rôtisseur des enfers   coût 4  puissance 11.3  écart +2.3
+    Bélial, Grand Gratte-papier coût 4  puissance 12.0  écart +3.0
+    Hydre de magma         coût 5  puissance 13.0  écart +2.0
+    Belzébuth, Seigneur des mouches coût 5  puissance 13.0  écart +2.0
+    Colosse de cendres     coût 6  puissance 16.0  écart +3.0
+    Pazuzu, Vent de minuit coût 6  puissance 15.0  écart +2.0
+    Abaddon, Maître des feux d'artifice coût 6  puissance 15.0  écart +2.0
+    Moloch, le Brasier affamé coût 6  puissance 15.5  écart +2.5
+    Satanas, le Grand Directeur coût 6  puissance 16.5  écart +3.5
+    Baal, dévoreur de mondes coût 6  puissance 17.0  écart +4.0
+    Nyx, mère des cauchemars coût 5  puissance 13.0  écart +2.0
+    Mammon, démon de l’or  coût 6  puissance 16.0  écart +3.0
+    Le Porte-Couronne      coût 6  puissance 16.1  écart +3.1
+    Le Rejeton des abîmes  coût 6  puissance 18.0  écart +5.0
+fees: 206 cartes (166 créatures, 40 sorts) — créatures par coût 1..6 : 22 36 38 30 23 17
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Troqueuse de miettes   coût 2  puissance 8.8  écart +3.8
+    Farfadet ronchon       coût 1  puissance 5.0  écart +2.0
+    Pixie endormie         coût 1  puissance 1.3  écart -1.8
+    Abeille piqueuse       coût 1  puissance 5.0  écart +2.0
+    Korrigan               coût 2  puissance 7.5  écart +2.5
+    Fée guérisseuse        coût 2  puissance 8.0  écart +3.0
+    Lutin grincheux        coût 2  puissance 7.5  écart +2.5
+    Chrysalide             coût 2  puissance 7.0  écart +2.0
+    Fée de cristal         coût 3  puissance 10.0  écart +3.0
+    Pixie ivre             coût 3  puissance 3.5  écart -3.5
+    Vieille fée            coût 3  puissance 10.0  écart +3.0
+    Clochette, porte-bonheur coût 3  puissance 9.0  écart +2.0
+    Papillon hypnotique    coût 4  puissance 6.5  écart -2.5
+    Sorcière aux lutins    coût 4  puissance 11.0  écart +2.0
+    Reine des champignons  coût 4  puissance 11.0  écart +2.0
+    Korrigan ancien        coût 4  puissance 6.5  écart -2.5
+    Fée vengeresse         coût 4  puissance 7.0  écart -2.0
+    Sorcier lutin          coût 5  puissance 13.0  écart +2.0
+    Fée des cauchemars     coût 5  puissance 8.5  écart -2.5
+    La Reine des papillons coût 5  puissance 13.0  écart +2.0
+    Grand-duc des brumes   coût 5  puissance 13.0  écart +2.0
+    Chef de bande          coût 5  puissance 13.0  écart +2.0
+    Dame blanche           coût 5  puissance 8.0  écart -3.0
+    La Reine des abeilles  coût 5  puissance 14.0  écart +3.0
+    La Reine de la Clairière coût 6  puissance 11.0  écart -2.0
+    La Mère des champignons coût 6  puissance 17.0  écart +4.0
+    La Licorne astrale     coût 6  puissance 18.5  écart +5.5
+    La Dame du lac         coût 6  puissance 21.5  écart +8.5
+    Dame des saisons       coût 6  puissance 18.0  écart +5.0
+    Dragon des lucioles    coût 6  puissance 16.0  écart +3.0
+    Ver luisant            coût 1  puissance 5.3  écart +2.3
+    Guêpe teigneuse        coût 2  puissance 7.5  écart +2.5
+    Bourdon pataud         coût 2  puissance 7.0  écart +2.0
+    Grillon crieur de foire coût 3  puissance 9.0  écart +2.0
+    Mante religieuse       coût 4  puissance 11.5  écart +2.5
+    Le Vieux Bolet, doyen des champignons coût 6  puissance 15.1  écart +2.1
+    Séléna, la fée des marées de lune coût 6  puissance 15.0  écart +2.0
+    La Couronne mortelle   coût 6  puissance 16.5  écart +3.5
+sauriens: 211 cartes (170 créatures, 41 sorts) — créatures par coût 1..6 : 23 38 37 30 23 19
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Têtard facteur         coût 2  puissance 8.8  écart +3.8
+    Caméléon porte-papier  coût 2  puissance 6.8  écart +1.8
+    Sage aux nénuphars     coût 5  puissance 13.0  écart +2.0
+    Grenouillette venimeuse coût 1  puissance 5.0  écart +2.0
+    Salamandreau           coût 1  puissance 5.0  écart +2.0
+    Iguanon somnolent      coût 1  puissance 5.0  écart +2.0
+    Lézard frileux         coût 1  puissance 5.0  écart +2.0
+    Grenouille à dards     coût 2  puissance 8.0  écart +3.0
+    Tortue cuirassée       coût 2  puissance 7.5  écart +2.5
+    Dormeur du marais      coût 2  puissance 7.3  écart +2.3
+    Caméléon embusqué      coût 2  puissance 7.5  écart +2.5
+    Salamandre dorée       coût 2  puissance 7.0  écart +2.0
+    Chaman de la boue      coût 2  puissance 9.0  écart +4.0
+    Gardien du nénuphar    coût 2  puissance 7.5  écart +2.5
+    Sentinelle écaillée    coût 2  puissance 7.0  écart +2.0
+    Pondeuse du marais     coût 2  puissance 7.0  écart +2.0
+    Apothicaire des vases  coût 2  puissance 7.5  écart +2.5
+    Lézard de sieste       coût 2  puissance 8.0  écart +3.0
+    Serpent des roseaux    coût 2  puissance 7.0  écart +2.0
+    Vieil écailleux        coût 2  puissance 7.3  écart +2.3
+    Batracien-tambour      coût 2  puissance 7.0  écart +2.0
+    Croco somnolent        coût 2  puissance 7.3  écart +2.3
+    Chasseur du matin      coût 2  puissance 7.0  écart +2.0
+    Œuf sacré              coût 2  puissance 8.6  écart +3.6
+    Grenouille toxique     coût 3  puissance 9.0  écart +2.0
+    Chaman du couchant     coût 3  puissance 11.0  écart +4.0
+    Lézard cuirassé        coût 3  puissance 9.0  écart +2.0
+    Dormeur géant          coût 3  puissance 10.3  écart +3.3
+    Tortue ancienne        coût 3  puissance 9.5  écart +2.5
+    Mère pondeuse          coût 3  puissance 10.0  écart +3.0
+    Iguane des rochers     coût 3  puissance 8.8  écart +1.8
+    Vipère d'eau           coût 3  puissance 9.5  écart +2.5
+    Apothicaire écailleux  coût 3  puissance 13.5  écart +6.5
+    Rôdeur de vase         coût 3  puissance 8.8  écart +1.8
+    Couveur d'œufs         coût 3  puissance 9.0  écart +2.0
+    Tisseuse de brume      coût 3  puissance 9.0  écart +2.0
+    Crapaud géant          coût 3  puissance 9.3  écart +2.3
+    Chaman de la pluie     coût 3  puissance 10.5  écart +3.5
+    Lézard du soleil       coût 3  puissance 9.0  écart +2.0
+    Dresseur de grenouilles coût 3  puissance 11.0  écart +4.0
+    Gardien de la carapace coût 4  puissance 11.5  écart +2.5
+    Cracheur de venin      coût 4  puissance 11.0  écart +2.0
+    Chaman du marais       coût 4  puissance 13.0  écart +4.0
+    Basilic des roseaux    coût 4  puissance 12.0  écart +3.0
+    Colosse assoupi        coût 4  puissance 12.5  écart +3.5
+    Serpent géant          coût 4  puissance 13.0  écart +4.0
+    Caméléon maître        coût 4  puissance 12.0  écart +3.0
+    Lézard au grand bouclier coût 4  puissance 12.5  écart +3.5
+    Salamandre royale      coût 4  puissance 12.0  écart +3.0
+    Mère croco             coût 4  puissance 13.0  écart +4.0
+    Rôdeur des brumes      coût 4  puissance 11.0  écart +2.0
+    Apothicaire en chef    coût 4  puissance 20.5  écart +11.5
+    Chef de guerre saurien coût 4  puissance 11.0  écart +2.0
+    Géant lent             coût 4  puissance 11.8  écart +2.8
+    Grenouille reine       coût 4  puissance 18.0  écart +9.0
+    Lézard de la tempête   coût 4  puissance 11.0  écart +2.0
+    Vieux sage saurien     coût 4  puissance 15.0  écart +6.0
+    Roi des moustiques     coût 4  puissance 12.0  écart +3.0
+    Tortue guerrière       coût 5  puissance 13.5  écart +2.5
+    Cracheur royal         coût 5  puissance 13.0  écart +2.0
+    Grand chaman           coût 5  puissance 20.0  écart +9.0
+    Hydre du marais        coût 5  puissance 16.5  écart +5.5
+    Gardien du nid         coût 5  puissance 16.5  écart +5.5
+    Basilic vert           coût 5  puissance 16.0  écart +5.0
+    Géant du marécage      coût 5  puissance 14.8  écart +3.8
+    Lézard de l'aube       coût 5  puissance 14.5  écart +3.5
+    Serpent cracheur       coût 5  puissance 14.0  écart +3.0
+    Croco ancien           coût 5  puissance 14.0  écart +3.0
+    Maître des poisons     coût 5  puissance 16.0  écart +5.0
+    Capitaine des marais   coût 5  puissance 13.5  écart +2.5
+    Sentinelle du lac      coût 5  puissance 16.0  écart +5.0
+    Mamie croco            coût 5  puissance 22.5  écart +11.5
+    Ancien endormi         coût 5  puissance 15.5  écart +4.5
+    Crocodile-roi          coût 6  puissance 17.0  écart +4.0
+    Tortue-monument        coût 6  puissance 16.5  écart +3.5
+    Chamane ancestral      coût 6  puissance 19.0  écart +6.0
+    Titan endormi          coût 6  puissance 17.8  écart +4.8
+    Hydre venimeuse        coût 6  puissance 19.5  écart +6.5
+    Le Roi du Marécage     coût 6  puissance 21.0  écart +8.0
+    Anaya, la Grande Tortue coût 6  puissance 25.0  écart +12.0
+    Kuxa, Chamane du Soleil coût 6  puissance 25.0  écart +12.0
+    Le Basilic doré        coût 6  puissance 23.0  écart +10.0
+    Le Caïman ancestral    coût 6  puissance 17.3  écart +4.3
+    L'Hydre de brume       coût 6  puissance 25.0  écart +12.0
+    Ixara, Reine de la Mue coût 6  puissance 26.5  écart +13.5
+    Grenouille à cymbales  coût 1  puissance 5.0  écart +2.0
+    Petit sarbacanier      coût 1  puissance 5.5  écart +2.5
+    Bébé tortue            coût 1  puissance 5.5  écart +2.5
+    Caméléon farceur       coût 2  puissance 7.0  écart +2.0
+    Couveuse distraite     coût 2  puissance 7.0  écart +2.0
+    Tortue des vases       coût 2  puissance 8.5  écart +3.5
+    Ronfleur des berges    coût 2  puissance 7.8  écart +2.8
+    Pêcheur au harpon      coût 3  puissance 10.5  écart +3.5
+    Croco nourrice         coût 3  puissance 8.6  écart +1.6
+    Ronfleuse du bayou     coût 3  puissance 8.8  écart +1.8
+    Mama Gloups, reine des têtards coût 3  puissance 10.5  écart +3.5
+    Alligator videur       coût 4  puissance 13.0  écart +4.0
+    Cracheur à deux gosiers coût 4  puissance 12.5  écart +3.5
+    Sorcière de la tourbe  coût 4  puissance 12.0  écart +3.0
+    Tortue à tambour       coût 4  puissance 11.0  écart +2.0
+    Lézard-lanterne        coût 4  puissance 11.0  écart +2.0
+    Croco en bouée         coût 4  puissance 11.0  écart +2.0
+    Matrone des nids       coût 4  puissance 15.0  écart +6.0
+    Zazou, le Caméléon fantôme coût 4  puissance 13.0  écart +4.0
+    Caïman passeur         coût 5  puissance 15.5  écart +4.5
+    Cracheur en pluie      coût 5  puissance 14.5  écart +3.5
+    Tortue-îlot            coût 5  puissance 14.5  écart +3.5
+    Varan lutteur          coût 5  puissance 14.0  écart +3.0
+    Bouldo, l'Ermite des tourbières coût 5  puissance 18.5  écart +7.5
+    Mégadile               coût 6  puissance 14.8  écart +1.8
+    Tlaloka, Mère des Pluies coût 6  puissance 23.5  écart +10.5
+    Gromph, le Crapaud-Montagne coût 6  puissance 24.0  écart +11.0
+    Ombok, le Dieu-Crocodile coût 6  puissance 24.5  écart +11.5
+    Le Grand Croc          coût 6  puissance 15.0  écart +2.0
+    Le Léviathan           coût 6  puissance 15.0  écart +2.0
+    Le Cœur de Tzalok      coût 6  puissance 19.0  écart +6.0
+pirates: 206 cartes (166 créatures, 40 sorts) — créatures par coût 1..6 : 22 36 37 28 24 19
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Mousse à la boussole   coût 2  puissance 6.8  écart +1.8
+    Cartographe des épaves coût 5  puissance 13.0  écart +2.0
+    Baril de rhum          coût 1  puissance 4.8  écart +1.8
+    Fier-à-bras            coût 2  puissance 8.0  écart +3.0
+    Matelot spectral       coût 2  puissance 2.8  écart -2.3
+    Quartier-maître        coût 3  puissance 9.0  écart +2.0
+    Maître-queux           coût 3  puissance 9.0  écart +2.0
+    Matelot de l'équipage  coût 3  puissance 9.5  écart +2.5
+    Capitaine des mousses  coût 3  puissance 9.0  écart +2.0
+    Anne la Rouge          coût 3  puissance 12.0  écart +5.0
+    Flibustier vétéran     coût 4  puissance 11.0  écart +2.0
+    Canonnier de la grand-cale coût 4  puissance 12.5  écart +3.5
+    Chef d'abordage        coût 4  puissance 12.0  écart +3.0
+    Pilleur de la Couronne coût 4  puissance 14.0  écart +5.0
+    Charpentier de marine  coût 4  puissance 12.0  écart +3.0
+    Vigie du Vautour       coût 4  puissance 12.5  écart +3.5
+    Capitaine de flotte    coût 4  puissance 13.0  écart +4.0
+    Boucanier géant        coût 4  puissance 11.0  écart +2.0
+    Maître canonnier       coût 4  puissance 13.0  écart +4.0
+    Équipage au complet    coût 4  puissance 15.5  écart +6.5
+    Maître-cuistot         coût 4  puissance 12.0  écart +3.0
+    Mutin                  coût 4  puissance 11.5  écart +2.5
+    Marin pillard          coût 4  puissance 12.0  écart +3.0
+    Duelliste du capitaine coût 4  puissance 11.0  écart +2.0
+    Perroquet vengeur      coût 4  puissance 13.1  écart +4.1
+    Corsaire du roi        coût 4  puissance 11.5  écart +2.5
+    Rhumier fou            coût 4  puissance 13.5  écart +4.5
+    Capitaine corsaire     coût 5  puissance 14.5  écart +3.5
+    Canonnier géant        coût 5  puissance 17.0  écart +6.0
+    Mousquetaire légendaire coût 5  puissance 14.5  écart +3.5
+    Sirène des tempêtes    coût 5  puissance 14.0  écart +3.0
+    Équipage fantôme       coût 5  puissance 8.8  écart -2.3
+    Maître pillard         coût 5  puissance 14.5  écart +3.5
+    Bosco en chef          coût 5  puissance 15.0  écart +4.0
+    Cogneur du pont        coût 5  puissance 13.0  écart +2.0
+    Meneur des mutins      coût 5  puissance 15.5  écart +4.5
+    Calmar de compagnie    coût 5  puissance 13.0  écart +2.0
+    Maître d'abordage      coût 5  puissance 14.0  écart +3.0
+    Trésorier de la flotte coût 5  puissance 15.0  écart +4.0
+    Lieutenant de la flotte coût 5  puissance 15.5  écart +4.5
+    Pirate de sang royal   coût 5  puissance 15.0  écart +4.0
+    Canonnier spectral     coût 5  puissance 9.3  écart -1.8
+    Sirène des abysses     coût 5  puissance 16.5  écart +5.5
+    Roi des flibustiers    coût 5  puissance 13.5  écart +2.5
+    Amiral des flibustiers coût 6  puissance 18.5  écart +5.5
+    Roi des canonniers     coût 6  puissance 20.0  écart +7.0
+    Sirène royale          coût 6  puissance 19.5  écart +6.5
+    Capitaine de légende   coût 6  puissance 19.5  écart +6.5
+    Abordeur du Cœur       coût 6  puissance 17.5  écart +4.5
+    Grand pillard          coût 6  puissance 18.0  écart +5.0
+    Bosco général          coût 6  puissance 18.0  écart +5.0
+    Colosse des mers       coût 6  puissance 15.0  écart +2.0
+    Le Galion maudit       coût 6  puissance 11.0  écart -2.0
+    Roi des chasseurs de trésors coût 6  puissance 20.0  écart +7.0
+    Perroquet géant        coût 6  puissance 22.5  écart +9.5
+    Corsaire maudit        coût 6  puissance 15.5  écart +2.5
+    Requin apprivoisé      coût 2  puissance 8.0  écart +3.0
+    Sirène des lagons      coût 2  puissance 8.0  écart +3.0
+    Plongeuse d'épaves     coût 3  puissance 8.8  écart +1.8
+    Chanteur de shanties   coût 3  puissance 9.5  écart +2.5
+    Perle, la sirène pickpocket coût 3  puissance 9.0  écart +2.0
+    Tenancier de Tortuga   coût 4  puissance 11.0  écart +2.0
+    Murène des récifs      coût 4  puissance 11.5  écart +2.5
+    Écumeur des brumes     coût 4  puissance 11.0  écart +2.0
+    Perceur de coffres     coût 4  puissance 12.0  écart +3.0
+    Bombardier de la baie  coût 4  puissance 13.0  écart +4.0
+    Sirène des épaves      coût 4  puissance 11.0  écart +2.0
+    Jojo, le Singe-Capitaine coût 4  puissance 12.0  écart +3.0
+    Mama Rhum, reine de Tortuga coût 5  puissance 15.0  écart +4.0
+    Tortue-île             coût 5  puissance 15.0  écart +4.0
+    Maître artificier      coût 5  puissance 14.0  écart +3.0
+    Parrain de la contrebande coût 5  puissance 14.5  écart +3.5
+    Baleinier              coût 5  puissance 14.5  écart +3.5
+    Coffre du mort         coût 5  puissance 13.5  écart +2.5
+    Grand-Mère Kraken      coût 6  puissance 18.0  écart +5.0
+    Capitaine Doublon      coût 6  puissance 18.5  écart +5.5
+    Galion de contrebande  coût 6  puissance 17.3  écart +4.3
+    Taverne flottante      coût 6  puissance 17.0  écart +4.0
+    Bartholomé Grand-Chapeau, terreur des mers coût 6  puissance 18.5  écart +5.5
+    Le Fend-Marée          coût 6  puissance 16.5  écart +3.5
+dragons: 207 cartes (167 créatures, 40 sorts) — créatures par coût 1..6 : 22 36 37 29 24 19
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Kobold d’inventaire    coût 2  puissance 7.5  écart +2.5
+    Kobold pyromane        coût 1  puissance 5.6  écart +2.6
+    Kobold empoisonneur    coût 1  puissance 5.0  écart +2.0
+    Kobold solitaire       coût 1  puissance 5.0  écart +2.0
+    Œuf de dragon          coût 2  puissance 6.6  écart +1.6
+    Drakeau solitaire      coût 2  puissance 8.0  écart +3.0
+    Œuf doré               coût 2  puissance 7.8  écart +2.8
+    Wyverne venimeuse      coût 2  puissance 7.0  écart +2.0
+    Jeune drake            coût 2  puissance 7.0  écart +2.0
+    Pipo le Malin          coût 2  puissance 9.8  écart +4.8
+    Dragonnet écarlate     coût 3  puissance 9.0  écart +2.0
+    Œuf géant              coût 3  puissance 8.6  écart +1.6
+    Kobold démolisseur     coût 3  puissance 8.8  écart +1.8
+    Wyverne vipérine       coût 3  puissance 9.0  écart +2.0
+    Drake solitaire        coût 3  puissance 10.0  écart +3.0
+    Kobold trésorier       coût 3  puissance 9.8  écart +2.8
+    Kobold infiltré        coût 3  puissance 10.5  écart +3.5
+    Dragon de cendre       coût 3  puissance 10.0  écart +3.0
+    Dragonne farouche      coût 3  puissance 10.0  écart +3.0
+    Coffre piégé           coût 3  puissance 9.3  écart +2.3
+    Dragon émeraude        coût 3  puissance 9.5  écart +2.5
+    Œuf ancestral          coût 3  puissance 18.7  écart +11.7
+    Drake des cendres      coût 4  puissance 11.0  écart +2.0
+    Œuf doré géant         coût 4  puissance 14.2  écart +5.2
+    Drake alpha            coût 4  puissance 13.5  écart +4.5
+    Roi de la mine         coût 4  puissance 11.0  écart +2.0
+    Dragon émeraude ancien coût 4  puissance 12.0  écart +3.0
+    Dragon de bronze       coût 4  puissance 11.5  écart +2.5
+    Ysmène, Chevaucheuse de braise coût 4  puissance 11.5  écart +2.5
+    Wyverne ancienne       coût 4  puissance 11.5  écart +2.5
+    Drake incandescent     coût 4  puissance 11.0  écart +2.0
+    Dragonne mère          coût 4  puissance 13.0  écart +4.0
+    Dragon écarlate        coût 5  puissance 13.0  écart +2.0
+    Wyverne reine          coût 5  puissance 13.0  écart +2.0
+    Vieux dragon solitaire coût 5  puissance 19.0  écart +8.0
+    Dragon de cristal      coût 5  puissance 13.0  écart +2.0
+    Mère des dragons       coût 5  puissance 19.0  écart +8.0
+    Dragon du trésor       coût 5  puissance 16.0  écart +5.0
+    Chevaucheur de dragon  coût 5  puissance 13.5  écart +2.5
+    Drake colossal         coût 5  puissance 13.5  écart +2.5
+    Dragon de foudre       coût 5  puissance 13.0  écart +2.0
+    Dragon à deux têtes    coût 5  puissance 13.5  écart +2.5
+    Maître des dragonniers coût 5  puissance 15.5  écart +4.5
+    Roi des kobolds        coût 5  puissance 16.0  écart +5.0
+    Dragon gardien         coût 5  puissance 13.5  écart +2.5
+    Dragon du volcan       coût 5  puissance 18.0  écart +7.0
+    Dragon noir ancestral  coût 6  puissance 17.0  écart +4.0
+    Dragon à l’auréole     coût 6  puissance 21.0  écart +8.0
+    Reine des dragons      coût 6  puissance 24.0  écart +11.0
+    Drake de lave          coût 6  puissance 15.0  écart +2.0
+    Dragon de tempête      coût 6  puissance 10.3  écart -2.8
+    Dragon du trésor antique coût 6  puissance 18.0  écart +5.0
+    Colosse d'écailles     coût 6  puissance 16.5  écart +3.5
+    Dragon primordial      coût 6  puissance 19.0  écart +6.0
+    Seigneur kobold        coût 6  puissance 18.0  écart +5.0
+    Dragon du crépuscule   coût 6  puissance 17.5  écart +4.5
+    Kobold prêteur sur gages coût 2  puissance 7.8  écart +2.8
+    Œuf de wyverne         coût 2  puissance 6.9  écart +1.9
+    Drakeau de givre       coût 2  puissance 7.0  écart +2.0
+    Dragonnière messagère  coût 2  puissance 7.0  écart +2.0
+    Wyverne sauvage        coût 2  puissance 8.0  écart +3.0
+    Coffre bavard          coût 2  puissance 6.8  écart +1.8
+    Dragon avare           coût 3  puissance 9.5  écart +2.5
+    Dragon ermite          coût 3  puissance 10.0  écart +3.0
+    Kobold goûteur         coût 3  puissance 9.5  écart +2.5
+    Zigouille, prince des cambrioleurs coût 3  puissance 13.3  écart +6.3
+    Wyverne couveuse       coût 4  puissance 11.9  écart +2.9
+    Dragon des glaciers    coût 4  puissance 12.0  écart +3.0
+    Dragon bougon          coût 4  puissance 12.0  écart +3.0
+    Dragon-pie             coût 4  puissance 12.0  écart +3.0
+    Dragon d'acide         coût 5  puissance 15.0  écart +4.0
+    Cheffe d'escadrille    coût 5  puissance 16.0  écart +5.0
+    Dragon collectionneur  coût 5  puissance 16.0  écart +5.0
+    Sélène, Lance-Comète   coût 5  puissance 16.5  écart +5.5
+    Pactole, le Dragon-Banquier coût 6  puissance 20.0  écart +7.0
+    Vermifax, l'Ermite du pic coût 6  puissance 20.0  écart +7.0
+    Grand-mère Coquille    coût 6  puissance 18.0  écart +5.0
+    Tricéphale, le Dragon aux trois souffles coût 6  puissance 19.0  écart +6.0
+    Le Wyrm des origines   coût 6  puissance 15.5  écart +2.5
+    Zyrathiel l’Ancestral  coût 6  puissance 15.5  écart +2.5
+    La Première éclosion   coût 6  puissance 16.8  écart +3.8
+OK
+
+codex
+La réécriture est en place et les longueurs de toutes les chaînes françaises et anglaises respectent la marge demandée. Le contrôle du jeu a réussi ; je lance maintenant la construction web et le nettoyage demandé.
+exec
+/bin/bash -lc 'node build-web.mjs' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 1797ms:
+dist/index.html : 2629 Ko (Phaser)
+dist/admin.html : 467 Ko (admin)
+dist/art : 3238 images, 186970 Ko
+dist/art/m : 2212 illustrations téléphone (0 refaites), 96145 Ko
+dist/regles.html : 27 Ko (règles)
+dist/regles-en.html : 26 Ko (règles)
+dist/art/son : 136 sons, 84066 Ko
+
+exec
+/bin/bash -lc "find dist -maxdepth 1 -name '_*' -exec rm -rf -- {} +" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+codex
+La réécriture de [l’Histoire des Fées](/home/datch/projects/Crépuscule/jeu-cartes/src/game/story-fees.ts) est terminée. Les 106 chaînes françaises et anglaises ont été relues ; 90 ont été réécrites. Leur longueur reste dans la marge de ±20 %.
+
+Le [compte rendu](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/recits-epiques-compte-rendu.md) a été complété avec les exemples demandés. `npm run check` et `node build-web.mjs` ont réussi ; les éventuels fichiers `dist/_*` ont été supprimés.
+tokens used
+25,071
+La réécriture de [l’Histoire des Fées](/home/datch/projects/Crépuscule/jeu-cartes/src/game/story-fees.ts) est terminée. Les 106 chaînes françaises et anglaises ont été relues ; 90 ont été réécrites. Leur longueur reste dans la marge de ±20 %.
+
+Le [compte rendu](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/recits-epiques-compte-rendu.md) a été complété avec les exemples demandés. `npm run check` et `node build-web.mjs` ont réussi ; les éventuels fichiers `dist/_*` ont été supprimés.

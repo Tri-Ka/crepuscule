@@ -1,0 +1,12 @@
+{
+  "cols": 2,
+  "rows": 1,
+  "dir": "heros",
+  "square": true,
+  "inset": 0.005,
+  "webSize": 640,
+  "cards": [
+    "heros_pi_malo",
+    "heros_sa_leviathan"
+  ]
+}

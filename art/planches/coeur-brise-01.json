@@ -1,0 +1,20 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "dir": "effets",
+  "key": "#ff00ff",
+  "trim": true,
+  "inset": 0.02,
+  "webSize": 256,
+  "cards": [
+    "coeur_casse_1",
+    "coeur_casse_2",
+    "coeur_casse_3",
+    "coeur_casse_4",
+    "eclat_rubis_1",
+    "eclat_rubis_2",
+    "eclat_cadre_1",
+    "eclat_cadre_2",
+    "coeur_vide"
+  ]
+}

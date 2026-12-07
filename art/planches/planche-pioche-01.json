@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_crieur_brocante",
+    "h_bibliothecaire_foire",
+    "h_s_inventaire_royal",
+    "h_s_tisane_pelerin",
+    "o_ramasseur_paris",
+    "o_intendant_caravane",
+    "o_s_grand_deballage",
+    "o_s_gamelle_horde",
+    "sq_copiste_coccyx"
+  ]
+}

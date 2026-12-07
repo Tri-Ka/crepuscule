@@ -1,0 +1,20 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "dir": "decor",
+  "square": false,
+  "inset": 0.012,
+  "trim": false,
+  "webSize": 640,
+  "cards": [
+    "hist_pirates_ch1",
+    "hist_pirates_ch2",
+    "hist_pirates_ch3",
+    "hist_pirates_ch4",
+    "hist_pirates_ch5",
+    "hist_pirates_epilogue2",
+    "hist_pirates_epilogue3",
+    "hist_pirates_lieu1",
+    "hist_pirates_lieu2"
+  ]
+}

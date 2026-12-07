@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "na_s_audit_coffres",
+    "na_s_ration_mineur",
+    "de_coursier_tampon",
+    "de_trieuse_pactes",
+    "de_s_triple_formulaire",
+    "de_s_pause_braise",
+    "fe_troc_miette",
+    "fe_inventoriste_lune",
+    "fe_s_grand_troc"
+  ]
+}

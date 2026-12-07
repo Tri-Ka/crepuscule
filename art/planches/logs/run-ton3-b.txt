@@ -1,0 +1,13 @@
+art/planches/hist_pirates_intro3.png : 1536×1024, bandes détectées
+  hist_pirates_intro3  1536×1024 px  (x 0, y 0)
+OK hist_pirates_intro3
+art/planches/hist_squelettes_epilogue3.png : 1536×1024, bandes détectées
+  hist_squelettes_epilogue3 1536×1024 px  (x 0, y 0)
+OK hist_squelettes_epilogue3
+art/planches/hist_fees_epilogue2.png : 1536×1024, bandes détectées
+  hist_fees_epilogue2  1536×1024 px  (x 0, y 0)
+OK hist_fees_epilogue2
+art/planches/hist_fees_epilogue3.png : 1536×1024, bandes détectées
+  hist_fees_epilogue3  1536×1024 px  (x 0, y 0)
+OK hist_fees_epilogue3
+Terminé

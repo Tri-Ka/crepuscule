@@ -1,0 +1,13 @@
+art/planches/hist_humains_intro1.png : 1536×1024, bandes détectées
+  hist_humains_intro1  1536×1024 px  (x 0, y 0)
+OK hist_humains_intro1
+art/planches/hist_humains_ch1.png : 1536×1024, bandes détectées
+  hist_humains_ch1     1536×1024 px  (x 0, y 0)
+OK hist_humains_ch1
+art/planches/hist_demons_ch5.png : 1536×1024, bandes détectées
+  hist_demons_ch5      1536×1024 px  (x 0, y 0)
+OK hist_demons_ch5
+art/planches/hist_pirates_scene4.png : 1536×1024, bandes détectées
+  hist_pirates_scene4  1536×1024 px  (x 0, y 0)
+OK hist_pirates_scene4
+Terminé

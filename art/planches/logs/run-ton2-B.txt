@@ -1,0 +1,28 @@
+art/planches/libre_humains.png : 1536×1024, bandes détectées
+  libre_humains        1536×1024 px  (x 0, y 0)
+OK libre_humains
+art/planches/libre_orcs.png : 1536×1024, bandes détectées
+  libre_orcs           1536×1024 px  (x 0, y 0)
+OK libre_orcs
+art/planches/libre_elfes.png : 1536×1024, bandes détectées
+  libre_elfes          1536×1024 px  (x 0, y 0)
+OK libre_elfes
+art/planches/libre_nains.png : 1536×1024, bandes détectées
+  libre_nains          1536×1024 px  (x 0, y 0)
+OK libre_nains
+art/planches/libre_demons.png : 1536×1024, bandes détectées
+  libre_demons         1536×1024 px  (x 0, y 0)
+OK libre_demons
+art/planches/libre_fees.png : 1536×1024, bandes détectées
+  libre_fees           1536×1024 px  (x 0, y 0)
+OK libre_fees
+art/planches/libre_sauriens.png : 1536×1024, bandes détectées
+  libre_sauriens       1536×1024 px  (x 0, y 0)
+OK libre_sauriens
+art/planches/libre_pirates.png : 1536×1024, bandes détectées
+  libre_pirates        1536×1024 px  (x 0, y 0)
+OK libre_pirates
+art/planches/libre_dragons.png : 1536×1024, bandes détectées
+  libre_dragons        1536×1024 px  (x 0, y 0)
+OK libre_dragons
+Terminé

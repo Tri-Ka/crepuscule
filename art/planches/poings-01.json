@@ -1,0 +1,20 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "dir": "effets",
+  "key": "#ff00ff",
+  "trim": true,
+  "inset": 0.02,
+  "webSize": 256,
+  "cards": [
+    "fx_poing_main_1",
+    "fx_poing_main_2",
+    "fx_poing_main_3",
+    "fx_poing_main_4",
+    "fx_poing_main_5",
+    "fx_poing_main_6",
+    "fx_poing_main_7",
+    "fx_poing_main_8",
+    "fx_poing_main_9"
+  ]
+}

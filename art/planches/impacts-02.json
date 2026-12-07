@@ -1,0 +1,10 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "dir": "effets",
+  "key": "#ff00ff",
+  "trim": true,
+  "inset": 0.02,
+  "webSize": 256,
+  "cards": ["fx_epee", "fx_poing", "fx_sang", "fx_metal", "fx_hache", "fx_masse", "fx_lance", "fx_morsure", "fx_critique"]
+}

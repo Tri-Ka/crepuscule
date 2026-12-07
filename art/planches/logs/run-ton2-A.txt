@@ -1,0 +1,28 @@
+art/planches/hist_squelettes_epilogue3.png : 1536×1024, bandes détectées
+  hist_squelettes_epilogue3 1536×1024 px  (x 0, y 0)
+OK hist_squelettes_epilogue3
+art/planches/hist_humains_epilogue3.png : 1536×1024, bandes détectées
+  hist_humains_epilogue3 1536×1024 px  (x 0, y 0)
+OK hist_humains_epilogue3
+art/planches/hist_orcs_epilogue3.png : 1536×1024, bandes détectées
+  hist_orcs_epilogue3  1536×1024 px  (x 0, y 0)
+OK hist_orcs_epilogue3
+art/planches/hist_elfes_epilogue3.png : 1536×1024, bandes détectées
+  hist_elfes_epilogue3 1536×1024 px  (x 0, y 0)
+OK hist_elfes_epilogue3
+art/planches/hist_nains_epilogue3.png : 1536×1024, bandes détectées
+  hist_nains_epilogue3 1536×1024 px  (x 0, y 0)
+OK hist_nains_epilogue3
+art/planches/hist_pirates_scene1.png : 1536×1024, bandes détectées
+  hist_pirates_scene1  1536×1024 px  (x 0, y 0)
+OK hist_pirates_scene1
+art/planches/histoire_fete.png : 1536×1024, bandes détectées
+  histoire_fete        1536×1024 px  (x 0, y 0)
+OK histoire_fete
+art/planches/histoire_banquet.png : 1536×1024, bandes détectées
+  histoire_banquet     1536×1024 px  (x 0, y 0)
+OK histoire_banquet
+art/planches/histoire_verite.png : 1536×1024, bandes détectées
+  histoire_verite      1536×1024 px  (x 0, y 0)
+OK histoire_verite
+Terminé

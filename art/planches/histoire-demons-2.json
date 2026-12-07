@@ -1,0 +1,19 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "dir": "decor",
+  "key": "#ff00ff",
+  "square": false,
+  "inset": 0.004,
+  "clearEdges": true,
+  "trim": true,
+  "webSize": 320,
+  "cards": [
+    "tr_hist_demons_1",
+    "tr_hist_demons_2",
+    "tr_hist_demons_3",
+    "tr_hist_demons_4",
+    "tr_hist_demons_5",
+    "tr_hist_demons_reserve"
+  ]
+}

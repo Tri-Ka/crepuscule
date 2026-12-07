@@ -1,0 +1,1572 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.172.0
+--------
+workdir: /home/datch/projects/Crépuscule/jeu-cartes
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a24fbb-572a-7b40-9fee-0decac4e068a
+--------
+user
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536 × 1024 px), et enregistre-la exactement à art/planches/heros-sa_ixa.png. Ne crée ni ne modifie aucun autre fichier.
+
+TON GÉNÉRAL (impératif) : Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien : les peuples se haïssent et se font la guerre, les alliances sont rares et intéressées. Les situations, les rapports entre peuples et les émotions sont SÉRIEUX (menace, colère, peur, cruauté des ennemis ; aucun personnage d'un autre peuple n'apparaît s'il n'est pas cité). Mais le DESSIN garde son humour : trait cartoon caricatural, gueules expressives et exagérées, petits gags visuels dans le décor. C'est le décalage entre ce dessin drôle et la gravité de la scène qui fait le charme ; ne rends donc pas l'image réaliste ni triste et terne, rends-la drôle à regarder mais grave dans ce qu'elle raconte. Exemple du bon humour : des squelettes qui, la guerre finie, retournent leur pierre tombale pour s'en faire un oreiller et se rendormir ; le gag vient de la nature du peuple, il ne casse pas la gravité. Ces gags sont RARES : au plus un dans toute l'image, et seulement s'il vient naturellement ; la plupart des images n'en ont aucun. Il ne change jamais l'émotion des personnages.
+
+Planche de 4 illustrations d'histoire pour le héros Ixa (Chamane de la mue) du jeu de cartes original « Crépuscule ». L'image est une GRILLE 2 × 2 de quatre cases EXACTEMENT égales (768 × 512 px chacune, format 3:2), séparées par un fin trait noir droit, sans marge, sans texte ni numéro. Chaque case est une scène complète et indépendante, cadrée pour son propre format.
+
+Références : art/heros/heros_sa_ixa.png (portrait officiel : visage, tenue, couleurs, à respecter fidèlement), puis les ANCIENNES versions des quatre cases (art/planches/old/heros-scenes/scene_sa_ixa.png, art/planches/old/heros-scenes/eveil_sa_ixa.png, art/planches/old/heros-scenes/chap_sa_ixa_1.png, art/planches/old/heros-scenes/chap_sa_ixa_2.png) : reprends leurs décors et leurs idées visuelles quand elles collent au texte, mais REFAIS les émotions et la mise en scène dans le ton grave ci-dessus (les anciennes étaient trop joyeuses).
+
+Contexte : Ixa est envoûté(e) par un ÉCLAT DE MIROIR pendu à son cou par un cordon, qui jette un reflet d’argent dans ses yeux. Il/elle combat le joueur sans le savoir ; sa folie fait souffrir son peuple. Une fois vaincu(e) en duel, l’éclat de miroir à son cou se fend en étoile et son reflet doré s’éteint et il/elle découvre le mal qu'il/elle a fait.
+
+Case 1 (en haut à gauche) — AVANT LE DUEL. Texte : « Ixa refuse de muer depuis qu’elle s’est vue dans son éclat : une peau parfaite, sans une rayure. Sa peau se craquelle ; ses plaies la rongent, et son village reste sans chamane. »
+Montre exactement cette situation. Ixa est possédé(e) : regard fixe, obsédé, hostile ; aucun rire, aucun clin d'œil, aucun air mignon. Les autres personnages éventuels ont peur ou souffrent.
+
+Case 2 (en haut à droite) — LE RÉVEIL, juste après sa défaite : l’éclat de miroir à son cou se fend en étoile et son reflet doré s’éteint. Ixa tombe à genoux ou chancelle, hagard(e), puis comprend : honte, effroi, chagrin (« Combien sont morts par ma faute ? »). Gros plan ou plan moyen sur son visage. Personne ne sourit.
+
+Case 3 (en bas à gauche) — CHAPITRE, page 1. Texte : « Ixa mue enfin, au milieu du village. Sa peau immense et transparente tombe ; les enfants regardent les plaies qu’elle cachait. »
+Case 4 (en bas à droite) — CHAPITRE, page 2. Texte : « Dans la peau abandonnée, Ixa trouve un cordon d’argent qui monte vers le ciel, tendu vers une présence encore lointaine. »
+Illustre fidèlement chaque texte, détail par détail ; les émotions suivent le texte (soulagement grave, deuil, inquiétude, mystère), jamais de fête.
+
+Dans les quatre cases, Ixa garde exactement le même visage, la même tenue et les mêmes couleurs que sur le portrait. Échelle cohérente entre personnages. Aucune femme naine (tous les nains sont des hommes barbus). Au plus UN petit gag visuel discret sur toute la planche, et seulement s'il vient naturellement ; sinon aucun.
+
+Style : cartoon comique de jeu mobile, contours sombres épais, couleurs vives (le comique est dans le trait, pas dans la situation). Aucun texte dans l'image. À la fin, indique le chemin écrit et ses dimensions.
+codex
+Je vais utiliser la compétence de génération d’images, en prenant le portrait et les quatre anciennes scènes comme références, puis vérifier le format et enregistrer uniquement le fichier demandé.
+exec
+/bin/bash -lc 'cat /home/datch/.codex/skills/.system/imagegen/SKILL.md' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+exec
+/bin/bash -lc 'ls -l art/heros/heros_sa_ixa.png art/planches/old/heros-scenes/{scene_sa_ixa,eveil_sa_ixa,chap_sa_ixa_1,chap_sa_ixa_2}.png art/planches' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+-rw-r--r-- 1 datch datch 584413 Dec  4 02:47 art/heros/heros_sa_ixa.png
+-rw-r--r-- 1 datch datch 467774 Dec  7 09:46 art/planches/old/heros-scenes/chap_sa_ixa_1.png
+-rw-r--r-- 1 datch datch 459790 Dec  7 09:46 art/planches/old/heros-scenes/chap_sa_ixa_2.png
+-rw-r--r-- 1 datch datch 453429 Dec  7 09:46 art/planches/old/heros-scenes/eveil_sa_ixa.png
+-rw-r--r-- 1 datch datch 461766 Dec  7 09:46 art/planches/old/heros-scenes/scene_sa_ixa.png
+
+art/planches:
+total 1531068
+-rw-r--r--  1 datch datch     238 Dec  2 11:16 amis-ui.json
+-rw-r--r--  1 datch datch 1808520 Dec  2 11:16 amis-ui.png
+-rw-r--r--  1 datch datch     232 Dec  4 10:24 badges-01.json
+-rw-r--r--  1 datch datch 2026050 Dec  4 10:24 badges-01.png
+-rw-r--r--  1 datch datch     236 Dec  4 10:24 badges-02.json
+-rw-r--r--  1 datch datch 2083654 Dec  4 10:24 badges-02.png
+-rw-r--r--  1 datch datch     229 Dec  4 10:25 badges-03.json
+-rw-r--r--  1 datch datch 2177046 Dec  4 10:26 badges-03.png
+-rw-r--r--  1 datch datch     192 Dec  4 14:47 badges-04.json
+-rw-r--r--  1 datch datch 1791014 Dec  4 14:48 badges-04.png
+-rw-r--r--  1 datch datch     162 Dec  4 10:24 badges-medailles.json
+-rw-r--r--  1 datch datch 1903645 Dec  4 10:24 badges-medailles.png
+-rw-r--r--  1 datch datch     198 Dec  2 12:02 bandeaux.json
+-rw-r--r--  1 datch datch 1646423 Dec  2 12:03 bandeaux.png
+drwxr-xr-x  2 datch datch    4096 Dec  6 12:54 boss-cartes
+-rw-r--r--  1 datch datch     102 Dec  7 03:57 brume-rencontre.json
+-rw-r--r--  1 datch datch 2911265 Dec  7 03:58 brume-rencontre.png
+-rw-r--r--  1 datch datch     150 Dec  4 11:01 cadre-prisme.json
+-rw-r--r--  1 datch datch 1603178 Dec  4 11:02 cadre-prisme.png
+-rw-r--r--  1 datch datch     328 Nov 30 17:37 cadres-01.json
+-rw-r--r--  1 datch datch 2535113 Nov 30 17:37 cadres-01.png
+-rw-r--r--  1 datch datch     414 Dec  1 17:10 cadres-02.json
+-rw-r--r--  1 datch datch 2618920 Dec  1 17:11 cadres-02.png
+-rw-r--r--  1 datch datch     299 Dec  1 18:57 cadres-03.json
+-rw-r--r--  1 datch datch 2456591 Dec  1 18:54 cadres-03.png
+-rw-r--r--  1 datch datch     299 Dec  1 18:57 cadres-04.json
+-rw-r--r--  1 datch datch 2548854 Dec  1 18:54 cadres-04.png
+-rw-r--r--  1 datch datch     299 Dec  1 21:22 cadres-05.json
+-rw-r--r--  1 datch datch 2482138 Dec  1 21:23 cadres-05.png
+-rw-r--r--  1 datch datch     299 Dec  1 21:22 cadres-06.json
+-rw-r--r--  1 datch datch 2344685 Dec  1 21:23 cadres-06.png
+-rw-r--r--  1 datch datch     165 Dec  1 21:24 cadres-07.json
+-rw-r--r--  1 datch datch 1515022 Dec  1 21:24 cadres-07.png
+-rw-r--r--  1 datch datch     301 Dec  4 00:57 cadres-heros-01.json
+-rw-r--r--  1 datch datch 1925622 Dec  4 00:58 cadres-heros-01.png
+-rw-r--r--  1 datch datch     248 Dec  4 09:45 cadres-heros-02.json
+-rw-r--r--  1 datch datch 1783506 Dec  4 09:48 cadres-heros-02.png
+-rw-r--r--  1 datch datch     162 Dec  2 09:16 cadres-leg.json
+-rw-r--r--  1 datch datch 1729189 Dec  2 09:20 cadres-leg.png
+-rw-r--r--  1 datch datch     205 Dec  2 11:43 cadres-med-de.json
+-rw-r--r--  1 datch datch 2182329 Dec  2 11:45 cadres-med-de.png
+-rw-r--r--  1 datch datch     186 Dec  4 09:45 cadres-med-dr.json
+-rw-r--r--  1 datch datch 2363773 Dec  4 09:47 cadres-med-dr.png
+-rw-r--r--  1 datch datch     205 Dec  2 11:43 cadres-med-el.json
+-rw-r--r--  1 datch datch 2136900 Dec  2 11:45 cadres-med-el.png
+-rw-r--r--  1 datch datch     186 Dec  4 09:45 cadres-med-fe.json
+-rw-r--r--  1 datch datch 2417705 Dec  4 09:46 cadres-med-fe.png
+-rw-r--r--  1 datch datch     202 Dec  2 11:43 cadres-med-h.json
+-rw-r--r--  1 datch datch 2078579 Dec  2 11:44 cadres-med-h.png
+-rw-r--r--  1 datch datch     205 Dec  2 11:43 cadres-med-na.json
+-rw-r--r--  1 datch datch 2197540 Dec  2 11:45 cadres-med-na.png
+-rw-r--r--  1 datch datch     202 Dec  2 11:43 cadres-med-o.json
+-rw-r--r--  1 datch datch 2400032 Dec  2 11:44 cadres-med-o.png
+-rw-r--r--  1 datch datch     186 Dec  4 09:45 cadres-med-pi.json
+-rw-r--r--  1 datch datch 2298600 Dec  4 09:46 cadres-med-pi.png
+-rw-r--r--  1 datch datch     186 Dec  4 09:45 cadres-med-sa.json
+-rw-r--r--  1 datch datch 2662052 Dec  4 09:46 cadres-med-sa.png
+-rw-r--r--  1 datch datch     205 Dec  2 11:43 cadres-med-sq.json
+-rw-r--r--  1 datch datch 2385607 Dec  2 11:44 cadres-med-sq.png
+-rw-r--r--  1 datch datch     218 Dec  4 09:57 cadres-med2-dr.json
+-rw-r--r--  1 datch datch 1881864 Dec  4 10:02 cadres-med2-dr.png
+-rw-r--r--  1 datch datch     218 Dec  4 09:57 cadres-med2-fe.json
+-rw-r--r--  1 datch datch 2077890 Dec  4 10:01 cadres-med2-fe.png
+-rw-r--r--  1 datch datch     218 Dec  4 09:57 cadres-med2-pi.json
+-rw-r--r--  1 datch datch 1786272 Dec  4 10:01 cadres-med2-pi.png
+-rw-r--r--  1 datch datch     218 Dec  4 09:57 cadres-med2-sa.json
+-rw-r--r--  1 datch datch 2090928 Dec  4 10:01 cadres-med2-sa.png
+-rw-r--r--  1 datch datch     205 Dec  2 11:49 cadres-nu-de.json
+-rw-r--r--  1 datch datch 2232648 Dec  2 11:51 cadres-nu-de.png
+-rw-r--r--  1 datch datch     205 Dec  2 11:49 cadres-nu-el.json
+-rw-r--r--  1 datch datch 2183511 Dec  2 11:51 cadres-nu-el.png
+-rw-r--r--  1 datch datch     202 Dec  2 11:49 cadres-nu-h.json
+-rw-r--r--  1 datch datch 2101313 Dec  2 11:50 cadres-nu-h.png
+-rw-r--r--  1 datch datch     205 Dec  2 11:49 cadres-nu-na.json
+-rw-r--r--  1 datch datch 2227480 Dec  2 11:51 cadres-nu-na.png
+-rw-r--r--  1 datch datch     202 Dec  2 11:49 cadres-nu-o.json
+-rw-r--r--  1 datch datch 2354555 Dec  2 11:50 cadres-nu-o.png
+-rw-r--r--  1 datch datch     205 Dec  2 11:49 cadres-nu-sq.json
+-rw-r--r--  1 datch datch 2407541 Dec  2 11:50 cadres-nu-sq.png
+-rw-r--r--  1 datch datch     169 Dec  4 11:05 cadres-prisme-1.json
+-rw-r--r--  1 datch datch 1951350 Dec  4 11:07 cadres-prisme-1.png
+-rw-r--r--  1 datch datch     171 Dec  4 11:05 cadres-prisme-2.json
+-rw-r--r--  1 datch datch 2059122 Dec  4 11:08 cadres-prisme-2.png
+-rw-r--r--  1 datch datch     171 Dec  4 11:05 cadres-prisme-3.json
+-rw-r--r--  1 datch datch 1986921 Dec  4 11:08 cadres-prisme-3.png
+-rw-r--r--  1 datch datch     171 Dec  4 11:05 cadres-prisme-4.json
+-rw-r--r--  1 datch datch 2079438 Dec  4 11:09 cadres-prisme-4.png
+-rw-r--r--  1 datch datch     171 Dec  4 11:05 cadres-prisme-5.json
+-rw-r--r--  1 datch datch 1960842 Dec  4 11:08 cadres-prisme-5.png
+-rw-r--r--  1 datch datch     193 Dec  4 09:50 cadres-sort-dr.json
+-rw-r--r--  1 datch datch 1803831 Dec  4 09:52 cadres-sort-dr.png
+-rw-r--r--  1 datch datch     193 Dec  4 09:50 cadres-sort-fe.json
+-rw-r--r--  1 datch datch 1962074 Dec  4 09:51 cadres-sort-fe.png
+-rw-r--r--  1 datch datch     193 Dec  4 09:50 cadres-sort-pi.json
+-rw-r--r--  1 datch datch 1794673 Dec  4 09:51 cadres-sort-pi.png
+-rw-r--r--  1 datch datch     193 Dec  4 09:50 cadres-sort-sa.json
+-rw-r--r--  1 datch datch 1927005 Dec  4 09:51 cadres-sort-sa.png
+-rw-r--r--  1 datch datch     226 Dec  4 09:57 cadres-sort2-dr.json
+-rw-r--r--  1 datch datch 2022868 Dec  4 10:03 cadres-sort2-dr.png
+-rw-r--r--  1 datch datch     226 Dec  4 09:57 cadres-sort2-fe.json
+-rw-r--r--  1 datch datch 2128084 Dec  4 10:02 cadres-sort2-fe.png
+-rw-r--r--  1 datch datch     226 Dec  4 09:57 cadres-sort2-pi.json
+-rw-r--r--  1 datch datch 2082599 Dec  4 10:03 cadres-sort2-pi.png
+-rw-r--r--  1 datch datch     226 Dec  4 09:57 cadres-sort2-sa.json
+-rw-r--r--  1 datch datch 2143005 Dec  4 10:02 cadres-sort2-sa.png
+-rw-r--r--  1 datch datch      85 Dec  4 02:53 camp2-boss.json
+-rw-r--r--  1 datch datch 2484694 Dec  4 02:54 camp2-boss.png
+-rw-r--r--  1 datch datch     261 Dec  4 02:53 camp2-hist-01.json
+-rw-r--r--  1 datch datch 3684958 Dec  4 02:58 camp2-hist-01.png
+-rw-r--r--  1 datch datch     264 Dec  4 02:53 camp2-hist-02.json
+-rw-r--r--  1 datch datch 3678055 Dec  4 03:00 camp2-hist-02.png
+-rw-r--r--  1 datch datch     264 Dec  4 02:53 camp2-hist-03.json
+-rw-r--r--  1 datch datch 3460618 Dec  4 03:00 camp2-hist-03.png
+-rw-r--r--  1 datch datch     258 Dec  4 02:53 camp2-hist-04.json
+-rw-r--r--  1 datch datch 3703252 Dec  4 03:02 camp2-hist-04.png
+-rw-r--r--  1 datch datch     304 Dec  4 02:53 camp2-hist-05.json
+-rw-r--r--  1 datch datch 3499304 Dec  4 03:01 camp2-hist-05.png
+-rw-r--r--  1 datch datch     269 Dec  4 02:53 camp2-hist-06.json
+-rw-r--r--  1 datch datch 3679358 Dec  4 03:03 camp2-hist-06.png
+-rw-r--r--  1 datch datch     273 Dec  4 02:53 camp2-hist-07.json
+-rw-r--r--  1 datch datch 3213994 Dec  4 03:03 camp2-hist-07.png
+-rw-r--r--  1 datch datch     269 Dec  4 02:53 camp2-hist-08.json
+-rw-r--r--  1 datch datch 3552535 Dec  4 03:05 camp2-hist-08.png
+-rw-r--r--  1 datch datch     266 Dec  4 02:53 camp2-hist-09.json
+-rw-r--r--  1 datch datch 3520428 Dec  4 03:07 camp2-hist-09.png
+-rw-r--r--  1 datch datch     209 Dec  4 02:53 camp2-hist-10.json
+-rw-r--r--  1 datch datch 3466284 Dec  4 03:07 camp2-hist-10.png
+-rw-r--r--  1 datch datch     224 Dec  3 21:34 campagne-01.json
+-rw-r--r--  1 datch datch 2117652 Dec  3 21:35 campagne-01.png
+drwxr-xr-x  2 datch datch    4096 Dec  6 12:07 chapitres
+-rw-r--r--  1 datch datch     259 Dec  3 22:51 chapitres-01.json
+-rw-r--r--  1 datch datch 3377465 Dec  3 22:54 chapitres-01.png
+-rw-r--r--  1 datch datch     250 Dec  3 22:51 chapitres-02.json
+-rw-r--r--  1 datch datch 3424108 Dec  3 22:54 chapitres-02.png
+-rw-r--r--  1 datch datch     246 Dec  3 22:51 chapitres-03.json
+-rw-r--r--  1 datch datch 3374173 Dec  3 22:54 chapitres-03.png
+-rw-r--r--  1 datch datch     283 Dec  3 22:51 chapitres-04.json
+-rw-r--r--  1 datch datch 3468054 Dec  3 22:54 chapitres-04.png
+-rw-r--r--  1 datch datch     265 Dec  3 22:54 chapitres-05.json
+-rw-r--r--  1 datch datch 3377861 Dec  3 22:56 chapitres-05.png
+-rw-r--r--  1 datch datch     267 Dec  3 22:54 chapitres-06.json
+-rw-r--r--  1 datch datch 3410469 Dec  3 22:55 chapitres-06.png
+-rw-r--r--  1 datch datch     261 Dec  3 22:54 chapitres-07.json
+-rw-r--r--  1 datch datch 3470055 Dec  3 22:56 chapitres-07.png
+-rw-r--r--  1 datch datch     272 Dec  3 22:54 chapitres-08.json
+-rw-r--r--  1 datch datch 3306961 Dec  3 22:57 chapitres-08.png
+-rw-r--r--  1 datch datch     262 Dec  3 22:55 chapitres-09.json
+-rw-r--r--  1 datch datch 3352818 Dec  3 22:58 chapitres-09.png
+-rw-r--r--  1 datch datch     208 Dec  3 22:56 chapitres-10.json
+-rw-r--r--  1 datch datch 3403231 Dec  3 22:59 chapitres-10.png
+-rw-r--r--  1 datch datch     132 Dec  3 11:47 coeur-01.json
+-rw-r--r--  1 datch datch 1387564 Dec  3 11:48 coeur-01.png
+-rw-r--r--  1 datch datch     321 Dec  7 03:19 coeur-brise-01.json
+-rw-r--r--  1 datch datch 1721549 Dec  7 03:20 coeur-brise-01.png
+drwxr-xr-x  2 datch datch    4096 Dec  4 09:53 contact
+-rw-r--r--  1 datch datch     149 Dec  5 10:40 correctif-bras-01.json
+-rw-r--r--  1 datch datch 3077696 Dec  5 10:43 correctif-bras-01.png
+-rw-r--r--  1 datch datch 2763040 Dec  5 10:45 correctif-chap_o_grok_1.png
+-rw-r--r--  1 datch datch 3205034 Dec  5 10:46 correctif-chap_o_vipere_1.png
+-rw-r--r--  1 datch datch 2369905 Dec  5 10:44 correctif-eveil_fe_pic.png
+-rw-r--r--  1 datch datch     112 Dec  4 09:38 couv-camp1.json
+-rw-r--r--  1 datch datch 2671413 Dec  4 09:39 couv-camp1.png
+-rw-r--r--  1 datch datch     112 Dec  4 09:38 couv-camp2.json
+-rw-r--r--  1 datch datch 3221012 Dec  4 09:39 couv-camp2.png
+-rw-r--r--  1 datch datch     140 Dec  6 11:17 couv-hist-demons.json
+-rw-r--r--  1 datch datch 3259185 Dec  6 11:15 couv-hist-demons.png
+-rw-r--r--  1 datch datch     104 Dec  7 03:07 couv-hist-dragons.json
+-rw-r--r--  1 datch datch 2881110 Dec  7 03:07 couv-hist-dragons.png
+-rw-r--r--  1 datch datch     114 Dec  6 02:31 couv-hist-elfes.json
+-rw-r--r--  1 datch datch 3116491 Dec  6 02:46 couv-hist-elfes.png
+-rw-r--r--  1 datch datch     101 Dec  7 02:18 couv-hist-fees.json
+-rw-r--r--  1 datch datch 3258623 Dec  7 02:18 couv-hist-fees.png
+-rw-r--r--  1 datch datch     116 Dec  6 02:31 couv-hist-humains.json
+-rw-r--r--  1 datch datch 3194651 Dec  6 02:46 couv-hist-humains.png
+-rw-r--r--  1 datch datch     114 Dec  6 03:24 couv-hist-nains.json
+-rw-r--r--  1 datch datch 3183229 Dec  6 03:24 couv-hist-nains.png
+-rw-r--r--  1 datch datch     113 Dec  6 02:31 couv-hist-orcs.json
+-rw-r--r--  1 datch datch 3049140 Dec  6 02:45 couv-hist-orcs.png
+-rw-r--r--  1 datch datch     141 Dec  6 11:33 couv-hist-pirates.json
+-rw-r--r--  1 datch datch 3138800 Dec  6 11:33 couv-hist-pirates.png
+-rw-r--r--  1 datch datch     105 Dec  7 02:52 couv-hist-sauriens.json
+-rw-r--r--  1 datch datch 3291977 Dec  7 02:52 couv-hist-sauriens.png
+-rw-r--r--  1 datch datch     119 Dec  6 02:31 couv-hist-squelettes.json
+-rw-r--r--  1 datch datch 3081200 Dec  6 02:44 couv-hist-squelettes.png
+-rw-r--r--  1 datch datch     232 Dec  3 17:14 curseurs-01.json
+-rw-r--r--  1 datch datch 1874121 Dec  3 17:14 curseurs-01.png
+-rw-r--r--  1 datch datch     162 Dec  4 09:26 curseurs-03.json
+-rw-r--r--  1 datch datch 1697736 Dec  4 09:27 curseurs-03.png
+-rw-r--r--  1 datch datch     153 Dec  2 17:11 cycle.json
+-rw-r--r--  1 datch datch 1496653 Dec  2 17:12 cycle.png
+drwxr-xr-x  2 datch datch    4096 Dec  5 15:32 defil
+-rw-r--r--  1 datch datch     107 Dec  7 04:02 dragons-epilogue.json
+-rw-r--r--  1 datch datch 3246803 Dec  7 04:11 dragons-epilogue.png
+-rw-r--r--  1 datch datch     297 Nov 30 17:35 effets-01.json
+-rw-r--r--  1 datch datch 1839057 Nov 30 17:36 effets-01.png
+-rw-r--r--  1 datch datch     234 Dec  4 01:13 emotes-demons.json
+-rw-r--r--  1 datch datch 1904063 Dec  4 01:14 emotes-demons.png
+-rw-r--r--  1 datch datch     309 Dec  4 02:42 emotes-dragons.json
+-rw-r--r--  1 datch datch 2067035 Dec  4 02:44 emotes-dragons.png
+-rw-r--r--  1 datch datch     228 Dec  4 01:13 emotes-elfes.json
+-rw-r--r--  1 datch datch 2125729 Dec  4 01:15 emotes-elfes.png
+-rw-r--r--  1 datch datch     285 Dec  4 02:42 emotes-fees.json
+-rw-r--r--  1 datch datch 2294931 Dec  4 02:43 emotes-fees.png
+-rw-r--r--  1 datch datch     240 Dec  4 01:13 emotes-humains.json
+-rw-r--r--  1 datch datch 2116566 Dec  4 01:13 emotes-humains.png
+-rw-r--r--  1 datch datch     228 Dec  4 01:13 emotes-nains.json
+-rw-r--r--  1 datch datch 2086384 Dec  4 01:14 emotes-nains.png
+-rw-r--r--  1 datch datch     222 Dec  4 01:13 emotes-orcs.json
+-rw-r--r--  1 datch datch 2094466 Dec  4 01:14 emotes-orcs.png
+-rw-r--r--  1 datch datch     309 Dec  4 02:42 emotes-pirates.json
+-rw-r--r--  1 datch datch 2277607 Dec  4 02:44 emotes-pirates.png
+-rw-r--r--  1 datch datch     317 Dec  4 02:42 emotes-sauriens.json
+-rw-r--r--  1 datch datch 2306271 Dec  4 02:44 emotes-sauriens.png
+-rw-r--r--  1 datch datch     258 Dec  4 01:13 emotes-squelettes.json
+-rw-r--r--  1 datch datch 2079871 Dec  4 01:13 emotes-squelettes.png
+-rw-r--r--  1 datch datch     248 Dec  4 01:18 emotes2-a.json
+-rw-r--r--  1 datch datch 2091070 Dec  4 01:19 emotes2-a.png
+-rw-r--r--  1 datch datch     238 Dec  4 01:18 emotes2-b.json
+-rw-r--r--  1 datch datch 2095074 Dec  4 01:19 emotes2-b.png
+-rw-r--r--  1 datch datch      67 Dec  2 20:01 ev-colere.json
+-rw-r--r--  1 datch datch 2795800 Dec  2 20:02 ev-colere.png
+-rw-r--r--  1 datch datch     219 Dec  2 19:47 evfx.json
+-rw-r--r--  1 datch datch 1939900 Dec  2 19:48 evfx.png
+-rw-r--r--  1 datch datch     153 Dec  2 20:01 evfx2.json
+-rw-r--r--  1 datch datch 1354937 Dec  2 20:02 evfx2.png
+-rw-r--r--  1 datch datch     113 Dec  2 09:16 fa2-01.json
+-rw-r--r--  1 datch datch 3329619 Dec  2 09:17 fa2-01.png
+-rw-r--r--  1 datch datch     103 Dec  2 09:16 fa2-02.json
+-rw-r--r--  1 datch datch 3157363 Dec  2 09:17 fa2-02.png
+-rw-r--r--  1 datch datch     118 Dec  2 09:16 fa2-03.json
+-rw-r--r--  1 datch datch 3113590 Dec  2 09:17 fa2-03.png
+-rw-r--r--  1 datch datch     118 Dec  2 09:16 fa2-04.json
+-rw-r--r--  1 datch datch 3344057 Dec  2 09:18 fa2-04.png
+-rw-r--r--  1 datch datch     108 Dec  2 09:16 fa2-05.json
+-rw-r--r--  1 datch datch 2924414 Dec  2 09:18 fa2-05.png
+-rw-r--r--  1 datch datch     103 Dec  2 09:16 fa2-06.json
+-rw-r--r--  1 datch datch 2868178 Dec  2 09:19 fa2-06.png
+-rw-r--r--  1 datch datch     106 Dec  2 09:16 fa2-07.json
+-rw-r--r--  1 datch datch 4144306 Dec  2 09:19 fa2-07.png
+-rw-r--r--  1 datch datch     110 Dec  2 09:16 fa2-08.json
+-rw-r--r--  1 datch datch 3639679 Dec  2 09:19 fa2-08.png
+-rw-r--r--  1 datch datch     113 Dec  2 09:16 fa2-09.json
+-rw-r--r--  1 datch datch 4036260 Dec  2 09:20 fa2-09.png
+-rw-r--r--  1 datch datch     107 Dec  2 09:20 fa2-10.json
+-rw-r--r--  1 datch datch 2915119 Dec  2 09:21 fa2-10.png
+drwxr-xr-x  2 datch datch    4096 Dec  6 14:10 face
+-rw-r--r--  1 datch datch     174 Dec  1 19:43 factions-01.json
+-rw-r--r--  1 datch datch 2604629 Dec  1 19:44 factions-01.png
+-rw-r--r--  1 datch datch     135 Dec  1 21:22 factions-02.json
+-rw-r--r--  1 datch datch 2624682 Dec  3 12:28 factions-02.png
+-rw-r--r--  1 datch datch     174 Dec  4 02:42 factions-03.json
+-rw-r--r--  1 datch datch 2801633 Dec  4 02:43 factions-03.png
+-rw-r--r--  1 datch datch     174 Dec  4 09:47 factions-04.json
+-rw-r--r--  1 datch datch 2920727 Dec  4 09:48 factions-04.png
+-rw-r--r--  1 datch datch 1595740 Dec  2 15:53 favicon.png
+-rw-r--r--  1 datch datch      99 Dec  7 03:57 fees-ch1-tendu.json
+-rw-r--r--  1 datch datch 3285556 Dec  7 04:00 fees-ch1-tendu.png
+-rw-r--r--  1 datch datch      99 Dec  7 03:57 fees-ch4-tendu.json
+-rw-r--r--  1 datch datch 3307862 Dec  7 04:00 fees-ch4-tendu.png
+-rw-r--r--  1 datch datch     127 Dec  1 18:06 fin-01.json
+-rw-r--r--  1 datch datch 1891885 Dec  1 18:07 fin-01.png
+drwxr-xr-x  2 datch datch    4096 Dec  5 13:59 flaque
+-rw-r--r--  1 datch datch     137 Dec  4 14:26 fleche-retour.json
+-rw-r--r--  1 datch datch 1405532 Dec  4 14:27 fleche-retour.png
+-rw-r--r--  1 datch datch     141 Dec  6 03:02 fleches-encre.json
+-rw-r--r--  1 datch datch 1260507 Dec  6 03:02 fleches-encre.png
+-rw-r--r--  1 datch datch 1952142 Dec  4 17:24 fond-menu-l.png
+-rw-r--r--  1 datch datch     169 Dec  2 09:06 fullart-01.json
+-rw-r--r--  1 datch datch 2989351 Dec  2 09:08 fullart-01.png
+-rw-r--r--  1 datch datch     164 Dec  2 09:06 fullart-02.json
+-rw-r--r--  1 datch datch 2827793 Dec  2 09:08 fullart-02.png
+-rw-r--r--  1 datch datch     204 Dec  3 14:22 fullart-03.json
+-rw-r--r--  1 datch datch 3573533 Dec  3 14:24 fullart-03.png
+-rw-r--r--  1 datch datch     215 Dec  3 14:22 fullart-04.json
+-rw-r--r--  1 datch datch 3491160 Dec  3 14:24 fullart-04.png
+-rw-r--r--  1 datch datch     205 Dec  4 14:47 fullart-defis-1.json
+-rw-r--r--  1 datch datch 3409812 Dec  4 14:48 fullart-defis-1.png
+-rw-r--r--  1 datch datch     210 Dec  4 14:47 fullart-defis-2.json
+-rw-r--r--  1 datch datch 3248274 Dec  4 14:49 fullart-defis-2.png
+-rw-r--r--  1 datch datch     202 Dec  4 02:57 fullart-dr-1.json
+-rw-r--r--  1 datch datch 2484150 Dec  4 02:54 fullart-dr-1.png
+-rw-r--r--  1 datch datch     172 Dec  4 02:57 fullart-fe-1.json
+-rw-r--r--  1 datch datch 3435575 Dec  4 02:55 fullart-fe-1.png
+-rw-r--r--  1 datch datch     122 Dec  6 11:17 fullart-histoire-demons.json
+-rw-r--r--  1 datch datch 2987739 Dec  6 11:12 fullart-histoire-demons.png
+-rw-r--r--  1 datch datch      92 Dec  7 03:11 fullart-histoire-dragons-eclosion.json
+-rw-r--r--  1 datch datch 2942983 Dec  7 03:11 fullart-histoire-dragons-eclosion.png
+-rw-r--r--  1 datch datch      90 Dec  7 03:08 fullart-histoire-dragons-forge.json
+-rw-r--r--  1 datch datch 3138492 Dec  7 03:08 fullart-histoire-dragons-forge.png
+-rw-r--r--  1 datch datch     117 Dec  6 02:19 fullart-histoire-elfes.json
+-rw-r--r--  1 datch datch 2356415 Dec  6 02:28 fullart-histoire-elfes.png
+-rw-r--r--  1 datch datch      92 Dec  7 02:47 fullart-histoire-fees.json
+-rw-r--r--  1 datch datch 2882803 Dec  7 02:47 fullart-histoire-fees.png
+-rw-r--r--  1 datch datch     125 Dec  6 01:13 fullart-histoire-humains.json
+-rw-r--r--  1 datch datch 2418048 Dec  6 01:52 fullart-histoire-humains.png
+-rw-r--r--  1 datch datch     129 Dec  6 03:24 fullart-histoire-nains.json
+-rw-r--r--  1 datch datch 2919651 Dec  6 03:24 fullart-histoire-nains.png
+-rw-r--r--  1 datch datch     127 Dec  6 01:28 fullart-histoire-orcs.json
+-rw-r--r--  1 datch datch 2412668 Dec  6 01:51 fullart-histoire-orcs.png
+-rw-r--r--  1 datch datch     118 Dec  6 11:33 fullart-histoire-pirates.json
+-rw-r--r--  1 datch datch 3030116 Dec  6 11:30 fullart-histoire-pirates.png
+-rw-r--r--  1 datch datch      87 Dec  7 02:57 fullart-histoire-sauriens-coeur.json
+-rw-r--r--  1 datch datch 2954086 Dec  7 02:57 fullart-histoire-sauriens-coeur.png
+-rw-r--r--  1 datch datch      88 Dec  7 03:02 fullart-histoire-sauriens-colere.json
+-rw-r--r--  1 datch datch 3571873 Dec  7 03:02 fullart-histoire-sauriens-colere.png
+-rw-r--r--  1 datch datch     127 Dec  6 02:04 fullart-histoire-squelettes.json
+-rw-r--r--  1 datch datch 2538912 Dec  6 02:11 fullart-histoire-squelettes.png
+-rw-r--r--  1 datch datch     200 Dec  4 02:57 fullart-pi-1.json
+-rw-r--r--  1 datch datch 2544536 Dec  4 02:56 fullart-pi-1.png
+-rw-r--r--  1 datch datch     192 Dec  4 02:57 fullart-sa-1.json
+-rw-r--r--  1 datch datch 2514338 Dec  4 02:55 fullart-sa-1.png
+-rw-r--r--  1 datch datch     203 Dec  5 11:38 fullart-x5-1.json
+-rw-r--r--  1 datch datch 3483823 Dec  5 11:40 fullart-x5-1.png
+-rw-r--r--  1 datch datch     209 Dec  5 11:38 fullart-x5-2.json
+-rw-r--r--  1 datch datch 3566113 Dec  5 11:40 fullart-x5-2.png
+-rw-r--r--  1 datch datch     218 Dec  5 11:38 fullart-x5-3.json
+-rw-r--r--  1 datch datch 3578018 Dec  5 11:40 fullart-x5-3.png
+-rw-r--r--  1 datch datch     136 Dec  5 11:39 fullart-x5-4.json
+-rw-r--r--  1 datch datch 2768324 Dec  5 11:40 fullart-x5-4.png
+-rw-r--r--  1 datch datch     118 Dec  1 23:19 gardes-01.json
+-rw-r--r--  1 datch datch 2331191 Dec  1 23:20 gardes-01.png
+-rw-r--r--  1 datch datch      92 Dec  4 02:42 gardes-02.json
+-rw-r--r--  1 datch datch 2313503 Dec  4 02:43 gardes-02.png
+-rw-r--r--  1 datch datch     161 Dec  3 21:20 gemmes-01.json
+-rw-r--r--  1 datch datch 1364028 Dec  3 21:21 gemmes-01.png
+-rw-r--r--  1 datch datch     164 Dec  2 09:14 gold-01.json
+-rw-r--r--  1 datch datch     199 Dec  3 14:22 gold-02.json
+-rw-r--r--  1 datch datch 4107642 Dec  3 14:26 gold-02.png
+-rw-r--r--  1 datch datch     211 Dec  3 14:24 gold-03.json
+-rw-r--r--  1 datch datch 3954310 Dec  3 14:26 gold-03.png
+-rw-r--r--  1 datch datch     183 Dec  4 02:57 gold-dr-1.json
+-rw-r--r--  1 datch datch 3952250 Dec  4 02:55 gold-dr-1.png
+-rw-r--r--  1 datch datch     167 Dec  4 02:57 gold-fe-1.json
+-rw-r--r--  1 datch datch 3821410 Dec  4 02:55 gold-fe-1.png
+-rw-r--r--  1 datch datch     174 Dec  4 02:57 gold-pi-1.json
+-rw-r--r--  1 datch datch 3980638 Dec  4 02:57 gold-pi-1.png
+-rw-r--r--  1 datch datch     170 Dec  4 02:57 gold-sa-1.json
+-rw-r--r--  1 datch datch 3461561 Dec  4 02:54 gold-sa-1.png
+-rw-r--r--  1 datch datch     202 Dec  5 11:40 gold-x5-1.json
+-rw-r--r--  1 datch datch 3845447 Dec  5 11:41 gold-x5-1.png
+-rw-r--r--  1 datch datch     202 Dec  5 11:40 gold-x5-2.json
+-rw-r--r--  1 datch datch 4057247 Dec  5 11:41 gold-x5-2.png
+-rw-r--r--  1 datch datch     212 Dec  5 11:40 gold-x5-3.json
+-rw-r--r--  1 datch datch 3896568 Dec  5 11:42 gold-x5-3.png
+-rw-r--r--  1 datch datch     139 Dec  5 11:40 gold-x5-4.json
+-rw-r--r--  1 datch datch 3808127 Dec  5 11:42 gold-x5-4.png
+-rw-r--r--  1 datch datch     116 Dec  7 03:51 helgor-avatar.json
+-rw-r--r--  1 datch datch 1458852 Dec  7 03:52 helgor-avatar.png
+-rw-r--r--  1 datch datch      88 Dec  7 03:51 helgor-portrait.json
+-rw-r--r--  1 datch datch 1633951 Dec  7 03:51 helgor-portrait.png
+-rw-r--r--  1 datch datch     185 Dec  1 15:34 heros-01.json
+-rw-r--r--  1 datch datch 2226265 Dec  1 16:31 heros-01.png
+-rw-r--r--  1 datch datch     199 Dec  1 18:53 heros-02.json
+-rw-r--r--  1 datch datch 2600036 Dec  1 18:54 heros-02.png
+-rw-r--r--  1 datch datch     197 Dec  1 21:22 heros-03.json
+-rw-r--r--  1 datch datch 2502917 Dec  1 21:24 heros-03.png
+-rw-r--r--  1 datch datch     198 Dec  4 02:46 heros-04.json
+-rw-r--r--  1 datch datch 2619345 Dec  4 02:47 heros-04.png
+-rw-r--r--  1 datch datch     197 Dec  4 02:46 heros-05.json
+-rw-r--r--  1 datch datch 2517803 Dec  4 02:47 heros-05.png
+-rw-r--r--  1 datch datch      99 Dec  6 02:04 heros-archimage.json
+-rw-r--r--  1 datch datch 2171429 Dec  6 02:11 heros-archimage.png
+-rw-r--r--  1 datch datch     105 Dec  6 01:28 heros-chamane-cendres.json
+-rw-r--r--  1 datch datch 1971182 Dec  6 01:51 heros-chamane-cendres.png
+-rw-r--r--  1 datch datch      97 Dec  6 03:24 heros-de-tharok.json
+-rw-r--r--  1 datch datch 2321724 Dec  6 03:24 heros-de-tharok.png
+-rw-r--r--  1 datch datch     168 Dec  7 09:47 heros-de_azrak.json
+-rw-r--r--  1 datch datch 2876464 Dec  7 09:51 heros-de_azrak.png
+-rw-r--r--  1 datch datch     168 Dec  7 09:47 heros-de_malva.json
+-rw-r--r--  1 datch datch 3238302 Dec  7 09:50 heros-de_malva.png
+-rw-r--r--  1 datch datch     172 Dec  7 09:47 heros-de_vesper.json
+-rw-r--r--  1 datch datch 2940758 Dec  7 09:53 heros-de_vesper.png
+-rw-r--r--  1 datch datch     100 Dec  6 02:19 heros-dr-zyrathiel.json
+-rw-r--r--  1 datch datch 1750371 Dec  6 02:22 heros-dr-zyrathiel.png
+-rw-r--r--  1 datch datch     180 Dec  7 09:47 heros-dr_cendrine.json
+-rw-r--r--  1 datch datch     164 Dec  7 09:47 heros-dr_gruk.json
+-rw-r--r--  1 datch datch     172 Dec  7 09:47 heros-dr_vorlag.json
+-rw-r--r--  1 datch datch      97 Dec  6 02:19 heros-el-aelune.json
+-rw-r--r--  1 datch datch 1940216 Dec  6 02:22 heros-el-aelune.png
+-rw-r--r--  1 datch datch     172 Dec  7 09:47 heros-el_faelar.json
+-rw-r--r--  1 datch datch     168 Dec  7 09:47 heros-el_ilyra.json
+-rw-r--r--  1 datch datch     172 Dec  7 09:47 heros-el_sylwen.json
+-rw-r--r--  1 datch datch     176 Dec  7 09:47 heros-fe_morgane.json
+-rw-r--r--  1 datch datch 2983112 Dec  7 09:54 heros-fe_morgane.png
+-rw-r--r--  1 datch datch     160 Dec  7 09:47 heros-fe_pic.json
+-rw-r--r--  1 datch datch 2853080 Dec  7 09:57 heros-fe_pic.png
+-rw-r--r--  1 datch datch     176 Dec  7 09:47 heros-fe_titania.json
+-rw-r--r--  1 datch datch 3194734 Dec  7 09:55 heros-fe_titania.png
+-rw-r--r--  1 datch datch      98 Dec  6 02:04 heros-general-tombes.json
+-rw-r--r--  1 datch datch 2010920 Dec  6 02:05 heros-general-tombes.png
+-rw-r--r--  1 datch datch     160 Dec  7 09:47 heros-h_aube.json
+-rw-r--r--  1 datch datch 2638533 Dec  7 09:48 heros-h_aube.png
+-rw-r--r--  1 datch datch     172 Dec  7 09:47 heros-h_brandon.json
+-rw-r--r--  1 datch datch 2856045 Dec  7 09:50 heros-h_brandon.png
+-rw-r--r--  1 datch datch     168 Dec  7 09:47 heros-h_fleche.json
+-rw-r--r--  1 datch datch 3020744 Dec  7 09:52 heros-h_fleche.png
+-rw-r--r--  1 datch datch     171 Dec  6 11:17 heros-hist-demons.json
+-rw-r--r--  1 datch datch 3075019 Dec  6 11:16 heros-hist-demons.png
+-rw-r--r--  1 datch datch     100 Dec  7 03:08 heros-hist-dragons-braise.json
+-rw-r--r--  1 datch datch 2566159 Dec  7 03:08 heros-hist-dragons-braise.png
+-rw-r--r--  1 datch datch     165 Dec  6 11:33 heros-hist-pirates.json
+-rw-r--r--  1 datch datch 3115758 Dec  6 11:28 heros-hist-pirates.png
+-rw-r--r--  1 datch datch      99 Dec  7 03:00 heros-hist-sauriens-tlaxi.json
+-rw-r--r--  1 datch datch 2941285 Dec  7 03:00 heros-hist-sauriens-tlaxi.png
+-rw-r--r--  1 datch datch     100 Dec  7 03:00 heros-hist-sauriens-tzalok.json
+-rw-r--r--  1 datch datch 3284782 Dec  7 03:00 heros-hist-sauriens-tzalok.png
+-rw-r--r--  1 datch datch      95 Dec  6 03:24 heros-na-runa.json
+-rw-r--r--  1 datch datch 2995008 Dec  6 03:24 heros-na-runa.png
+-rw-r--r--  1 datch datch     184 Dec  7 09:47 heros-na_brunhilde.json
+-rw-r--r--  1 datch datch     172 Dec  7 09:47 heros-na_durgan.json
+-rw-r--r--  1 datch datch     168 Dec  7 09:47 heros-na_helga.json
+-rw-r--r--  1 datch datch     160 Dec  7 09:47 heros-o_grok.json
+-rw-r--r--  1 datch datch 3069945 Dec  7 09:55 heros-o_grok.png
+-rw-r--r--  1 datch datch     168 Dec  7 09:47 heros-o_vipere.json
+-rw-r--r--  1 datch datch 2916864 Dec  7 09:57 heros-o_vipere.png
+-rw-r--r--  1 datch datch     156 Dec  7 09:47 heros-o_zog.json
+-rw-r--r--  1 datch datch 3027289 Dec  7 09:56 heros-o_zog.png
+-rw-r--r--  1 datch datch      97 Dec  6 01:28 heros-paladin.json
+-rw-r--r--  1 datch datch 2562605 Dec  6 01:31 heros-paladin.png
+-rw-r--r--  1 datch datch     164 Dec  7 09:47 heros-pi_anne.json
+-rw-r--r--  1 datch datch     192 Dec  7 09:47 heros-pi_barbe_grise.json
+-rw-r--r--  1 datch datch     172 Dec  7 09:47 heros-pi_borgne.json
+-rw-r--r--  1 datch datch     160 Dec  7 09:47 heros-sa_ixa.json
+-rw-r--r--  1 datch datch     168 Dec  7 09:47 heros-sa_sssak.json
+-rw-r--r--  1 datch datch 3091735 Dec  7 09:58 heros-sa_sssak.png
+-rw-r--r--  1 datch datch     208 Dec  7 09:47 heros-sa_vieille_ecaille.json
+-rw-r--r--  1 datch datch 3077556 Dec  7 10:00 heros-sa_vieille_ecaille.png
+-rw-r--r--  1 datch datch     180 Dec  7 09:47 heros-sq_mortifer.json
+-rw-r--r--  1 datch datch 3045788 Dec  7 09:59 heros-sq_mortifer.png
+-rw-r--r--  1 datch datch     180 Dec  7 09:47 heros-sq_ombrelle.json
+-rw-r--r--  1 datch datch     168 Dec  7 09:47 heros-sq_osric.json
+-rw-r--r--  1 datch datch      83 Dec  6 01:13 heros-varn.json
+-rw-r--r--  1 datch datch 2035586 Dec  6 01:15 heros-varn.png
+-rw-r--r--  1 datch datch      99 Dec  7 03:28 hist-fees-ch1-v2.json
+-rw-r--r--  1 datch datch 3408411 Dec  7 03:29 hist-fees-ch1-v2.png
+-rw-r--r--  1 datch datch      99 Dec  7 03:28 hist-fees-ch2-v2.json
+-rw-r--r--  1 datch datch 2981290 Dec  7 03:30 hist-fees-ch2-v2.png
+-rw-r--r--  1 datch datch      99 Dec  7 03:28 hist-fees-ch4-v2.json
+-rw-r--r--  1 datch datch 3146124 Dec  7 03:32 hist-fees-ch4-v2.png
+-rw-r--r--  1 datch datch     118 Dec  7 09:21 hist_elfes_epilogue3.json
+-rw-r--r--  1 datch datch 2762880 Dec  7 09:26 hist_elfes_epilogue3.png
+-rw-r--r--  1 datch datch     120 Dec  7 09:21 hist_humains_epilogue3.json
+-rw-r--r--  1 datch datch 2999911 Dec  7 09:23 hist_humains_epilogue3.png
+-rw-r--r--  1 datch datch     118 Dec  7 09:21 hist_nains_epilogue3.json
+-rw-r--r--  1 datch datch 3228543 Dec  7 09:27 hist_nains_epilogue3.png
+-rw-r--r--  1 datch datch     117 Dec  7 09:21 hist_orcs_epilogue3.json
+-rw-r--r--  1 datch datch 2776006 Dec  7 09:24 hist_orcs_epilogue3.png
+-rw-r--r--  1 datch datch     117 Dec  7 09:21 hist_pirates_scene1.json
+-rw-r--r--  1 datch datch 3071716 Dec  7 09:29 hist_pirates_scene1.png
+-rw-r--r--  1 datch datch     123 Dec  7 09:21 hist_squelettes_epilogue3.json
+-rw-r--r--  1 datch datch 2382936 Dec  7 09:22 hist_squelettes_epilogue3.png
+-rw-r--r--  1 datch datch     268 Dec  3 22:10 histoire-01.json
+-rw-r--r--  1 datch datch 2991219 Dec  3 22:45 histoire-01.png
+-rw-r--r--  1 datch datch     275 Dec  3 22:10 histoire-02.json
+-rw-r--r--  1 datch datch 3339738 Dec  3 22:45 histoire-02.png
+-rw-r--r--  1 datch datch     283 Dec  3 22:10 histoire-03.json
+-rw-r--r--  1 datch datch 3684816 Dec  3 22:45 histoire-03.png
+-rw-r--r--  1 datch datch     277 Dec  3 22:30 histoire-04.json
+-rw-r--r--  1 datch datch 3399310 Dec  3 22:45 histoire-04.png
+-rw-r--r--  1 datch datch     327 Dec  6 11:18 histoire-demons-2.json
+-rw-r--r--  1 datch datch 2344637 Dec  6 11:16 histoire-demons-2.png
+-rw-r--r--  1 datch datch     379 Dec  6 11:14 histoire-demons.json
+-rw-r--r--  1 datch datch 3707148 Dec  6 11:08 histoire-demons.png
+-rw-r--r--  1 datch datch     111 Dec  7 03:15 histoire-dragons-ch1.json
+-rw-r--r--  1 datch datch 3366679 Dec  7 03:15 histoire-dragons-ch1.png
+-rw-r--r--  1 datch datch     141 Dec  7 03:13 histoire-dragons-ch2.json
+-rw-r--r--  1 datch datch 3192255 Dec  7 03:13 histoire-dragons-ch2.png
+-rw-r--r--  1 datch datch     116 Dec  7 03:16 histoire-dragons-ch3.json
+-rw-r--r--  1 datch datch 3237907 Dec  7 03:16 histoire-dragons-ch3.png
+-rw-r--r--  1 datch datch     106 Dec  7 03:15 histoire-dragons-ch4.json
+-rw-r--r--  1 datch datch 3232376 Dec  7 03:15 histoire-dragons-ch4.png
+-rw-r--r--  1 datch datch     126 Dec  7 03:16 histoire-dragons-ch5.json
+-rw-r--r--  1 datch datch 3179405 Dec  7 03:16 histoire-dragons-ch5.png
+-rw-r--r--  1 datch datch     134 Dec  7 03:12 histoire-dragons-gruk.json
+-rw-r--r--  1 datch datch 2950118 Dec  7 03:12 histoire-dragons-gruk.png
+-rw-r--r--  1 datch datch     170 Dec  7 03:11 histoire-dragons-lieux.json
+-rw-r--r--  1 datch datch 3522377 Dec  7 03:11 histoire-dragons-lieux.png
+-rw-r--r--  1 datch datch     236 Dec  7 03:17 histoire-dragons-narration.json
+-rw-r--r--  1 datch datch 3367175 Dec  7 03:10 histoire-dragons-narration.png
+-rw-r--r--  1 datch datch     129 Dec  7 03:17 histoire-dragons-scene1.json
+-rw-r--r--  1 datch datch 2993278 Dec  7 03:17 histoire-dragons-scene1.png
+-rw-r--r--  1 datch datch     259 Dec  7 03:08 histoire-dragons-trophees.json
+-rw-r--r--  1 datch datch 2440522 Dec  7 03:08 histoire-dragons-trophees.png
+-rw-r--r--  1 datch datch     250 Dec  6 02:19 histoire-elfes-2.json
+-rw-r--r--  1 datch datch 1887437 Dec  6 02:22 histoire-elfes-2.png
+-rw-r--r--  1 datch datch     311 Dec  6 02:31 histoire-elfes.json
+-rw-r--r--  1 datch datch 3391090 Dec  6 02:39 histoire-elfes.png
+-rw-r--r--  1 datch datch     140 Dec  7 02:47 histoire-fees-chapitres.json
+-rw-r--r--  1 datch datch 3206137 Dec  7 02:47 histoire-fees-chapitres.png
+-rw-r--r--  1 datch datch     110 Dec  7 02:44 histoire-fees-elements.json
+-rw-r--r--  1 datch datch 3149586 Dec  7 02:44 histoire-fees-elements.png
+-rw-r--r--  1 datch datch     156 Dec  7 02:44 histoire-fees-lieux.json
+-rw-r--r--  1 datch datch 3149586 Dec  7 02:44 histoire-fees-lieux.png
+-rw-r--r--  1 datch datch     227 Dec  7 02:47 histoire-fees-narration.json
+-rw-r--r--  1 datch datch 3828960 Dec  7 02:47 histoire-fees-narration.png
+-rw-r--r--  1 datch datch     138 Dec  7 02:51 histoire-fees-reprises.json
+-rw-r--r--  1 datch datch 3910784 Dec  7 02:51 histoire-fees-reprises.png
+-rw-r--r--  1 datch datch     241 Dec  7 02:47 histoire-fees-trophees.json
+-rw-r--r--  1 datch datch 2532592 Dec  7 02:47 histoire-fees-trophees.png
+-rw-r--r--  1 datch datch     261 Dec  6 01:10 histoire-humains-2.json
+-rw-r--r--  1 datch datch 2008451 Dec  6 01:16 histoire-humains-2.png
+-rw-r--r--  1 datch datch     329 Dec  6 02:31 histoire-humains.json
+-rw-r--r--  1 datch datch 3476112 Dec  6 02:34 histoire-humains.png
+-rw-r--r--  1 datch datch     250 Dec  6 03:24 histoire-nains-2.json
+-rw-r--r--  1 datch datch 2398795 Dec  6 03:24 histoire-nains-2.png
+-rw-r--r--  1 datch datch     311 Dec  6 03:24 histoire-nains.json
+-rw-r--r--  1 datch datch 3863190 Dec  6 03:25 histoire-nains.png
+-rw-r--r--  1 datch datch     244 Dec  6 01:28 histoire-orcs-2.json
+-rw-r--r--  1 datch datch 2221166 Dec  6 01:46 histoire-orcs-2.png
+-rw-r--r--  1 datch datch     302 Dec  6 02:31 histoire-orcs.json
+-rw-r--r--  1 datch datch 3621246 Dec  6 02:43 histoire-orcs.png
+-rw-r--r--  1 datch datch     333 Dec  6 11:33 histoire-pirates-2.json
+-rw-r--r--  1 datch datch 2368479 Dec  6 11:29 histoire-pirates-2.png
+-rw-r--r--  1 datch datch     388 Dec  6 11:33 histoire-pirates.json
+-rw-r--r--  1 datch datch 3690336 Dec  6 11:32 histoire-pirates.png
+-rw-r--r--  1 datch datch     112 Dec  7 03:00 histoire-sauriens-chapitres.json
+-rw-r--r--  1 datch datch 3465622 Dec  7 03:00 histoire-sauriens-chapitres.png
+-rw-r--r--  1 datch datch     175 Dec  7 03:02 histoire-sauriens-combats-reprises.json
+-rw-r--r--  1 datch datch 3852326 Dec  7 03:02 histoire-sauriens-combats-reprises.png
+-rw-r--r--  1 datch datch     112 Dec  7 03:04 histoire-sauriens-grok.json
+-rw-r--r--  1 datch datch 3707245 Dec  7 03:04 histoire-sauriens-grok.png
+-rw-r--r--  1 datch datch     156 Dec  7 02:57 histoire-sauriens-lieux.json
+-rw-r--r--  1 datch datch 3765559 Dec  7 02:57 histoire-sauriens-lieux.png
+-rw-r--r--  1 datch datch     203 Dec  7 02:54 histoire-sauriens-narration.json
+-rw-r--r--  1 datch datch 3647863 Dec  7 02:54 histoire-sauriens-narration.png
+-rw-r--r--  1 datch datch     186 Dec  7 02:59 histoire-sauriens-reprises.json
+-rw-r--r--  1 datch datch 3563218 Dec  7 02:59 histoire-sauriens-reprises.png
+-rw-r--r--  1 datch datch     196 Dec  7 03:02 histoire-sauriens-trophees-reprises.json
+-rw-r--r--  1 datch datch 1442630 Dec  7 03:02 histoire-sauriens-trophees-reprises.png
+-rw-r--r--  1 datch datch     217 Dec  7 03:01 histoire-sauriens-trophees.json
+-rw-r--r--  1 datch datch 2031407 Dec  7 03:01 histoire-sauriens-trophees.png
+-rw-r--r--  1 datch datch     280 Dec  6 02:04 histoire-squelettes-2.json
+-rw-r--r--  1 datch datch 2128676 Dec  6 02:11 histoire-squelettes-2.png
+-rw-r--r--  1 datch datch     356 Dec  6 02:31 histoire-squelettes.json
+-rw-r--r--  1 datch datch 3514602 Dec  6 02:36 histoire-squelettes.png
+-rw-r--r--  1 datch datch     114 Dec  7 09:21 histoire_banquet.json
+-rw-r--r--  1 datch datch 2712688 Dec  7 09:32 histoire_banquet.png
+-rw-r--r--  1 datch datch     111 Dec  7 09:21 histoire_fete.json
+-rw-r--r--  1 datch datch 3237915 Dec  7 09:30 histoire_fete.png
+-rw-r--r--  1 datch datch     113 Dec  7 09:21 histoire_verite.json
+-rw-r--r--  1 datch datch 2762857 Dec  7 09:34 histoire_verite.png
+-rw-r--r--  1 datch datch   85509 Dec  7 09:37 histoires-data.json
+-rw-r--r--  1 datch datch     169 Dec  7 03:59 humeur-01.json
+-rw-r--r--  1 datch datch 3331055 Dec  7 04:02 humeur-01.png
+-rw-r--r--  1 datch datch     186 Dec  7 04:00 humeur-02.json
+-rw-r--r--  1 datch datch 3687102 Dec  7 04:05 humeur-02.png
+-rw-r--r--  1 datch datch     376 Nov 30 17:21 icones-01.json
+-rw-r--r--  1 datch datch 1861034 Nov 30 17:22 icones-01.png
+-rw-r--r--  1 datch datch     122 Dec  1 15:26 icones-02.json
+-rw-r--r--  1 datch datch 1527931 Dec  1 15:26 icones-02.png
+-rw-r--r--  1 datch datch     257 Dec  1 17:05 icones-03.json
+-rw-r--r--  1 datch datch 2080617 Dec  1 17:06 icones-03.png
+-rw-r--r--  1 datch datch     130 Dec  1 17:30 icones-04.json
+-rw-r--r--  1 datch datch 2001191 Dec  1 17:31 icones-04.png
+-rw-r--r--  1 datch datch     123 Dec  1 23:12 icones-05.json
+-rw-r--r--  1 datch datch 1335238 Dec  1 23:12 icones-05.png
+-rw-r--r--  1 datch datch     128 Dec  3 13:08 icones-06.json
+-rw-r--r--  1 datch datch 1540597 Dec  3 13:09 icones-06.png
+-rw-r--r--  1 datch datch     122 Dec  2 13:51 icones-07.json
+-rw-r--r--  1 datch datch 1527229 Dec  2 13:52 icones-07.png
+-rw-r--r--  1 datch datch     124 Dec  2 14:52 icones-08.json
+-rw-r--r--  1 datch datch 1350581 Dec  2 14:53 icones-08.png
+-rw-r--r--  1 datch datch     134 Dec  2 15:25 icones-09.json
+-rw-r--r--  1 datch datch 1648034 Dec  2 15:26 icones-09.png
+-rw-r--r--  1 datch datch     128 Dec  3 13:32 icones-10.json
+-rw-r--r--  1 datch datch 1565042 Dec  3 13:33 icones-10.png
+-rw-r--r--  1 datch datch     244 Dec  5 10:50 impacts-01.json
+-rw-r--r--  1 datch datch 2025438 Dec  5 10:52 impacts-01.png
+-rw-r--r--  1 datch datch     243 Dec  7 03:07 impacts-02.json
+-rw-r--r--  1 datch datch 1832593 Dec  7 03:08 impacts-02.png
+drwxr-xr-x  2 datch datch    4096 Dec  5 14:45 interdit
+-rw-r--r--  1 datch datch     254 Dec  2 16:27 jouer-ui.json
+-rw-r--r--  1 datch datch 1835169 Dec  2 16:28 jouer-ui.png
+drwxr-xr-x  2 datch datch    4096 Dec  6 12:02 levia
+-rw-r--r--  1 datch datch     110 Dec  7 09:21 libre_demons.json
+-rw-r--r--  1 datch datch 3095629 Dec  7 09:28 libre_demons.png
+-rw-r--r--  1 datch datch     111 Dec  7 09:21 libre_dragons.json
+-rw-r--r--  1 datch datch 2995022 Dec  7 09:36 libre_dragons.png
+-rw-r--r--  1 datch datch     109 Dec  7 09:21 libre_elfes.json
+-rw-r--r--  1 datch datch 3150937 Dec  7 09:25 libre_elfes.png
+-rw-r--r--  1 datch datch     108 Dec  7 09:21 libre_fees.json
+-rw-r--r--  1 datch datch 3297050 Dec  7 09:31 libre_fees.png
+-rw-r--r--  1 datch datch     111 Dec  7 09:21 libre_humains.json
+-rw-r--r--  1 datch datch 2783184 Dec  7 09:22 libre_humains.png
+-rw-r--r--  1 datch datch     109 Dec  7 09:21 libre_nains.json
+-rw-r--r--  1 datch datch 2963179 Dec  7 09:26 libre_nains.png
+-rw-r--r--  1 datch datch     108 Dec  7 09:21 libre_orcs.json
+-rw-r--r--  1 datch datch 2748980 Dec  7 09:23 libre_orcs.png
+-rw-r--r--  1 datch datch     111 Dec  7 09:21 libre_pirates.json
+-rw-r--r--  1 datch datch 2962340 Dec  7 09:34 libre_pirates.png
+-rw-r--r--  1 datch datch     112 Dec  7 09:21 libre_sauriens.json
+-rw-r--r--  1 datch datch 3217478 Dec  7 09:33 libre_sauriens.png
+-rw-r--r--  1 datch datch     123 Dec  6 02:51 livre-ferme.json
+-rw-r--r--  1 datch datch 2696855 Dec  6 02:53 livre-ferme.png
+-rw-r--r--  1 datch datch     123 Dec  6 02:50 livre-onglet.json
+-rw-r--r--  1 datch datch 1733392 Dec  6 02:50 livre-onglet.png
+-rw-r--r--  1 datch datch     124 Dec  6 02:50 livre-ouvert.json
+-rw-r--r--  1 datch datch 1945195 Dec  6 02:50 livre-ouvert.png
+-rw-r--r--  1 datch datch     122 Dec  6 02:50 livre-page.json
+-rw-r--r--  1 datch datch 1572151 Dec  6 02:50 livre-page.png
+-rw-r--r--  1 datch datch     127 Dec  4 15:46 logo-armes.json
+-rw-r--r--  1 datch datch 1787055 Dec  4 15:47 logo-armes.png
+-rw-r--r--  1 datch datch     128 Dec  4 15:24 logo-eclipse.json
+-rw-r--r--  1 datch datch 2067399 Dec  4 15:32 logo-eclipse.png
+-rw-r--r--  1 datch datch     125 Dec  4 15:24 logo-lune.json
+-rw-r--r--  1 datch datch 2013285 Dec  4 15:25 logo-lune.png
+-rw-r--r--  1 datch datch     125 Dec  4 15:46 logo-mot.json
+-rw-r--r--  1 datch datch 1459651 Dec  4 15:47 logo-mot.png
+-rw-r--r--  1 datch datch     131 Dec  4 15:38 logo-sans-armes.json
+-rw-r--r--  1 datch datch 1684978 Dec  4 15:44 logo-sans-armes.png
+drwxr-xr-x  2 datch datch   36864 Dec  7 10:00 logs
+drwxr-xr-x  2 datch datch    4096 Dec  6 14:02 masculin
+-rw-r--r--  1 datch datch      62 Dec  4 15:20 mignon-sans-chien.json
+-rw-r--r--  1 datch datch 2339256 Dec  4 15:21 mignon-sans-chien.png
+-rw-r--r--  1 datch datch     125 Dec  4 14:47 mode-defi.json
+-rw-r--r--  1 datch datch 1878866 Dec  4 14:47 mode-defi.png
+-rw-r--r--  1 datch datch     216 Dec  3 21:19 modes-01.json
+-rw-r--r--  1 datch datch 2155612 Dec  3 21:20 modes-01.png
+-rw-r--r--  1 datch datch      84 Dec  7 03:37 na_forge_eternelle-homme.json
+-rw-r--r--  1 datch datch 3024230 Dec  7 03:42 na_forge_eternelle-homme.png
+-rw-r--r--  1 datch datch      74 Dec  7 03:37 na_valda-homme.json
+-rw-r--r--  1 datch datch 2707158 Dec  7 03:43 na_valda-homme.png
+-rw-r--r--  1 datch datch     196 Dec  7 03:37 nains-hommes-01.json
+-rw-r--r--  1 datch datch 2827651 Dec  7 03:38 nains-hommes-01.png
+-rw-r--r--  1 datch datch     191 Dec  7 03:37 nains-hommes-02.json
+-rw-r--r--  1 datch datch 2879566 Dec  7 03:44 nains-hommes-02.png
+-rw-r--r--  1 datch datch     188 Dec  7 03:37 nains-hommes-03.json
+-rw-r--r--  1 datch datch 2915519 Dec  7 03:40 nains-hommes-03.png
+-rw-r--r--  1 datch datch     139 Dec  7 03:46 nains-hommes-avatars.json
+-rw-r--r--  1 datch datch 1929724 Dec  7 03:48 nains-hommes-avatars.png
+-rw-r--r--  1 datch datch     152 Dec  7 03:49 nains-hommes-helgor.json
+-rw-r--r--  1 datch datch 2694742 Dec  7 03:50 nains-hommes-helgor.png
+-rw-r--r--  1 datch datch     120 Dec  7 03:37 nains-hommes-heros.json
+-rw-r--r--  1 datch datch 1894046 Dec  7 03:41 nains-hommes-heros.png
+-rw-r--r--  1 datch datch     279 Dec  7 03:54 nains-hommes-hist.json
+-rw-r--r--  1 datch datch 3488518 Dec  7 03:56 nains-hommes-hist.png
+-rw-r--r--  1 datch datch     216 Dec  7 03:46 nains-hommes-scenes.json
+-rw-r--r--  1 datch datch 4234712 Dec  7 03:47 nains-hommes-scenes.png
+-rw-r--r--  1 datch datch     229 Dec  4 00:22 nav-01.json
+-rw-r--r--  1 datch datch 2074515 Dec  4 00:23 nav-01.png
+-rw-r--r--  1 datch datch     160 Dec  4 01:07 nav-02.json
+-rw-r--r--  1 datch datch 1625733 Dec  4 01:08 nav-02.png
+-rw-r--r--  1 datch datch     141 Dec  4 10:25 nav-profil.json
+-rw-r--r--  1 datch datch 1701554 Dec  4 10:26 nav-profil.png
+drwxr-xr-x 22 datch datch    4096 Dec  7 09:46 old
+drwxr-xr-x  2 datch datch    4096 Dec  6 14:59 orcs-fix
+-rw-r--r--  1 datch datch     147 Dec  4 00:58 packs-01.json
+-rw-r--r--  1 datch datch 1695191 Dec  1 16:43 packs-01.png
+-rw-r--r--  1 datch datch     208 Dec  1 19:06 packs-02.json
+-rw-r--r--  1 datch datch 1813349 Dec  1 18:54 packs-02.png
+-rw-r--r--  1 datch datch     200 Dec  1 21:22 packs-03.json
+-rw-r--r--  1 datch datch 1935511 Dec  1 21:24 packs-03.png
+-rw-r--r--  1 datch datch     157 Dec  4 02:45 packs-04.json
+-rw-r--r--  1 datch datch 1502660 Dec  1 23:22 packs-04.png
+-rw-r--r--  1 datch datch     159 Dec  3 20:40 packs-05.json
+-rw-r--r--  1 datch datch 1651129 Dec  3 20:41 packs-05.png
+-rw-r--r--  1 datch datch     276 Dec  4 02:45 packs-06.json
+-rw-r--r--  1 datch datch 2379821 Dec  4 02:46 packs-06.png
+-rw-r--r--  1 datch datch     157 Dec  4 10:04 packs-07.json
+-rw-r--r--  1 datch datch 1523447 Dec  4 10:04 packs-07.png
+-rw-r--r--  1 datch datch     198 Nov 30 17:12 planche-01.json
+-rw-r--r--  1 datch datch 2529982 Nov 30 17:13 planche-01.png
+-rw-r--r--  1 datch datch     205 Dec  1 17:06 planche-02.json
+-rw-r--r--  1 datch datch 2326325 Dec  1 17:07 planche-02.png
+-rw-r--r--  1 datch datch     218 Dec  1 17:06 planche-03.json
+-rw-r--r--  1 datch datch 2546016 Dec  1 17:07 planche-03.png
+-rw-r--r--  1 datch datch     206 Dec  1 17:06 planche-04.json
+-rw-r--r--  1 datch datch 2384611 Dec  1 17:07 planche-04.png
+-rw-r--r--  1 datch datch     206 Dec  1 17:07 planche-05.json
+-rw-r--r--  1 datch datch 2623447 Nov 30 17:19 planche-05.png
+-rw-r--r--  1 datch datch     209 Dec  1 17:07 planche-06.json
+-rw-r--r--  1 datch datch 2292362 Nov 30 17:19 planche-06.png
+-rw-r--r--  1 datch datch     203 Dec  1 17:07 planche-07.json
+-rw-r--r--  1 datch datch 2335587 Nov 30 17:19 planche-07.png
+-rw-r--r--  1 datch datch     201 Nov 30 17:19 planche-08.json
+-rw-r--r--  1 datch datch 2589504 Nov 30 17:20 planche-08.png
+-rw-r--r--  1 datch datch     206 Nov 30 17:19 planche-09.json
+-rw-r--r--  1 datch datch 2506372 Nov 30 17:21 planche-09.png
+-rw-r--r--  1 datch datch     155 Nov 30 17:19 planche-10.json
+-rw-r--r--  1 datch datch 2472853 Nov 30 17:20 planche-10.png
+-rw-r--r--  1 datch datch     222 Dec  3 13:54 planche-100.json
+-rw-r--r--  1 datch datch 2462038 Dec  3 13:55 planche-100.png
+-rw-r--r--  1 datch datch     217 Dec  3 13:55 planche-101.json
+-rw-r--r--  1 datch datch 2596794 Dec  3 13:56 planche-101.png
+-rw-r--r--  1 datch datch     173 Dec  3 13:55 planche-102.json
+-rw-r--r--  1 datch datch 2532174 Dec  3 13:56 planche-102.png
+-rw-r--r--  1 datch datch     271 Dec  1 12:12 planche-11.json
+-rw-r--r--  1 datch datch 2748320 Dec  1 12:13 planche-11.png
+-rw-r--r--  1 datch datch     218 Dec  1 17:10 planche-12.json
+-rw-r--r--  1 datch datch 2583443 Dec  1 17:12 planche-12.png
+-rw-r--r--  1 datch datch     212 Dec  1 17:10 planche-13.json
+-rw-r--r--  1 datch datch 2717474 Dec  1 17:11 planche-13.png
+-rw-r--r--  1 datch datch     226 Dec  1 17:10 planche-14.json
+-rw-r--r--  1 datch datch 2709386 Dec  1 17:11 planche-14.png
+-rw-r--r--  1 datch datch     207 Dec  1 17:12 planche-15.json
+-rw-r--r--  1 datch datch 2836596 Dec  1 17:13 planche-15.png
+-rw-r--r--  1 datch datch     208 Dec  1 17:12 planche-16.json
+-rw-r--r--  1 datch datch 2655766 Dec  1 17:13 planche-16.png
+-rw-r--r--  1 datch datch     213 Dec  1 17:12 planche-17.json
+-rw-r--r--  1 datch datch 2699617 Dec  1 17:13 planche-17.png
+-rw-r--r--  1 datch datch     221 Dec  1 17:13 planche-18.json
+-rw-r--r--  1 datch datch 2694278 Dec  1 17:14 planche-18.png
+-rw-r--r--  1 datch datch     227 Dec  1 17:13 planche-19.json
+-rw-r--r--  1 datch datch 2831292 Dec  1 17:15 planche-19.png
+-rw-r--r--  1 datch datch     194 Dec  1 17:13 planche-20.json
+-rw-r--r--  1 datch datch 3068179 Dec  1 17:15 planche-20.png
+-rw-r--r--  1 datch datch     209 Dec  1 18:52 planche-21.json
+-rw-r--r--  1 datch datch 2436019 Dec  1 18:53 planche-21.png
+-rw-r--r--  1 datch datch     220 Dec  1 18:52 planche-22.json
+-rw-r--r--  1 datch datch 2535427 Dec  1 18:54 planche-22.png
+-rw-r--r--  1 datch datch     234 Dec  1 18:52 planche-23.json
+-rw-r--r--  1 datch datch 2858017 Dec  1 18:54 planche-23.png
+-rw-r--r--  1 datch datch     233 Dec  1 18:54 planche-24.json
+-rw-r--r--  1 datch datch 2864032 Dec  1 18:55 planche-24.png
+-rw-r--r--  1 datch datch     215 Dec  1 18:54 planche-25.json
+-rw-r--r--  1 datch datch 2870590 Dec  1 18:55 planche-25.png
+-rw-r--r--  1 datch datch     225 Dec  1 18:54 planche-26.json
+-rw-r--r--  1 datch datch 2507371 Dec  1 18:55 planche-26.png
+-rw-r--r--  1 datch datch     218 Dec  1 18:55 planche-27.json
+-rw-r--r--  1 datch datch 2715793 Dec  1 18:56 planche-27.png
+-rw-r--r--  1 datch datch     229 Dec  1 18:55 planche-28.json
+-rw-r--r--  1 datch datch 2863578 Dec  1 18:56 planche-28.png
+-rw-r--r--  1 datch datch     248 Dec  1 18:55 planche-29.json
+-rw-r--r--  1 datch datch 2911195 Dec  1 18:56 planche-29.png
+-rw-r--r--  1 datch datch     232 Dec  1 18:56 planche-30.json
+-rw-r--r--  1 datch datch 3107645 Dec  1 18:57 planche-30.png
+-rw-r--r--  1 datch datch     219 Dec  1 19:28 planche-31.json
+-rw-r--r--  1 datch datch 2496331 Dec  1 19:29 planche-31.png
+-rw-r--r--  1 datch datch     250 Dec  1 19:28 planche-32.json
+-rw-r--r--  1 datch datch 2592554 Dec  1 19:29 planche-32.png
+-rw-r--r--  1 datch datch     243 Dec  1 19:28 planche-33.json
+-rw-r--r--  1 datch datch 2644454 Dec  1 19:29 planche-33.png
+-rw-r--r--  1 datch datch     243 Dec  1 19:29 planche-34.json
+-rw-r--r--  1 datch datch 2817345 Dec  1 19:31 planche-34.png
+-rw-r--r--  1 datch datch     232 Dec  1 19:29 planche-35.json
+-rw-r--r--  1 datch datch 2806528 Dec  1 19:31 planche-35.png
+-rw-r--r--  1 datch datch     227 Dec  1 19:29 planche-36.json
+-rw-r--r--  1 datch datch 2881637 Dec  1 19:30 planche-36.png
+-rw-r--r--  1 datch datch     233 Dec  1 19:30 planche-37.json
+-rw-r--r--  1 datch datch 2891331 Dec  1 19:32 planche-37.png
+-rw-r--r--  1 datch datch     244 Dec  1 19:31 planche-38.json
+-rw-r--r--  1 datch datch 2868109 Dec  1 19:32 planche-38.png
+-rw-r--r--  1 datch datch     211 Dec  1 19:31 planche-39.json
+-rw-r--r--  1 datch datch 3013429 Dec  1 19:32 planche-39.png
+-rw-r--r--  1 datch datch     232 Dec  1 21:21 planche-40.json
+-rw-r--r--  1 datch datch 2474051 Dec  1 21:23 planche-40.png
+-rw-r--r--  1 datch datch     225 Dec  1 21:21 planche-41.json
+-rw-r--r--  1 datch datch 2842458 Dec  1 21:23 planche-41.png
+-rw-r--r--  1 datch datch     250 Dec  1 21:21 planche-42.json
+-rw-r--r--  1 datch datch 2751720 Dec  1 21:23 planche-42.png
+-rw-r--r--  1 datch datch     238 Dec  1 21:23 planche-43.json
+-rw-r--r--  1 datch datch 2931886 Dec  1 21:24 planche-43.png
+-rw-r--r--  1 datch datch     251 Dec  1 21:23 planche-44.json
+-rw-r--r--  1 datch datch 3050653 Dec  1 21:24 planche-44.png
+-rw-r--r--  1 datch datch     227 Dec  1 21:23 planche-45.json
+-rw-r--r--  1 datch datch 2651679 Dec  1 21:24 planche-45.png
+-rw-r--r--  1 datch datch     240 Dec  1 21:24 planche-46.json
+-rw-r--r--  1 datch datch 2808841 Dec  1 21:26 planche-46.png
+-rw-r--r--  1 datch datch     232 Dec  1 21:24 planche-47.json
+-rw-r--r--  1 datch datch 2940559 Dec  1 21:26 planche-47.png
+-rw-r--r--  1 datch datch     250 Dec  1 21:24 planche-48.json
+-rw-r--r--  1 datch datch 3102441 Dec  1 21:26 planche-48.png
+-rw-r--r--  1 datch datch     224 Dec  1 21:26 planche-49.json
+-rw-r--r--  1 datch datch 2651226 Dec  1 21:27 planche-49.png
+-rw-r--r--  1 datch datch     235 Dec  1 21:26 planche-50.json
+-rw-r--r--  1 datch datch 2493495 Dec  1 21:27 planche-50.png
+-rw-r--r--  1 datch datch     236 Dec  1 21:26 planche-51.json
+-rw-r--r--  1 datch datch 2524983 Dec  1 21:27 planche-51.png
+-rw-r--r--  1 datch datch     246 Dec  1 21:27 planche-52.json
+-rw-r--r--  1 datch datch 2805903 Dec  1 21:29 planche-52.png
+-rw-r--r--  1 datch datch     260 Dec  1 21:27 planche-53.json
+-rw-r--r--  1 datch datch 2866276 Dec  1 21:28 planche-53.png
+-rw-r--r--  1 datch datch     213 Dec  1 21:27 planche-54.json
+-rw-r--r--  1 datch datch 2558664 Dec  1 21:29 planche-54.png
+-rw-r--r--  1 datch datch     236 Dec  1 21:28 planche-55.json
+-rw-r--r--  1 datch datch 2713506 Dec  1 21:30 planche-55.png
+-rw-r--r--  1 datch datch     243 Dec  1 21:29 planche-56.json
+-rw-r--r--  1 datch datch 2689927 Dec  1 21:30 planche-56.png
+-rw-r--r--  1 datch datch     257 Dec  1 21:29 planche-57.json
+-rw-r--r--  1 datch datch 2879935 Dec  1 21:31 planche-57.png
+-rw-r--r--  1 datch datch     126 Dec  1 21:30 planche-58.json
+-rw-r--r--  1 datch datch 2358484 Dec  1 21:32 planche-58.png
+-rw-r--r--  1 datch datch     230 Dec  3 10:43 planche-59.json
+-rw-r--r--  1 datch datch 2701238 Dec  3 10:45 planche-59.png
+-rw-r--r--  1 datch datch     241 Dec  3 10:43 planche-60.json
+-rw-r--r--  1 datch datch 2841503 Dec  3 10:44 planche-60.png
+-rw-r--r--  1 datch datch     230 Dec  3 10:43 planche-61.json
+-rw-r--r--  1 datch datch 2602019 Dec  3 10:44 planche-61.png
+-rw-r--r--  1 datch datch     240 Dec  3 10:44 planche-62.json
+-rw-r--r--  1 datch datch 2783993 Dec  3 10:45 planche-62.png
+-rw-r--r--  1 datch datch     218 Dec  3 10:44 planche-63.json
+-rw-r--r--  1 datch datch 2661221 Dec  3 10:46 planche-63.png
+-rw-r--r--  1 datch datch     238 Dec  3 10:45 planche-64.json
+-rw-r--r--  1 datch datch 2587383 Dec  3 10:47 planche-64.png
+-rw-r--r--  1 datch datch     227 Dec  3 10:45 planche-65.json
+-rw-r--r--  1 datch datch 2798525 Dec  3 10:47 planche-65.png
+-rw-r--r--  1 datch datch     223 Dec  3 10:46 planche-66.json
+-rw-r--r--  1 datch datch 2884832 Dec  3 10:47 planche-66.png
+-rw-r--r--  1 datch datch     230 Dec  3 10:47 planche-67.json
+-rw-r--r--  1 datch datch 3180557 Dec  3 10:48 planche-67.png
+-rw-r--r--  1 datch datch     250 Dec  3 10:47 planche-68.json
+-rw-r--r--  1 datch datch 2470037 Dec  3 10:48 planche-68.png
+-rw-r--r--  1 datch datch     241 Dec  3 10:47 planche-69.json
+-rw-r--r--  1 datch datch 2862896 Dec  3 10:49 planche-69.png
+-rw-r--r--  1 datch datch     243 Dec  3 10:48 planche-70.json
+-rw-r--r--  1 datch datch 2531611 Dec  3 10:50 planche-70.png
+-rw-r--r--  1 datch datch     264 Dec  3 10:49 planche-71.json
+-rw-r--r--  1 datch datch 2593203 Dec  3 10:50 planche-71.png
+-rw-r--r--  1 datch datch     102 Dec  3 10:50 planche-72.json
+-rw-r--r--  1 datch datch 2072960 Dec  3 10:51 planche-72.png
+-rw-r--r--  1 datch datch      50 Dec  3 11:14 planche-73.json
+-rw-r--r--  1 datch datch 2216448 Dec  3 11:15 planche-73.png
+-rw-r--r--  1 datch datch     230 Dec  3 13:41 planche-74.json
+-rw-r--r--  1 datch datch 2642554 Dec  3 13:43 planche-74.png
+-rw-r--r--  1 datch datch     242 Dec  3 13:41 planche-75.json
+-rw-r--r--  1 datch datch 2807202 Dec  3 13:43 planche-75.png
+-rw-r--r--  1 datch datch     236 Dec  3 13:41 planche-76.json
+-rw-r--r--  1 datch datch 2706730 Dec  3 13:43 planche-76.png
+-rw-r--r--  1 datch datch     230 Dec  3 13:43 planche-77.json
+-rw-r--r--  1 datch datch 2846490 Dec  3 13:44 planche-77.png
+-rw-r--r--  1 datch datch     233 Dec  3 13:43 planche-78.json
+-rw-r--r--  1 datch datch 2851825 Dec  3 13:44 planche-78.png
+-rw-r--r--  1 datch datch     227 Dec  3 13:43 planche-79.json
+-rw-r--r--  1 datch datch 2734531 Dec  3 13:45 planche-79.png
+-rw-r--r--  1 datch datch     224 Dec  3 13:44 planche-80.json
+-rw-r--r--  1 datch datch 2650592 Dec  3 13:46 planche-80.png
+-rw-r--r--  1 datch datch     229 Dec  3 13:44 planche-81.json
+-rw-r--r--  1 datch datch 2793511 Dec  3 13:46 planche-81.png
+-rw-r--r--  1 datch datch     230 Dec  3 13:45 planche-82.json
+-rw-r--r--  1 datch datch 2850956 Dec  3 13:46 planche-82.png
+-rw-r--r--  1 datch datch     208 Dec  3 13:46 planche-83.json
+-rw-r--r--  1 datch datch 2783556 Dec  3 13:48 planche-83.png
+-rw-r--r--  1 datch datch     254 Dec  3 13:46 planche-84.json
+-rw-r--r--  1 datch datch 2569960 Dec  3 13:47 planche-84.png
+-rw-r--r--  1 datch datch     255 Dec  3 13:46 planche-85.json
+-rw-r--r--  1 datch datch 2603153 Dec  3 13:48 planche-85.png
+-rw-r--r--  1 datch datch     249 Dec  3 13:47 planche-86.json
+-rw-r--r--  1 datch datch 2654725 Dec  3 13:49 planche-86.png
+-rw-r--r--  1 datch datch     240 Dec  3 13:48 planche-87.json
+-rw-r--r--  1 datch datch 2748845 Dec  3 13:49 planche-87.png
+-rw-r--r--  1 datch datch     235 Dec  3 13:48 planche-88.json
+-rw-r--r--  1 datch datch 2752305 Dec  3 13:50 planche-88.png
+-rw-r--r--  1 datch datch     230 Dec  3 13:49 planche-89.json
+-rw-r--r--  1 datch datch 2858442 Dec  3 13:50 planche-89.png
+-rw-r--r--  1 datch datch     250 Dec  3 13:49 planche-90.json
+-rw-r--r--  1 datch datch 3090670 Dec  3 13:51 planche-90.png
+-rw-r--r--  1 datch datch     239 Dec  3 13:50 planche-91.json
+-rw-r--r--  1 datch datch 3056570 Dec  3 13:51 planche-91.png
+-rw-r--r--  1 datch datch     225 Dec  3 13:50 planche-92.json
+-rw-r--r--  1 datch datch 3344264 Dec  3 13:52 planche-92.png
+-rw-r--r--  1 datch datch     246 Dec  3 13:51 planche-93.json
+-rw-r--r--  1 datch datch 2797234 Dec  3 13:52 planche-93.png
+-rw-r--r--  1 datch datch     249 Dec  3 13:51 planche-94.json
+-rw-r--r--  1 datch datch 2865844 Dec  3 13:52 planche-94.png
+-rw-r--r--  1 datch datch     227 Dec  3 13:52 planche-95.json
+-rw-r--r--  1 datch datch 2849567 Dec  3 13:53 planche-95.png
+-rw-r--r--  1 datch datch     244 Dec  3 13:52 planche-96.json
+-rw-r--r--  1 datch datch 2809967 Dec  3 13:54 planche-96.png
+-rw-r--r--  1 datch datch     219 Dec  3 13:52 planche-97.json
+-rw-r--r--  1 datch datch 2815682 Dec  3 13:54 planche-97.png
+-rw-r--r--  1 datch datch     221 Dec  3 13:53 planche-98.json
+-rw-r--r--  1 datch datch 2393653 Dec  3 13:54 planche-98.png
+-rw-r--r--  1 datch datch     234 Dec  3 13:54 planche-99.json
+-rw-r--r--  1 datch datch 2570655 Dec  3 13:56 planche-99.png
+-rw-r--r--  1 datch datch     245 Dec  4 02:45 planche-dr-01.json
+-rw-r--r--  1 datch datch 2572869 Dec  4 02:46 planche-dr-01.png
+-rw-r--r--  1 datch datch     275 Dec  4 02:45 planche-dr-02.json
+-rw-r--r--  1 datch datch 2581199 Dec  4 02:46 planche-dr-02.png
+-rw-r--r--  1 datch datch     256 Dec  4 02:45 planche-dr-03.json
+-rw-r--r--  1 datch datch 2725405 Dec  4 02:46 planche-dr-03.png
+-rw-r--r--  1 datch datch     267 Dec  4 02:46 planche-dr-04.json
+-rw-r--r--  1 datch datch 2657943 Dec  4 02:48 planche-dr-04.png
+-rw-r--r--  1 datch datch     276 Dec  4 02:46 planche-dr-05.json
+-rw-r--r--  1 datch datch 2760147 Dec  4 02:48 planche-dr-05.png
+-rw-r--r--  1 datch datch     266 Dec  4 02:46 planche-dr-06.json
+-rw-r--r--  1 datch datch 3039124 Dec  4 02:48 planche-dr-06.png
+-rw-r--r--  1 datch datch     242 Dec  4 02:48 planche-dr-07.json
+-rw-r--r--  1 datch datch 2841500 Dec  4 02:49 planche-dr-07.png
+-rw-r--r--  1 datch datch     277 Dec  4 02:48 planche-dr-08.json
+-rw-r--r--  1 datch datch 2824382 Dec  4 02:50 planche-dr-08.png
+-rw-r--r--  1 datch datch     284 Dec  4 02:48 planche-dr-09.json
+-rw-r--r--  1 datch datch 2731027 Dec  4 02:50 planche-dr-09.png
+-rw-r--r--  1 datch datch     290 Dec  4 02:49 planche-dr-10.json
+-rw-r--r--  1 datch datch 2896896 Dec  4 02:51 planche-dr-10.png
+-rw-r--r--  1 datch datch     260 Dec  4 02:50 planche-dr-11.json
+-rw-r--r--  1 datch datch 3032266 Dec  4 02:51 planche-dr-11.png
+-rw-r--r--  1 datch datch     257 Dec  4 02:50 planche-dr-12.json
+-rw-r--r--  1 datch datch 2972129 Dec  4 02:51 planche-dr-12.png
+-rw-r--r--  1 datch datch     277 Dec  4 02:51 planche-dr-13.json
+-rw-r--r--  1 datch datch 2910624 Dec  4 02:53 planche-dr-13.png
+-rw-r--r--  1 datch datch     267 Dec  4 02:57 planche-dr-14.json
+-rw-r--r--  1 datch datch 2996015 Dec  4 02:58 planche-dr-14.png
+-rw-r--r--  1 datch datch     276 Dec  4 02:52 planche-dr-15.json
+-rw-r--r--  1 datch datch 3243241 Dec  4 02:53 planche-dr-15.png
+-rw-r--r--  1 datch datch     277 Dec  4 02:53 planche-dr-16.json
+-rw-r--r--  1 datch datch 3181344 Dec  4 02:54 planche-dr-16.png
+-rw-r--r--  1 datch datch     143 Dec  4 02:53 planche-dr-17.json
+-rw-r--r--  1 datch datch 2362849 Dec  4 02:54 planche-dr-17.png
+-rw-r--r--  1 datch datch     245 Dec  4 02:45 planche-fe-01.json
+-rw-r--r--  1 datch datch 2487935 Dec  4 02:46 planche-fe-01.png
+-rw-r--r--  1 datch datch     244 Dec  4 02:45 planche-fe-02.json
+-rw-r--r--  1 datch datch 2654624 Dec  4 02:47 planche-fe-02.png
+-rw-r--r--  1 datch datch     256 Dec  4 02:45 planche-fe-03.json
+-rw-r--r--  1 datch datch 2718999 Dec  4 02:47 planche-fe-03.png
+-rw-r--r--  1 datch datch     259 Dec  4 02:46 planche-fe-04.json
+-rw-r--r--  1 datch datch 2828676 Dec  4 02:48 planche-fe-04.png
+-rw-r--r--  1 datch datch     254 Dec  4 02:47 planche-fe-05.json
+-rw-r--r--  1 datch datch 2837493 Dec  4 02:48 planche-fe-05.png
+-rw-r--r--  1 datch datch     252 Dec  4 02:47 planche-fe-06.json
+-rw-r--r--  1 datch datch 2863199 Dec  4 02:48 planche-fe-06.png
+-rw-r--r--  1 datch datch     269 Dec  4 02:48 planche-fe-07.json
+-rw-r--r--  1 datch datch 2837737 Dec  4 02:50 planche-fe-07.png
+-rw-r--r--  1 datch datch     263 Dec  4 02:48 planche-fe-08.json
+-rw-r--r--  1 datch datch 2906708 Dec  4 02:50 planche-fe-08.png
+-rw-r--r--  1 datch datch     266 Dec  4 02:48 planche-fe-09.json
+-rw-r--r--  1 datch datch 2770062 Dec  4 02:50 planche-fe-09.png
+-rw-r--r--  1 datch datch     264 Dec  4 02:50 planche-fe-10.json
+-rw-r--r--  1 datch datch 2913183 Dec  4 02:51 planche-fe-10.png
+-rw-r--r--  1 datch datch     267 Dec  4 02:50 planche-fe-11.json
+-rw-r--r--  1 datch datch 2961173 Dec  4 02:51 planche-fe-11.png
+-rw-r--r--  1 datch datch     272 Dec  4 02:50 planche-fe-12.json
+-rw-r--r--  1 datch datch 2962838 Dec  4 02:52 planche-fe-12.png
+-rw-r--r--  1 datch datch     272 Dec  4 02:51 planche-fe-13.json
+-rw-r--r--  1 datch datch 2890107 Dec  4 02:53 planche-fe-13.png
+-rw-r--r--  1 datch datch     262 Dec  4 02:51 planche-fe-14.json
+-rw-r--r--  1 datch datch 2820629 Dec  4 02:53 planche-fe-14.png
+-rw-r--r--  1 datch datch     254 Dec  4 02:52 planche-fe-15.json
+-rw-r--r--  1 datch datch 3011422 Dec  4 02:53 planche-fe-15.png
+-rw-r--r--  1 datch datch     276 Dec  4 02:53 planche-fe-16.json
+-rw-r--r--  1 datch datch 3150057 Dec  4 02:55 planche-fe-16.png
+-rw-r--r--  1 datch datch     120 Dec  4 02:53 planche-fe-17.json
+-rw-r--r--  1 datch datch 1880824 Dec  4 02:54 planche-fe-17.png
+-rw-r--r--  1 datch datch     231 Dec  4 02:46 planche-pi-01.json
+-rw-r--r--  1 datch datch 2607375 Dec  4 02:48 planche-pi-01.png
+-rw-r--r--  1 datch datch     264 Dec  4 02:46 planche-pi-02.json
+-rw-r--r--  1 datch datch 2758252 Dec  4 02:48 planche-pi-02.png
+-rw-r--r--  1 datch datch     254 Dec  4 02:46 planche-pi-03.json
+-rw-r--r--  1 datch datch 2709561 Dec  4 02:47 planche-pi-03.png
+-rw-r--r--  1 datch datch     244 Dec  4 02:47 planche-pi-04.json
+-rw-r--r--  1 datch datch 2749862 Dec  4 02:49 planche-pi-04.png
+-rw-r--r--  1 datch datch     263 Dec  4 02:48 planche-pi-05.json
+-rw-r--r--  1 datch datch 2746192 Dec  4 02:49 planche-pi-05.png
+-rw-r--r--  1 datch datch     245 Dec  4 02:48 planche-pi-06.json
+-rw-r--r--  1 datch datch 2779145 Dec  4 02:49 planche-pi-06.png
+-rw-r--r--  1 datch datch     264 Dec  4 02:49 planche-pi-07.json
+-rw-r--r--  1 datch datch 2897172 Dec  4 02:51 planche-pi-07.png
+-rw-r--r--  1 datch datch     266 Dec  4 02:49 planche-pi-08.json
+-rw-r--r--  1 datch datch 2790167 Dec  4 02:51 planche-pi-08.png
+-rw-r--r--  1 datch datch     268 Dec  4 02:49 planche-pi-09.json
+-rw-r--r--  1 datch datch 2804148 Dec  4 02:51 planche-pi-09.png
+-rw-r--r--  1 datch datch     257 Dec  4 02:51 planche-pi-10.json
+-rw-r--r--  1 datch datch 2677060 Dec  4 02:52 planche-pi-10.png
+-rw-r--r--  1 datch datch     270 Dec  4 02:51 planche-pi-11.json
+-rw-r--r--  1 datch datch 2895552 Dec  4 02:52 planche-pi-11.png
+-rw-r--r--  1 datch datch     263 Dec  4 02:51 planche-pi-12.json
+-rw-r--r--  1 datch datch 2819006 Dec  4 02:53 planche-pi-12.png
+-rw-r--r--  1 datch datch     249 Dec  4 02:52 planche-pi-13.json
+-rw-r--r--  1 datch datch 2969595 Dec  4 02:54 planche-pi-13.png
+-rw-r--r--  1 datch datch     275 Dec  4 02:53 planche-pi-14.json
+-rw-r--r--  1 datch datch 2862144 Dec  4 02:54 planche-pi-14.png
+-rw-r--r--  1 datch datch     263 Dec  4 02:53 planche-pi-15.json
+-rw-r--r--  1 datch datch 2987583 Dec  4 02:54 planche-pi-15.png
+-rw-r--r--  1 datch datch     283 Dec  4 02:54 planche-pi-16.json
+-rw-r--r--  1 datch datch 3129284 Dec  4 02:56 planche-pi-16.png
+-rw-r--r--  1 datch datch     153 Dec  4 02:54 planche-pi-17.json
+-rw-r--r--  1 datch datch 2491361 Dec  4 02:55 planche-pi-17.png
+-rw-r--r--  1 datch datch     285 Dec  7 02:18 planche-pioche-01.json
+-rw-r--r--  1 datch datch 2995242 Dec  7 02:20 planche-pioche-01.png
+-rw-r--r--  1 datch datch     293 Dec  7 02:18 planche-pioche-02.json
+-rw-r--r--  1 datch datch 3145569 Dec  7 02:22 planche-pioche-02.png
+-rw-r--r--  1 datch datch     277 Dec  7 02:18 planche-pioche-03.json
+-rw-r--r--  1 datch datch 3027524 Dec  7 02:23 planche-pioche-03.png
+-rw-r--r--  1 datch datch     282 Dec  7 02:18 planche-pioche-04.json
+-rw-r--r--  1 datch datch 3135587 Dec  7 02:21 planche-pioche-04.png
+-rw-r--r--  1 datch datch     274 Dec  7 02:18 planche-pioche-05.json
+-rw-r--r--  1 datch datch 2952492 Dec  7 02:20 planche-pioche-05.png
+-rw-r--r--  1 datch datch      62 Dec  4 01:28 planche-poule.json
+-rw-r--r--  1 datch datch 1954932 Dec  4 01:31 planche-poule.png
+-rw-r--r--  1 datch datch     238 Dec  4 02:45 planche-sa-01.json
+-rw-r--r--  1 datch datch 2357752 Dec  4 02:46 planche-sa-01.png
+-rw-r--r--  1 datch datch     256 Dec  4 02:45 planche-sa-02.json
+-rw-r--r--  1 datch datch 2546404 Dec  4 02:46 planche-sa-02.png
+-rw-r--r--  1 datch datch     260 Dec  4 02:45 planche-sa-03.json
+-rw-r--r--  1 datch datch 2710521 Dec  4 02:46 planche-sa-03.png
+-rw-r--r--  1 datch datch     281 Dec  4 02:46 planche-sa-04.json
+-rw-r--r--  1 datch datch 2785419 Dec  4 02:47 planche-sa-04.png
+-rw-r--r--  1 datch datch     269 Dec  4 02:46 planche-sa-05.json
+-rw-r--r--  1 datch datch 2739119 Dec  4 02:47 planche-sa-05.png
+-rw-r--r--  1 datch datch     263 Dec  4 02:46 planche-sa-06.json
+-rw-r--r--  1 datch datch 2981447 Dec  4 02:48 planche-sa-06.png
+-rw-r--r--  1 datch datch     274 Dec  4 02:47 planche-sa-07.json
+-rw-r--r--  1 datch datch 2970549 Dec  4 02:49 planche-sa-07.png
+-rw-r--r--  1 datch datch     273 Dec  4 02:47 planche-sa-08.json
+-rw-r--r--  1 datch datch 2820828 Dec  4 02:49 planche-sa-08.png
+-rw-r--r--  1 datch datch     271 Dec  4 02:48 planche-sa-09.json
+-rw-r--r--  1 datch datch 2766718 Dec  4 02:50 planche-sa-09.png
+-rw-r--r--  1 datch datch     263 Dec  4 02:49 planche-sa-10.json
+-rw-r--r--  1 datch datch 3037389 Dec  4 02:50 planche-sa-10.png
+-rw-r--r--  1 datch datch     250 Dec  4 02:49 planche-sa-11.json
+-rw-r--r--  1 datch datch 2952233 Dec  4 02:50 planche-sa-11.png
+-rw-r--r--  1 datch datch     270 Dec  4 02:50 planche-sa-12.json
+-rw-r--r--  1 datch datch 3033258 Dec  4 02:51 planche-sa-12.png
+-rw-r--r--  1 datch datch     263 Dec  4 02:50 planche-sa-13.json
+-rw-r--r--  1 datch datch 3052417 Dec  4 02:52 planche-sa-13.png
+-rw-r--r--  1 datch datch     265 Dec  4 02:50 planche-sa-14.json
+-rw-r--r--  1 datch datch 3015332 Dec  4 02:52 planche-sa-14.png
+-rw-r--r--  1 datch datch     270 Dec  4 02:51 planche-sa-15.json
+-rw-r--r--  1 datch datch 2935538 Dec  4 02:53 planche-sa-15.png
+-rw-r--r--  1 datch datch     269 Dec  4 02:52 planche-sa-16.json
+-rw-r--r--  1 datch datch 3044417 Dec  4 02:53 planche-sa-16.png
+-rw-r--r--  1 datch datch     145 Dec  4 02:52 planche-sa-17.json
+-rw-r--r--  1 datch datch 2776076 Dec  4 02:54 planche-sa-17.png
+-rw-r--r--  1 datch datch     235 Dec  5 11:18 planche-x5-01.json
+-rw-r--r--  1 datch datch 2645228 Dec  5 11:20 planche-x5-01.png
+-rw-r--r--  1 datch datch     218 Dec  5 11:18 planche-x5-02.json
+-rw-r--r--  1 datch datch 2876946 Dec  5 11:20 planche-x5-02.png
+-rw-r--r--  1 datch datch     244 Dec  5 11:18 planche-x5-03.json
+-rw-r--r--  1 datch datch 2889788 Dec  5 11:20 planche-x5-03.png
+-rw-r--r--  1 datch datch     237 Dec  5 11:18 planche-x5-04.json
+-rw-r--r--  1 datch datch 3096030 Dec  5 11:20 planche-x5-04.png
+-rw-r--r--  1 datch datch     222 Dec  5 11:20 planche-x5-05.json
+-rw-r--r--  1 datch datch 3070522 Dec  5 11:21 planche-x5-05.png
+-rw-r--r--  1 datch datch     244 Dec  5 11:20 planche-x5-06.json
+-rw-r--r--  1 datch datch 2777292 Dec  5 11:21 planche-x5-06.png
+-rw-r--r--  1 datch datch     248 Dec  5 11:20 planche-x5-07.json
+-rw-r--r--  1 datch datch 2793995 Dec  5 11:22 planche-x5-07.png
+-rw-r--r--  1 datch datch     237 Dec  5 11:20 planche-x5-08.json
+-rw-r--r--  1 datch datch 2788265 Dec  5 11:22 planche-x5-08.png
+-rw-r--r--  1 datch datch     226 Dec  5 11:21 planche-x5-09.json
+-rw-r--r--  1 datch datch 2812408 Dec  5 11:23 planche-x5-09.png
+-rw-r--r--  1 datch datch     241 Dec  5 11:21 planche-x5-10.json
+-rw-r--r--  1 datch datch 2973217 Dec  5 11:23 planche-x5-10.png
+-rw-r--r--  1 datch datch     244 Dec  5 11:22 planche-x5-11.json
+-rw-r--r--  1 datch datch 2722844 Dec  5 11:23 planche-x5-11.png
+-rw-r--r--  1 datch datch     231 Dec  5 11:22 planche-x5-12.json
+-rw-r--r--  1 datch datch 2637285 Dec  5 11:24 planche-x5-12.png
+-rw-r--r--  1 datch datch     225 Dec  5 11:23 planche-x5-13.json
+-rw-r--r--  1 datch datch 2527796 Dec  5 11:24 planche-x5-13.png
+-rw-r--r--  1 datch datch     234 Dec  5 11:23 planche-x5-14.json
+-rw-r--r--  1 datch datch 2740856 Dec  5 11:24 planche-x5-14.png
+-rw-r--r--  1 datch datch     237 Dec  5 11:23 planche-x5-15.json
+-rw-r--r--  1 datch datch 2966196 Dec  5 11:24 planche-x5-15.png
+-rw-r--r--  1 datch datch     239 Dec  5 11:24 planche-x5-16.json
+-rw-r--r--  1 datch datch 2876590 Dec  5 11:25 planche-x5-16.png
+-rw-r--r--  1 datch datch     232 Dec  5 11:24 planche-x5-17.json
+-rw-r--r--  1 datch datch 2955138 Dec  5 11:26 planche-x5-17.png
+-rw-r--r--  1 datch datch     246 Dec  5 11:24 planche-x5-18.json
+-rw-r--r--  1 datch datch 3087235 Dec  5 11:25 planche-x5-18.png
+-rw-r--r--  1 datch datch     230 Dec  5 11:25 planche-x5-19.json
+-rw-r--r--  1 datch datch 3094984 Dec  5 11:26 planche-x5-19.png
+-rw-r--r--  1 datch datch     248 Dec  5 11:25 planche-x5-20.json
+-rw-r--r--  1 datch datch 3150350 Dec  5 11:27 planche-x5-20.png
+-rw-r--r--  1 datch datch     249 Dec  5 11:25 planche-x5-21.json
+-rw-r--r--  1 datch datch 3011701 Dec  5 11:27 planche-x5-21.png
+-rw-r--r--  1 datch datch     224 Dec  5 11:26 planche-x5-22.json
+-rw-r--r--  1 datch datch 2854951 Dec  5 11:27 planche-x5-22.png
+-rw-r--r--  1 datch datch     241 Dec  5 11:26 planche-x5-23.json
+-rw-r--r--  1 datch datch 2906492 Dec  5 11:27 planche-x5-23.png
+-rw-r--r--  1 datch datch     245 Dec  5 11:27 planche-x5-24.json
+-rw-r--r--  1 datch datch 2873319 Dec  5 11:28 planche-x5-24.png
+-rw-r--r--  1 datch datch     244 Dec  5 11:27 planche-x5-25.json
+-rw-r--r--  1 datch datch 2976142 Dec  5 11:28 planche-x5-25.png
+-rw-r--r--  1 datch datch     234 Dec  5 11:27 planche-x5-26.json
+-rw-r--r--  1 datch datch 2716399 Dec  5 11:29 planche-x5-26.png
+-rw-r--r--  1 datch datch     229 Dec  5 11:27 planche-x5-27.json
+-rw-r--r--  1 datch datch 2547954 Dec  5 11:29 planche-x5-27.png
+-rw-r--r--  1 datch datch     231 Dec  5 11:28 planche-x5-28.json
+-rw-r--r--  1 datch datch 2650180 Dec  5 11:29 planche-x5-28.png
+-rw-r--r--  1 datch datch     222 Dec  5 11:29 planche-x5-29.json
+-rw-r--r--  1 datch datch 2780573 Dec  5 11:30 planche-x5-29.png
+-rw-r--r--  1 datch datch     223 Dec  5 11:29 planche-x5-30.json
+-rw-r--r--  1 datch datch 2824014 Dec  5 11:31 planche-x5-30.png
+-rw-r--r--  1 datch datch     231 Dec  5 11:29 planche-x5-31.json
+-rw-r--r--  1 datch datch 2858164 Dec  5 11:30 planche-x5-31.png
+-rw-r--r--  1 datch datch     222 Dec  5 11:29 planche-x5-32.json
+-rw-r--r--  1 datch datch 3011269 Dec  5 11:31 planche-x5-32.png
+-rw-r--r--  1 datch datch     254 Dec  5 11:30 planche-x5-33.json
+-rw-r--r--  1 datch datch 3100541 Dec  5 11:31 planche-x5-33.png
+-rw-r--r--  1 datch datch     247 Dec  5 11:31 planche-x5-34.json
+-rw-r--r--  1 datch datch 2900778 Dec  5 11:32 planche-x5-34.png
+-rw-r--r--  1 datch datch     233 Dec  5 11:31 planche-x5-35.json
+-rw-r--r--  1 datch datch 3068387 Dec  5 11:32 planche-x5-35.png
+-rw-r--r--  1 datch datch     271 Dec  5 11:31 planche-x5-36.json
+-rw-r--r--  1 datch datch 3258284 Dec  5 11:32 planche-x5-36.png
+-rw-r--r--  1 datch datch     266 Dec  5 11:31 planche-x5-37.json
+-rw-r--r--  1 datch datch 2716873 Dec  5 11:33 planche-x5-37.png
+-rw-r--r--  1 datch datch     266 Dec  5 11:32 planche-x5-38.json
+-rw-r--r--  1 datch datch 3081369 Dec  5 11:33 planche-x5-38.png
+-rw-r--r--  1 datch datch     269 Dec  5 11:32 planche-x5-39.json
+-rw-r--r--  1 datch datch 3272867 Dec  5 11:34 planche-x5-39.png
+-rw-r--r--  1 datch datch     271 Dec  5 11:33 planche-x5-40.json
+-rw-r--r--  1 datch datch 2998623 Dec  5 11:34 planche-x5-40.png
+-rw-r--r--  1 datch datch     264 Dec  5 11:33 planche-x5-41.json
+-rw-r--r--  1 datch datch 3228945 Dec  5 11:34 planche-x5-41.png
+-rw-r--r--  1 datch datch     275 Dec  5 11:33 planche-x5-42.json
+-rw-r--r--  1 datch datch 2913795 Dec  5 11:35 planche-x5-42.png
+-rw-r--r--  1 datch datch     279 Dec  5 11:34 planche-x5-43.json
+-rw-r--r--  1 datch datch 2772486 Dec  5 11:35 planche-x5-43.png
+-rw-r--r--  1 datch datch     260 Dec  5 11:34 planche-x5-44.json
+-rw-r--r--  1 datch datch 3225995 Dec  5 11:38 planche-x5-44.png
+-rw-r--r--  1 datch datch     254 Dec  5 11:34 planche-x5-45.json
+-rw-r--r--  1 datch datch 2994901 Dec  5 11:36 planche-x5-45.png
+-rw-r--r--  1 datch datch     273 Dec  5 11:35 planche-x5-46.json
+-rw-r--r--  1 datch datch 3063644 Dec  5 11:37 planche-x5-46.png
+-rw-r--r--  1 datch datch     272 Dec  5 11:35 planche-x5-47.json
+-rw-r--r--  1 datch datch 2672978 Dec  5 11:37 planche-x5-47.png
+-rw-r--r--  1 datch datch     256 Dec  5 11:36 planche-x5-48.json
+-rw-r--r--  1 datch datch 2820215 Dec  5 11:37 planche-x5-48.png
+-rw-r--r--  1 datch datch     276 Dec  5 11:37 planche-x5-49.json
+-rw-r--r--  1 datch datch 2894895 Dec  5 11:38 planche-x5-49.png
+-rw-r--r--  1 datch datch     264 Dec  5 11:37 planche-x5-50.json
+-rw-r--r--  1 datch datch 2899118 Dec  5 11:38 planche-x5-50.png
+-rw-r--r--  1 datch datch     286 Dec  5 11:37 planche-x5-51.json
+-rw-r--r--  1 datch datch 2995727 Dec  5 11:39 planche-x5-51.png
+-rw-r--r--  1 datch datch      75 Dec  5 11:38 planche-x5-52.json
+-rw-r--r--  1 datch datch 1808583 Dec  5 11:38 planche-x5-52.png
+-rw-r--r--  1 datch datch     263 Dec  5 11:50 planche-x5-fix1.json
+-rw-r--r--  1 datch datch 2997854 Dec  5 11:51 planche-x5-fix1.png
+-rw-r--r--  1 datch datch     342 Dec  7 03:20 poings-01.json
+-rw-r--r--  1 datch datch 1944309 Dec  7 03:21 poings-01.png
+-rw-r--r--  1 datch datch     162 Dec  4 11:16 presentoir.json
+-rw-r--r--  1 datch datch 1649764 Dec  4 11:16 presentoir.png
+-rw-r--r--  1 datch datch      97 Dec  4 11:25 prisme-alexis-haut.json
+-rw-r--r--  1 datch datch      96 Dec  4 11:01 prisme-alexis.json
+-rw-r--r--  1 datch datch 3208006 Dec  4 11:53 prisme-alexis.png
+-rw-r--r--  1 datch datch      97 Dec  4 11:30 prisme-etienne-haut.json
+-rw-r--r--  1 datch datch 2966792 Dec  4 11:28 prisme-etienne-haut.png
+-rw-r--r--  1 datch datch      96 Dec  4 11:30 prisme-etienne.json
+-rw-r--r--  1 datch datch 3029108 Dec  4 11:19 prisme-etienne.png
+-rw-r--r--  1 datch datch      68 Dec  4 11:02 prisme-mignons.json
+-rw-r--r--  1 datch datch 2624064 Dec  4 11:12 prisme-mignons.png
+-rw-r--r--  1 datch datch     244 Dec  5 10:50 projectiles-01.json
+-rw-r--r--  1 datch datch 1722111 Dec  5 10:51 projectiles-01.png
+-rw-r--r--  1 datch datch     288 Dec  7 03:13 rage-01.json
+-rw-r--r--  1 datch datch 1893015 Dec  7 03:14 rage-01.png
+-rw-r--r--  1 datch datch      47 Dec  6 03:27 refait-h-archer-cheval.json
+-rw-r--r--  1 datch datch 2011281 Dec  6 03:27 refait-h-archer-cheval.png
+-rw-r--r--  1 datch datch  463518 Dec  7 03:57 refs-brume.png
+-rw-r--r--  1 datch datch  895210 Dec  7 03:54 refs-brunnar-helgor.png
+-rw-r--r--  1 datch datch 1330863 Dec  7 04:02 refs-dragons-epilogue.png
+-rw-r--r--  1 datch datch 4446630 Dec  7 03:57 refs-fees-ch1.png
+-rw-r--r--  1 datch datch 4432318 Dec  7 03:57 refs-fees-ch4.png
+-rw-r--r--  1 datch datch 1544708 Dec  7 03:59 refs-humeur-01.png
+-rw-r--r--  1 datch datch 2102425 Dec  7 04:00 refs-humeur-02.png
+-rw-r--r--  1 datch datch 2711588 Dec  7 03:42 refs-nains-hommes-02.png
+-rw-r--r--  1 datch datch 1431060 Dec  7 03:49 refs-nains-hommes-helgor.png
+-rw-r--r--  1 datch datch 4484020 Dec  7 03:54 refs-nains-hommes-hist.png
+-rw-r--r--  1 datch datch 2864539 Dec  7 03:46 refs-nains-hommes-scenes.png
+-rw-r--r--  1 datch datch  433308 Dec  7 03:59 refs-sauriens-ch1.png
+-rw-r--r--  1 datch datch 1323026 Dec  7 04:01 refs-sauriens-heros.png
+-rw-r--r--  1 datch datch  466725 Dec  7 03:56 refs-titania.png
+drwxr-xr-x  2 datch datch    4096 Dec  6 01:13 rejet-cloche
+drwxr-xr-x  2 datch datch    4096 Dec  6 01:32 rejet-orcs-v1
+drwxr-xr-x  2 datch datch    4096 Dec  6 01:43 rejet-orcs-v5
+drwxr-xr-x  2 datch datch    4096 Dec  6 02:31 rejet-qualite
+drwxr-xr-x  2 datch datch    4096 Dec  6 02:12 rejet-style-realiste
+-rw-r--r--  1 datch datch     103 Dec  7 03:59 sauriens-ch1-tendu.json
+-rw-r--r--  1 datch datch 3799236 Dec  7 04:03 sauriens-ch1-tendu.png
+-rw-r--r--  1 datch datch     140 Dec  7 04:01 sauriens-refonte-2.json
+-rw-r--r--  1 datch datch 2606598 Dec  7 04:09 sauriens-refonte-2.png
+-rw-r--r--  1 datch datch     169 Dec  7 04:01 sauriens-refonte.json
+-rw-r--r--  1 datch datch 3445755 Dec  7 04:07 sauriens-refonte.png
+-rw-r--r--  1 datch datch     122 Dec  4 02:04 sort-01.json
+-rw-r--r--  1 datch datch 1727088 Dec  4 02:05 sort-01.png
+drwxr-xr-x  2 datch datch    4096 Dec  7 03:39 sources-sons
+drwxr-xr-x  2 datch datch    4096 Dec  3 22:45 style-cartes
+drwxr-xr-x  2 datch datch    4096 Dec  5 13:19 tapis
+-rw-r--r--  1 datch datch     102 Dec  7 03:56 titania-enlevee.json
+-rw-r--r--  1 datch datch 3310108 Dec  7 03:57 titania-enlevee.png
+-rw-r--r--  1 datch datch     264 Dec  4 10:35 trophees-01.json
+-rw-r--r--  1 datch datch 2095358 Dec  4 10:36 trophees-01.png
+-rw-r--r--  1 datch datch     272 Dec  4 10:35 trophees-02.json
+-rw-r--r--  1 datch datch 2082493 Dec  4 10:36 trophees-02.png
+-rw-r--r--  1 datch datch     280 Dec  4 10:35 trophees-03.json
+-rw-r--r--  1 datch datch 2272249 Dec  4 10:36 trophees-03.png
+-rw-r--r--  1 datch datch     220 Dec  4 10:35 trophees-04.json
+-rw-r--r--  1 datch datch 1950578 Dec  4 10:37 trophees-04.png
+-rw-r--r--  1 datch datch     239 Dec  2 13:10 trophees.json
+-rw-r--r--  1 datch datch 2047527 Dec  2 13:11 trophees.png
+-rw-r--r--  1 datch datch     360 Nov 30 17:35 ui-01.json
+-rw-r--r--  1 datch datch 1958998 Nov 30 17:36 ui-01.png
+drwxr-xr-x  2 datch datch    4096 Dec  1 16:30 v1-heros
+-rw-r--r--  1 datch datch    1624 Dec  6 14:17 verif-sheet.mjs
+
+codex
+La génération est en cours avec les cinq références. Je vérifierai ensuite les dimensions du fichier obtenu.
+exec
+/bin/bash -lc "cp /home/datch/.codex/generated_images/01a24fbb-572a-7b40-9fee-0decac4e068a/exec-912da210-f10e-47d8-a8a9-f1a4aaf2015e.png art/planches/heros-sa_ixa.png && identify -format '%wx%h\\n' art/planches/heros-sa_ixa.png" in /home/datch/projects/Crépuscule/jeu-cartes
+ exited 127 in 0ms:
+/bin/bash: line 1: identify: command not found
+
+exec
+/bin/bash -lc "python3 -c 'import struct; p=\"art/planches/heros-sa_ixa.png\"; f=open(p,\"rb\"); h=f.read(24); print(*struct.unpack(\">II\",h[16:24]), sep=\" × \")'" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+1536 × 1024
+
+codex
+Image enregistrée : [art/planches/heros-sa_ixa.png](/home/datch/projects/Crépuscule/jeu-cartes/art/planches/heros-sa_ixa.png)
+
+Dimensions vérifiées : **1536 × 1024 px**.
+tokens used
+15,813
+Image enregistrée : [art/planches/heros-sa_ixa.png](/home/datch/projects/Crépuscule/jeu-cartes/art/planches/heros-sa_ixa.png)
+
+Dimensions vérifiées : **1536 × 1024 px**.

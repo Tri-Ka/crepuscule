@@ -1,0 +1,17 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "dir": "decor",
+  "square": false,
+  "inset": 0.012,
+  "trim": false,
+  "webSize": 640,
+  "cards": [
+    "hist_nains_ch1",
+    "hist_nains_ch2",
+    "hist_nains_ch3",
+    "hist_nains_ch4",
+    "hist_nains_ch5",
+    "hist_nains_lieu3"
+  ]
+}

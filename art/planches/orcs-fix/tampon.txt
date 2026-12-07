@@ -1,0 +1,5 @@
+Génère UNE SEULE image avec ton outil de génération d'images, carrée, et enregistre-la exactement à art/planches/orcs-fix/tampon.png (rien d'autre à faire, ne modifie aucun autre fichier).
+Sujet : un TAMPON ENCREUR « vaincu / accompli » posé sur une page de vieux livre, vu de face, centré, occupant 80 % de l'image : une empreinte d'encre vert sapin (#2e6b2e) en forme de sceau rond à double bordure, avec une couronne de lauriers sur le pourtour intérieur et, au centre, une grande coche (✓) tracée d'un geste vif, comme écrite au pinceau. Aspect d'encre tamponnée : bords légèrement irréguliers, encre un peu plus chargée par endroits, petites zones claires où l'encre a moins pris, quelques éclaboussures minuscules. Le tampon est légèrement incliné (environ -10°).
+AUCUNE lettre, aucun mot, aucun chiffre, aucun texte.
+Fond : MAGENTA PUR uni (#ff00ff) partout autour du tampon, sans ombre, sans dégradé, sans papier (le magenta sera rendu transparent). Le magenta ne doit jamais apparaître à l'intérieur du tampon.
+Style du jeu Crépuscule : cartoon de jeu mobile, contours nets, lisible en petit.

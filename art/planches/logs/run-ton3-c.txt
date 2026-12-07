@@ -1,0 +1,13 @@
+art/planches/hist_sauriens_epilogue2.png : 1536×1024, bandes détectées
+  hist_sauriens_epilogue2 1536×1024 px  (x 0, y 0)
+OK hist_sauriens_epilogue2
+art/planches/hist_sauriens_epilogue3.png : 1536×1024, bandes détectées
+  hist_sauriens_epilogue3 1536×1024 px  (x 0, y 0)
+OK hist_sauriens_epilogue3
+art/planches/hist_dragons_epilogue2.png : 1536×1024, bandes détectées
+  hist_dragons_epilogue2 1536×1024 px  (x 0, y 0)
+OK hist_dragons_epilogue2
+art/planches/hist_dragons_epilogue3.png : 1536×1024, bandes détectées
+  hist_dragons_epilogue3 1536×1024 px  (x 0, y 0)
+OK hist_dragons_epilogue3
+Terminé

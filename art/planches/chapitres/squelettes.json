@@ -1,0 +1,20 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "dir": "decor",
+  "square": false,
+  "inset": 0.012,
+  "trim": false,
+  "webSize": 640,
+  "cards": [
+    "hist_squelettes_ch1",
+    "hist_squelettes_ch2",
+    "hist_squelettes_ch3",
+    "hist_squelettes_ch4",
+    "hist_squelettes_ch5",
+    "hist_squelettes_epilogue2",
+    "hist_squelettes_epilogue3",
+    "hist_squelettes_lieu1",
+    "hist_squelettes_lieu2"
+  ]
+}

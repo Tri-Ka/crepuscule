@@ -1,0 +1,91 @@
+art/planches/heros-h_aube.png : 1536×1024, bandes détectées
+  scene_h_aube         766×508 px  (x 1, y 2)
+  eveil_h_aube         766×508 px  (x 770, y 2)
+  chap_h_aube_1        766×510 px  (x 1, y 513)
+  chap_h_aube_2        766×510 px  (x 770, y 513)
+OK h_aube
+art/planches/heros-h_brandon.png : 1536×1024, bandes détectées
+  scene_h_brandon      767×509 px  (x 0, y 1)
+  eveil_h_brandon      767×509 px  (x 769, y 1)
+  chap_h_brandon_1     767×510 px  (x 0, y 513)
+  chap_h_brandon_2     767×510 px  (x 769, y 513)
+OK h_brandon
+art/planches/heros-h_fleche.png : 1536×1024, bandes détectées
+  scene_h_fleche       766×510 px  (x 1, y 1)
+  eveil_h_fleche       766×510 px  (x 770, y 1)
+  chap_h_fleche_1      766×510 px  (x 1, y 513)
+  chap_h_fleche_2      766×510 px  (x 770, y 513)
+OK h_fleche
+art/planches/heros-o_grok.png : 1536×1024, bandes détectées
+  scene_o_grok         767×511 px  (x 0, y 0)
+  eveil_o_grok         766×511 px  (x 770, y 0)
+  chap_o_grok_1        767×511 px  (x 0, y 513)
+  chap_o_grok_2        766×511 px  (x 770, y 513)
+OK o_grok
+art/planches/heros-o_zog.png : 1536×1024, bandes détectées
+  scene_o_zog          766×510 px  (x 1, y 1)
+  eveil_o_zog          766×510 px  (x 769, y 1)
+  chap_o_zog_1         766×510 px  (x 1, y 513)
+  chap_o_zog_2         766×510 px  (x 769, y 513)
+OK o_zog
+art/planches/heros-o_vipere.png : 1536×1024, bandes détectées
+  scene_o_vipere       765×509 px  (x 1, y 1)
+  eveil_o_vipere       765×509 px  (x 770, y 1)
+  chap_o_vipere_1      765×509 px  (x 1, y 514)
+  chap_o_vipere_2      765×509 px  (x 770, y 514)
+OK o_vipere
+art/planches/heros-sq_mortifer.png : 1536×1024, bandes détectées
+  scene_sq_mortifer    765×508 px  (x 1, y 2)
+  eveil_sq_mortifer    765×508 px  (x 770, y 2)
+  chap_sq_mortifer_1   765×508 px  (x 1, y 514)
+  chap_sq_mortifer_2   765×508 px  (x 770, y 514)
+OK sq_mortifer
+art/planches/heros-sq_ombrelle.png : 1536×1024, bandes détectées
+  scene_sq_ombrelle    764×508 px  (x 2, y 2)
+  eveil_sq_ombrelle    765×508 px  (x 770, y 2)
+  chap_sq_ombrelle_1   764×508 px  (x 2, y 514)
+  chap_sq_ombrelle_2   765×508 px  (x 770, y 514)
+OK sq_ombrelle
+art/planches/heros-sq_osric.png : 1536×1024, bandes détectées
+  scene_sq_osric       765×508 px  (x 1, y 1)
+  eveil_sq_osric       765×508 px  (x 770, y 1)
+  chap_sq_osric_1      765×509 px  (x 1, y 514)
+  chap_sq_osric_2      765×509 px  (x 770, y 514)
+OK sq_osric
+art/planches/heros-el_sylwen.png : 1536×1024, bandes détectées
+  scene_el_sylwen      766×511 px  (x 0, y 0)
+  eveil_el_sylwen      766×511 px  (x 770, y 0)
+  chap_el_sylwen_1     766×510 px  (x 0, y 514)
+  chap_el_sylwen_2     766×510 px  (x 770, y 514)
+OK el_sylwen
+art/planches/heros-el_faelar.png : 1536×1024, bandes détectées
+  scene_el_faelar      765×509 px  (x 1, y 1)
+  eveil_el_faelar      765×509 px  (x 770, y 1)
+  chap_el_faelar_1     765×509 px  (x 1, y 514)
+  chap_el_faelar_2     765×509 px  (x 770, y 514)
+OK el_faelar
+art/planches/heros-el_ilyra.png : 1536×1024, bandes détectées
+  scene_el_ilyra       764×508 px  (x 2, y 2)
+  eveil_el_ilyra       765×508 px  (x 770, y 2)
+  chap_el_ilyra_1      764×510 px  (x 2, y 513)
+  chap_el_ilyra_2      765×510 px  (x 770, y 513)
+OK el_ilyra
+art/planches/heros-na_durgan.png : 1536×1024, bandes détectées
+  scene_na_durgan      765×508 px  (x 1, y 1)
+  eveil_na_durgan      766×508 px  (x 770, y 1)
+  chap_na_durgan_1     765×510 px  (x 1, y 513)
+  chap_na_durgan_2     766×510 px  (x 770, y 513)
+OK na_durgan
+art/planches/heros-na_brunhilde.png : 1536×1024, bandes détectées
+  scene_na_brunhilde   763×507 px  (x 3, y 3)
+  eveil_na_brunhilde   764×507 px  (x 771, y 3)
+  chap_na_brunhilde_1  763×507 px  (x 3, y 515)
+  chap_na_brunhilde_2  764×507 px  (x 771, y 515)
+OK na_brunhilde
+art/planches/heros-na_helga.png : 1536×1024, bandes détectées
+  scene_na_helga       767×509 px  (x 0, y 1)
+  eveil_na_helga       766×509 px  (x 770, y 1)
+  chap_na_helga_1      767×510 px  (x 0, y 513)
+  chap_na_helga_2      766×510 px  (x 770, y 513)
+OK na_helga
+Terminé

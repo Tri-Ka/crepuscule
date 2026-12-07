@@ -1,0 +1,10 @@
+art/planches/heros-h_brandon.png : 1536×1024, bandes détectées
+  scene_h_brandon      765×509 px  (x 1, y 1)
+  eveil_h_brandon      765×509 px  (x 770, y 1)
+  chap_h_brandon_1     765×509 px  (x 1, y 514)
+  chap_h_brandon_2     765×509 px  (x 770, y 514)
+OK scenes
+art/planches/libre_humains.png : 1536×1024, bandes détectées
+  libre_humains        1536×1024 px  (x 0, y 0)
+OK libre
+Terminé

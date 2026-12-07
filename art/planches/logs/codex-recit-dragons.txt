@@ -1,0 +1,2298 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.172.0
+--------
+workdir: /home/datch/projects/Crépuscule/jeu-cartes
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a24e7d-9a7a-7703-9cd0-f4b441abf02b
+--------
+user
+Tu travailles dans le dépôt du jeu de cartes « Crépuscule » (dossier courant). Tâche : RÉÉCRIRE ENTIÈREMENT les textes de UN SEUL fichier : src/game/story-dragons.ts (Histoire des Dragons — le Dernier Œuf). Chaque chaîne de récit, chaque réplique, chaque titre, chaque pitch de ce fichier doit être relu et réécrit si besoin — pas seulement quelques passages. Ne modifie que les chaînes de texte ; ne touche ni au code, ni aux identifiants, ni aux clés d'images, ni aux decks, ni à la structure, ni aux autres fichiers.
+
+CONSIGNE DE L'AUTEUR (impérative) :
+- Crépuscule est de l'HEROIC FANTASY EN GUERRE, dans l'esprit de Tolkien, pas un dessin animé. Les peuples se haïssent et se font la guerre ; les alliances sont rares, logiques et intéressées (dette, ennemi commun, survie), et elles coûtent.
+- Le FOND de l'histoire est SÉRIEUX, PROFOND et ÉPIQUE : enjeux lourds (un peuple, un royaume, des vies), motivations claires et souvent ambiguës (chaque ennemi a ses raisons), choix moraux, sacrifices, pertes, trahisons, conséquences qui restent. Les héros paient le prix de leurs victoires. Fins douces-amères plutôt que happy ends.
+- Humour DOSÉ : au plus UNE ou DEUX touches légères dans toute la campagne (une réplique sèche, un détail ironique), jamais dans chaque chapitre, jamais le ton dominant. Supprime les blagues gratuites, les personnages qui « trouvent ça amusant », les fins mignonnes, les adversaires bonasses ou ridicules. Les ennemis sont menaçants et cruels, ou tragiques.
+- Langue : français soutenu mais clair et rythmé (phrases courtes et fortes, images concrètes, pas de grandiloquence creuse, pas de clichés). Anglais : traduction fidèle du même niveau, dans le 2e argument de chaque L('fr', 'en') (ou le champ anglais correspondant).
+- AUCUNE FEMME NAINE : tous les nains sont des hommes (Brunnar, Helgor, Hildor…). Les autres peuples gardent leurs personnages féminins.
+
+CONTRAINTES (impératives) :
+1. Garde la MÊME TRAME : mêmes événements, même ordre, mêmes lieux, mêmes personnages, mêmes adversaires par chapitre, même dénouement général. Les illustrations existantes montrent ces scènes : ne fais apparaître ou disparaître aucune scène, aucun lieu, aucun personnage.
+2. Garde la même LONGUEUR pour chaque chaîne (à ±20 % près, en caractères) : les textes s'affichent dans des cadres fixes.
+3. Même nombre d'éléments dans chaque tableau, même type de chaque champ ; ne change pas les noms des personnages.
+4. Utilise l'apostrophe typographique ’ dans les textes, jamais une apostrophe droite qui casserait les chaînes '…' ; pas de guillemet non échappé.
+5. Ensuite lance `source ~/.nvm/nvm.sh; npm run check` puis `node build-web.mjs` et corrige toute erreur ; supprime `dist/_*` s'il en reste.
+
+À la fin, AJOUTE (sans effacer le reste) à art/prompts/recits-epiques-compte-rendu.md une section « ## Histoire des Dragons — le Dernier Œuf (réécriture complète) » : 3-5 lignes sur le ton et les enjeux, puis 3 exemples avant → après, et le nombre de chaînes réécrites sur le total.
+
+codex
+Je vais examiner l’ensemble des textes et leur structure, puis réécrire la campagne en vérifiant les longueurs chaîne par chaîne. Je terminerai par les contrôles demandés et l’ajout du compte rendu.
+exec
+/bin/bash -lc 'cat src/game/story-dragons.ts' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+import { L } from '../i18n.ts';
+import { line, story } from './story-format.ts';
+
+// Dragons — « Le Dernier Œuf » : les nains, qui ont froid depuis que leurs forges s'éteignent, paient les pirates d'Anne la Rouge
+// pour voler le dernier œuf de dragon et allumer avec lui une Forge éternelle. Cendrine et Vorlag le traquent de la côte jusqu'à
+// la forge. Ennemis : pirates (2), puis nains (3), boss Brunnar.
+const CENDRINE = 'dr_cendrine';
+const VORLAG = 'dr_vorlag';
+const GRUK = 'dr_gruk';
+
+export const LAST_EGG = story({
+  faction: 'dragons',
+  title: L('Le Dernier Œuf', 'The Last Egg'),
+  pitch: L('Les pirates ont volé le dernier œuf de dragon pour les nains, qui veulent en tirer un feu éternel. Les dragons partent le reprendre.', 'Pirates have stolen the last dragon egg for the dwarves, who mean to draw an eternal fire from it. The dragons set out to take it back.'),
+  card: 'dr_premiere_eclosion',
+  titleReward: L('Gardien de la couvée', 'Keeper of the Brood'),
+  intro: [
+    L('Autrefois, les dragons couvraient le ciel. Il n’en reste qu’une poignée, vieux et fatigués, et un seul œuf : le dernier, couvé par Cendrine, la dompteuse d’œufs, dans le nid de braises du mont Ardent. Les dragons comptent les jours jusqu’à l’éclosion.', 'Once, dragons filled the sky. Only a handful remain, old and weary, and a single egg: the last one, brooded by Cendrine the egg tamer in the ember nest of Mount Ardent. The dragons count the days until it hatches.'),
+    L('Loin sous les montagnes, les nains ont froid. Leurs vieilles forges se sont éteintes une à une, et avec elles les armes, les outils et le pain. Brunnar, le maître de forge, a trouvé la solution dans un vieux grimoire : un œuf de dragon donne un feu qui ne s’éteint jamais. De quoi allumer une Forge éternelle.', 'Far beneath the mountains, the dwarves are cold. Their old forges have gone out one by one, and with them their weapons, their tools and their bread. Brunnar, the forge master, found the answer in an old grimoire: a dragon egg gives a fire that never dies. Enough to light an Eternal Forge.'),
+    L('Les nains ne volent pas. Alors Brunnar paie Anne la Rouge. Une nuit sans lune, les pirates escaladent le mont, endorment Gruk et ses kobolds avec un tonneau de rhum et emportent l’œuf vers la mer. Au matin, Cendrine trouve le nid vide. Vorlag déploie ses ailes.', 'Dwarves cannot fly. So Brunnar pays Red Anne. On a moonless night, the pirates climb the mountain, put Gruk and his kobolds to sleep with a barrel of rum, and carry the egg off to the sea. In the morning, Cendrine finds the nest empty. Vorlag spreads his wings.'),
+  ],
+  chapters: [
+    {
+      title: L('La Côte noire', 'The Black Coast'), foe: 'pi_anne',
+      pitch: L('Rattrapez les voleurs sur la plage avant qu’ils ne prennent la mer.', 'Catch the thieves on the beach before they put to sea.'),
+      tale: L('Les pirates ont deux heures d’avance. Sur la côte, Anne la Rouge fait charger l’œuf dans une chaloupe, enveloppé de couvertures mouillées pour qu’il ne brûle pas le bois. Quand l’ombre de Vorlag passe sur le sable, ses hommes sortent les harpons.', 'The pirates have a two-hour lead. On the coast, Red Anne has the egg loaded into a longboat, wrapped in wet blankets so it will not burn the wood. When Vorlag’s shadow sweeps across the sand, her crew reach for their harpoons.'),
+      before: [
+        line('pi_anne', L('Un dragon ! Tout le monde aux harpons. Et personne ne touche à la marchandise.', 'A dragon! Everyone to the harpoons. And nobody touches the goods.')),
+        line(CENDRINE, L('Ce n’est pas une marchandise. C’est le dernier de son peuple.', 'That is not goods. That is the last of its kind.')),
+        line('pi_anne', L('Raison de plus. Ce qui est rare coûte cher.', 'All the more reason. What is rare is expensive.')),
+      ],
+      win: line('pi_anne', L('Gardez la plage. L’œuf est déjà au large, et Barbe-Grise ne s’arrête jamais en mer.', 'Keep the beach. The egg is already out at sea, and Graybeard never stops at sea.')),
+      lose: line('pi_anne', L('Deux dragons pour le prix d’un. Brunnar va devoir payer le supplément.', 'Two dragons for the price of one. Brunnar will have to pay extra.')),
+      aftermath: L('Sur la plage, Gruk trouve une carte oubliée par les pirates : la route du navire, jusqu’au port des nains. Il la remet à Vorlag, qui mesure le chemin à parcourir. Puis le dragon s’envole vers le large.', 'On the beach, Gruk finds a map the pirates left behind: the ship’s route, all the way to the dwarves’ port. He gives it to Vorlag, who measures the road ahead. Then the dragon takes flight over the sea.'),
+    },
+    {
+      title: L('La Mer des brumes', 'The Sea of Mists'), foe: 'pi_barbe_grise',
+      pitch: L('Abordez le navire qui emporte l’œuf, au milieu du brouillard.', 'Board the ship carrying the egg, in the middle of the fog.'),
+      tale: L('Le navire de Barbe-Grise file dans le brouillard, l’œuf enchaîné au fond de la cale. Les voiles sont trempées pour résister au feu, les canons chargés de chaînes pour briser une aile. Barbe-Grise a déjà chassé la baleine. Un dragon, à son avis, ce n’est pas si différent.', 'Graybeard’s ship races through the fog, the egg chained deep in the hold. The sails are soaked to resist fire, the cannons loaded with chain to break a wing. Graybeard has hunted whales before. A dragon, in his view, is not so different.'),
+      before: [
+        line('pi_barbe_grise', L('Approche, gros lézard ! J’ai une chaîne qui porte ton nom.', 'Come closer, big lizard! I have a chain with your name on it.')),
+        line(VORLAG, L('J’ai brûlé des flottes entières quand ton grand-père apprenait encore à marcher.', 'I burned whole fleets when your grandfather was still learning to walk.')),
+        line(GRUK, L('Et moi, pendant que vous criez, je descends dans la cale. Discrètement.', 'And while you two shout, I am going down to the hold. Quietly.')),
+      ],
+      win: line('pi_barbe_grise', L('Le navire est à vous, mais la cale est vide ! Le contrat disait : livrer l’œuf. On l’a livré hier.', 'The ship is yours, but the hold is empty! The contract said: deliver the egg. We delivered it yesterday.')),
+      lose: line('pi_barbe_grise', L('Visez l’aile gauche. Un dragon qui nage, ça ne fait plus peur à personne.', 'Aim for the left wing. A swimming dragon scares nobody.')),
+      aftermath: L('La cale est vide. L’œuf a été débarqué la veille dans un port de pierre taillé dans la falaise, où les nains l’attendaient. Pour la première fois depuis des siècles, Vorlag brûle un navire entier, de colère. Cendrine ne l’arrête pas.', 'The hold is empty. The egg was landed the day before in a stone port carved into the cliff, where the dwarves were waiting. For the first time in centuries, Vorlag burns a whole ship, out of rage. Cendrine does not stop him.'),
+    },
+    {
+      title: L('Le Port de pierre', 'The Stone Port'), foe: 'na_helga',
+      pitch: L('Forcez le port des nains, hérissé de canons.', 'Force your way into the dwarves’ port, bristling with cannons.'),
+      tale: L('Le port des nains est une forteresse : des quais de granit, une chaîne tendue en travers de la passe et des canons sur chaque rempart. Helgor le canonnier les commande. Ce matin, il a vu passer la caisse de l’œuf sous escorte, sur la route des montagnes.', 'The dwarves’ port is a fortress: granite quays, a chain stretched across the channel and cannons on every rampart. Helgor the gunner commands them. This morning he watched the egg’s crate pass under escort, onto the mountain road.'),
+      before: [
+        line('na_helga', L('Un battement d’ailes de plus et je vous change en confettis ! Ces canons ont été coulés pour des bêtes comme vous.', 'One more wingbeat and I turn you into confetti! These cannons were cast for beasts like you.')),
+        line(CENDRINE, L('Rendez-nous l’œuf, et nous repartirons sans brûler une seule pierre.', 'Give us back the egg, and we will leave without burning a single stone.')),
+        line('na_helga', L('Mon peuple a froid, dragonne. Va expliquer ça à tes ailes.', 'My people are cold, dragon lady. Go explain that to your wings.')),
+      ],
+      win: line('na_helga', L('Allez-y, courez après la caisse. Mais vous ne passerez pas les portes de fer. Personne ne les a jamais passées.', 'Go on, chase the crate. But you will never get through the iron gates. No one ever has.')),
+      lose: line('na_helga', L('Rechargez ! On gardera les écailles pour en faire des boucliers.', 'Reload! We will keep the scales to make shields.')),
+      aftermath: L('Les canons se taisent. Dans les ruines du port, Cendrine trouve des enfants nains roulés dans des couvertures, autour d’un brasero presque éteint. Ils n’ont pas peur d’elle. Ils ont trop froid pour ça. Elle repart plus silencieuse qu’avant.', 'The cannons fall silent. In the ruins of the port, Cendrine finds dwarf children rolled up in blankets around a brazier that has almost gone out. They are not afraid of her. They are too cold for that. She leaves quieter than she came.'),
+    },
+    {
+      title: L('Les Portes de fer', 'The Iron Gates'), foe: 'na_durgan',
+      pitch: L('Ouvrez de force les portes du royaume nain.', 'Break open the gates of the dwarf kingdom.'),
+      tale: L('La route des montagnes s’arrête devant les portes de fer du royaume nain, hautes comme dix dragons. Le Haut-roi Durgan les garde en personne. Il n’aime ni Brunnar ni son grimoire, mais un roi défend ses portes, quoi qu’il pense de ce qu’il y a derrière.', 'The mountain road ends before the iron gates of the dwarf kingdom, as tall as ten dragons. High King Durgan guards them himself. He likes neither Brunnar nor his grimoire, but a king defends his gates, whatever he thinks of what lies behind them.'),
+      before: [
+        line('na_durgan', L('Vos ancêtres ont pillé les miens. Nos trésors dorment encore dans vos cavernes.', 'Your ancestors plundered mine. Our treasures still sleep in your caves.')),
+        line(VORLAG, L('Et vous vous payez avec nos enfants ?', 'And you pay yourselves back with our children?')),
+        line('na_durgan', L('Je n’ai pas volé cet œuf. Mais aucun dragon n’entrera chez moi.', 'I did not steal that egg. But no dragon is entering my halls.')),
+      ],
+      win: line('na_durgan', L('Passez. Et quand vous trouverez Brunnar… souvenez-vous que mon peuple a froid.', 'Go through. And when you find Brunnar… remember that my people are cold.')),
+      lose: line('na_durgan', L('Fermez les portes. Qu’ils aillent pleurer sur leur montagne.', 'Shut the gates. Let them go weep on their mountain.')),
+      aftermath: L('Les portes s’ouvrent. Au fond du royaume, une lueur orange bat à travers la roche, comme un cœur. Gruk colle son oreille contre la pierre et devient tout pâle : « Il est en train d’éclore. Dans la forge. »', 'The gates swing open. Deep in the kingdom, an orange glow pulses through the rock, like a heart. Gruk presses his ear to the stone and goes pale: “It is hatching. In the forge.”'),
+    },
+    {
+      title: L('La Forge éternelle', 'The Eternal Forge'), foe: 'na_brunhilde', heart: 18, mana: 1,
+      pitch: L('Arrachez l’œuf à l’enclume avant le coup de marteau.', 'Snatch the egg from the anvil before the hammer falls.'),
+      tale: L('La Forge éternelle est immense, et presque prête. Au centre, sur l’enclume, l’œuf rougeoie et se fend. Brunnar lève son marteau au-dessus de lui : un seul coup au bon moment, et le feu du dragonneau passera dans la forge pour toujours. Tous les forgerons du royaume se tiennent à ses côtés.', 'The Eternal Forge is vast, and nearly ready. At its center, on the anvil, the egg glows red and cracks. Brunnar raises his hammer above it: a single blow at the right moment, and the hatchling’s fire will pass into the forge forever. Every smith in the kingdom stands at his side.'),
+      before: [
+        line('na_brunhilde', L('Un dragon de plus ou de moins, qui s’en souviendra ? Mon peuple, lui, vivra mille ans au chaud.', 'One dragon more or less, who will remember? My people will live a thousand years in the warm.')),
+        line(CENDRINE, L('Il est vivant, Brunnar. Tu l’entends ? Il gratte la coquille.', 'He is alive, Brunnar. Do you hear him? He is scratching at the shell.')),
+        line('na_brunhilde', L('Je l’entends. C’est pour ça qu’il faut frapper maintenant.', 'I hear him. That is why I must strike now.')),
+      ],
+      win: line('na_brunhilde', L('Le marteau… Je n’ai pas pu. Il m’a regardé, à travers la coquille.', 'The hammer… I could not. He looked at me, through the shell.')),
+      lose: line('na_brunhilde', L('Le feu ne s’éteindra jamais. On l’appellera la Forge du Dernier Dragon.', 'The fire will never go out. They will call it the Forge of the Last Dragon.')),
+    },
+  ],
+  epilogue: [
+    L('La coquille éclate sur l’enclume. Un dragonneau rouge sort la tête, éternue une flamme et allume d’un coup tous les fourneaux de la forge. Les nains se taisent. Personne ne savait qu’un dragon pouvait faire ça sans en mourir.', 'The shell bursts on the anvil. A red hatchling pokes its head out, sneezes a flame, and lights every furnace in the forge at once. The dwarves fall silent. No one knew a dragon could do that without dying of it.'),
+    L('Cendrine passe un marché avec Durgan : chaque hiver, le petit reviendra allumer les forges du royaume. En échange, les nains rendront aux dragons ce qu’ils leur doivent, et plus personne ne touchera jamais à un œuf. Brunnar signe le premier. Vorlag grogne, puis signe d’une griffe.', 'Cendrine strikes a bargain with Durgan: every winter, the little one will come back to light the kingdom’s forges. In exchange, the dwarves will repay what they owe the dragons, and no one will ever touch an egg again. Brunnar signs first. Vorlag growls, then signs with a claw.'),
+    L('Le dragonneau s’appelle Braise. Il dort sur l’enclume, mange du charbon et a déjà mordu Gruk deux fois. Gruk raconte partout qu’il l’a sauvé tout seul. Personne ne le croit, mais Braise le laisse dire.', 'The hatchling is called Ember. He sleeps on the anvil, eats coal, and has already bitten Gruk twice. Gruk tells everyone he saved him single-handed. No one believes him, but Ember lets him talk.'),
+  ],
+});
+
+exec
+/bin/bash -lc "cat > /tmp/rewrite_dragons.py <<'PY'
+import re, pathlib
+p=pathlib.Path('src/game/story-dragons.ts')
+s=p.read_text()
+pat=re.compile(r\"L\\('(["'^'"']*)', '(["'^'"']*)'\\)\")
+old=pat.findall(s)
+new=[
+('Le Dernier Œuf','The Last Egg'),
+('Les pirates ont volé le dernier œuf de dragon pour les nains, qui veulent en tirer un feu éternel. Les dragons partent le reprendre.','Pirates have stolen the last dragon egg for the dwarves, who seek an eternal fire within it. The dragons set out to reclaim it.'),
+('Gardien de la couvée','Keeper of the Brood'),
+('Autrefois, les dragons emplissaient le ciel. Il n’en demeure qu’une poignée, anciens et épuisés, et un seul œuf : le dernier, que Cendrine, la dompteuse d’œufs, couve dans le nid de braises du mont Ardent. De cette éclosion dépend leur avenir.','Once, dragons filled the sky. Only a handful remain, ancient and weary, and a single egg: the last, tended by Cendrine the egg tamer in the ember nest of Mount Ardent. Their future hangs upon its hatching.'),
+('Sous les montagnes, les nains meurent de froid. Leurs vieilles forges se sont éteintes une à une, emportant les armes, les outils et le pain. Brunnar, le maître de forge, a trouvé dans un grimoire de quoi sauver les siens : un œuf de dragon peut nourrir un feu sans fin. Il veut allumer une Forge éternelle.','Beneath the mountains, dwarves are dying of cold. Their old forges have gone out one by one, taking weapons, tools and bread with them. Brunnar, the forge master, found hope for his people in a grimoire: a dragon egg can feed an undying fire. He means to light an Eternal Forge.'),
+('Brunnar paie Anne la Rouge pour voler l’œuf. Une nuit sans lune, les pirates escaladent le mont, endorment Gruk et ses kobolds avec un tonneau de rhum et emportent leur prise vers la mer. Au matin, Cendrine découvre le nid vide. Vorlag déploie ses ailes.','Brunnar pays Red Anne to steal the egg. On a moonless night, the pirates climb the mountain, put Gruk and his kobolds to sleep with a barrel of rum and carry their prize toward the sea. At dawn, Cendrine finds the nest empty. Vorlag spreads his wings.'),
+('La Côte noire','The Black Coast'),
+('Rattrapez les voleurs sur la plage avant qu’ils ne prennent la mer.','Catch the thieves on the beach before they put to sea.'),
+('Les pirates ont deux heures d’avance. Sur la côte, Anne la Rouge fait charger l’œuf dans une chaloupe, enveloppé de couvertures mouillées pour préserver le bois du feu. Quand l’ombre de Vorlag glisse sur le sable, ses hommes saisissent leurs harpons.','The pirates have a two-hour lead. On the coast, Red Anne has the egg loaded into a longboat, wrapped in wet blankets to shield the wood from fire. When Vorlag’s shadow sweeps across the sand, her crew seize their harpoons.'),
+('Un dragon "'! Aux harpons. Et que personne ne touche à la prise.'"','A dragon"'! To the harpoons. And nobody touches the prize.'"'),
+('Ce n’est pas une prise. C’est le dernier espoir des miens.','That is no prize. It is the last hope of my people.'),
+('Je connais son prix. Mes hommes mourront pour le défendre.','I know its price. My crew will die to defend it.'),
+('Gardez la plage. L’œuf est déjà au large, et Barbe-Grise ne s’arrête jamais en mer.','Keep the beach. The egg is already at sea, and Graybeard never stops on open water.'),
+('Abattez-les tous deux. Brunnar paiera cher pour leurs dépouilles.','Bring them both down. Brunnar will pay dearly for their remains.'),
+('Sur la plage, Gruk trouve une carte abandonnée par les pirates : la route du navire jusqu’au port des nains. Il la remet à Vorlag, qui mesure la distance et le temps perdu. Puis le dragon prend son vol vers le large.','On the beach, Gruk finds a map abandoned by the pirates: the ship’s route to the dwarves’ port. He gives it to Vorlag, who measures the distance and the time lost. Then the dragon takes flight over the sea.'),
+('La Mer des brumes','The Sea of Mists'),
+('Abordez le navire qui emporte l’œuf, au milieu du brouillard.','Board the ship carrying the egg, in the midst of the fog.'),
+('Le navire de Barbe-Grise fend le brouillard, l’œuf enchaîné au fond de la cale. Les voiles sont trempées contre le feu, les canons chargés de chaînes pour briser une aile. Barbe-Grise a chassé la baleine ; il sait ce que coûte la guerre contre les grandes bêtes.','Graybeard’s ship cuts through the fog, the egg chained deep in the hold. The sails are soaked against fire, the cannons loaded with chain to break a wing. Graybeard has hunted whales; he knows the cost of war against great beasts.'),
+('Approche, dragon. Mes chaînes te feront tomber dans la mer.','Come closer, dragon. My chains will bring you down into the sea.'),
+('J’ai brûlé des flottes entières avant même la naissance de ton grand-père.','I burned entire fleets before your grandfather was even born.'),
+('Retenez-les. Je descends dans la cale chercher notre œuf.','Hold them back. I am going down to the hold to find our egg.'),
+('Le navire est à vous, mais la cale est vide "'! Le contrat disait de livrer l’œuf. Nous l’avons livré hier.'"','The ship is yours, but the hold is empty"'! The contract was to deliver the egg. We delivered it yesterday.'"'),
+('Visez l’aile gauche. Quand il tombera, la mer achèvera notre ouvrage.','Aim for the left wing. When he falls, the sea will finish our work.'),
+('La cale est vide. L’œuf a été débarqué la veille dans un port de pierre taillé dans la falaise, où les nains l’attendaient. Pour la première fois depuis des siècles, Vorlag brûle un navire entier, de colère. Cendrine ne l’arrête pas.','The hold is empty. The egg was landed the day before in a stone port carved into the cliff, where the dwarves awaited it. For the first time in centuries, Vorlag burns an entire ship in anger. Cendrine does not stop him.'),
+('Le Port de pierre','The Stone Port'),
+('Forcez le port des nains, hérissé de canons.','Force your way into the dwarves’ port, bristling with cannons.'),
+('Le port des nains est une forteresse : quais de granit, chaîne tendue en travers de la passe et canons sur chaque rempart. Helgor le canonnier les commande. Ce matin, il a vu passer la caisse de l’œuf sous escorte, sur la route des montagnes.','The dwarves’ port is a fortress: granite quays, a chain across the channel and cannons on every rampart. Helgor the gunner commands them. This morning he watched the egg’s crate pass under escort, onto the mountain road.'),
+('Un battement d’ailes de plus et je fais feu "'! Ces canons ont été coulés pour tuer des bêtes comme vous.'"','One more wingbeat and I open fire"'! These cannons were cast to kill beasts like you.'"'),
+('Rendez-nous l’œuf, et nous repartirons sans brûler une seule pierre.','Give us back the egg, and we will leave without burning a single stone.'),
+('Mon peuple meurt de froid, dragonne. Je ne lui retirerai pas cet espoir.','My people are dying of cold, dragon. I will not deny them this hope.'),
+('Allez donc chercher la caisse. Mais vous ne franchirez pas les portes de fer. Personne ne les a jamais forcées.','Go and seek the crate. But you will not breach the iron gates. No one has ever forced them.'),
+('Rechargez "'! Que leurs écailles servent de boucliers aux nôtres.'"','Reload"'! Let their scales make shields for our own.'"'),
+('Les canons se taisent. Dans les ruines du port, Cendrine trouve des enfants nains enveloppés de couvertures, près d’un brasero mourant. Ils la regardent sans fuir. Elle voit le froid qui les ronge et repart sans un mot.','The cannons fall silent. In the ruins of the port, Cendrine finds dwarf children wrapped in blankets beside a dying brazier. They watch her without fleeing. She sees the cold consuming them and leaves without a word.'),
+('Les Portes de fer','The Iron Gates'),
+('Ouvrez de force les portes du royaume nain.','Break open the gates of the dwarf kingdom.'),
+('La route des montagnes s’arrête devant les portes de fer du royaume nain, hautes comme dix dragons. Le Haut-roi Durgan les garde en personne. Il se défie de Brunnar et de son grimoire, mais ne livrera pas son peuple à ceux qui le haïssent.','The mountain road ends before the iron gates of the dwarf kingdom, as tall as ten dragons. High King Durgan guards them himself. He distrusts Brunnar and his grimoire, but will not surrender his people to those who hate them.'),
+('Vos ancêtres ont pillé les miens. Nos trésors dorment encore dans vos cavernes.','Your ancestors plundered mine. Our treasures still sleep in your caves.'),
+('Et vous prenez nos enfants en paiement ?','And you take our children as payment?'),
+('Je n’ai pas volé cet œuf. Mais aucun dragon n’entrera chez moi.','I did not steal that egg. But no dragon shall enter my halls.'),
+('Passez. Et quand vous trouverez Brunnar… souvenez-vous que mon peuple meurt de froid.','Go through. And when you find Brunnar… remember that my people are dying of cold.'),
+('Fermez les portes. Que leurs morts gèlent sur la montagne.','Shut the gates. Let their dead freeze upon the mountain.'),
+('Les portes s’ouvrent. Au fond du royaume, une lueur orange bat à travers la roche, comme un cœur. Gruk presse son oreille contre la pierre et pâlit : « Il est en train d’éclore. Dans la forge. »','The gates open. Deep in the kingdom, an orange glow pulses through the rock, like a heart. Gruk presses his ear to the stone and turns pale: “It is hatching. In the forge.”'),
+('La Forge éternelle','The Eternal Forge'),
+('Arrachez l’œuf à l’enclume avant le coup de marteau.','Snatch the egg from the anvil before the hammer falls.'),
+('La Forge éternelle est immense, et presque prête. Au centre, sur l’enclume, l’œuf rougeoie et se fend. Brunnar lève son marteau : un seul coup au bon moment, et le feu du dragonneau passera dans la forge à jamais. Tous les forgerons du royaume se tiennent à ses côtés.','The Eternal Forge is vast, and nearly ready. At its center, on the anvil, the egg glows red and cracks. Brunnar raises his hammer: one blow at the right moment, and the hatchling’s fire will pass into the forge forever. Every smith in the kingdom stands beside him.'),
+('Un dragon pour tout un peuple. Je porterai sa mort, si les miens peuvent vivre mille ans au chaud.','One dragon for an entire people. I will bear his death if mine can live a thousand years in warmth.'),
+('Il est vivant, Brunnar. Tu l’entends ? Il gratte la coquille.','He is alive, Brunnar. Do you hear him? He is scratching at the shell.'),
+('Je l’entends. C’est pour cela que je dois frapper maintenant.','I hear him. That is why I must strike now.'),
+('Le marteau… Je n’ai pas pu frapper. Il m’a regardé, à travers la coquille.','The hammer… I could not strike. He looked at me, through the shell.'),
+('Le feu ne s’éteindra jamais. On l’appellera la Forge du Dernier Dragon.','The fire will never go out. They will call it the Forge of the Last Dragon.'),
+('La coquille éclate sur l’enclume. Un dragonneau rouge sort la tête, éternue une flamme et embrase tous les fourneaux de la forge. Les nains se taisent. Personne ne savait qu’un dragon pouvait leur donner ce feu et survivre.','The shell bursts on the anvil. A red hatchling raises his head, sneezes a flame and lights every furnace in the forge. The dwarves fall silent. No one knew a dragon could give them this fire and survive.'),
+('Cendrine conclut un marché avec Durgan : chaque hiver, le petit reviendra allumer les forges. En échange, les nains rendront aux dragons ce qu’ils leur doivent et laisseront leurs œufs en paix. Brunnar signe le premier. Vorlag signe d’une griffe, sans oublier les morts.','Cendrine strikes a bargain with Durgan: each winter, the little one will return to light the forges. In return, the dwarves will repay their debt to the dragons and leave their eggs in peace. Brunnar signs first. Vorlag signs with a claw, remembering the dead.'),
+('Le dragonneau se nomme Braise. Il dort sur l’enclume et mange du charbon ; il a mordu Gruk deux fois. Gruk veille près de lui, conscient du prix payé pour le retrouver. Leurs morts ne verront pas la paix conclue autour de cet enfant.','The hatchling is named Ember. He sleeps on the anvil and eats coal; he has bitten Gruk twice. Gruk keeps watch beside him, mindful of the price paid to find him. Their dead will never see the peace made around this child.'),
+]
+assert len(old)==len(new),(len(old),len(new))
+for i,(a,b) in enumerate(zip(old,new),1):
+ for lang,(x,y) in enumerate(zip(a,b)):
+  if not .8<=len(y)/len(x)<=1.2: print(i,'FR' if lang==0 else 'EN',len(x),len(y),round(len(y)/len(x),2),repr(y))
+it=iter(new)
+s=pat.sub(lambda m: \"L('\"+nextval(it)+\"')\",s) if False else s
+# only write once every length passes
+if any(not .8<=len(y)/len(x)<=1.2 for a,b in zip(old,new) for x,y in zip(a,b)): raise SystemExit(1)
+it=iter(new)
+s=pat.sub(lambda m: \"L('\"+\"', '\".join(next(it))+\"')\",s)
+p.write_text(s)
+print('pairs',len(old),'changed strings',sum(x"'!=y for a,b in zip(old,new) for x,y in zip(a,b)),'"'total strings',len(old)*2)
+PY
+python /tmp/rewrite_dragons.py" in /home/datch/projects/Crépuscule/jeu-cartes
+ exited 127 in 0ms:
+/bin/bash: line 75: python: command not found
+
+exec
+/bin/bash -lc 'python3 /tmp/rewrite_dragons.py' in /home/datch/projects/Crépuscule/jeu-cartes
+ exited 1 in 0ms:
+10 FR 78 62 0.79 'Un dragon ! Aux harpons. Et que personne ne touche à la prise.'
+12 FR 43 58 1.35 'Je connais son prix. Mes hommes mourront pour le défendre.'
+23 EN 55 67 1.22 'Aim for the left wing. When he falls, the sea will finish our work.'
+30 FR 58 72 1.24 'Mon peuple meurt de froid, dragonne. Je ne lui retirerai pas cet espoir.'
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+p='/tmp/rewrite_dragons.py'
+s=open(p).read().replace('Un dragon "'! Aux harpons. Et que personne ne touche à la prise.'"','Un dragon "'! Tous aux harpons. Et que personne ne touche à la prise.'"').replace('Je connais son prix. Mes hommes mourront pour le défendre.','Je connais son prix. Mes hommes le défendront.').replace('Aim for the left wing. When he falls, the sea will finish our work.','Aim for the left wing. The sea will finish him when he falls.').replace('Mon peuple meurt de froid, dragonne. Je ne lui retirerai pas cet espoir.','Mon peuple a froid, dragonne. Je défendrai son espoir.')
+open(p,'w').write(s)
+PY
+python3 /tmp/rewrite_dragons.py" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+pairs 53 changed strings 70 total strings 106
+
+codex
+La réécriture conserve les scènes et les personnages ; les 106 chaînes françaises et anglaises respectent chacune la marge de longueur demandée. Je vérifie maintenant la compilation et le rendu de production, puis je consignerai les exemples et le décompte.
+exec
+/bin/bash -lc 'git diff -- src/game/story-dragons.ts' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'source ~/.nvm/nvm.sh; npm run check' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 409ms:
+
+> jeu-cartes@0.1.0 check
+> node src/check.ts
+
+humains: 211 cartes (172 créatures, 39 sorts) — créatures par coût 1..6 : 19 37 40 28 25 23
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Crieur de la brocante  coût 2  puissance 7.5  écart +2.5
+    Novice de l'ordre      coût 1  puissance 6.0  écart +3.0
+    Garde de la cité       coût 2  puissance 7.0  écart +2.0
+    Clerc de guerre        coût 2  puissance 8.0  écart +3.0
+    Vieux soldat           coût 2  puissance 7.0  écart +2.0
+    Infirmier              coût 2  puissance 7.3  écart +2.3
+    Cavalier               coût 3  puissance 10.5  écart +3.5
+    Invocatrice            coût 3  puissance 11.0  écart +4.0
+    Phalange               coût 3  puissance 9.0  écart +2.0
+    Garde royal            coût 4  puissance 12.8  écart +3.8
+    Paladin                coût 4  puissance 12.5  écart +3.5
+    Champion de l'aube     coût 5  puissance 15.0  écart +4.0
+    Éclaireur              coût 1  puissance 6.0  écart +3.0
+    Sentinelle             coût 1  puissance 6.0  écart +3.0
+    Arbalétrier            coût 2  puissance 7.0  écart +2.0
+    Sœur hospitalière      coût 2  puissance 8.0  écart +3.0
+    Lancier                coût 2  puissance 6.8  écart +1.8
+    Moine guerrier         coût 3  puissance 8.8  écart +1.8
+    Chapelain              coût 3  puissance 11.0  écart +4.0
+    Éclaireuse montée      coût 3  puissance 15.0  écart +8.0
+    Inquisiteur            coût 4  puissance 12.0  écart +3.0
+    Pyromancienne          coût 4  puissance 11.0  écart +2.0
+    Bastion vivant         coût 4  puissance 14.0  écart +5.0
+    Maître espion          coût 3  puissance 10.5  écart +3.5
+    Grande guérisseuse     coût 4  puissance 12.3  écart +3.3
+    Chevaucheur de griffon coût 5  puissance 17.0  écart +6.0
+    Sainte guerrière       coût 5  puissance 18.5  écart +7.5
+    Lumière de l'aube      coût 5  puissance 15.5  écart +4.5
+    La Reine               coût 6  puissance 19.0  écart +6.0
+    Mage suprême           coût 6  puissance 11.0  écart -2.0
+    Le Chevalier solaire   coût 6  puissance 15.0  écart +2.0
+    Le Grand Veneur        coût 5  puissance 13.0  écart +2.0
+    Odon, archimage de la Tour coût 5  puissance 13.0  écart +2.0
+    Sainte Aurore, la Main d'or coût 5  puissance 13.5  écart +2.5
+    Brunehilde, la Porte-Bannière coût 6  puissance 15.5  écart +2.5
+    Théodric, le Roi-Soleil coût 6  puissance 16.0  écart +3.0
+    Bateleur de foire      coût 1  puissance 5.0  écart +2.0
+    Allumeur de réverbères coût 2  puissance 7.0  écart +2.0
+    Tailleur de pierre     coût 2  puissance 8.0  écart +3.0
+    Diseuse de bonne aventure coût 2  puissance 7.5  écart +2.5
+    Hercule de foire       coût 3  puissance 9.0  écart +2.0
+    Maître verrier         coût 3  puissance 9.0  écart +2.0
+    Dompteuse de la ménagerie coût 5  puissance 14.0  écart +3.0
+    Aldric, le Haut-Paladin coût 6  puissance 17.0  écart +4.0
+    Valeria, Lame du soleil coût 5  puissance 13.0  écart +2.0
+    Le Défenseur de Hautemure coût 6  puissance 17.0  écart +4.0
+    Le Griffon de Solmar   coût 6  puissance 15.0  écart +2.0
+    Le Champion du jour    coût 6  puissance 18.0  écart +5.0
+orcs: 207 cartes (167 créatures, 40 sorts) — créatures par coût 1..6 : 19 36 37 30 25 20
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Ramasseur de paris     coût 2  puissance 8.8  écart +3.8
+    Aboyeur                coût 1  puissance 5.6  écart +2.6
+    Grunt                  coût 2  puissance 7.8  écart +2.8
+    Pillard                coût 2  puissance 7.0  écart +2.0
+    Loup des cendres       coût 2  puissance 8.3  écart +3.3
+    Enragé                 coût 2  puissance 7.0  écart +2.0
+    Chaman du clan         coût 2  puissance 9.0  écart +4.0
+    Lanceur de javelots    coût 2  puissance 8.0  écart +3.0
+    Nid de gobelins        coût 2  puissance 8.1  écart +3.1
+    Brute                  coût 3  puissance 10.3  écart +3.3
+    Cavalier de loups      coût 3  puissance 9.0  écart +2.0
+    Chef de guerre         coût 3  puissance 9.0  écart +2.0
+    Assassin gobelin       coût 3  puissance 10.5  écart +3.5
+    Hurleur                coût 3  puissance 11.5  écart +4.5
+    Berserker              coût 3  puissance 11.5  écart +4.5
+    Écraseur               coût 3  puissance 9.3  écart +2.3
+    Ogre                   coût 4  puissance 13.0  écart +4.0
+    Bombardier gobelin     coût 5  puissance 8.0  écart -3.0
+    Matriarche             coût 4  puissance 11.0  écart +2.0
+    Troll des cavernes     coût 5  puissance 14.0  écart +3.0
+    Détrousseur gobelin    coût 2  puissance 7.8  écart +2.8
+    Rat des tranchées      coût 1  puissance 5.0  écart +2.0
+    Saccageur              coût 2  puissance 13.3  écart +8.3
+    Sorcière des marais    coût 2  puissance 7.5  écart +2.5
+    Porte-crâne            coût 2  puissance 8.0  écart +3.0
+    Éclaireur loup         coût 2  puissance 7.0  écart +2.0
+    Chaman de sang         coût 2  puissance 8.0  écart +3.0
+    Guerrier des os        coût 3  puissance 9.3  écart +2.3
+    Chevaucheur de sanglier coût 3  puissance 9.5  écart +2.5
+    Brute cuirassée        coût 3  puissance 9.5  écart +2.5
+    Chef de clan           coût 4  puissance 11.5  écart +2.5
+    Géant des collines     coût 4  puissance 11.5  écart +2.5
+    Alpha de la meute      coût 4  puissance 16.5  écart +7.5
+    Mammouth de guerre     coût 5  puissance 15.0  écart +4.0
+    Berserker ancien       coût 5  puissance 18.0  écart +7.0
+    Wyrm des cendres       coût 5  puissance 14.0  écart +3.0
+    Gorr, roi des Orcs     coût 6  puissance 16.0  écart +3.0
+    Grand-mère Os          coût 6  puissance 11.0  écart -2.0
+    Titan de fer           coût 6  puissance 16.5  écart +3.5
+    Zogga la Vipère        coût 6  puissance 15.5  écart +2.5
+    Snik, roi des chapardeurs coût 3  puissance 9.0  écart +2.0
+    Mogra Deux-Gourdins    coût 4  puissance 11.0  écart +2.0
+    Mère Bâton, la chamane coût 5  puissance 13.0  écart +2.0
+    Vashka, reine des wargs coût 5  puissance 14.0  écart +3.0
+    Borgnak Mange-Tout     coût 6  puissance 15.0  écart +2.0
+    Zarakh, chef de la Grande Horde coût 6  puissance 16.0  écart +3.0
+    Grakka, la Mâchoire d'or coût 6  puissance 15.5  écart +2.5
+    Zlik, le Gobelin cousu d'or coût 6  puissance 16.5  écart +3.5
+    Cochon de bât          coût 1  puissance 5.8  écart +2.8
+    Chameau grincheux      coût 2  puissance 7.5  écart +2.5
+    Gobelin parieur        coût 2  puissance 8.1  écart +3.1
+    Forgeronne à l'enclume coût 3  puissance 9.5  écart +2.5
+    Rhino de guerre        coût 4  puissance 12.0  écart +3.0
+    Cuirassier rouillé     coût 4  puissance 11.5  écart +2.5
+    Krull, Briseur de chaînes coût 4  puissance 11.0  écart +2.0
+    Ghazra, la Forge-d'acier coût 5  puissance 13.0  écart +2.0
+    Ogre lutteur           coût 5  puissance 14.0  écart +3.0
+    Golem de ferraille     coût 6  puissance 15.0  écart +2.0
+    Rrok, le Rhino-Tonnerre coût 6  puissance 15.0  écart +2.0
+    Gazbag, le Grand Bricoleur coût 6  puissance 15.0  écart +2.0
+    Ulgrom l'Invaincu      coût 6  puissance 15.0  écart +2.0
+    Gromm, le Mammouth des steppes coût 6  puissance 15.5  écart +2.5
+    Shaka, chamane des ancêtres coût 5  puissance 13.0  écart +2.0
+    Gorbag Cogne-Tout      coût 6  puissance 15.0  écart +2.0
+    Le Khan couronné       coût 6  puissance 16.3  écart +3.3
+squelettes: 209 cartes (168 créatures, 41 sorts) — créatures par coût 1..6 : 19 35 35 32 21 26
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Copiste du coccyx      coût 2  puissance 8.8  écart +3.8
+    Chauve-souris vampire  coût 1  puissance 5.0  écart +2.0
+    Guerrier squelette     coût 2  puissance 6.8  écart +1.8
+    Acolyte de l’ombre     coût 2  puissance 7.0  écart +2.0
+    Zombie                 coût 2  puissance 7.3  écart +2.3
+    Chevalier noir         coût 3  puissance 8.8  écart +1.8
+    Banshee                coût 3  puissance 10.0  écart +3.0
+    Ossuaire               coût 3  puissance 9.1  écart +2.1
+    Maîtresse des nuées    coût 3  puissance 10.0  écart +3.0
+    Colosse d’os           coût 4  puissance 12.9  écart +3.9
+    Faucheur               coût 4  puissance 15.0  écart +6.0
+    Chevalière spectrale   coût 4  puissance 14.0  écart +5.0
+    Chevalier de la mort   coût 5  puissance 14.1  écart +3.1
+    Abomination            coût 5  puissance 13.0  écart +2.0
+    Le Roi squelette       coût 6  puissance 16.0  écart +3.0
+    Titan des ossuaires    coût 6  puissance 22.4  écart +9.4
+    Rat crevé              coût 1  puissance 6.7  écart +3.7
+    Main rampante          coût 1  puissance 6.0  écart +3.0
+    Porte-cierge noir      coût 1  puissance 5.0  écart +2.0
+    Feu fatuel             coût 1  puissance 6.0  écart +3.0
+    Lancier d’os           coût 2  puissance 6.8  écart +1.8
+    Croque-mort            coût 2  puissance 6.6  écart +1.6
+    Archer maudit          coût 2  puissance 7.5  écart +2.5
+    Chien squelette        coût 2  puissance 7.0  écart +2.0
+    Garde de la crypte     coût 3  puissance 12.3  écart +5.3
+    Vampire noble          coût 3  puissance 9.0  écart +2.0
+    Cavalier spectral      coût 3  puissance 9.5  écart +2.5
+    Prêtre des morts       coût 3  puissance 9.5  écart +2.5
+    Baron vampire          coût 4  puissance 17.0  écart +8.0
+    Golem de chair         coût 4  puissance 12.0  écart +3.0
+    Bourreau squelette     coût 4  puissance 15.8  écart +6.8
+    Oracle des ombres      coût 4  puissance 11.5  écart +2.5
+    Cavalerie des morts    coût 5  puissance 17.0  écart +6.0
+    Reine vampire          coût 5  puissance 19.0  écart +8.0
+    Le Comte Sanguin       coût 6  puissance 24.5  écart +11.5
+    Gardien des portes     coût 6  puissance 15.5  écart +2.5
+    Esprit des anciens rois coût 6  puissance 16.5  écart +3.5
+    Nécropole vivante      coût 6  puissance 21.5  écart +8.5
+    Madame Os, couturière  coût 3  puissance 9.0  écart +2.0
+    Gaspard, fantôme du grenier coût 4  puissance 11.6  écart +2.6
+    Velvetine, duchesse vampire coût 5  puissance 13.0  écart +2.0
+    Midas, les Os d’or     coût 5  puissance 14.6  écart +3.6
+    Sire Rouille, chevalier éternel coût 6  puissance 15.9  écart +2.9
+    Morbius, marionnettiste des âmes coût 6  puissance 15.0  écart +2.0
+    Grimaldus, seigneur de l’ossuaire coût 6  puissance 15.5  écart +2.5
+    Aurélius, le Vampire d’or coût 6  puissance 16.5  écart +3.5
+    Mariachi squelette     coût 2  puissance 7.0  écart +2.0
+    Poney squelette        coût 2  puissance 7.0  écart +2.0
+    Veuve joyeuse          coût 2  puissance 6.8  écart +1.8
+    Videur du caveau       coût 3  puissance 9.0  écart +2.0
+    Vampire dentiste       coût 4  puissance 12.0  écart +3.0
+    Troll squelette        coût 4  puissance 11.3  écart +2.3
+    Doña Catrina, reine du carnaval coût 6  puissance 16.0  écart +3.0
+    Orphéon, la Trompette d’or coût 6  puissance 16.0  écart +3.0
+    Sépulcre, le Grand Comptable coût 6  puissance 15.0  écart +2.0
+    Cauchemare, jument de minuit coût 6  puissance 15.5  écart +2.5
+    Le Nécromant éternel   coût 6  puissance 15.5  écart +2.5
+    Le Pharaon d’or        coût 6  puissance 21.4  écart +8.4
+    Nosfe-TriKa            coût 6  puissance 18.0  écart +5.0
+    Le Grand Liche         coût 6  puissance 16.0  écart +3.0
+    Le Porte-Serment       coût 6  puissance 18.0  écart +5.0
+    La Liche du siège      coût 6  puissance 17.0  écart +4.0
+elfes: 207 cartes (166 créatures, 41 sorts) — créatures par coût 1..6 : 19 33 35 32 25 22
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Glaneuse de spores     coût 2  puissance 6.8  écart +1.8
+    Gardien de l’herbier   coût 5  puissance 13.0  écart +2.0
+    Fauconnière            coût 1  puissance 5.5  écart +2.5
+    Rôdeur                 coût 2  puissance 7.3  écart +2.3
+    Gardien du bosquet     coût 2  puissance 7.0  écart +2.0
+    Danseuse de lames      coût 2  puissance 11.5  écart +6.5
+    Chanteur de lune       coût 2  puissance 7.0  écart +2.0
+    Sylvain                coût 3  puissance 10.3  écart +3.3
+    Lame de lune           coût 3  puissance 9.0  écart +2.0
+    Veilleuse des cimes    coût 3  puissance 9.5  écart +2.5
+    Ancien des forêts      coût 4  puissance 11.0  écart +2.0
+    Chasseresse            coût 4  puissance 12.5  écart +3.5
+    Licorne                coût 4  puissance 13.0  écart +4.0
+    Tréant millénaire      coût 5  puissance 15.5  écart +4.5
+    Ilyra, reine des elfes coût 6  puissance 16.0  écart +3.0
+    Cœur de la forêt       coût 6  puissance 18.0  écart +5.0
+    Chouette messagère     coût 1  puissance 7.3  écart +4.3
+    Cueilleuse de baies    coût 1  puissance 6.0  écart +3.0
+    Racine griffue         coût 1  puissance 6.0  écart +3.0
+    Pisteur                coût 2  puissance 8.5  écart +3.5
+    Dryade                 coût 2  puissance 9.0  écart +4.0
+    Gardienne des clairières coût 2  puissance 7.0  écart +2.0
+    Panthère des ombres    coût 2  puissance 7.0  écart +2.0
+    Sanglier des bois      coût 2  puissance 8.3  écart +3.3
+    Sentinelle de chêne    coût 3  puissance 11.0  écart +4.0
+    Maître des bêtes       coût 3  puissance 12.0  écart +5.0
+    Chamane des fleurs     coût 3  puissance 10.0  écart +3.0
+    Lame du vent           coût 3  puissance 12.5  écart +5.5
+    Ours des montagnes     coût 3  puissance 9.8  écart +2.8
+    Flûtiste des bois      coût 3  puissance 9.0  écart +2.0
+    Cerf blanc             coût 4  puissance 13.5  écart +4.5
+    Bosquet sacré          coût 4  puissance 13.0  écart +4.0
+    Gardien millénaire     coût 5  puissance 14.5  écart +3.5
+    Cheffe de meute        coût 5  puissance 17.5  écart +6.5
+    Phénix sylvestre       coût 6  puissance 18.5  écart +5.5
+    Le Roi Cerf            coût 6  puissance 15.0  écart +2.0
+    L’Arbre-Monde          coût 6  puissance 19.5  écart +6.5
+    Vipère des fougères    coût 2  puissance 7.5  écart +2.5
+    Blaireau grincheux     coût 3  puissance 9.0  écart +2.0
+    Saule pleureur         coût 4  puissance 11.0  écart +2.0
+    Sylas, Murmureur des bêtes coût 4  puissance 11.0  écart +2.0
+    Liriel, Harpiste d’or  coût 4  puissance 11.5  écart +2.5
+    Hêtre-soldat           coût 5  puissance 13.0  écart +2.0
+    Pucelin, roi des farfadets coût 5  puissance 13.0  écart +2.0
+    Mémé Racine            coût 5  puissance 13.5  écart +2.5
+    Le Cerf-Lune           coût 5  puissance 13.5  écart +2.5
+    Solenne, Druidesse d’or coût 6  puissance 15.5  écart +2.5
+    Cèpe farceur           coût 1  puissance 5.8  écart +2.8
+    Goupil le malin        coût 2  puissance 7.0  écart +2.0
+    Marcassin fonceur      coût 2  puissance 7.0  écart +2.0
+    Licorneau              coût 3  puissance 9.0  écart +2.0
+    Élan bourru            coût 4  puissance 11.0  écart +2.0
+    Chêne-lanterne         coût 4  puissance 11.0  écart +2.0
+    Laie furibonde         coût 5  puissance 13.0  écart +2.0
+    Sylvaine, gardienne d’Éternelune coût 6  puissance 16.5  écart +3.5
+    L’Arbre-Ancien         coût 6  puissance 17.5  écart +4.5
+nains: 207 cartes (167 créatures, 40 sorts) — créatures par coût 1..6 : 21 31 37 30 23 25
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Apprenti boulier       coût 2  puissance 7.5  écart +2.5
+    Mineur                 coût 1  puissance 5.8  écart +2.8
+    Guerrier nain          coût 2  puissance 8.5  écart +3.5
+    Forgeron               coût 2  puissance 8.5  écart +3.5
+    Foreur                 coût 2  puissance 8.0  écart +3.0
+    Brasseur               coût 2  puissance 8.0  écart +3.0
+    Brise-fer              coût 3  puissance 9.0  écart +2.0
+    Prospecteur            coût 3  puissance 10.3  écart +3.3
+    Le Roi sous la Montagne coût 6  puissance 15.0  écart +2.0
+    Ancêtre de pierre      coût 6  puissance 15.5  écart +2.5
+    Lanternier             coût 1  puissance 7.5  écart +4.5
+    Jeune hache            coût 1  puissance 9.0  écart +6.0
+    Fondeur                coût 2  puissance 7.5  écart +2.5
+    Pousse-wagon           coût 2  puissance 7.0  écart +2.0
+    Tunnelier              coût 2  puissance 7.3  écart +2.3
+    Vétéran têtu           coût 3  puissance 10.0  écart +3.0
+    Garde de fer           coût 3  puissance 9.0  écart +2.0
+    Bijoutier              coût 3  puissance 10.5  écart +3.5
+    Tueur de trolls        coût 3  puissance 14.5  écart +7.5
+    Canon lourd            coût 4  puissance 11.5  écart +2.5
+    Golem de fer           coût 5  puissance 14.5  écart +3.5
+    Colosse de granit      coût 6  puissance 15.5  écart +2.5
+    Le Roi des runes       coût 6  puissance 9.0  écart -4.0
+    Tête-dure              coût 1  puissance 5.5  écart +2.5
+    Barbe-Tressée          coût 2  puissance 7.0  écart +2.0
+    Père Pinte, l’aubergiste coût 3  puissance 10.0  écart +3.0
+    Barbe-Grise            coût 4  puissance 11.0  écart +2.0
+    Ottmar, Roi des arbalètes coût 4  puissance 11.5  écart +2.5
+    Double canon           coût 5  puissance 13.0  écart +2.0
+    Brokk Barbe-de-Cuivre  coût 5  puissance 14.0  écart +3.0
+    Gondebald, le Grand Orfèvre coût 5  puissance 14.5  écart +3.5
+    La Forteresse ambulante coût 6  puissance 15.5  écart +2.5
+    Valdor, Roi des Profondeurs coût 6  puissance 16.0  écart +3.0
+    Le Grand Foreur        coût 6  puissance 15.5  écart +2.5
+    Ragnard Barbe-d’Or     coût 6  puissance 16.5  écart +3.5
+    Vengeur endeuillé      coût 2  puissance 7.3  écart +2.3
+    Pilote d’essai         coût 2  puissance 7.0  écart +2.0
+    Scaphandrier des galeries coût 3  puissance 9.5  écart +2.5
+    Banquier du clan       coût 4  puissance 11.5  écart +2.5
+    Maître Cliquetis, le Grand Horloger coût 6  puissance 15.5  écart +2.5
+    Gardien du coffre-fort coût 6  puissance 15.0  écart +2.0
+    Ignar, la Forge vivante coût 6  puissance 18.0  écart +5.0
+    Le Roi des trésors     coût 6  puissance 18.0  écart +5.0
+    Le Colosse des runes   coût 6  puissance 15.5  écart +2.5
+    Le Marteau des profondeurs coût 6  puissance 16.5  écart +3.5
+demons: 207 cartes (167 créatures, 40 sorts) — créatures par coût 1..6 : 21 32 34 31 22 27
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Coursier au tampon     coût 2  puissance 7.5  écart +2.5
+    Larve de feu           coût 1  puissance 5.4  écart +2.4
+    Chien des enfers       coût 1  puissance 5.0  écart +2.0
+    Démon mineur           coût 2  puissance 8.0  écart +3.0
+    Molosse                coût 2  puissance 7.0  écart +2.0
+    Succube                coût 2  puissance 8.5  écart +3.5
+    Démon cornu            coût 3  puissance 9.5  écart +2.5
+    Écorcheur              coût 3  puissance 9.5  écart +2.5
+    Démon des fosses       coût 4  puissance 13.0  écart +4.0
+    Cerbère                coût 4  puissance 11.0  écart +2.0
+    Gargouille             coût 4  puissance 15.5  écart +6.5
+    Colosse de soufre      coût 5  puissance 13.0  écart +2.0
+    Le Seigneur des abîmes coût 6  puissance 15.0  écart +2.0
+    Titan de lave          coût 6  puissance 15.3  écart +2.3
+    Espion ailé            coût 1  puissance 5.8  écart +2.8
+    Brute infernale        coût 2  puissance 7.5  écart +2.5
+    Enragé des abîmes      coût 2  puissance 11.5  écart +6.5
+    Harpie                 coût 2  puissance 7.0  écart +2.0
+    Tourmenteur            coût 3  puissance 9.0  écart +2.0
+    Golem de magma         coût 3  puissance 10.8  écart +3.8
+    Chasseur d’âmes        coût 3  puissance 9.3  écart +2.3
+    Cauchemar              coût 3  puissance 10.5  écart +3.5
+    Garde de lave          coût 3  puissance 9.5  écart +2.5
+    Éventreur              coût 4  puissance 15.5  écart +6.5
+    Faucheur infernal      coût 4  puissance 11.5  écart +2.5
+    Seigneur des flammes   coût 5  puissance 14.8  écart +3.8
+    Le Prince des ténèbres coût 6  puissance 15.0  écart +2.0
+    Malva, grande sorcière coût 6  puissance 9.0  écart -4.0
+    Molosse baveux         coût 3  puissance 8.9  écart +1.9
+    Videur infernal        coût 3  puissance 9.0  écart +2.0
+    Gueule de l’enfer      coût 4  puissance 11.0  écart +2.0
+    Kerbi, chiot de Cerbère coût 4  puissance 11.0  écart +2.0
+    Zagzag, roi des diablotins coût 4  puissance 11.4  écart +2.4
+    Méphisto, marchand d’âmes coût 5  puissance 13.0  écart +2.0
+    Asmodée, prince des pactes coût 5  puissance 14.5  écart +3.5
+    Le Léviathan de lave   coût 6  puissance 15.5  écart +2.5
+    Vortigern, l’Ouvreur de portails coût 6  puissance 15.5  écart +2.5
+    Lucifuge, l’Étoile déchue coût 6  puissance 15.5  écart +2.5
+    Démoniste stagiaire    coût 1  puissance 5.0  écart +2.0
+    Guichetier des enfers  coût 2  puissance 7.0  écart +2.0
+    Rôtisseur des enfers   coût 4  puissance 11.3  écart +2.3
+    Bélial, Grand Gratte-papier coût 4  puissance 12.0  écart +3.0
+    Hydre de magma         coût 5  puissance 13.0  écart +2.0
+    Belzébuth, Seigneur des mouches coût 5  puissance 13.0  écart +2.0
+    Colosse de cendres     coût 6  puissance 16.0  écart +3.0
+    Pazuzu, Vent de minuit coût 6  puissance 15.0  écart +2.0
+    Abaddon, Maître des feux d'artifice coût 6  puissance 15.0  écart +2.0
+    Moloch, le Brasier affamé coût 6  puissance 15.5  écart +2.5
+    Satanas, le Grand Directeur coût 6  puissance 16.5  écart +3.5
+    Baal, dévoreur de mondes coût 6  puissance 17.0  écart +4.0
+    Nyx, mère des cauchemars coût 5  puissance 13.0  écart +2.0
+    Mammon, démon de l’or  coût 6  puissance 16.0  écart +3.0
+    Le Porte-Couronne      coût 6  puissance 16.1  écart +3.1
+    Le Rejeton des abîmes  coût 6  puissance 18.0  écart +5.0
+fees: 206 cartes (166 créatures, 40 sorts) — créatures par coût 1..6 : 22 36 38 30 23 17
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Troqueuse de miettes   coût 2  puissance 8.8  écart +3.8
+    Farfadet ronchon       coût 1  puissance 5.0  écart +2.0
+    Pixie endormie         coût 1  puissance 1.3  écart -1.8
+    Abeille piqueuse       coût 1  puissance 5.0  écart +2.0
+    Korrigan               coût 2  puissance 7.5  écart +2.5
+    Fée guérisseuse        coût 2  puissance 8.0  écart +3.0
+    Lutin grincheux        coût 2  puissance 7.5  écart +2.5
+    Chrysalide             coût 2  puissance 7.0  écart +2.0
+    Fée de cristal         coût 3  puissance 10.0  écart +3.0
+    Pixie ivre             coût 3  puissance 3.5  écart -3.5
+    Vieille fée            coût 3  puissance 10.0  écart +3.0
+    Clochette, porte-bonheur coût 3  puissance 9.0  écart +2.0
+    Papillon hypnotique    coût 4  puissance 6.5  écart -2.5
+    Sorcière aux lutins    coût 4  puissance 11.0  écart +2.0
+    Reine des champignons  coût 4  puissance 11.0  écart +2.0
+    Korrigan ancien        coût 4  puissance 6.5  écart -2.5
+    Fée vengeresse         coût 4  puissance 7.0  écart -2.0
+    Sorcier lutin          coût 5  puissance 13.0  écart +2.0
+    Fée des cauchemars     coût 5  puissance 8.5  écart -2.5
+    La Reine des papillons coût 5  puissance 13.0  écart +2.0
+    Grand-duc des brumes   coût 5  puissance 13.0  écart +2.0
+    Chef de bande          coût 5  puissance 13.0  écart +2.0
+    Dame blanche           coût 5  puissance 8.0  écart -3.0
+    La Reine des abeilles  coût 5  puissance 14.0  écart +3.0
+    La Reine de la Clairière coût 6  puissance 11.0  écart -2.0
+    La Mère des champignons coût 6  puissance 17.0  écart +4.0
+    La Licorne astrale     coût 6  puissance 18.5  écart +5.5
+    La Dame du lac         coût 6  puissance 21.5  écart +8.5
+    Dame des saisons       coût 6  puissance 18.0  écart +5.0
+    Dragon des lucioles    coût 6  puissance 16.0  écart +3.0
+    Ver luisant            coût 1  puissance 5.3  écart +2.3
+    Guêpe teigneuse        coût 2  puissance 7.5  écart +2.5
+    Bourdon pataud         coût 2  puissance 7.0  écart +2.0
+    Grillon crieur de foire coût 3  puissance 9.0  écart +2.0
+    Mante religieuse       coût 4  puissance 11.5  écart +2.5
+    Le Vieux Bolet, doyen des champignons coût 6  puissance 15.1  écart +2.1
+    Séléna, la fée des marées de lune coût 6  puissance 15.0  écart +2.0
+    La Couronne mortelle   coût 6  puissance 16.5  écart +3.5
+sauriens: 211 cartes (170 créatures, 41 sorts) — créatures par coût 1..6 : 23 38 37 30 23 19
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Têtard facteur         coût 2  puissance 8.8  écart +3.8
+    Caméléon porte-papier  coût 2  puissance 6.8  écart +1.8
+    Sage aux nénuphars     coût 5  puissance 13.0  écart +2.0
+    Grenouillette venimeuse coût 1  puissance 5.0  écart +2.0
+    Salamandreau           coût 1  puissance 5.0  écart +2.0
+    Iguanon somnolent      coût 1  puissance 5.0  écart +2.0
+    Lézard frileux         coût 1  puissance 5.0  écart +2.0
+    Grenouille à dards     coût 2  puissance 8.0  écart +3.0
+    Tortue cuirassée       coût 2  puissance 7.5  écart +2.5
+    Dormeur du marais      coût 2  puissance 7.3  écart +2.3
+    Caméléon embusqué      coût 2  puissance 7.5  écart +2.5
+    Salamandre dorée       coût 2  puissance 7.0  écart +2.0
+    Chaman de la boue      coût 2  puissance 9.0  écart +4.0
+    Gardien du nénuphar    coût 2  puissance 7.5  écart +2.5
+    Sentinelle écaillée    coût 2  puissance 7.0  écart +2.0
+    Pondeuse du marais     coût 2  puissance 7.0  écart +2.0
+    Apothicaire des vases  coût 2  puissance 7.5  écart +2.5
+    Lézard de sieste       coût 2  puissance 8.0  écart +3.0
+    Serpent des roseaux    coût 2  puissance 7.0  écart +2.0
+    Vieil écailleux        coût 2  puissance 7.3  écart +2.3
+    Batracien-tambour      coût 2  puissance 7.0  écart +2.0
+    Croco somnolent        coût 2  puissance 7.3  écart +2.3
+    Chasseur du matin      coût 2  puissance 7.0  écart +2.0
+    Œuf sacré              coût 2  puissance 8.6  écart +3.6
+    Grenouille toxique     coût 3  puissance 9.0  écart +2.0
+    Chaman du couchant     coût 3  puissance 11.0  écart +4.0
+    Lézard cuirassé        coût 3  puissance 9.0  écart +2.0
+    Dormeur géant          coût 3  puissance 10.3  écart +3.3
+    Tortue ancienne        coût 3  puissance 9.5  écart +2.5
+    Mère pondeuse          coût 3  puissance 10.0  écart +3.0
+    Iguane des rochers     coût 3  puissance 8.8  écart +1.8
+    Vipère d'eau           coût 3  puissance 9.5  écart +2.5
+    Apothicaire écailleux  coût 3  puissance 13.5  écart +6.5
+    Rôdeur de vase         coût 3  puissance 8.8  écart +1.8
+    Couveur d'œufs         coût 3  puissance 9.0  écart +2.0
+    Tisseuse de brume      coût 3  puissance 9.0  écart +2.0
+    Crapaud géant          coût 3  puissance 9.3  écart +2.3
+    Chaman de la pluie     coût 3  puissance 10.5  écart +3.5
+    Lézard du soleil       coût 3  puissance 9.0  écart +2.0
+    Dresseur de grenouilles coût 3  puissance 11.0  écart +4.0
+    Gardien de la carapace coût 4  puissance 11.5  écart +2.5
+    Cracheur de venin      coût 4  puissance 11.0  écart +2.0
+    Chaman du marais       coût 4  puissance 13.0  écart +4.0
+    Basilic des roseaux    coût 4  puissance 12.0  écart +3.0
+    Colosse assoupi        coût 4  puissance 12.5  écart +3.5
+    Serpent géant          coût 4  puissance 13.0  écart +4.0
+    Caméléon maître        coût 4  puissance 12.0  écart +3.0
+    Lézard au grand bouclier coût 4  puissance 12.5  écart +3.5
+    Salamandre royale      coût 4  puissance 12.0  écart +3.0
+    Mère croco             coût 4  puissance 13.0  écart +4.0
+    Rôdeur des brumes      coût 4  puissance 11.0  écart +2.0
+    Apothicaire en chef    coût 4  puissance 20.5  écart +11.5
+    Chef de guerre saurien coût 4  puissance 11.0  écart +2.0
+    Géant lent             coût 4  puissance 11.8  écart +2.8
+    Grenouille reine       coût 4  puissance 18.0  écart +9.0
+    Lézard de la tempête   coût 4  puissance 11.0  écart +2.0
+    Vieux sage saurien     coût 4  puissance 15.0  écart +6.0
+    Roi des moustiques     coût 4  puissance 12.0  écart +3.0
+    Tortue guerrière       coût 5  puissance 13.5  écart +2.5
+    Cracheur royal         coût 5  puissance 13.0  écart +2.0
+    Grand chaman           coût 5  puissance 20.0  écart +9.0
+    Hydre du marais        coût 5  puissance 16.5  écart +5.5
+    Gardien du nid         coût 5  puissance 16.5  écart +5.5
+    Basilic vert           coût 5  puissance 16.0  écart +5.0
+    Géant du marécage      coût 5  puissance 14.8  écart +3.8
+    Lézard de l'aube       coût 5  puissance 14.5  écart +3.5
+    Serpent cracheur       coût 5  puissance 14.0  écart +3.0
+    Croco ancien           coût 5  puissance 14.0  écart +3.0
+    Maître des poisons     coût 5  puissance 16.0  écart +5.0
+    Capitaine des marais   coût 5  puissance 13.5  écart +2.5
+    Sentinelle du lac      coût 5  puissance 16.0  écart +5.0
+    Mamie croco            coût 5  puissance 22.5  écart +11.5
+    Ancien endormi         coût 5  puissance 15.5  écart +4.5
+    Crocodile-roi          coût 6  puissance 17.0  écart +4.0
+    Tortue-monument        coût 6  puissance 16.5  écart +3.5
+    Chamane ancestral      coût 6  puissance 19.0  écart +6.0
+    Titan endormi          coût 6  puissance 17.8  écart +4.8
+    Hydre venimeuse        coût 6  puissance 19.5  écart +6.5
+    Le Roi du Marécage     coût 6  puissance 21.0  écart +8.0
+    Anaya, la Grande Tortue coût 6  puissance 25.0  écart +12.0
+    Kuxa, Chamane du Soleil coût 6  puissance 25.0  écart +12.0
+    Le Basilic doré        coût 6  puissance 23.0  écart +10.0
+    Le Caïman ancestral    coût 6  puissance 17.3  écart +4.3
+    L'Hydre de brume       coût 6  puissance 25.0  écart +12.0
+    Ixara, Reine de la Mue coût 6  puissance 26.5  écart +13.5
+    Grenouille à cymbales  coût 1  puissance 5.0  écart +2.0
+    Petit sarbacanier      coût 1  puissance 5.5  écart +2.5
+    Bébé tortue            coût 1  puissance 5.5  écart +2.5
+    Caméléon farceur       coût 2  puissance 7.0  écart +2.0
+    Couveuse distraite     coût 2  puissance 7.0  écart +2.0
+    Tortue des vases       coût 2  puissance 8.5  écart +3.5
+    Ronfleur des berges    coût 2  puissance 7.8  écart +2.8
+    Pêcheur au harpon      coût 3  puissance 10.5  écart +3.5
+    Croco nourrice         coût 3  puissance 8.6  écart +1.6
+    Ronfleuse du bayou     coût 3  puissance 8.8  écart +1.8
+    Mama Gloups, reine des têtards coût 3  puissance 10.5  écart +3.5
+    Alligator videur       coût 4  puissance 13.0  écart +4.0
+    Cracheur à deux gosiers coût 4  puissance 12.5  écart +3.5
+    Sorcière de la tourbe  coût 4  puissance 12.0  écart +3.0
+    Tortue à tambour       coût 4  puissance 11.0  écart +2.0
+    Lézard-lanterne        coût 4  puissance 11.0  écart +2.0
+    Croco en bouée         coût 4  puissance 11.0  écart +2.0
+    Matrone des nids       coût 4  puissance 15.0  écart +6.0
+    Zazou, le Caméléon fantôme coût 4  puissance 13.0  écart +4.0
+    Caïman passeur         coût 5  puissance 15.5  écart +4.5
+    Cracheur en pluie      coût 5  puissance 14.5  écart +3.5
+    Tortue-îlot            coût 5  puissance 14.5  écart +3.5
+    Varan lutteur          coût 5  puissance 14.0  écart +3.0
+    Bouldo, l'Ermite des tourbières coût 5  puissance 18.5  écart +7.5
+    Mégadile               coût 6  puissance 14.8  écart +1.8
+    Tlaloka, Mère des Pluies coût 6  puissance 23.5  écart +10.5
+    Gromph, le Crapaud-Montagne coût 6  puissance 24.0  écart +11.0
+    Ombok, le Dieu-Crocodile coût 6  puissance 24.5  écart +11.5
+    Le Grand Croc          coût 6  puissance 15.0  écart +2.0
+    Le Léviathan           coût 6  puissance 15.0  écart +2.0
+    Le Cœur de Tzalok      coût 6  puissance 19.0  écart +6.0
+pirates: 206 cartes (166 créatures, 40 sorts) — créatures par coût 1..6 : 22 36 37 28 24 19
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Mousse à la boussole   coût 2  puissance 6.8  écart +1.8
+    Cartographe des épaves coût 5  puissance 13.0  écart +2.0
+    Baril de rhum          coût 1  puissance 4.8  écart +1.8
+    Fier-à-bras            coût 2  puissance 8.0  écart +3.0
+    Matelot spectral       coût 2  puissance 2.8  écart -2.3
+    Quartier-maître        coût 3  puissance 9.0  écart +2.0
+    Maître-queux           coût 3  puissance 9.0  écart +2.0
+    Matelot de l'équipage  coût 3  puissance 9.5  écart +2.5
+    Capitaine des mousses  coût 3  puissance 9.0  écart +2.0
+    Anne la Rouge          coût 3  puissance 12.0  écart +5.0
+    Flibustier vétéran     coût 4  puissance 11.0  écart +2.0
+    Canonnier de la grand-cale coût 4  puissance 12.5  écart +3.5
+    Chef d'abordage        coût 4  puissance 12.0  écart +3.0
+    Pilleur de la Couronne coût 4  puissance 14.0  écart +5.0
+    Charpentier de marine  coût 4  puissance 12.0  écart +3.0
+    Vigie du Vautour       coût 4  puissance 12.5  écart +3.5
+    Capitaine de flotte    coût 4  puissance 13.0  écart +4.0
+    Boucanier géant        coût 4  puissance 11.0  écart +2.0
+    Maître canonnier       coût 4  puissance 13.0  écart +4.0
+    Équipage au complet    coût 4  puissance 15.5  écart +6.5
+    Maître-cuistot         coût 4  puissance 12.0  écart +3.0
+    Mutin                  coût 4  puissance 11.5  écart +2.5
+    Marin pillard          coût 4  puissance 12.0  écart +3.0
+    Duelliste du capitaine coût 4  puissance 11.0  écart +2.0
+    Perroquet vengeur      coût 4  puissance 13.1  écart +4.1
+    Corsaire du roi        coût 4  puissance 11.5  écart +2.5
+    Rhumier fou            coût 4  puissance 13.5  écart +4.5
+    Capitaine corsaire     coût 5  puissance 14.5  écart +3.5
+    Canonnier géant        coût 5  puissance 17.0  écart +6.0
+    Mousquetaire légendaire coût 5  puissance 14.5  écart +3.5
+    Sirène des tempêtes    coût 5  puissance 14.0  écart +3.0
+    Équipage fantôme       coût 5  puissance 8.8  écart -2.3
+    Maître pillard         coût 5  puissance 14.5  écart +3.5
+    Bosco en chef          coût 5  puissance 15.0  écart +4.0
+    Cogneur du pont        coût 5  puissance 13.0  écart +2.0
+    Meneur des mutins      coût 5  puissance 15.5  écart +4.5
+    Calmar de compagnie    coût 5  puissance 13.0  écart +2.0
+    Maître d'abordage      coût 5  puissance 14.0  écart +3.0
+    Trésorier de la flotte coût 5  puissance 15.0  écart +4.0
+    Lieutenant de la flotte coût 5  puissance 15.5  écart +4.5
+    Pirate de sang royal   coût 5  puissance 15.0  écart +4.0
+    Canonnier spectral     coût 5  puissance 9.3  écart -1.8
+    Sirène des abysses     coût 5  puissance 16.5  écart +5.5
+    Roi des flibustiers    coût 5  puissance 13.5  écart +2.5
+    Amiral des flibustiers coût 6  puissance 18.5  écart +5.5
+    Roi des canonniers     coût 6  puissance 20.0  écart +7.0
+    Sirène royale          coût 6  puissance 19.5  écart +6.5
+    Capitaine de légende   coût 6  puissance 19.5  écart +6.5
+    Abordeur du Cœur       coût 6  puissance 17.5  écart +4.5
+    Grand pillard          coût 6  puissance 18.0  écart +5.0
+    Bosco général          coût 6  puissance 18.0  écart +5.0
+    Colosse des mers       coût 6  puissance 15.0  écart +2.0
+    Le Galion maudit       coût 6  puissance 11.0  écart -2.0
+    Roi des chasseurs de trésors coût 6  puissance 20.0  écart +7.0
+    Perroquet géant        coût 6  puissance 22.5  écart +9.5
+    Corsaire maudit        coût 6  puissance 15.5  écart +2.5
+    Requin apprivoisé      coût 2  puissance 8.0  écart +3.0
+    Sirène des lagons      coût 2  puissance 8.0  écart +3.0
+    Plongeuse d'épaves     coût 3  puissance 8.8  écart +1.8
+    Chanteur de shanties   coût 3  puissance 9.5  écart +2.5
+    Perle, la sirène pickpocket coût 3  puissance 9.0  écart +2.0
+    Tenancier de Tortuga   coût 4  puissance 11.0  écart +2.0
+    Murène des récifs      coût 4  puissance 11.5  écart +2.5
+    Écumeur des brumes     coût 4  puissance 11.0  écart +2.0
+    Perceur de coffres     coût 4  puissance 12.0  écart +3.0
+    Bombardier de la baie  coût 4  puissance 13.0  écart +4.0
+    Sirène des épaves      coût 4  puissance 11.0  écart +2.0
+    Jojo, le Singe-Capitaine coût 4  puissance 12.0  écart +3.0
+    Mama Rhum, reine de Tortuga coût 5  puissance 15.0  écart +4.0
+    Tortue-île             coût 5  puissance 15.0  écart +4.0
+    Maître artificier      coût 5  puissance 14.0  écart +3.0
+    Parrain de la contrebande coût 5  puissance 14.5  écart +3.5
+    Baleinier              coût 5  puissance 14.5  écart +3.5
+    Coffre du mort         coût 5  puissance 13.5  écart +2.5
+    Grand-Mère Kraken      coût 6  puissance 18.0  écart +5.0
+    Capitaine Doublon      coût 6  puissance 18.5  écart +5.5
+    Galion de contrebande  coût 6  puissance 17.3  écart +4.3
+    Taverne flottante      coût 6  puissance 17.0  écart +4.0
+    Bartholomé Grand-Chapeau, terreur des mers coût 6  puissance 18.5  écart +5.5
+    Le Fend-Marée          coût 6  puissance 16.5  écart +3.5
+dragons: 207 cartes (167 créatures, 40 sorts) — créatures par coût 1..6 : 22 36 37 29 24 19
+  écarts de barème (puissance - (2c+1)) hors de ±1.5 :
+    Kobold d’inventaire    coût 2  puissance 7.5  écart +2.5
+    Kobold pyromane        coût 1  puissance 5.6  écart +2.6
+    Kobold empoisonneur    coût 1  puissance 5.0  écart +2.0
+    Kobold solitaire       coût 1  puissance 5.0  écart +2.0
+    Œuf de dragon          coût 2  puissance 6.6  écart +1.6
+    Drakeau solitaire      coût 2  puissance 8.0  écart +3.0
+    Œuf doré               coût 2  puissance 7.8  écart +2.8
+    Wyverne venimeuse      coût 2  puissance 7.0  écart +2.0
+    Jeune drake            coût 2  puissance 7.0  écart +2.0
+    Pipo le Malin          coût 2  puissance 9.8  écart +4.8
+    Dragonnet écarlate     coût 3  puissance 9.0  écart +2.0
+    Œuf géant              coût 3  puissance 8.6  écart +1.6
+    Kobold démolisseur     coût 3  puissance 8.8  écart +1.8
+    Wyverne vipérine       coût 3  puissance 9.0  écart +2.0
+    Drake solitaire        coût 3  puissance 10.0  écart +3.0
+    Kobold trésorier       coût 3  puissance 9.8  écart +2.8
+    Kobold infiltré        coût 3  puissance 10.5  écart +3.5
+    Dragon de cendre       coût 3  puissance 10.0  écart +3.0
+    Dragonne farouche      coût 3  puissance 10.0  écart +3.0
+    Coffre piégé           coût 3  puissance 9.3  écart +2.3
+    Dragon émeraude        coût 3  puissance 9.5  écart +2.5
+    Œuf ancestral          coût 3  puissance 18.7  écart +11.7
+    Drake des cendres      coût 4  puissance 11.0  écart +2.0
+    Œuf doré géant         coût 4  puissance 14.2  écart +5.2
+    Drake alpha            coût 4  puissance 13.5  écart +4.5
+    Roi de la mine         coût 4  puissance 11.0  écart +2.0
+    Dragon émeraude ancien coût 4  puissance 12.0  écart +3.0
+    Dragon de bronze       coût 4  puissance 11.5  écart +2.5
+    Ysmène, Chevaucheuse de braise coût 4  puissance 11.5  écart +2.5
+    Wyverne ancienne       coût 4  puissance 11.5  écart +2.5
+    Drake incandescent     coût 4  puissance 11.0  écart +2.0
+    Dragonne mère          coût 4  puissance 13.0  écart +4.0
+    Dragon écarlate        coût 5  puissance 13.0  écart +2.0
+    Wyverne reine          coût 5  puissance 13.0  écart +2.0
+    Vieux dragon solitaire coût 5  puissance 19.0  écart +8.0
+    Dragon de cristal      coût 5  puissance 13.0  écart +2.0
+    Mère des dragons       coût 5  puissance 19.0  écart +8.0
+    Dragon du trésor       coût 5  puissance 16.0  écart +5.0
+    Chevaucheur de dragon  coût 5  puissance 13.5  écart +2.5
+    Drake colossal         coût 5  puissance 13.5  écart +2.5
+    Dragon de foudre       coût 5  puissance 13.0  écart +2.0
+    Dragon à deux têtes    coût 5  puissance 13.5  écart +2.5
+    Maître des dragonniers coût 5  puissance 15.5  écart +4.5
+    Roi des kobolds        coût 5  puissance 16.0  écart +5.0
+    Dragon gardien         coût 5  puissance 13.5  écart +2.5
+    Dragon du volcan       coût 5  puissance 18.0  écart +7.0
+    Dragon noir ancestral  coût 6  puissance 17.0  écart +4.0
+    Dragon à l’auréole     coût 6  puissance 21.0  écart +8.0
+    Reine des dragons      coût 6  puissance 24.0  écart +11.0
+    Drake de lave          coût 6  puissance 15.0  écart +2.0
+    Dragon de tempête      coût 6  puissance 10.3  écart -2.8
+    Dragon du trésor antique coût 6  puissance 18.0  écart +5.0
+    Colosse d'écailles     coût 6  puissance 16.5  écart +3.5
+    Dragon primordial      coût 6  puissance 19.0  écart +6.0
+    Seigneur kobold        coût 6  puissance 18.0  écart +5.0
+    Dragon du crépuscule   coût 6  puissance 17.5  écart +4.5
+    Kobold prêteur sur gages coût 2  puissance 7.8  écart +2.8
+    Œuf de wyverne         coût 2  puissance 6.9  écart +1.9
+    Drakeau de givre       coût 2  puissance 7.0  écart +2.0
+    Dragonnière messagère  coût 2  puissance 7.0  écart +2.0
+    Wyverne sauvage        coût 2  puissance 8.0  écart +3.0
+    Coffre bavard          coût 2  puissance 6.8  écart +1.8
+    Dragon avare           coût 3  puissance 9.5  écart +2.5
+    Dragon ermite          coût 3  puissance 10.0  écart +3.0
+    Kobold goûteur         coût 3  puissance 9.5  écart +2.5
+    Zigouille, prince des cambrioleurs coût 3  puissance 13.3  écart +6.3
+    Wyverne couveuse       coût 4  puissance 11.9  écart +2.9
+    Dragon des glaciers    coût 4  puissance 12.0  écart +3.0
+    Dragon bougon          coût 4  puissance 12.0  écart +3.0
+    Dragon-pie             coût 4  puissance 12.0  écart +3.0
+    Dragon d'acide         coût 5  puissance 15.0  écart +4.0
+    Cheffe d'escadrille    coût 5  puissance 16.0  écart +5.0
+    Dragon collectionneur  coût 5  puissance 16.0  écart +5.0
+    Sélène, Lance-Comète   coût 5  puissance 16.5  écart +5.5
+    Pactole, le Dragon-Banquier coût 6  puissance 20.0  écart +7.0
+    Vermifax, l'Ermite du pic coût 6  puissance 20.0  écart +7.0
+    Grand-mère Coquille    coût 6  puissance 18.0  écart +5.0
+    Tricéphale, le Dragon aux trois souffles coût 6  puissance 19.0  écart +6.0
+    Le Wyrm des origines   coût 6  puissance 15.5  écart +2.5
+    Zyrathiel l’Ancestral  coût 6  puissance 15.5  écart +2.5
+    La Première éclosion   coût 6  puissance 16.8  écart +3.8
+OK
+
+exec
+/bin/bash -lc 'node build-web.mjs' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 1881ms:
+dist/index.html : 2628 Ko (Phaser)
+dist/admin.html : 467 Ko (admin)
+dist/art : 3238 images, 187024 Ko
+dist/art/m : 2212 illustrations téléphone (0 refaites), 96145 Ko
+dist/regles.html : 27 Ko (règles)
+dist/regles-en.html : 26 Ko (règles)
+dist/art/son : 136 sons, 84066 Ko
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+p='src/game/story-dragons.ts'
+s=open(p).read().replace('I know its price. My crew will die to defend it.','I know its price. My crew will defend it.')
+open(p,'w').write(s)
+PY
+cat >> art/prompts/recits-epiques-compte-rendu.md <<'EOF'
+
+## Histoire des Dragons — le Dernier Œuf (réécriture complète)
+
+La quête oppose la survie des derniers dragons à celle des nains privés de feu.
+Les pirates demeurent des adversaires dangereux ; Durgan et Brunnar défendent leur peuple au prix de choix cruels.
+La paix finale repose sur une dette et une obligation renouvelée chaque hiver, tandis que les morts demeurent.
+La trame, les scènes et les personnages sont conservés ; les versions anglaises suivent les mêmes intentions.
+
+- Avant : « Ce qui est rare coûte cher. » → Après : « Je connais son prix. Mes hommes le défendront. »
+- Avant : « Un dragon qui nage, ça ne fait plus peur à personne. » → Après : « Quand il tombera, la mer achèvera notre ouvrage. »
+- Avant : « Personne ne le croit, mais Braise le laisse dire. » → Après : « Leurs morts ne verront pas la paix conclue autour de cet enfant. »
+
+70 chaînes réécrites sur 106 chaînes relues (français et anglais comptés séparément).
+EOF
+find dist -maxdepth 1 -name '_*' -exec rm -rf -- {} +
+git status --short" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+ M .gitignore
+ M CAMPAGNES-FACTIONS.md
+ M art/decor/chap_na_brunhilde_1.png
+ M art/decor/chap_na_durgan_2.png
+ M art/decor/chap_na_helga_1.png
+ M art/decor/couv_hist_humains_vignette.png
+ M art/decor/couv_hist_nains.png
+ M art/decor/couv_hist_nains_vignette.png
+ M art/decor/eveil_na_brunhilde.png
+ M art/decor/eveil_na_helga.png
+ M art/decor/hist_elfes_epilogue.png
+ M art/decor/hist_humains_epilogue.png
+ M art/decor/hist_humains_intro1.png
+ M art/decor/hist_humains_intro2.png
+ M art/decor/hist_humains_intro3.png
+ M art/decor/hist_humains_scene1.png
+ M art/decor/hist_humains_scene2.png
+ M art/decor/hist_humains_scene3.png
+ M art/decor/hist_humains_scene4.png
+ M art/decor/hist_nains_epilogue.png
+ M art/decor/hist_nains_intro1.png
+ M art/decor/hist_nains_intro2.png
+ M art/decor/hist_nains_intro3.png
+ M art/decor/hist_nains_scene1.png
+ M art/decor/hist_nains_scene2.png
+ M art/decor/hist_nains_scene3.png
+ M art/decor/hist_nains_scene4.png
+ M art/decor/hist_orcs_intro1.png
+ M art/decor/hist_orcs_scene1.png
+ M art/decor/hist_orcs_scene3.png
+ M art/decor/hist_squelettes_epilogue.png
+ M art/decor/libre_nains.png
+ M art/decor/royaume_nains_2.png
+ M art/decor/scene_na_brunhilde.png
+ M art/decor/scene_na_helga.png
+ M art/heros/heros_na_brunhilde.png
+ M art/heros/heros_na_helga.png
+ M art/heros/heros_na_runa.png
+ M art/nains/na_arb_vapeur.png
+ M art/nains/na_arbaletriere.png
+ M art/nains/na_artificiere.png
+ M art/nains/na_brasseuse_oubli.png
+ M art/nains/na_brunhilde.png
+ M art/nains/na_canonniere.png
+ M art/nains/na_chauffeuse.png
+ M art/nains/na_eleveuse.png
+ M art/nains/na_forgeronne_aube.png
+ M art/nains/na_gardienne_runes.png
+ M art/nains/na_golem_cuivre.png
+ M art/nains/na_golemiste.png
+ M art/nains/na_guetteuse.png
+ M art/nains/na_gyro_jouet.png
+ M art/nains/na_orpailleuse.png
+ M art/nains/na_orsolde.png
+ M art/nains/na_ottilie.png
+ M art/nains/na_petit_rancunier.png
+ M art/nains/na_pinte.png
+ M art/nains/na_pleureuse.png
+ M art/nains/na_reine_runes.png
+ M art/nains/na_remonteuse.png
+ M art/nains/na_s_coffre.png
+ M art/nains/na_tireuse_vitriol.png
+ M art/nains/na_tueuse_dragons.png
+ M art/nains/na_valda.png
+ M art/nains/na_veuve.png
+R  art/son/musique_menu1.mp3 -> art/planches/old/musiques-retirees/musique_menu1.mp3
+R  art/son/musique_menu2.mp3 -> art/planches/old/musiques-retirees/musique_menu2.mp3
+R  art/son/musique_menu5.mp3 -> art/planches/old/musiques-retirees/musique_menu5.mp3
+ M art/son-mp3/buff.mp3
+ M art/son/CREDITS.md
+ M art/son/buff.wav
+ M art/web-m/na_arb_vapeur.webp
+ M art/web-m/na_arbaletriere.webp
+ M art/web-m/na_artificiere.webp
+ M art/web-m/na_brasseuse_oubli.webp
+ M art/web-m/na_brunhilde.webp
+ M art/web-m/na_canonniere.webp
+ M art/web-m/na_chauffeuse.webp
+ M art/web-m/na_eleveuse.webp
+ M art/web-m/na_forgeronne_aube.webp
+ M art/web-m/na_gardienne_runes.webp
+ M art/web-m/na_golem_cuivre.webp
+ M art/web-m/na_golemiste.webp
+ M art/web-m/na_guetteuse.webp
+ M art/web-m/na_gyro_jouet.webp
+ M art/web-m/na_orpailleuse.webp
+ M art/web-m/na_orsolde.webp
+ M art/web-m/na_ottilie.webp
+ M art/web-m/na_petit_rancunier.webp
+ M art/web-m/na_pinte.webp
+ M art/web-m/na_pleureuse.webp
+ M art/web-m/na_reine_runes.webp
+ M art/web-m/na_remonteuse.webp
+ M art/web-m/na_s_coffre.webp
+ M art/web-m/na_tireuse_vitriol.webp
+ M art/web-m/na_tueuse_dragons.webp
+ M art/web-m/na_valda.webp
+ M art/web-m/na_veuve.webp
+ M art/web/avatar_na_brunhilde.webp
+ M art/web/avatar_na_helga.webp
+ M art/web/chap_na_brunhilde_1.webp
+ M art/web/chap_na_durgan_2.webp
+ M art/web/chap_na_helga_1.webp
+ M art/web/couv_hist_humains_vignette.webp
+ M art/web/couv_hist_nains.webp
+ M art/web/couv_hist_nains_vignette.webp
+ M art/web/eveil_na_brunhilde.webp
+ M art/web/eveil_na_helga.webp
+ M art/web/heros_na_brunhilde.webp
+ M art/web/heros_na_helga.webp
+ M art/web/heros_na_runa.webp
+ M art/web/hist_elfes_epilogue.webp
+ M art/web/hist_humains_epilogue.webp
+ M art/web/hist_humains_intro1.webp
+ M art/web/hist_humains_intro2.webp
+ M art/web/hist_humains_intro3.webp
+ M art/web/hist_humains_scene1.webp
+ M art/web/hist_humains_scene2.webp
+ M art/web/hist_humains_scene3.webp
+ M art/web/hist_humains_scene4.webp
+ M art/web/hist_nains_epilogue.webp
+ M art/web/hist_nains_intro1.webp
+ M art/web/hist_nains_intro2.webp
+ M art/web/hist_nains_intro3.webp
+ M art/web/hist_nains_scene1.webp
+ M art/web/hist_nains_scene2.webp
+ M art/web/hist_nains_scene3.webp
+ M art/web/hist_nains_scene4.webp
+ M art/web/hist_orcs_intro1.webp
+ M art/web/hist_orcs_scene1.webp
+ M art/web/hist_orcs_scene3.webp
+ M art/web/hist_squelettes_epilogue.webp
+ M art/web/libre_nains.webp
+ M art/web/na_arb_vapeur.webp
+ M art/web/na_arbaletriere.webp
+ M art/web/na_artificiere.webp
+ M art/web/na_brasseuse_oubli.webp
+ M art/web/na_brunhilde.webp
+ M art/web/na_canonniere.webp
+ M art/web/na_chauffeuse.webp
+ M art/web/na_eleveuse.webp
+ M art/web/na_forgeronne_aube.webp
+ M art/web/na_gardienne_runes.webp
+ M art/web/na_golem_cuivre.webp
+ M art/web/na_golemiste.webp
+ M art/web/na_guetteuse.webp
+ M art/web/na_gyro_jouet.webp
+ M art/web/na_orpailleuse.webp
+ M art/web/na_orsolde.webp
+ M art/web/na_ottilie.webp
+ M art/web/na_petit_rancunier.webp
+ M art/web/na_pinte.webp
+ M art/web/na_pleureuse.webp
+ M art/web/na_reine_runes.webp
+ M art/web/na_remonteuse.webp
+ M art/web/na_s_coffre.webp
+ M art/web/na_tireuse_vitriol.webp
+ M art/web/na_tueuse_dragons.webp
+ M art/web/na_valda.webp
+ M art/web/na_veuve.webp
+ M art/web/royaume_nains_2.webp
+ M art/web/scene_na_brunhilde.webp
+ M art/web/scene_na_helga.webp
+ M server/index.mjs
+ M src/admin/main.ts
+ M src/agents.ts
+ M src/cards/defis.ts
+ M src/cards/helpers.ts
+ M src/cards/index.ts
+ M src/cards/legendes.ts
+ M src/cards/nains.ts
+ M src/cards/nains2.ts
+ M src/cards/nains3.ts
+ M src/cards/nains4.ts
+ M src/cards/nains5.ts
+ M src/cards/names-en.ts
+ M src/cards/rarity.ts
+ M src/cards/squelettes.ts
+ M src/config.ts
+ M src/engine.ts
+ M src/game/account.ts
+ M src/game/audio.ts
+ M src/game/book.ts
+ M src/game/campaign.ts
+ M src/game/campaign2-data.ts
+ M src/game/card.ts
+ M src/game/dialogue.ts
+ M src/game/elements.ts
+ M src/game/faction-stories.ts
+ M src/game/glossary.ts
+ M src/game/main.ts
+ M src/game/projectiles.ts
+ M src/game/scenes/Boot.ts
+ M src/game/scenes/Campaign.ts
+ M src/game/scenes/Deck.ts
+ M src/game/scenes/Heroes.ts
+ M src/game/scenes/Modes.ts
+ M src/game/scenes/Play.ts
+ M src/game/session.ts
+ M src/game/state.ts
+ M src/game/ui.ts
+ M src/heroes.ts
+ M src/regles/regles-en.html
+ M src/regles/regles.html
+ M src/story-boss-build.ts
+ M src/story-boss-decks.ts
+ M src/types.ts
+?? art/autres/el_gardien_herbier.png
+?? art/autres/el_glaneuse_spores.png
+?? art/autres/el_s_infusion_luciole.png
+?? art/autres/el_s_memoire_racines.png
+?? art/autres/sq_archiviste_femur.png
+?? art/autres/sq_copiste_coccyx.png
+?? art/autres/sq_liche_siege.png
+?? art/autres/sq_s_pause_funebre.png
+?? art/autres/sq_s_registre_oublies.png
+?? art/decor/couv_hist_demons.png
+?? art/decor/couv_hist_demons_vignette.png
+?? art/decor/couv_hist_dragons.png
+?? art/decor/couv_hist_fees.png
+?? art/decor/couv_hist_fees_vignette.png
+?? art/decor/couv_hist_pirates.png
+?? art/decor/couv_hist_pirates_vignette.png
+?? art/decor/couv_hist_sauriens.png
+?? art/decor/hist_demons_ch1.png
+?? art/decor/hist_demons_ch2.png
+?? art/decor/hist_demons_ch3.png
+?? art/decor/hist_demons_ch4.png
+?? art/decor/hist_demons_ch5.png
+?? art/decor/hist_demons_epilogue.png
+?? art/decor/hist_demons_epilogue2.png
+?? art/decor/hist_demons_epilogue3.png
+?? art/decor/hist_demons_intro1.png
+?? art/decor/hist_demons_intro2.png
+?? art/decor/hist_demons_intro3.png
+?? art/decor/hist_demons_lieu1.png
+?? art/decor/hist_demons_lieu2.png
+?? art/decor/hist_demons_lieu3.png
+?? art/decor/hist_demons_scene1.png
+?? art/decor/hist_demons_scene2.png
+?? art/decor/hist_demons_scene3.png
+?? art/decor/hist_demons_scene4.png
+?? art/decor/hist_dragons_ch1.png
+?? art/decor/hist_dragons_ch2.png
+?? art/decor/hist_dragons_ch3.png
+?? art/decor/hist_dragons_ch4.png
+?? art/decor/hist_dragons_ch5.png
+?? art/decor/hist_dragons_epilogue.png
+?? art/decor/hist_dragons_intro1.png
+?? art/decor/hist_dragons_intro2.png
+?? art/decor/hist_dragons_intro3.png
+?? art/decor/hist_dragons_lieu1.png
+?? art/decor/hist_dragons_lieu2.png
+?? art/decor/hist_dragons_lieu3.png
+?? art/decor/hist_dragons_scene1.png
+?? art/decor/hist_dragons_scene2.png
+?? art/decor/hist_dragons_scene3.png
+?? art/decor/hist_dragons_scene4.png
+?? art/decor/hist_elfes_ch1.png
+?? art/decor/hist_elfes_ch2.png
+?? art/decor/hist_elfes_ch3.png
+?? art/decor/hist_elfes_ch4.png
+?? art/decor/hist_elfes_ch5.png
+?? art/decor/hist_elfes_epilogue2.png
+?? art/decor/hist_elfes_epilogue3.png
+?? art/decor/hist_elfes_lieu1.png
+?? art/decor/hist_elfes_lieu2.png
+?? art/decor/hist_elfes_lieu3.png
+?? art/decor/hist_fees_ch1.png
+?? art/decor/hist_fees_ch2.png
+?? art/decor/hist_fees_ch3.png
+?? art/decor/hist_fees_ch4.png
+?? art/decor/hist_fees_ch5.png
+?? art/decor/hist_fees_epilogue.png
+?? art/decor/hist_fees_intro1.png
+?? art/decor/hist_fees_intro2.png
+?? art/decor/hist_fees_intro3.png
+?? art/decor/hist_fees_lieu1.png
+?? art/decor/hist_fees_lieu2.png
+?? art/decor/hist_fees_lieu3.png
+?? art/decor/hist_fees_scene1.png
+?? art/decor/hist_fees_scene2.png
+?? art/decor/hist_fees_scene3.png
+?? art/decor/hist_fees_scene4.png
+?? art/decor/hist_humains_ch1.png
+?? art/decor/hist_humains_ch2.png
+?? art/decor/hist_humains_ch3.png
+?? art/decor/hist_humains_ch4.png
+?? art/decor/hist_humains_ch5.png
+?? art/decor/hist_humains_epilogue2.png
+?? art/decor/hist_humains_epilogue3.png
+?? art/decor/hist_humains_lieu1.png
+?? art/decor/hist_humains_lieu2.png
+?? art/decor/hist_humains_lieu3.png
+?? art/decor/hist_nains_ch1.png
+?? art/decor/hist_nains_ch2.png
+?? art/decor/hist_nains_ch3.png
+?? art/decor/hist_nains_ch4.png
+?? art/decor/hist_nains_ch5.png
+?? art/decor/hist_nains_epilogue2.png
+?? art/decor/hist_nains_epilogue3.png
+?? art/decor/hist_nains_lieu1.png
+?? art/decor/hist_nains_lieu2.png
+?? art/decor/hist_nains_lieu3.png
+?? art/decor/hist_orcs_ch1.png
+?? art/decor/hist_orcs_ch2.png
+?? art/decor/hist_orcs_ch3.png
+?? art/decor/hist_orcs_ch4.png
+?? art/decor/hist_orcs_ch5.png
+?? art/decor/hist_orcs_epilogue2.png
+?? art/decor/hist_orcs_epilogue3.png
+?? art/decor/hist_orcs_lieu2.png
+?? art/decor/hist_orcs_lieu3.png
+?? art/decor/hist_pirates_ch1.png
+?? art/decor/hist_pirates_ch2.png
+?? art/decor/hist_pirates_ch3.png
+?? art/decor/hist_pirates_ch4.png
+?? art/decor/hist_pirates_ch5.png
+?? art/decor/hist_pirates_epilogue.png
+?? art/decor/hist_pirates_epilogue2.png
+?? art/decor/hist_pirates_epilogue3.png
+?? art/decor/hist_pirates_intro1.png
+?? art/decor/hist_pirates_intro2.png
+?? art/decor/hist_pirates_intro3.png
+?? art/decor/hist_pirates_lieu1.png
+?? art/decor/hist_pirates_lieu2.png
+?? art/decor/hist_pirates_lieu3.png
+?? art/decor/hist_pirates_scene1.png
+?? art/decor/hist_pirates_scene2.png
+?? art/decor/hist_pirates_scene3.png
+?? art/decor/hist_pirates_scene4.png
+?? art/decor/hist_sauriens_ch1.png
+?? art/decor/hist_sauriens_ch2.png
+?? art/decor/hist_sauriens_ch3.png
+?? art/decor/hist_sauriens_ch4.png
+?? art/decor/hist_sauriens_ch5.png
+?? art/decor/hist_sauriens_epilogue.png
+?? art/decor/hist_sauriens_intro1.png
+?? art/decor/hist_sauriens_intro2.png
+?? art/decor/hist_sauriens_intro3.png
+?? art/decor/hist_sauriens_lieu1.png
+?? art/decor/hist_sauriens_lieu2.png
+?? art/decor/hist_sauriens_lieu3.png
+?? art/decor/hist_sauriens_scene1.png
+?? art/decor/hist_sauriens_scene2.png
+?? art/decor/hist_sauriens_scene3.png
+?? art/decor/hist_sauriens_scene4.png
+?? art/decor/hist_squelettes_ch1.png
+?? art/decor/hist_squelettes_ch2.png
+?? art/decor/hist_squelettes_ch3.png
+?? art/decor/hist_squelettes_ch4.png
+?? art/decor/hist_squelettes_ch5.png
+?? art/decor/hist_squelettes_epilogue2.png
+?? art/decor/hist_squelettes_epilogue3.png
+?? art/decor/hist_squelettes_lieu1.png
+?? art/decor/hist_squelettes_lieu2.png
+?? art/decor/hist_squelettes_lieu3.png
+?? art/decor/tampon_vaincu.png
+?? art/decor/tr_hist_demons_1.png
+?? art/decor/tr_hist_demons_2.png
+?? art/decor/tr_hist_demons_3.png
+?? art/decor/tr_hist_demons_4.png
+?? art/decor/tr_hist_demons_5.png
+?? art/decor/tr_hist_demons_reserve.png
+?? art/decor/tr_hist_dragons_1.png
+?? art/decor/tr_hist_dragons_2.png
+?? art/decor/tr_hist_dragons_3.png
+?? art/decor/tr_hist_dragons_4.png
+?? art/decor/tr_hist_dragons_5.png
+?? art/decor/tr_hist_dragons_reserve.png
+?? art/decor/tr_hist_fees_1.png
+?? art/decor/tr_hist_fees_2.png
+?? art/decor/tr_hist_fees_3.png
+?? art/decor/tr_hist_fees_4.png
+?? art/decor/tr_hist_fees_5.png
+?? art/decor/tr_hist_fees_reserve.png
+?? art/decor/tr_hist_pirates_1.png
+?? art/decor/tr_hist_pirates_2.png
+?? art/decor/tr_hist_pirates_3.png
+?? art/decor/tr_hist_pirates_4.png
+?? art/decor/tr_hist_pirates_5.png
+?? art/decor/tr_hist_pirates_reserve.png
+?? art/decor/tr_hist_sauriens_1.png
+?? art/decor/tr_hist_sauriens_2.png
+?? art/decor/tr_hist_sauriens_3.png
+?? art/decor/tr_hist_sauriens_4.png
+?? art/decor/tr_hist_sauriens_5.png
+?? art/decor/tr_hist_sauriens_reserve.png
+?? art/demons/de_coursier_tampon.png
+?? art/demons/de_porte_couronne.png
+?? art/demons/de_rejeton_abimes.png
+?? art/demons/de_s_pause_braise.png
+?? art/demons/de_s_triple_formulaire.png
+?? art/demons/de_trieuse_pactes.png
+?? art/dragons/dr_conservatrice_magot.png
+?? art/dragons/dr_kobold_inventaire.png
+?? art/dragons/dr_premiere_eclosion.png
+?? art/dragons/dr_s_bouillon_ecaille.png
+?? art/dragons/dr_s_triple_cachette.png
+?? art/dragons/dr_zyrathiel_ancestral.png
+?? art/effets/coeur_casse_1.png
+?? art/effets/coeur_casse_2.png
+?? art/effets/coeur_casse_3.png
+?? art/effets/coeur_casse_4.png
+?? art/effets/coeur_vide.png
+?? art/effets/eclat_cadre_1.png
+?? art/effets/eclat_cadre_2.png
+?? art/effets/eclat_rubis_1.png
+?? art/effets/eclat_rubis_2.png
+?? art/effets/fx_critique.png
+?? art/effets/fx_epee.png
+?? art/effets/fx_hache.png
+?? art/effets/fx_lance.png
+?? art/effets/fx_masse.png
+?? art/effets/fx_metal.png
+?? art/effets/fx_morsure.png
+?? art/effets/fx_poing.png
+?? art/effets/fx_poing_main_1.png
+?? art/effets/fx_poing_main_2.png
+?? art/effets/fx_poing_main_3.png
+?? art/effets/fx_poing_main_4.png
+?? art/effets/fx_poing_main_6.png
+?? art/effets/fx_poing_main_7.png
+?? art/effets/fx_rage.png
+?? art/effets/fx_sang.png
+?? art/fees/fe_couronne_mortelle.png
+?? art/fees/fe_inventoriste_lune.png
+?? art/fees/fe_s_grand_troc.png
+?? art/fees/fe_s_the_rose.png
+?? art/fees/fe_troc_miette.png
+?? art/heros/avatar_na_brunhilde.png
+?? art/heros/avatar_na_helga.png
+?? art/heros/heros_de_sorya.png
+?? art/heros/heros_dr_braise.png
+?? art/heros/heros_fe_brume.png
+?? art/heros/heros_h_marechal_cendre.png
+?? art/heros/heros_pi_malo.png
+?? art/heros/heros_sa_leviathan.png
+?? art/heros/heros_sa_tlaxi.png
+?? art/heros/heros_sa_tzalok.png
+?? art/heros/heros_sq_fossoyeur.png
+?? art/humains/h_bibliothecaire_foire.png
+?? art/humains/h_crieur_brocante.png
+?? art/humains/h_gardien_sceaux.png
+?? art/humains/h_griffon_solmar.png
+?? art/humains/h_s_inventaire_royal.png
+?? art/humains/h_s_tisane_pelerin.png
+?? art/humains/h_soleil_citadelle.png
+?? art/nains/na_apprenti_boulier.png
+?? art/nains/na_classeuse_rancunes.png
+?? art/nains/na_forge_eternelle.png
+?? art/nains/na_s_audit_coffres.png
+?? art/nains/na_s_ration_mineur.png
+?? art/orcs/o_intendant_caravane.png
+?? art/orcs/o_ramasseur_paris.png
+?? art/orcs/o_s_gamelle_horde.png
+?? art/orcs/o_s_grand_deballage.png
+?? art/pirates/pi_cartographe_epaves.png
+?? art/pirates/pi_fend_maree.png
+?? art/pirates/pi_mousse_boussole.png
+?? art/pirates/pi_s_cargaison_retournee.png
+?? art/pirates/pi_s_soupe_cambuse.png
+?? art/planches/boss-cartes/
+?? art/planches/brume-rencontre.json
+?? art/planches/brume-rencontre.png
+?? art/planches/chapitres/
+?? art/planches/coeur-brise-01.json
+?? art/planches/coeur-brise-01.png
+?? art/planches/couv-hist-demons.json
+?? art/planches/couv-hist-demons.png
+?? art/planches/couv-hist-dragons.json
+?? art/planches/couv-hist-dragons.png
+?? art/planches/couv-hist-fees.json
+?? art/planches/couv-hist-fees.png
+?? art/planches/couv-hist-pirates.json
+?? art/planches/couv-hist-pirates.png
+?? art/planches/couv-hist-sauriens.json
+?? art/planches/couv-hist-sauriens.png
+?? art/planches/dragons-epilogue.json
+?? art/planches/dragons-epilogue.png
+?? art/planches/face/
+?? art/planches/fees-ch1-tendu.json
+?? art/planches/fees-ch1-tendu.png
+?? art/planches/fees-ch4-tendu.json
+?? art/planches/fees-ch4-tendu.png
+?? art/planches/fullart-histoire-demons.json
+?? art/planches/fullart-histoire-demons.png
+?? art/planches/fullart-histoire-dragons-eclosion.json
+?? art/planches/fullart-histoire-dragons-eclosion.png
+?? art/planches/fullart-histoire-dragons-forge.json
+?? art/planches/fullart-histoire-dragons-forge.png
+?? art/planches/fullart-histoire-fees.json
+?? art/planches/fullart-histoire-fees.png
+?? art/planches/fullart-histoire-pirates.json
+?? art/planches/fullart-histoire-pirates.png
+?? art/planches/fullart-histoire-sauriens-coeur.json
+?? art/planches/fullart-histoire-sauriens-coeur.png
+?? art/planches/fullart-histoire-sauriens-colere.json
+?? art/planches/fullart-histoire-sauriens-colere.png
+?? art/planches/helgor-avatar.json
+?? art/planches/helgor-avatar.png
+?? art/planches/helgor-portrait.json
+?? art/planches/helgor-portrait.png
+?? art/planches/heros-hist-demons.json
+?? art/planches/heros-hist-demons.png
+?? art/planches/heros-hist-dragons-braise.json
+?? art/planches/heros-hist-dragons-braise.png
+?? art/planches/heros-hist-pirates.json
+?? art/planches/heros-hist-pirates.png
+?? art/planches/heros-hist-sauriens-tlaxi.json
+?? art/planches/heros-hist-sauriens-tlaxi.png
+?? art/planches/heros-hist-sauriens-tzalok.json
+?? art/planches/heros-hist-sauriens-tzalok.png
+?? art/planches/hist-fees-ch1-v2.json
+?? art/planches/hist-fees-ch1-v2.png
+?? art/planches/hist-fees-ch2-v2.json
+?? art/planches/hist-fees-ch2-v2.png
+?? art/planches/hist-fees-ch4-v2.json
+?? art/planches/hist-fees-ch4-v2.png
+?? art/planches/histoire-demons-2.json
+?? art/planches/histoire-demons-2.png
+?? art/planches/histoire-demons.json
+?? art/planches/histoire-demons.png
+?? art/planches/histoire-dragons-ch1.json
+?? art/planches/histoire-dragons-ch1.png
+?? art/planches/histoire-dragons-ch2.json
+?? art/planches/histoire-dragons-ch2.png
+?? art/planches/histoire-dragons-ch3.json
+?? art/planches/histoire-dragons-ch3.png
+?? art/planches/histoire-dragons-ch4.json
+?? art/planches/histoire-dragons-ch4.png
+?? art/planches/histoire-dragons-ch5.json
+?? art/planches/histoire-dragons-ch5.png
+?? art/planches/histoire-dragons-gruk.json
+?? art/planches/histoire-dragons-gruk.png
+?? art/planches/histoire-dragons-lieux.json
+?? art/planches/histoire-dragons-lieux.png
+?? art/planches/histoire-dragons-narration.json
+?? art/planches/histoire-dragons-narration.png
+?? art/planches/histoire-dragons-scene1.json
+?? art/planches/histoire-dragons-scene1.png
+?? art/planches/histoire-dragons-trophees.json
+?? art/planches/histoire-dragons-trophees.png
+?? art/planches/histoire-fees-chapitres.json
+?? art/planches/histoire-fees-chapitres.png
+?? art/planches/histoire-fees-elements.json
+?? art/planches/histoire-fees-elements.png
+?? art/planches/histoire-fees-lieux.json
+?? art/planches/histoire-fees-lieux.png
+?? art/planches/histoire-fees-narration.json
+?? art/planches/histoire-fees-narration.png
+?? art/planches/histoire-fees-reprises.json
+?? art/planches/histoire-fees-reprises.png
+?? art/planches/histoire-fees-trophees.json
+?? art/planches/histoire-fees-trophees.png
+?? art/planches/histoire-pirates-2.json
+?? art/planches/histoire-pirates-2.png
+?? art/planches/histoire-pirates.json
+?? art/planches/histoire-pirates.png
+?? art/planches/histoire-sauriens-chapitres.json
+?? art/planches/histoire-sauriens-chapitres.png
+?? art/planches/histoire-sauriens-combats-reprises.json
+?? art/planches/histoire-sauriens-combats-reprises.png
+?? art/planches/histoire-sauriens-grok.json
+?? art/planches/histoire-sauriens-grok.png
+?? art/planches/histoire-sauriens-lieux.json
+?? art/planches/histoire-sauriens-lieux.png
+?? art/planches/histoire-sauriens-narration.json
+?? art/planches/histoire-sauriens-narration.png
+?? art/planches/histoire-sauriens-reprises.json
+?? art/planches/histoire-sauriens-reprises.png
+?? art/planches/histoire-sauriens-trophees-reprises.json
+?? art/planches/histoire-sauriens-trophees-reprises.png
+?? art/planches/histoire-sauriens-trophees.json
+?? art/planches/histoire-sauriens-trophees.png
+?? art/planches/histoires-data.json
+?? art/planches/humeur-01.json
+?? art/planches/humeur-01.png
+?? art/planches/humeur-02.json
+?? art/planches/humeur-02.png
+?? art/planches/impacts-02.json
+?? art/planches/impacts-02.png
+?? art/planches/levia/
+?? art/planches/logs/boss-tune.txt
+?? art/planches/logs/codex-art-dragons.txt
+?? art/planches/logs/codex-art-fees.txt
+?? art/planches/logs/codex-art-fsd.txt
+?? art/planches/logs/codex-art-sauriens.txt
+?? art/planches/logs/codex-brume.txt
+?? art/planches/logs/codex-cartes-pioche.txt
+?? art/planches/logs/codex-coeur-brise-01.txt
+?? art/planches/logs/codex-dragons-epilogue.txt
+?? art/planches/logs/codex-fees-ch1.txt
+?? art/planches/logs/codex-fees-ch4.txt
+?? art/planches/logs/codex-helgor-avatar.txt
+?? art/planches/logs/codex-helgor-portrait.txt
+?? art/planches/logs/codex-hist-fees-ch1-v2.txt
+?? art/planches/logs/codex-hist-fees-ch2-v2.txt
+?? art/planches/logs/codex-hist-fees-ch4-v2.txt
+?? art/planches/logs/codex-histoires-fsd.txt
+?? art/planches/logs/codex-humeur-01.txt
+?? art/planches/logs/codex-humeur-02.txt
+?? art/planches/logs/codex-impacts-02.txt
+?? art/planches/logs/codex-na_forge_eternelle-homme.txt
+?? art/planches/logs/codex-na_valda-homme.txt
+?? art/planches/logs/codex-nains-hommes-01.txt
+?? art/planches/logs/codex-nains-hommes-02.txt
+?? art/planches/logs/codex-nains-hommes-02b.txt
+?? art/planches/logs/codex-nains-hommes-03.txt
+?? art/planches/logs/codex-nains-hommes-2-fin.txt
+?? art/planches/logs/codex-nains-hommes-avatars.txt
+?? art/planches/logs/codex-nains-hommes-fin.txt
+?? art/planches/logs/codex-nains-hommes-helgor.txt
+?? art/planches/logs/codex-nains-hommes-heros.txt
+?? art/planches/logs/codex-nains-hommes-hist.txt
+?? art/planches/logs/codex-nains-hommes-scenes.txt
+?? art/planches/logs/codex-nains-texte.txt
+?? art/planches/logs/codex-poings-01.txt
+?? art/planches/logs/codex-rage-01.txt
+?? art/planches/logs/codex-recit-dragons.txt
+?? art/planches/logs/codex-recit-eclats.txt
+?? art/planches/logs/codex-recit-eclipse.txt
+?? art/planches/logs/codex-recit-fees.txt
+?? art/planches/logs/codex-recit-humains.txt
+?? art/planches/logs/codex-recit-sauriens.txt
+?? art/planches/logs/codex-recits-epiques.txt
+?? art/planches/logs/codex-sauriens-ch1.txt
+?? art/planches/logs/codex-sauriens-refonte-2.txt
+?? art/planches/logs/codex-sauriens-refonte.txt
+?? art/planches/logs/codex-titania.txt
+?? art/planches/logs/helgor-fin.txt
+?? art/planches/logs/run-boss-cartes.txt
+?? art/planches/logs/run-boss-de_rejeton_abimes.txt
+?? art/planches/logs/run-boss-dr_zyrathiel_ancestral.txt
+?? art/planches/logs/run-boss-epilogues.txt
+?? art/planches/logs/run-boss-h_gardien_sceaux.txt
+?? art/planches/logs/run-boss-h_griffon_solmar.txt
+?? art/planches/logs/run-boss-h_soleil_citadelle.txt
+?? art/planches/logs/run-boss-sq_liche_siege.txt
+?? art/planches/logs/run-chap-demons.txt
+?? art/planches/logs/run-chap-elfes.txt
+?? art/planches/logs/run-chap-humains.txt
+?? art/planches/logs/run-chap-nains.txt
+?? art/planches/logs/run-chap-orcs.txt
+?? art/planches/logs/run-chap-pirates.txt
+?? art/planches/logs/run-chap-squelettes.txt
+?? art/planches/logs/run-face-demons.txt
+?? art/planches/logs/run-face-elfes.txt
+?? art/planches/logs/run-face-humains.txt
+?? art/planches/logs/run-face-nains.txt
+?? art/planches/logs/run-face-orcs.txt
+?? art/planches/logs/run-face-pirates.txt
+?? art/planches/logs/run-face-squelettes.txt
+?? art/planches/logs/run-levia-carte.txt
+?? art/planches/logs/run-levia-epilogue.txt
+?? art/planches/logs/run-levia-scene4.txt
+?? art/planches/logs/run-masc-couv-demons.txt
+?? art/planches/logs/run-masc-couv-nains.txt
+?? art/planches/logs/run-masc-demons-A.txt
+?? art/planches/logs/run-masc-demons-B.txt
+?? art/planches/logs/run-masc-humains-A.txt
+?? art/planches/logs/run-masc-humains-B.txt
+?? art/planches/logs/run-masc-nains-A.txt
+?? art/planches/logs/run-masc-nains-B.txt
+?? art/planches/logs/run-masc-runa.txt
+?? art/planches/logs/run-masc-sorya.txt
+?? art/planches/logs/run-nains-hommes-02b.sh
+?? art/planches/logs/run-nains-hommes-2.sh
+?? art/planches/logs/run-nains-hommes.sh
+?? art/planches/logs/run-orcsfix-h-epi2.txt
+?? art/planches/logs/run-orcsfix-h-scene1.txt
+?? art/planches/logs/run-orcsfix-h-scene3.txt
+?? art/planches/logs/run-orcsfix-humains_ch1.txt
+?? art/planches/logs/run-orcsfix-n-epi3.txt
+?? art/planches/logs/run-orcsfix-o-ch3.txt
+?? art/planches/logs/run-orcsfix-o-intro1.txt
+?? art/planches/logs/run-orcsfix-pirates_ch3.txt
+?? art/planches/logs/run-orcsfix-pirates_ch3b.txt
+?? art/planches/logs/run-orcsfix-scene3.txt
+?? art/planches/logs/run-orcsfix-squelettes_ch2.txt
+?? art/planches/logs/run-orcsfix-squelettes_ch4.txt
+?? art/planches/logs/run-orcsfix-tampon.txt
+?? art/planches/logs/run-recits.sh
+?? art/planches/logs/sauriens-refonte-fin.txt
+?? art/planches/masculin/
+?? art/planches/na_forge_eternelle-homme.json
+?? art/planches/na_forge_eternelle-homme.png
+?? art/planches/na_valda-homme.json
+?? art/planches/na_valda-homme.png
+?? art/planches/nains-hommes-01.json
+?? art/planches/nains-hommes-01.png
+?? art/planches/nains-hommes-02.json
+?? art/planches/nains-hommes-02.png
+?? art/planches/nains-hommes-03.json
+?? art/planches/nains-hommes-03.png
+?? art/planches/nains-hommes-avatars.json
+?? art/planches/nains-hommes-avatars.png
+?? art/planches/nains-hommes-helgor.json
+?? art/planches/nains-hommes-helgor.png
+?? art/planches/nains-hommes-heros.json
+?? art/planches/nains-hommes-heros.png
+?? art/planches/nains-hommes-hist.json
+?? art/planches/nains-hommes-hist.png
+?? art/planches/nains-hommes-scenes.json
+?? art/planches/nains-hommes-scenes.png
+?? art/planches/old/boss-cartes-planche-etroite.png
+?? art/planches/old/couv-demons-doux.png
+?? art/planches/old/couv-demons-trone-vide.png
+?? art/planches/old/demons-A-doux.png
+?? art/planches/old/demons-B-doux.png
+?? art/planches/old/face/
+?? art/planches/old/fees-ch-bandeaux/
+?? art/planches/old/feminin/
+?? art/planches/old/heros_de_sorya-marchand.png
+?? art/planches/old/hist_dragons_epilogue.png
+?? art/planches/old/hist_dragons_scene3.png
+?? art/planches/old/hist_fees_ch1.png
+?? art/planches/old/hist_fees_ch4.png
+?? art/planches/old/hist_fees_intro2.png
+?? art/planches/old/hist_fees_intro3.png
+?? art/planches/old/hist_sauriens_ch1.png
+?? art/planches/old/hist_sauriens_ch2.png
+?? art/planches/old/hist_sauriens_ch3.png
+?? art/planches/old/hist_sauriens_ch4.png
+?? art/planches/old/hist_sauriens_ch5.png
+?? art/planches/old/hist_sauriens_intro2.png
+?? art/planches/old/hist_sauriens_intro3.png
+?? art/planches/old/hist_sauriens_scene1.png
+?? art/planches/old/hist_sauriens_scene2.png
+?? art/planches/old/hist_sauriens_scene3.png
+?? art/planches/old/hist_sauriens_scene4.png
+?? art/planches/old/humains-plat/
+?? art/planches/old/naines-originales/
+?? art/planches/old/poings-variantes/
+?? art/planches/old/rage-variantes/
+?? art/planches/old/sons-retires/
+?? art/planches/orcs-fix/
+?? art/planches/planche-pioche-01.json
+?? art/planches/planche-pioche-01.png
+?? art/planches/planche-pioche-02.json
+?? art/planches/planche-pioche-02.png
+?? art/planches/planche-pioche-03.json
+?? art/planches/planche-pioche-03.png
+?? art/planches/planche-pioche-04.json
+?? art/planches/planche-pioche-04.png
+?? art/planches/planche-pioche-05.json
+?? art/planches/planche-pioche-05.png
+?? art/planches/poings-01.json
+?? art/planches/poings-01.png
+?? art/planches/rage-01.json
+?? art/planches/rage-01.png
+?? art/planches/refs-brume.png
+?? art/planches/refs-brunnar-helgor.png
+?? art/planches/refs-dragons-epilogue.png
+?? art/planches/refs-fees-ch1.png
+?? art/planches/refs-fees-ch4.png
+?? art/planches/refs-humeur-01.png
+?? art/planches/refs-humeur-02.png
+?? art/planches/refs-nains-hommes-02.png
+?? art/planches/refs-nains-hommes-helgor.png
+?? art/planches/refs-nains-hommes-hist.png
+?? art/planches/refs-nains-hommes-scenes.png
+?? art/planches/refs-sauriens-ch1.png
+?? art/planches/refs-sauriens-heros.png
+?? art/planches/refs-titania.png
+?? art/planches/sauriens-ch1-tendu.json
+?? art/planches/sauriens-ch1-tendu.png
+?? art/planches/sauriens-refonte-2.json
+?? art/planches/sauriens-refonte-2.png
+?? art/planches/sauriens-refonte.json
+?? art/planches/sauriens-refonte.png
+?? art/planches/sources-sons/alexzavesa-breaking-glass-1-468383.mp3
+?? art/planches/sources-sons/alexzavesa-breaking-glass-6-468382.mp3
+?? art/planches/sources-sons/armure_casse_capture.weba
+?? art/planches/sources-sons/dragon-studio-lightning-spell-386163.mp3
+?? art/planches/sources-sons/dragon-studio-lightning-strike-386161.mp3
+?? art/planches/sources-sons/freesound_community-glass-broken-43626.mp3
+?? art/planches/sources-sons/musique_bataille6-7_capture.weba
+?? art/planches/sources-sons/rot_capture.weba
+?? art/planches/sources-sons/rot_capture2.weba
+?? art/planches/sources-sons/universfield-broken-glass-impact-454859.mp3
+?? art/planches/sources-sons/universfield-level-up-02-199574.mp3
+?? art/planches/sources-sons/wings_of_freedom-chicken-sound-402826.mp3
+?? art/planches/titania-enlevee.json
+?? art/planches/titania-enlevee.png
+?? art/planches/verif-sheet.mjs
+?? art/prompts/art-hist-dragons.txt
+?? art/prompts/art-hist-fees.txt
+?? art/prompts/art-hist-sauriens.txt
+?? art/prompts/art-histoires-fsd-resume.md
+?? art/prompts/art-histoires-fsd.txt
+?? art/prompts/brume-rencontre.txt
+?? art/prompts/cartes-pioche-resume.md
+?? art/prompts/cartes-pioche.mjs
+?? art/prompts/cartes-pioche.txt
+?? art/prompts/coeur-brise-01.txt
+?? art/prompts/couv-hist-demons.txt
+?? art/prompts/couv-hist-dragons.txt
+?? art/prompts/couv-hist-fees.txt
+?? art/prompts/couv-hist-pirates.txt
+?? art/prompts/couv-hist-sauriens.txt
+?? art/prompts/dragons-epilogue.txt
+?? art/prompts/fees-ch1-tendu.txt
+?? art/prompts/fees-ch4-tendu.txt
+?? art/prompts/fullart-histoire-demons.txt
+?? art/prompts/fullart-histoire-dragons.txt
+?? art/prompts/fullart-histoire-fees.txt
+?? art/prompts/fullart-histoire-pirates.txt
+?? art/prompts/fullart-histoire-sauriens.txt
+?? art/prompts/helgor-avatar.txt
+?? art/prompts/helgor-portrait.txt
+?? art/prompts/heros-hist-demons.txt
+?? art/prompts/heros-hist-pirates.txt
+?? art/prompts/hist-fees-ch1-v2.txt
+?? art/prompts/hist-fees-ch2-v2.txt
+?? art/prompts/hist-fees-ch4-v2.txt
+?? art/prompts/histoire-demons-2.txt
+?? art/prompts/histoire-demons.txt
+?? art/prompts/histoire-dragons-planches.txt
+?? art/prompts/histoire-fees-planches.txt
+?? art/prompts/histoire-pirates-2.txt
+?? art/prompts/histoire-pirates.txt
+?? art/prompts/histoire-sauriens-planches.txt
+?? art/prompts/histoires-fsd-resume.md
+?? art/prompts/histoires-fsd.txt
+?? art/prompts/humeur-01.txt
+?? art/prompts/humeur-02.txt
+?? art/prompts/impacts-02.txt
+?? art/prompts/levia-carte.txt
+?? art/prompts/levia-epilogue.txt
+?? art/prompts/levia-scene4.txt
+?? art/prompts/na_forge_eternelle-homme.txt
+?? art/prompts/na_valda-homme.txt
+?? art/prompts/nains-hommes-01.txt
+?? art/prompts/nains-hommes-02.txt
+?? art/prompts/nains-hommes-03.txt
+?? art/prompts/nains-hommes-avatars.txt
+?? art/prompts/nains-hommes-helgor.txt
+?? art/prompts/nains-hommes-heros.txt
+?? art/prompts/nains-hommes-hist.txt
+?? art/prompts/nains-hommes-scenes.txt
+?? art/prompts/nains-sans-femmes-texte-compte-rendu.md
+?? art/prompts/nains-sans-femmes-texte.txt
+?? art/prompts/planche-pioche-01.txt
+?? art/prompts/planche-pioche-02.txt
+?? art/prompts/planche-pioche-03.txt
+?? art/prompts/planche-pioche-04.txt
+?? art/prompts/planche-pioche-05.txt
+?? art/prompts/poings-01.txt
+?? art/prompts/rage-01.txt
+?? art/prompts/recit-dragons.txt
+?? art/prompts/recit-eclats.txt
+?? art/prompts/recit-eclipse.txt
+?? art/prompts/recit-epique-modele.txt
+?? art/prompts/recit-fees.txt
+?? art/prompts/recit-humains.txt
+?? art/prompts/recit-sauriens.txt
+?? art/prompts/recits-epiques-compte-rendu.md
+?? art/prompts/recits-epiques.txt
+?? art/prompts/sauriens-ch1-tendu.txt
+?? art/prompts/sauriens-refonte-2.txt
+?? art/prompts/sauriens-refonte.txt
+?? art/prompts/titania-enlevee.txt
+?? art/sauriens/sa_cameleon_papier.png
+?? art/sauriens/sa_coeur_tzalok.png
+?? art/sauriens/sa_colere_tzalok.png
+?? art/sauriens/sa_compteuse_oeufs.png
+?? art/sauriens/sa_leviathan_marees.png
+?? art/sauriens/sa_s_averse_souvenirs.png
+?? art/sauriens/sa_s_bouillon_roseaux.png
+?? art/sauriens/sa_s_nid_surprise.png
+?? art/sauriens/sa_s_peche_miraculeuse.png
+?? art/sauriens/sa_sage_nenuphars.png
+?? art/sauriens/sa_tetard_facteur.png
+?? art/son-mp3/arcane_1.mp3
+?? art/son-mp3/arcane_2.mp3
+?? art/son-mp3/arcane_lancer.mp3
+?? art/son-mp3/armure_casse_1.mp3
+?? art/son-mp3/chair_1.mp3
+?? art/son-mp3/chair_2.mp3
+?? art/son-mp3/coeur_brise_1.mp3
+?? art/son-mp3/coeur_brise_2.mp3
+?? art/son-mp3/coeur_brise_3.mp3
+?? art/son-mp3/coeur_eclat_1.mp3
+?? art/son-mp3/coup_armure_1.mp3
+?? art/son-mp3/coup_sanglant_1.mp3
+?? art/son-mp3/cri_d2_1.mp3
+?? art/son-mp3/cri_d2_2.mp3
+?? art/son-mp3/cri_d2_3.mp3
+?? art/son-mp3/cri_libre_2.mp3
+?? art/son-mp3/cri_petit_1.mp3
+?? art/son-mp3/cri_petit_2.mp3
+?? art/son-mp3/cri_petit_3.mp3
+?? art/son-mp3/cri_petit_4.mp3
+?? art/son-mp3/feu_1.mp3
+?? art/son-mp3/feu_2.mp3
+?? art/son-mp3/feu_lancer.mp3
+?? art/son-mp3/foudre_1.mp3
+?? art/son-mp3/foudre_lancer.mp3
+?? art/son-mp3/glace_1.mp3
+?? art/son-mp3/glace_2.mp3
+?? art/son-mp3/glace_lancer.mp3
+?? art/son-mp3/hache_corps_1.mp3
+?? art/son-mp3/mort_humain_1.mp3
+?? art/son-mp3/nature_1.mp3
+?? art/son-mp3/nature_lancer.mp3
+?? art/son-mp3/ombre_1.mp3
+?? art/son-mp3/ombre_lancer.mp3
+?? art/son-mp3/pose_1.mp3
+?? art/son-mp3/pose_2.mp3
+?? art/son-mp3/poule_1.mp3
+?? art/son-mp3/poule_2.mp3
+?? art/son-mp3/rot_1.mp3
+?? art/son-mp3/rot_2.mp3
+?? art/son-mp3/sacre_1.mp3
+?? art/son-mp3/sacre_2.mp3
+?? art/son-mp3/sacre_lancer.mp3
+?? art/son-mp3/tir_fleche_1.mp3
+?? art/son-mp3/tir_fleche_2.mp3
+?? art/son/arcane_1.wav
+?? art/son/arcane_2.wav
+?? art/son/arcane_lancer.wav
+?? art/son/armure_casse_1.wav
+?? art/son/chair_1.wav
+?? art/son/chair_2.wav
+?? art/son/coeur_brise_3.wav
+?? art/son/coeur_eclat_1.wav
+?? art/son/coup_armure_1.wav
+?? art/son/coup_sanglant_1.wav
+?? art/son/cri_d2_1.wav
+?? art/son/cri_d2_2.wav
+?? art/son/cri_d2_3.wav
+?? art/son/cri_libre_2.wav
+?? art/son/cri_petit_1.wav
+?? art/son/cri_petit_2.wav
+?? art/son/cri_petit_3.wav
+?? art/son/cri_petit_4.wav
+?? art/son/feu_1.wav
+?? art/son/feu_2.wav
+?? art/son/feu_lancer.wav
+?? art/son/foudre_1.wav
+?? art/son/foudre_lancer.wav
+?? art/son/glace_1.wav
+?? art/son/glace_2.wav
+?? art/son/glace_lancer.wav
+?? art/son/hache_corps_1.wav
+?? art/son/mort_humain_1.wav
+?? art/son/musique_bataille10.mp3
+?? art/son/musique_bataille11.mp3
+?? art/son/musique_bataille6.mp3
+?? art/son/musique_bataille7.mp3
+?? art/son/musique_bataille8.mp3
+?? art/son/musique_bataille9.mp3
+?? art/son/musique_boss5.mp3
+?? art/son/musique_menu10.mp3
+?? art/son/musique_menu11.mp3
+?? art/son/musique_menu12.mp3
+?? art/son/musique_menu13.mp3
+?? art/son/musique_menu14.mp3
+?? art/son/musique_menu15.mp3
+?? art/son/musique_menu16.mp3
+?? art/son/musique_menu17.mp3
+?? art/son/musique_menu18.mp3
+?? art/son/musique_menu19.mp3
+?? art/son/musique_menu6.mp3
+?? art/son/musique_menu7.mp3
+?? art/son/musique_menu8.mp3
+?? art/son/musique_menu9.mp3
+?? art/son/musique_victoire_boss.mp3
+?? art/son/nature_1.wav
+?? art/son/nature_lancer.wav
+?? art/son/ombre_1.wav
+?? art/son/ombre_lancer.wav
+?? art/son/pose_1.wav
+?? art/son/pose_2.wav
+?? art/son/poule_1.wav
+?? art/son/poule_2.wav
+?? art/son/rot_1.wav
+?? art/son/rot_2.wav
+?? art/son/sacre_1.wav
+?? art/son/sacre_2.wav
+?? art/son/sacre_lancer.wav
+?? art/son/tir_fleche_1.wav
+?? art/son/tir_fleche_2.wav
+?? art/web-m/de_coursier_tampon.webp
+?? art/web-m/de_porte_couronne.webp
+?? art/web-m/de_rejeton_abimes.webp
+?? art/web-m/de_s_pause_braise.webp
+?? art/web-m/de_s_triple_formulaire.webp
+?? art/web-m/de_trieuse_pactes.webp
+?? art/web-m/dr_conservatrice_magot.webp
+?? art/web-m/dr_kobold_inventaire.webp
+?? art/web-m/dr_premiere_eclosion.webp
+?? art/web-m/dr_s_bouillon_ecaille.webp
+?? art/web-m/dr_s_triple_cachette.webp
+?? art/web-m/dr_zyrathiel_ancestral.webp
+?? art/web-m/el_gardien_herbier.webp
+?? art/web-m/el_glaneuse_spores.webp
+?? art/web-m/el_s_infusion_luciole.webp
+?? art/web-m/el_s_memoire_racines.webp
+?? art/web-m/fe_couronne_mortelle.webp
+?? art/web-m/fe_inventoriste_lune.webp
+?? art/web-m/fe_s_grand_troc.webp
+?? art/web-m/fe_s_the_rose.webp
+?? art/web-m/fe_troc_miette.webp
+?? art/web-m/h_bibliothecaire_foire.webp
+?? art/web-m/h_crieur_brocante.webp
+?? art/web-m/h_gardien_sceaux.webp
+?? art/web-m/h_griffon_solmar.webp
+?? art/web-m/h_s_inventaire_royal.webp
+?? art/web-m/h_s_tisane_pelerin.webp
+?? art/web-m/h_soleil_citadelle.webp
+?? art/web-m/na_apprenti_boulier.webp
+?? art/web-m/na_classeuse_rancunes.webp
+?? art/web-m/na_forge_eternelle.webp
+?? art/web-m/na_s_audit_coffres.webp
+?? art/web-m/na_s_ration_mineur.webp
+?? art/web-m/o_intendant_caravane.webp
+?? art/web-m/o_ramasseur_paris.webp
+?? art/web-m/o_s_gamelle_horde.webp
+?? art/web-m/o_s_grand_deballage.webp
+?? art/web-m/pi_cartographe_epaves.webp
+?? art/web-m/pi_fend_maree.webp
+?? art/web-m/pi_mousse_boussole.webp
+?? art/web-m/pi_s_cargaison_retournee.webp
+?? art/web-m/pi_s_soupe_cambuse.webp
+?? art/web-m/sa_cameleon_papier.webp
+?? art/web-m/sa_coeur_tzalok.webp
+?? art/web-m/sa_colere_tzalok.webp
+?? art/web-m/sa_compteuse_oeufs.webp
+?? art/web-m/sa_leviathan_marees.webp
+?? art/web-m/sa_s_averse_souvenirs.webp
+?? art/web-m/sa_s_bouillon_roseaux.webp
+?? art/web-m/sa_s_nid_surprise.webp
+?? art/web-m/sa_s_peche_miraculeuse.webp
+?? art/web-m/sa_sage_nenuphars.webp
+?? art/web-m/sa_tetard_facteur.webp
+?? art/web-m/sq_archiviste_femur.webp
+?? art/web-m/sq_copiste_coccyx.webp
+?? art/web-m/sq_liche_siege.webp
+?? art/web-m/sq_s_pause_funebre.webp
+?? art/web-m/sq_s_registre_oublies.webp
+?? art/web/avatar_dr_braise.webp
+?? art/web/avatar_fe_brume.webp
+?? art/web/avatar_h_marechal_cendre.webp
+?? art/web/avatar_pi_malo.webp
+?? art/web/avatar_sa_leviathan.webp
+?? art/web/avatar_sa_tlaxi.webp
+?? art/web/avatar_sa_tzalok.webp
+?? art/web/avatar_sq_fossoyeur.webp
+?? art/web/coeur_casse_1.webp
+?? art/web/coeur_casse_2.webp
+?? art/web/coeur_casse_3.webp
+?? art/web/coeur_casse_4.webp
+?? art/web/coeur_vide.webp
+?? art/web/couv_hist_demons.webp
+?? art/web/couv_hist_demons_vignette.webp
+?? art/web/couv_hist_dragons.webp
+?? art/web/couv_hist_dragons_vignette.webp
+?? art/web/couv_hist_fees.webp
+?? art/web/couv_hist_fees_vignette.webp
+?? art/web/couv_hist_pirates.webp
+?? art/web/couv_hist_pirates_vignette.webp
+?? art/web/couv_hist_sauriens.webp
+?? art/web/couv_hist_sauriens_vignette.webp
+?? art/web/de_coursier_tampon.webp
+?? art/web/de_porte_couronne.webp
+?? art/web/de_rejeton_abimes.webp
+?? art/web/de_s_pause_braise.webp
+?? art/web/de_s_triple_formulaire.webp
+?? art/web/de_trieuse_pactes.webp
+?? art/web/dr_conservatrice_magot.webp
+?? art/web/dr_kobold_inventaire.webp
+?? art/web/dr_premiere_eclosion.webp
+?? art/web/dr_s_bouillon_ecaille.webp
+?? art/web/dr_s_triple_cachette.webp
+?? art/web/dr_zyrathiel_ancestral.webp
+?? art/web/eclat_cadre_1.webp
+?? art/web/eclat_cadre_2.webp
+?? art/web/eclat_rubis_1.webp
+?? art/web/eclat_rubis_2.webp
+?? art/web/el_gardien_herbier.webp
+?? art/web/el_glaneuse_spores.webp
+?? art/web/el_s_infusion_luciole.webp
+?? art/web/el_s_memoire_racines.webp
+?? art/web/fe_couronne_mortelle.webp
+?? art/web/fe_inventoriste_lune.webp
+?? art/web/fe_s_grand_troc.webp
+?? art/web/fe_s_the_rose.webp
+?? art/web/fe_troc_miette.webp
+?? art/web/fx_critique.webp
+?? art/web/fx_epee.webp
+?? art/web/fx_hache.webp
+?? art/web/fx_lance.webp
+?? art/web/fx_masse.webp
+?? art/web/fx_metal.webp
+?? art/web/fx_morsure.webp
+?? art/web/fx_poing.webp
+?? art/web/fx_poing_main_1.webp
+?? art/web/fx_poing_main_2.webp
+?? art/web/fx_poing_main_3.webp
+?? art/web/fx_poing_main_4.webp
+?? art/web/fx_poing_main_6.webp
+?? art/web/fx_poing_main_7.webp
+?? art/web/fx_rage.webp
+?? art/web/fx_sang.webp
+?? art/web/h_bibliothecaire_foire.webp
+?? art/web/h_crieur_brocante.webp
+?? art/web/h_gardien_sceaux.webp
+?? art/web/h_griffon_solmar.webp
+?? art/web/h_s_inventaire_royal.webp
+?? art/web/h_s_tisane_pelerin.webp
+?? art/web/h_soleil_citadelle.webp
+?? art/web/heros_de_sorya.webp
+?? art/web/heros_dr_braise.webp
+?? art/web/heros_fe_brume.webp
+?? art/web/heros_h_marechal_cendre.webp
+?? art/web/heros_pi_malo.webp
+?? art/web/heros_sa_leviathan.webp
+?? art/web/heros_sa_tlaxi.webp
+?? art/web/heros_sa_tzalok.webp
+?? art/web/heros_sq_fossoyeur.webp
+?? art/web/hist_demons_ch1.webp
+?? art/web/hist_demons_ch2.webp
+?? art/web/hist_demons_ch3.webp
+?? art/web/hist_demons_ch4.webp
+?? art/web/hist_demons_ch5.webp
+?? art/web/hist_demons_epilogue.webp
+?? art/web/hist_demons_epilogue2.webp
+?? art/web/hist_demons_epilogue3.webp
+?? art/web/hist_demons_intro1.webp
+?? art/web/hist_demons_intro2.webp
+?? art/web/hist_demons_intro3.webp
+?? art/web/hist_demons_lieu1.webp
+?? art/web/hist_demons_lieu2.webp
+?? art/web/hist_demons_lieu3.webp
+?? art/web/hist_demons_scene1.webp
+?? art/web/hist_demons_scene2.webp
+?? art/web/hist_demons_scene3.webp
+?? art/web/hist_demons_scene4.webp
+?? art/web/hist_dragons_ch1.webp
+?? art/web/hist_dragons_ch2.webp
+?? art/web/hist_dragons_ch3.webp
+?? art/web/hist_dragons_ch4.webp
+?? art/web/hist_dragons_ch5.webp
+?? art/web/hist_dragons_epilogue.webp
+?? art/web/hist_dragons_intro1.webp
+?? art/web/hist_dragons_intro2.webp
+?? art/web/hist_dragons_intro3.webp
+?? art/web/hist_dragons_lieu1.webp
+?? art/web/hist_dragons_lieu2.webp
+?? art/web/hist_dragons_lieu3.webp
+?? art/web/hist_dragons_scene1.webp
+?? art/web/hist_dragons_scene2.webp
+?? art/web/hist_dragons_scene3.webp
+?? art/web/hist_dragons_scene4.webp
+?? art/web/hist_elfes_ch1.webp
+?? art/web/hist_elfes_ch2.webp
+?? art/web/hist_elfes_ch3.webp
+?? art/web/hist_elfes_ch4.webp
+?? art/web/hist_elfes_ch5.webp
+?? art/web/hist_elfes_epilogue2.webp
+?? art/web/hist_elfes_epilogue3.webp
+?? art/web/hist_elfes_lieu1.webp
+?? art/web/hist_elfes_lieu2.webp
+?? art/web/hist_elfes_lieu3.webp
+?? art/web/hist_fees_ch1.webp
+?? art/web/hist_fees_ch2.webp
+?? art/web/hist_fees_ch3.webp
+?? art/web/hist_fees_ch4.webp
+?? art/web/hist_fees_ch5.webp
+?? art/web/hist_fees_epilogue.webp
+?? art/web/hist_fees_intro1.webp
+?? art/web/hist_fees_intro2.webp
+?? art/web/hist_fees_intro3.webp
+?? art/web/hist_fees_lieu1.webp
+?? art/web/hist_fees_lieu2.webp
+?? art/web/hist_fees_lieu3.webp
+?? art/web/hist_fees_scene1.webp
+?? art/web/hist_fees_scene2.webp
+?? art/web/hist_fees_scene3.webp
+?? art/web/hist_fees_scene4.webp
+?? art/web/hist_humains_ch1.webp
+?? art/web/hist_humains_ch2.webp
+?? art/web/hist_humains_ch3.webp
+?? art/web/hist_humains_ch4.webp
+?? art/web/hist_humains_ch5.webp
+?? art/web/hist_humains_epilogue2.webp
+?? art/web/hist_humains_epilogue3.webp
+?? art/web/hist_humains_lieu1.webp
+?? art/web/hist_humains_lieu2.webp
+?? art/web/hist_humains_lieu3.webp
+?? art/web/hist_nains_ch1.webp
+?? art/web/hist_nains_ch2.webp
+?? art/web/hist_nains_ch3.webp
+?? art/web/hist_nains_ch4.webp
+?? art/web/hist_nains_ch5.webp
+?? art/web/hist_nains_epilogue2.webp
+?? art/web/hist_nains_epilogue3.webp
+?? art/web/hist_nains_lieu1.webp
+?? art/web/hist_nains_lieu2.webp
+?? art/web/hist_nains_lieu3.webp
+?? art/web/hist_orcs_ch1.webp
+?? art/web/hist_orcs_ch2.webp
+?? art/web/hist_orcs_ch3.webp
+?? art/web/hist_orcs_ch4.webp
+?? art/web/hist_orcs_ch5.webp
+?? art/web/hist_orcs_epilogue2.webp
+?? art/web/hist_orcs_epilogue3.webp
+?? art/web/hist_orcs_lieu2.webp
+?? art/web/hist_orcs_lieu3.webp
+?? art/web/hist_pirates_ch1.webp
+?? art/web/hist_pirates_ch2.webp
+?? art/web/hist_pirates_ch3.webp
+?? art/web/hist_pirates_ch4.webp
+?? art/web/hist_pirates_ch5.webp
+?? art/web/hist_pirates_epilogue.webp
+?? art/web/hist_pirates_epilogue2.webp
+?? art/web/hist_pirates_epilogue3.webp
+?? art/web/hist_pirates_intro1.webp
+?? art/web/hist_pirates_intro2.webp
+?? art/web/hist_pirates_intro3.webp
+?? art/web/hist_pirates_lieu1.webp
+?? art/web/hist_pirates_lieu2.webp
+?? art/web/hist_pirates_lieu3.webp
+?? art/web/hist_pirates_scene1.webp
+?? art/web/hist_pirates_scene2.webp
+?? art/web/hist_pirates_scene3.webp
+?? art/web/hist_pirates_scene4.webp
+?? art/web/hist_sauriens_ch1.webp
+?? art/web/hist_sauriens_ch2.webp
+?? art/web/hist_sauriens_ch3.webp
+?? art/web/hist_sauriens_ch4.webp
+?? art/web/hist_sauriens_ch5.webp
+?? art/web/hist_sauriens_epilogue.webp
+?? art/web/hist_sauriens_intro1.webp
+?? art/web/hist_sauriens_intro2.webp
+?? art/web/hist_sauriens_intro3.webp
+?? art/web/hist_sauriens_lieu1.webp
+?? art/web/hist_sauriens_lieu2.webp
+?? art/web/hist_sauriens_lieu3.webp
+?? art/web/hist_sauriens_scene1.webp
+?? art/web/hist_sauriens_scene2.webp
+?? art/web/hist_sauriens_scene3.webp
+?? art/web/hist_sauriens_scene4.webp
+?? art/web/hist_squelettes_ch1.webp
+?? art/web/hist_squelettes_ch2.webp
+?? art/web/hist_squelettes_ch3.webp
+?? art/web/hist_squelettes_ch4.webp
+?? art/web/hist_squelettes_ch5.webp
+?? art/web/hist_squelettes_epilogue2.webp
+?? art/web/hist_squelettes_epilogue3.webp
+?? art/web/hist_squelettes_lieu1.webp
+?? art/web/hist_squelettes_lieu2.webp
+?? art/web/hist_squelettes_lieu3.webp
+?? art/web/na_apprenti_boulier.webp
+?? art/web/na_classeuse_rancunes.webp
+?? art/web/na_forge_eternelle.webp
+?? art/web/na_s_audit_coffres.webp
+?? art/web/na_s_ration_mineur.webp
+?? art/web/o_intendant_caravane.webp
+?? art/web/o_ramasseur_paris.webp
+?? art/web/o_s_gamelle_horde.webp
+?? art/web/o_s_grand_deballage.webp
+?? art/web/pi_cartographe_epaves.webp
+?? art/web/pi_fend_maree.webp
+?? art/web/pi_mousse_boussole.webp
+?? art/web/pi_s_cargaison_retournee.webp
+?? art/web/pi_s_soupe_cambuse.webp
+?? art/web/sa_cameleon_papier.webp
+?? art/web/sa_coeur_tzalok.webp
+?? art/web/sa_colere_tzalok.webp
+?? art/web/sa_compteuse_oeufs.webp
+?? art/web/sa_leviathan_marees.webp
+?? art/web/sa_s_averse_souvenirs.webp
+?? art/web/sa_s_bouillon_roseaux.webp
+?? art/web/sa_s_nid_surprise.webp
+?? art/web/sa_s_peche_miraculeuse.webp
+?? art/web/sa_sage_nenuphars.webp
+?? art/web/sa_tetard_facteur.webp
+?? art/web/sq_archiviste_femur.webp
+?? art/web/sq_copiste_coccyx.webp
+?? art/web/sq_liche_siege.webp
+?? art/web/sq_s_pause_funebre.webp
+?? art/web/sq_s_registre_oublies.webp
+?? art/web/tampon_vaincu.webp
+?? art/web/tr_hist_demons_1.webp
+?? art/web/tr_hist_demons_2.webp
+?? art/web/tr_hist_demons_3.webp
+?? art/web/tr_hist_demons_4.webp
+?? art/web/tr_hist_demons_5.webp
+?? art/web/tr_hist_demons_reserve.webp
+?? art/web/tr_hist_dragons_1.webp
+?? art/web/tr_hist_dragons_2.webp
+?? art/web/tr_hist_dragons_3.webp
+?? art/web/tr_hist_dragons_4.webp
+?? art/web/tr_hist_dragons_5.webp
+?? art/web/tr_hist_dragons_reserve.webp
+?? art/web/tr_hist_fees_1.webp
+?? art/web/tr_hist_fees_2.webp
+?? art/web/tr_hist_fees_3.webp
+?? art/web/tr_hist_fees_4.webp
+?? art/web/tr_hist_fees_5.webp
+?? art/web/tr_hist_fees_reserve.webp
+?? art/web/tr_hist_pirates_1.webp
+?? art/web/tr_hist_pirates_2.webp
+?? art/web/tr_hist_pirates_3.webp
+?? art/web/tr_hist_pirates_4.webp
+?? art/web/tr_hist_pirates_5.webp
+?? art/web/tr_hist_pirates_reserve.webp
+?? art/web/tr_hist_sauriens_1.webp
+?? art/web/tr_hist_sauriens_2.webp
+?? art/web/tr_hist_sauriens_3.webp
+?? art/web/tr_hist_sauriens_4.webp
+?? art/web/tr_hist_sauriens_5.webp
+?? art/web/tr_hist_sauriens_reserve.webp
+?? c.json
+?? lire-histoires.mjs
+?? src/cards/demons-pioche.ts
+?? src/cards/dragons-pioche.ts
+?? src/cards/elfes-pioche.ts
+?? src/cards/fees-pioche.ts
+?? src/cards/humains-pioche.ts
+?? src/cards/nains-pioche.ts
+?? src/cards/orcs-pioche.ts
+?? src/cards/pirates-pioche.ts
+?? src/cards/sauriens-pioche.ts
+?? src/cards/squelettes-pioche.ts
+?? src/game/scenes/Sounds.ts
+?? src/game/story-dragons.ts
+?? src/game/story-empty-throne.ts
+?? src/game/story-fees.ts
+?? src/game/story-format.ts
+?? src/game/story-leviathan.ts
+?? src/game/story-sauriens.ts
+
+exec
+/bin/bash -lc "source ~/.nvm/nvm.sh; npm run check > /tmp/dragons-check.log && node build-web.mjs > /tmp/dragons-build.log && find dist -maxdepth 1 -name '_*' -exec rm -rf -- {} + && tail -n 1 /tmp/dragons-check.log && tail -n 3 /tmp/dragons-build.log" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 2493ms:
+OK
+dist/regles.html : 27 Ko (règles)
+dist/regles-en.html : 26 Ko (règles)
+dist/art/son : 136 sons, 84066 Ko
+
+codex
+La campagne [Le Dernier Œuf](/home/datch/projects/Crépuscule/jeu-cartes/src/game/story-dragons.ts) a été relue intégralement : 70 chaînes sur 106 ont été réécrites, en comptant séparément le français et l’anglais. Chaque chaîne respecte la marge de longueur de ±20 %.
+
+Le [compte rendu](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/recits-epiques-compte-rendu.md) a été complété avec le ton, les enjeux et trois exemples avant/après.
+
+Vérifications réussies : `npm run check` et `node build-web.mjs`. Les éventuels fichiers `dist/_*` ont été supprimés.
+tokens used
+26,989
+La campagne [Le Dernier Œuf](/home/datch/projects/Crépuscule/jeu-cartes/src/game/story-dragons.ts) a été relue intégralement : 70 chaînes sur 106 ont été réécrites, en comptant séparément le français et l’anglais. Chaque chaîne respecte la marge de longueur de ±20 %.
+
+Le [compte rendu](/home/datch/projects/Crépuscule/jeu-cartes/art/prompts/recits-epiques-compte-rendu.md) a été complété avec le ton, les enjeux et trois exemples avant/après.
+
+Vérifications réussies : `npm run check` et `node build-web.mjs`. Les éventuels fichiers `dist/_*` ont été supprimés.

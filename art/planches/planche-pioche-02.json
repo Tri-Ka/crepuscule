@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_archiviste_femur",
+    "sq_s_registre_oublies",
+    "sq_s_pause_funebre",
+    "el_glaneuse_spores",
+    "el_gardien_herbier",
+    "el_s_memoire_racines",
+    "el_s_infusion_luciole",
+    "na_apprenti_boulier",
+    "na_classeuse_rancunes"
+  ]
+}

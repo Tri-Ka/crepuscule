@@ -1,0 +1,17 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "dir": "decor",
+  "square": false,
+  "inset": 0.012,
+  "trim": false,
+  "webSize": 640,
+  "cards": [
+    "hist_humains_ch1",
+    "hist_humains_ch2",
+    "hist_humains_ch3",
+    "hist_humains_ch4",
+    "hist_humains_ch5",
+    "hist_humains_lieu3"
+  ]
+}

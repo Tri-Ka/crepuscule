@@ -1,0 +1,1141 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.172.0
+--------
+workdir: /home/datch/projects/Crépuscule/jeu-cartes
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a24fea-7a47-71e3-9238-845bb4352afa
+--------
+user
+Tu travailles dans le jeu de cartes « Crépuscule » (TypeScript, dossier courant). Tâche : RELIRE et CORRIGER src/game/hero-barks.ts (600 répliques de héros pour le début, la victoire et la défaite des combats standard). Ne modifie aucun autre fichier, ne change ni la structure, ni les identifiants, ni le nombre de répliques (5 par liste).
+
+L'auteur a trouvé des répliques qui NE VEULENT RIEN DIRE, par exemple « Notre bannière tombera debout. » (une bannière ne tombe pas « debout » : image incohérente). Relis CHAQUE réplique, une par une, et réécris toute réplique qui :
+- contient une image incohérente, une métaphore bancale ou un mélange de métaphores (« le fer de ma forge ne connaît pas la peur », « chaque coup trempé dans la rancune »…), ou une formule pompeuse vide de sens ;
+- ne se comprend pas immédiatement par un joueur à la première lecture, ou demande de réfléchir pour deviner ce qu'elle veut dire ;
+- ne correspond pas à la situation : DÉBUT = le héros défie son adversaire juste avant la bataille ; VICTOIRE = il vient de gagner, il parle au vaincu ou à ses troupes ; DÉFAITE = il vient de perdre (amertume, colère, revanche, ou dignité) ;
+- sonne comme une traduction ou un texte généré (tournure artificielle, « Que… ! » à répétition, mots creux comme « destin », « ténèbres », « gloire » mis partout) ;
+- se répète trop avec les autres répliques du même héros (même idée, même structure).
+
+Ce qui est BIEN : des phrases simples, naturelles, qu'un personnage dirait vraiment à voix haute, avec du caractère. Exemples du ton visé : « Emportez les blessés. Je reste derrière. » — « Grok reviendra avec une hache plus lourde. » — « Tu t’es bien battu. Pas assez. » — « Rentrez chez vous. Dites-leur qui vous a battus. » Concret, direct, une idée par réplique. Chaque héros garde SA voix (lis src/heroes.ts : nom, titre, pouvoir ; et ses répliques de campagne dans src/game/campaign.ts LINES1 / src/game/campaign2-data.ts LINES2). Tous les nains sont des hommes (accord masculin). Ton heroic fantasy grave (Tolkien) ; humour rare, jamais niais. Pas d'allusion aux intrigues des campagnes (fils violets, éclats, Éclipse, lettres).
+
+Pour chaque réplique réécrite, réécris aussi l'anglais (traduction naturelle, pas mot à mot). Garde les bonnes répliques telles quelles. Contraintes : 55 caractères au plus par chaîne (FR et EN), apostrophe typographique ’ uniquement.
+
+À la fin : vérifie le fichier (40 héros, 5 répliques par liste, aucune chaîne > 55 caractères, aucun doublon) avec `source ~/.nvm/nvm.sh; node_modules/.bin/esbuild src/game/hero-barks.ts --bundle --platform=node --outfile=/dev/null` et un petit script node de comptage, puis écris dans art/prompts/repliques-relecture-compte-rendu.md la liste des répliques changées, AVANT → APRÈS (français seulement), regroupées par héros.
+
+codex
+Je vais comparer les répliques aux fiches et aux voix de campagne, puis corriger le fichier et vérifier systématiquement les contraintes. Je préparerai aussi le compte rendu demandé dans `art/prompts`.
+exec
+/bin/bash -lc 'cat src/game/hero-barks.ts' in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+import { L } from '../i18n.ts';
+export interface Barks { start: string[]; win: string[]; lose: string[] }
+export const BARKS: Record<string, Barks> = {
+  h_aube: {
+    start: [
+      L('Que la lumière arme nos cœurs.', 'May the light arm our hearts.'),
+      L('Je combats sous le regard du ciel.', 'I fight beneath heaven’s gaze.'),
+      L('Ma foi ne reculera pas devant le fer.', 'My faith will not yield to steel.'),
+      L('Que la clarté guide ma lame.', 'Let the light guide my blade.'),
+      L('Le jour jugera notre courage.', 'The day shall judge our courage.'),
+    ],
+    win: [
+      L('La lumière veille encore sur les miens.', 'The light still watches over my people.'),
+      L('Que les tombés trouvent enfin la paix.', 'May the fallen find peace at last.'),
+      L('Cette victoire appartient aux vivants.', 'This victory belongs to the living.'),
+      L('Le ciel a entendu nos prières.', 'Heaven has heard our prayers.'),
+      L('Je bénis ceux qui ont tenu bon.', 'I bless those who held their ground.'),
+    ],
+    lose: [
+      L('Ma flamme vacille, mais ne meurt pas.', 'My flame falters, but does not die.'),
+      L('Je tombe en gardant la foi.', 'I fall with my faith intact.'),
+      L('Pardonnez-moi, vous que je défendais.', 'Forgive me, all whom I defended.'),
+      L('La nuit gagne ce champ, pas mon âme.', 'Night takes this field, not my soul.'),
+      L('Je prierai encore au milieu des ruines.', 'I shall pray again amid the ruins.'),
+    ],
+  },
+  h_brandon: {
+    start: [
+      L('Soldats, formez les rangs !', 'Soldiers, form ranks!'),
+      L('Tenez ferme et suivez ma bannière.', 'Hold fast and follow my banner.'),
+      L('Pour le royaume, en avant !', 'For the kingdom, forward!'),
+      L('Chaque recrue compte aujourd’hui.', 'Every recruit counts today.'),
+      L('Que nos boucliers parlent pour nous.', 'Let our shields speak for us.'),
+    ],
+    win: [
+      L('La ligne a tenu. Honneur aux soldats.', 'The line held. Honour to the soldiers.'),
+      L('Rassemblez les blessés et comptez les morts.', 'Gather the wounded and count the dead.'),
+      L('Notre bannière flotte sur ce champ.', 'Our banner flies above this field.'),
+      L('Vous avez combattu avec courage.', 'You fought with courage.'),
+      L('La victoire est à ceux qui sont restés.', 'Victory belongs to those who stood firm.'),
+    ],
+    lose: [
+      L('Repliez-vous en bon ordre !', 'Fall back in good order!'),
+      L('Je répondrai de cette défaite.', 'I will answer for this defeat.'),
+      L('Sauvez les recrues, je couvre la retraite.', 'Save the recruits; I will cover the retreat.'),
+      L('Le royaume trouvera encore des défenseurs.', 'The kingdom will find defenders yet.'),
+      L('Notre bannière tombera debout.', 'Our banner falls standing.'),
+    ],
+  },
+  h_fleche: {
+    start: [
+      L('Un carreau suffit quand la main est sûre.', 'One bolt is enough with a steady hand.'),
+      L('Je connais la portée de mon arbalète.', 'I know the reach of my crossbow.'),
+      L('Avancez. Je vous attends dans ma mire.', 'Advance. I have you in my sights.'),
+      L('Le vent est bon pour un tir.', 'The wind is right for a shot.'),
+      L('Je ne gaspille jamais mon premier carreau.', 'I never waste my first bolt.'),
+    ],
+    win: [
+      L('Un tir net, et le champ se tait.', 'One clean shot, and the field falls silent.'),
+      L('Vous avez forcé ma main de vétéran.', 'You forced this veteran’s hand.'),
+      L('Je ramasserai mes carreaux après les morts.', 'I will gather my bolts after the dead.'),
+      L('La patience a mieux servi que la hâte.', 'Patience served better than haste.'),
+      L('Ma cible est à terre. Finissons-en.', 'My target is down. Let us be done.'),
+    ],
+    lose: [
+      L('Ma visée a failli. Je retiendrai la leçon.', 'My aim failed. I will remember the lesson.'),
+      L('Il me reste un carreau pour la prochaine fois.', 'One bolt remains for next time.'),
+      L('Même un vétéran peut manquer son tir.', 'Even a veteran can miss.'),
+      L('La corde rompue, je reviendrai armé.', 'With a broken string, I will return armed.'),
+      L('Vous avez gagné ce tir. Pas la chasse.', 'You won this shot. Not the hunt.'),
+    ],
+  },
+  o_grok: {
+    start: [
+      L('La horde écrase tout sur son passage !', 'The horde crushes all in its path!'),
+      L('Grok mène les siens au combat !', 'Grok leads his own to battle!'),
+      L('Montrez vos crocs et frappez fort !', 'Bare your fangs and strike hard!'),
+      L('Ma hache réclame une bataille !', 'My axe hungers for battle!'),
+      L('Que le sol tremble sous la horde !', 'Let the earth shake beneath the horde!'),
+    ],
+    win: [
+      L('La horde mange ce soir grâce aux braves.', 'The horde eats tonight thanks to the brave.'),
+      L('Ramassez nos morts. Ils étaient forts.', 'Gather our dead. They were strong.'),
+      L('Grok a brisé la résistance !', 'Grok broke their resistance!'),
+      L('Ce champ appartient aux survivants de la horde.', 'This field belongs to the surviving horde.'),
+      L('Vous avez tenu tête à Grok. Assez longtemps.', 'You stood against Grok. Long enough.'),
+    ],
+    lose: [
+      L('La horde recule, elle ne meurt pas !', 'The horde retreats; it does not die!'),
+      L('Grok reviendra avec une hache plus lourde.', 'Grok will return with a heavier axe.'),
+      L('Emportez les blessés. Je reste derrière.', 'Carry the wounded. I will stay behind.'),
+      L('Ma rage survivra à cette journée.', 'My rage will outlive this day.'),
+      L('Vous avez frappé fort. Je frapperai plus fort.', 'You struck hard. I will strike harder.'),
+    ],
+  },
+  o_zog: {
+    start: [
+      L('Mes machines vont vous ouvrir en deux !', 'My machines will split you in two!'),
+      L('Les lames tournent. Place au travail !', 'The blades are turning. To work!'),
+      L('Zog a prévu des dents pour cette guerre.', 'Zog brought teeth for this war.'),
+      L('Gobelins, poussez les leviers !', 'Goblins, pull the levers!'),
+      L('Mon acier mord plus vite que vos soldats.', 'My steel bites faster than your soldiers.'),
+    ],
+    win: [
+      L('Les rouages tournent encore. À moi le terrain.', 'The gears still turn. The field is mine.'),
+      L('Récupérez le fer, laissez les morts.', 'Salvage the iron; leave the dead.'),
+      L('Une machine de Zog vaut une armée.', 'One of Zog’s machines is worth an army.'),
+      L('Les dents ont tenu sous les coups.', 'The teeth held under the blows.'),
+      L('Voilà du bon métal mis à profit.', 'That metal was put to good use.'),
+    ],
+    lose: [
+      L('La machine a cédé. Je la renforcerai.', 'The machine broke. I will strengthen it.'),
+      L('Retraite ! Sauvez les plans !', 'Retreat! Save the plans!'),
+      L('Ces rouages seront remplacés par des plus gros.', 'Those gears will be replaced with larger ones.'),
+      L('Mon génie n’a pas dit son dernier mot.', 'My genius has not spoken its last word.'),
+      L('Vous avez cassé ma scie. Pas mes mains.', 'You broke my saw. Not my hands.'),
+    ],
+  },
+  o_vipere: {
+    start: [
+      L('Les esprits réclament le prix du sang.', 'The spirits demand their price in blood.'),
+      L('Mon venin trouvera la moindre blessure.', 'My venom will find the smallest wound.'),
+      L('Écoutez les os chanter dans mon chaudron.', 'Hear the bones sing in my cauldron.'),
+      L('La horde parle par ma bouche.', 'The horde speaks through my mouth.'),
+      L('Ma fumée annonce votre fin.', 'My smoke foretells your end.'),
+    ],
+    win: [
+      L('Le poison a fait son œuvre.', 'The poison has done its work.'),
+      L('Les esprits ont bu leur part.', 'The spirits have drunk their share.'),
+      L('La horde vivra grâce à cette offrande.', 'The horde will live by this offering.'),
+      L('Que la fumée emporte les noms des morts.', 'Let the smoke carry the names of the dead.'),
+      L('Mon chaudron garde le secret de ce jour.', 'My cauldron keeps the secret of this day.'),
+    ],
+    lose: [
+      L('Mon venin coule encore dans mes veines.', 'Venom still flows in my veins.'),
+      L('Les esprits attendront ma revanche.', 'The spirits will await my vengeance.'),
+      L('Ma horde pleurera, puis elle mordra.', 'My horde will mourn, then bite.'),
+      L('Le feu est faible, pas éteint.', 'The fire is weak, not extinguished.'),
+      L('Je retiens votre odeur pour la prochaine chasse.', 'I will remember your scent for the next hunt.'),
+    ],
+  },
+  sq_mortifer: {
+    start: [
+      L('Levez-vous, ossements. La guerre vous appelle.', 'Rise, bones. War calls you.'),
+      L('Je commande à ce que la terre a gardé.', 'I command what the earth has kept.'),
+      L('Vos jours ont un compte. Je le connais.', 'Your days are numbered. I know the count.'),
+      L('La poussière obéit à ma voix.', 'Dust obeys my voice.'),
+      L('Mes légions n’ont pas besoin de souffle.', 'My legions have no need of breath.'),
+    ],
+    win: [
+      L('Les os rejoignent mon œuvre silencieuse.', 'The bones join my silent work.'),
+      L('Un nom de plus appartient à la tombe.', 'One more name belongs to the grave.'),
+      L('La chair a cédé devant ma patience.', 'Flesh yielded before my patience.'),
+      L('Le silence reprend ce que la guerre lui prête.', 'Silence reclaims what war lends it.'),
+      L('Mes morts attendront le prochain appel.', 'My dead will await the next summons.'),
+    ],
+    lose: [
+      L('Dispersez mes os. Ils se retrouveront.', 'Scatter my bones. They will find each other.'),
+      L('La tombe possède tout le temps du monde.', 'The grave has all the time in the world.'),
+      L('Mon sort est rompu, pas mon savoir.', 'My spell is broken, not my knowledge.'),
+      L('Je reviendrai lorsque la terre me rendra.', 'I shall return when the earth releases me.'),
+      L('Votre victoire ne ferme aucune tombe.', 'Your victory closes no grave.'),
+    ],
+  },
+  sq_ombrelle: {
+    start: [
+      L('Les âmes faibles plient sous mon regard.', 'Weak souls bend beneath my gaze.'),
+      L('Je connais le poids de chaque malédiction.', 'I know the weight of every curse.'),
+      L('Approchez. Votre ombre me servira.', 'Come closer. Your shadow will serve me.'),
+      L('La mort a de fort belles servantes.', 'Death has very fine servants.'),
+      L('Je dénouerai votre courage, fil après fil.', 'I will unravel your courage, thread by thread.'),
+    ],
+    win: [
+      L('Votre dernier souffle rejoint mes murmures.', 'Your last breath joins my whispers.'),
+      L('Une âme vaincue se tait si joliment.', 'A defeated soul falls so beautifully silent.'),
+      L('La peur a fait son nid dans ce champ.', 'Fear has made its nest on this field.'),
+      L('Je garderai le souvenir de votre résistance.', 'I shall remember your resistance.'),
+      L('Le silence sied à ma victoire.', 'Silence becomes my victory.'),
+    ],
+    lose: [
+      L('Mon voile tombe, pas mon pouvoir.', 'My veil falls, not my power.'),
+      L('Cette blessure nourrira mes prochains sorts.', 'This wound will feed my next spells.'),
+      L('Vous ne pouvez maudire une âme déjà perdue.', 'You cannot curse a soul already lost.'),
+      L('Je reviendrai recueillir ma dette.', 'I will return to collect my debt.'),
+      L('La défaite a une saveur que je retiendrai.', 'Defeat has a taste I shall remember.'),
+    ],
+  },
+  sq_osric: {
+    start: [
+      L('Mon serment tient au-delà du tombeau.', 'My oath endures beyond the grave.'),
+      L('Chevaliers, relevez vos lames.', 'Knights, raise your blades.'),
+      L('Je défendrai ce champ jusqu’au dernier coup.', 'I shall defend this field to the last blow.'),
+      L('Mon épée se souvient de son devoir.', 'My sword remembers its duty.'),
+      L('Avancez avec honneur, ou tombez sans lui.', 'Advance with honour, or fall without it.'),
+    ],
+    win: [
+      L('Vous avez affronté la mort sans détourner les yeux.', 'You faced death without looking away.'),
+      L('Le devoir est accompli pour cette journée.', 'Duty is done for this day.'),
+      L('Que les vaincus reposent sous ma garde.', 'May the defeated rest beneath my watch.'),
+      L('Mon épée retourne à son fourreau.', 'My sword returns to its sheath.'),
+      L('Je salue le courage de ceux qui sont tombés.', 'I salute the courage of the fallen.'),
+    ],
+    lose: [
+      L('Mon corps cède, mon serment demeure.', 'My body yields; my oath remains.'),
+      L('Un chevalier tombé peut encore se relever.', 'A fallen knight can still rise.'),
+      L('Vous avez gagné le champ. Gardez-le bien.', 'You have won the field. Guard it well.'),
+      L('Je n’abandonne pas mon devoir dans la poussière.', 'I do not abandon my duty in the dust.'),
+      L('Que ma chute soit digne de mon ordre.', 'Let my fall be worthy of my order.'),
+    ],
+  },
+  el_sylwen: {
+    start: [
+      L('Des cimes, je vois chaque chemin.', 'From the treetops, I see every path.'),
+      L('Ma flèche descend avant votre premier pas.', 'My arrow falls before your first step.'),
+      L('La forêt connaît déjà votre venue.', 'The forest already knows you are coming.'),
+      L('Sous les branches, mon arc fait la loi.', 'Beneath the branches, my bow is law.'),
+      L('La lune éclairera ma cible.', 'The moon will light my target.'),
+    ],
+    win: [
+      L('La forêt respire derrière mes flèches.', 'The forest breathes behind my arrows.'),
+      L('Vous avez traversé une pluie de bois et de fer.', 'You crossed a rain of wood and iron.'),
+      L('Les cimes garderont ce champ en mémoire.', 'The treetops will remember this field.'),
+      L('Mon arc se tait ; la menace est passée.', 'My bow is silent; the threat has passed.'),
+      L('Que les arbres abritent les blessés.', 'May the trees shelter the wounded.'),
+    ],
+    lose: [
+      L('Mon carquois est vide, pas ma volonté.', 'My quiver is empty, not my will.'),
+      L('Les branches cacheront ma retraite.', 'The branches will conceal my retreat.'),
+      L('Vous avez passé mes flèches. Retenez ce chemin.', 'You passed my arrows. Remember this path.'),
+      L('Je retrouverai une hauteur pour vous guetter.', 'I will find a height to watch for you.'),
+      L('La forêt me donnera une autre chance.', 'The forest will grant me another chance.'),
+    ],
+  },
+  el_faelar: {
+    start: [
+      L('Les racines défendront ce que vous menacez.', 'The roots will defend what you threaten.'),
+      L('Je porte la colère des bois anciens.', 'I bear the wrath of ancient woods.'),
+      L('La sève monte, même en temps de guerre.', 'Sap rises, even in time of war.'),
+      L('La terre entend chaque pas armé.', 'The earth hears every armed step.'),
+      L('Je soigne les miens et repousse leurs ennemis.', 'I heal my kin and repel their foes.'),
+    ],
+    win: [
+      L('La terre boira moins de sang désormais.', 'The earth will drink less blood now.'),
+      L('Je refermerai les plaies que je peux.', 'I will close the wounds I can.'),
+      L('Les racines ont tenu contre le fer.', 'The roots held against the iron.'),
+      L('Que les graines poussent sur ce champ meurtri.', 'May seeds grow on this wounded field.'),
+      L('Les vivants ont gagné un peu de temps.', 'The living have won a little time.'),
+    ],
+    lose: [
+      L('Les bois blessés se relèveront avec moi.', 'The wounded woods will rise with me.'),
+      L('Je ne peux guérir ce champ aujourd’hui.', 'I cannot heal this field today.'),
+      L('Même coupée, une racine cherche la lumière.', 'Even severed, a root seeks the light.'),
+      L('Je porterai cette perte comme une cicatrice.', 'I will bear this loss like a scar.'),
+      L('La terre attendra mon retour.', 'The earth will await my return.'),
+    ],
+  },
+  el_ilyra: {
+    start: [
+      L('Ma couronne oblige mon bras à la guerre.', 'My crown commands my arm to war.'),
+      L('Le royaume elfique ne pliera pas.', 'The elven realm shall not bend.'),
+      L('Vous affrontez la volonté de ma cour.', 'You face the will of my court.'),
+      L('La sagesse ne désarme pas devant la menace.', 'Wisdom does not disarm before a threat.'),
+      L('Que les anciens guident notre jugement.', 'May the elders guide our judgement.'),
+    ],
+    win: [
+      L('Mon peuple pourra dormir en paix ce soir.', 'My people may sleep in peace tonight.'),
+      L('Je rends hommage au courage des vaincus.', 'I honour the courage of the defeated.'),
+      L('La couronne a tenu son serment.', 'The crown has kept its oath.'),
+      L('Que cette victoire ne nous rende pas aveugles.', 'Let this victory not blind us.'),
+      L('Le royaume demeure, au prix de vies chères.', 'The realm endures, at the cost of dear lives.'),
+    ],
+    lose: [
+      L('Une reine doit porter le poids de sa défaite.', 'A queen must bear the weight of defeat.'),
+      L('Mon peuple survivra à ma chute.', 'My people will outlive my fall.'),
+      L('Le trône vacille, mais notre mémoire demeure.', 'The throne shakes, but our memory endures.'),
+      L('Je reviendrai réclamer ce que je protège.', 'I will return for what I protect.'),
+      L('Cette journée sera inscrite dans nos annales.', 'This day shall be recorded in our annals.'),
+    ],
+  },
+  na_durgan: {
+    start: [
+      L('Les clans marchent sous ma couronne !', 'The clans march beneath my crown!'),
+      L('La montagne ne cède jamais sans combat.', 'The mountain never yields without a fight.'),
+      L('Je porte les vieilles rancunes de mon peuple.', 'I bear my people’s ancient grudges.'),
+      L('Par la pierre et les ancêtres, tenez !', 'By stone and ancestors, stand firm!'),
+      L('Le haut-roi vient défendre les siens.', 'The high king comes to defend his own.'),
+    ],
+    win: [
+      L('Les clans ont payé cher ce champ.', 'The clans paid dearly for this field.'),
+      L('Inscrivez les braves dans nos annales.', 'Enter the brave in our chronicles.'),
+      L('Notre montagne garde ses portes aujourd’hui.', 'Our mountain keeps its gates today.'),
+      L('Je salue ceux qui nous ont résisté.', 'I salute those who stood against us.'),
+      L('Le clan mangera grâce à cette victoire.', 'The clan will eat thanks to this victory.'),
+    ],
+    lose: [
+      L('Cette défaite sera gravée dans la pierre.', 'This defeat shall be carved in stone.'),
+      L('Un roi répond des morts de son clan.', 'A king answers for his clan’s dead.'),
+      L('Je reviendrai payer notre dette de fer.', 'I will return to pay our debt in iron.'),
+      L('La montagne a longue mémoire.', 'The mountain has a long memory.'),
+      L('Repliez-vous. Je ferme la marche.', 'Fall back. I will guard the rear.'),
+    ],
+  },
+  na_brunhilde: {
+    start: [
+      L('Mon marteau a forgé de quoi vous briser.', 'My hammer forged what will break you.'),
+      L('Le fer de ma forge ne connaît pas la peur.', 'The iron of my forge knows no fear.'),
+      L('Approchez de l’enclume et jugez mon ouvrage.', 'Come to the anvil and judge my work.'),
+      L('Chaque coup sera trempé dans la rancune.', 'Every blow is tempered in grudges.'),
+      L('Je forge pour que mon peuple survive.', 'I forge so my people may survive.'),
+    ],
+    win: [
+      L('Mon acier a tenu. Honneur à mes compagnons.', 'My steel held. Honour to my companions.'),
+      L('Ramenez les armes ; je réparerai les brèches.', 'Bring the weapons; I will mend the breaks.'),
+      L('La forge continuera de brûler pour les miens.', 'The forge will keep burning for my people.'),
+      L('Un adversaire solide mérite du bon acier.', 'A worthy foe deserves good steel.'),
+      L('Le marteau se tait devant les morts.', 'The hammer falls silent before the dead.'),
+    ],
+    lose: [
+      L('Je reforgerai ce que vous avez brisé.', 'I will reforge what you broke.'),
+      L('Mon bras est tombé, pas mon marteau.', 'My arm has fallen, not my hammer.'),
+      L('Cette entaille restera sur mon enclume.', 'This notch will remain on my anvil.'),
+      L('Je porterai la faute jusque dans ma forge.', 'I will carry the blame into my forge.'),
+      L('La prochaine lame sera plus dure.', 'The next blade will be harder.'),
+    ],
+  },
+  na_helga: {
+    start: [
+      L('Canonniers, chargez à pleine poudre !', 'Gunners, load with a full charge!'),
+      L('Mes canons parleront pour la montagne.', 'My cannons will speak for the mountain.'),
+      L('La pierre tremble quand Helgor fait feu.', 'Stone trembles when Helgor fires.'),
+      L('Visez juste. Il faut protéger les nôtres.', 'Aim true. We must protect our own.'),
+      L('Que le premier coup ouvre la voie !', 'Let the first shot clear the way!'),
+    ],
+    win: [
+      L('Le dernier coup a décidé du champ.', 'The last shot decided the field.'),
+      L('Éteignez les mèches et cherchez les blessés.', 'Douse the fuses and find the wounded.'),
+      L('Nos canons ont gardé le passage.', 'Our cannons held the pass.'),
+      L('Vous avez tenu sous le feu. Je le reconnais.', 'You stood under fire. I grant you that.'),
+      L('La poudre est chère, mais les miens sont saufs.', 'Powder is dear, but my kin are safe.'),
+    ],
+    lose: [
+      L('Repliez les canons ! Nous reviendrons.', 'Pull back the guns! We will return.'),
+      L('Une volée perdue ne finit pas la guerre.', 'One lost volley does not end the war.'),
+      L('Je réparerai chaque pièce moi-même.', 'I will repair every gun myself.'),
+      L('Le tonnerre de la montagne grondera encore.', 'The mountain’s thunder will roar again.'),
+      L('Je retiens la portée de votre vengeance.', 'I will remember the reach of your wrath.'),
+    ],
+  },
+  de_malva: {
+    start: [
+      L('Diablotins, sortez des flammes !', 'Imps, come forth from the flames!'),
+      L('Je connais des noms que le feu redoute.', 'I know names that fire itself fears.'),
+      L('Mes invocations réclament leur dû.', 'My summons demand their due.'),
+      L('Un cercle de braises suffit à vous condamner.', 'A ring of embers is enough to doom you.'),
+      L('L’enfer me prête ses petites horreurs.', 'Hell lends me its little horrors.'),
+    ],
+    win: [
+      L('Mes serviteurs ont bien gagné leur proie.', 'My servants have earned their prey.'),
+      L('Les cendres garderont mon signe.', 'The ashes will keep my mark.'),
+      L('Le cercle est fermé, la victoire acquise.', 'The circle is closed, the victory won.'),
+      L('Vous avez nourri mes flammes avec courage.', 'You fed my flames with courage.'),
+      L('Rassemblez les braises pour le prochain rituel.', 'Gather the embers for the next ritual.'),
+    ],
+    lose: [
+      L('Mon cercle est brisé. Je le tracerai de nouveau.', 'My circle is broken. I will draw it again.'),
+      L('Les enfers ont encore des voix pour moi.', 'Hell still has voices for me.'),
+      L('Je paierai ce revers en sang étranger.', 'I will pay for this setback in foreign blood.'),
+      L('Mes diablotins retrouveront votre piste.', 'My imps will find your trail again.'),
+      L('Une invocation perdue ne fait pas une fin.', 'One lost summons is not the end.'),
+    ],
+  },
+  de_azrak: {
+    start: [
+      L('L’abîme ouvre ses portes à ma parole.', 'The abyss opens its gates at my word.'),
+      L('Tremblez devant le seigneur des profondeurs.', 'Tremble before the lord of the depths.'),
+      L('Mon trône repose sur des siècles de guerre.', 'My throne rests upon centuries of war.'),
+      L('Je déchaîne la fureur des enfers.', 'I unleash the fury of hell.'),
+      L('Aucun mur ne retient longtemps mon feu.', 'No wall holds my fire for long.'),
+    ],
+    win: [
+      L('L’abîme réclame les dépouilles de ce champ.', 'The abyss claims the fallen on this field.'),
+      L('Votre résistance a mérité mes flammes.', 'Your resistance earned my flames.'),
+      L('Mon règne s’étend par le fer et le feu.', 'My reign spreads by iron and fire.'),
+      L('Les profondeurs saluent leur maître.', 'The depths hail their master.'),
+      L('Je laisse aux cendres le soin de témoigner.', 'I leave the ashes to bear witness.'),
+    ],
+    lose: [
+      L('Les profondeurs me rendront plus terrible.', 'The depths will return me more terrible.'),
+      L('Vous avez repoussé un seigneur, pas son royaume.', 'You repelled a lord, not his kingdom.'),
+      L('Mon trône attend ma vengeance.', 'My throne awaits my vengeance.'),
+      L('La rage des enfers ne connaît pas de fin.', 'The rage of hell knows no end.'),
+      L('Je graverai votre victoire sur mes chaînes.', 'I will carve your victory on my chains.'),
+    ],
+  },
+  de_vesper: {
+    start: [
+      L('Inclinez-vous devant la reine des flammes.', 'Bow before the queen of flames.'),
+      L('Je brûlerai votre courage avant votre chair.', 'I will burn your courage before your flesh.'),
+      L('Mes ailes portent la guerre à votre porte.', 'My wings carry war to your door.'),
+      L('Regardez-moi ; votre volonté se consume.', 'Look at me; your will is burning away.'),
+      L('Mon feu ne laisse aucun serment intact.', 'My fire leaves no oath unbroken.'),
+    ],
+    win: [
+      L('Votre courage a brûlé avec le reste.', 'Your courage burned with the rest.'),
+      L('La couronne demeure sur ma tête.', 'The crown remains upon my head.'),
+      L('Je règne sur ce qui reste du champ.', 'I reign over what remains of the field.'),
+      L('Que les vaincus méditent le prix de leur défi.', 'Let the defeated ponder the price of defiance.'),
+      L('Mes flammes ont trouvé une digne résistance.', 'My flames found worthy resistance.'),
+    ],
+    lose: [
+      L('Je reprendrai ce que vos armes ont gagné.', 'I will reclaim what your weapons won.'),
+      L('Une reine déchue conserve ses griffes.', 'A fallen queen keeps her claws.'),
+      L('Ma colère couvera sous ces cendres.', 'My anger will smoulder beneath these ashes.'),
+      L('Vous avez vu mes ailes, pas toute ma puissance.', 'You saw my wings, not all my power.'),
+      L('La prochaine rencontre sera à mon avantage.', 'Our next meeting will favour me.'),
+    ],
+  },
+  fe_morgane: {
+    start: [
+      L('Mon mauvais œil fera plier votre courage.', 'My evil eye will bend your courage.'),
+      L('Prenez garde à la colère des fées.', 'Beware the wrath of fairies.'),
+      L('Je connais des maléfices sans remède.', 'I know curses with no remedy.'),
+      L('Ma beauté cache une terrible volonté.', 'My beauty conceals a terrible will.'),
+      L('Un regard suffit pour vous perdre.', 'One glance is enough to undo you.'),
+    ],
+    win: [
+      L('Mon regard a triomphé de votre fer.', 'My gaze has triumphed over your steel.'),
+      L('La cour apprendra qui a remporté ce champ.', 'The court shall learn who won this field.'),
+      L('Votre force n’a pas rompu mon charme.', 'Your strength did not break my spell.'),
+      L('Que les fleurs cachent les traces du combat.', 'Let flowers hide the marks of battle.'),
+      L('Vous avez résisté plus que je ne pensais.', 'You resisted longer than I expected.'),
+    ],
+    lose: [
+      L('Je n’oublierai pas cet affront.', 'I will not forget this affront.'),
+      L('Mon mauvais œil vous retrouvera.', 'My evil eye will find you again.'),
+      L('Que personne ne voie ma couronne dans la boue.', 'Let no one see my crown in the mud.'),
+      L('Ma colère survivra à cette humiliation.', 'My anger will outlive this humiliation.'),
+      L('Vous paierez chaque larme de ma cour.', 'You will pay for every tear at my court.'),
+    ],
+  },
+  fe_titania: {
+    start: [
+      L('Je veille sur le sommeil de mon royaume.', 'I watch over my kingdom’s sleep.'),
+      L('Nul ne troublera ma cour sans réponse.', 'None shall disturb my court unanswered.'),
+      L('Le repos est un droit que je défendrai.', 'Rest is a right I shall defend.'),
+      L('Ma couronne commande aux songes et aux ronces.', 'My crown commands dreams and thorns.'),
+      L('Que les bois enchantés ferment leurs chemins.', 'Let the enchanted woods close their paths.'),
+    ],
+    win: [
+      L('Dormez en paix, vous qui avez combattu.', 'Sleep in peace, you who have fought.'),
+      L('Mon royaume peut enfin reprendre souffle.', 'My kingdom may finally draw breath.'),
+      L('Les songes abriteront les nôtres cette nuit.', 'Dreams will shelter our own tonight.'),
+      L('Je pleure chaque vie perdue pour ma cour.', 'I mourn each life lost for my court.'),
+      L('La paix revient, fragile comme une aile.', 'Peace returns, fragile as a wing.'),
+    ],
+    lose: [
+      L('Mon peuple doit veiller sans sa reine.', 'My people must keep watch without their queen.'),
+      L('Je tombe, mais nos songes ne vous appartiennent pas.', 'I fall, but our dreams are not yours.'),
+      L('Le repos attendra que je répare cette perte.', 'Rest must wait until I mend this loss.'),
+      L('Ma cour trouvera la force de se relever.', 'My court will find the strength to rise.'),
+      L('Même brisée, ma couronne garde son devoir.', 'Even broken, my crown retains its duty.'),
+    ],
+  },
+  fe_pic: {
+    start: [
+      L('Contemplez Pic et sa redoutable magie !', 'Behold Pic and his fearsome magic!'),
+      L('Mes feux vous guideront vers votre perte.', 'My lights will guide you to your doom.'),
+      L('Que le rideau se lève sur votre défaite !', 'Let the curtain rise on your defeat!'),
+      L('Ma cour attend un spectacle digne de moi.', 'My court awaits a spectacle worthy of me.'),
+      L('Suivez mes lumières, si vous osez.', 'Follow my lights, if you dare.'),
+    ],
+    win: [
+      L('Le grand Pic garde la scène !', 'The great Pic holds the stage!'),
+      L('Les feux se taisent sur ma victoire.', 'The lights fall silent upon my victory.'),
+      L('Vous avez tenu votre rôle avec courage.', 'You played your part with courage.'),
+      L('Ma cour se souviendra de ce spectacle.', 'My court will remember this spectacle.'),
+      L('Le dernier acte appartient à mes feux.', 'The final act belongs to my lights.'),
+    ],
+    lose: [
+      L('Le rideau tombe trop tôt. Je reviendrai.', 'The curtain falls too soon. I will return.'),
+      L('Mes lumières retrouveront votre chemin.', 'My lights will find your path again.'),
+      L('Pic ne quitte pas la scène pour toujours.', 'Pic does not leave the stage forever.'),
+      L('Cette défaite appelle un autre spectacle.', 'This defeat demands another performance.'),
+      L('Je retiens votre coup pour le prochain acte.', 'I will remember your blow for the next act.'),
+    ],
+  },
+  sa_sssak: {
+    start: [
+      L('Sssilence. La chasse commence.', 'Sssilence. The hunt begins.'),
+      L('Le marais cache mes pas et mon venin.', 'The marsh hides my steps and my venom.'),
+      L('Je protège les nids avec mes fléchettes.', 'I guard the nests with my darts.'),
+      L('La proie ne voit pas le chasseur.', 'The prey does not see the hunter.'),
+      L('Les roseaux savent où vous passez.', 'The reeds know where you pass.'),
+    ],
+    win: [
+      L('La chasse est finie. Les nids sont saufs.', 'The hunt is over. The nests are safe.'),
+      L('Le marais reprend son souffle.', 'The marsh draws breath again.'),
+      L('Vous avez lutté comme une proie farouche.', 'You fought like fierce prey.'),
+      L('Je rapporte cette victoire aux miens.', 'I bring this victory home to my kin.'),
+      L('Mes fléchettes ont gardé le passage.', 'My darts held the passage.'),
+    ],
+    lose: [
+      L('Le chasseur blessé connaît le chemin du retour.', 'The wounded hunter knows the way back.'),
+      L('Mes petits doivent fuir dans les roseaux.', 'My young must flee into the reeds.'),
+      L('Je retrouverai votre piste dans la vase.', 'I will find your trail in the mud.'),
+      L('La chasse reprendra quand je serai prêt.', 'The hunt will resume when I am ready.'),
+      L('Cette morsure ne sera pas oubliée.', 'This bite will not be forgotten.'),
+    ],
+  },
+  sa_vieille_ecaille: {
+    start: [
+      L('Le soleil réchauffe mes vieilles écailles.', 'The sun warms my old scales.'),
+      L('Je garde cette pierre depuis bien des saisons.', 'I have guarded this stone for many seasons.'),
+      L('Mes griffes sont vieilles, mais acérées.', 'My claws are old, but sharp.'),
+      L('Le marais a vu tomber de plus grands guerriers.', 'The marsh has seen greater warriors fall.'),
+      L('Approchez de ma pierre et sentez ma colère.', 'Approach my stone and feel my wrath.'),
+    ],
+    win: [
+      L('Ma pierre reste chaude sous le soleil.', 'My stone remains warm beneath the sun.'),
+      L('Les petits peuvent sortir de leur abri.', 'The little ones may leave their shelter.'),
+      L('Une saison de plus pour les miens.', 'One more season for my kin.'),
+      L('Votre force valait la peine de se lever.', 'Your strength was worth rising for.'),
+      L('Le vieux sang du marais coule encore.', 'The old blood of the marsh still flows.'),
+    ],
+    lose: [
+      L('Mes écailles portent une nouvelle cicatrice.', 'My scales bear a new scar.'),
+      L('Je cède la pierre, pas mon souvenir.', 'I yield the stone, not my memory.'),
+      L('Le soleil me réchauffera pour la revanche.', 'The sun will warm me for revenge.'),
+      L('Même une vieille griffe peut frapper encore.', 'Even an old claw can strike again.'),
+      L('Les saisons finiront par tourner pour moi.', 'The seasons will turn in my favour yet.'),
+    ],
+  },
+  sa_ixa: {
+    start: [
+      L('Je défendrai les œufs jusqu’au bout.', 'I will defend the eggs to the end.'),
+      L('Le venin des anciens coule dans ma coupe.', 'The venom of the ancients fills my cup.'),
+      L('Les esprits du marais écoutent ma voix.', 'The spirits of the marsh hear my voice.'),
+      L('Ma peau porte les marques de mes combats.', 'My skin bears the marks of my battles.'),
+      L('Nul ne prendra nos abris sans résistance.', 'None shall take our shelters unopposed.'),
+    ],
+    win: [
+      L('Nos petits vivront pour voir une autre mue.', 'Our young will live to molt again.'),
+      L('Les esprits ont gardé nos demeures.', 'The spirits guarded our homes.'),
+      L('Je soignerai les miens sous les roseaux.', 'I will tend my kin beneath the reeds.'),
+      L('Votre courage ne vous a pas ouvert nos nids.', 'Your courage did not open our nests to you.'),
+      L('Le marais garde les traces de cette lutte.', 'The marsh keeps the marks of this struggle.'),
+    ],
+    lose: [
+      L('Emportez les œufs loin de ce champ.', 'Take the eggs far from this field.'),
+      L('Ma peau guérira, notre perte restera.', 'My skin will heal; our loss will remain.'),
+      L('Je demanderai aux esprits une autre voie.', 'I will ask the spirits for another path.'),
+      L('Cette défaite ne livrera pas tous nos abris.', 'This defeat will not yield all our shelters.'),
+      L('Je reviendrai pour ceux que je protège.', 'I will return for those I protect.'),
+    ],
+  },
+  pi_barbe_grise: {
+    start: [
+      L('À l’abordage ! Que le pont soit à nous !', 'Board her! Take the deck!'),
+      L('Mon équipage a faim et mes sabres sont prêts.', 'My crew is hungry and my blades are ready.'),
+      L('La mer appartient aux audacieux.', 'The sea belongs to the bold.'),
+      L('Hissez les couleurs et préparez les grappins !', 'Raise the colours and ready the grapnels!'),
+      L('Barbe-Grise vient prendre son dû.', 'Graybeard comes to claim his due.'),
+    ],
+    win: [
+      L('La prise est à nous, partagez selon le rang.', 'The prize is ours; share according to rank.'),
+      L('La mer reçoit les morts, nous gardons le navire.', 'The sea takes the dead; we keep the ship.'),
+      L('Vous avez défendu votre pont avec honneur.', 'You defended your deck with honour.'),
+      L('Le vent porte encore les couleurs du capitaine.', 'The wind still bears the captain’s colours.'),
+      L('Comptez nos pertes avant de compter le butin.', 'Count our losses before the plunder.'),
+    ],
+    lose: [
+      L('Coupez les amarres ! Nous reviendrons.', 'Cut the moorings! We will return.'),
+      L('Un capitaine peut perdre un navire, pas la mer.', 'A captain may lose a ship, not the sea.'),
+      L('Mes hommes passent avant ma vengeance.', 'My crew comes before my revenge.'),
+      L('Je retrouverai votre sillage, foi de capitaine.', 'I will find your wake, captain’s word.'),
+      L('La marée tourne pour tous les équipages.', 'The tide turns for every crew.'),
+    ],
+  },
+  pi_anne: {
+    start: [
+      L('Vos trésors changeront bientôt de mains.', 'Your treasures will soon change hands.'),
+      L('Je prends ce que mes ennemis défendent.', 'I take what my enemies defend.'),
+      L('Mon sabre connaît le prix de votre résistance.', 'My cutlass knows the price of resistance.'),
+      L('La Rouge ne laisse jamais filer une prise.', 'Red Anne never lets a prize escape.'),
+      L('Gardez bien votre bourse. Je viens la chercher.', 'Guard your purse well. I am coming for it.'),
+    ],
+    win: [
+      L('Le butin paiera le sang versé aujourd’hui.', 'The plunder will pay for blood spilled today.'),
+      L('Vous avez protégé vos biens jusqu’au bout.', 'You guarded your goods to the end.'),
+      L('Partagez la prise ; gardez les lames prêtes.', 'Share the prize; keep your blades ready.'),
+      L('Ma cale est plus lourde et ma dette acquittée.', 'My hold is heavier and my debt is paid.'),
+      L('La Rouge garde le dernier mot sur ce pont.', 'Red Anne has the last word on this deck.'),
+    ],
+    lose: [
+      L('Vous avez pris le dessus. Pas mon nom.', 'You gained the upper hand. Not my name.'),
+      L('Je reviendrai avec des lames plus affûtées.', 'I will return with sharper blades.'),
+      L('Ce butin perdu me coûte cher. Je le reprendrai.', 'That lost prize costs me. I will reclaim it.'),
+      L('Gardez votre or ; je connais son odeur.', 'Keep your gold; I know its scent.'),
+      L('La mer me rendra ce que je lui confie.', 'The sea will return what I entrust to it.'),
+    ],
+  },
+  pi_borgne: {
+    start: [
+      L('Un œil suffit pour pointer mes canons.', 'One eye is enough to aim my guns.'),
+      L('Feu quand je donne le signal !', 'Fire when I give the signal!'),
+      L('Mon équipage survivra à cette traversée.', 'My crew will survive this crossing.'),
+      L('Je vois assez loin pour trouver votre faiblesse.', 'I see far enough to find your weakness.'),
+      L('Chargez les pièces et gardez le cap.', 'Load the guns and hold course.'),
+    ],
+    win: [
+      L('Nos hommes toucheront leur part du butin.', 'Our crew will get their share of the prize.'),
+      L('Le dernier boulet a porté juste.', 'The last cannonball struck true.'),
+      L('Vous avez tenu sous nos canons.', 'You held firm beneath our guns.'),
+      L('Le navire tient encore ; comptez les vivants.', 'The ship still floats; count the living.'),
+      L('Le Borgne sait reconnaître un combat coûteux.', 'One-Eye knows a costly fight when he sees one.'),
+    ],
+    lose: [
+      L('Sauvez les hommes et abandonnez les pièces.', 'Save the crew and leave the guns.'),
+      L('Mon œil verra le jour de la revanche.', 'My eye will see the day of reckoning.'),
+      L('Le tir était mauvais. Je corrigerai ma visée.', 'The shot was poor. I will correct my aim.'),
+      L('Un équipage vivant peut reprendre la mer.', 'A living crew can sail again.'),
+      L('Je n’oublierai ni ce cap ni ce revers.', 'I will forget neither this course nor defeat.'),
+    ],
+  },
+  dr_cendrine: {
+    start: [
+      L('Ma couvée ne tombera pas entre vos mains.', 'My brood will not fall into your hands.'),
+      L('Mon souffle défendra les petits.', 'My breath will defend the young.'),
+      L('Approchez du nid et affrontez ma flamme.', 'Approach the nest and face my flame.'),
+      L('Une mère dragon ne négocie pas sa couvée.', 'A dragon mother does not bargain for her brood.'),
+      L('Mes ailes couvrent ceux que je protège.', 'My wings shelter those I protect.'),
+    ],
+    win: [
+      L('Mes petits respirent encore. Cela suffit.', 'My young still breathe. That is enough.'),
+      L('La flamme a gardé le nid.', 'The flame guarded the nest.'),
+      L('Je veillerai sur les œufs jusqu’au matin.', 'I will watch the eggs until morning.'),
+      L('Vous avez affronté une mère pour ce champ.', 'You faced a mother for this field.'),
+      L('Que mes ailes abritent les survivants.', 'Let my wings shelter the survivors.'),
+    ],
+    lose: [
+      L('Cachez les petits sous la roche !', 'Hide the young beneath the rock!'),
+      L('Ma flamme faiblit, pas mon amour des miens.', 'My flame weakens, not my love for my kin.'),
+      L('Je reviendrai chercher ma couvée.', 'I will return for my brood.'),
+      L('Mes ailes blessées voleront encore.', 'My wounded wings will fly again.'),
+      L('La peur pour les miens nourrit ma colère.', 'Fear for my young feeds my wrath.'),
+    ],
+  },
+  dr_gruk: {
+    start: [
+      L('Gruk commande ici, et Gruk veut votre or !', 'Gruk commands here, and Gruk wants your gold!'),
+      L('Mes kobolds ont des griffes et des lames.', 'My kobolds have claws and blades.'),
+      L('Mon trésor paie une armée fidèle.', 'My treasure pays for a loyal army.'),
+      L('Protégez la couronne et prenez la bourse !', 'Guard the crown and take the purse!'),
+      L('Les galeries sont pleines de mes guerriers.', 'The tunnels are full of my warriors.'),
+    ],
+    win: [
+      L('Comptez les pièces et payez les kobolds.', 'Count the coins and pay the kobolds.'),
+      L('Mon trésor grandit avec ma cour.', 'My treasure grows with my court.'),
+      L('La couronne de Gruk tient bon.', 'Gruk’s crown holds firm.'),
+      L('Vous avez bien gardé votre or. Pas assez.', 'You guarded your gold well. Not well enough.'),
+      L('Que chaque survivant reçoive sa part.', 'Let every survivor have a share.'),
+    ],
+    lose: [
+      L('Sauvez le trésor ! Et les miens avec !', 'Save the treasure! And my people too!'),
+      L('Gruk retrouvera son or et son trône.', 'Gruk will reclaim his gold and throne.'),
+      L('Une couronne perdue se reprend par la ruse.', 'A lost crown can be regained by cunning.'),
+      L('Mes kobolds creuseront un autre chemin.', 'My kobolds will dig another path.'),
+      L('Je compte cette perte comme une dette.', 'I count this loss as a debt.'),
+    ],
+  },
+  dr_vorlag: {
+    start: [
+      L('Contemplez la puissance de Vorlag.', 'Behold the power of Vorlag.'),
+      L('Mon souffle peut faire fondre vos remparts.', 'My breath can melt your walls.'),
+      L('Je suis ancien et ma colère est plus vieille.', 'I am ancient, and my wrath is older still.'),
+      L('Le ciel tremble sous mes ailes.', 'The sky trembles beneath my wings.'),
+      L('Un dragon ne s’incline devant aucune armée.', 'A dragon bows before no army.'),
+    ],
+    win: [
+      L('Le ciel appartient encore à Vorlag.', 'The sky still belongs to Vorlag.'),
+      L('Vos armes ont trouvé des écailles dignes.', 'Your weapons found worthy scales.'),
+      L('La montagne résonne de ma victoire.', 'The mountain echoes with my victory.'),
+      L('Votre résistance mérite une place en mémoire.', 'Your resistance deserves a place in memory.'),
+      L('Mon feu se retire ; les cendres parlent.', 'My fire recedes; the ashes speak.'),
+    ],
+    lose: [
+      L('Vous avez blessé un ancien. Craignez son retour.', 'You wounded an elder. Fear his return.'),
+      L('Mes ailes porteront cette honte jusqu’au ciel.', 'My wings will carry this shame to the sky.'),
+      L('Je dormirai sur ma colère avant de revenir.', 'I will sleep upon my wrath before returning.'),
+      L('Une écaille fendue ne brise pas un dragon.', 'A cracked scale does not break a dragon.'),
+      L('Ma vengeance aura la patience des montagnes.', 'My vengeance will have the mountains’ patience.'),
+    ],
+  },
+  h_varn_repenti: {
+    start: [
+      L('Je mène mes soldats sans sacrifier les innocents.', 'I lead my soldiers without sacrificing innocents.'),
+      L('Mes anciennes fautes ne guideront plus ma lame.', 'My old sins shall no longer guide my blade.'),
+      L('En rangs. Nous tiendrons sans cruauté.', 'In ranks. We shall hold without cruelty.'),
+      L('Je connais le prix des ordres injustes.', 'I know the price of unjust orders.'),
+      L('Que ma conduite réponde de mon passé.', 'Let my conduct answer for my past.'),
+    ],
+    win: [
+      L('Épargnez les vaincus. Cet ordre est le mien.', 'Spare the defeated. That is my order.'),
+      L('Je compte les vies sauvées avant la victoire.', 'I count lives saved before victory.'),
+      L('Mes soldats ont tenu sans perdre leur honneur.', 'My soldiers held without losing their honour.'),
+      L('Ce champ ne lavera pas mes fautes.', 'This field will not wash away my sins.'),
+      L('Que les blessés des deux camps soient soignés.', 'Let the wounded on both sides be tended.'),
+    ],
+    lose: [
+      L('Je répondrai de ceux qui sont tombés.', 'I will answer for those who fell.'),
+      L('Ma défaite ne justifie aucune cruauté.', 'My defeat excuses no cruelty.'),
+      L('Je reprendrai le combat avec des mains plus sûres.', 'I will return to battle with steadier hands.'),
+      L('J’ai encore des vies à protéger.', 'I still have lives to protect.'),
+      L('Je porte cette perte comme toutes les autres.', 'I bear this loss like all the others.'),
+    ],
+  },
+  o_chamane_cendres: {
+    start: [
+      L('Les esprits libres parlent dans les cendres.', 'Free spirits speak in the ashes.'),
+      L('Une braise suffit pour rallumer la horde.', 'One ember can rekindle the horde.'),
+      L('Je prête ma voix à ceux que le feu garde.', 'I lend my voice to those the fire keeps.'),
+      L('Que les anciens fortifient nos bras.', 'May the ancestors strengthen our arms.'),
+      L('La cendre chaude protégera les vivants.', 'Warm ash will protect the living.'),
+    ],
+    win: [
+      L('Les esprits chantent pour nos survivants.', 'The spirits sing for our survivors.'),
+      L('Gardez une braise pour les nuits à venir.', 'Keep an ember for the nights to come.'),
+      L('Les anciens ont entendu notre appel.', 'The ancestors heard our call.'),
+      L('Je rends au feu les noms de nos morts.', 'I return the names of our dead to the fire.'),
+      L('La horde partage la chaleur de ce jour.', 'The horde shares the warmth of this day.'),
+    ],
+    lose: [
+      L('Les cendres ne sont pas la fin du feu.', 'Ashes are not the end of fire.'),
+      L('Je porterai nos morts dans mes chants.', 'I will carry our dead in my songs.'),
+      L('Les esprits guideront notre retraite.', 'The spirits will guide our retreat.'),
+      L('Une braise cachée attend encore le vent.', 'A hidden ember still awaits the wind.'),
+      L('Je reviendrai quand les anciens me guideront.', 'I will return when the ancestors guide me.'),
+    ],
+  },
+  sq_general: {
+    start: [
+      L('Légion, reprenez vos rangs dans la tombe.', 'Legion, form your ranks from the grave.'),
+      L('Les morts marchent à mon commandement.', 'The dead march at my command.'),
+      L('Chaque dette sera inscrite et réglée.', 'Every debt shall be recorded and settled.'),
+      L('Que les bannières funèbres avancent.', 'Let the funeral banners advance.'),
+      L('Ma légion attend depuis des siècles.', 'My legion has waited for centuries.'),
+    ],
+    win: [
+      L('Inscrivez les noms de ceux qui sont tombés.', 'Record the names of those who fell.'),
+      L('La légion a réglé une part de la dette.', 'The legion has settled part of the debt.'),
+      L('Les rangs se reforment après le combat.', 'The ranks reform after battle.'),
+      L('Votre résistance figurera dans nos registres.', 'Your resistance shall be entered in our records.'),
+      L('Que les morts regagnent leur place.', 'Let the dead return to their places.'),
+    ],
+    lose: [
+      L('La légion se dispersera pour se reformer.', 'The legion will scatter and reform.'),
+      L('Notre registre conserve la dette ouverte.', 'Our ledger keeps the debt open.'),
+      L('Un ordre perdu ne dissout pas une armée.', 'One lost command does not dissolve an army.'),
+      L('Les tombes attendront mon prochain appel.', 'The graves will await my next command.'),
+      L('Je porterai cette défaite au compte des siècles.', 'I will reckon this defeat among the centuries.'),
+    ],
+  },
+  na_runa: {
+    start: [
+      L('Mes runes tiendront contre vos armes.', 'My runes will hold against your weapons.'),
+      L('Je grave la résistance dans la pierre.', 'I carve endurance into stone.'),
+      L('Les ancêtres guident mon burin au combat.', 'The ancestors guide my chisel in battle.'),
+      L('Chaque trait protège un frère du clan.', 'Each stroke protects a brother of the clan.'),
+      L('Ma barbe porte la poussière des vieux serments.', 'My beard bears the dust of ancient oaths.'),
+    ],
+    win: [
+      L('La dernière rune a tenu sous les coups.', 'The last rune held beneath the blows.'),
+      L('Je graverai les noms des braves.', 'I will carve the names of the brave.'),
+      L('Nos boucliers portent encore mes signes.', 'Our shields still bear my marks.'),
+      L('La pierre garde la trace de notre victoire.', 'The stone keeps the mark of our victory.'),
+      L('Nos ancêtres ont vu notre résistance.', 'Our ancestors witnessed our resistance.'),
+    ],
+    lose: [
+      L('La rune est brisée. Je la graverai plus profond.', 'The rune is broken. I will carve it deeper.'),
+      L('Mon burin garde la mémoire de cette perte.', 'My chisel remembers this loss.'),
+      L('Je relèverai les pierres tombées.', 'I will raise the fallen stones again.'),
+      L('Les ancêtres jugeront mon travail.', 'The ancestors will judge my work.'),
+      L('Une entaille de plus nourrit ma rancune.', 'One more cut feeds my grudge.'),
+    ],
+  },
+  el_aelune: {
+    start: [
+      L('Je porte la parole de ceux qui volent.', 'I bear the word of those who fly.'),
+      L('Le souffle des dragons protège mes alliés.', 'Dragon breath protects my allies.'),
+      L('Que nos peuples tiennent ensemble.', 'Let our peoples stand together.'),
+      L('Je viens avec la force du ciel partagé.', 'I come with the strength of a shared sky.'),
+      L('Les ailes et les arcs défendront ce champ.', 'Wings and bows shall defend this field.'),
+    ],
+    win: [
+      L('Nos deux peuples ont tenu côte à côte.', 'Our two peoples stood side by side.'),
+      L('Que le ciel emporte nos noms avec respect.', 'May the sky carry our names with honour.'),
+      L('Les ailes peuvent enfin se reposer.', 'The wings may rest at last.'),
+      L('Je transmettrai le courage de nos alliés.', 'I will carry word of our allies’ courage.'),
+      L('Le souffle partagé nous a gardés vivants.', 'Our shared breath kept us alive.'),
+    ],
+    lose: [
+      L('Je porterai cette nouvelle aux miens.', 'I will carry this news to my people.'),
+      L('Les ailes blessées retrouveront le ciel.', 'Wounded wings will find the sky again.'),
+      L('Notre alliance survivra à ce revers.', 'Our alliance will survive this setback.'),
+      L('Je reviendrai avec ceux qui me font confiance.', 'I will return with those who trust me.'),
+      L('Le ciel garde encore un chemin pour nous.', 'The sky still holds a path for us.'),
+    ],
+  },
+  de_sorya: {
+    start: [
+      L('La fosse m’a ouvert ses mâchoires.', 'The pit opened its jaws for me.'),
+      L('Je sens votre peur avant votre sang.', 'I smell your fear before your blood.'),
+      L('Le trône sera à celui qui dévore.', 'The throne belongs to whoever devours.'),
+      L('Mes griffes ouvriront la route.', 'My claws will tear open the way.'),
+      L('J’ai faim de royaumes et de chair.', 'I hunger for kingdoms and flesh.'),
+    ],
+    win: [
+      L('Ce champ nourrit ma faim pour un temps.', 'This field feeds my hunger for a while.'),
+      L('Le trône attend sous mes griffes.', 'The throne waits beneath my claws.'),
+      L('Votre force avait le goût du sang.', 'Your strength tasted of blood.'),
+      L('Je laisse les os à ceux qui me suivent.', 'I leave the bones to those who follow me.'),
+      L('La fosse reconnaîtra mon pas victorieux.', 'The pit will know my victorious tread.'),
+    ],
+    lose: [
+      L('La bête blessée retourne à la chasse.', 'The wounded beast returns to the hunt.'),
+      L('Votre sang n’éteindra pas ma faim.', 'Your blood will not quench my hunger.'),
+      L('Je rongerai mes chaînes jusqu’au retour.', 'I will gnaw through my chains and return.'),
+      L('Ma chute ne ferme pas la fosse.', 'My fall does not close the pit.'),
+      L('Je me souviendrai de votre odeur.', 'I will remember your scent.'),
+    ],
+  },
+  fe_brume: {
+    start: [
+      L('La brume cachera ceux que je défends.', 'The mist will hide those I defend.'),
+      L('J’ai connu la peur des mortels. Avancez.', 'I have known mortal fear. Advance.'),
+      L('Mes ailes ne me font pas oublier les miens.', 'My wings do not make me forget my own.'),
+      L('Vous frapperez des ombres avant de me trouver.', 'You will strike shadows before finding me.'),
+      L('La brume étouffera votre élan.', 'The mist will smother your charge.'),
+    ],
+    win: [
+      L('Les miens sont saufs derrière le voile.', 'My people are safe behind the veil.'),
+      L('Je connais le prix de chaque vie sauvée.', 'I know the price of every life saved.'),
+      L('La brume se lève sur un champ silencieux.', 'The mist lifts over a silent field.'),
+      L('Que les vaincus trouvent leur chemin hors du bois.', 'May the defeated find their way out of the wood.'),
+      L('Mes ailes ont tenu devant votre acier.', 'My wings held against your steel.'),
+    ],
+    lose: [
+      L('La brume cachera notre retraite.', 'The mist will hide our retreat.'),
+      L('Je n’oublie pas les visages que je laisse.', 'I will not forget the faces I leave behind.'),
+      L('Mortelle ou fée, je reviendrai les défendre.', 'Mortal or fairy, I will return to defend them.'),
+      L('Mon voile se déchire, ma volonté demeure.', 'My veil tears, but my will remains.'),
+      L('Je retrouverai les miens dans le brouillard.', 'I will find my people in the fog.'),
+    ],
+  },
+  sa_tlaxi: {
+    start: [
+      L('La chaleur nouvelle ne doit pas mourir.', 'The new warmth must not die.'),
+      L('Je porte une braise pour les miens.', 'I carry an ember for my people.'),
+      L('Les petits du marais comptent sur moi.', 'The young of the marsh are counting on me.'),
+      L('Ma flamme grandira face à votre colère.', 'My flame will grow against your anger.'),
+      L('Je défendrai le feu que nous partageons.', 'I will defend the fire we share.'),
+    ],
+    win: [
+      L('La braise réchauffera encore nos nids.', 'The ember will warm our nests again.'),
+      L('Les miens peuvent se serrer près du feu.', 'My people can gather close to the fire.'),
+      L('Cette chaleur appartient à tous les survivants.', 'This warmth belongs to all the survivors.'),
+      L('Votre force ne nous a pas pris notre flamme.', 'Your strength did not take our flame.'),
+      L('Je garderai ce feu vivant pour les petits.', 'I will keep this fire alive for the young.'),
+    ],
+    lose: [
+      L('Protégez la braise pendant que je tombe.', 'Protect the ember while I fall.'),
+      L('Je suis jeune, mais je reviendrai plus fort.', 'I am young, but I will return stronger.'),
+      L('Notre chaleur trouvera un autre abri.', 'Our warmth will find another shelter.'),
+      L('Le feu reste vivant même sous la cendre.', 'Fire lives on even beneath the ash.'),
+      L('Je n’abandonnerai pas ceux qui ont froid.', 'I will not abandon those who are cold.'),
+    ],
+  },
+  dr_braise: {
+    start: [
+      L('Ma première flamme brûle déjà !', 'My first flame is already burning!'),
+      L('Je protégerai ceux qui gardent mon nid.', 'I will protect those who guard my nest.'),
+      L('Mes petites ailes me porteront au combat.', 'My little wings will carry me to battle.'),
+      L('Je suis jeune, mais mon feu est vrai.', 'I am young, but my fire is real.'),
+      L('Vous entendrez mon premier rugissement.', 'You will hear my first roar.'),
+    ],
+    win: [
+      L('Ma flamme a défendu ceux que j’aime.', 'My flame defended those I love.'),
+      L('Je grandirai avec le souvenir des braves.', 'I will grow with the memory of the brave.'),
+      L('Nous avons tenu ensemble sous le ciel.', 'We stood together beneath the sky.'),
+      L('Mon premier combat laisse des traces.', 'My first battle leaves its marks.'),
+      L('Je garde mon souffle pour les miens.', 'I keep my breath for my kin.'),
+    ],
+    lose: [
+      L('Je grandirai et je reviendrai.', 'I will grow and return.'),
+      L('Ma première flamme ne sera pas la dernière.', 'My first flame will not be my last.'),
+      L('Mes ailes tremblent, mais elles guériront.', 'My wings tremble, but they will heal.'),
+      L('Je me souviendrai de ceux qui sont tombés.', 'I will remember those who fell.'),
+      L('Je retrouverai le ciel après cette chute.', 'I will find the sky again after this fall.'),
+    ],
+  },
+  pi_malo: {
+    start: [
+      L('Je connais les passes que la mer cache.', 'I know the channels the sea conceals.'),
+      L('Gardez le cap ; je trouverai une ouverture.', 'Hold course; I will find an opening.'),
+      L('La marée offre toujours un passage au patient.', 'The tide always offers the patient a passage.'),
+      L('Lisez le courant avant de tirer le sabre.', 'Read the current before drawing your blade.'),
+      L('Je navigue là où les autres voient des récifs.', 'I sail where others see reefs.'),
+    ],
+    win: [
+      L('Le courant nous a portés jusqu’à la victoire.', 'The current carried us to victory.'),
+      L('Ramenez les blessés à bord avant la marée.', 'Bring the wounded aboard before the tide.'),
+      L('Votre cap était hardi, mais le nôtre a tenu.', 'Your course was bold, but ours held.'),
+      L('Nous avons gagné le passage et perdu des hommes.', 'We won the passage and lost men.'),
+      L('Notez ce chenal ; nous pourrions y revenir.', 'Mark this channel; we may return.'),
+    ],
+    lose: [
+      L('La mer a changé. Je trouverai un autre cap.', 'The sea has changed. I will find another course.'),
+      L('Sauvez les cartes et ceux qui peuvent nager.', 'Save the charts and those who can swim.'),
+      L('Cette passe nous coûtera encore du sang.', 'This channel will cost us more blood yet.'),
+      L('Je reviendrai avec la prochaine marée.', 'I will return with the next tide.'),
+      L('Un navigateur apprend aussi de ses naufrages.', 'A navigator learns from shipwrecks too.'),
+    ],
+  },
+};
+
+exec
+/bin/bash -lc "cat src/heroes.ts | head -180; rg -n 'LINES[12]|na_brunhilde|export' src/game/campaign.ts src/game/campaign2-data.ts | head -60" in /home/datch/projects/Crépuscule/jeu-cartes
+ succeeded in 0ms:
+// Héros : 3 par faction. Chacun a un pouvoir utilisable une fois par tour contre de la Lueur.
+// L'image du héros est `heros_<id>` (art/heros/, planche art/planches/heros-01.png).
+
+import type { Effect, Faction } from './types.ts';
+import { L } from './i18n.ts';
+import { HEROES_FEES } from './cards/fees.ts';
+import { HEROES_SAURIENS } from './cards/sauriens.ts';
+import { HEROES_PIRATES } from './cards/pirates.ts';
+import { HEROES_DRAGONS } from './cards/dragons.ts';
+
+export interface HeroPower {
+  name: string;
+  text: string;
+  cost: number;
+  /** Cible du pouvoir : un allié, une créature ennemie, ou aucune. */
+  target: 'ally' | 'enemy' | 'none';
+  effects: Effect[];
+  /** Effet visuel joué par l'interface. */
+  fx: 'bless' | 'rage' | 'summon' | 'shot' | 'curse';
+}
+
+export interface Hero {
+  id: string;
+  faction: Faction;
+  name: string;
+  title: string;
+  power: HeroPower;
+  hidden?: boolean;
+}
+
+export const HEROES: Hero[] = [
+  { id: 'h_aube', faction: 'humains', name: L('Dame Aube', 'Lady Dawn'), title: L('Prêtresse de guerre', 'War Priestess'),
+    power: { name: L('Bénédiction', 'Blessing'), text: L('+1/+1 à un allié', '+1/+1 to an ally'), cost: 2, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 1 }], fx: 'bless' } },
+  { id: 'h_brandon', faction: 'humains', name: L('Sire Brandon', 'Sir Brandon'), title: L('Capitaine', 'Captain'),
+    power: { name: L('Appel aux armes', 'Call to Arms'), text: L('Invoque une Recrue 1/1', 'Summon a 1/1 Recruit'), cost: 2, target: 'none', effects: [{ t: 'summon', id: 'h_x_recrue', n: 1 }], fx: 'summon' } },
+  { id: 'h_fleche', faction: 'humains', name: L('Maître Flèche', 'Master Arrow'), title: L('Arbalétrier vétéran', 'Veteran Crossbowman'),
+    power: { name: L('Carreau', 'Bolt'), text: L('1 dégât à une créature ennemie', '1 damage to an enemy creature'), cost: 3, target: 'enemy', effects: [{ t: 'hitTarget', n: 1 }], fx: 'shot' } },
+  { id: 'o_grok', faction: 'orcs', name: L('Grok le Furieux', 'Grok the Furious'), title: L('Chef de guerre', 'Warchief'),
+    power: { name: L('Rage', 'Rage'), text: L('+2/+1 à un allié', '+2/+1 to an ally'), cost: 2, target: 'ally', effects: [{ t: 'buffTarget', atk: 2, hp: 1 }], fx: 'rage' } },
+  { id: 'o_zog', faction: 'orcs', name: L('Zog le Bricoleur', 'Zog the Tinkerer'), title: L('Gobelin de génie', 'Goblin Genius'),
+    power: { name: L('Renfort gobelin', 'Goblin Backup'), text: L('Invoque un Gobelin 1/1', 'Summon a 1/1 Goblin'), cost: 2, target: 'none', effects: [{ t: 'summon', id: 'o_x_gobelin', n: 1 }], fx: 'summon' } },
+  { id: 'o_vipere', faction: 'orcs', name: L('Mère Vipère', 'Mother Viper'), title: L('Chamane', 'Shaman'),
+    power: { name: L('Venin rampant', 'Creeping Venom'), text: L('1 dégât et empoisonne une créature ennemie (−1 PV par tour, 3 tours)', '1 damage and poison an enemy creature (−1 HP per turn, 3 turns)'), cost: 3, target: 'enemy', effects: [{ t: 'hitTarget', n: 1 }, { t: 'poisonTarget' }], fx: 'curse' } },
+  { id: 'sq_mortifer', faction: 'squelettes', name: L('Mortifer', 'Mortifer'), title: L('Sorcier squelette', 'Skeleton Sorcerer'),
+    power: { name: L('Relever', 'Raise'), text: L('Invoque un Golem d’os 2/3 (Rempart)', 'Summon a 2/3 Bone Golem (Bulwark)'), cost: 3, target: 'none', effects: [{ t: 'summon', id: 'sq_x_golem', n: 1 }], fx: 'summon' } },
+  { id: 'sq_ombrelle', faction: 'squelettes', name: L('Dame Ombrelle', 'Lady Umbra'), title: L('Nécromancienne', 'Necromancer'),
+    power: { name: L('Malédiction', 'Curse'), text: L('−2 ATQ à une créature ennemie', '−2 ATK to an enemy creature'), cost: 2, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 2 }], fx: 'curse' } },
+  { id: 'sq_osric', faction: 'squelettes', name: L('Sire Osric', 'Sir Osric'), title: L('Chevalier mort', 'Dead Knight'),
+    power: { name: L('Fauchage', 'Reaping'), text: L('Détruit une créature ennemie à 1 PV ou moins', 'Destroy an enemy creature with 1 HP or less'), cost: 2, target: 'enemy', effects: [{ t: 'killTargetIfHpLE', n: 1 }], fx: 'shot' } },
+  { id: 'el_sylwen', faction: 'elfes', name: L('Sylwen', 'Sylwen'), title: L('Archère des cimes', 'Treetop Archer'),
+    power: { name: L('Tir lunaire', 'Moonshot'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'shot' } },
+  { id: 'el_faelar', faction: 'elfes', name: L('Faelar', 'Faelar'), title: L('Druide', 'Druid'),
+    power: { name: L('Sève', 'Sap'), text: L('Soigne 2 PV à un allié', 'Heal an ally for 2 HP'), cost: 4, target: 'ally', effects: [{ t: 'healTarget', n: 2 }], fx: 'bless' } },
+  { id: 'el_ilyra', faction: 'elfes', name: L('Ilyra', 'Ilyra'), title: L('Reine des elfes', 'Elf Queen'),
+    power: { name: L('Sagesse', 'Wisdom'), text: L('Pioche une carte, +2 PV au Cœur', 'Draw a card, +2 HP to your Heart'), cost: 2, target: 'none', effects: [{ t: 'draw', n: 1 }, { t: 'healHeart', n: 2 }], fx: 'summon' } },
+  { id: 'na_durgan', faction: 'nains', name: L('Durgan', 'Durgan'), title: L('Haut-roi', 'High King'),
+    power: { name: L('Appel du clan', 'Clan Call'), text: L('Invoque un Apprenti nain 1/2', 'Summon a 1/2 Dwarf Apprentice'), cost: 2, target: 'none', effects: [{ t: 'summon', id: 'na_x_apprenti', n: 1 }], fx: 'summon' } },
+  { id: 'na_brunhilde', faction: 'nains', name: L('Brunnar', 'Brunnar'), title: L('Maître de forge', 'Forge Master'),
+    power: { name: L('Trempe', 'Tempering'), text: L('Donne Armure à un allié', 'Give an ally Armor'), cost: 3, target: 'ally', effects: [{ t: 'armorTarget' }], fx: 'bless' } },
+  { id: 'na_helga', faction: 'nains', name: L('Helgor', 'Helgor'), title: L('Canonnier', 'Cannoneer'),
+    power: { name: L('Tir de mortier', 'Mortar Shot'), text: L('1 dégât à une créature ennemie', '1 damage to an enemy creature'), cost: 3, target: 'enemy', effects: [{ t: 'hitTarget', n: 1 }], fx: 'shot' } },
+  { id: 'de_malva', faction: 'demons', name: L('Malva', 'Malva'), title: L('Démoniste', 'Warlock'),
+    power: { name: L('Invocation', 'Summoning'), text: L('Invoque un Diablotin 1/1 (1 dégât à sa mort)', 'Summon a 1/1 Imp (1 damage on death)'), cost: 3, target: 'none', effects: [{ t: 'summon', id: 'de_x_diablotin', n: 1 }], fx: 'summon' } },
+  { id: 'de_azrak', faction: 'demons', name: L('Azrak', 'Azrak'), title: L('Seigneur des abîmes', 'Lord of the Abyss'),
+    power: { name: L('Fureur infernale', 'Infernal Fury'), text: L('+2/+1 à un allié', '+2/+1 to an ally'), cost: 2, target: 'ally', effects: [{ t: 'buffTarget', atk: 2, hp: 1 }], fx: 'rage' } },
+  { id: 'de_vesper', faction: 'demons', name: L('Vesper', 'Vesper'), title: L('Reine des succubes', 'Succubus Queen'),
+    power: { name: L('Vague de feu', 'Wave of Fire'), text: L('1 dégât à toutes les créatures ennemies', '1 damage to all enemy creatures'), cost: 5, target: 'none', effects: [{ t: 'hitAllEnemies', n: 1 }], fx: 'summon' } },
+  // nouvelles factions : héros déclarés dans leur fichier de cartes
+  ...HEROES_FEES, ...HEROES_SAURIENS, ...HEROES_PIRATES, ...HEROES_DRAGONS,
+];
+
+export const HIDDEN_HEROES: Hero[] = [{ id: 'h_varn_repenti', faction: 'humains', hidden: true, name: L('Varn repenti', 'Varn the Redeemed'), title: L('Général en quête de rédemption', 'General seeking redemption'),
+  power: { name: L('Ombre disciplinée', 'Disciplined Shadow'), text: L('−1 ATQ à une créature ennemie et pioche une carte', '−1 ATK to an enemy creature and draw a card'), cost: 3, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 1 }, { t: 'draw', n: 1 }], fx: 'curse' } },
+  { id: 'o_chamane_cendres', faction: 'orcs', hidden: true, name: L('Chamane des cendres', 'Ash Shaman'), title: L('Voix des esprits libérés', 'Voice of the Freed Spirits'), power: { name: L('Braise vivante', 'Living Ember'), text: L('+1/+1 à un allié et +1 PV au Cœur', '+1/+1 to an ally and +1 HP to your Heart'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 1 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
+  { id: 'sq_general', faction: 'squelettes', hidden: true, name: L('Général des tombes', 'General of Graves'), title: L('Chef de la légion', 'Commander of the Legion'), power: { name: L('Ordre funèbre', 'Grave Command'), text: L('−1 ATQ à une créature ennemie et +1 PV au Cœur', '−1 ATK to an enemy creature and +1 HP to your Heart'), cost: 2, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 1 }, { t: 'healHeart', n: 1 }], fx: 'curse' } },
+  { id: 'na_runa', faction: 'nains', hidden: true, name: L('Runar', 'Runar'), title: L('Graveur de runes', 'Rune Carver'), power: { name: L('Rune de résistance', 'Rune of Endurance'), text: L('+2 PV à un allié et +1 PV au Cœur', '+2 HP to an ally and +1 HP to your Heart'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 0, hp: 2 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
+  { id: 'el_aelune', faction: 'elfes', hidden: true, name: L('Aélune', 'Aelune'), title: L('Messagère des dragons', 'Dragon Emissary'), power: { name: L('Souffle partagé', 'Shared Breath'), text: L('+1 PV à un allié et +1 PV au Cœur', '+1 HP to an ally and +1 HP to your Heart'), cost: 2, target: 'ally', effects: [{ t: 'buffTarget', atk: 0, hp: 1 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
+  { id: 'de_sorya', faction: 'demons', hidden: true, name: L('Soran', 'Soran'), title: L('La Bête des fosses', 'The Beast of the Pits'),
+    power: { name: L('Ration de guerre', 'War Ration'), text: L('+1 ATQ à un allié, puis pioche une carte', '+1 ATK to an ally, then draw a card'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 0 }, { t: 'draw', n: 1 }], fx: 'rage' } },
+  { id: 'fe_brume', faction: 'fees', hidden: true, name: L('Brume', 'Mist'), title: L('Mortelle devenue fée', 'Mortal Turned Fairy'), power: { name: L('Voile de brume', 'Veil of Mist'), text: L('−1 ATQ à une créature ennemie et +1 PV au Cœur', '−1 ATK to an enemy creature and +1 HP to your Heart'), cost: 2, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 1 }, { t: 'healHeart', n: 1 }], fx: 'curse' } },
+  { id: 'sa_tlaxi', faction: 'sauriens', hidden: true, name: L('Tlaxi', 'Tlaxi'), title: L('Enfant de braise', 'Child of Embers'), power: { name: L('Chaleur nouvelle', 'New Warmth'), text: L('+1/+1 à un allié et +1 PV au Cœur', '+1/+1 to an ally and +1 HP to your Heart'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 1 }, { t: 'healHeart', n: 1 }], fx: 'bless' } },
+  { id: 'dr_braise', faction: 'dragons', hidden: true, name: L('Braise', 'Ember'), title: L('Dernier dragonneau', 'Last Hatchling'), power: { name: L('Première flamme', 'First Flame'), text: L('+1 ATQ à un allié, puis pioche une carte', '+1 ATK to an ally, then draw a card'), cost: 3, target: 'ally', effects: [{ t: 'buffTarget', atk: 1, hp: 0 }, { t: 'draw', n: 1 }], fx: 'rage' } },
+  { id: 'pi_malo', faction: 'pirates', hidden: true, name: L('Malo l’Étale', 'Malo Slackwater'), title: L('Navigateur de Port-Franc', 'Navigator of Freeport'),
+    power: { name: L('Passage en force', 'Forced Passage'), text: L('Pioche une carte et inflige 1 dégât au Cœur ennemi', 'Draw a card and deal 1 damage to the enemy Heart'), cost: 3, target: 'none', effects: [{ t: 'draw', n: 1 }, { t: 'hurtHeart', n: 1 }], fx: 'shot' } }];
+
+/** Boss final secret de la campagne (après les 18 héros) : deck mêlant les six peuples. Hors des listes de choix
+ *  (HEROES, HEROES_OF) ; sa « faction » (démons) sert au moteur pour ses Gardes et au décor. */
+export const BOSS: Hero = { id: 'x_eclipse', faction: 'demons', name: L('L’Éclipse', 'The Eclipse'), title: L('Maîtresse du Crépuscule', 'Mistress of the Twilight'),
+  power: { name: L('Éclipse', 'Eclipse'), text: L('2 dégâts à une créature ennemie, pioche une carte', '2 damage to an enemy creature, draw a card'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }, { t: 'draw', n: 1 }], fx: 'curse' } };
+
+/** Boss final de la campagne 2 « Les Éclats » (après les 12 héros des quatre peuples lointains) : le reflet laissé par
+ *  l'Éclipse brisée. Hors des listes de choix ; sa « faction » (fées) sert au moteur pour ses Gardes et au décor. */
+export const BOSS2: Hero = { id: 'x_reflet', faction: 'fees', name: L('Le Reflet de l’Éclipse', 'The Eclipse’s Reflection'), title: L('Silhouette de miroir brisé', 'Silhouette of Broken Mirror'),
+  power: { name: L('Reflet', 'Reflection'), text: L('Renvoie une créature ennemie dans la main adverse, pioche une carte', 'Return an enemy creature to its owner’s hand, draw a card'), cost: 4, target: 'enemy', effects: [{ t: 'bounceTarget' }, { t: 'draw', n: 1 }], fx: 'curse' } };
+
+export const VARN: Hero = { id: 'h_varn', faction: 'humains', name: L('Général Varn', 'General Varn'), title: L('Traître de Hautemure', 'Traitor of Hautemure'), power: HEROES[1].power };
+
+export const PALADIN: Hero = { id: 'h_paladin', faction: 'humains', name: L('Haut-Paladin Solmar', 'High Paladin Solmar'), title: L('Chef de la croisade', 'Leader of the Crusade'), power: HEROES[0].power };
+
+export const ARCHIMAGE: Hero = { id: 'h_archimage', faction: 'humains', name: L('Archimage Malrec', 'Archmage Malrec'), title: L('Maître des sceaux', 'Master of Seals'), power: { name: L('Sceau arcanique', 'Arcane Seal'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'curse' } };
+
+export const ZYRATHIEL: Hero = { id: 'dr_zyrathiel', faction: 'dragons', name: L('Zyrathiel', 'Zyrathiel'), title: L('Dragon ancestral', 'Ancestral Dragon'), power: { name: L('Feu ancien', 'Ancient Fire'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'shot' } };
+
+export const THAROK: Hero = { id: 'de_tharok', faction: 'demons', name: L('Tharok', 'Tharok'), title: L('La Chose sous la montagne', 'The Thing Beneath the Mountain'), power: { name: L('Faim des profondeurs', 'Hunger of the Deep'), text: L('2 dégâts à une créature ennemie', '2 damage to an enemy creature'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 2 }], fx: 'curse' } };
+
+export const ORREN: Hero = { id: 'h_marechal_cendre', faction: 'humains', name: L('Maréchal Orren', 'Marshal Orren'), title: L('Maréchal de la Citadelle du jour', 'Marshal of the Daylight Citadel'),
+  power: { name: L('Serrez les rangs', 'Close Ranks'), text: L('+1/+1 à toutes les créatures alliées', '+1/+1 to all allied creatures'), cost: 5, target: 'none', effects: [{ t: 'buffAllies', atk: 1, hp: 1 }], fx: 'bless' } };
+
+export const LEVIATHAN: Hero = { id: 'sa_leviathan', faction: 'sauriens', name: L('Le Léviathan', 'The Leviathan'), title: L('Serpent des marées', 'Serpent of the Tides'),
+  power: { name: L('Remous venimeux', 'Venomous Undertow'), text: L('1 dégât et Venin à une créature ennemie', 'Deal 1 damage to an enemy creature and poison it'), cost: 4, target: 'enemy', effects: [{ t: 'hitTarget', n: 1 }, { t: 'poisonTarget' }], fx: 'curse' } };
+
+export const FOSSOYEUR: Hero = { id: 'sq_fossoyeur', faction: 'squelettes', name: L('Le Fossoyeur', 'The Gravedigger'), title: L('Creuseur de la tombe royale', 'Digger of the Royal Grave'), power: { name: L('Dernière pelletée', 'Final Shovelful'), text: L('−2 ATQ à une créature ennemie', '−2 ATK to an enemy creature'), cost: 2, target: 'enemy', effects: [{ t: 'weakenTarget', atk: 2 }], fx: 'curse' } };
+export const TZALOK: Hero = { id: 'sa_tzalok', faction: 'sauriens', name: L('Tzalok', 'Tzalok'), title: L('Le dieu-volcan', 'The Volcano God'), power: { name: L('Pluie de braises', 'Rain of Embers'), text: L('1 dégât à toutes les créatures ennemies', '1 damage to all enemy creatures'), cost: 5, target: 'none', effects: [{ t: 'hitAllEnemies', n: 1 }], fx: 'summon' } };
+
+export const HERO_BY_ID: Record<string, Hero> = Object.fromEntries([...HEROES, ...HIDDEN_HEROES, BOSS, BOSS2, VARN, PALADIN, ARCHIMAGE, ZYRATHIEL, THAROK, ORREN, LEVIATHAN, FOSSOYEUR, TZALOK].map((h) => [h.id, h]));
+export const HEROES_OF = (f: Faction) => HEROES.filter((h) => h.faction === f);
+
+/** Héros proposés au joueur, y compris les silhouettes encore verrouillées. */
+export const PLAYABLE_HEROES_OF = (f: Faction) => [...HEROES_OF(f), ...HIDDEN_HEROES.filter(h => h.faction === f)];
+src/game/campaign2-data.ts:13:export const FACTIONS2: Faction[] = ['fees', 'sauriens', 'pirates', 'dragons'];
+src/game/campaign2-data.ts:16:export const LINES2: Record<string, Say> = {
+src/game/campaign2-data.ts:85:export const REPLY_SPELL2: Record<Faction, string> = {
+src/game/campaign2-data.ts:97:export const REPLY_BOSS2 = L('Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.', 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.');
+src/game/campaign2-data.ts:100:export const BOSS2_LEVEL_TEXT = L('Cœur 15 · Lueur max 7 · cartes des quatre peuples lointains', 'Heart 15 · max Glimmer 7 · cards of the four distant peoples');
+src/game/campaign2-data.ts:103:export const INTRO2: Pg[] = [
+src/game/campaign2-data.ts:118:export const KINGDOM2: Record<string, string[]> = {
+src/game/campaign2-data.ts:146:export const STORY2: Record<string, { ctx: string; clue: string }> = {
+src/game/campaign2-data.ts:174:export const CHAPTER2: Record<string, [string[], string[]]> = {
+src/game/campaign2-data.ts:202:export const REVEAL2: Ln[] = [
+src/game/campaign2-data.ts:209:export const EPILOGUE2: Ln[] = [
+src/game/campaign2-data.ts:216:export const wake2 = (name: string, n: number): { text: string; extra?: { img: string; text: string } } =>
+src/game/campaign2-data.ts:223:export const more2 = (name: string, k: number) => k === 1
+src/game/campaign2-data.ts:228:export const free2 = (kingdom: string, left: number) => left > 0
+src/game/campaign.ts:28:import { BOSS2_LEVEL_TEXT, CHAPTER2, EPILOGUE2, FACTIONS2, free2, INTRO2, KINGDOM2, LINES2, more2, REPLY_BOSS2, REPLY_SPELL2, REVEAL2, STORY2, wake2 } from './campaign2-data.ts';
+src/game/campaign.ts:33:export type CampId = 1 | 2;
+src/game/campaign.ts:35:export const CAMP_KEY: Record<CampId, string> = { 1: 'crepuscule.campagne', 2: 'crepuscule.campagne2' };
+src/game/campaign.ts:37:export interface Foe { hero: string; faction: Faction; level: 0 | 1 | 2 | 3 }
+src/game/campaign.ts:39:export const LEVELS = [
+src/game/campaign.ts:47:export const FOES: Foe[] = ORIGINAL_FACTIONS.flatMap((f) => HEROES_OF(f).map((h, i) => ({ hero: h.id, faction: f, level: i as 0 | 1 | 2 })));
+src/game/campaign.ts:49:export const BOSS_FOE: Foe = { hero: BOSS.id, faction: BOSS.faction, level: 3 };
+src/game/campaign.ts:51:export const FOES2: Foe[] = FACTIONS2.flatMap((f) => HEROES_OF(f).map((h, i) => ({ hero: h.id, faction: f, level: i as 0 | 1 | 2 })));
+src/game/campaign.ts:52:export const BOSS_FOE2: Foe = { hero: BOSS2.id, faction: BOSS2.faction, level: 3 };
+src/game/campaign.ts:54:export const CAMPS: Record<CampId, { foes: Foe[]; factions: readonly Faction[]; boss: Foe }> = {
+src/game/campaign.ts:59:export const foeOf = (hero: string) => (hero === BOSS.id ? BOSS_FOE : hero === BOSS2.id ? BOSS_FOE2 : ALL_FOES.find((x) => x.hero === hero) ?? null);
+src/game/campaign.ts:64:export const foeDeck = (hero: string, boss = false): string[] => {
+src/game/campaign.ts:70:export const campOf = (hero: string): CampId => (hero === BOSS2.id || FOES2.some((x) => x.hero === hero) ? 2 : 1);
+src/game/campaign.ts:72:export const campOfFaction = (f: Faction): CampId => (FACTIONS2.includes(f) ? 2 : 1);
+src/game/campaign.ts:74:export const bossOf = (c: CampId) => (c === 2 ? BOSS2 : BOSS);
+src/game/campaign.ts:86:export const isBeaten = (hero: string) => !!load(campOf(hero)).beaten[hero];
+src/game/campaign.ts:88:export const beatenAt = (hero: string): string | null => load(campOf(hero)).beaten[hero] ?? null;
+src/game/campaign.ts:90:export const isRewarded = (hero: string) => !!load(campOf(hero)).rewarded[hero];
+src/game/campaign.ts:92:export function isUnlocked(hero: string) {
+src/game/campaign.ts:99:export const beatenCount = (c: CampId = 1) => CAMPS[c].foes.filter((f) => isBeaten(f.hero)).length;
+src/game/campaign.ts:101:export const wasSeen = (k: string, c: CampId = 1) => !!load(c).seen?.[k];
+src/game/campaign.ts:102:export function markSeen(k: string, c: CampId = 1) { const p = load(c); (p.seen ??= {})[k] = true; save(p, c); }
+src/game/campaign.ts:105:export interface CampReward { packs: PackKind[]; legendary: boolean; faction: Faction }
+src/game/campaign.ts:106:export function winAgainst(hero: string): CampReward | null {
+src/game/campaign.ts:122:export interface Line { who: string; text: string; me?: boolean; /** héros encore envoûté : halo et fil violets sur son portrait */ spell?: boolean; /** campagne 2 : l'envoûtement est un éclat de miroir (halo argenté, pas de fil) */ shard?: boolean; /** illustration au-dessus de la bulle */ img?: string }
+src/game/campaign.ts:123:export const NARRATOR = 'narrateur';
+src/game/campaign.ts:124:export const BOSS_ID = BOSS.id;
+src/game/campaign.ts:126:export const isBossId = (id: string) => id === BOSS.id || id === BOSS2.id;
+src/game/campaign.ts:130:const LINES1: Record<string, { open: string; back: string; lose: string; win: string }> = {
+src/game/campaign.ts:196:  na_brunhilde: {
+src/game/campaign.ts:227:const LINES: Record<string, { open: string; back: string; lose: string; win: string }> = { ...LINES1, ...LINES2 };
+src/game/campaign.ts:258:export const LEVEL_NAME = [L('Normal', 'Normal'), L('Coriace', 'Tough'), L('Redoutable', 'Fearsome'), L('Légendaire', 'Legendary')];
+src/game/campaign.ts:259:export const levelText = (lvl: number, camp: CampId = 1) => [
+src/game/campaign.ts:268:export const insight = (n = beatenCount()) => (n >= 3 ? 2 : n >= 1 ? 1 : 0);
+src/game/campaign.ts:273:export function introLines(foe: string, myHero: string): Line[] {
+src/game/campaign.ts:281:export function endLine(foe: string, playerWon: boolean): Line | null {
+src/game/campaign.ts:289:export interface Page { img: string; title: string; text: string }
+src/game/campaign.ts:290:export const INTRO: Page[] = [
+src/game/campaign.ts:304:export const introOf = (c: CampId): Page[] => (c === 2 ? INTRO2 : INTRO);
+src/game/campaign.ts:350:export const KINGDOM: Record<string, Line[]> = { ...KINGDOM1, ...Object.fromEntries(Object.entries(KINGDOM2).map(([f, ts]) => [f, withImg(`royaume_${f}`, ts.map((text) => ({ who: NARRATOR, text })))])) };
+src/game/campaign.ts:380:  na_brunhilde: { ctx: L('Brunnar forge une armure immense pour un client qu’il n’a jamais vu. Les mesures sont arrivées par lettre, sous un sceau noir.', 'Brunnar is forging huge armour for a client he has never seen. The measurements came by letter, under a black seal.'),
+src/game/campaign.ts:393:export const contextLines = (hero: string): Line[] => {
+src/game/campaign.ts:405:export const clueLines = (hero: string): Line[] => {
+src/game/campaign.ts:458:  na_brunhilde: [['Brunnar démonte l’armure immense. Gravés à l’intérieur du casque : un soleil éteint, et une couronne d’étoiles.', '« Cette armure n’est pas faite pour se battre, dit-il. Elle est faite pour régner. »'],
+src/game/campaign.ts:478:export const pendingChapters = (f: Faction) => CAMPS[campOfFaction(f)].foes.filter((o) => o.faction === f && isBeaten(o.hero) && !wasSeen(`chap_${o.hero}`, campOfFaction(f)))
+src/game/campaign.ts:481:export function chapterLines(hero: string, withClue = true): Line[] {
+
