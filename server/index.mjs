@@ -22,14 +22,16 @@ import { isValidDeck } from '../src/sim.ts';
 import { CARD_BY_ID } from '../src/cards/index.ts';
 import { HERO_BY_ID } from '../src/heroes.ts';
 import { createRepos } from './repositories/index.mjs';
+import { createServices } from './services/index.mjs';
 import { keyOf } from './domain/pseudo.mjs';
 import { codeMail, initMail, mailEnabled, sendMail } from './mail.mjs';
 import { serveStatic } from './http/static.mjs';
-import { DATA, PORT, BASE, HOST, MAX_SAVE, MAX_TOKENS } from './config.mjs';
+import { DATA, PORT, BASE, HOST, MAX_TOKENS } from './config.mjs';
 import { tr, send, readBody, ipOf, deviceOf } from './http/respond.mjs';
 import { createRateLimit } from './http/rate-limit.mjs';
 
 const repos = createRepos(undefined, DATA);
+const { save: saveService, profile } = createServices(repos);
 initMail(DATA);
 
 // ---------- comptes ----------
@@ -234,19 +236,11 @@ async function api(req, res, route) {
   if (route === 'ver') return send(res, 200, { ver: u.saveVer ?? 0 });
   if (route === 'event' && req.method === 'POST') return clientEvent(req, res, u);
   if (route === 'save' && req.method === 'PUT') {
-    // la sauvegarde du serveur est la seule qui compte : on n'accepte une nouvelle version que si elle part de la
-    // version actuelle (`ver`). Un onglet ou un appareil resté sur une version plus ancienne (ou un ancien client sans
-    // `ver`) est refusé (409) et doit recharger : il ne peut plus écraser une progression plus récente.
     const { save, ver } = await readBody(req);
-    if (!save || typeof save !== 'object' || JSON.stringify(save).length > MAX_SAVE) return send(res, 400, { error: tr(req, 'Sauvegarde invalide.', 'Invalid save.') });
-    const cur = u.saveVer ?? 0;
-    if (ver !== cur) return send(res, 409, { error: tr(req, 'Ta progression a changé ailleurs (autre onglet ou appareil).', 'Your progress changed elsewhere (another tab or device).'), ver: cur });
-    repos.saveHistory.keep(u);
-    u.save = save;
-    u.saveVer = cur + 1;
-    u.savedAt = new Date().toISOString();
-    repos.users.save(u);
-    return send(res, 200, { ok: true, ver: u.saveVer });
+    const result = await saveService.put(u, save, ver);
+    if (result.error === 'invalid') return send(res, 400, { error: tr(req, 'Sauvegarde invalide.', 'Invalid save.') });
+    if (result.error === 'conflict') return send(res, 409, { error: tr(req, 'Ta progression a changé ailleurs (autre onglet ou appareil).', 'Your progress changed elsewhere (another tab or device).'), ver: result.ver });
+    return send(res, 200, result);
   }
   // ----- amis : liste, demandes, présence, invitations en duel -----
   if (route === 'friends' && req.method === 'POST') {
@@ -368,16 +362,9 @@ async function api(req, res, route) {
   }
   // profil public d'un joueur (hauts faits, trophées de campagne) : compteurs, héros battus, cartes possédées
   if (route === 'profile' && req.method === 'GET') {
-    const who = repos.users.get(String(new URL(req.url, 'http://x').searchParams.get('pseudo') ?? ''));
-    if (!who || who.banned) return send(res, 404, { error: tr(req, 'Joueur introuvable.', 'Player not found.') });
-    const sv = who.save ?? {}, st = parse(sv['crepuscule.stats'], null);
-    if (st) delete st.seen;
-    const beaten = { ...(parse(sv['crepuscule.campagne'], {})?.beaten ?? {}), ...(parse(sv['crepuscule.campagne2'], {})?.beaten ?? {}) };
-    return send(res, 200, { pseudo: who.pseudo, trophies: who.trophies ?? 0, created: who.created ?? null, friends: (who.friends ?? []).length,
-      stats: st, journal: repos.events.playerGameStats(who.pseudo), history: parse(sv[HIST], []), beaten, owned: parse(sv[COLL], null)?.owned ?? {},
-      showcase: typeof sv['crepuscule.vitrine'] === 'string' ? sv['crepuscule.vitrine'].slice(0, 80) : null,
-      title: typeof sv['crepuscule.titre'] === 'string' ? sv['crepuscule.titre'].slice(0, 40) : null,
-      challenges: parse(sv['crepuscule.defis'], {})?.won ?? {}, stories: parse(sv['crepuscule.histoires'], {}) ?? {} });
+    const out = await profile.publicProfile(new URL(req.url, 'http://x').searchParams.get('pseudo'));
+    if (!out) return send(res, 404, { error: tr(req, 'Joueur introuvable.', 'Player not found.') });
+    return send(res, 200, out);
   }
   if (route === 'ranking' && req.method === 'GET') {
     const all = getRanking(), pos = all.findIndex((x) => x.pseudo === u.pseudo);
@@ -572,33 +559,13 @@ function logRoomEnd(r) {
 //   POST /api/admin/delete   {pseudo}
 // Un admin ne peut ni se retirer le rôle, ni se suspendre, ni se supprimer (pour ne pas se fermer la porte).
 
-const COLL = 'crepuscule.collection', HIST = 'crepuscule.historique', STAMP = 'crepuscule.maj';
-const parse = (s, d) => { try { return JSON.parse(s) ?? d; } catch { return d; } };
-
-function summary(u) {
-  const coll = parse(u.save?.[COLL], null), hist = parse(u.save?.[HIST], []);
-  const owned = coll?.owned ?? {};
-  return {
-    pseudo: u.pseudo, role: u.role ?? 'joueur', banned: u.banned ?? null, created: u.created, lastSeen: u.lastSeen ?? null,
-    lastIp: u.lastIp ?? null, savedAt: u.savedAt ?? null, sessions: (u.tokens ?? []).length, secret: !!u.secretQ, email: u.email ?? null, emailOk: !!u.emailOk, trophies: u.trophies ?? 0,
-    gems: coll?.gems ?? null, cards: Object.values(owned).reduce((a, n) => a + (Number(n) || 0), 0), distinct: Object.values(owned).filter((n) => n > 0).length,
-    games: Array.isArray(hist) ? hist.length : 0, wins: Array.isArray(hist) ? hist.filter((h) => h.result === 'victoire').length : 0,
-  };
-}
-function detail(u) {
-  const decks = {};
-  for (const [k, v] of Object.entries(u.save ?? {})) if (k.startsWith('duel-deck-')) decks[k.slice(10)] = parse(v, []);
-  return { ...summary(u), owned: parse(u.save?.[COLL], null)?.owned ?? {}, decks,
-    tokens: (u.tokens ?? []).map((t) => ({ at: t.at })), history: parse(u.save?.[HIST], []) };
-}
-
 async function adminApi(req, res, route, admin, url) {
   if (req.method === 'GET') {
-    if (route === 'users') return send(res, 200, { users: repos.users.list().map(summary).sort((a, b) => String(b.lastSeen ?? '').localeCompare(String(a.lastSeen ?? ''))) });
+    if (route === 'users') return send(res, 200, { users: (await Promise.all(repos.users.list().map((u) => profile.summary(u)))).sort((a, b) => String(b.lastSeen ?? '').localeCompare(String(a.lastSeen ?? ''))) });
     if (route === 'user') {
       const u = repos.users.get(String(url.searchParams.get('pseudo') ?? ''));
       if (!u) return send(res, 404, { error: 'Compte introuvable.' });
-      return send(res, 200, { user: detail(u), totals: repos.events.playerTotals(u.pseudo) });
+      return send(res, 200, { user: await profile.detail(u), totals: repos.events.playerTotals(u.pseudo) });
     }
     if (route === 'events') {
       const type = url.searchParams.get('type');
@@ -646,23 +613,16 @@ async function adminApi(req, res, route, admin, url) {
   } else if (route === 'gems') {
     const n = int(b.gems);
     if (n === null || n < 0 || n > 99_999_999) return send(res, 400, { error: 'Nombre de gemmes invalide (de 0 à 99 999 999, chiffres seulement).' });
-    const coll = parse(u.save?.[COLL], null);
-    if (!coll) return send(res, 409, { error: 'Ce compte n’a pas encore de sauvegarde.' });
-    const before = coll.gems;
-    coll.gems = n;
-    repos.saveHistory.keep(u);
-    u.save[COLL] = JSON.stringify(coll);
-    u.save[STAMP] = String(Date.now());
-    u.saveVer = (u.saveVer ?? 0) + 1;      // nouvelle version : un jeu ouvert sur l'ancienne est refusé et recharge celle-ci
-    if (!self) u.tokens = [];              // le joueur se reconnecte et recharge cette sauvegarde
-    repos.users.save(u); note('gemmes', { before, after: n });
+    const result = await saveService.setGems(u, n, self);
+    if (result.error) return send(res, 409, { error: 'Ce compte n’a pas encore de sauvegarde.' });
+    const { before } = result; note('gemmes', { before, after: n });
   } else if (route === 'delete') {
     if (self) return send(res, 409, { error: 'Tu ne peux pas supprimer ton propre compte ici.' });
     repos.users.delete(u.pseudo);
     note('suppression');
     return send(res, 200, { ok: true });
   } else return send(res, 404, { error: 'Inconnu.' });
-  return send(res, 200, { ok: true, user: summary(u) });
+  return send(res, 200, { ok: true, user: await profile.summary(u) });
 }
 
 // ---------- parties en ligne (salons à code) ----------
