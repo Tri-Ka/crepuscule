@@ -2,7 +2,7 @@
 // Le serveur applique chaque coup avec le moteur du jeu (il fait foi) ; les navigateurs rejouent les coups reçus.
 // Les joueurs attendent les nouveautés par « attente longue » : la requête reste ouverte jusqu'au prochain changement.
 
-import { applyAction, cloneState, mulberry32, mulligan, newGame } from '../../src/engine.ts';
+import { applyAction, cloneState, isLegalAction, mulberry32, mulligan, newGame } from '../../src/engine.ts';
 import { fail, ok } from '../domain/result.mjs';
 import {
     deckProblem,
@@ -332,9 +332,13 @@ export class RoomService {
         return null;
     }
 
-    /** Applique un coup valide ; le moteur refuse les coups impossibles. */
+    /** Applique un coup, seulement s'il est permis (le jeu de l'adversaire peut avoir été modifié). */
     async #playMove(room, seat, action) {
         const activeBefore = room.g.active;
+
+        if (!isLegalAction(room.g, action)) {
+            return fail('move_refused');
+        }
 
         try {
             applyAction(room.g, action);

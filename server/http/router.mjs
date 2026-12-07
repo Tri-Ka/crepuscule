@@ -24,12 +24,32 @@ export function createRouter(services, base) {
     const api = { routes, fallback, auth: services.auth, tooManyTries };
 
     return async (req, res) => {
+        setSecurityHeaders(res);
+
         try {
             await handleRequest(req, res, base, api);
         } catch (error) {
             sendFailure(req, res, error);
         }
     };
+}
+
+/**
+ * En-têtes de sécurité de toutes les réponses : le jeu ne s'affiche pas dans le cadre d'un autre site, le navigateur
+ * ne devine pas le type d'un fichier, l'adresse des pages ne part pas vers d'autres sites, pas de plugin ni de
+ * formulaire envoyé ailleurs. (Pas de liste stricte des scripts : les pages du jeu ont des scripts intégrés.)
+ *
+ * @param {import('node:http').ServerResponse} res
+ */
+function setSecurityHeaders(res) {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader(
+        'Content-Security-Policy',
+        "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'",
+    );
+    res.setHeader('Strict-Transport-Security', 'max-age=15552000');
 }
 
 /**

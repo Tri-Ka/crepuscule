@@ -14,7 +14,7 @@ import {
 } from '../domain/password.mjs';
 import { isValidPseudo } from '../domain/pseudo.mjs';
 import { fail, ok } from '../domain/result.mjs';
-import { closeSessions, hasSession, openSession, parseAuthorization } from '../domain/session.mjs';
+import { closeSessions, findSession, noteVisit, openSession, parseAuthorization } from '../domain/session.mjs';
 
 /**
  * Contexte d'une requête, fourni par le contrôleur.
@@ -53,8 +53,13 @@ export class AuthService {
         const token = parseAuthorization(header);
         const user = token ? await this.users.get(token.pseudo) : null;
 
-        if (!user || user.banned || !hasSession(user, token.secret)) {
+        const session = user && !user.banned ? findSession(user, token.secret) : null;
+        if (!session) {
             return null;
+        }
+
+        if (noteVisit(user, session)) {
+            await this.users.save(user);
         }
 
         return { user, secret: token.secret };

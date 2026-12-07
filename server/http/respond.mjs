@@ -78,14 +78,53 @@ export function readBody(req) {
 }
 
 /**
- * Adresse du joueur (derrière le proxy d'alwaysdata : première adresse de X-Forwarded-For).
+ * Adresse du joueur.
+ *
+ * Chaque proxy ajoute à DROITE de X-Forwarded-For l'adresse qui l'a contacté ; tout ce qui est à gauche peut avoir
+ * été écrit par le joueur lui-même (pour échapper à la limite d'essais). On part donc de la droite (en finissant par
+ * l'adresse qui nous parle directement) et on saute les adresses privées : celles des proxys d'alwaysdata.
+ * La première adresse publique rencontrée est celle du joueur. Tout est privé (jeu en local, tests) : la plus à gauche.
  *
  * @param {import('node:http').IncomingMessage} req
+ * @returns {string}
  */
 export function ipOf(req) {
-    const forwarded = req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '';
+    const forwarded = String(req.headers['x-forwarded-for'] ?? '')
+        .split(',')
+        .map((address) => address.trim())
+        .filter(Boolean);
+    const chain = [...forwarded, normalizeAddress(req.socket.remoteAddress ?? '')].filter(Boolean);
 
-    return forwarded.toString().split(',')[0].trim();
+    for (let i = chain.length - 1; i >= 0; i--) {
+        if (!isPrivateAddress(chain[i])) {
+            return chain[i];
+        }
+    }
+
+    return chain[0] ?? '';
+}
+
+/** « ::ffff:1.2.3.4 » (IPv4 vue en IPv6) → « 1.2.3.4 ». */
+function normalizeAddress(address) {
+    return address.startsWith('::ffff:') ? address.slice(7) : address;
+}
+
+/**
+ * Adresse de réseau privé, locale ou de proxy (jamais celle d'un joueur sur Internet) ?
+ *
+ * @param {string} address
+ */
+export function isPrivateAddress(address) {
+    const ip = normalizeAddress(address);
+
+    return (
+        /^(10\.|127\.|192\.168\.|169\.254\.)/.test(ip) ||
+        /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+        /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(ip) ||
+        ip === '::1' ||
+        /^f[cd][0-9a-f]{2}:/i.test(ip) ||
+        /^fe80:/i.test(ip)
+    );
 }
 
 /**

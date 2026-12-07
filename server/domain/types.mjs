@@ -15,7 +15,7 @@
  * @property {{ at: string, by: string, reason: string }} [banned]  Suspension en cours.
  * @property {string} [lastSeen]        Dernière visite (ISO).
  * @property {string} [lastIp]          Adresse de la dernière visite.
- * @property {{ t: string, at: number }[]} tokens  Sessions ouvertes (secret, date d'ouverture).
+ * @property {{ t: string, at: number, seen?: number }[]} tokens  Sessions ouvertes (secret, ouverture, dernière visite).
  * @property {Record<string, string>|null} save    Sauvegarde du jeu (clés du localStorage du navigateur).
  * @property {number} [saveVer]         Version de la sauvegarde (augmente à chaque écriture).
  * @property {string} [savedAt]         Date de la dernière sauvegarde (ISO).

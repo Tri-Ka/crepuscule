@@ -694,6 +694,52 @@ export function legalActions(g: GameState, withRepositioning = true): Action[] {
   return out;
 }
 
+/**
+ * Le coup reçu est-il permis maintenant ? (le serveur vérifie ainsi chaque coup d'une partie en ligne avant de
+ * l'appliquer : un jeu modifié ne peut ni attaquer deux fois, ni passer un Rempart, ni jouer hors de son tour…)
+ * Attaque, déplacement, rappel, pouvoir, ravitaillement : le coup doit figurer dans legalActions.
+ * Pose d'une carte et défausse : legalActions n'en liste qu'une forme par carte (1er exemplaire, cases libres) ;
+ * on vérifie donc que cette carte est jouable, puis les bornes de la case et des cibles (le moteur fait le reste).
+ */
+export function isLegalAction(g: GameState, action: unknown): boolean {
+  const a = action as Action;
+  if (!a || typeof a !== 'object' || g.winner !== null) return false;
+  if (a.type === 'endTurn') return true;
+  const legal = legalActions(g);
+  const me = g.players[g.active];
+  const foe = g.players[other(g.active)];
+  const sameCard = (x: Action, handIdx: number) => 'handIdx' in x && me.hand[x.handIdx] === me.hand[handIdx];
+  switch (a.type) {
+    case 'discard':
+      return Number.isInteger(a.handIdx) && legal.some((x) => x.type === 'discard' && sameCard(x, a.handIdx));
+    case 'play': {
+      if (!Number.isInteger(a.handIdx) || me.hand[a.handIdx] === undefined) return false;
+      const forms = legal.filter((x) => x.type === 'play' && sameCard(x, a.handIdx)) as Extract<Action, { type: 'play' }>[];
+      if (!forms.length) return false;
+      const c = card(me.hand[a.handIdx]);
+      if (c.kind === 'creature') {
+        const slotOk = (a.row === 0 || a.row === 1) && Number.isInteger(a.slot) && a.slot! >= 0 && a.slot! < CONFIG.ROW_SIZE;
+        const pushOk = a.push === undefined || a.push === -1 || a.push === 1 || a.push === 'v';
+        const aimOk = a.target === undefined || inBoard(foe.board, a.target.idx);
+        return slotOk && pushOk && aimOk && (!forms[0].target || a.target !== undefined);
+      }
+      if (c.target === 'none') return a.target === undefined;
+      const board = c.target === 'enemy' ? foe.board : me.board;
+      return !!a.target && inBoard(board, a.target.idx) && (a.target.idx2 === undefined || inBoard(board, a.target.idx2));
+    }
+    default: {
+      const key = actionKey(a);
+      return legal.some((x) => actionKey(x) === key);
+    }
+  }
+}
+
+/** Clé d'un coup, indépendante de l'ordre de ses champs (et sans les champs vides). */
+const actionKey = (a: Action) => JSON.stringify(Object.entries(a).filter(([, v]) => v !== undefined).sort(([x], [y]) => x.localeCompare(y)));
+
+/** Indice valide d'une créature de ce plateau ? */
+const inBoard = (board: Creature[], idx: unknown) => Number.isInteger(idx) && (idx as number) >= 0 && (idx as number) < board.length;
+
 /** Perforant : trajet de l'excédent d'une attaque (avant de l'appliquer). Rien si la cible a une Armure ou si le coup
  *  ne la tue pas. Cible en 1re ligne : l'excédent touche d'abord la créature de 2e ligne de la même colonne (`backDmg`
  *  dégâts) ; s'il en reste après elle (et qu'elle n'a pas d'Armure), ou s'il n'y a personne derrière, le Cœur perd 1 PV. */
