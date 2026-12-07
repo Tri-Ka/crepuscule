@@ -32,6 +32,7 @@ export function sessionView(user, secret, mailEnabled) {
     return {
         token: formatToken(user.pseudo, secret),
         ...accountView(user, mailEnabled),
+        trophies: user.trophies ?? 0,
         save: user.save,
         ver: user.saveVer ?? 0,
     };

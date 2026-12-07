@@ -55,12 +55,12 @@ const user = (p: string) => `<a href="#joueur/${encodeURIComponent(p)}">${esc(p)
 const TYPES: Record<string, string> = {
   register: 'Inscription', login: 'Connexion', session: 'Reprise de session', login_fail: 'Échec de connexion', logout: 'Déconnexion',
   email: 'Adresse e-mail changée', email_ok: 'E-mail confirmé', mail: 'E-mail envoyé', mail_fail: 'E-mail en échec', forgot: 'Mot de passe oublié', recover: 'Mot de passe retrouvé',
-  game: 'Partie', badge: 'Haut fait', quest: 'Quête accomplie', pack: 'Pack acheté', sell: 'Carte revendue', gift: 'Carte offerte', admin: 'Action admin',
+  game: 'Partie', badge: 'Haut fait', quest: 'Quête accomplie', pack: 'Pack acheté', sell: 'Carte revendue', gift: 'Carte offerte', invite: 'Invitation en duel', admin: 'Action admin',
 };
 const GROUPS: Record<string, string[]> = {
   connexions: ['register', 'login', 'session', 'login_fail', 'logout', 'forgot', 'recover'],
   'e-mails': ['email', 'email_ok', 'mail', 'mail_fail'],
-  parties: ['game', 'badge', 'quest'],
+  parties: ['game', 'invite', 'badge', 'quest'],
   boutique: ['pack', 'sell', 'gift'],
   admin: ['admin'],
 };
@@ -93,6 +93,8 @@ function describe(e: Json): string {
       return `${esc(e.kind ?? '')} · +${esc(e.gems ?? 0)} gemmes${e.gemsAfter != null ? ` · solde ${esc(e.gemsAfter)}` : ''}`;
     case 'sell':
       return `${cardName(e.card)} · +${esc(e.price)} gemmes${e.gemsAfter != null ? ` · solde ${esc(e.gemsAfter)}` : ''}`;
+    case 'invite':
+      return `défie ${user(e.to)}`;
     case 'gift':
       return `${cardName(e.card)} offerte${e.reason === 'campaign' ? ' (campagne)' : ''}`;
     case 'admin':

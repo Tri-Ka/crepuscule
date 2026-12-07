@@ -50,6 +50,7 @@
    "save": null,
    "secret": false,
    "token": "<…>",
+   "trophies": 0,
    "ver": 0
   }
  },
@@ -89,6 +90,7 @@
    "save": null,
    "secret": false,
    "token": "<…>",
+   "trophies": 0,
    "ver": 0
   }
  },
@@ -111,6 +113,7 @@
    "save": null,
    "secret": false,
    "token": "<…>",
+   "trophies": 0,
    "ver": 0
   }
  },
@@ -126,6 +129,7 @@
    "save": null,
    "secret": false,
    "token": "<…>",
+   "trophies": 0,
    "ver": 0
   }
  },
@@ -344,6 +348,7 @@
    },
    "secret": true,
    "token": "<…>",
+   "trophies": 5,
    "ver": 2
   }
  },
@@ -1327,6 +1332,7 @@
    "save": null,
    "secret": false,
    "token": "<…>",
+   "trophies": 30,
    "ver": 0
   }
  },

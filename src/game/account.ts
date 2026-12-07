@@ -216,15 +216,23 @@ function loginForm(start: Screen = 'login'): Promise<void> {
 #compte .fan img:nth-child(odd){transform:rotate(-5deg)} #compte .fan img:nth-child(even){transform:rotate(4deg) translateY(8px)}
 #compte .fan img:hover{transform:translateY(-10px) scale(1.05);z-index:2}
 #compte .regles{color:#d8b0ff;font-weight:800}
-#compte form{width:min(400px,92vw);flex:none;padding:24px 28px 22px;border-radius:22px;background:rgba(20,24,34,.95);border:6px solid #6b4a26;
-  box-shadow:0 0 0 3px #2a1a0c,0 0 0 6px #b98a4a,0 18px 50px rgba(0,0,0,.7);color:#efe8d8;text-align:center}
-#compte h2{font:400 28px 'Lilita One',system-ui;margin:0 0 14px;color:#f0c24b;letter-spacing:.5px}
-#compte input{width:100%;box-sizing:border-box;margin:0 0 12px;padding:13px 14px;border-radius:12px;border:3px solid #4a3a22;background:#0b0d14;color:#f3ead8;font:800 17px Nunito,system-ui;outline:none}
-#compte input:focus{border-color:#f0c24b}
-#compte input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #0b0d14 inset;-webkit-text-fill-color:#f3ead8;caret-color:#f3ead8}
-#compte button{width:100%;margin-top:6px;padding:13px;border:0;border-radius:14px;font:400 21px 'Lilita One',system-ui;cursor:pointer;color:#3b2604;
-  background:linear-gradient(#ffe08a,#e2a92f);box-shadow:inset 0 -4px 0 #a9701c,0 4px 0 #3b2604}
-#compte button.alt{background:linear-gradient(#5a6070,#3a3f4c);color:#efe8d8;box-shadow:inset 0 -4px 0 #262a33,0 4px 0 #11141b}
+/* cadre de bois ferré du jeu (panneau, comme les fenêtres .cm), titre posé sur le ruban (ruban_nom) */
+#compte form{width:min(440px,94vw);flex:none;margin-top:44px;padding:34px 6px 4px;border:44px solid transparent;border-image:url(art/panneau.webp) 90 fill round;
+  filter:drop-shadow(0 22px 40px rgba(0,0,0,.75));color:#efe8d8;text-align:center}
+#compte h2{position:absolute;left:50%;top:-74px;transform:translateX(-50%);box-sizing:border-box;width:max-content;min-width:min(260px,80%);max-width:calc(100% + 30px);height:78px;margin:0;
+  display:flex;align-items:center;justify-content:center;padding:0 4px 10px;border:solid transparent;border-width:0 58px;border-image:url(art/ruban_nom.webp) 0 96 fill / 0 58px stretch;
+  font:400 30px/1 'Lilita One',system-ui;color:#3a2412;text-shadow:0 1px 0 #ffe9b0aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* champs sur l'ardoise du jeu (jouer_ardoise), comme la recherche des fenêtres */
+#compte input{width:100%;box-sizing:border-box;margin:0 0 12px;padding:0 8px;height:60px;border:16px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 16px;border-radius:0;
+  background:none;color:#f3ead8;caret-color:#f0c24b;font:800 17px Nunito,system-ui;outline:none}
+#compte input::placeholder{color:#6a7186}
+#compte input:focus{filter:drop-shadow(0 0 6px rgba(240,194,75,.7))}
+#compte input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #12151d inset;-webkit-text-fill-color:#f3ead8;caret-color:#f3ead8}
+/* boutons forgés du jeu : principal (or) et secondaire (.alt) */
+#compte button:not(.eye){display:block;width:100%;margin:8px 0 0;box-sizing:border-box;cursor:pointer;background:none;border-radius:0;box-shadow:none;
+  border:solid transparent;border-width:16px 26px;border-image:url(art/bouton_principal.webp) 34% 20% fill / 16px 26px;padding:2px 0;
+  font:400 21px/1.1 'Lilita One',system-ui;color:#3b2604;text-shadow:0 1px 0 #ffe9a0aa;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+#compte button.alt{border-image-source:url(art/bouton_secondaire.webp);color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.55)}
 #compte .err{min-height:22px;margin:4px 0 2px;color:#ff8a80;font-weight:800}
 #compte .note{margin-top:10px;font-size:13px;color:#8a8270}
 #compte .lost{display:block;margin-top:12px;color:#d8b0ff;font-weight:800;font-size:15px}
@@ -232,16 +240,21 @@ function loginForm(start: Screen = 'login'): Promise<void> {
 #compte .langs a{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;border:1px solid rgba(185,138,74,.35);color:#9a927f;font-weight:800;font-size:13px;text-decoration:none;transition:background .15s,color .15s}
 #compte .langs a:hover{color:#f3ead8;background:rgba(240,194,75,.1)}
 #compte .langs a.on{color:#f0c24b;border-color:#f0c24b;background:rgba(240,194,75,.14);cursor:default}
-#compte .q{margin:4px 0 12px;padding:10px;border-radius:10px;background:#0b0d14;color:#f0c24b;font-weight:800}
+#compte .q{margin:4px 0 12px;padding:4px 8px;border:14px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 14px;color:#f0c24b;font-weight:800}
 @media (max-width:860px){
   /* téléphone : logo et formulaire en haut, présentation dessous ; tout tient en largeur, défilement vertical seulement */
-  #compte{flex-direction:column;justify-content:flex-start;align-items:center;gap:20px;padding:20px 16px 36px;overflow-x:hidden;background-image:url(art/chargement.webp)}
-  #compte form{order:-1;width:100%;max-width:400px;padding:16px 18px 18px;border-width:5px}
-  #compte form::before{content:'';display:block;height:96px;margin:0 auto 4px;background:url(art/logo.webp) center/contain no-repeat}
-  #compte h2{font-size:24px;margin-bottom:10px}
-  #compte input{padding:11px 12px;font-size:16px;margin-bottom:10px}
-  #compte button{padding:11px;font-size:19px}
-  #compte .bienvenue{flex:none;width:100%;max-width:400px;text-align:center;padding:16px 14px;box-sizing:border-box;border-radius:18px;background:rgba(11,13,20,.72);border:2px solid #4a3a22}
+  #compte{flex-direction:column;justify-content:flex-start;align-items:center;gap:20px;padding:20px 10px 36px;overflow-x:hidden;background-image:url(art/chargement.webp)}
+  #compte form{order:-1;width:100%;max-width:420px;margin-top:150px;border-width:30px;padding:30px 4px 2px}
+  /* logo au-dessus du ruban du titre */
+  #compte form::before{content:'';position:absolute;left:0;right:0;top:-190px;height:96px;background:url(art/logo.webp) center/contain no-repeat}
+  #compte h2{top:-60px;height:66px;font-size:24px;border-width:0 48px;border-image-width:0 48px}
+  #compte input{height:56px;font-size:15px;margin-bottom:10px}
+  /* champs plus larges sur petit écran : le texte indicatif ne doit pas passer sous « Voir » */
+  #compte form{border-width:24px;padding-left:0;padding-right:0}
+  #compte form .f.pw input{padding-right:56px}
+  #compte form .f .eye{right:8px;padding:5px 7px;font-size:12px}
+  #compte button:not(.eye){font-size:19px}
+  #compte .bienvenue{flex:none;width:100%;max-width:400px;text-align:center;padding:6px 0;box-sizing:border-box;border:24px solid transparent;border-image:url(art/panneau.webp) 90 fill round;filter:drop-shadow(0 12px 24px rgba(0,0,0,.7))}
   #compte .bienvenue>img.logo{display:none}
   #compte .bienvenue h1{font-size:22px;white-space:normal;margin:0 0 10px}
   #compte .fan{justify-content:center;height:118px;margin:4px 0 12px}
@@ -252,16 +265,16 @@ function loginForm(start: Screen = 'login'): Promise<void> {
   #compte .bienvenue p{font-size:14px}}
 #compte .f{position:relative;text-align:left;margin:0 0 10px}
 #compte .f input{margin:0}
-#compte .f .eye{position:absolute;right:6px;top:6px;width:auto;margin:0;padding:6px 9px;border-radius:9px;background:none;box-shadow:none;color:#9a927f;font:800 13px Nunito,system-ui}
+#compte .f .eye{position:absolute;right:10px;top:13px;width:auto;margin:0;padding:6px 9px;border-radius:9px;background:none;box-shadow:none;color:#9a927f;font:800 13px Nunito,system-ui}
 #compte .f .eye:hover{color:#f0c24b}
-#compte .f.pw input{padding-right:78px}
+#compte .f.pw input{padding-right:66px}
 #compte .hint{min-height:0;font-size:13px;font-weight:800;margin:4px 2px 0;color:#9a927f}
 #compte .hint:empty{display:none}
 #compte .hint.ok{color:#8dff9a} #compte .hint.ko{color:#ff8a80}
-#compte .f.ko input{border-color:#c4554a} #compte .f.ok input{border-color:#3f8a4b}
+#compte .f.ko input{filter:drop-shadow(0 0 5px rgba(255,110,90,.8))} #compte .f.ok input{filter:drop-shadow(0 0 5px rgba(110,230,130,.7))}
 #compte .lead{margin:-4px 0 14px;font-weight:700;font-size:15px;color:#d8cfbd;line-height:1.4}
 #compte .lead b{color:#f0c24b;word-break:break-all}
-#compte input.code{text-align:center;font:400 34px/1 'Lilita One',system-ui;letter-spacing:12px;padding:12px 0 12px 12px}
+#compte input.code{height:68px;text-align:center;font:400 34px/1 'Lilita One',system-ui;letter-spacing:12px;padding:0 0 0 12px}
 #compte .sep{display:flex;align-items:center;gap:10px;margin:16px 0 8px;color:#8a8270;font-weight:800;font-size:13px}
 #compte .sep:empty{gap:0}
 #compte .sep::before,#compte .sep::after{content:'';flex:1;border-top:2px solid #3a3020}
@@ -295,7 +308,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
     /** Session ouverte (connexion, inscription, nouveau mot de passe) : la sauvegarde du compte remplace l'état local. */
     const open = (d: Record<string, unknown>) => {
       localStorage.setItem(TOKEN, String(d.token));
-      takeAccount(d);
+      takeAccount(d); account.trophies = Number(d.trophies ?? 0);
       apply((d.save as Record<string, string>) ?? null);   // nouveau compte : départ à zéro
       ver = Number(d.ver ?? 0); ready = true; watchServer();
     };
@@ -336,7 +349,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
         register: `<h2>${L('Créer un compte', 'Create an account')}</h2>
           ${field('pseudo', L('Pseudo', 'Username'), `autocomplete="username" maxlength="20" required value="${esc(login.includes('@') ? '' : login)}"`)}
           ${field('email', L('Adresse e-mail', 'Email address'), `type="email" autocomplete="email" maxlength="120" required value="${esc(login.includes('@') ? login : '')}"`)}
-          ${pwField('mdp', L('Mot de passe (6 caractères min.)', 'Password (6+ characters)'), 'new-password')}
+          ${pwField('mdp', L('Mot de passe (6 car. min.)', 'Password (6+ characters)'), 'new-password')}
           ${pwField('mdp2', L('Mot de passe, encore', 'Password, again'), 'new-password')}
           <div class="err"></div>
           <button type="submit">${L('Créer mon compte', 'Create my account')}</button>
