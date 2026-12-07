@@ -244,6 +244,17 @@ async function run() {
         (await call('save après triche', 'GET', 'save', undefined, ta)).data.save['crepuscule.collection'],
     );
     steps.push({ name: 'porte-monnaie gardé', gems: kept.gems, gorbag: kept.owned.o_gorbag });
+    // modèle de sauvegarde : une section abîmée garde la bonne version du serveur, les clés étrangères sont jetées
+    const campaign = JSON.stringify({ beaten: { h_soldat: 'x' }, rewarded: {} });
+    await call('save campagne', 'PUT', 'save', { save: { 'crepuscule.campagne': campaign }, ver: 3 }, ta);
+    const broken = { 'crepuscule.campagne': '{pas du json', 'duel-deck-orcs': '{}', intrus: 'x', 'crepuscule.n': 5 };
+    await call('save abîmée', 'PUT', 'save', { save: broken, ver: 4 }, ta);
+    const repaired = (await call('save après réparation', 'GET', 'save', undefined, ta)).data.save;
+    steps.push({
+        name: 'sections réparées',
+        keys: Object.keys(repaired).sort(),
+        campaign: repaired['crepuscule.campagne'],
+    });
     // ----- événements, trophées contre l'ordinateur -----
     await call('event inconnu', 'POST', 'event', { type: 'nimporte' }, ta);
     await call(

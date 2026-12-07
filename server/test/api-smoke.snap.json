@@ -364,6 +364,48 @@
   "gorbag": 1
  },
  {
+  "name": "save campagne",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "ver": 4
+  }
+ },
+ {
+  "name": "save abîmée",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "ver": 5
+  }
+ },
+ {
+  "name": "save après réparation",
+  "status": 200,
+  "body": {
+   "email": "alice@test.fr",
+   "emailOk": false,
+   "mail": false,
+   "pseudo": "Alice",
+   "role": "joueur",
+   "save": {
+    "crepuscule.campagne": "{\"beaten\":{\"h_soldat\":\"x\"},\"rewarded\":{}}",
+    "crepuscule.collection": "<…>"
+   },
+   "secret": false,
+   "trophies": 0,
+   "ver": 5
+  }
+ },
+ {
+  "name": "sections réparées",
+  "keys": [
+   "crepuscule.campagne",
+   "crepuscule.collection"
+  ],
+  "campaign": "{\"beaten\":{\"h_soldat\":\"x\"},\"rewarded\":{}}"
+ },
+ {
   "name": "event inconnu",
   "status": 400,
   "body": {
@@ -478,12 +520,13 @@
    "pseudo": "Alice",
    "role": "joueur",
    "save": {
+    "crepuscule.campagne": "{\"beaten\":{\"h_soldat\":\"x\"},\"rewarded\":{}}",
     "crepuscule.collection": "<…>"
    },
    "secret": true,
    "token": "<…>",
    "trophies": 5,
-   "ver": 3
+   "ver": 5
   }
  },
  {
@@ -661,7 +704,9 @@
   "name": "profile",
   "status": 200,
   "body": {
-   "beaten": {},
+   "beaten": {
+    "h_soldat": "x"
+   },
    "challenges": {},
    "created": "<…>",
    "friends": 1,
@@ -1281,8 +1326,9 @@
     "recover_fail": 1,
     "register": 2,
     "reward": 4,
+    "save_repaired": 1,
     "secret": 1,
-    "session": 3
+    "session": 4
    }
   }
  },
@@ -1584,6 +1630,8 @@
    "pack",
    "reward",
    "reward",
+   "session",
+   "save_repaired",
    "session",
    "game",
    "game",

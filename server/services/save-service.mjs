@@ -4,7 +4,7 @@
 
 import { markSeen } from '../domain/account-view.mjs';
 import { fail, ok } from '../domain/result.mjs';
-import { isAcceptableSave, SAVE_KEYS } from '../domain/save.mjs';
+import { cleanSave, isAcceptableSave, SAVE_KEYS } from '../domain/save.mjs';
 import { keepServerWallet, readWallet, writeWallet } from '../domain/wallet.mjs';
 
 /** @typedef {import('../domain/types.mjs').User} User */
@@ -66,8 +66,14 @@ export class SaveService {
         // copie de l'ancienne sauvegarde, écrite en arrière-plan (elle est figée dès cet appel) ; pas d'attente
         // ici : entre le contrôle de version et le remplacement, aucune autre requête ne doit pouvoir passer
         void this.history.keep(user);
-        keepServerWallet(save, user.save); // gemmes et cartes : celles du serveur, jamais celles envoyées
-        user.save = save;
+
+        const { save: cleaned, repaired } = cleanSave(save, user.save);
+        if (repaired.length) {
+            this.events.log('save_repaired', user.pseudo, { keys: repaired });
+        }
+
+        keepServerWallet(cleaned, user.save); // gemmes et cartes : celles du serveur, jamais celles envoyées
+        user.save = cleaned;
         user.saveVer = current + 1;
         user.savedAt = new Date().toISOString();
         await this.users.save(user);
