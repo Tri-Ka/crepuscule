@@ -17,7 +17,6 @@
 import http from 'node:http';
 import { createRepos } from './repositories/index.mjs';
 import { createServices } from './services/index.mjs';
-import { keyOf } from './domain/pseudo.mjs';
 import { initMail } from './mail.mjs';
 import { serveStatic } from './http/static.mjs';
 import { DATA, PORT, BASE, HOST } from './config.mjs';
@@ -25,7 +24,7 @@ import { tr, send, readBody, ipOf, deviceOf } from './http/respond.mjs';
 import { createRateLimit } from './http/rate-limit.mjs';
 
 const repos = createRepos(undefined, DATA);
-const { save: saveService, profile, auth: authService, friend: friendService, ranking, event, room } =
+const { save: saveService, profile, auth: authService, friend: friendService, ranking, event, room, admin: adminService } =
   createServices(repos);
 initMail(DATA);
 
@@ -240,89 +239,52 @@ async function api(req, res, route) {
   return send(res, 404, { error: tr(req, 'Inconnu.', 'Unknown.') });
 }
 
-// Normalisation des champs reçus par les routes d'administration.
-const str = (value, length = 40) => String(value ?? '').slice(0, length);
-const int = (value) => (Number.isFinite(Number(value)) ? Math.round(Number(value)) : null);
-
 // ---------- espace admin ----------
-//   GET  /api/admin/users                 → {users: [résumé de chaque compte]}
-//   GET  /api/admin/user?pseudo=          → {user: fiche, totals: bilan tiré du journal}
-//   GET  /api/admin/events?type=&pseudo=&offset=&limit= → {events: [une page], total}   (10 par page par défaut, 100 au plus)
-//   GET  /api/admin/stats                 → compteurs des 14 derniers jours
-//   GET  /api/admin/campaign              → {heroes: [par héros de campagne : parties, victoires, défaites, joueurs]}
-//   GET  /api/admin/challenges            → {challenges: [par défi : parties, victoires, défaites, joueurs, vainqueurs]}
-//   POST /api/admin/role     {pseudo, role: 'admin'|'joueur'}
-//   POST /api/admin/ban      {pseudo, banned: bool, reason?}
-//   POST /api/admin/kick     {pseudo}            ferme toutes ses sessions
-//   POST /api/admin/password {pseudo, mdp}       nouveau mot de passe (ferme ses sessions)
-//   POST /api/admin/gems     {pseudo, gems}      fixe le solde de gemmes (ferme ses sessions pour qu'il recharge la sauvegarde)
-//   POST /api/admin/delete   {pseudo}
-// Un admin ne peut ni se retirer le rôle, ni se suspendre, ni se supprimer (pour ne pas se fermer la porte).
 
+/** Traduit les résultats du service d'administration en réponses HTTP. */
+function sendAdminResult(res, result) {
+  const errors = {
+    account_missing: [404, 'Compte introuvable.'],
+    self_role: [409, 'Tu ne peux pas te retirer le rôle admin.'],
+    self_ban: [409, 'Tu ne peux pas te suspendre toi-même.'],
+    self_delete: [409, 'Tu ne peux pas supprimer ton propre compte ici.'],
+    password_invalid: [400, 'Mot de passe : au moins 6 caractères.'],
+    gems_invalid: [400, 'Nombre de gemmes invalide (de 0 à 99 999 999, chiffres seulement).'],
+    no_save: [409, 'Ce compte n’a pas encore de sauvegarde.'],
+    unknown: [404, 'Inconnu.'],
+  };
+  if (result.error) {
+    const [status, message] = errors[result.error];
+    return send(res, status, { error: message });
+  }
+  return send(res, 200, result.data);
+}
+
+/** Traite les requêtes de l'espace d'administration. */
 async function adminApi(req, res, route, admin, url) {
   if (req.method === 'GET') {
-    if (route === 'users') return send(res, 200, { users: (await Promise.all(repos.users.list().map((u) => profile.summary(u)))).sort((a, b) => String(b.lastSeen ?? '').localeCompare(String(a.lastSeen ?? ''))) });
-    if (route === 'user') {
-      const u = repos.users.get(String(url.searchParams.get('pseudo') ?? ''));
-      if (!u) return send(res, 404, { error: 'Compte introuvable.' });
-      return send(res, 200, { user: await profile.detail(u), totals: repos.events.playerTotals(u.pseudo) });
-    }
-    if (route === 'events') {
-      const type = url.searchParams.get('type');
-      return send(res, 200, repos.events.query({
-        pseudo: url.searchParams.get('pseudo') || undefined,
-        types: type ? type.split(',') : undefined,
-        offset: Math.max(0, Number(url.searchParams.get('offset')) || 0),
-        limit: Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 10)),
-      }));
-    }
-    if (route === 'campaign') return send(res, 200, { heroes: repos.events.campaignStats() });
-    if (route === 'challenges') return send(res, 200, { challenges: repos.events.challengeStats() });
-    if (route === 'stats') {
-      const users = repos.users.list();
-      return send(res, 200, { ...repos.events.stats(14), accounts: users.length, admins: users.filter(isAdmin).length, banned: users.filter((u) => u.banned).length });
-    }
-    return send(res, 404, { error: 'Inconnu.' });
+    const readers = {
+      users: () => adminService.users(),
+      user: () => adminService.user(url.searchParams.get('pseudo')),
+      events: () => adminService.events({
+        type: url.searchParams.get('type'),
+        pseudo: url.searchParams.get('pseudo'),
+        offset: url.searchParams.get('offset'),
+        limit: url.searchParams.get('limit'),
+      }),
+      stats: () => adminService.stats(),
+      campaign: () => adminService.campaign(),
+      challenges: () => adminService.challenges(),
+    };
+    const reader = Object.hasOwn(readers, route) ? readers[route] : null;
+    return sendAdminResult(res, reader ? await reader() : { error: 'unknown' });
   }
-  if (req.method !== 'POST') return send(res, 405, { error: 'Méthode.' });
-  const b = await readBody(req);
-  const u = repos.users.get(String(b.pseudo ?? ''));
-  if (!u) return send(res, 404, { error: 'Compte introuvable.' });
-  const self = keyOf(u.pseudo) === keyOf(admin.pseudo);
-  const note = (action, extra = {}) => repos.events.log('admin', u.pseudo, { by: admin.pseudo, action, ...extra });
-
-  if (route === 'role') {
-    const role = b.role === 'admin' ? 'admin' : 'joueur';
-    if (self && role !== 'admin') return send(res, 409, { error: 'Tu ne peux pas te retirer le rôle admin.' });
-    if (role === 'admin') u.role = 'admin'; else delete u.role;
-    repos.users.save(u); note('rôle', { role });
-  } else if (route === 'ban') {
-    if (self) return send(res, 409, { error: 'Tu ne peux pas te suspendre toi-même.' });
-    if (b.banned) { u.banned = { at: new Date().toISOString(), by: admin.pseudo, reason: str(b.reason, 200) }; u.tokens = []; }
-    else delete u.banned;
-    repos.users.save(u); note(b.banned ? 'suspension' : 'réactivation', b.banned ? { reason: str(b.reason, 200) } : {});
-  } else if (route === 'kick') {
-    u.tokens = self ? (u.tokens ?? []).filter((t) => req.headers.authorization?.endsWith(t.t)) : [];
-    repos.users.save(u); note('déconnexion forcée');
-  } else if (route === 'password') {
-    const m = String(b.mdp ?? '');
-    if (!await authService.validPassword(m)) return send(res, 400, { error: 'Mot de passe : au moins 6 caractères.' });
-    await authService.setPassword(u, m);
-    if (!self) u.tokens = [];
-    repos.users.save(u); note('mot de passe');
-  } else if (route === 'gems') {
-    const n = int(b.gems);
-    if (n === null || n < 0 || n > 99_999_999) return send(res, 400, { error: 'Nombre de gemmes invalide (de 0 à 99 999 999, chiffres seulement).' });
-    const result = await saveService.setGems(u, n, self);
-    if (result.error) return send(res, 409, { error: 'Ce compte n’a pas encore de sauvegarde.' });
-    const { before } = result; note('gemmes', { before, after: n });
-  } else if (route === 'delete') {
-    if (self) return send(res, 409, { error: 'Tu ne peux pas supprimer ton propre compte ici.' });
-    repos.users.delete(u.pseudo);
-    note('suppression');
-    return send(res, 200, { ok: true });
-  } else return send(res, 404, { error: 'Inconnu.' });
-  return send(res, 200, { ok: true, user: await profile.summary(u) });
+  if (req.method !== 'POST') {
+    return send(res, 405, { error: 'Méthode.' });
+  }
+  const body = await readBody(req);
+  const result = await adminService.action(route, admin, body, req.headers.authorization);
+  return sendAdminResult(res, result);
 }
 
 // ---------- parties en ligne (salons à code) ----------

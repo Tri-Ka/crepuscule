@@ -1,4 +1,5 @@
 // Assemblage des services du serveur.
+import { createAdminService } from './admin-service.mjs';
 import { createAuthService } from './auth-service.mjs';
 import { createSaveService } from './save-service.mjs';
 import { createProfileService } from './profile-service.mjs';
@@ -13,6 +14,7 @@ import { createRoomService } from './room-service.mjs';
  * @returns {object} Services assemblés.
  */
 export function createServices(repos) {
+  const auth = createAuthService({ repos });
   const save = createSaveService({ repos });
   const profile = createProfileService({ repos, save });
   const ranking = createRankingService({ repos });
@@ -22,7 +24,8 @@ export function createServices(repos) {
   friend = createFriendService({ repos, rooms: room });
   return {
     save, profile, ranking, event, room,
-    auth: createAuthService({ repos }),
+    auth,
+    admin: createAdminService({ repos, profile, save, auth }),
     friend,
   };
 }
