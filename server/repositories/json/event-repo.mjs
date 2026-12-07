@@ -9,13 +9,11 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from
 import path from 'node:path';
 import { keyOf } from '../../domain/pseudo.mjs';
 
-let DIR = '';
-export function initJournal(dataDir) {
-  DIR = path.join(dataDir, 'logs');
+export function createEventRepo(dataDir) {
+  const DIR = path.join(dataDir, 'logs');
   mkdirSync(DIR, { recursive: true });
-}
 
-export function logEvent(type, pseudo, details = {}) {
+function logEvent(type, pseudo, details = {}) {
   const at = new Date().toISOString();
   const line = JSON.stringify({ at, type, pseudo, ...details });
   try { appendFileSync(path.join(DIR, `${at.slice(0, 7)}.jsonl`), `${line}\n`); } catch (e) { console.error('journal :', e?.message ?? e); }
@@ -41,7 +39,7 @@ function scan(fn) {
  * Une page d'événements filtrés, du plus récent au plus ancien, et le nombre total qui correspondent.
  * @param {{ pseudo?: string, types?: string[], offset?: number, limit?: number }} q  pseudo : comparé sans la casse.
  */
-export function readEvents({ pseudo, types, offset = 0, limit = 10 } = {}) {
+function readEvents({ pseudo, types, offset = 0, limit = 10 } = {}) {
   const key = pseudo ? keyOf(pseudo) : null;
   const events = [];
   let total = 0;
@@ -55,7 +53,7 @@ export function readEvents({ pseudo, types, offset = 0, limit = 10 } = {}) {
 }
 
 /** Bilan d'un joueur sur tout le journal : nombre d'événements par type, gemmes dépensées, résultats des parties. */
-export function playerTotals(pseudo) {
+function playerTotals(pseudo) {
   const key = pseudo ? keyOf(pseudo) : null;
   const byType = {}, games = { victoire: 0, défaite: 0, égalité: 0, online: 0 };
   let spent = 0;
@@ -69,7 +67,7 @@ export function playerTotals(pseudo) {
 }
 
 /** Compteurs sur les `days` derniers jours : événements par type et par jour, joueurs actifs. */
-export function stats(days = 14) {
+function stats(days = 14) {
   const since = new Date(Date.now() - days * 86400_000).toISOString();
   const perDay = {}, active = new Set(), totals = {};
   for (const f of months()) {
@@ -91,7 +89,7 @@ export function stats(days = 14) {
 
 /** Compteurs de parties d'un joueur tirés du journal (toutes ses parties déclarées ou jouées en ligne), pour son
  *  profil : parties, victoires, défaites, en ligne, série record, victoires par faction et par héros, victoires éclair. */
-export function playerGameStats(pseudo) {
+function playerGameStats(pseudo) {
   const key = pseudo ? keyOf(pseudo) : null, list = [];
   scan((e) => { if (e.type === 'game' && String(e.pseudo ?? '').toLowerCase() === key) list.push(e); });
   const s = { games: 0, wins: 0, losses: 0, onlineWins: 0, bestStreak: 0, fastWins: 0, factionWins: {}, heroWins: {} };
@@ -111,7 +109,7 @@ export function playerGameStats(pseudo) {
 
 /** Campagne : parties contre chaque héros (adversaire) sur tout le journal — jouées, gagnées / perdues par le joueur,
  *  joueurs distincts, dernière partie. */
-export function campaignStats() {
+function campaignStats() {
   const by = {};
   scan((e) => {
     if (e.type !== 'game' || !e.campaign || !e.oppHero) return;
@@ -124,7 +122,7 @@ export function campaignStats() {
 }
 
 /** Mode Défi : bilan par défi (id de src/challenges.ts), sur tout le journal. */
-export function challengeStats() {
+function challengeStats() {
   const by = {};
   scan((e) => {
     if (e.type !== 'game' || !e.challenge) return;
@@ -137,7 +135,7 @@ export function challengeStats() {
 }
 
 /** Tous les événements d'un type, du plus ancien au plus récent (migrations). */
-export function eventsAsc(type) {
+function eventsAsc(type) {
   const out = [];
   for (const f of months().reverse()) {
     for (const l of readFileSync(path.join(DIR, f), 'utf8').split('\n')) {
@@ -146,4 +144,7 @@ export function eventsAsc(type) {
     }
   }
   return out;
+}
+
+  return { log: logEvent, query: readEvents, playerTotals, playerGameStats, stats, campaignStats, challengeStats, eventsAsc };
 }

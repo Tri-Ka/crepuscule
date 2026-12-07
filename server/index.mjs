@@ -15,15 +15,13 @@
 // Lancement : node server/index.mjs   (PORT et IP lus dans l'environnement ; alwaysdata les fournit)
 
 import http from 'node:http';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
-import path from 'node:path';
 // moteur du jeu (TypeScript lu directement par Node ≥ 22.18 / 24)
 import { applyAction, cloneState, mulberry32, mulligan, newGame } from '../src/engine.ts';
 import { isValidDeck } from '../src/sim.ts';
 import { CARD_BY_ID } from '../src/cards/index.ts';
 import { HERO_BY_ID } from '../src/heroes.ts';
-import { campaignStats, challengeStats, eventsAsc, playerGameStats, initJournal, logEvent, playerTotals, readEvents, stats } from './repositories/json/event-repo.mjs';
+import { createRepos } from './repositories/index.mjs';
 import { keyOf } from './domain/pseudo.mjs';
 import { codeMail, initMail, mailEnabled, sendMail } from './mail.mjs';
 import { serveStatic } from './http/static.mjs';
@@ -31,56 +29,20 @@ import { DATA, PORT, BASE, HOST, MAX_SAVE, MAX_TOKENS } from './config.mjs';
 import { tr, send, readBody, ipOf, deviceOf } from './http/respond.mjs';
 import { createRateLimit } from './http/rate-limit.mjs';
 
-const USERS = path.join(DATA, 'users');
-const ROOMS = path.join(DATA, 'rooms');
-const SAVES = path.join(DATA, 'saves');   // historique des sauvegardes : DATA_DIR/saves/<pseudo>/<date>.json
-mkdirSync(USERS, { recursive: true });
-mkdirSync(SAVES, { recursive: true });
-mkdirSync(ROOMS, { recursive: true });
-initJournal(DATA);
+const repos = createRepos(undefined, DATA);
 initMail(DATA);
 
 // ---------- comptes ----------
 
 const PSEUDO_RE = /^[\p{L}\p{N}_-]{3,20}$/u;
-const fileOf = (pseudo) => path.join(USERS, `${encodeURIComponent(keyOf(pseudo))}.json`);
-
-function readUser(pseudo) {
-  try { return JSON.parse(readFileSync(fileOf(pseudo), 'utf8')); } catch { return null; }
-}
-/** Garde une copie de la sauvegarde d'un compte avant de la remplacer (au plus une toutes les 10 min, les 60 dernières) :
- *  une sauvegarde écrasée par erreur se retrouve dans DATA_DIR/saves/<pseudo>/. */
-function keepSaveHistory(u) {
-  if (!u.save || !Object.keys(u.save).length) return;
-  const dir = path.join(SAVES, String(u.pseudo).toLowerCase().replace(/[^a-z0-9_-]/g, '_'));
-  try {
-    mkdirSync(dir, { recursive: true });
-    const files = readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
-    const last = files[files.length - 1];
-    if (last && Date.now() - statSync(path.join(dir, last)).mtimeMs < 10 * 60_000) return;
-    writeFileSync(path.join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}.json`), JSON.stringify({ ver: u.saveVer ?? 0, savedAt: u.savedAt ?? null, save: u.save }));
-    for (const f of files.slice(0, Math.max(0, files.length + 1 - 60))) rmSync(path.join(dir, f), { force: true });
-  } catch { /* l'historique ne doit jamais bloquer une sauvegarde */ }
-}
-function writeUser(u) {
-  const f = fileOf(u.pseudo), tmp = `${f}.tmp`;
-  writeFileSync(tmp, JSON.stringify(u));
-  renameSync(tmp, f);   // écriture atomique
-}
-
 // ----- codes d'ami : 5 caractères (« K7QM2 »), sans caractères ambigus (0/O, 1/I/L), donné à chaque compte à la première demande -----
 const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-let codeIndex = null;   // code → pseudo, construit à la première utilisation
-const codes = () => {
-  if (!codeIndex) { codeIndex = new Map(); for (const x of allUsers()) if (x.friendCode) codeIndex.set(x.friendCode, x.pseudo); }
-  return codeIndex;
-};
 const normCode = (s) => { const c = String(s).toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 5 ? c : ''; };
 function ensureCode(u) {
-  if (u.friendCode && codes().get(u.friendCode) === u.pseudo) return u.friendCode;
+  if (u.friendCode && repos.users.getByFriendCode(u.friendCode) === u.pseudo) return u.friendCode;
   let c;
-  do c = normCode(Array.from({ length: 5 }, () => CODE_ABC[randomInt(CODE_ABC.length)]).join('')); while (codes().has(c));
-  u.friendCode = c; codes().set(c, u.pseudo); writeUser(u);
+  do c = normCode(Array.from({ length: 5 }, () => CODE_ABC[randomInt(CODE_ABC.length)]).join('')); while (repos.users.hasFriendCode(c));
+  u.friendCode = c; repos.users.save(u);
   return c;
 }
 const codeTries = new Map();   // pseudo → essais de codes faux récents (anti devinette)
@@ -100,7 +62,7 @@ function newToken(u) {
 function userFromAuth(req) {
   const m = /^Bearer (.+)\.([0-9a-f]{64})$/.exec(req.headers.authorization ?? '');
   if (!m) return null;
-  const u = readUser(decodeURIComponent(m[1]));
+  const u = repos.users.get(decodeURIComponent(m[1]));
   if (!u || u.banned) return null;
   const ok = (u.tokens ?? []).some((x) => x.t.length === m[2].length && timingSafeEqual(Buffer.from(x.t), Buffer.from(m[2])));
   return ok ? { u, secret: m[2] } : null;
@@ -112,22 +74,11 @@ const tokenFor = (u, secret) => `${encodeURIComponent(u.pseudo)}.${secret}`;
 // renvoi limité à 1 par minute. Jamais montrée aux autres joueurs.
 const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
 const normEmail = (e) => { const x = String(e ?? '').trim().toLowerCase(); return x.length <= 120 && EMAIL_RE.test(x) ? x : ''; };
-let emailIndex = null;   // adresse → pseudo, construit à la première utilisation
-const emails = () => {
-  if (!emailIndex) { emailIndex = new Map(); for (const x of allUsers()) if (x.email) emailIndex.set(x.email, x.pseudo); }
-  return emailIndex;
-};
-/** Compte qui porte cette adresse (l'index est revérifié : un compte supprimé ou une adresse changée ne compte plus). */
-function userByEmail(email) {
-  const p = emails().get(email);
-  const u = p ? readUser(p) : null;
-  return u && u.email === email ? u : null;
-}
 /** Compte à partir de ce qu'on tape pour se connecter : son pseudo, ou son adresse e-mail. */
 function userByLogin(login) {
   const l = String(login ?? '').trim();
-  if (l.includes('@')) { const e = normEmail(l); return e ? userByEmail(e) : null; }
-  return PSEUDO_RE.test(l) ? readUser(l) : null;
+  if (l.includes('@')) { const e = normEmail(l); return e ? repos.users.getByEmail(e) : null; }
+  return PSEUDO_RE.test(l) ? repos.users.get(l) : null;
 }
 const CODE_MS = 30 * 60_000, CODE_TRIES = 5, RESEND_MS = 60_000;
 function newMailCode(u, kind) {
@@ -141,7 +92,7 @@ function useCode(u, kind, code) {
   if (!c || Date.now() > c.exp || c.tries >= CODE_TRIES) return 'expired';
   const a = Buffer.from(hashOf(String(code ?? '').replace(/\D/g, '').slice(0, 6), c.salt), 'hex'), b = Buffer.from(c.h, 'hex');
   if (a.length === b.length && timingSafeEqual(a, b)) { delete u.codes[kind]; return 'ok'; }
-  c.tries++; writeUser(u);
+  c.tries++; repos.users.save(u);
   return c.tries >= CODE_TRIES ? 'expired' : 'bad';
 }
 const recentlySent = (u, kind) => Date.now() - (u.codes?.[kind]?.sent ?? 0) < RESEND_MS;
@@ -152,8 +103,8 @@ function mailCode(req, u, kind, to, code) {
   if (!mailEnabled()) { console.log(`[mail] désactivé : code ${kind} pour ${u.pseudo} non envoyé`); return; }
   const en = String(req.headers['x-lang'] ?? '').toLowerCase() === 'en';
   sendMail(codeMail({ to, pseudo: u.pseudo, code, kind, en, site: siteOf(req) }))
-    .then(() => logEvent('mail', u.pseudo, { kind }))
-    .catch((e) => { console.error('[mail]', e.message); logEvent('mail_fail', u.pseudo, { kind, error: String(e.message).slice(0, 200) }); });
+    .then(() => repos.events.log('mail', u.pseudo, { kind }))
+    .catch((e) => { console.error('[mail]', e.message); repos.events.log('mail_fail', u.pseudo, { kind, error: String(e.message).slice(0, 200) }); });
 }
 /** Ce que le jeu sait du compte connecté. */
 const me = (u) => ({ pseudo: u.pseudo, role: u.role ?? 'joueur', secret: !!u.secretQ, email: u.email ?? null, emailOk: !!u.emailOk, mail: mailEnabled() });
@@ -185,24 +136,23 @@ async function api(req, res, route) {
       const e = normEmail(email);
       if (!e) return send(res, 400, { field: 'email', error: tr(req, 'Cette adresse e-mail n’est pas valide.', 'That email address isn’t valid.') });
       if (m.length < 6 || m.length > 200) return send(res, 400, { field: 'mdp', error: tr(req, 'Mot de passe : au moins 6 caractères.', 'Password: at least 6 characters.') });
-      if (readUser(p)) return send(res, 409, { field: 'pseudo', error: tr(req, 'Ce pseudo est déjà pris.', 'That username is already taken.') });
-      if (userByEmail(e)) return send(res, 409, { field: 'email', error: tr(req, 'Cette adresse a déjà un compte : connecte-toi, ou « Mot de passe oublié ».', 'That address already has an account: log in, or use “Forgot your password”.') });
+      if (repos.users.get(p)) return send(res, 409, { field: 'pseudo', error: tr(req, 'Ce pseudo est déjà pris.', 'That username is already taken.') });
+      if (repos.users.getByEmail(e)) return send(res, 409, { field: 'email', error: tr(req, 'Cette adresse a déjà un compte : connecte-toi, ou « Mot de passe oublié ».', 'That address already has an account: log in, or use “Forgot your password”.') });
       const salt = randomBytes(16).toString('hex');
       u = { pseudo: p, email: e, emailOk: false, salt, hash: hashOf(m, salt), created: new Date().toISOString(), tokens: [], save: null };
       code = newMailCode(u, 'verify');
-      emails().set(e, p);
     } else if (!(u = userByLogin(pseudo)) || !checkPassword(u, m)) {
-      if (u) logEvent('login_fail', u.pseudo, { ip, device: deviceOf(req) });   // compte existant seulement
+      if (u) repos.events.log('login_fail', u.pseudo, { ip, device: deviceOf(req) });   // compte existant seulement
       return send(res, 401, { error: tr(req, 'Pseudo ou mot de passe incorrect.', 'Wrong username or password.') });
     }
     if (u.banned) {
-      logEvent('login_fail', u.pseudo, { ip, device: deviceOf(req), banned: true });
+      repos.events.log('login_fail', u.pseudo, { ip, device: deviceOf(req), banned: true });
       return send(res, 403, { error: tr(req, 'Ce compte est suspendu.', 'This account is suspended.') });
     }
     const secret = newToken(u);
     touch(u, req);
-    writeUser(u);
-    logEvent(route, u.pseudo, { ip, device: deviceOf(req) });
+    repos.users.save(u);
+    repos.events.log(route, u.pseudo, { ip, device: deviceOf(req) });
     if (code) mailCode(req, u, 'verify', u.email, code);
     return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save, ver: u.saveVer ?? 0 });
   }
@@ -211,8 +161,8 @@ async function api(req, res, route) {
   if (route === 'available' && req.method === 'POST') {
     const { pseudo, email } = await readBody(req);
     const out = {};
-    if (pseudo !== undefined) { const p = String(pseudo).trim(); out.pseudo = !PSEUDO_RE.test(p) ? 'invalid' : readUser(p) ? 'taken' : 'free'; }
-    if (email !== undefined) { const e = normEmail(email); out.email = !e ? 'invalid' : userByEmail(e) ? 'taken' : 'free'; }
+    if (pseudo !== undefined) { const p = String(pseudo).trim(); out.pseudo = !PSEUDO_RE.test(p) ? 'invalid' : repos.users.get(p) ? 'taken' : 'free'; }
+    if (email !== undefined) { const e = normEmail(email); out.email = !e ? 'invalid' : repos.users.getByEmail(e) ? 'taken' : 'free'; }
     return send(res, 200, out);
   }
 
@@ -222,9 +172,9 @@ async function api(req, res, route) {
     const { login = '' } = await readBody(req);
     const u = userByLogin(login);
     if (u && u.email && u.emailOk && !u.banned && !recentlySent(u, 'reset')) {
-      const code = newMailCode(u, 'reset'); writeUser(u);
+      const code = newMailCode(u, 'reset'); repos.users.save(u);
       mailCode(req, u, 'reset', u.email, code);
-      logEvent('forgot', u.pseudo, { ip });
+      repos.events.log('forgot', u.pseudo, { ip });
     }
     return send(res, 200, { ok: true, mail: mailEnabled() });
   }
@@ -240,8 +190,8 @@ async function api(req, res, route) {
     u.salt = randomBytes(16).toString('hex'); u.hash = hashOf(String(mdp), u.salt);
     u.tokens = [];   // toutes les anciennes sessions sont fermées
     const secret = newToken(u);
-    touch(u, req); writeUser(u);
-    logEvent('recover', u.pseudo, { ip, device: deviceOf(req), by: 'email' });
+    touch(u, req); repos.users.save(u);
+    repos.events.log('recover', u.pseudo, { ip, device: deviceOf(req), by: 'email' });
     return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save, ver: u.saveVer ?? 0 });
   }
 
@@ -249,24 +199,24 @@ async function api(req, res, route) {
   if (route === 'question' && req.method === 'POST') {
     if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
     const { pseudo = '' } = await readBody(req);
-    const u = PSEUDO_RE.test(String(pseudo).trim()) ? readUser(String(pseudo).trim()) : null;
+    const u = PSEUDO_RE.test(String(pseudo).trim()) ? repos.users.get(String(pseudo).trim()) : null;
     if (!u || !u.secretQ) return send(res, 404, { error: tr(req, 'Pas de question secrète pour ce compte : contacte un admin.', 'No security question for this account: contact an admin.') });
     return send(res, 200, { question: u.secretQ });
   }
   if (route === 'recover' && req.method === 'POST') {
     if (tooMany(ip)) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans une minute.', 'Too many tries, try again in a minute.') });
     const { pseudo = '', answer = '', mdp = '' } = await readBody(req);
-    const u = PSEUDO_RE.test(String(pseudo).trim()) ? readUser(String(pseudo).trim()) : null;
+    const u = PSEUDO_RE.test(String(pseudo).trim()) ? repos.users.get(String(pseudo).trim()) : null;
     if (!u || !u.secretQ || !u.secretA) return send(res, 404, { error: tr(req, 'Pas de question secrète pour ce compte : contacte un admin.', 'No security question for this account: contact an admin.') });
     if (String(mdp).length < 6 || String(mdp).length > 200) return send(res, 400, { error: tr(req, 'Mot de passe : au moins 6 caractères.', 'Password: at least 6 characters.') });
     const a = Buffer.from(hashOf(normAnswer(answer), u.secretSalt), 'hex'), b = Buffer.from(u.secretA, 'hex');
-    if (a.length !== b.length || !timingSafeEqual(a, b)) { logEvent('recover_fail', u.pseudo, { ip }); return send(res, 401, { error: tr(req, 'Mauvaise réponse.', 'Wrong answer.') }); }
+    if (a.length !== b.length || !timingSafeEqual(a, b)) { repos.events.log('recover_fail', u.pseudo, { ip }); return send(res, 401, { error: tr(req, 'Mauvaise réponse.', 'Wrong answer.') }); }
     if (u.banned) return send(res, 403, { error: tr(req, 'Ce compte est suspendu.', 'This account is suspended.') });
     u.salt = randomBytes(16).toString('hex'); u.hash = hashOf(String(mdp), u.salt);
     u.tokens = [];   // toutes les anciennes sessions sont fermées
     const secret = newToken(u);
-    touch(u, req); writeUser(u);
-    logEvent('recover', u.pseudo, { ip, device: deviceOf(req) });
+    touch(u, req); repos.users.save(u);
+    repos.events.log('recover', u.pseudo, { ip, device: deviceOf(req) });
     return send(res, 200, { token: tokenFor(u, secret), ...me(u), save: u.save, ver: u.saveVer ?? 0 });
   }
 
@@ -276,8 +226,8 @@ async function api(req, res, route) {
   if (route === 'save' && req.method === 'GET') {
     // appelé au lancement du jeu avec une session déjà ouverte : c'est une « connexion » pour l'historique
     touch(u, req);
-    writeUser(u);
-    logEvent('session', u.pseudo, { ip, device: deviceOf(req) });
+    repos.users.save(u);
+    repos.events.log('session', u.pseudo, { ip, device: deviceOf(req) });
     return send(res, 200, { ...me(u), trophies: u.trophies ?? 0, save: u.save, ver: u.saveVer ?? 0 });
   }
   // pouls du jeu (toutes les 20 s) : version actuelle de la sauvegarde ; plus récente que la sienne, le jeu la recharge
@@ -291,11 +241,11 @@ async function api(req, res, route) {
     if (!save || typeof save !== 'object' || JSON.stringify(save).length > MAX_SAVE) return send(res, 400, { error: tr(req, 'Sauvegarde invalide.', 'Invalid save.') });
     const cur = u.saveVer ?? 0;
     if (ver !== cur) return send(res, 409, { error: tr(req, 'Ta progression a changé ailleurs (autre onglet ou appareil).', 'Your progress changed elsewhere (another tab or device).'), ver: cur });
-    keepSaveHistory(u);
+    repos.saveHistory.keep(u);
     u.save = save;
     u.saveVer = cur + 1;
     u.savedAt = new Date().toISOString();
-    writeUser(u);
+    repos.users.save(u);
     return send(res, 200, { ok: true, ver: u.saveVer });
   }
   // ----- amis : liste, demandes, présence, invitations en duel -----
@@ -303,7 +253,7 @@ async function api(req, res, route) {
     const { where = 'menu' } = await readBody(req);
     presence.set(u.pseudo, { at: Date.now(), where: where === 'game' ? 'game' : 'menu' });
     const st = (p) => { const x = presence.get(p); const on = !!x && Date.now() - x.at < ONLINE_MS; return { pseudo: p, online: on, inGame: on && x.where === 'game' }; };
-    const inv = (invites.get(u.pseudo) ?? []).filter((i) => Date.now() - i.at < INVITE_MS && loadRoom(i.code)?.status === 'waiting');
+    const inv = (invites.get(u.pseudo) ?? []).filter((i) => Date.now() - i.at < INVITE_MS && repos.rooms.get(i.code)?.status === 'waiting');
     invites.set(u.pseudo, inv);
     return send(res, 200, {
       code: ensureCode(u),
@@ -318,15 +268,15 @@ async function api(req, res, route) {
     if (action === 'add') {
       const now = Date.now(), tries = (codeTries.get(u.pseudo) ?? []).filter((t) => now - t < 10 * 60_000);
       if (tries.length >= 20) return send(res, 429, { error: tr(req, 'Trop d’essais, réessaie dans quelques minutes.', 'Too many tries, try again in a few minutes.') });
-      const c = normCode(code), owner = c ? codes().get(c) : undefined;
+      const c = normCode(code), owner = c ? repos.users.getByFriendCode(c) : undefined;
       if (!owner) { codeTries.set(u.pseudo, [...tries, now]); return send(res, 404, { error: tr(req, 'Aucun joueur avec ce code.', 'No player with that code.') }); }
       if (owner === u.pseudo) return send(res, 400, { error: tr(req, 'C’est ton propre code.', 'That’s your own code.') });
       p = owner;
     }
-    const t = PSEUDO_RE.test(p) ? readUser(p) : null;
+    const t = PSEUDO_RE.test(p) ? repos.users.get(p) : null;
     const add = (list, x) => [...new Set([...(list ?? []), x])], del = (list, x) => (list ?? []).filter((y) => y !== x);
     if (!t && (action === 'remove' || action === 'refuse')) {   // compte supprimé entre-temps : on nettoie seulement chez soi
-      u.friends = del(u.friends, p); u.friendIn = del(u.friendIn, p); u.friendOut = del(u.friendOut, p); writeUser(u);
+      u.friends = del(u.friends, p); u.friendIn = del(u.friendIn, p); u.friendOut = del(u.friendOut, p); repos.users.save(u);
       return send(res, 200, { ok: true });
     }
     if (!t || t.pseudo === u.pseudo) return send(res, 404, { error: tr(req, 'Aucun joueur avec ce pseudo.', 'No player with that username.') });
@@ -337,19 +287,19 @@ async function api(req, res, route) {
         u.friends = add(u.friends, t.pseudo); t.friends = add(t.friends, u.pseudo);
         u.friendIn = del(u.friendIn, t.pseudo); t.friendOut = del(t.friendOut, u.pseudo);
         u.friendOut = del(u.friendOut, t.pseudo); t.friendIn = del(t.friendIn, u.pseudo);
-        writeUser(u); writeUser(t);
+        repos.users.save(u); repos.users.save(t);
         return send(res, 200, { ok: true, state: 'ami', pseudo: t.pseudo });
       }
       if ((t.friendIn ?? []).length >= 50) return send(res, 400, { error: tr(req, 'Ce joueur a trop de demandes en attente.', 'This player has too many pending requests.') });
       t.friendIn = add(t.friendIn, u.pseudo); u.friendOut = add(u.friendOut, t.pseudo);
-      writeUser(u); writeUser(t);
+      repos.users.save(u); repos.users.save(t);
       return send(res, 200, { ok: true, state: 'demande', pseudo: t.pseudo });
     }
     if (action === 'refuse' || action === 'remove') {
       u.friends = del(u.friends, t.pseudo); t.friends = del(t.friends, u.pseudo);
       u.friendIn = del(u.friendIn, t.pseudo); t.friendOut = del(t.friendOut, u.pseudo);
       u.friendOut = del(u.friendOut, t.pseudo); t.friendIn = del(t.friendIn, u.pseudo);
-      writeUser(u); writeUser(t);
+      repos.users.save(u); repos.users.save(t);
       return send(res, 200, { ok: true });
     }
     return send(res, 400, { error: tr(req, 'Action inconnue.', 'Unknown action.') });
@@ -364,7 +314,7 @@ async function api(req, res, route) {
     const err = checkDeck(req, deck, hero); if (err) return send(res, 400, { error: err });
     const room = makeRoom(u, deck, hero);
     invites.set(p, [...(invites.get(p) ?? []).filter((i) => i.from !== u.pseudo), { from: u.pseudo, code: room.code, at: Date.now() }]);
-    logEvent('invite', u.pseudo, { to: p });
+    repos.events.log('invite', u.pseudo, { to: p });
     return send(res, 200, pub(room, u.pseudo));
   }
   if (route === 'decline' && req.method === 'POST') {
@@ -372,7 +322,7 @@ async function api(req, res, route) {
     const c = String(code).toUpperCase();
     const mine = (invites.get(u.pseudo) ?? []).find((i) => i.code === c);
     invites.set(u.pseudo, (invites.get(u.pseudo) ?? []).filter((i) => i.code !== c));
-    const room = mine ? loadRoom(c) : null;
+    const room = mine ? repos.rooms.get(c) : null;
     if (room && room.status === 'waiting') { room.status = 'declined'; room.declinedBy = u.pseudo; saveRoom(room); }
     return send(res, 200, { ok: true });
   }
@@ -388,14 +338,14 @@ async function api(req, res, route) {
     const r = useCode(u, 'verify', code);
     if (r === 'bad') return send(res, 401, { error: tr(req, 'Code incorrect.', 'Wrong code.') });
     if (r === 'expired') return send(res, 410, { error: tr(req, 'Code périmé : demandes-en un nouveau.', 'Code expired: ask for a new one.') });
-    u.emailOk = true; writeUser(u);
-    logEvent('email_ok', u.pseudo, { ip });
+    u.emailOk = true; repos.users.save(u);
+    repos.events.log('email_ok', u.pseudo, { ip });
     return send(res, 200, me(u));
   }
   if (route === 'resend' && req.method === 'POST') {
     if (!u.email || u.emailOk) return send(res, 200, me(u));
     if (recentlySent(u, 'verify')) return send(res, 429, { error: tr(req, 'Code déjà envoyé : attends une minute avant d’en redemander un.', 'Code already sent: wait a minute before asking again.') });
-    const code = newMailCode(u, 'verify'); writeUser(u);
+    const code = newMailCode(u, 'verify'); repos.users.save(u);
     mailCode(req, u, 'verify', u.email, code);
     return send(res, 200, me(u));
   }
@@ -407,25 +357,24 @@ async function api(req, res, route) {
     const e = normEmail(email);
     if (!e) return send(res, 400, { field: 'email', error: tr(req, 'Cette adresse e-mail n’est pas valide.', 'That email address isn’t valid.') });
     if (e === u.email && u.emailOk) return send(res, 200, me(u));
-    const other = userByEmail(e);
+    const other = repos.users.getByEmail(e);
     if (other && other.pseudo !== u.pseudo) return send(res, 409, { field: 'email', error: tr(req, 'Cette adresse est déjà utilisée par un autre compte.', 'That address is already used by another account.') });
     if (e === u.email && recentlySent(u, 'verify')) return send(res, 200, me(u));
     u.email = e; u.emailOk = false;
-    const code = newMailCode(u, 'verify'); writeUser(u);
-    emails().set(e, u.pseudo);
-    logEvent('email', u.pseudo, { ip });
+    const code = newMailCode(u, 'verify'); repos.users.save(u);
+    repos.events.log('email', u.pseudo, { ip });
     mailCode(req, u, 'verify', e, code);
     return send(res, 200, me(u));
   }
   // profil public d'un joueur (hauts faits, trophées de campagne) : compteurs, héros battus, cartes possédées
   if (route === 'profile' && req.method === 'GET') {
-    const who = readUser(String(new URL(req.url, 'http://x').searchParams.get('pseudo') ?? ''));
+    const who = repos.users.get(String(new URL(req.url, 'http://x').searchParams.get('pseudo') ?? ''));
     if (!who || who.banned) return send(res, 404, { error: tr(req, 'Joueur introuvable.', 'Player not found.') });
     const sv = who.save ?? {}, st = parse(sv['crepuscule.stats'], null);
     if (st) delete st.seen;
     const beaten = { ...(parse(sv['crepuscule.campagne'], {})?.beaten ?? {}), ...(parse(sv['crepuscule.campagne2'], {})?.beaten ?? {}) };
     return send(res, 200, { pseudo: who.pseudo, trophies: who.trophies ?? 0, created: who.created ?? null, friends: (who.friends ?? []).length,
-      stats: st, journal: playerGameStats(who.pseudo), history: parse(sv[HIST], []), beaten, owned: parse(sv[COLL], null)?.owned ?? {},
+      stats: st, journal: repos.events.playerGameStats(who.pseudo), history: parse(sv[HIST], []), beaten, owned: parse(sv[COLL], null)?.owned ?? {},
       showcase: typeof sv['crepuscule.vitrine'] === 'string' ? sv['crepuscule.vitrine'].slice(0, 80) : null,
       title: typeof sv['crepuscule.titre'] === 'string' ? sv['crepuscule.titre'].slice(0, 40) : null,
       challenges: parse(sv['crepuscule.defis'], {})?.won ?? {}, stories: parse(sv['crepuscule.histoires'], {}) ?? {} });
@@ -441,8 +390,8 @@ async function api(req, res, route) {
     if (String(mdp).length < 6 || String(mdp).length > 200) return send(res, 400, { error: tr(req, 'Nouveau mot de passe : au moins 6 caractères.', 'New password: at least 6 characters.') });
     u.salt = randomBytes(16).toString('hex'); u.hash = hashOf(String(mdp), u.salt);
     u.tokens = (u.tokens ?? []).filter((x) => x.t === secret);   // les autres appareils sont déconnectés
-    writeUser(u);
-    logEvent('password', u.pseudo, { ip, device: deviceOf(req) });
+    repos.users.save(u);
+    repos.events.log('password', u.pseudo, { ip, device: deviceOf(req) });
     return send(res, 200, { ok: true });
   }
   if (route === 'secret' && req.method === 'POST') {
@@ -453,14 +402,14 @@ async function api(req, res, route) {
     if (q.length < 5) return send(res, 400, { error: tr(req, 'Choisis une question.', 'Pick a question.') });
     if (a.length < 2) return send(res, 400, { error: tr(req, 'Réponse trop courte.', 'Answer too short.') });
     u.secretQ = q; u.secretSalt = randomBytes(16).toString('hex'); u.secretA = hashOf(a, u.secretSalt);
-    writeUser(u);
-    logEvent('secret', u.pseudo, { ip });
+    repos.users.save(u);
+    repos.events.log('secret', u.pseudo, { ip });
     return send(res, 200, { ok: true });
   }
   if (route === 'logout' && req.method === 'POST') {
     u.tokens = (u.tokens ?? []).filter((x) => x.t !== secret);
-    writeUser(u);
-    logEvent('logout', u.pseudo, { ip });
+    repos.users.save(u);
+    repos.events.log('logout', u.pseudo, { ip });
     return send(res, 200, { ok: true });
   }
   return send(res, 404, { error: tr(req, 'Inconnu.', 'Unknown.') });
@@ -499,7 +448,7 @@ async function clientEvent(req, res, u) {
   if (b.type === 'game' && typeof b.challenge === 'string') ev.challenge = b.challenge.slice(0, 40);
   const trophies = b.type === 'game' && !b.campaign && !b.challenge ? botTrophies(u, ev) : null;   // campagne et défis : pas de trophées
   if (trophies) ev.trophies = trophies.delta;
-  logEvent(b.type, u.pseudo, ev);
+  repos.events.log(b.type, u.pseudo, ev);
   return send(res, 200, { ok: true, trophies });
 }
 
@@ -518,7 +467,7 @@ function botTrophies(u, ev) {
   u.trophies = Math.max(0, mine + delta);
   u.bestTrophies = Math.max(u.bestTrophies ?? 0, u.trophies);
   u.botRanked = [...log, { at: now, delta: u.trophies - mine }];
-  writeUser(u);
+  repos.users.save(u);
   rankingAt = 0;
   return { delta: u.trophies - mine, total: u.trophies, capped, bot: true };
 }
@@ -532,7 +481,7 @@ const SAFE = 100;
 function applyTrophies(r) {
   const w = r.g.winner;
   if (w === 'draw' || w === null) return;
-  const us = r.players.map((p) => readUser(p.pseudo));
+  const us = r.players.map((p) => repos.users.get(p.pseudo));
   if (us.some((x) => !x)) return;
   const now = Date.now(), out = {};
   const capped = false;   // pas de limite de parties classées entre deux joueurs
@@ -545,7 +494,7 @@ function applyTrophies(r) {
     x.rankedGames = (x.rankedGames ?? 0) + 1;
     out[x.pseudo] = { delta: x.trophies - mine, total: x.trophies, capped };
   });
-  us.forEach(writeUser);
+  us.forEach(repos.users.save);
   r.trophies = out;
   rankingAt = 0;   // classement à recalculer
 }
@@ -555,10 +504,10 @@ let ranking = [], rankingAt = 0;
 // du plus ancien au plus récent, avec les règles de base (en ligne +30 / −8, ordinateur +5 / −1, 50 par jour
 // au plus contre l'ordinateur, pas de perte sous 100, jamais sous 0).
 function migrateTrophies() {
-  const mark = path.join(DATA, 'migration-trophees-v1');
-  if (existsSync(mark)) return;
+  const mark = 'migration-trophees-v1';
+  if (repos.flags.has(mark)) return;
   const st = new Map(), day = new Map();
-  for (const e of eventsAsc('game')) {
+  for (const e of repos.events.eventsAsc('game')) {
     if (e.result !== 'victoire' && e.result !== 'défaite') continue;
     const k = keyOf(e.pseudo), s = st.get(k) ?? { t: 0, best: 0, n: 0 };
     const online = e.mode === 'en ligne', win = e.result === 'victoire';
@@ -575,18 +524,18 @@ function migrateTrophies() {
     st.set(k, s);
   }
   let n = 0;
-  for (const u of allUsers()) {
+  for (const u of repos.users.list()) {
     const s = st.get(keyOf(u.pseudo));
     if (!s) continue;
     u.trophies = s.t; u.bestTrophies = s.best; u.rankedGames = Math.max(u.rankedGames ?? 0, s.n);
-    writeUser(u); n++;
+    repos.users.save(u); n++;
   }
-  writeFileSync(mark, new Date().toISOString());
+  repos.flags.set(mark);
   console.log(`migration trophées : ${n} comptes`);
 }
 function getRanking() {
   if (Date.now() - rankingAt > 30_000) {
-    ranking = allUsers().filter((x) => ((x.rankedGames ?? 0) > 0 || (x.bestTrophies ?? 0) > 0 || (x.botRanked ?? []).length > 0) && !x.banned)
+    ranking = repos.users.list().filter((x) => ((x.rankedGames ?? 0) > 0 || (x.bestTrophies ?? 0) > 0 || (x.botRanked ?? []).length > 0) && !x.banned)
       .map((x) => ({ pseudo: x.pseudo, trophies: x.trophies ?? 0, games: x.rankedGames ?? 0 }))
       .sort((a, b) => b.trophies - a.trophies || a.pseudo.localeCompare(b.pseudo));
     rankingAt = Date.now();
@@ -602,7 +551,7 @@ function logRoomEnd(r) {
   const w = r.g.winner;
   r.players.forEach((p, i) => {
     const seat = r.seats[i], opp = r.players[1 - i];
-    logEvent('game', p.pseudo, { mode: 'en ligne', code: r.code, result: w === 'draw' ? 'égalité' : w === seat ? 'victoire' : 'défaite',
+    repos.events.log('game', p.pseudo, { mode: 'en ligne', code: r.code, result: w === 'draw' ? 'égalité' : w === seat ? 'victoire' : 'défaite',
       faction: p.faction, hero: p.hero, opp: opp.pseudo, oppFaction: opp.faction, oppHero: opp.hero,
       turns: Math.ceil(r.g.turn / 2), reason: r.g.endReason ?? '' });
   });
@@ -626,14 +575,6 @@ function logRoomEnd(r) {
 const COLL = 'crepuscule.collection', HIST = 'crepuscule.historique', STAMP = 'crepuscule.maj';
 const parse = (s, d) => { try { return JSON.parse(s) ?? d; } catch { return d; } };
 
-function allUsers() {
-  const out = [];
-  for (const f of readdirSync(USERS)) {
-    if (!f.endsWith('.json')) continue;
-    try { out.push(JSON.parse(readFileSync(path.join(USERS, f), 'utf8'))); } catch { /* fichier abîmé : ignoré */ }
-  }
-  return out;
-}
 function summary(u) {
   const coll = parse(u.save?.[COLL], null), hist = parse(u.save?.[HIST], []);
   const owned = coll?.owned ?? {};
@@ -653,55 +594,55 @@ function detail(u) {
 
 async function adminApi(req, res, route, admin, url) {
   if (req.method === 'GET') {
-    if (route === 'users') return send(res, 200, { users: allUsers().map(summary).sort((a, b) => String(b.lastSeen ?? '').localeCompare(String(a.lastSeen ?? ''))) });
+    if (route === 'users') return send(res, 200, { users: repos.users.list().map(summary).sort((a, b) => String(b.lastSeen ?? '').localeCompare(String(a.lastSeen ?? ''))) });
     if (route === 'user') {
-      const u = readUser(String(url.searchParams.get('pseudo') ?? ''));
+      const u = repos.users.get(String(url.searchParams.get('pseudo') ?? ''));
       if (!u) return send(res, 404, { error: 'Compte introuvable.' });
-      return send(res, 200, { user: detail(u), totals: playerTotals(u.pseudo) });
+      return send(res, 200, { user: detail(u), totals: repos.events.playerTotals(u.pseudo) });
     }
     if (route === 'events') {
       const type = url.searchParams.get('type');
-      return send(res, 200, readEvents({
+      return send(res, 200, repos.events.query({
         pseudo: url.searchParams.get('pseudo') || undefined,
         types: type ? type.split(',') : undefined,
         offset: Math.max(0, Number(url.searchParams.get('offset')) || 0),
         limit: Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 10)),
       }));
     }
-    if (route === 'campaign') return send(res, 200, { heroes: campaignStats() });
-    if (route === 'challenges') return send(res, 200, { challenges: challengeStats() });
+    if (route === 'campaign') return send(res, 200, { heroes: repos.events.campaignStats() });
+    if (route === 'challenges') return send(res, 200, { challenges: repos.events.challengeStats() });
     if (route === 'stats') {
-      const users = allUsers();
-      return send(res, 200, { ...stats(14), accounts: users.length, admins: users.filter(isAdmin).length, banned: users.filter((u) => u.banned).length });
+      const users = repos.users.list();
+      return send(res, 200, { ...repos.events.stats(14), accounts: users.length, admins: users.filter(isAdmin).length, banned: users.filter((u) => u.banned).length });
     }
     return send(res, 404, { error: 'Inconnu.' });
   }
   if (req.method !== 'POST') return send(res, 405, { error: 'Méthode.' });
   const b = await readBody(req);
-  const u = readUser(String(b.pseudo ?? ''));
+  const u = repos.users.get(String(b.pseudo ?? ''));
   if (!u) return send(res, 404, { error: 'Compte introuvable.' });
   const self = keyOf(u.pseudo) === keyOf(admin.pseudo);
-  const note = (action, extra = {}) => logEvent('admin', u.pseudo, { by: admin.pseudo, action, ...extra });
+  const note = (action, extra = {}) => repos.events.log('admin', u.pseudo, { by: admin.pseudo, action, ...extra });
 
   if (route === 'role') {
     const role = b.role === 'admin' ? 'admin' : 'joueur';
     if (self && role !== 'admin') return send(res, 409, { error: 'Tu ne peux pas te retirer le rôle admin.' });
     if (role === 'admin') u.role = 'admin'; else delete u.role;
-    writeUser(u); note('rôle', { role });
+    repos.users.save(u); note('rôle', { role });
   } else if (route === 'ban') {
     if (self) return send(res, 409, { error: 'Tu ne peux pas te suspendre toi-même.' });
     if (b.banned) { u.banned = { at: new Date().toISOString(), by: admin.pseudo, reason: str(b.reason, 200) }; u.tokens = []; }
     else delete u.banned;
-    writeUser(u); note(b.banned ? 'suspension' : 'réactivation', b.banned ? { reason: str(b.reason, 200) } : {});
+    repos.users.save(u); note(b.banned ? 'suspension' : 'réactivation', b.banned ? { reason: str(b.reason, 200) } : {});
   } else if (route === 'kick') {
     u.tokens = self ? (u.tokens ?? []).filter((t) => req.headers.authorization?.endsWith(t.t)) : [];
-    writeUser(u); note('déconnexion forcée');
+    repos.users.save(u); note('déconnexion forcée');
   } else if (route === 'password') {
     const m = String(b.mdp ?? '');
     if (m.length < 6 || m.length > 200) return send(res, 400, { error: 'Mot de passe : au moins 6 caractères.' });
     u.salt = randomBytes(16).toString('hex'); u.hash = hashOf(m, u.salt);
     if (!self) u.tokens = [];
-    writeUser(u); note('mot de passe');
+    repos.users.save(u); note('mot de passe');
   } else if (route === 'gems') {
     const n = int(b.gems);
     if (n === null || n < 0 || n > 99_999_999) return send(res, 400, { error: 'Nombre de gemmes invalide (de 0 à 99 999 999, chiffres seulement).' });
@@ -709,15 +650,15 @@ async function adminApi(req, res, route, admin, url) {
     if (!coll) return send(res, 409, { error: 'Ce compte n’a pas encore de sauvegarde.' });
     const before = coll.gems;
     coll.gems = n;
-    keepSaveHistory(u);
+    repos.saveHistory.keep(u);
     u.save[COLL] = JSON.stringify(coll);
     u.save[STAMP] = String(Date.now());
     u.saveVer = (u.saveVer ?? 0) + 1;      // nouvelle version : un jeu ouvert sur l'ancienne est refusé et recharge celle-ci
     if (!self) u.tokens = [];              // le joueur se reconnecte et recharge cette sauvegarde
-    writeUser(u); note('gemmes', { before, after: n });
+    repos.users.save(u); note('gemmes', { before, after: n });
   } else if (route === 'delete') {
     if (self) return send(res, 409, { error: 'Tu ne peux pas supprimer ton propre compte ici.' });
-    rmSync(fileOf(u.pseudo));
+    repos.users.delete(u.pseudo);
     note('suppression');
     return send(res, 200, { ok: true });
   } else return send(res, 404, { error: 'Inconnu.' });
@@ -728,21 +669,14 @@ async function adminApi(req, res, route, admin, url) {
 // Un salon : { code, status: 'waiting' | 'playing' | 'done', players: [{pseudo, faction, hero, deck}], seats: [i0, i1],
 //   g (état de la partie), actions: [{seat, action}], version, created }. Le serveur applique chaque coup avec le moteur ;
 // les clients rejouent les coups reçus (moteur déterministe). Sauvegardé dans DATA_DIR/rooms/<code>.json.
-const rooms = new Map();
 const waiters = new Map();   // code → [resolve] (requêtes en attente d'un changement)
-const roomFile = (code) => path.join(ROOMS, `${code}.json`);
-function loadRoom(code) {
-  if (rooms.has(code)) return rooms.get(code);
-  try { const r = JSON.parse(readFileSync(roomFile(code), 'utf8')); rooms.set(code, r); return r; } catch { return null; }
-}
 function saveRoom(r) {
   r.updated = Date.now();
-  writeFileSync(`${roomFile(r.code)}.tmp`, JSON.stringify(r));
-  renameSync(`${roomFile(r.code)}.tmp`, roomFile(r.code));
+  repos.rooms.save(r);
   for (const w of waiters.get(r.code) ?? []) w();
   waiters.delete(r.code);
 }
-const newCode = () => { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c; do { c = Array.from({ length: 5 }, () => L[Math.floor(Math.random() * L.length)]).join(''); } while (loadRoom(c)); return c; };
+const newCode = () => { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c; do { c = Array.from({ length: 5 }, () => L[Math.floor(Math.random() * L.length)]).join(''); } while (repos.rooms.get(c)); return c; };
 const pub = (r, pseudo) => {
   const idx = r.players.findIndex((p) => p.pseudo === pseudo);
   return { code: r.code, status: r.status, version: r.version, seat: idx >= 0 && r.seats ? r.seats[idx] : null,
@@ -775,7 +709,7 @@ const turnTimers = new Map();
 function startTurnClock(r) {
   r.turnAt = Date.now();
   clearTimeout(turnTimers.get(r.code));
-  turnTimers.set(r.code, setTimeout(() => checkTurnClock(loadRoom(r.code)), TURN_MS + TURN_GRACE + 50));
+  turnTimers.set(r.code, setTimeout(() => checkTurnClock(repos.rooms.get(r.code)), TURN_MS + TURN_GRACE + 50));
 }
 /** Tour dépassé : « fin du tour » jouée d'office pour le joueur actif. */
 function checkTurnClock(r) {
@@ -800,7 +734,7 @@ function checkTurnClock(r) {
 function makeRoom(u, deck, hero) {
   const r = { code: newCode(), status: 'waiting', created: Date.now(), version: 0, actions: [], g: null, seats: null,
     players: [{ pseudo: u.pseudo, faction: CARD_BY_ID[deck[0]].faction, hero, deck }] };
-  rooms.set(r.code, r); saveRoom(r);
+  repos.rooms.cache(r); saveRoom(r);
   return r;
 }
 
@@ -810,14 +744,14 @@ async function roomApi(req, res, route, u, url) {
   if (route === 'prepare' && req.method === 'POST') {
     // l'invité a accepté et prépare son armée : l'invitation reste valable, l'hôte est prévenu
     const { code = '' } = await readBody(req);
-    const c = String(code).toUpperCase(), r = loadRoom(c);
+    const c = String(code).toUpperCase(), r = repos.rooms.get(c);
     if (!r || r.status !== 'waiting') return send(res, 404, { error: tr(req, 'Cette partie n’est plus disponible.', 'This game is no longer available.') });
     const inv = (invites.get(u.pseudo) ?? []).find((i) => i.code === c);
     if (!inv) return send(res, 403, { error: tr(req, 'Invitation introuvable.', 'Invitation not found.') });
     inv.at = Date.now();
     const first = !r.preparing || r.preparing.pseudo !== u.pseudo || Date.now() - r.preparing.at >= 45_000;
     r.preparing = { pseudo: u.pseudo, at: Date.now() };
-    if (first) saveRoom(r); else rooms.set(c, r);   // prévient l'hôte la première fois, ensuite simple signe de vie
+    if (first) saveRoom(r); else repos.rooms.cache(r);   // prévient l'hôte la première fois, ensuite simple signe de vie
     return send(res, 200, { ok: true });
   }
   if (route === 'create' && req.method === 'POST') {
@@ -827,7 +761,7 @@ async function roomApi(req, res, route, u, url) {
   }
   if (route === 'join' && req.method === 'POST') {
     const { code = '', deck, hero } = await readBody(req);
-    const r = loadRoom(String(code).toUpperCase().trim());
+    const r = repos.rooms.get(String(code).toUpperCase().trim());
     if (!r) return send(res, 404, { error: tr(req, 'Aucune partie avec ce code.', 'No game with that code.') });
     if (r.players.some((p) => p.pseudo === u.pseudo)) return send(res, 200, pub(r, u.pseudo));   // déjà dedans : reprise
     if (r.status !== 'waiting') return send(res, 409, { error: tr(req, 'Cette partie a déjà commencé.', 'This game has already started.') });
@@ -844,7 +778,7 @@ async function roomApi(req, res, route, u, url) {
     return send(res, 200, pub(r, u.pseudo));
   }
   const code = String(url.searchParams.get('code') ?? '').toUpperCase();
-  const r = loadRoom(code);
+  const r = repos.rooms.get(code);
   if (!r || !r.players.some((p) => p.pseudo === u.pseudo)) return send(res, 404, { error: tr(req, 'Partie introuvable.', 'Game not found.') });
   const seat = pub(r, u.pseudo).seat;
   if (route === 'mulligan' && req.method === 'POST') {
@@ -891,8 +825,7 @@ async function roomApi(req, res, route, u, url) {
   }
   if (route === 'cancel' && req.method === 'POST') {
     if (r.status !== 'waiting' || r.players[0].pseudo !== u.pseudo) return send(res, 409, { error: tr(req, 'Impossible d’annuler.', 'Can’t cancel.') });
-    r.status = 'cancelled'; saveRoom(r); rooms.delete(code);
-    try { rmSync(roomFile(code)); } catch { /* ignoré */ }
+    r.status = 'cancelled'; saveRoom(r); repos.rooms.delete(code);
     return send(res, 200, { ok: true });
   }
   if (route === 'act' && req.method === 'POST') {
