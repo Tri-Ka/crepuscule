@@ -7,6 +7,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { keyOf } from '../../domain/pseudo.mjs';
 
 let DIR = '';
 export function initJournal(dataDir) {
@@ -35,14 +36,13 @@ function scan(fn) {
     }
   }
 }
-const keyOf = (pseudo) => (pseudo ? pseudo.normalize('NFC').toLowerCase() : null);
 
 /**
  * Une page d'événements filtrés, du plus récent au plus ancien, et le nombre total qui correspondent.
  * @param {{ pseudo?: string, types?: string[], offset?: number, limit?: number }} q  pseudo : comparé sans la casse.
  */
 export function readEvents({ pseudo, types, offset = 0, limit = 10 } = {}) {
-  const key = keyOf(pseudo);
+  const key = pseudo ? keyOf(pseudo) : null;
   const events = [];
   let total = 0;
   scan((e) => {
@@ -56,7 +56,7 @@ export function readEvents({ pseudo, types, offset = 0, limit = 10 } = {}) {
 
 /** Bilan d'un joueur sur tout le journal : nombre d'événements par type, gemmes dépensées, résultats des parties. */
 export function playerTotals(pseudo) {
-  const key = keyOf(pseudo);
+  const key = pseudo ? keyOf(pseudo) : null;
   const byType = {}, games = { victoire: 0, défaite: 0, égalité: 0, online: 0 };
   let spent = 0;
   scan((e) => {
@@ -92,7 +92,7 @@ export function stats(days = 14) {
 /** Compteurs de parties d'un joueur tirés du journal (toutes ses parties déclarées ou jouées en ligne), pour son
  *  profil : parties, victoires, défaites, en ligne, série record, victoires par faction et par héros, victoires éclair. */
 export function playerGameStats(pseudo) {
-  const key = keyOf(pseudo), list = [];
+  const key = pseudo ? keyOf(pseudo) : null, list = [];
   scan((e) => { if (e.type === 'game' && String(e.pseudo ?? '').toLowerCase() === key) list.push(e); });
   const s = { games: 0, wins: 0, losses: 0, onlineWins: 0, bestStreak: 0, fastWins: 0, factionWins: {}, heroWins: {} };
   let streak = 0;

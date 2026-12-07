@@ -9,28 +9,28 @@
 //   /api/admin/…       espace admin (rôle « admin » requis) : voir adminApi()
 // Chaque compte est un fichier JSON : DATA_DIR/users/<pseudo en minuscules>.json
 //   { pseudo, salt, hash, created, role?: 'admin', banned?: {at, by, reason}, lastSeen, lastIp, tokens: [{ t, at }], save }
-// Journal des connexions, parties et achats : DATA_DIR/logs/AAAA-MM.jsonl (server/journal.mjs).
+// Journal des connexions, parties et achats : DATA_DIR/logs/AAAA-MM.jsonl (server/repositories/json/event-repo.mjs).
 // Donner le rôle admin : node server/role.mjs <pseudo> admin   (sur le serveur, dans ~/crepuscule)
 // Mot de passe : haché avec scrypt (sel aléatoire), jamais stocké ni journalisé en clair.
 // Lancement : node server/index.mjs   (PORT et IP lus dans l'environnement ; alwaysdata les fournit)
 
 import http from 'node:http';
-import zlib from 'node:zlib';
-import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 // moteur du jeu (TypeScript lu directement par Node ≥ 22.18 / 24)
 import { applyAction, cloneState, mulberry32, mulligan, newGame } from '../src/engine.ts';
 import { isValidDeck } from '../src/sim.ts';
 import { CARD_BY_ID } from '../src/cards/index.ts';
 import { HERO_BY_ID } from '../src/heroes.ts';
-import { campaignStats, challengeStats, eventsAsc, playerGameStats, initJournal, logEvent, playerTotals, readEvents, stats } from './journal.mjs';
+import { campaignStats, challengeStats, eventsAsc, playerGameStats, initJournal, logEvent, playerTotals, readEvents, stats } from './repositories/json/event-repo.mjs';
+import { keyOf } from './domain/pseudo.mjs';
 import { codeMail, initMail, mailEnabled, sendMail } from './mail.mjs';
+import { serveStatic } from './http/static.mjs';
+import { DATA, PORT, BASE, HOST, MAX_SAVE, MAX_TOKENS } from './config.mjs';
+import { tr, send, readBody, ipOf, deviceOf } from './http/respond.mjs';
+import { createRateLimit } from './http/rate-limit.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = path.join(ROOT, 'dist');
-const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
 const USERS = path.join(DATA, 'users');
 const ROOMS = path.join(DATA, 'rooms');
 const SAVES = path.join(DATA, 'saves');   // historique des sauvegardes : DATA_DIR/saves/<pseudo>/<date>.json
@@ -40,23 +40,9 @@ mkdirSync(ROOMS, { recursive: true });
 initJournal(DATA);
 initMail(DATA);
 
-const PORT = Number(process.env.PORT || 8100);
-/** Préfixe d'URL quand le site est servi sous un chemin (ex. alwaysdata : « domaine/crepuscule ») ; détecté aussi tout seul. */
-const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
-const HOST = process.env.IP || '0.0.0.0';
-const MAX_SAVE = 256 * 1024;          // taille max d'une sauvegarde (octets)
-const MAX_TOKENS = 8;                 // sessions ouvertes par compte (appareils)
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
-  '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.woff2': 'font/woff2',
-};
-
 // ---------- comptes ----------
 
 const PSEUDO_RE = /^[\p{L}\p{N}_-]{3,20}$/u;
-const keyOf = (pseudo) => pseudo.normalize('NFC').toLowerCase();
 const fileOf = (pseudo) => path.join(USERS, `${encodeURIComponent(keyOf(pseudo))}.json`);
 
 function readUser(pseudo) {
@@ -173,42 +159,10 @@ function mailCode(req, u, kind, to, code) {
 const me = (u) => ({ pseudo: u.pseudo, role: u.role ?? 'joueur', secret: !!u.secretQ, email: u.email ?? null, emailOk: !!u.emailOk, mail: mailEnabled() });
 
 // limite des essais de connexion : 10 par minute et par adresse
-const tries = new Map();
-function tooMany(ip) {
-  const now = Date.now(), list = (tries.get(ip) ?? []).filter((t) => now - t < 60_000);
-  list.push(now);
-  tries.set(ip, list);
-  return list.length > 10;
-}
+const tooMany = createRateLimit();
 
 // ---------- HTTP ----------
 
-/** Message pour le joueur dans la langue de l'en-tête X-Lang envoyé par le jeu (français par défaut). */
-const tr = (req, fr, en) => (String(req.headers['x-lang'] ?? '').toLowerCase() === 'en' ? en : fr);
-
-const send = (res, code, body) => {
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-  res.end(JSON.stringify(body));
-};
-
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    let n = 0;
-    const chunks = [];
-    req.on('data', (c) => { n += c.length; if (n > MAX_SAVE + 4096) { reject(new Error('trop gros')); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(new Error('JSON invalide')); } });
-    req.on('error', reject);
-  });
-}
-
-const ipOf = (req) => (req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').toString().split(',')[0].trim();
-/** Appareil, en clair et court (pour l'historique de connexion). */
-function deviceOf(req) {
-  const ua = String(req.headers['user-agent'] ?? '');
-  const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '?';
-  const nav = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '?';
-  return `${nav} · ${os}`;
-}
 /** Note la dernière visite du compte (écrite par l'appelant). */
 const touch = (u, req) => { u.lastSeen = new Date().toISOString(); u.lastIp = ipOf(req); };
 const isAdmin = (u) => u.role === 'admin';
@@ -963,35 +917,6 @@ async function roomApi(req, res, route, u, url) {
   return send(res, 404, { error: tr(req, 'Inconnu.', 'Unknown.') });
 }
 
-function serveStatic(req, res, urlPath) {
-  let rel = decodeURIComponent(urlPath.split('?')[0]);
-  if (rel === '/' || rel === '') rel = '/index.html';
-  if (/^\/[a-z-]+$/.test(rel) && existsSync(path.join(DIST, `${rel}.html`))) rel = `${rel}.html`;   // adresses courtes : /regles, /admin
-  const file = path.normalize(path.join(DIST, rel));
-  if (!file.startsWith(DIST) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404); return res.end('Introuvable'); }
-  const ext = path.extname(file).toLowerCase(), st = statSync(file);
-  // ETag : une page déjà en cache n'est pas retéléchargée (le jeu fait 2,4 Mo) tant qu'elle n'a pas changé
-  const etag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
-  const head = { 'Content-Type': MIME[ext] ?? 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=604800', ETag: etag, Vary: 'Accept-Encoding' };
-  if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
-  // texte (page, scripts, données) compressé en brotli ou gzip, gardé en mémoire tant que le fichier ne change pas
-  const enc = String(req.headers['accept-encoding'] ?? ''), algo = /\bbr\b/.test(enc) ? 'br' : /\bgzip\b/.test(enc) ? 'gzip' : '';
-  if (algo && COMPRESSIBLE.has(ext) && st.size > 1024) {
-    const key = `${file}|${algo}`;
-    let hit = ZCACHE.get(key);
-    if (!hit || hit.etag !== etag) {
-      const raw = readFileSync(file);
-      const body = algo === 'br' ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }) : zlib.gzipSync(raw, { level: 9 });
-      ZCACHE.set(key, hit = { etag, body });
-    }
-    res.writeHead(200, { ...head, 'Content-Encoding': algo, 'Content-Length': hit.body.length });
-    return res.end(hit.body);
-  }
-  res.writeHead(200, { ...head, 'Content-Length': st.size });
-  createReadStream(file).pipe(res);
-}
-const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt', '.webmanifest']);
-const ZCACHE = new Map();
 
 try { migrateTrophies(); } catch (e) { console.error('migration trophées :', e?.message ?? e); }
 
