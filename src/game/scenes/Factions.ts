@@ -7,7 +7,7 @@ import { FACTION, FACTIONS } from '../../factions.ts';
 import { loadLazy } from '../lazy-art.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
 import { FRAMES } from '../../web/frames.ts';
-import { PLATE_NAME } from '../card.ts';
+import { NAME_FIT, PLATE_NAME } from '../card.ts';
 import { sfx } from '../audio.ts';
 import { L } from '../../i18n.ts';
 import { clipView, cover, dragScroll, fit, scrollBar, FONT, FONT_BODY, H, LAND, OY, roundButton, soundButton, text, W, helpButton, header, HEAD_Y , optionsButtons } from '../ui.ts';
@@ -115,7 +115,8 @@ export class FactionScene extends Phaser.Scene {
     const bandTop = band ? fy + (fh * band[0]) / 100 : fy + (fh * (win.top + win.height)) / 100;
     const bandBot = band ? fy + (fh * band[1]) / 100 : ch / 2 - ch * 0.045;
     const t = this.add.text(0, (bandTop + bandBot) / 2, info.name, { fontFamily: `"${info.font}", ${FONT}`, fontStyle: 'bold', fontSize: `${Math.round(cw * 0.12)}px`, color: info.color, stroke: '#1a1208', strokeThickness: 7 }).setOrigin(0.5);
-    fit(t, ww - 30, (bandBot - bandTop) * 1.7, Math.round(cw * 0.12), 12);   // la boîte (montantes, jambages, contour) est bien plus haute que les lettres
+    const tune = NAME_FIT[info.font] ?? { w: 1, h: 1 };   // même ajustement par police que les noms de cartes
+    fit(t, (ww - 30) * tune.w, (bandBot - bandTop) * 1.7 * tune.h, Math.round(cw * 0.12 * tune.h), 12);   // la boîte (montantes, jambages, contour) est bien plus haute que les lettres
     inkCenter(t, (bandTop + bandBot) / 2);
     // accroche alignée en haut (même ligne de départ pour toutes les factions, qu'elle tienne sur une ou deux lignes)
     const d = this.add.text(0, ch / 2 + 14, info.tagline, { fontFamily: FONT_BODY, fontStyle: '800', fontSize: `${Math.round(cw * 0.075)}px`, color: '#f3ead8', align: 'center', stroke: '#0b0d14', strokeThickness: 5 }).setOrigin(0.5, 0);

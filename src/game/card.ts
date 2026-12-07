@@ -301,7 +301,7 @@ function statIcons(text: string) {
   return { str, icons };
 }
 /** Ajustement du nom de carte selon la police de la faction : w = largeur permise, h = hauteur (taille) permise. */
-const NAME_FIT: Record<string, { w: number; h: number }> = { Kavoon: { w: 0.86, h: 1 }, 'Jolly Lodger': { w: 1, h: 1.3 } };
+export const NAME_FIT: Record<string, { w: number; h: number }> = { Kavoon: { w: 0.86, h: 1 }, 'Jolly Lodger': { w: 1, h: 1.3 } };
 let measureCtx: CanvasRenderingContext2D | null = null;
 /** Ligne de règle prête à poser : icône de tête, texte avec emplacements SLOT, icônes de ces emplacements. */
 interface RuleRow { pip: Pip | null; str: string; icons: string[]; /** mot-clé en gras en tête de ligne (« À l'entrée : ») */ lead?: string }
