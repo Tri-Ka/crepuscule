@@ -14,26 +14,26 @@ import { createRoomService } from './room-service.mjs';
  * @returns {object} Services assemblés.
  */
 export function createServices(repos) {
-  const auth = createAuthService({ repos });
-  const save = createSaveService({ repos });
-  const profile = createProfileService({ repos, save });
-  const ranking = createRankingService({ repos });
-  const event = createEventService({ repos, ranking });
-  let friend;
-  const room = createRoomService({
-    repos,
-    ranking,
-    prepareInvite: (...args) => friend.prepare(...args),
-  });
-  friend = createFriendService({ repos, rooms: room });
-  return {
-    save,
-    profile,
-    ranking,
-    event,
-    room,
-    auth,
-    admin: createAdminService({ repos, profile, save, auth }),
-    friend,
-  };
+    const auth = createAuthService({ repos });
+    const save = createSaveService({ repos });
+    const profile = createProfileService({ repos, save });
+    const ranking = createRankingService({ repos });
+    const event = createEventService({ repos, ranking });
+    let friend;
+    const room = createRoomService({
+        repos,
+        ranking,
+        prepareInvite: (...args) => friend.prepare(...args),
+    });
+    friend = createFriendService({ repos, rooms: room });
+    return {
+        save,
+        profile,
+        ranking,
+        event,
+        room,
+        auth,
+        admin: createAdminService({ repos, profile, save, auth }),
+        friend,
+    };
 }

@@ -12,11 +12,11 @@ initMail(DATA);
 
 // La migration précède l'ouverture du serveur.
 try {
-  await services.ranking.migrateTrophies();
+    await services.ranking.migrateTrophies();
 } catch (error) {
-  console.error('migration trophées :', error?.message ?? error);
+    console.error('migration trophées :', error?.message ?? error);
 }
 
 http.createServer(createRouter(services, BASE)).listen(PORT, HOST, () => {
-  console.log(`Crépuscule : http://${HOST}:${PORT}  (données : ${DATA})`);
+    console.log(`Crépuscule : http://${HOST}:${PORT}  (données : ${DATA})`);
 });

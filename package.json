@@ -10,10 +10,12 @@
     "optimize": "node src/optimize.ts",
     "build:web": "node build-web.mjs",
     "play": "npm run build:web && node serve.mjs",
-    "serve": "node serve.mjs"
+    "serve": "node serve.mjs",
+    "format:server": "prettier --write \"server/**/*.mjs\""
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "prettier": "^3.10.2",
     "sharp": "^0.35.6"
   },
   "dependencies": {

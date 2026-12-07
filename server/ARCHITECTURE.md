@@ -16,6 +16,11 @@ Pour ajouter une route, déclarer sa méthode, son chemin, son accès et sa limi
 la logique dans un service créé par `services/index.mjs`, et traduire son résultat
 en réponse HTTP dans le contrôleur.
 
+Les routes de salon, d'administration, d'authentification et d'amis sont
+associées explicitement à leurs gestionnaires. Les réponses des services de ces
+contrôleurs sont traduites par `http/respond.mjs`, qui centralise aussi le choix
+de la langue et l'adresse publique utilisée dans les courriels.
+
 Pour ajouter un stockage SQL, créer les implémentations dans `repositories/sql/` en
 respectant le contrat en tête de `repositories/index.mjs`, y compris les résultats,
 l'ordre des écritures et du journal. Adapter ensuite `createRepos` pour sélectionner

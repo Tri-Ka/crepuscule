@@ -14,6 +14,12 @@ import { createSaveHistoryRepo } from './json/save-history-repo.mjs';
 import { createFlags } from './json/flags.mjs';
 
 export function createRepos(kind = process.env.STORE || 'json', dataDir) {
-  if (kind !== 'json') throw new Error(`Type de stockage inconnu : ${kind}`);
-  return { users: createUserRepo(dataDir), rooms: createRoomRepo(dataDir), events: createEventRepo(dataDir), saveHistory: createSaveHistoryRepo(dataDir), flags: createFlags(dataDir) };
+    if (kind !== 'json') throw new Error(`Type de stockage inconnu : ${kind}`);
+    return {
+        users: createUserRepo(dataDir),
+        rooms: createRoomRepo(dataDir),
+        events: createEventRepo(dataDir),
+        saveHistory: createSaveHistoryRepo(dataDir),
+        flags: createFlags(dataDir),
+    };
 }
