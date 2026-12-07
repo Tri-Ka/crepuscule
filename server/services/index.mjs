@@ -31,7 +31,7 @@ export function createServices(repos, { maxSessions }) {
     const ranking = new RankingService({ repos });
     const stats = new StatsService({ repos });
     const profiles = new ProfileService({ repos, stats, ranking });
-    const gameEvents = new GameEventService({ repos, ranking });
+    const gameEvents = new GameEventService({ repos });
 
     const economy = new EconomyService({ repos });
     const rooms = new RoomService({ repos, ranking, economy, invitations });

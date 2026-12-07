@@ -83,8 +83,8 @@ export const hudMethods = {
                 LAND ? hy - 18 : y - 76,
                 mine
                     ? hero.name
-                    : this.online
-                      ? `${this.online.opp} · ${hero.name}`
+                    : this.vsHuman()
+                      ? `${this.online!.opp} · ${hero.name}`
                       : L(`${hero.name} (adv.)`, `${hero.name} (opp.)`),
                 LAND ? 30 : 28,
                 '#e8d9b8',

@@ -272,33 +272,19 @@
   "error": "Cette carte ne peut pas être revendue."
  },
  {
-  "name": "victoire",
-  "status": 200,
-  "gems": 50,
-  "pending": 0
+  "name": "victoire réclamée",
+  "status": 400,
+  "error": "Récompense inconnue."
  },
  {
-  "name": "victoire trop tôt",
-  "status": 429,
-  "error": "Victoire trop rapide pour être payée."
+  "name": "campagne réclamée",
+  "status": 400,
+  "error": "Récompense inconnue."
  },
  {
-  "name": "campagne",
-  "status": 200,
-  "gems": 100,
-  "pending": 1
- },
- {
-  "name": "campagne 2e fois",
-  "status": 409,
-  "error": "Récompense déjà reçue."
- },
- {
-  "name": "pack gagné",
-  "status": 200,
-  "gems": 100,
-  "pending": 0,
-  "cards": 5
+  "name": "défi réclamé",
+  "status": 400,
+  "error": "Récompense inconnue."
  },
  {
   "name": "pack gagné absent",
@@ -306,21 +292,9 @@
   "error": "Ce pack n’est plus là."
  },
  {
-  "name": "défi",
-  "status": 200,
-  "gems": 350,
-  "pending": 0,
-  "card": "o_gorbag"
- },
- {
-  "name": "héros inconnu",
-  "status": 400,
-  "error": "Récompense inconnue."
- },
- {
   "name": "quête",
   "status": 200,
-  "gems": 390,
+  "gems": 40,
   "pending": 0
  },
  {
@@ -360,8 +334,7 @@
  },
  {
   "name": "porte-monnaie gardé",
-  "gems": 390,
-  "gorbag": 1
+  "gems": 40
  },
  {
   "name": "save campagne",
@@ -413,37 +386,10 @@
   }
  },
  {
-  "name": "event game victoire",
-  "status": 200,
+  "name": "event game refusé",
+  "status": 400,
   "body": {
-   "ok": true,
-   "trophies": {
-    "bot": true,
-    "capped": false,
-    "delta": 5,
-    "total": 5
-   }
-  }
- },
- {
-  "name": "event game trop tôt",
-  "status": 200,
-  "body": {
-   "ok": true,
-   "trophies": {
-    "bot": true,
-    "capped": false,
-    "delta": 0,
-    "total": 5
-   }
-  }
- },
- {
-  "name": "event game campagne",
-  "status": 200,
-  "body": {
-   "ok": true,
-   "trophies": null
+   "error": "Événement inconnu."
   }
  },
  {
@@ -457,8 +403,7 @@
   "name": "event quest",
   "status": 200,
   "body": {
-   "ok": true,
-   "trophies": null
+   "ok": true
   }
  },
  {
@@ -472,7 +417,7 @@
    "question": null,
    "role": "joueur",
    "secret": false,
-   "trophies": 5
+   "trophies": 0
   }
  },
  {
@@ -525,7 +470,7 @@
    },
    "secret": true,
    "token": "<…>",
-   "trophies": 5,
+   "trophies": 0,
    "ver": 5
   }
  },
@@ -712,18 +657,14 @@
    "friends": 1,
    "history": [],
    "journal": {
-    "bestStreak": 2,
-    "factionWins": {
-     "humains": 2
-    },
+    "bestStreak": 0,
+    "factionWins": {},
     "fastWins": 0,
-    "games": 3,
-    "heroWins": {
-     "x": 1
-    },
-    "losses": 1,
+    "games": 0,
+    "heroWins": {},
+    "losses": 0,
     "onlineWins": 0,
-    "wins": 2
+    "wins": 0
    },
    "owned": "<…>",
    "pseudo": "Alice",
@@ -731,7 +672,7 @@
    "stats": null,
    "stories": {},
    "title": null,
-   "trophies": 5
+   "trophies": 0
   }
  },
  {
@@ -751,14 +692,8 @@
     "rank": null,
     "trophies": 0
    },
-   "top": [
-    {
-     "games": 0,
-     "pseudo": "Alice",
-     "trophies": 5
-    }
-   ],
-   "total": 1
+   "top": [],
+   "total": 0
   }
  },
  {
@@ -1028,10 +963,10 @@
   "status": 200,
   "body": {
    "me": {
-    "best": 5,
+    "best": 0,
     "pseudo": "Alice",
     "rank": 2,
-    "trophies": 5
+    "trophies": 0
    },
    "top": [
     {
@@ -1042,7 +977,7 @@
     {
      "games": 1,
      "pseudo": "Alice",
-     "trophies": 5
+     "trophies": 0
     }
    ],
    "total": 2
@@ -1140,7 +1075,7 @@
      "email": "alice2@test.fr",
      "emailOk": false,
      "games": 0,
-     "gems": 390,
+     "gems": 40,
      "lastIp": "<…>",
      "lastSeen": "<…>",
      "pseudo": "Alice",
@@ -1148,7 +1083,7 @@
      "savedAt": "<…>",
      "secret": true,
      "sessions": 1,
-     "trophies": 5,
+     "trophies": 0,
      "wins": 0
     },
     {
@@ -1253,54 +1188,9 @@
      "result": "défaite",
      "turns": 1,
      "type": "game"
-    },
-    {
-     "at": "<…>",
-     "campaign": true,
-     "faction": "",
-     "gems": null,
-     "hero": "",
-     "mode": "bot",
-     "oppFaction": "",
-     "oppHero": "h_x",
-     "pseudo": "Alice",
-     "reason": "",
-     "result": "défaite",
-     "turns": null,
-     "type": "game"
-    },
-    {
-     "at": "<…>",
-     "faction": "humains",
-     "gems": null,
-     "hero": "",
-     "mode": "bot",
-     "oppFaction": "",
-     "oppHero": "",
-     "pseudo": "Alice",
-     "reason": "",
-     "result": "victoire",
-     "trophies": 0,
-     "turns": 5,
-     "type": "game"
-    },
-    {
-     "at": "<…>",
-     "faction": "humains",
-     "gems": null,
-     "hero": "x",
-     "mode": "bot",
-     "oppFaction": "",
-     "oppHero": "",
-     "pseudo": "Alice",
-     "reason": "",
-     "result": "victoire",
-     "trophies": 5,
-     "turns": 5,
-     "type": "game"
     }
    ],
-   "total": 5
+   "total": 2
   }
  },
  {
@@ -1315,17 +1205,17 @@
    "since": "<…>",
    "totals": {
     "email": 1,
-    "game": 5,
+    "game": 2,
     "invite": 1,
     "login": 2,
     "login_fail": 11,
-    "pack": 3,
+    "pack": 2,
     "password": 1,
     "quest": 1,
     "recover": 1,
     "recover_fail": 1,
     "register": 2,
-    "reward": 4,
+    "reward": 1,
     "save_repaired": 1,
     "secret": 1,
     "session": 4
@@ -1336,18 +1226,7 @@
   "name": "admin campaign",
   "status": 200,
   "body": {
-   "heroes": [
-    {
-     "draws": 0,
-     "faction": "",
-     "hero": "h_x",
-     "last": "<…>",
-     "losses": 1,
-     "played": 1,
-     "players": 1,
-     "wins": 0
-    }
-   ]
+   "heroes": []
   }
  },
  {
@@ -1404,7 +1283,7 @@
     "savedAt": "<…>",
     "secret": true,
     "sessions": 1,
-    "trophies": 5,
+    "trophies": 0,
     "wins": 0
    }
   }
@@ -1626,16 +1505,9 @@
    "pack",
    "pack",
    "reward",
-   "reward",
-   "pack",
-   "reward",
-   "reward",
    "session",
    "save_repaired",
    "session",
-   "game",
-   "game",
-   "game",
    "quest",
    "secret",
    "recover_fail",

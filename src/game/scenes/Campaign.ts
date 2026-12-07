@@ -9,7 +9,7 @@ import { hasArt } from '../art-missing.ts';
 import * as Phaser from 'phaser';
 import { music, sfx } from '../audio.ts';
 import { state, loadBook, selectDeck, deckPlayable, pickHero } from '../state.ts';
-import { STORIES, allStories, heroUnlocked, isStoryOpponent, storyHeroAllowed, storyOpen, storyWon, type FactionStory } from '../faction-stories.ts';
+import { STORIES, allStories, heroUnlocked, isStoryOpponent, storyHeroAllowed, storyHeroFits, storyOpen, storyWon, type FactionStory } from '../faction-stories.ts';
 import { FACTION_IDS } from '../../factions.ts';
 import { beatenCount, bossOf, CAMPS, campOf, campOfFaction, chapterLines, contextLines, introOf, pendingChapters, isBeaten, isRewarded, isUnlocked, BOSS_CARD, LEVEL_NAME, LEVELS, levelText, markSeen, KINGDOM, revealOf, wasSeen, type CampId, type Foe, type Line, NARRATOR } from '../campaign.ts';
 import { dialogue } from '../dialogue.ts';
@@ -514,7 +514,7 @@ export class CampaignScene extends Phaser.Scene {
 
   private storyDeck(i: number) {
     const f = this.storyFaction, story = STORIES[f]!, chapter = story.chapters[i], hero = HERO_BY_ID[state.hero];
-    if (hero?.faction !== f || !heroUnlocked(hero) || isStoryOpponent(story, hero.id) || !storyHeroAllowed(story, hero.id)) {
+    if (!hero || !heroUnlocked(hero) || !storyHeroFits(story, hero)) {
       this.storyHero(i);
       return;
     }

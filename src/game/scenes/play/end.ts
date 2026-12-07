@@ -14,6 +14,8 @@ import { addHistory, clearGame, setHistoryTrophies } from '../../session.ts';
 import {
     addGems,
     addPendingPack,
+    applyWallet,
+    BOT_WIN_GEMS,
     claimReward,
     collection,
     grantCard,
@@ -106,11 +108,12 @@ export const endMethods = {
                     ? WIN_GEMS
                     : 0
                 : won
-                  ? WIN_GEMS
+                  ? BOT_WIN_GEMS
                   : LOSS_GEMS; // LOSS_GEMS = 0 : perdre ou capituler ne rapporte rien
-        // victoire ordinaire contre l'ordinateur ; en ligne, c'est le serveur qui arbitre la partie et paie le vainqueur
+        // victoire ordinaire contre l'ordinateur ; sur un compte en ligne, c'est le serveur qui arbitre la partie et la paie
         if (!claim && won && !this.tuto && !this.start.campaign && !this.online) claim = { kind: 'win' };
-        if (claim && !this.online) this.claimEndReward(claim, packs, card);
+        if (this.online?.bot) this.takeBotReward();
+        else if (claim && !this.online) this.claimEndReward(claim, packs, card);
         // quêtes du jour : parties jouées / gagnées (pas le tutoriel)
         if (!this.tuto) {
             const f = heroOf(g.players[this.me]).faction;
@@ -120,8 +123,8 @@ export const endMethods = {
             const done = [
                 ...(quit ? [] : bump('play')),
                 ...(won ? [...bump('win'), ...bump('winFaction', 1, f)] : []),
-                ...(this.online ? bump('online') : []),
-                ...(this.online && won ? bump('winOnline') : []),
+                ...(this.vsHuman() ? bump('online') : []),
+                ...(this.vsHuman() && won ? bump('winOnline') : []),
                 ...(quit && !won
                     ? bumpEnd({ won: false, heart: 0, heartMax: CONFIG.HEART, turns: 0, byHeart: false })
                     : bumpEnd({
@@ -136,7 +139,7 @@ export const endMethods = {
                 result: draw ? 'égalité' : won ? 'victoire' : 'défaite',
                 faction: f,
                 hero: me.hero,
-                online: !!this.online,
+                online: this.vsHuman(),
                 turns: Math.ceil(g.turn / 2),
                 heart: me.heart,
                 heartMax: CONFIG.HEART,
@@ -159,6 +162,20 @@ export const endMethods = {
         });
     },
 
+    /**
+     * Partie contre l'ordinateur jouée sur le serveur : il a payé la victoire lui-même ; on recopie son porte-monnaie,
+     * et l'écran de fin montre ce qu'il a réellement payé (rien si la récompense unique était déjà prise).
+     */
+    takeBotReward(this: PlayScene) {
+        const paid = this.serverReward;
+        this.gainGems = paid?.gems ?? 0;
+        if (!paid) {
+            this.campReward = null;
+            return;
+        }
+        applyWallet(paid.wallet);
+    },
+
     gameOver(this: PlayScene) {
         this.closeGrave();
         if (this.overlay.length) return;
@@ -169,7 +186,7 @@ export const endMethods = {
         } // la bulle du tutoriel s'efface
         const g = this.g;
         // campagne : le héros adverse a le dernier mot (et, après l'Éclipse vaincue, l'épilogue), puis le panneau de fin
-        if (this.start.campaign && !this.online && this.endTalk !== 2) {
+        if (this.start.campaign && !this.vsHuman() && this.endTalk !== 2) {
             if (this.endTalk === 1) return;
             const story = storyChapter(this.start.campaign);
             const firstWin = !!story && !storyWon(story.id);
@@ -310,32 +327,17 @@ export const endMethods = {
                 hero: me.hero,
                 oppFaction: opp.faction,
                 oppHero: opp.hero,
-                opp: this.online?.opp,
+                opp: this.vsHuman() ? this.online?.opp : undefined,
                 turns: Math.ceil(g.turn / 2),
                 reason: g.endReason,
             });
-            // contre l'ordinateur : déclarée au serveur (une partie en ligne y est notée directement)
-            // (la réponse donne les trophées gagnés ou perdus contre l'ordinateur)
-            if (!this.online && !this.tuto && account.online && account.pseudo)
-                this.botReport = call('event', 'POST', {
-                    type: 'game',
-                    result: draw ? 'égalité' : won ? 'victoire' : 'défaite',
-                    faction: me.faction,
-                    hero: me.hero,
-                    oppFaction: opp.faction,
-                    oppHero: opp.hero,
-                    turns: Math.ceil(g.turn / 2),
-                    reason: g.endReason,
-                    gems: gain,
-                    ...(this.start.campaign ? { campaign: true } : {}),
-                    ...(this.start.challenge ? { challenge: this.start.challenge } : {}),
-                }).catch(() => null);
             clearGame();
         }
         const on = this.online,
-            camp = this.start.campaign && !this.online ? foeOf(this.start.campaign) : null,
+            camp = this.start.campaign && !this.vsHuman() ? foeOf(this.start.campaign) : null,
             cr = this.campReward;
-        const ranked = (!!on || !!this.botReport) && !camp && !this.start.campaign && !this.start.challenge && !draw; // campagne et défis : pas de trophées   // campagne : pas de trophées
+        // trophées : parties arbitrées par le serveur (en ligne, ou contre l'ordinateur en partie libre), pas campagne ni défis
+        const ranked = !!on && !camp && !this.start.campaign && !this.start.challenge && !draw;
         // récompenses : rien que des icônes et leur valeur, en une rangée ; elles s'envolent ensuite vers les compteurs du haut
         type Chip = { icon: Phaser.GameObjects.Image; txt: Phaser.GameObjects.Text; w: number };
         const chips: Chip[] = [];
@@ -473,18 +475,7 @@ export const endMethods = {
             };
             // le serveur note la fin de partie au dernier coup : on relit l'état du salon (quelques essais)
             const fetchT = async (tries: number) => {
-                if (!on) {
-                    const r = await this.botReport;
-                    showT(
-                        (r?.data.trophies ?? null) as {
-                            delta: number;
-                            total: number;
-                            capped: boolean;
-                            bot?: boolean;
-                        } | null,
-                    );
-                    return;
-                }
+                if (!on) return;
                 const r = await call(`room/state?code=${on.code}&v=0`).catch(() => null);
                 const t = (r?.data.trophies ?? null) as { delta: number; total: number; capped: boolean } | null;
                 if (t || tries <= 0) showT(t);
@@ -518,7 +509,7 @@ export const endMethods = {
                       L('Rejouer', 'Play again'),
                       () => {
                           this.closeOverlay();
-                          if (this.online) this.scene.start('deck');
+                          if (this.vsHuman()) this.scene.start('deck');
                           else
                               this.scene.restart({
                                   opp: this.start.opp,

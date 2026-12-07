@@ -8,7 +8,8 @@ const CUR = 'crepuscule.partie';
 const HIST = 'crepuscule.historique';
 
 /** Partie en ligne : code du salon, place, dernière version reçue, pseudo de l'adversaire. */
-export interface OnlineInfo { code: string; seat: 0 | 1; version: number; opp: string }
+/** Partie jouée sur le serveur : en ligne contre un joueur, ou contre l'ordinateur (`bot`). */
+export interface OnlineInfo { code: string; seat: 0 | 1; version: number; opp: string; bot?: boolean }
 
 export interface SavedGame {
   g: GameState;

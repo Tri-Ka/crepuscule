@@ -882,6 +882,15 @@ export const actionsMethods = {
         this.syncPile(side);
     },
 
+    /**
+     * Pause avant un coup de l'ordinateur (ici ou sur le serveur) : tutoriel, chaque coup bien visible ; sinon un rythme
+     * lisible, un tour vide ne passe pas en un éclair, et une pause de plus au 1er coup de son tour.
+     */
+    botPause(this: PlayScene, a: Action, first: boolean) {
+        const pause = this.tuto ? (a.type === 'endTurn' ? 1200 : 2000) : a.type === 'endTurn' ? 700 : 800;
+        return wait(this, pause + (first ? 900 : 0));
+    },
+
     async botLoop(this: PlayScene) {
         const g = this.g;
         if (this.botRunning) return;
@@ -893,12 +902,7 @@ export const actionsMethods = {
                     await wait(this, 150); // toutes les animations finies
                 // une seule IA pour tous les combats (hors tutoriel) : la difficulté vient des decks et des bonus
                 const a = this.tuto ? this.tutoOpp() : strategistAgent(g, state.rng);
-                // tutoriel : chaque coup adverse bien visible ; sinon un rythme lisible (et un tour vide ne passe pas en un éclair)
-                await wait(
-                    this,
-                    (this.tuto ? (a.type === 'endTurn' ? 1200 : 2000) : a.type === 'endTurn' ? 700 : 800) +
-                        (first ? 900 : 0),
-                );
+                await this.botPause(a, first);
                 first = false;
                 if (this.game0() !== g || !this.scene.isActive()) break;
                 this.busy = true;

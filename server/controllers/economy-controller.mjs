@@ -12,7 +12,6 @@ const MESSAGES = {
     card_unsellable: { status: 409, fr: 'Cette carte ne peut pas être revendue.', en: 'This card can’t be sold.' },
     reward_invalid: { status: 400, fr: 'Récompense inconnue.', en: 'Unknown reward.' },
     reward_taken: { status: 409, fr: 'Récompense déjà reçue.', en: 'Reward already received.' },
-    reward_too_soon: { status: 429, fr: 'Victoire trop rapide pour être payée.', en: 'Win too quick to be paid.' },
 };
 
 export class EconomyController {

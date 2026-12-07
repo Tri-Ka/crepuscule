@@ -124,10 +124,14 @@ export function isStoryOpponent(story: FactionStory, heroId: string): boolean {
   const characterId = heroId === 'h_varn_repenti' ? 'h_varn' : heroId;
   return story.chapters.some((chapter) => chapter.foe === characterId);
 }
+/** Ce héros peut-il mener cette histoire ? (peuple de l'histoire, permis par le récit, pas l'un de ses adversaires) */
+export const storyHeroFits = (story: FactionStory, hero: Hero) => hero.faction === story.faction && storyHeroAllowed(story, hero.id) && !isStoryOpponent(story, hero.id);
 const KEY = 'crepuscule.histoires';
 function load(): Record<string,string> { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') || {}; } catch { return {}; } }
 export const storyWon = (id: string) => !!load()[id];
-export const storyOpen = (story: FactionStory, i: number) => i === 0 || storyWon(story.chapters[i-1].id);
+export const storyOpen = (story: FactionStory, i: number) => storyOpenBy(story, i, storyWon);
+/** Même règle, avec « déjà gagné ? » fourni par l'appelant (le serveur lit ses propres notes). */
+export const storyOpenBy = (story: FactionStory, i: number, won: (id: string) => boolean) => i === 0 || won(story.chapters[i-1].id);
 /** Récompense de la 1re victoire d'un chapitre (gemmes, pack du peuple, carte, titre), ou null si le chapitre n'existe pas.
  *  Partagée avec le serveur, qui la recalcule lui-même. */
 export function chapterReward(id: string): { gems: number; pack: Faction | null; card: string | null; title: string | null } | null {

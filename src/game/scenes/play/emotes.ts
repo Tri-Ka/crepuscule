@@ -344,8 +344,8 @@ export const emotesMethods = {
         }
         this.emoteSentAt = Date.now();
         this.showEmote(this.me, id);
-        if (this.online) {
-            void call(`room/emote?code=${this.online.code}`, 'POST', { id }).catch(() => null);
+        if (this.vsHuman()) {
+            void call(`room/emote?code=${this.online!.code}`, 'POST', { id }).catch(() => null);
             return;
         }
         // contre l'ordinateur : il répond souvent, avec les émotes de sa race

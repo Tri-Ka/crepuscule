@@ -5,16 +5,13 @@
 // Chaque récompense unique a une clé (« campaign:o_grok », « quest:d:2026-12-07:3 »…) notée dans user.claims :
 // une clé déjà notée ne paie plus.
 
-import { WIN_GEMS } from '../../src/economy.ts';
+import { BOT_WIN_GEMS, WIN_GEMS } from '../../src/economy.ts';
 import { campaignReward } from '../../src/game/campaign.ts';
 import { CHALLENGE_BY_ID } from '../../src/challenges.ts';
 import { rewardOf } from '../../src/game/challenges.ts';
 import { chapterReward } from '../../src/game/faction-stories.ts';
 import { dayQuests, rerolledQuest, weekQuests } from '../../src/game/quests.ts';
 import { readSaveJson, SAVE_KEYS } from './save.mjs';
-
-/** Délai minimal entre deux victoires payées contre l'ordinateur (une vraie partie dure bien plus). */
-export const MIN_MS_BETWEEN_WINS = 30_000;
 
 const DAY_MS = 86_400_000;
 
@@ -29,7 +26,7 @@ const DAY_MS = 86_400_000;
 /**
  * Ce que rapporte une demande du jeu, ou null si elle ne correspond à rien de réel.
  *
- * @param {object} claim  { kind: 'win'|'campaign'|'challenge'|'story'|'quest', … }
+ * @param {object} claim  { kind: 'win'|'botWin'|'campaign'|'challenge'|'story'|'quest', … }
  * @param {number} [now]
  * @returns {Reward|null}
  */
@@ -37,6 +34,8 @@ export function rewardFor(claim, now = Date.now()) {
     switch (claim?.kind) {
         case 'win':
             return { key: null, gems: WIN_GEMS, packs: [], card: null };
+        case 'botWin':
+            return { key: null, gems: BOT_WIN_GEMS, packs: [], card: null };
         case 'campaign':
             return campaignClaim(String(claim.hero ?? ''));
         case 'challenge':

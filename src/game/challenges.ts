@@ -25,7 +25,9 @@ function save(p: Progress) { try { localStorage.setItem(KEY, JSON.stringify(p));
 
 export const isWon = (id: string) => !!load().won[id];
 export const wonCount = () => CHALLENGES.filter((c) => isWon(c.id)).length;
-export function isOpen(c: ChallengeDef) { return c.diff === 0 || isWon(`${c.faction}_${c.diff - 1}`); }
+export const isOpen = (c: ChallengeDef) => isOpenBy(c, isWon);
+/** Même règle, avec « déjà gagné ? » fourni par l'appelant (le serveur lit ses propres notes). */
+export function isOpenBy(c: ChallengeDef, won: (id: string) => boolean) { return c.diff === 0 || won(`${c.faction}_${c.diff - 1}`); }
 /** Deck et réglages d'un défi (fabriqués par src/challenge-build.ts). */
 export const setupOf = (id: string) => {
   const s = CHALLENGE_DECKS[id], c = CHALLENGE_BY_ID[id];

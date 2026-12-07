@@ -7,29 +7,18 @@
 import { storyForChapter, storyChapter } from '../faction-stories.ts';
 import * as Phaser from 'phaser';
 import { CONFIG } from '../../config.ts';
-import { autoMulligan, isDay, isReady, mulligan, newGame, setLogger } from '../../engine.ts';
-import { randomDeck } from '../../sim.ts';
-import { HERO_BY_ID, HEROES_OF } from '../../heroes.ts';
+import { isDay, isReady, mulligan, setLogger } from '../../engine.ts';
 import { L } from '../../i18n.ts';
-import { FACTION_IDS } from '../../factions.ts';
 import type { Faction, GameState } from '../../types.ts';
 import { CardView } from '../card.ts';
 import { music, sfx } from '../audio.ts';
-import { call } from '../account.ts';
+import { call, onServer } from '../account.ts';
+import { createBotGame } from '../bot-game.ts';
 import { clearGame, loadGame, saveGame, type OnlineInfo } from '../session.ts';
 import { type PackKind } from '../collection.ts';
 import { CHALLENGE_BY_ID } from '../../challenges.ts';
-import { setupOf, type ChallengeReward } from '../challenges.ts';
-import {
-    campOf,
-    contextLines,
-    foeDeck,
-    foeOf,
-    introLines,
-    LEVELS,
-    markSeen as markStory,
-    wasSeen,
-} from '../campaign.ts';
+import { type ChallengeReward } from '../challenges.ts';
+import { campOf, contextLines, foeOf, introLines, markSeen as markStory, wasSeen } from '../campaign.ts';
 import { dialogue } from '../dialogue.ts';
 import { gainedSince, snapshot as badgeSnapshot } from '../achievements.ts';
 import { bump } from '../quests.ts';
@@ -90,6 +79,8 @@ export class PlayScene extends Phaser.Scene {
     selAtt: number | null = null; // uid de l'attaquant sélectionné
     selMove: number | null = null;
     rewarded = false; // gemmes de fin de partie déjà versées
+    /** Partie arbitrée par le serveur : ce qu'il a payé à la fin, et le porte-monnaie qui en résulte. */
+    serverReward: ServerReward | null = null;
     pushPreview: { uid: number; x: number; y: number; dir: -1 | 1 | 'v' } | null = null; // glisser-déposer : créature décalée en aperçu
     selPower = false; // pouvoir de faction armé : toucher un allié pour l'appliquer
     powerFxUid = -1; // créature qui vient de recevoir le pouvoir (pas d'effet de renfort générique)     // uid de la créature à déplacer ou rappeler (placement)
@@ -224,7 +215,6 @@ export class PlayScene extends Phaser.Scene {
     /** Partie contre l'ordinateur déclarée au serveur (réponse : trophées). */
     /** Date de la partie dans l'historique (pour y noter les trophées). */
     histDate = '';
-    botReport: Promise<{ ok: boolean; data: Record<string, unknown> } | null> | null = null;
     start: { resume?: boolean; code?: string; opp?: string; campaign?: string; challenge?: string } = {};
     /** défi : récompense de la 1re victoire */
     chReward: ChallengeReward | null = null;
@@ -275,6 +265,7 @@ export class PlayScene extends Phaser.Scene {
         this.selMove = null;
         this.selPower = false;
         this.rewarded = false;
+        this.serverReward = null;
         this.toasts = null;
         this.campReward = null;
         this.chReward = null;
@@ -417,7 +408,6 @@ export class PlayScene extends Phaser.Scene {
         // haut d'écran
         this.online = null;
         this.recorded = false;
-        this.botReport = null;
         this.clockUi = null;
         this.clockSide = null;
         this.skyAstre = null;
@@ -580,97 +570,22 @@ export class PlayScene extends Phaser.Scene {
             void this.startOnline(this.start.code);
             return;
         }
-        // adversaire : héros de la campagne (deck et difficulté à lui), héros choisi (solo), ou tiré au hasard parmi toutes
-        // les factions (miroir possible : Orcs contre Orcs)
         if (!state.deck.length) pickFaction(state.faction); // filet : jamais de partie avec un deck vide
-        const story = storyChapter(this.start.campaign);
-        const foe = this.start.campaign && !story ? foeOf(this.start.campaign) : null;
-        // défi : deck et héros imposés des deux côtés (src/challenges.ts), Cœur et Lueur de l'adversaire réglés au simulateur
-        const ch = this.start.challenge ? CHALLENGE_BY_ID[this.start.challenge] : null,
-            cs = ch ? setupOf(ch.id) : null;
-        if (ch && cs) this.challengeFaction(ch.faction);
-        const myDeck = cs ? cs.cards : state.deck,
-            myHero = cs ? cs.hero : state.hero;
-        const chosen = story
-            ? story.foe
-            : ch
-              ? ch.foe
-              : foe
-                ? foe.hero
-                : this.start.opp && HERO_BY_ID[this.start.opp]
-                  ? this.start.opp
-                  : '';
-        this.oppFaction = chosen
-            ? HERO_BY_ID[chosen].faction
-            : FACTION_IDS[Math.floor(state.rng() * FACTION_IDS.length)];
-        const fd = story
-            ? foeDeck(story.foe, story.heart !== undefined)
-            : ch
-              ? foeDeck(ch.foe)
-              : foe
-                ? foeDeck(foe.hero)
-                : [];
-        const oppDeck = fd.length === CONFIG.DECK_SIZE ? fd : randomDeck(this.oppFaction, state.rng).cards; // hors campagne : toute sa faction
-        this.me = state.rng() < 0.5 ? 0 : 1;
-        const oh = HEROES_OF(this.oppFaction),
-            oppHero = chosen || oh[Math.floor(state.rng() * oh.length)].id;
-        this.g = newGame(
-            this.me === 0 ? myDeck : oppDeck,
-            this.me === 0 ? oppDeck : myDeck,
-            state.rng,
-            this.me === 0 ? [myHero, oppHero] : [oppHero, myHero],
-        );
-        if (story) {
-            const op = this.g.players[1 - this.me];
-            if (story.heart) op.heart = op.maxHeart = story.heart;
-            if (story.mana) op.manaCap = CONFIG.MAX_MANA + story.mana;
+        const ch = this.start.challenge ? CHALLENGE_BY_ID[this.start.challenge] : null;
+        if (ch) this.challengeFaction(ch.faction); // défi : deck imposé, décor de sa faction
+        // compte en ligne : la partie se joue sur le serveur (il fait jouer l'ordinateur et paie la victoire)
+        if (onServer()) {
+            void this.startBotRoom();
+            return;
         }
-        if (cs) {
-            const op = this.g.players[1 - this.me];
-            op.heart = op.maxHeart = cs.heart;
-            if (cs.mana) op.manaCap = CONFIG.MAX_MANA + cs.mana;
-        }
-        if (foe) {
-            // campagne : Cœur plus solide ; héros 3 et boss : Lueur maximum 7 au lieu de 6
-            const lv = LEVELS[foe.level],
-                op = this.g.players[1 - this.me];
-            op.heart = op.maxHeart = lv.heart;
-            if (lv.mana) op.manaCap = CONFIG.MAX_MANA + lv.mana;
-        }
-        this.log = [
-            this.me === 0
-                ? L('Tu commences.', 'You go first.')
-                : L("L'adversaire commence.", 'Your opponent goes first.'),
-        ];
-        autoMulligan(this.g, (1 - this.me) as Side, state.rng);
+        // hors ligne : même mise en place, faite ici (src/game/bot-game.ts)
+        const game = createBotGame(this.start, state.deck, state.hero, state.rng);
+        this.g = game.g;
+        this.me = game.me;
+        this.oppFaction = game.oppFaction;
+        this.log = [this.firstLogLine()];
         this.buildBars();
-        const intro = story
-            ? (done: () => void) =>
-                  dialogue(
-                      this,
-                      story.before.map((l) =>
-                          l.who === 'h_brandon' && storyForChapter(story.id)?.faction === 'humains'
-                              ? { ...l, who: state.hero, me: true }
-                              : l,
-                      ),
-                      done,
-                  )
-            : foe
-              ? (done: () => void) => {
-                    const first = !wasSeen(`ctx_${foe.hero}`, campOf(foe.hero));
-                    if (first) markStory(`ctx_${foe.hero}`, campOf(foe.hero));
-                    dialogue(
-                        this,
-                        [...(first ? contextLines(foe.hero) : []), ...introLines(foe.hero, state.hero)],
-                        done,
-                    );
-                }
-              : (done: () => void) => {
-                    const lines = this.barkLines('start');
-                    if (lines.length) dialogue(this, lines, done);
-                    else done();
-                }; // combat standard : court échange
-        intro(() =>
+        this.playIntro(() =>
             this.showMulligan(() => {
                 void this.refresh().then(() => {
                     banner(
@@ -688,20 +603,77 @@ export class PlayScene extends Phaser.Scene {
         );
     }
 
+    /** Partie contre l'ordinateur sur le serveur : il la crée, puis elle se joue comme une partie en ligne. */
+    async startBotRoom() {
+        const r = await call('room/bot', 'POST', {
+            deck: state.deck,
+            hero: state.hero,
+            campaign: this.start.campaign,
+            challenge: this.start.challenge,
+            opp: this.start.opp,
+        }).catch(() => null);
+        if (!this.scene.isActive()) return;
+        if (!r?.ok) {
+            this.scene.start('menu');
+            return;
+        }
+        await this.startOnline(String(r.data.code));
+    }
+
+    /** Première ligne du journal : qui commence. */
+    firstLogLine() {
+        return this.me === 0
+            ? L('Tu commences.', 'You go first.')
+            : L("L'adversaire commence.", 'Your opponent goes first.');
+    }
+
+    /** Avant une partie contre l'ordinateur : récit du chapitre, mots du héros de campagne, ou court échange. */
+    playIntro(done: () => void) {
+        const story = storyChapter(this.start.campaign);
+        const foe = this.start.campaign && !story ? foeOf(this.start.campaign) : null;
+        if (story) {
+            dialogue(
+                this,
+                story.before.map((l) =>
+                    l.who === 'h_brandon' && storyForChapter(story.id)?.faction === 'humains'
+                        ? { ...l, who: state.hero, me: true }
+                        : l,
+                ),
+                done,
+            );
+            return;
+        }
+        if (foe) {
+            const first = !wasSeen(`ctx_${foe.hero}`, campOf(foe.hero));
+            if (first) markStory(`ctx_${foe.hero}`, campOf(foe.hero));
+            dialogue(this, [...(first ? contextLines(foe.hero) : []), ...introLines(foe.hero, state.hero)], done);
+            return;
+        }
+        const lines = this.barkLines('start'); // combat standard : court échange
+        if (lines.length) dialogue(this, lines, done);
+        else done();
+    }
+
+    /** Contre un autre joueur (pas l'ordinateur, même quand le serveur le fait jouer) : émotes, chrono, quêtes en ligne. */
+    vsHuman() {
+        return !!this.online && !this.online.bot;
+    }
+
     /** Main de départ : touche les cartes à remplacer, puis « Garder ». */
     /** Reprise d'une partie sauvegardée (rechargement de la page). */
     restore(sv: NonNullable<ReturnType<typeof loadGame>>) {
+        if (sv.campaign) this.start.campaign = sv.campaign;
+        if (sv.challenge && CHALLENGE_BY_ID[sv.challenge]) this.start.challenge = sv.challenge;
         if (sv.online) {
+            if (this.start.challenge) this.challengeFaction(CHALLENGE_BY_ID[this.start.challenge].faction);
             void this.startOnline(sv.online.code);
             return;
-        } // en ligne : le serveur fait foi
+        } // en ligne (ou contre l'ordinateur sur le serveur) : le serveur fait foi
         this.g = sv.g;
         this.me = sv.me;
         this.oppFaction = sv.oppFaction;
         this.log = sv.log;
         this.online = null;
-        if (sv.campaign) this.start.campaign = sv.campaign;
-        if (sv.challenge && CHALLENGE_BY_ID[sv.challenge]) this.start.challenge = sv.challenge;
         if (this.bossFight()) music.play('boss'); // partie reprise : on ne savait pas encore que c'était un boss
         if (sv.challenge && CHALLENGE_BY_ID[sv.challenge]) {
             this.start.challenge = sv.challenge;
@@ -805,8 +777,12 @@ export class PlayScene extends Phaser.Scene {
         this.overlay = m.objs;
     }
     async concede() {
-        if (this.online)
-            await call(`room/act?code=${this.online.code}`, 'POST', { action: { type: 'concede' } }).catch(() => null);
+        if (this.online) {
+            const r = await call(`room/act?code=${this.online.code}`, 'POST', { action: { type: 'concede' } }).catch(
+                () => null,
+            );
+            this.takeServerReward(r?.data);
+        }
         this.g.winner = (1 - this.me) as Side;
         this.g.endReason = 'abandon';
         this.persist();
@@ -921,6 +897,14 @@ export class PlayScene extends Phaser.Scene {
 // ---------- méthodes apportées par les modules de ./play/ ----------
 
 /** Méthodes de la scène écrites dans ./play/ (même nom, même signature), recopiées sur le prototype ci-dessous. */
+/** Récompense payée par le serveur à la fin d'une partie qu'il a arbitrée (contre l'ordinateur). */
+export interface ServerReward {
+    gems: number;
+    card: string | null;
+    packs: string[];
+    wallet: unknown;
+}
+
 export interface PlayScene {
     // ./play/tutorial.ts
     tutoZones: (typeof tutorialMethods)['tutoZones'];
@@ -941,6 +925,9 @@ export interface PlayScene {
     syncClock: (typeof onlineMethods)['syncClock'];
     tickClock: (typeof onlineMethods)['tickClock'];
     runOnline: (typeof onlineMethods)['runOnline'];
+    waitForOpponentHand: (typeof onlineMethods)['waitForOpponentHand'];
+    startedVsBot: (typeof onlineMethods)['startedVsBot'];
+    takeServerReward: (typeof onlineMethods)['takeServerReward'];
     // ./play/emotes.ts
     takeEmotes: (typeof emotesMethods)['takeEmotes'];
     showEmote: (typeof emotesMethods)['showEmote'];
@@ -1037,6 +1024,7 @@ export interface PlayScene {
     dies: (typeof actionsMethods)['dies'];
     toDiscard: (typeof actionsMethods)['toDiscard'];
     botLoop: (typeof actionsMethods)['botLoop'];
+    botPause: (typeof actionsMethods)['botPause'];
     // ./play/effects.ts
     badgeToasts: (typeof effectsMethods)['badgeToasts'];
     questToasts: (typeof effectsMethods)['questToasts'];
@@ -1060,6 +1048,7 @@ export interface PlayScene {
     showLog: (typeof endMethods)['showLog'];
     settle: (typeof endMethods)['settle'];
     claimEndReward: (typeof endMethods)['claimEndReward'];
+    takeBotReward: (typeof endMethods)['takeBotReward'];
     gameOver: (typeof endMethods)['gameOver'];
 }
 

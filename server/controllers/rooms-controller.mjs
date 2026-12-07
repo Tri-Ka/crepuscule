@@ -21,6 +21,11 @@ const MESSAGES = {
     timeout: { status: 409, fr: 'Temps écoulé : ton tour est fini.', en: 'Time’s up: your turn is over.' },
     out_of_sync: { status: 409, fr: 'Désynchronisé.', en: 'Out of sync.' },
     move_refused: { status: 400, fr: 'Coup refusé.', en: 'Move refused.' },
+    locked: {
+        status: 403,
+        fr: 'Cet adversaire n’est pas encore accessible.',
+        en: 'This opponent is not available yet.',
+    },
 };
 
 export class RoomsController {
@@ -34,6 +39,11 @@ export class RoomsController {
     /** POST /api/room/create {deck, hero} → salon */
     create = async (req, res, { session }) => {
         sendResult(req, res, await this.rooms.create(session.user, await readBody(req)), MESSAGES);
+    };
+
+    /** POST /api/room/bot {deck, hero, campaign?, challenge?, opp?} → partie contre l'ordinateur (état de départ) */
+    bot = async (req, res, { session }) => {
+        sendResult(req, res, await this.rooms.createBot(session.user, await readBody(req)), MESSAGES);
     };
 
     /** POST /api/room/join {code, deck, hero} → salon */

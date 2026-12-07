@@ -4,7 +4,7 @@
 import { L } from '../i18n.ts';
 import { shield } from './ui-dom.ts';
 import { CONFIG } from '../config.ts';
-import { PACK_PRICE, REFUND, WIN_GEMS } from './collection.ts';
+import { BOT_WIN_GEMS, PACK_PRICE, REFUND, WIN_GEMS } from './collection.ts';
 
 interface Term { name: string; icon?: string; text: string }
 const C = CONFIG;
@@ -65,7 +65,7 @@ const SECTIONS: [string, Term[]][] = [
   [L('Collection', 'Collection'), [
     { name: L('Raretés', 'Rarities'), icon: 'gemme_legendaire', text: L('Classique (gris), rare (bleu, liseré bleu), légendaire (or, liseré doré). Dans un pack : 70 % classique, 27 % rare, 3 % légendaire ; la 5e carte est au moins rare. Parmi les légendaires, la légende illustrée est plus rare, la légende d’or plus rare encore.', 'Classic (gray), rare (blue, blue trim), legendary (gold, golden trim). In a pack: 70% classic, 27% rare, 3% legendary; the 5th card is at least rare. Among legendaries, the full-art legend is rarer, and the golden legend rarer still.') },
     { name: L('Deck', 'Deck'), text: L(`${C.DECK_SIZE} cartes d'une seule faction, autant d'exemplaires d'une carte classique que tu en possèdes, 2 au plus pour une rare, 1 pour une légendaire.`, `${C.DECK_SIZE} cards from a single faction: as many copies of a classic card as you own, 2 at most for a rare, 1 for a legendary.`) },
-    { name: L('Gemmes', 'Gems'), icon: 'gemme_verte', text: L(`La monnaie : +${WIN_GEMS} par victoire, rien en cas de défaite. Un pack coûte ${PACK_PRICE}.`, `The currency: +${WIN_GEMS} per victory, nothing for a defeat. A pack costs ${PACK_PRICE}.`) },
+    { name: L('Gemmes', 'Gems'), icon: 'gemme_verte', text: L(`La monnaie : +${BOT_WIN_GEMS} par victoire contre l’ordinateur, +${WIN_GEMS} en ligne, rien en cas de défaite. Un pack coûte ${PACK_PRICE}.`, `The currency: +${BOT_WIN_GEMS} per victory against the computer, +${WIN_GEMS} online, nothing for a defeat. A pack costs ${PACK_PRICE}.`) },
     { name: L('Pack mystère', 'Mystery pack'), icon: 'pack_mystere', text: L('5 cartes tirées dans toutes les factions mélangées.', '5 cards drawn from all factions mixed together.') },
     { name: L('Revente', 'Selling'), text: L(`Les exemplaires en trop se revendent depuis la fiche de la carte (${REFUND.commune} pour une classique, ${REFUND.rare} une rare, ${REFUND.legendaire} une légendaire, 150 une légende illustrée, 400 une légende d’or) ; on garde toujours le dernier exemplaire.`, `Extra copies can be sold from the card’s detail view (${REFUND.commune} for a classic, ${REFUND.rare} for a rare, ${REFUND.legendaire} for a legendary, 150 for a full-art legend, 400 for a golden legend); you always keep the last copy.`) },
     { name: L('Légende pleine illustration', 'Full-art legend'), text: L('Deux légendaires par faction au design spécial : l’illustration couvre toute la carte. Plus rare qu’une légendaire standard.', 'Two legendaries per faction with a special design: the art covers the whole card. Rarer than a standard legendary.') },

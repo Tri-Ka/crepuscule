@@ -18,7 +18,7 @@ import { economyCall, onServer, scheduleSync } from './account.ts';
 import type { QuestDay, QuestWeek } from './quests.ts';
 import { bumpStat } from './stats.ts';
 
-export { LOSS_GEMS, MYSTERY, PACK_PRICE, PACK_SIZE, REFUND, WIN_GEMS, type PackCard, type PackKind } from '../economy.ts';
+export { BOT_WIN_GEMS, LOSS_GEMS, MYSTERY, PACK_PRICE, PACK_SIZE, REFUND, WIN_GEMS, type PackCard, type PackKind } from '../economy.ts';
 
 const KEY = 'crepuscule.collection';
 
@@ -48,7 +48,7 @@ export const saveCollection = () => { try { localStorage.setItem(KEY, JSON.strin
 export function reloadCollection() { const s = load(); collection.gems = s.gems; collection.owned = s.owned; collection.seen = s.seen; collection.daily = s.daily; collection.quests = s.quests; collection.weekly = s.weekly; collection.pending = s.pending; }
 
 /** Recopie le porte-monnaie décidé par le serveur. */
-function applyWallet(w: unknown) {
+export function applyWallet(w: unknown) {
   const wallet = w as Wallet | undefined;
   if (!wallet || typeof wallet.gems !== 'number' || !wallet.owned) return;
   collection.gems = wallet.gems;

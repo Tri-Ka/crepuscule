@@ -118,6 +118,7 @@ function friendRoutes(friends) {
 function roomRoutes(rooms) {
     return [
         route('POST', 'room/create', 'user', rooms.create),
+        route('POST', 'room/bot', 'user', rooms.bot),
         route('POST', 'room/join', 'user', rooms.join),
         route('POST', 'room/prepare', 'user', rooms.prepare),
         route('POST', 'room/mulligan', 'user', rooms.mulligan),

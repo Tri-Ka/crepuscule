@@ -6,7 +6,8 @@ import { isPackKind, PACK_PRICE, rollPack, sellableCount, sellPrice } from '../.
 import { CARD_BY_ID } from '../../src/cards/index.ts';
 import { BOSS_CARD } from '../../src/game/campaign.ts';
 import { fail, ok } from '../domain/result.mjs';
-import { claimsFromSave, MIN_MS_BETWEEN_WINS, rewardFor } from '../domain/rewards.mjs';
+import { botWinClaim } from '../domain/bot-game.mjs';
+import { claimsFromSave, rewardFor } from '../domain/rewards.mjs';
 import { walletOf, writeWallet } from '../domain/wallet.mjs';
 
 /** @typedef {import('../domain/types.mjs').User} User */
@@ -129,14 +130,15 @@ export class EconomyService {
     // ---------- récompenses ----------
 
     /**
-     * Encaisse une récompense demandée par le jeu (victoire, campagne, défi, histoire, quête).
+     * Encaisse une quête finie, demandée par le jeu.
      *
      * @param {User} user
      * @param {object} claim
      * @returns {Promise<ServiceResult>}
      */
     async claim(user, claim) {
-        const reward = rewardFor(claim);
+        // les victoires sont payées par le serveur, qui a arbitré la partie (payBotWin, payOnlineWin) : jamais sur demande
+        const reward = claim?.kind === 'quest' ? rewardFor(claim) : null;
         if (!reward) {
             return fail('reward_invalid');
         }
@@ -146,22 +148,15 @@ export class EconomyService {
         if (reward.key && user.claims[reward.key]) {
             return fail('reward_taken');
         }
-        if (!reward.key && Date.now() - (user.lastRewardedWin ?? 0) < MIN_MS_BETWEEN_WINS) {
-            return fail('reward_too_soon');
-        }
 
         const wallet = walletOf(user);
         this.#give(wallet, reward);
 
-        if (reward.key) {
-            user.claims[reward.key] = new Date().toISOString();
-        } else {
-            user.lastRewardedWin = Date.now();
-        }
+        user.claims[reward.key] = new Date().toISOString();
 
         await this.#store(user, wallet);
         this.events.log('reward', user.pseudo, {
-            claim: reward.key ?? 'win',
+            claim: reward.key,
             ...describe(reward),
             gemsAfter: wallet.gems,
         });
@@ -180,6 +175,50 @@ export class EconomyService {
 
         this.#give(wallet, reward);
         await this.#store(user, wallet);
+    }
+
+    /**
+     * Victoire contre l'ordinateur (partie jouée sur le serveur) : récompense de 1re victoire du chapitre, du héros de
+     * campagne ou du défi, sinon les gemmes d'une victoire ordinaire (rien pour un adversaire de campagne déjà battu).
+     *
+     * @param {User} user
+     * @param {import('../domain/bot-game.mjs').BotStart} start
+     * @returns {Promise<object|null>} Ce qui a été payé (gems, card, packs) et le porte-monnaie qui en résulte.
+     */
+    async payBotWin(user, start) {
+        const claim = botWinClaim(start, this.claimsOf(user));
+        const reward = claim ? rewardFor(claim) : null;
+        if (!reward) {
+            return null;
+        }
+
+        const wallet = walletOf(user);
+        this.#give(wallet, reward);
+
+        if (reward.key) {
+            user.claims[reward.key] = new Date().toISOString();
+        }
+
+        await this.#store(user, wallet);
+        this.events.log('reward', user.pseudo, {
+            claim: reward.key ?? 'win',
+            ...describe(reward),
+            gemsAfter: wallet.gems,
+        });
+
+        return { gems: reward.gems, card: reward.card, packs: reward.packs, wallet };
+    }
+
+    /**
+     * Récompenses uniques déjà touchées par ce joueur (clé → date).
+     *
+     * @param {User} user
+     * @returns {Record<string, string>}
+     */
+    claimsOf(user) {
+        this.#ensureClaims(user);
+
+        return user.claims;
     }
 
     // ---------- comptes existants ----------

@@ -14,8 +14,10 @@ import type { Faction, Rarity } from './types.ts';
 export const PACK_PRICE = 100;
 export const PACK_SIZE = 5;
 
-/** Gemmes d'une victoire ; perdre (ou capituler) ne rapporte rien. */
+/** Gemmes d'une victoire en ligne (et 1re victoire contre un héros de campagne) ; perdre (ou capituler) ne rapporte rien. */
 export const WIN_GEMS = 50;
+/** Gemmes d'une victoire contre l'ordinateur en bataille classique (et d'un défi rejoué). */
+export const BOT_WIN_GEMS = 25;
 export const LOSS_GEMS = 0;
 
 /** Prix de revente d'un exemplaire, par rareté. */

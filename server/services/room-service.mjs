@@ -1,9 +1,15 @@
 // Parties en ligne : salons à code, main de départ, coups joués, temps par tour, émotes, fin de partie.
 // Le serveur applique chaque coup avec le moteur du jeu (il fait foi) ; les navigateurs rejouent les coups reçus.
 // Les joueurs attendent les nouveautés par « attente longue » : la requête reste ouverte jusqu'au prochain changement.
+//
+// Les parties contre l'ordinateur sont des salons comme les autres (room.bot) : le jeu envoie ses coups, le serveur
+// fait jouer l'ordinateur (bot-brain.mjs) et paie la victoire. Pas de sablier : le joueur prend son temps.
 
 import { applyAction, cloneState, isLegalAction, mulberry32, mulligan, newGame } from '../../src/engine.ts';
+import { createBotGame, imposedDeck } from '../../src/game/bot-game.ts';
+import { botMode, botStartProblem, readBotStart } from '../domain/bot-game.mjs';
 import { fail, ok } from '../domain/result.mjs';
+import { BotBrain } from './bot-brain.mjs';
 import {
     deckProblem,
     EMOTE_INTERVAL_MS,
@@ -24,6 +30,12 @@ import {
 
 /** Une attente longue répond au plus tard au bout de 20 s (le navigateur relance aussitôt). */
 const LONG_POLL_MS = 20_000;
+
+/** Une partie contre l'ordinateur finie est effacée 10 min après (le temps que le jeu lise la fin). */
+const BOT_ROOM_KEEP_MS = 10 * 60_000;
+
+/** Pseudo de l'ordinateur (le « # » est interdit dans les pseudos des joueurs). */
+const BOT_PSEUDO = '#ordinateur';
 
 export class RoomService {
     /**
@@ -46,6 +58,10 @@ export class RoomService {
 
         /** Minuteurs de fin de tour, par code de salon. @type {Map<string, NodeJS.Timeout>} */
         this.turnTimers = new Map();
+
+        /** L'ordinateur, et les salons où il est en train de jouer son tour. */
+        this.brain = new BotBrain();
+        this.botTurns = new Set();
     }
 
     // ---------- créer, rejoindre, quitter ----------
@@ -89,6 +105,55 @@ export class RoomService {
         await this.#save(room);
 
         return room;
+    }
+
+    /**
+     * Partie contre l'ordinateur (libre, campagne, histoire ou défi). Remplace la précédente si elle n'était pas finie.
+     *
+     * @param {User} user
+     * @param {{ deck?: unknown, hero?: unknown, campaign?: unknown, challenge?: unknown, opp?: unknown }} input
+     * @returns {Promise<ServiceResult>}
+     */
+    async createBot(user, input) {
+        const start = readBotStart(input);
+        const imposed = imposedDeck(start);
+        const deck = imposed?.cards ?? input.deck;
+        const hero = imposed?.hero ?? input.hero;
+
+        const problem =
+            (imposed ? null : deckProblem(deck, hero)) ?? botStartProblem(start, hero, this.economy.claimsOf(user));
+        if (problem) {
+            return fail(problem);
+        }
+
+        await this.#dropBotRoom(user);
+
+        const game = createBotGame(start, deck, hero, mulberry32((Math.random() * 2 ** 32) >>> 0));
+        const botSeat = 1 - game.me;
+        const room = {
+            code: await this.#unusedCode(),
+            bot: { start, mode: botMode(start) },
+            status: 'mulligan',
+            created: Date.now(),
+            version: 0,
+            actions: [],
+            g: game.g,
+            seats: [game.me, botSeat],
+            players: [
+                { pseudo: user.pseudo, faction: factionOf(game.deck), hero: game.hero, deck: game.deck },
+                { pseudo: BOT_PSEUDO, faction: game.oppFaction, hero: game.g.players[botSeat].hero, deck: [] },
+            ],
+            // l'ordinateur a déjà choisi sa main (createBotGame)
+            mull: game.me === 0 ? [false, true] : [true, false],
+            mullAt: Date.now(),
+            mullSeed: (Math.random() * 2 ** 32) >>> 0,
+        };
+
+        await this.#save(room);
+        user.botRoom = room.code;
+        await this.users.save(user);
+
+        return ok(stateView(room, user.pseudo, 0));
     }
 
     /**
@@ -347,6 +412,8 @@ export class RoomService {
         }
 
         record(room, seat, action);
+        // version de CE coup : contre l'ordinateur, ses coups suivants arrivent par l'attente longue
+        const version = room.version;
 
         if (room.g.winner !== null) {
             await this.#finish(room);
@@ -356,7 +423,7 @@ export class RoomService {
 
         await this.#save(room);
 
-        return ok({ ok: true, version: room.version });
+        return ok({ ok: true, version });
     }
 
     /** Le joueur abandonne : l'adversaire gagne. */
@@ -393,6 +460,11 @@ export class RoomService {
      * @returns {Promise<boolean>} true si un tour a été fini d'office.
      */
     async #settleOverdue(room) {
+        if (room.bot) {
+            this.#playBotTurn(room);
+            return false;
+        }
+
         if (room.status === 'mulligan' && Date.now() - room.mullAt > MULLIGAN_MS) {
             this.#endMulligan(room, true);
             await this.#save(room);
@@ -436,8 +508,16 @@ export class RoomService {
         await this.#save(room);
     }
 
-    /** Démarre le sablier du tour ; à l'échéance, le tour est fini d'office même si personne ne demande rien. */
+    /**
+     * Démarre le sablier du tour ; à l'échéance, le tour est fini d'office même si personne ne demande rien.
+     * Contre l'ordinateur, pas de sablier : si c'est son tour, il joue.
+     */
     #startTurnClock(room) {
+        if (room.bot) {
+            this.#playBotTurn(room);
+            return;
+        }
+
         room.turnAt = Date.now();
         clearTimeout(this.turnTimers.get(room.code));
 
@@ -452,6 +532,114 @@ export class RoomService {
         this.turnTimers.set(room.code, timer);
     }
 
+    // ---------- aides internes : l'ordinateur ----------
+
+    /**
+     * Si c'est au tour de l'ordinateur, il joue jusqu'à la fin de son tour (un coup à la fois, chacun enregistré
+     * aussitôt : le jeu du joueur les reçoit et les anime à son rythme). Un seul tour en cours par salon.
+     */
+    async #playBotTurn(room) {
+        const seat = room.seats?.[1];
+
+        if (this.botTurns.has(room.code) || !isBotTurn(room, seat)) {
+            return;
+        }
+        this.botTurns.add(room.code);
+
+        try {
+            // laisse l'appelant enregistrer le coup du joueur avant celui de l'ordinateur
+            await Promise.resolve();
+
+            while (isBotTurn(room, seat)) {
+                const action = await this.brain.nextMove(room.g);
+
+                if (!isBotTurn(room, seat) || !this.#playBotMove(room, seat, action)) {
+                    break;
+                }
+                if (room.g.winner !== null) {
+                    await this.#finish(room);
+                }
+                await this.#save(room);
+            }
+        } finally {
+            this.botTurns.delete(room.code);
+        }
+    }
+
+    /**
+     * Joue un coup de l'ordinateur ; s'il n'est pas permis (ne devrait pas arriver), il finit son tour à la place.
+     *
+     * @returns {boolean} false si même la fin du tour a échoué.
+     */
+    #playBotMove(room, seat, action) {
+        const move = isLegalAction(room.g, action) ? action : { type: 'endTurn' };
+
+        if (move.type === 'endTurn') {
+            discardForcedCards(room, seat);
+        }
+
+        try {
+            applyAction(room.g, move);
+        } catch {
+            return false;
+        }
+
+        record(room, seat, move);
+
+        return true;
+    }
+
+    /** Efface la partie contre l'ordinateur pas finie que le joueur laisse pour une nouvelle (ni gain ni perte). */
+    async #dropBotRoom(user) {
+        const previous = user.botRoom ? await this.rooms.get(user.botRoom) : null;
+
+        if (previous?.bot && previous.status !== 'done') {
+            previous.status = 'cancelled';
+            await this.#save(previous);
+            await this.rooms.delete(previous.code);
+        }
+    }
+
+    /**
+     * Fin d'une partie contre l'ordinateur : le serveur paie la victoire (il a arbitré chaque coup), applique les
+     * trophées d'une partie libre, note la partie, et efface le salon un peu plus tard.
+     */
+    async #finishBotGame(room) {
+        const [player] = room.players;
+        const user = await this.users.get(player.pseudo);
+        const won = room.g.winner === room.seats[0];
+        const result = room.g.winner === 'draw' ? 'égalité' : won ? 'victoire' : 'défaite';
+        const turns = Math.ceil(room.g.turn / 2);
+
+        if (user && won) {
+            room.reward = await this.economy.payBotWin(user, room.bot.start);
+        }
+        if (user && room.bot.mode === 'libre') {
+            const trophies = await this.ranking.applyBotGame(user, { result, turns });
+            room.trophies = trophies ? { [player.pseudo]: trophies } : null;
+        }
+
+        const opponent = room.players[1];
+        this.events.log('game', player.pseudo, {
+            // même format que les parties autrefois déclarées par le jeu (lu par le profil et les statistiques)
+            mode: 'bot',
+            code: room.code,
+            result,
+            faction: player.faction,
+            hero: player.hero,
+            oppFaction: opponent.faction,
+            oppHero: opponent.hero,
+            turns,
+            reason: room.g.endReason ?? '',
+            ...(room.bot.start.campaign ? { campaign: true } : {}),
+            ...(room.bot.start.challenge ? { challenge: room.bot.start.challenge } : {}),
+            ...(room.reward ? { gems: room.reward.gems } : {}),
+            ...(room.trophies ? { trophies: room.trophies[player.pseudo].delta } : {}),
+        });
+
+        setTimeout(() => this.rooms.delete(room.code), BOT_ROOM_KEEP_MS).unref();
+    }
+
     // ---------- aides internes : fin de partie, stockage ----------
 
     /** Fin de partie : trophées, gemmes du vainqueur, puis une ligne d'historique par joueur. */
@@ -464,6 +652,15 @@ export class RoomService {
             return;
         }
         room.logged = true;
+
+        if (room.bot) {
+            try {
+                await this.#finishBotGame(room);
+            } catch (error) {
+                console.error('fin de partie contre l’ordinateur :', error);
+            }
+            return;
+        }
 
         try {
             room.trophies = (await this.ranking.applyOnlineGame(room)) ?? room.trophies;
@@ -588,6 +785,16 @@ function startMulligan(room) {
 }
 
 /**
+ * Est-ce à l'ordinateur de jouer ?
+ *
+ * @param {Room} room
+ * @param {number} seat  Place de l'ordinateur.
+ */
+function isBotTurn(room, seat) {
+    return room.status === 'playing' && room.g.winner === null && room.g.active === seat;
+}
+
+/**
  * Ajoute un coup à l'historique du salon.
  *
  * @param {Room} room
@@ -639,6 +846,15 @@ function stateView(room, pseudo, v) {
     }
     if (v < 1 && room.start) {
         view.start = room.start;
+    }
+
+    if (room.bot) {
+        view.bot = room.bot.mode;
+        // contre l'ordinateur : la partie dès le choix de la main (plateau et héros affichés derrière le récit)
+        if (room.status === 'mulligan') {
+            view.preview = room.g;
+        }
+        view.reward = room.reward ?? null;
     }
 
     view.actions = room.actions.slice(Math.max(0, v - 1));

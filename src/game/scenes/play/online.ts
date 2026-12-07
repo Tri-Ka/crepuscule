@@ -1,41 +1,44 @@
 // Partie en ligne : arrivée dans la salle, boucle d'attente des coups adverses, envoi des miens, horloge du tour.
+// Sert aussi aux parties contre l'ordinateur d'un compte en ligne (online.bot) : le serveur le fait jouer.
 // Méthodes de PlayScene (this : la scène), recopiées sur son prototype dans Play.ts.
 
-import { applyAction, mulligan, setLogger } from '../../../engine.ts';
+import { applyAction, isDay, mulligan, setLogger } from '../../../engine.ts';
 import { L } from '../../../i18n.ts';
 import type { Action, Faction, GameState } from '../../../types.ts';
 import { sfx } from '../../audio.ts';
 import { call } from '../../account.ts';
 import { dialogue } from '../../dialogue.ts';
 import { state } from '../../state.ts';
-import { H, LAND, ms, text, W, wait } from '../../ui.ts';
-import type { PlayScene } from '../Play.ts';
+import { banner, H, LAND, ms, text, W, wait } from '../../ui.ts';
+import type { PlayScene, ServerReward } from '../Play.ts';
 import { type Side, D } from './shared.ts';
 
 export const onlineMethods = {
     /** Partie en ligne : état initial + coups déjà joués, reçus du serveur ; puis attente des coups adverses. */
     async startOnline(this: PlayScene, code: string) {
         let r = await call(`room/state?code=${code}&v=0`).catch(() => null);
+        const bot = !!r?.data?.bot;
+        let barsBuilt = false; // contre l'ordinateur : plateau déjà affiché derrière le récit d'avant-combat
         // main de départ en ligne : choix des cartes à remplacer, puis attente de l'adversaire
         if (r?.ok && r.data.status === 'mulligan') {
             if (!r.data.mullDone) {
+                // contre l'ordinateur : le récit ou l'échange d'avant-combat, puis la main
+                if (bot) {
+                    this.g = r.data.preview as GameState;
+                    this.me = r.data.seat as Side;
+                    this.oppFaction = this.g.players[1 - this.me].faction;
+                    this.buildBars();
+                    barsBuilt = true;
+                    await new Promise<void>((done) => this.playIntro(done));
+                }
                 const idx = await new Promise<number[]>((res) =>
                     this.showMulligan(() => undefined, { hand: r!.data.hand as string[], send: res }),
                 );
                 await call(`room/mulligan?code=${code}`, 'POST', { idx }).catch(() => null);
             }
-            const wt = text(
-                this,
-                W / 2,
-                H / 2,
-                L('En attente de l’adversaire…', 'Waiting for your opponent…'),
-                48,
-                '#f0c24b',
-            ).setDepth(1200);
-            this.tweens.add({ targets: wt, alpha: 0.5, duration: 700, yoyo: true, repeat: -1 });
-            while (r?.ok && r.data.status === 'mulligan' && this.scene.isActive())
-                r = await call(`room/state?code=${code}&v=0`).catch(() => null);
-            wt.destroy();
+            // contre l'ordinateur, sa main est déjà choisie : la partie commence tout de suite
+            if (bot) r = await call(`room/state?code=${code}&v=0`).catch(() => null);
+            else r = await this.waitForOpponentHand(code, r);
             if (!this.scene.isActive()) return;
         }
         if (!r?.ok || !r.data.start) {
@@ -57,7 +60,12 @@ export const onlineMethods = {
             setLogger(null);
             applyAction(this.g, a.action as Action);
         }
-        this.online = { code, seat: d.seat, version: 1 + d.actions.length, opp: opp.pseudo };
+        this.online = { code, seat: d.seat, version: 1 + d.actions.length, opp: opp.pseudo, bot };
+        this.takeServerReward(r.data);
+        if (bot) {
+            this.startedVsBot(d.actions.length > 0, barsBuilt);
+            return;
+        }
         this.syncClock(r.data.turnLeft);
         this.log = [
             L(`Partie en ligne contre ${opp.pseudo}.`, `Online game vs. ${opp.pseudo}.`),
@@ -77,10 +85,55 @@ export const onlineMethods = {
         } // court échange entre les deux héros
     },
 
+    /** En ligne : attend que l'adversaire ait choisi sa main de départ. */
+    async waitForOpponentHand(this: PlayScene, code: string, r: Awaited<ReturnType<typeof call>> | null) {
+        const wt = text(
+            this,
+            W / 2,
+            H / 2,
+            L('En attente de l’adversaire…', 'Waiting for your opponent…'),
+            48,
+            '#f0c24b',
+        ).setDepth(1200);
+        this.tweens.add({ targets: wt, alpha: 0.5, duration: 700, yoyo: true, repeat: -1 });
+        while (r?.ok && r.data.status === 'mulligan' && this.scene.isActive())
+            r = await call(`room/state?code=${code}&v=0`).catch(() => null);
+        wt.destroy();
+        return r;
+    },
+
+    /** Partie contre l'ordinateur prête (ou reprise) : même début que hors ligne. */
+    startedVsBot(this: PlayScene, resumed: boolean, barsBuilt: boolean) {
+        this.log = [this.firstLogLine()];
+        this.persist();
+        if (!barsBuilt) this.buildBars();
+        void this.refresh().then(() => {
+            banner(
+                this,
+                resumed
+                    ? `${isDay(this.g) ? L('Jour', 'Day') : L('Nuit', 'Night')} · ${L('Partie reprise', 'Game resumed')}`
+                    : L(
+                          `Jour · ${this.me === 0 ? 'Tu commences !' : "L'adversaire commence"}`,
+                          `Day · ${this.me === 0 ? 'You go first!' : 'Opponent goes first'}`,
+                      ),
+                isDay(this.g) ? 'i_jour' : 'i_nuit',
+            );
+            this.busy = false;
+            if (this.g.winner !== null) this.gameOver();
+            else void this.onlineLoop();
+        });
+    },
+
+    /** Partie arbitrée par le serveur : la récompense qu'il a payée arrive avec le dernier coup (ou l'abandon). */
+    takeServerReward(this: PlayScene, data: Record<string, unknown> | null | undefined) {
+        if (data?.reward) this.serverReward = data.reward as ServerReward;
+    },
+
     /** Attente des coups de l'adversaire en ligne (requête longue), joués avec les mêmes animations que le bot. */
     async onlineLoop(this: PlayScene) {
         const g = this.g,
             on = this.online!;
+        let lastSeat: number = g.active; // contre l'ordinateur : une pause de plus au 1er coup de son tour
         while (this.game0() === g && this.scene.isActive() && g.winner === null) {
             const r = await call(`room/state?code=${on.code}&v=${on.version}&e=${Math.max(0, this.emoteSeen)}`).catch(
                 () => null,
@@ -90,6 +143,7 @@ export const onlineMethods = {
                 await wait(this, 2000);
                 continue;
             }
+            this.takeServerReward(r.data);
             this.takeEmotes((r.data.emotes ?? []) as { seat: number; id: string; n: number }[]);
             // coup n° k de la réponse = version from + k + 1 ; déjà vu (version ≤ la mienne) : ignoré
             const acts = (r.data.actions ?? []) as { seat: number; action: Action | { type: 'concede' } }[];
@@ -118,6 +172,9 @@ export const onlineMethods = {
                             : L(`Temps écoulé pour ${on.opp}.`, `Time’s up for ${on.opp}.`),
                     );
                 while (this.busy || Date.now() < Math.max(this.cycleUntil, this.botHoldUntil)) await wait(this, 100);
+                if (on.bot) await this.botPause(a.action as Action, lastSeat !== a.seat);
+                lastSeat = a.seat;
+                if (this.game0() !== g || !this.scene.isActive()) return;
                 if (ver <= on.version) continue;
                 this.busy = true;
                 await this.perform(a.action as Action, true);
@@ -141,7 +198,7 @@ export const onlineMethods = {
     tickClock(this: PlayScene) {
         const g = this.g;
         // contre l'ordinateur : pas de chrono (personne n'attend), seulement en ligne
-        if (this.tuto || !this.online || !g || g.winner !== null || !this.avatarAt.length) {
+        if (this.tuto || !this.vsHuman() || !g || g.winner !== null || !this.avatarAt.length) {
             this.clockUi?.ring.clear();
             this.clockUi?.glass.setVisible(false);
             this.clockUi?.secs.setVisible(false);
@@ -217,6 +274,7 @@ export const onlineMethods = {
             return;
         }
         on.version = Math.max(on.version, Number(r.data.version));
+        this.takeServerReward(r.data);
         await this.perform(a, false, dragged);
         this.persist();
         this.busy = false;

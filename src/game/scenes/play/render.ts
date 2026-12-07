@@ -45,6 +45,27 @@ import {
     D,
 } from './shared.ts';
 
+/** Téléphone : au-delà de ce nombre de cartes, la main passe sur deux rangées. */
+const HAND_ROWS_FROM = 12;
+/** Téléphone, main sur deux rangées : la rangée du fond remonte un peu (les boutons sont juste au-dessus),
+ *  celle de devant descend (le bas de ses cartes passe sous l'écran ; touchée, une carte remonte en entier). */
+const HAND_BACK_RISE = 20;
+const HAND_FRONT_DROP = 95;
+
+/**
+ * Position d'une carte dans un éventail de n cartes. Main ordinaire (jusqu'à 7 cartes) : 4° et une courbure de plus
+ * par carte ; grosse main : l'éventail s'aplatit (angle et courbure bornés) pour que toutes les cartes restent à l'écran.
+ */
+function fanSlot(i: number, n: number) {
+    const spacing = n > 1 ? Math.min(LAND ? 205 : 190, (LAND ? 1100 : 760) / (n - 1)) : 0;
+    const half = (n - 1) / 2,
+        off = i - half,
+        t = half > 0 ? off / half : 0; // -1 (bord gauche) … 1 (bord droit)
+    const maxAngle = Math.min(4 * half, 16),
+        maxDrop = Math.min(7 * half * half, 70);
+    return { x: CX + off * spacing, y: Y.hand + t * t * maxDrop, angle: t * maxAngle };
+}
+
 export const renderMethods = {
     freeMem(this: PlayScene) {
         if (!LAZY_ON || !this.g || this.memDone === this.g) return;
@@ -659,11 +680,17 @@ export const renderMethods = {
         b.deckN.setText(String(n));
     },
 
-    /** Position d'une carte dans l'éventail de la main. */
+    /** Position d'une carte de ma main (voir fanSlot). */
     handSlot(this: PlayScene, i: number, n: number) {
-        const spacing = n > 1 ? Math.min(LAND ? 205 : 190, (LAND ? 1100 : 760) / (n - 1)) : 0;
-        const off = i - (n - 1) / 2;
-        return { x: CX + off * spacing, y: Y.hand + off * off * 7, angle: off * 4 };
+        // téléphone, grosse main : deux rangées ; celle du fond (premières cartes, dessous) laisse voir le haut de ses
+        // cartes (coût, nom) au-dessus de celle de devant, et chaque carte garde deux fois plus de largeur
+        if (!LAND && n > HAND_ROWS_FROM) {
+            const back = Math.ceil(n / 2),
+                inBack = i < back;
+            const slot = fanSlot(inBack ? i : i - back, inBack ? back : n - back);
+            return { ...slot, y: slot.y + (inBack ? -HAND_BACK_RISE : HAND_FRONT_DROP) };
+        }
+        return fanSlot(i, n);
     },
 
     layoutHand(this: PlayScene): Promise<void> {
@@ -758,7 +785,7 @@ export const renderMethods = {
             const target = sel
                 ? {
                       x: LAND ? slot.x : bx,
-                      y: slot.y - (LAND ? 60 : 12),
+                      y: LAND ? slot.y - 60 : Math.min(slot.y, Y.hand) - 12,
                       angle: 0,
                       scale: big,
                   } /* téléphone : reste sous la rangée de boutons (Annuler, Lancer, Fin) */
@@ -808,13 +835,17 @@ export const renderMethods = {
         const drawn = Math.max(0, n - this.oppHandShown);
         const redraw = () => {
             this.oppHand.removeAll(true);
+            // éventail serré : au-delà de 8 cartes, il garde la même largeur (les dos se chevauchent davantage)
+            const half = (n - 1) / 2,
+                step = half > 0 ? Math.min(26, 91 / half) : 0,
+                tilt = half > 0 ? Math.min(8, 28 / half) : 0;
             for (let i = 0; i < n; i++) {
-                const off = i - (n - 1) / 2;
+                const off = i - half;
                 this.oppHand.add(
                     this.add
-                        .image(off * 26, Math.abs(off) * 3, 'dos_carte')
+                        .image(off * step, Math.abs(off * step) * 0.12, 'dos_carte')
                         .setDisplaySize(62, 83)
-                        .setAngle(off * 8),
+                        .setAngle(off * tilt),
                 );
             }
         };

@@ -216,14 +216,11 @@ async function run() {
     await economy('cadeau date fausse', 'shop/daily', { day: '1999-01-01' }, ta);
     await economy('revente dernière copie', 'shop/sell', { id: 'h_milicien' }, ta);
     await economy('revente carte inconnue', 'shop/sell', { id: 'zzz' }, ta);
-    await economy('victoire', 'reward', { kind: 'win' }, ta);
-    await economy('victoire trop tôt', 'reward', { kind: 'win' }, ta);
-    await economy('campagne', 'reward', { kind: 'campaign', hero: 'o_grok' }, ta);
-    await economy('campagne 2e fois', 'reward', { kind: 'campaign', hero: 'o_grok' }, ta);
-    await economy('pack gagné', 'shop/pending', { index: 0 }, ta);
+    // les victoires sont payées par le serveur à la fin des parties qu'il arbitre (test : bot-game.mjs) : jamais sur demande
+    await economy('victoire réclamée', 'reward', { kind: 'win' }, ta);
+    await economy('campagne réclamée', 'reward', { kind: 'campaign', hero: 'o_grok' }, ta);
+    await economy('défi réclamé', 'reward', { kind: 'challenge', id: 'orcs_2' }, ta);
     await economy('pack gagné absent', 'shop/pending', { index: 5 }, ta);
-    await economy('défi', 'reward', { kind: 'challenge', id: 'orcs_2' }, ta);
-    await economy('héros inconnu', 'reward', { kind: 'campaign', hero: 'zzz' }, ta);
     await economy(
         'quête',
         'reward',
@@ -255,27 +252,14 @@ async function run() {
         keys: Object.keys(repaired).sort(),
         campaign: repaired['crepuscule.campagne'],
     });
-    // ----- événements, trophées contre l'ordinateur -----
+    // ----- événements -----
     await call('event inconnu', 'POST', 'event', { type: 'nimporte' }, ta);
+    // une partie déclarée par le jeu ne compte pas (ni trophées ni historique) : c'est le serveur qui les arbitre
     await call(
-        'event game victoire',
+        'event game refusé',
         'POST',
         'event',
         { type: 'game', result: 'victoire', faction: 'humains', hero: 'x', turns: 5 },
-        ta,
-    );
-    await call(
-        'event game trop tôt',
-        'POST',
-        'event',
-        { type: 'game', result: 'victoire', faction: 'humains', turns: 5 },
-        ta,
-    );
-    await call(
-        'event game campagne',
-        'POST',
-        'event',
-        { type: 'game', result: 'défaite', campaign: true, oppHero: 'h_x' },
         ta,
     );
     await call('event sell carte inconnue', 'POST', 'event', { type: 'sell', card: 'zzz' }, ta);

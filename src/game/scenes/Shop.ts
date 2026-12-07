@@ -6,7 +6,7 @@ import { RARITY_COLOR, RARITY_NAME, rarityLabel, editionOf } from '../../cards/r
 import type { Faction } from '../../types.ts';
 import { music, revealSound, sfx } from '../audio.ts';
 import { CardView, showPreview, tapOrHold } from '../card.ts';
-import { claimDaily, collection, dailyReady, LOSS_GEMS, msToNextDaily, MYSTERY, buyPack, openPendingPack, ownedCount, PACK_PRICE, pendingPacks, WIN_GEMS, type PackCard, type PackKind } from '../collection.ts';
+import { claimDaily, collection, dailyReady, LOSS_GEMS, msToNextDaily, MYSTERY, buyPack, openPendingPack, ownedCount, PACK_PRICE, pendingPacks, WIN_GEMS, BOT_WIN_GEMS, type PackCard, type PackKind } from '../collection.ts';
 import { FACTIONS } from '../../factions.ts';
 import { L } from '../../i18n.ts';
 import { button, clipView, cover, dragScroll, fit, FONT, H, LAND, OY, panel, roundButton, scrollBar, shake, soundButton, sparks, text, tween, W, wait, type Button, helpButton, header, HEAD_Y , optionsButtons } from '../ui.ts';
@@ -40,7 +40,7 @@ export class ShopScene extends Phaser.Scene {
     const gy = LAND ? 205 : 290 + OY * 0.3;
     this.add.image(W / 2 - 70, gy, 'gemme_verte').setDisplaySize(68, 70);
     this.gemTxt = text(this, W / 2 - 28, gy, '', 44, '#8dff7a').setOrigin(0, 0.5);
-    const rule = text(this, W / 2, gy + 60, L(`Victoire : +${WIN_GEMS} gemmes${LOSS_GEMS ? ` · défaite : +${LOSS_GEMS}` : ''} · un pack : ${PACK_PRICE} gemmes, 5 cartes dont au moins une rare`, `Victory: +${WIN_GEMS} gems${LOSS_GEMS ? ` · defeat: +${LOSS_GEMS}` : ''} · one pack: ${PACK_PRICE} gems, 5 cards including at least one Rare`), 26, '#b3ab98', { align: 'center' });
+    const rule = text(this, W / 2, gy + 60, L(`Victoire : +${BOT_WIN_GEMS} gemmes (en ligne : +${WIN_GEMS})${LOSS_GEMS ? ` · défaite : +${LOSS_GEMS}` : ''} · un pack : ${PACK_PRICE} gemmes, 5 cartes dont au moins une rare`, `Victory: +${BOT_WIN_GEMS} gems (online: +${WIN_GEMS})${LOSS_GEMS ? ` · defeat: +${LOSS_GEMS}` : ''} · one pack: ${PACK_PRICE} gems, 5 cards including at least one Rare`), 26, '#b3ab98', { align: 'center' });
     fit(rule, W - 160, 70, 26, 16);
     // packs : en paysage une seule rangée qui défile horizontalement ; en portrait une grille de 2 colonnes qui défile verticalement
     const cols = LAND ? 99 : 2, w = LAND ? 420 : 470, h = LAND ? 600 : 560, GAP = 24;

@@ -94,12 +94,14 @@ export const beatenAt = (hero: string): string | null => load(campOf(hero)).beat
 /** Récompense de la 1re victoire déjà prise ? */
 export const isRewarded = (hero: string) => !!load(campOf(hero)).rewarded[hero];
 /** Héros 1 de chaque faction toujours ouvert ; les suivants une fois le précédent battu. */
-export function isUnlocked(hero: string) {
+export const isUnlocked = (hero: string) => isUnlockedBy(hero, isBeaten);
+/** Même règle, avec « déjà battu ? » fourni par l'appelant (le serveur lit ses propres notes). */
+export function isUnlockedBy(hero: string, beaten: (hero: string) => boolean) {
   const f = foeOf(hero);
   if (!f) return false;
-  if (f.level === 3) return beatenCount(campOf(hero)) >= CAMPS[campOf(hero)].foes.length;
+  if (f.level === 3) return CAMPS[campOf(hero)].foes.every((o) => beaten(o.hero));
   if (f.level === 0) return true;
-  return isBeaten(HEROES_OF(f.faction)[f.level - 1].id);
+  return beaten(HEROES_OF(f.faction)[f.level - 1].id);
 }
 export const beatenCount = (c: CampId = 1) => CAMPS[c].foes.filter((f) => isBeaten(f.hero)).length;
 /** Scènes racontées une seule fois (« prologue », « reveal ») : vues ou pas, puis notées comme vues. */
