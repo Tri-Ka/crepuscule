@@ -7,3 +7,8 @@ data/
 *:Zone.Identifier
 .DS_Store
 lecture-histoires/
+
+# APK Android : clé de signature et son mot de passe (à garder précieusement, jamais dans git)
+android/cle/
+android/projet/
+android/*.apk

@@ -134,11 +134,28 @@ function askInstall(after: () => void) {
     }
     void ev.userChoice.then(() => after());
 }
-/** Téléphone hors appli installée : le bouton reste proposé (instructions si le navigateur ne propose plus rien). */
-const CAN_INSTALL_BY_HAND =
-    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) &&
-    !matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches &&
-    !(navigator as unknown as { standalone?: boolean }).standalone;
+/** Dans l'appli Android (APK) : noté par src/web/install.html au premier chargement. */
+function inAndroidApp(): boolean {
+    try {
+        return !!sessionStorage.getItem('crep-in-app');
+    } catch {
+        return false;
+    }
+}
+/** Ouvert depuis une icône de l'écran d'accueil (raccourci du navigateur, ou appli). */
+function fromHomeScreen(): boolean {
+    return (
+        matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ||
+        !!(navigator as unknown as { standalone?: boolean }).standalone
+    );
+}
+/**
+ * Téléphone hors appli installée : le bouton reste proposé. Sur Android, seul l'APK compte comme installé (l'ancien
+ * raccourci propose de télécharger l'appli) ; sur iPhone, le raccourci de l'écran d'accueil suffit.
+ */
+const CAN_INSTALL_BY_HAND = /Android/i.test(navigator.userAgent)
+    ? !inAndroidApp()
+    : /iPhone|iPad|iPod/i.test(navigator.userAgent) && !fromHomeScreen();
 
 export class MenuScene extends Phaser.Scene {
     constructor() {

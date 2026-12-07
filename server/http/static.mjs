@@ -13,6 +13,7 @@ const MIME_TYPES = {
     '.json': 'application/json',
     '.webp': 'image/webp',
     '.png': 'image/png',
+    '.apk': 'application/vnd.android.package-archive',
     '.jpg': 'image/jpeg',
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',

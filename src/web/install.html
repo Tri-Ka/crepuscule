@@ -1,9 +1,8 @@
 <!-- Fenêtre « Installe le jeu », sur téléphone et tablette, dès l'ouverture du site (HTML pur, insérée par build-web.mjs au début
      de <body>). Tant qu'elle est ouverte, le jeu ne démarre pas : window.crepGate = true, et le code du jeu (gardé en texte dans
      <script id="crep-game">) n'est lancé par window.crepBoot() qu'au choix « Plus tard, jouer dans le navigateur ».
-     - Android (Chrome, Samsung…) : « Installer » ouvre la fenêtre d'installation du navigateur (beforeinstallprompt, gardé dans
-       window.crepInstall par l'en-tête). Si le navigateur ne la propose pas (appli déjà installée, navigateur qui ne sait pas),
-       le bouton explique comment faire à la main par le menu du navigateur.
+     - Android : « Télécharger l'appli » télécharge l'APK (crepuscule.apk, construit par android/construire-apk.mjs), puis la
+       fenêtre explique comment l'ouvrir et l'installer. L'appli Android ouvre le site en plein écran : jamais de fenêtre dedans.
      - Après l'installation : « C'est installé, ouvre le jeu depuis son icône » (une page web ne peut pas lancer l'appli elle-même).
      - iPhone / iPad (Safari) : pas d'installation automatique, la fenêtre explique « Partager → Sur l'écran d'accueil ».
      - Jamais dans l'appli installée ; « Plus tard » la fait taire 3 jours (30 jours une fois l'appli installée). -->
@@ -47,7 +46,13 @@
   var en = document.documentElement.lang === 'en';
   var ua = navigator.userAgent;
   var mobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
-  var installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches || navigator.standalone;
+  // dans l'appli Android (APK), le site est ouvert par l'appli : document.referrer « android-app://… » au premier chargement
+  var inApp = /^android-app:/.test(document.referrer);
+  try { if (inApp) sessionStorage.setItem('crep-in-app', '1'); inApp = inApp || !!sessionStorage.getItem('crep-in-app'); } catch (e) { /* stockage refusé */ }
+  var android = /Android/i.test(ua);
+  // sur Android, seul l'APK compte comme installé : l'ancien raccourci (écran d'accueil) propose encore l'appli
+  var shortcut = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches || navigator.standalone;
+  var installed = inApp || (shortcut && !android);
   var quiet = false;
   // « Plus tard » ne vaut que pour cette visite (onglet) ; après une installation, on laisse tranquille 30 jours
   try { quiet = !!sessionStorage.getItem('crep-install-later') || Date.now() < Number(localStorage.getItem('crep-installed-until') || 0); } catch (e) { /* stockage refusé */ }
@@ -65,18 +70,24 @@
           '1. Ouvre le menu du navigateur (<b>⋮</b> en haut à droite).<br>2. Choisis <b>Installer l\'application</b> ou <b>Ajouter à l\'écran d\'accueil</b>.<br>3. Lance le jeu depuis sa nouvelle icône.',
           'Install Crépuscule', 'Your browser doesn\'t offer the install by itself. If the game is already installed, open it from its icon.',
           '1. Open the browser menu (<b>⋮</b> at the top right).<br>2. Choose <b>Install app</b> or <b>Add to Home screen</b>.<br>3. Launch the game from its new icon.'],
+    apk: ['Installe Crépuscule', 'Télécharge l\'appli Android (4 Mo) : le jeu en plein écran, avec son icône sur ton téléphone. C\'est gratuit.', '',
+          'Install Crépuscule', 'Download the Android app (4 MB): the game full screen, with its icon on your phone. It\'s free.', ''],
+    apkdone: ['Plus qu\'une étape', 'Le téléchargement a commencé.',
+          '1. Ouvre <b>crepuscule.apk</b> (dans la notification ou le dossier Téléchargements).<br>2. Si Android le demande, <b>autorise l\'installation</b> depuis ton navigateur.<br>3. Touche <b>Installer</b>, puis lance Crépuscule depuis son icône.',
+          'One more step', 'The download has started.',
+          '1. Open <b>crepuscule.apk</b> (from the notification or the Downloads folder).<br>2. If Android asks, <b>allow installing</b> from your browser.<br>3. Tap <b>Install</b>, then launch Crépuscule from its icon.'],
     wait: ['Installation…', 'Ton téléphone installe le jeu, ça prend quelques secondes.', '',
           'Installing…', 'Your phone is installing the game, it takes a few seconds.', ''],
     done: ['C\'est installé !', 'Ferme cette page et ouvre Crépuscule depuis sa nouvelle icône sur ton écran d\'accueil : le jeu s\'y lance en plein écran.', '',
           'It\'s installed!', 'Close this page and open Crépuscule from its new icon on your home screen: the game runs full screen there.', '']
   };
   var q = function (s) { return el.querySelector(s); };
-  q('.go').textContent = en ? '⬇ Install the game' : '⬇ Installer le jeu';
   function mode(m) {
     var t = T[m], o = en ? 3 : 0;
-    el.className = 'on m-' + m;
+    el.className = 'on m-' + m + (m === 'apkdone' ? ' m-manual' : '');
+    q('.go').textContent = m === 'apk' ? (en ? '⬇ Download the app' : '⬇ Télécharger l\'appli') : (en ? '⬇ Install the game' : '⬇ Installer le jeu');
     q('h2').textContent = t[o]; q('p').textContent = t[o + 1]; q('.steps').innerHTML = t[o + 2];
-    q('.later').textContent = help ? (en ? 'Close' : 'Fermer') : m === 'done' ? (en ? 'Play here anyway' : 'Jouer ici quand même') : (en ? 'Later, play in the browser' : 'Plus tard, jouer dans le navigateur');
+    q('.later').textContent = help ? (en ? 'Close' : 'Fermer') : m === 'apkdone' ? (en ? 'Play in the browser meanwhile' : 'Jouer dans le navigateur en attendant') : m === 'done' ? (en ? 'Play here anyway' : 'Jouer ici quand même') : (en ? 'Later, play in the browser' : 'Plus tard, jouer dans le navigateur');
   }
   function later(days) {
     try { localStorage.setItem('crep-installed-until', String(Date.now() + days * 864e5)); } catch (e) { /* ignoré */ }
@@ -89,7 +100,17 @@
     window.crepGate = false;
     if (window.crepBoot) window.crepBoot();
   };
+  /** Android : téléchargement de l'APK (lien direct : le navigateur l'enregistre dans Téléchargements). */
+  function downloadApk() {
+    var a = document.createElement('a');
+    a.href = 'crepuscule.apk?v=' + (window.CREP_V || '');
+    a.download = 'crepuscule.apk';
+    document.body.appendChild(a); a.click(); a.remove();
+    later(30); // le temps de l'installer : plus de fenêtre au lancement pendant 30 jours (le bouton du menu reste)
+    mode('apkdone');
+  }
   q('.go').onclick = function () {
+    if (android) { downloadApk(); return; }
     var ev = window.crepInstall;
     // la fenêtre du navigateur ne s'ouvre qu'une fois par événement : après un refus, instructions à la main
     window.crepInstall = null; dispatchEvent(new Event('crep-install'));
@@ -110,11 +131,12 @@
   // bouton « Installer » du menu : fenêtre du navigateur si elle est encore disponible, sinon les instructions
   window.crepInstallHelp = function () {
     help = true;
+    if (android) { mode('apk'); return; }
     var ev = window.crepInstall;
     if (ev && !ios) { mode('ask'); q('.go').onclick(); }
     else mode(ios ? 'ios' : 'manual');
   };
   if (!window.crepGate) return;
-  mode(ios ? 'ios' : 'ask');
+  mode(ios ? 'ios' : android ? 'apk' : 'ask');
 })();
 </script>

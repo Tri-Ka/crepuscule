@@ -67,6 +67,24 @@ mkdirSync('dist', { recursive: true });
 const VERSION = Date.now().toString(36);
 writeFileSync('dist/version.txt', VERSION);
 
+// APK Android (android/construire-apk.mjs) : Android ne l'ouvre en plein écran, sans barre d'adresse, que si le site
+// déclare l'empreinte de sa clé de signature (empreinte publique : rien de secret ici)
+const APK_PACKAGE = 'net.alwaysdata.crepuscule';
+const APK_KEY_SHA256 =
+    '76:31:FF:9D:A4:A3:B7:EA:23:88:00:95:E1:36:F9:33:B2:C5:FA:C1:C7:ED:7A:9A:15:A1:F1:2F:82:21:F2:BD';
+mkdirSync('dist/.well-known', { recursive: true });
+// l'APK lui-même, proposé au téléchargement par le bouton « Installer » sur Android (src/web/install.html)
+if (existsSync('android/crepuscule.apk')) copyFileSync('android/crepuscule.apk', 'dist/crepuscule.apk');
+writeFileSync(
+    'dist/.well-known/assetlinks.json',
+    JSON.stringify([
+        {
+            relation: ['delegate_permission/common.handle_all_urls'],
+            target: { namespace: 'android_app', package_name: APK_PACKAGE, sha256_cert_fingerprints: [APK_KEY_SHA256] },
+        },
+    ]),
+);
+
 // polices des factions (art/fonts/<nom>.woff2 : Cinzel, Metal Mania, Creepster, Uncial Antiqua…)
 const FACTION_FONTS = [
     ['Cinzel', 'cinzel', 700],
