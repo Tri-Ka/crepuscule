@@ -20,10 +20,18 @@ export function createServices(repos) {
   const ranking = createRankingService({ repos });
   const event = createEventService({ repos, ranking });
   let friend;
-  const room = createRoomService({ repos, ranking, prepareInvite: (...args) => friend.prepare(...args) });
+  const room = createRoomService({
+    repos,
+    ranking,
+    prepareInvite: (...args) => friend.prepare(...args),
+  });
   friend = createFriendService({ repos, rooms: room });
   return {
-    save, profile, ranking, event, room,
+    save,
+    profile,
+    ranking,
+    event,
+    room,
     auth,
     admin: createAdminService({ repos, profile, save, auth }),
     friend,

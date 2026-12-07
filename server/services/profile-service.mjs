@@ -1,33 +1,82 @@
+// Lecture des profils publics et des fiches d'administration.
 import { COLL, HIST, STATS, CAMPAGNE, CAMPAGNE2, VITRINE, TITRE, DEFIS, HISTOIRES } from '../domain/save-keys.mjs';
 
+/**
+ * Crée le service des profils.
+ * @param {object} deps Dépôts et service de sauvegarde.
+ * @returns {object} Méthodes de lecture des profils.
+ */
 export function createProfileService({ repos, save }) {
-  async function summary(u) {
-    const coll = await save.parse(u.save?.[COLL], null), hist = await save.parse(u.save?.[HIST], []);
-    const owned = coll?.owned ?? {};
+  async function summary(user) {
+    const collection = await save.parse(user.save?.[COLL], null);
+    const history = await save.parse(user.save?.[HIST], []);
+    const owned = collection?.owned ?? {};
     return {
-      pseudo: u.pseudo, role: u.role ?? 'joueur', banned: u.banned ?? null, created: u.created, lastSeen: u.lastSeen ?? null,
-      lastIp: u.lastIp ?? null, savedAt: u.savedAt ?? null, sessions: (u.tokens ?? []).length, secret: !!u.secretQ, email: u.email ?? null, emailOk: !!u.emailOk, trophies: u.trophies ?? 0,
-      gems: coll?.gems ?? null, cards: Object.values(owned).reduce((a, n) => a + (Number(n) || 0), 0), distinct: Object.values(owned).filter((n) => n > 0).length,
-      games: Array.isArray(hist) ? hist.length : 0, wins: Array.isArray(hist) ? hist.filter((h) => h.result === 'victoire').length : 0,
+      pseudo: user.pseudo,
+      role: user.role ?? 'joueur',
+      banned: user.banned ?? null,
+      created: user.created,
+      lastSeen: user.lastSeen ?? null,
+      lastIp: user.lastIp ?? null,
+      savedAt: user.savedAt ?? null,
+      sessions: (user.tokens ?? []).length,
+      secret: !!user.secretQ,
+      email: user.email ?? null,
+      emailOk: !!user.emailOk,
+      trophies: user.trophies ?? 0,
+      gems: collection?.gems ?? null,
+      cards: Object.values(owned).reduce((total, count) => total + (Number(count) || 0), 0),
+      distinct: Object.values(owned).filter((count) => count > 0).length,
+      games: Array.isArray(history) ? history.length : 0,
+      wins: Array.isArray(history) ? history.filter((entry) => entry.result === 'victoire').length : 0,
     };
   }
-  async function detail(u) {
+
+  async function detail(user) {
     const decks = {};
-    for (const [k, v] of Object.entries(u.save ?? {})) if (k.startsWith('duel-deck-')) decks[k.slice(10)] = await save.parse(v, []);
-    return { ...await summary(u), owned: (await save.parse(u.save?.[COLL], null))?.owned ?? {}, decks,
-      tokens: (u.tokens ?? []).map((t) => ({ at: t.at })), history: await save.parse(u.save?.[HIST], []) };
+    for (const [key, value] of Object.entries(user.save ?? {})) {
+      if (key.startsWith('duel-deck-')) {
+        decks[key.slice(10)] = await save.parse(value, []);
+      }
+    }
+    return {
+      ...await summary(user),
+      owned: (await save.parse(user.save?.[COLL], null))?.owned ?? {},
+      decks,
+      tokens: (user.tokens ?? []).map((token) => ({ at: token.at })),
+      history: await save.parse(user.save?.[HIST], []),
+    };
   }
+
   async function publicProfile(pseudo) {
-    const who = await repos.users.get(String(pseudo ?? ''));
-    if (!who || who.banned) return null;
-    const sv = who.save ?? {}, st = await save.parse(sv[STATS], null);
-    if (st) delete st.seen;
-    const beaten = { ...((await save.parse(sv[CAMPAGNE], {}))?.beaten ?? {}), ...((await save.parse(sv[CAMPAGNE2], {}))?.beaten ?? {}) };
-    return { pseudo: who.pseudo, trophies: who.trophies ?? 0, created: who.created ?? null, friends: (who.friends ?? []).length,
-      stats: st, journal: await repos.events.playerGameStats(who.pseudo), history: await save.parse(sv[HIST], []), beaten, owned: (await save.parse(sv[COLL], null))?.owned ?? {},
-      showcase: typeof sv[VITRINE] === 'string' ? sv[VITRINE].slice(0, 80) : null,
-      title: typeof sv[TITRE] === 'string' ? sv[TITRE].slice(0, 40) : null,
-      challenges: (await save.parse(sv[DEFIS], {}))?.won ?? {}, stories: (await save.parse(sv[HISTOIRES], {})) ?? {} };
+    const user = await repos.users.get(String(pseudo ?? ''));
+    if (!user || user.banned) {
+      return null;
+    }
+    const data = user.save ?? {};
+    const stats = await save.parse(data[STATS], null);
+    if (stats) {
+      delete stats.seen;
+    }
+    const beaten = {
+      ...((await save.parse(data[CAMPAGNE], {}))?.beaten ?? {}),
+      ...((await save.parse(data[CAMPAGNE2], {}))?.beaten ?? {}),
+    };
+    return {
+      pseudo: user.pseudo,
+      trophies: user.trophies ?? 0,
+      created: user.created ?? null,
+      friends: (user.friends ?? []).length,
+      stats,
+      journal: await repos.events.playerGameStats(user.pseudo),
+      history: await save.parse(data[HIST], []),
+      beaten,
+      owned: (await save.parse(data[COLL], null))?.owned ?? {},
+      showcase: typeof data[VITRINE] === 'string' ? data[VITRINE].slice(0, 80) : null,
+      title: typeof data[TITRE] === 'string' ? data[TITRE].slice(0, 40) : null,
+      challenges: (await save.parse(data[DEFIS], {}))?.won ?? {},
+      stories: (await save.parse(data[HISTOIRES], {})) ?? {},
+    };
   }
   return { summary, detail, publicProfile };
 }

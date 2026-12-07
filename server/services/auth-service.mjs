@@ -129,54 +129,63 @@ export function createAuthService({ repos }) {
     u.lastSeen = new Date().toISOString();
     u.lastIp = ip;
   }
+  async function createAccount(pseudo, email, password) {
+    if (!PSEUDO_RE.test(pseudo)) {
+      return { error: 'pseudo_invalid' };
+    }
+    const normalizedEmail = await normEmail(email);
+    if (!normalizedEmail) {
+      return { error: 'email_invalid' };
+    }
+    if (!await validPassword(password)) {
+      return { error: 'password_invalid_field' };
+    }
+    if (await repos.users.get(pseudo)) {
+      return { error: 'pseudo_taken' };
+    }
+    if (await repos.users.getByEmail(normalizedEmail)) {
+      return { error: 'email_taken' };
+    }
+    const user = { pseudo, email: normalizedEmail, emailOk: false };
+    await setPassword(user, password);
+    Object.assign(user, { created: new Date().toISOString(), tokens: [], save: null });
+    const code = await newMailCode(user, 'verify');
+    return { user, code };
+  }
+
+  async function findLoginAccount(pseudo, password, ip, device) {
+    const user = await userByLogin(pseudo);
+    if (!user || !await checkPassword(user, password)) {
+      if (user) {
+        await repos.events.log('login_fail', user.pseudo, { ip, device });
+      }
+      return { error: 'login' };
+    }
+    return { user };
+  }
+
   async function authenticate(route, { pseudo = '', mdp = '', email = '' }, context) {
     const { ip, device, mail } = context;
-    const p = String(pseudo).trim();
-    const m = String(mdp);
-    let u;
-    let code = null;
-    if (route === 'register') {
-      if (!PSEUDO_RE.test(p)) {
-        return { error: 'pseudo_invalid' };
-      }
-      const e = await normEmail(email);
-      if (!e) {
-        return { error: 'email_invalid' };
-      }
-      if (!await validPassword(m)) {
-        return { error: 'password_invalid_field' };
-      }
-      if (await repos.users.get(p)) {
-        return { error: 'pseudo_taken' };
-      }
-      if (await repos.users.getByEmail(e)) {
-        return { error: 'email_taken' };
-      }
-      u = { pseudo: p, email: e, emailOk: false };
-      await setPassword(u, m);
-      Object.assign(u, { created: new Date().toISOString(), tokens: [], save: null });
-      code = await newMailCode(u, 'verify');
-    } else {
-      u = await userByLogin(pseudo);
-      if (!u || !await checkPassword(u, m)) {
-        if (u) {
-          await repos.events.log('login_fail', u.pseudo, { ip, device });
-        }
-        return { error: 'login' };
-      }
+    const password = String(mdp);
+    const account = route === 'register'
+      ? await createAccount(String(pseudo).trim(), email, password)
+      : await findLoginAccount(pseudo, password, ip, device);
+    if (account.error) {
+      return account;
     }
-    if (u.banned) {
-      await repos.events.log('login_fail', u.pseudo, { ip, device, banned: true });
+    const { user, code } = account;
+    if (user.banned) {
+      await repos.events.log('login_fail', user.pseudo, { ip, device, banned: true });
       return { error: 'banned' };
     }
-    const secret = await newToken(u);
-    await touch(u, ip);
-    await repos.users.save(u);
-    await repos.events.log(route, u.pseudo, { ip, device });
+    const secret = await newToken(user);
+    await touch(user, ip);
+    await repos.users.save(user);
+    await repos.events.log(route, user.pseudo, { ip, device });
     if (code) {
-      await mailCode(u, 'verify', u.email, code, mail);
+      await mailCode(user, 'verify', user.email, code, mail);
     }
-    return { data: await sessionPayload(u, secret) };
+    return { data: await sessionPayload(user, secret) };
   }
   const register = async (body, context) => authenticate('register', body, context);
   const login = async (body, context) => authenticate('login', body, context);

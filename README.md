@@ -83,6 +83,7 @@ Elles apparaissent à droite de la source, sans déclencher leur effet d'entrée
 - Serveur `server/index.mjs` (Node 18+, aucune dépendance) : sert `dist/` et gère les comptes (inscription / connexion
   pseudo + mot de passe, sauvegarde). Un fichier JSON par compte dans `data/users/` (sel + hash scrypt, sessions, sauvegarde) ;
   10 essais de connexion par minute et par adresse. `BASE_PATH` si le site est servi sous un chemin.
+  Architecture, ajout de routes et contrat de stockage : [server/ARCHITECTURE.md](server/ARCHITECTURE.md).
 - Client `src/game/account.ts` : formulaire au lancement, la sauvegarde (gemmes, collection, decks, héros, son) suit le compte ;
   sans serveur (artifact claude.ai), tout reste local.
 - Hébergement : alwaysdata, compte « crepuscule », site Node.js (`node server/index.mjs`, dossier `~/crepuscule`).
@@ -93,7 +94,7 @@ Elles apparaissent à droite de la source, sans déclencher leur effet d'entrée
   joueurs (recherche, tri), fiche joueur (connexions, parties, boutique, collection, actions admin) et journal filtrable.
   Actions : nommer admin, suspendre / réactiver, fermer les sessions, nouveau mot de passe, changer les gemmes, supprimer.
   Premier admin : `node server/role.mjs <pseudo> admin` sur le serveur (dans `~/crepuscule`). Code : `src/admin/`, routes `/api/admin/*`.
-- Journal : `data/logs/AAAA-MM.jsonl` (`server/journal.mjs`), une ligne par connexion, partie, pack, revente ou action admin.
+- Journal : `data/logs/AAAA-MM.jsonl` (`server/repositories/json/event-repo.mjs`), une ligne par connexion, partie, pack, revente ou action admin.
   La boutique et les parties contre l'ordinateur sont déclarées par le jeu (`report()` dans `account.ts`) : ça trace, ça ne vérifie pas.
 
 ## Où modifier quoi

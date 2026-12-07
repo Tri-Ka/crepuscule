@@ -47,17 +47,25 @@ export function createFriendService({ repos, rooms }) {
   function purge() {
     const now = Date.now();
     for (const [pseudo, entry] of presence) {
-      if (now - entry.at >= ONLINE_MS) presence.delete(pseudo);
+      if (now - entry.at >= ONLINE_MS) {
+        presence.delete(pseudo);
+      }
     }
     for (const [pseudo, entries] of invites) {
       const active = entries.filter((entry) => now - entry.at < INVITE_MS);
-      if (active.length) invites.set(pseudo, active);
-      else invites.delete(pseudo);
+      if (active.length) {
+        invites.set(pseudo, active);
+      } else {
+        invites.delete(pseudo);
+      }
     }
     for (const [pseudo, entries] of codeTries) {
       const active = entries.filter((at) => now - at < TRIES_MS);
-      if (active.length) codeTries.set(pseudo, active);
-      else codeTries.delete(pseudo);
+      if (active.length) {
+        codeTries.set(pseudo, active);
+      } else {
+        codeTries.delete(pseudo);
+      }
     }
   }
   setInterval(purge, INVITE_MS).unref();
@@ -103,14 +111,18 @@ export function createFriendService({ repos, rooms }) {
   async function findCodeOwner(user, code) {
     const now = Date.now();
     const tries = (codeTries.get(user.pseudo) ?? []).filter((at) => now - at < TRIES_MS);
-    if (tries.length >= 20) return { error: 'tries' };
+    if (tries.length >= 20) {
+      return { error: 'tries' };
+    }
     const normalized = normCode(code);
     const owner = normalized ? await repos.users.getByFriendCode(normalized) : undefined;
     if (!owner) {
       codeTries.set(user.pseudo, [...tries, now]);
       return { error: 'code' };
     }
-    if (owner === user.pseudo) return { error: 'own_code' };
+    if (owner === user.pseudo) {
+      return { error: 'own_code' };
+    }
     return { pseudo: owner };
   }
 
@@ -124,12 +136,16 @@ export function createFriendService({ repos, rooms }) {
       return { ok: true, state: 'ami', pseudo: target.pseudo };
     }
     if (action === 'accept' || (user.friendIn ?? []).includes(target.pseudo)) {
-      if (!(user.friendIn ?? []).includes(target.pseudo)) return { error: 'no_request' };
+      if (!(user.friendIn ?? []).includes(target.pseudo)) {
+        return { error: 'no_request' };
+      }
       link(user, target);
       await savePair(user, target);
       return { ok: true, state: 'ami', pseudo: target.pseudo };
     }
-    if ((target.friendIn ?? []).length >= 50) return { error: 'too_many_requests' };
+    if ((target.friendIn ?? []).length >= 50) {
+      return { error: 'too_many_requests' };
+    }
     target.friendIn = add(target.friendIn, user.pseudo);
     user.friendOut = add(user.friendOut, target.pseudo);
     await savePair(user, target);
@@ -140,7 +156,9 @@ export function createFriendService({ repos, rooms }) {
     let name = String(pseudo).trim();
     if (action === 'add') {
       const result = await findCodeOwner(user, code);
-      if (result.error) return result;
+      if (result.error) {
+        return result;
+      }
       name = result.pseudo;
     }
     const target = PSEUDO_RE.test(name) ? await repos.users.get(name) : null;
@@ -151,8 +169,12 @@ export function createFriendService({ repos, rooms }) {
       await repos.users.save(user);
       return { ok: true };
     }
-    if (!target || target.pseudo === user.pseudo) return { error: 'pseudo' };
-    if (action === 'add' || action === 'accept') return addFriend(user, target, action);
+    if (!target || target.pseudo === user.pseudo) {
+      return { error: 'pseudo' };
+    }
+    if (action === 'add' || action === 'accept') {
+      return addFriend(user, target, action);
+    }
     if (action === 'refuse' || action === 'remove') {
       unlink(user, target);
       await savePair(user, target);
@@ -163,12 +185,20 @@ export function createFriendService({ repos, rooms }) {
 
   async function invite(user, { pseudo = '', deck, hero }) {
     const name = String(pseudo).trim();
-    if (!(user.friends ?? []).includes(name)) return { error: 'not_friend' };
+    if (!(user.friends ?? []).includes(name)) {
+      return { error: 'not_friend' };
+    }
     const entry = presence.get(name);
-    if (!entry || Date.now() - entry.at >= ONLINE_MS) return { error: 'offline', pseudo: name };
-    if (entry.where === 'game') return { error: 'in_game', pseudo: name };
+    if (!entry || Date.now() - entry.at >= ONLINE_MS) {
+      return { error: 'offline', pseudo: name };
+    }
+    if (entry.where === 'game') {
+      return { error: 'in_game', pseudo: name };
+    }
     const error = await rooms.checkDeck(deck, hero);
-    if (error) return { error };
+    if (error) {
+      return { error };
+    }
     const room = await rooms.makeRoom(user, deck, hero);
     invites.set(name, [
       ...(invites.get(name) ?? []).filter((item) => item.from !== user.pseudo),
@@ -193,7 +223,9 @@ export function createFriendService({ repos, rooms }) {
 
   async function prepare(pseudo, code) {
     const invite = (invites.get(pseudo) ?? []).find((item) => item.code === code);
-    if (!invite) return false;
+    if (!invite) {
+      return false;
+    }
     invite.at = Date.now();
     return true;
   }

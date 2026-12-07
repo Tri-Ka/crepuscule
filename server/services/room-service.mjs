@@ -91,7 +91,9 @@ export function createRoomService({ repos, ranking, prepareInvite }) {
   }
 
   async function endMulligan(room, force = false) {
-    if (room.status !== 'mulligan' || (!force && !(room.mull[0] && room.mull[1]))) return;
+    if (room.status !== 'mulligan' || (!force && !(room.mull[0] && room.mull[1]))) {
+      return;
+    }
     room.start = cloneState(room.g);
     room.status = 'playing';
     room.version = 1;
@@ -100,7 +102,9 @@ export function createRoomService({ repos, ranking, prepareInvite }) {
 
   async function logRoomEnd(room) {
     clearTurnClock(room);
-    if (!room.g || room.logged) return;
+    if (!room.g || room.logged) {
+      return;
+    }
     room.logged = true;
     try {
       await ranking.applyTrophies(room);
@@ -111,7 +115,12 @@ export function createRoomService({ repos, ranking, prepareInvite }) {
     for (const [index, player] of room.players.entries()) {
       const seat = room.seats[index];
       const opponent = room.players[1 - index];
-      const result = winner === 'draw' ? 'égalité' : winner === seat ? 'victoire' : 'défaite';
+      let result = 'défaite';
+      if (winner === 'draw') {
+        result = 'égalité';
+      } else if (winner === seat) {
+        result = 'victoire';
+      }
       await repos.events.log('game', player.pseudo, {
         mode: 'en ligne', code: room.code, result, faction: player.faction, hero: player.hero,
         opp: opponent.pseudo, oppFaction: opponent.faction, oppHero: opponent.hero,
