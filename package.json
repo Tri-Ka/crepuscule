@@ -11,12 +11,15 @@
     "build:web": "node build-web.mjs",
     "play": "npm run build:web && node serve.mjs",
     "serve": "node serve.mjs",
-    "format:server": "prettier --write \"server/**/*.mjs\""
+    "format:server": "prettier --write \"server/**/*.mjs\"",
+    "typecheck": "tsc -p ."
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
     "prettier": "^3.10.2",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2"
   },
   "dependencies": {
     "phaser": "^4.2.1"
