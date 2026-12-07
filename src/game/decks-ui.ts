@@ -3,7 +3,18 @@
 
 import { CONFIG } from '../config.ts';
 import { L, P } from '../i18n.ts';
-import { addDeck, DECK_NAME_MAX, deleteDeck, deckPlayable, FR, loadBook, MAX_DECKS, renameDeck, selectDeck, state } from './state.ts';
+import {
+    addDeck,
+    DECK_NAME_MAX,
+    deleteDeck,
+    deckPlayable,
+    FR,
+    loadBook,
+    MAX_DECKS,
+    renameDeck,
+    selectDeck,
+    state,
+} from './state.ts';
 import { shield } from './ui-dom.ts';
 
 const CSS = `
@@ -45,24 +56,34 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 /** Ouvre la liste des decks de la faction choisie. `onChange` est appelé à la fermeture si le deck courant ou un nom a changé. */
 export function openDecks(onChange: () => void) {
-  if (document.getElementById('decks')) return;
-  const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'decks'; wrap.className = 'cm';
-  document.body.appendChild(wrap);
-  shield(wrap);
-  let changed = false, editing = -1, sure = false;
+    if (document.getElementById('decks')) return;
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.appendChild(css);
+    const wrap = document.createElement('div');
+    wrap.id = 'decks';
+    wrap.className = 'cm';
+    document.body.appendChild(wrap);
+    shield(wrap);
+    let changed = false,
+        editing = -1,
+        sure = false;
 
-  const draw = () => {
-    const b = loadBook(state.faction);
-    const rows = b.list.map((d, i) => {
-      const n = d.cards.length, ok = deckPlayable(state.faction, d.cards);
-      const name = i === editing
-        ? `<input maxlength="${DECK_NAME_MAX}" value="${esc(d.name)}" aria-label="${L('Nom du deck', 'Deck name')}">`
-        : `<span class="name">${esc(d.name)}</span>`;
-      return `<div class="row${i === b.cur ? ' cur' : ''}" data-i="${i}" role="button">${name}<span class="n${ok ? ' ok' : ''}"${n > CONFIG.DECK_SIZE ? ' style="color:#ff4a3a"' : ''}>${n}/${CONFIG.DECK_SIZE}</span></div>`;
-    }).join('');
-    const full = b.list.length >= MAX_DECKS;
-    wrap.innerHTML = `<div class="box"><h2>${L(`Mes decks · ${esc(FR[state.faction])}`, `My ${esc(FR[state.faction])} decks`)}</h2><button class="x" aria-label="${L('Fermer', 'Close')}"></button>
+    const draw = () => {
+        const b = loadBook(state.faction);
+        const rows = b.list
+            .map((d, i) => {
+                const n = d.cards.length,
+                    ok = deckPlayable(state.faction, d.cards);
+                const name =
+                    i === editing
+                        ? `<input maxlength="${DECK_NAME_MAX}" value="${esc(d.name)}" aria-label="${L('Nom du deck', 'Deck name')}">`
+                        : `<span class="name">${esc(d.name)}</span>`;
+                return `<div class="row${i === b.cur ? ' cur' : ''}" data-i="${i}" role="button">${name}<span class="n${ok ? ' ok' : ''}"${n > CONFIG.DECK_SIZE ? ' style="color:#ff4a3a"' : ''}>${n}/${CONFIG.DECK_SIZE}</span></div>`;
+            })
+            .join('');
+        const full = b.list.length >= MAX_DECKS;
+        wrap.innerHTML = `<div class="box"><h2>${L(`Mes decks · ${esc(FR[state.faction])}`, `My ${esc(FR[state.faction])} decks`)}</h2><button class="x" aria-label="${L('Fermer', 'Close')}"></button>
       <div class="list">${rows}</div>
       <div class="acts">
         <button data-a="new" ${full ? 'disabled' : ''}>${L('+ Nouveau', '+ New')}</button>
@@ -71,40 +92,91 @@ export function openDecks(onChange: () => void) {
         <button data-a="del" class="danger${sure ? ' sure' : ''}" ${b.list.length <= 1 ? 'disabled' : ''}>${sure ? L('Confirmer ?', 'Sure?') : L('Supprimer', 'Delete')}</button>
         <button data-a="ok" class="main">${L('Utiliser ce deck', 'Use this deck')}</button>
       </div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
-    if (full) wrap.querySelector('.acts')!.insertAdjacentHTML('beforebegin', `<div class="lim">${L(`${MAX_DECKS} decks au plus par faction.`, `Up to ${MAX_DECKS} decks per faction.`)}</div>`);
-    const input = wrap.querySelector('input');
-    if (input) {
-      input.focus(); input.select();
-      const done = (save: boolean) => { if (editing < 0) return; if (save) { renameDeck(editing, input.value); changed = true; } editing = -1; draw(); };
-      input.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); });
-      input.addEventListener('blur', () => done(true));
-    }
-  };
+        if (full)
+            wrap.querySelector('.acts')!.insertAdjacentHTML(
+                'beforebegin',
+                `<div class="lim">${L(`${MAX_DECKS} decks au plus par faction.`, `Up to ${MAX_DECKS} decks per faction.`)}</div>`,
+            );
+        const input = wrap.querySelector('input');
+        if (input) {
+            input.focus();
+            input.select();
+            const done = (save: boolean) => {
+                if (editing < 0) return;
+                if (save) {
+                    renameDeck(editing, input.value);
+                    changed = true;
+                }
+                editing = -1;
+                draw();
+            };
+            input.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter') done(true);
+                if (e.key === 'Escape') done(false);
+            });
+            input.addEventListener('blur', () => done(true));
+        }
+    };
 
-  const close = () => { wrap.remove(); css.remove(); window.removeEventListener('keydown', onKey); if (changed) onChange(); };
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && editing < 0) close(); };
-  window.addEventListener('keydown', onKey);
+    const close = () => {
+        wrap.remove();
+        css.remove();
+        window.removeEventListener('keydown', onKey);
+        if (changed) onChange();
+    };
+    const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape' && editing < 0) close();
+    };
+    window.addEventListener('keydown', onKey);
 
-  wrap.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    if (t === wrap || t.closest('.x, [data-a=close2]')) { close(); return; }
-    if (t.closest('input')) return;
-    const a = (t.closest('[data-a]') as HTMLElement | null)?.dataset.a;
-    const b = loadBook(state.faction);
-    if (a !== 'del') sure = false;
-    if (a === 'new') { if (addDeck(false)) { changed = true; editing = loadBook(state.faction).cur; } }
-    else if (a === 'copy') { if (addDeck(true)) { changed = true; editing = loadBook(state.faction).cur; } }
-    else if (a === 'rename') editing = b.cur;
-    else if (a === 'del') { if (sure) { deleteDeck(b.cur); changed = true; sure = false; } else sure = true; }
-    else if (a === 'ok') { close(); return; }
-    else {
-      const row = t.closest('.row') as HTMLElement | null;
-      if (row) { const i = Number(row.dataset.i); if (i !== b.cur) { selectDeck(i); changed = true; } }
-    }
+    wrap.addEventListener('click', (e) => {
+        const t = e.target as HTMLElement;
+        if (t === wrap || t.closest('.x, [data-a=close2]')) {
+            close();
+            return;
+        }
+        if (t.closest('input')) return;
+        const a = (t.closest('[data-a]') as HTMLElement | null)?.dataset.a;
+        const b = loadBook(state.faction);
+        if (a !== 'del') sure = false;
+        if (a === 'new') {
+            if (addDeck(false)) {
+                changed = true;
+                editing = loadBook(state.faction).cur;
+            }
+        } else if (a === 'copy') {
+            if (addDeck(true)) {
+                changed = true;
+                editing = loadBook(state.faction).cur;
+            }
+        } else if (a === 'rename') editing = b.cur;
+        else if (a === 'del') {
+            if (sure) {
+                deleteDeck(b.cur);
+                changed = true;
+                sure = false;
+            } else sure = true;
+        } else if (a === 'ok') {
+            close();
+            return;
+        } else {
+            const row = t.closest('.row') as HTMLElement | null;
+            if (row) {
+                const i = Number(row.dataset.i);
+                if (i !== b.cur) {
+                    selectDeck(i);
+                    changed = true;
+                }
+            }
+        }
+        draw();
+    });
     draw();
-  });
-  draw();
 }
 
 /** Libellé court du nombre de decks (pour l'écran de deck). */
-export const decksCount = () => { const n = loadBook(state.faction).list.length; return `${n} ${P(n, 'deck', 'decks', 'deck', 'decks')}`; };
+export const decksCount = () => {
+    const n = loadBook(state.faction).list.length;
+    return `${n} ${P(n, 'deck', 'decks', 'deck', 'decks')}`;
+};

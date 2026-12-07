@@ -10,10 +10,14 @@ import { FULL_ART } from './src/cards/legendes.ts';
 const DIRS = fs.readdirSync('art').filter((d) => fs.statSync(`art/${d}`).isDirectory());
 let n = 0;
 for (const c of ALL_CARDS) {
-  if (FULL_ART.has(c.id)) continue;
-  const src = DIRS.map((d) => `art/${d}/${c.id}.png`).find((p) => fs.existsSync(p));
-  if (!src) continue;
-  await sharp(src).resize(640, 640, { fit: 'inside', kernel: 'lanczos3' }).sharpen({ sigma: 0.7 }).webp({ quality: 84 }).toFile(`art/web/${c.id}.webp`);
-  n++;
+    if (FULL_ART.has(c.id)) continue;
+    const src = DIRS.map((d) => `art/${d}/${c.id}.png`).find((p) => fs.existsSync(p));
+    if (!src) continue;
+    await sharp(src)
+        .resize(640, 640, { fit: 'inside', kernel: 'lanczos3' })
+        .sharpen({ sigma: 0.7 })
+        .webp({ quality: 84 })
+        .toFile(`art/web/${c.id}.webp`);
+    n++;
 }
 console.log(`${n} illustrations agrandies`);

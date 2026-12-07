@@ -6,17 +6,22 @@
 // Usage : L('Jouer', 'Play') — le texte français et sa traduction côte à côte dans le code.
 
 export type Lang = 'fr' | 'en';
-export const LANGS: { id: Lang; name: string }[] = [{ id: 'fr', name: 'Français' }, { id: 'en', name: 'English' }];
+export const LANGS: { id: Lang; name: string }[] = [
+    { id: 'fr', name: 'Français' },
+    { id: 'en', name: 'English' },
+];
 
 const KEY = 'crep-lang';
 
 function detect(): Lang {
-  try {
-    const saved = localStorage.getItem(KEY);
-    if (saved === 'fr' || saved === 'en') return saved;
-    if (typeof navigator !== 'undefined') return /^fr\b/i.test(navigator.language ?? '') ? 'fr' : 'en';
-  } catch { /* Node ou stockage bloqué */ }
-  return 'fr';
+    try {
+        const saved = localStorage.getItem(KEY);
+        if (saved === 'fr' || saved === 'en') return saved;
+        if (typeof navigator !== 'undefined') return /^fr\b/i.test(navigator.language ?? '') ? 'fr' : 'en';
+    } catch {
+        /* Node ou stockage bloqué */
+    }
+    return 'fr';
 }
 
 export const LANG: Lang = typeof window === 'undefined' ? 'fr' : detect();
@@ -27,11 +32,15 @@ export const L = <T>(fr: T, en: T): T => (EN ? en : fr);
 
 /** Pluriel simple : `${n} ${P(n, 'carte', 'cartes', 'card', 'cards')}`. */
 export const P = (n: number, fr1: string, frN: string, en1: string, enN: string) =>
-  EN ? (n === 1 ? en1 : enN) : (n > 1 ? frN : fr1);
+    EN ? (n === 1 ? en1 : enN) : n > 1 ? frN : fr1;
 
 /** Change la langue et recharge la page. */
 export function setLang(l: Lang) {
-  if (l === LANG) return;
-  try { localStorage.setItem(KEY, l); } catch { /* ignoré */ }
-  location.reload();
+    if (l === LANG) return;
+    try {
+        localStorage.setItem(KEY, l);
+    } catch {
+        /* ignoré */
+    }
+    location.reload();
 }

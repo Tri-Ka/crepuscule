@@ -19,7 +19,16 @@ const TOKEN = 'crepuscule.token';
 const STAMP = 'crepuscule.maj';
 const isGameKey = (k: string) => (k.startsWith('crepuscule.') && k !== TOKEN) || k.startsWith('duel-');
 
-export const account = { online: false, pseudo: '', role: 'joueur', secret: false, trophies: 0, email: '', emailOk: false, mail: false };
+export const account = {
+    online: false,
+    pseudo: '',
+    role: 'joueur',
+    secret: false,
+    trophies: 0,
+    email: '',
+    emailOk: false,
+    mail: false,
+};
 
 /** Joue-t-on sur un compte en ligne ? Alors le serveur décide de l'économie (gemmes, cartes, packs). */
 export const onServer = () => account.online && !!localStorage.getItem(TOKEN);
@@ -29,169 +38,262 @@ export const onServer = () => account.online && !!localStorage.getItem(TOKEN);
  * (pas assez de gemmes, déjà reçue…). Réseau coupé : 3 essais, puis « connexion perdue » comme pour la sauvegarde.
  */
 export async function economyCall(path: string, body: unknown = {}): Promise<Record<string, unknown> | null> {
-  for (let tries = 0; ; tries++) {
-    const r = await call(path, 'POST', body).catch(() => null);
-    if (r?.ok) return r.data;
-    if (r && r.status === 401) { lost('session'); return null; }
-    if (r && r.status < 500) return null;
-    if (tries >= 2) { lost('network'); return null; }
-    await new Promise((ok) => setTimeout(ok, 1000 * 2 ** tries));
-  }
+    for (let tries = 0; ; tries++) {
+        const r = await call(path, 'POST', body).catch(() => null);
+        if (r?.ok) return r.data;
+        if (r && r.status === 401) {
+            lost('session');
+            return null;
+        }
+        if (r && r.status < 500) return null;
+        if (tries >= 2) {
+            lost('network');
+            return null;
+        }
+        await new Promise((ok) => setTimeout(ok, 1000 * 2 ** tries));
+    }
 }
 
 /** Déclare au serveur ce qui se passe dans le navigateur (partie contre l'ordinateur, pack, revente) pour l'historique. */
 export function report(type: 'game' | 'pack' | 'sell' | 'quest' | 'gift' | 'badge', data: Record<string, unknown>) {
-  if (!account.online || !localStorage.getItem(TOKEN)) return;
-  void call('event', 'POST', { type, ...data }).catch(() => undefined);
+    if (!account.online || !localStorage.getItem(TOKEN)) return;
+    void call('event', 'POST', { type, ...data }).catch(() => undefined);
 }
 
 function snapshot(): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (isGameKey(k)) out[k] = localStorage.getItem(k)!; }
-  return out;
+    const out: Record<string, string> = {};
+    for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i)!;
+        if (isGameKey(k)) out[k] = localStorage.getItem(k)!;
+    }
+    return out;
 }
 /** Version de la sauvegarde du serveur sur laquelle repose l'état local. */
 let ver = 0;
 /** Sauvegarde du compte en place : les envois au serveur sont permis (pas avant : rien d'écrit au démarrage ne part). */
 let ready = false;
 function apply(save: Record<string, string> | null) {
-  const keys: string[] = [];
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (isGameKey(k)) keys.push(k); }
-  keys.forEach((k) => localStorage.removeItem(k));
-  if (save) for (const [k, v] of Object.entries(save)) if (isGameKey(k) && typeof v === 'string') localStorage.setItem(k, v);
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i)!;
+        if (isGameKey(k)) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+    if (save)
+        for (const [k, v] of Object.entries(save))
+            if (isGameKey(k) && typeof v === 'string') localStorage.setItem(k, v);
 }
 
-export async function call(path: string, method = 'GET', body?: unknown): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
-  const token = localStorage.getItem(TOKEN);
-  const r = await fetch(`api/${path}`, {
-    method, headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, 'X-Tz': String(new Date().getTimezoneOffset()), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  let data: Record<string, unknown> = {};
-  try { data = await r.json(); } catch { /* vide */ }
-  return { ok: r.ok, status: r.status, data };
+export async function call(
+    path: string,
+    method = 'GET',
+    body?: unknown,
+): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
+    const token = localStorage.getItem(TOKEN);
+    const r = await fetch(`api/${path}`, {
+        method,
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Lang': LANG,
+            'X-Tz': String(new Date().getTimezoneOffset()),
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    let data: Record<string, unknown> = {};
+    try {
+        data = await r.json();
+    } catch {
+        /* vide */
+    }
+    return { ok: r.ok, status: r.status, data };
 }
 
 /** Au lancement : serveur présent ? session valide ? sinon formulaire. Résout une fois la sauvegarde du compte en place. */
 export async function initAccount(): Promise<void> {
-  if (!/^https?:$/.test(location.protocol)) return;
-  try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 2500);
-    const r = await fetch('api/ping', { signal: ctl.signal });
-    clearTimeout(timer);
-    if (!r.ok) throw new Error('ping');
-  } catch {
-    // pas de serveur : jeu local (artifact) ; mais un compte connecté sur ce navigateur ne joue jamais hors ligne
-    if (localStorage.getItem(TOKEN)) { lost('network'); await new Promise(() => undefined); }
-    return;
-  }
-  account.online = true;
-  if (localStorage.getItem(TOKEN)) {
-    const r = await call('save').catch(() => null);
-    if (r?.ok) {
-      takeAccount(r.data); account.trophies = Number(r.data.trophies ?? 0);
-      // la sauvegarde du compte remplace toujours celle de ce navigateur
-      apply((r.data.save as Record<string, string>) ?? null);
-      ver = Number(r.data.ver ?? 0); ready = true; watchServer();
-      return;
+    if (!/^https?:$/.test(location.protocol)) return;
+    try {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 2500);
+        const r = await fetch('api/ping', { signal: ctl.signal });
+        clearTimeout(timer);
+        if (!r.ok) throw new Error('ping');
+    } catch {
+        // pas de serveur : jeu local (artifact) ; mais un compte connecté sur ce navigateur ne joue jamais hors ligne
+        if (localStorage.getItem(TOKEN)) {
+            lost('network');
+            await new Promise(() => undefined);
+        }
+        return;
     }
-    if (!r || r.status >= 500) { lost('network'); await new Promise(() => undefined); }   // serveur en panne : pas de jeu hors ligne
-    localStorage.removeItem(TOKEN);
-  }
-  await loginForm();
+    account.online = true;
+    if (localStorage.getItem(TOKEN)) {
+        const r = await call('save').catch(() => null);
+        if (r?.ok) {
+            takeAccount(r.data);
+            account.trophies = Number(r.data.trophies ?? 0);
+            // la sauvegarde du compte remplace toujours celle de ce navigateur
+            apply((r.data.save as Record<string, string>) ?? null);
+            ver = Number(r.data.ver ?? 0);
+            ready = true;
+            watchServer();
+            return;
+        }
+        if (!r || r.status >= 500) {
+            lost('network');
+            await new Promise(() => undefined);
+        } // serveur en panne : pas de jeu hors ligne
+        localStorage.removeItem(TOKEN);
+    }
+    await loginForm();
 }
 
 let timer: ReturnType<typeof setTimeout> | null = null;
-let sending: Promise<void> | null = null, again = false, dead = false;
+let sending: Promise<void> | null = null,
+    again = false,
+    dead = false;
 /** À appeler après chaque écriture de sauvegarde : envoi groupé au serveur (1,5 s plus tard), un seul à la fois. */
 export function scheduleSync() {
-  try { localStorage.setItem(STAMP, String(Date.now())); } catch { /* ignoré */ }
-  if (!account.online || !ready || dead || !localStorage.getItem(TOKEN)) return;
-  if (timer) clearTimeout(timer);
-  timer = setTimeout(() => { timer = null; void push(); }, 1500);
+    try {
+        localStorage.setItem(STAMP, String(Date.now()));
+    } catch {
+        /* ignoré */
+    }
+    if (!account.online || !ready || dead || !localStorage.getItem(TOKEN)) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+        timer = null;
+        void push();
+    }, 1500);
 }
 /** Envoie l'état local au serveur. Réseau coupé : 3 essais (2, 4, 8 s) puis « connexion perdue ». Refus : connexion perdue. */
 async function push(): Promise<void> {
-  if (sending) { again = true; return sending; }
-  sending = (async () => {
-    for (let tries = 0; ; tries++) {
-      const r = await call('save', 'PUT', { save: snapshot(), ver }).catch(() => null);
-      if (r?.ok) { ver = Number(r.data.ver ?? ver + 1); return; }
-      if (r && r.status === 409) return stale();
-      if (r && r.status === 401) return lost('session');
-      if (r && r.status < 500) return lost('network');
-      if (tries >= 3) return lost('network');
-      await new Promise((ok) => setTimeout(ok, 2000 * 2 ** tries));
+    if (sending) {
+        again = true;
+        return sending;
     }
-  })();
-  try { await sending; } finally { sending = null; }
-  if (again && !dead) { again = false; return push(); }
+    sending = (async () => {
+        for (let tries = 0; ; tries++) {
+            const r = await call('save', 'PUT', { save: snapshot(), ver }).catch(() => null);
+            if (r?.ok) {
+                ver = Number(r.data.ver ?? ver + 1);
+                return;
+            }
+            if (r && r.status === 409) return stale();
+            if (r && r.status === 401) return lost('session');
+            if (r && r.status < 500) return lost('network');
+            if (tries >= 3) return lost('network');
+            await new Promise((ok) => setTimeout(ok, 2000 * 2 ** tries));
+        }
+    })();
+    try {
+        await sending;
+    } finally {
+        sending = null;
+    }
+    if (again && !dead) {
+        again = false;
+        return push();
+    }
 }
 // onglet fermé ou quitté pendant l'attente de l'envoi groupé : on l'envoie tout de suite (la requête survit à la page).
 // Pas de page côté Node : le serveur importe les règles de récompense (campagne, défis, histoires) qui passent par ce module.
-if (typeof addEventListener === 'function') addEventListener('pagehide', () => {
-  if (!timer || !ready || dead) return;
-  clearTimeout(timer); timer = null;
-  const token = localStorage.getItem(TOKEN);
-  void fetch('api/save', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ save: snapshot(), ver }) }).catch(() => undefined);
-});
+if (typeof addEventListener === 'function')
+    addEventListener('pagehide', () => {
+        if (!timer || !ready || dead) return;
+        clearTimeout(timer);
+        timer = null;
+        const token = localStorage.getItem(TOKEN);
+        void fetch('api/save', {
+            method: 'PUT',
+            keepalive: true,
+            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+            body: JSON.stringify({ save: snapshot(), ver }),
+        }).catch(() => undefined);
+    });
 /** Pouls (toutes les 20 s, et dès que l'onglet redevient visible) : le serveur répond-il, et la sauvegarde a-t-elle
  *  changé ailleurs ? Deux silences de suite : connexion perdue. Version plus récente : on la recharge. */
 function watchServer() {
-  let miss = 0, next: ReturnType<typeof setTimeout> | null = null;
-  const beat = async () => {
-    if (next) { clearTimeout(next); next = null; }
-    if (dead) return;
-    const r = await call('ver').catch(() => null);
-    if (r?.status === 401) return lost('session');
-    // seule une vraie panne compte : pas de réponse (réseau coupé) ou erreur du serveur (5xx). Une réponse 4xx
-    // (route inconnue d'un serveur pas encore redémarré, par exemple) prouve que le serveur répond.
-    miss = !r || r.status >= 500 ? miss + 1 : 0;
-    if (miss >= 2) return lost('network');
-    if (r?.ok && Number(r.data.ver) > ver && !sending && !timer) return stale();
-    next = setTimeout(beat, document.hidden ? 60_000 : 20_000);
-  };
-  next = setTimeout(beat, 20_000);
-  window.addEventListener('online', () => void beat());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) void beat(); });
+    let miss = 0,
+        next: ReturnType<typeof setTimeout> | null = null;
+    const beat = async () => {
+        if (next) {
+            clearTimeout(next);
+            next = null;
+        }
+        if (dead) return;
+        const r = await call('ver').catch(() => null);
+        if (r?.status === 401) return lost('session');
+        // seule une vraie panne compte : pas de réponse (réseau coupé) ou erreur du serveur (5xx). Une réponse 4xx
+        // (route inconnue d'un serveur pas encore redémarré, par exemple) prouve que le serveur répond.
+        miss = !r || r.status >= 500 ? miss + 1 : 0;
+        if (miss >= 2) return lost('network');
+        if (r?.ok && Number(r.data.ver) > ver && !sending && !timer) return stale();
+        next = setTimeout(beat, document.hidden ? 60_000 : 20_000);
+    };
+    next = setTimeout(beat, 20_000);
+    window.addEventListener('online', () => void beat());
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) void beat();
+    });
 }
 /** La sauvegarde du serveur est plus récente que celle de ce jeu (joué ailleurs entre-temps) : on la recharge tout
  *  seul (la page repart sur la sauvegarde du serveur), en attendant la fin d'une bataille en cours. */
 function stale() {
-  if (dead) return;
-  dead = true;
-  if (timer) { clearTimeout(timer); timer = null; }
-  const go = () => {
-    const g = (globalThis as { crepuscule?: { scene: { isActive: (k: string) => boolean } } }).crepuscule;
-    if (g?.scene.isActive('play')) setTimeout(go, 2000); else location.reload();
-  };
-  go();
+    if (dead) return;
+    dead = true;
+    if (timer) {
+        clearTimeout(timer);
+        timer = null;
+    }
+    const go = () => {
+        const g = (globalThis as { crepuscule?: { scene: { isActive: (k: string) => boolean } } }).crepuscule;
+        if (g?.scene.isActive('play')) setTimeout(go, 2000);
+        else location.reload();
+    };
+    go();
 }
 /** Connexion au serveur perdue (ou sauvegarde changée ailleurs) : le jeu s'arrête, seul choix : recharger depuis le serveur. */
 function lost(why: 'network' | 'session') {
-  if (dead) return;
-  dead = true;
-  if (timer) { clearTimeout(timer); timer = null; }
-  (globalThis as { crepuscule?: { loop: { sleep: () => void } } }).crepuscule?.loop.sleep();
-  const text = why === 'session'
-      ? L('Ta session a expiré. Reconnecte-toi pour continuer.', 'Your session has expired. Log in again to continue.')
-      : L('Le serveur ne répond plus. Ta progression est enregistrée sur le serveur : reconnecte-toi dès que la connexion revient.', 'The server is not responding. Your progress is stored on the server: log in again once the connection is back.');
-  domCss();
-  const wrap = document.createElement('div'); wrap.id = 'perdu'; wrap.className = 'cm'; wrap.style.zIndex = '99';
-  wrap.innerHTML = `<div class="box" style="--cm-w:470px;text-align:center"><h2>${L('Connexion perdue', 'Connection lost')}</h2>
+    if (dead) return;
+    dead = true;
+    if (timer) {
+        clearTimeout(timer);
+        timer = null;
+    }
+    (globalThis as { crepuscule?: { loop: { sleep: () => void } } }).crepuscule?.loop.sleep();
+    const text =
+        why === 'session'
+            ? L(
+                  'Ta session a expiré. Reconnecte-toi pour continuer.',
+                  'Your session has expired. Log in again to continue.',
+              )
+            : L(
+                  'Le serveur ne répond plus. Ta progression est enregistrée sur le serveur : reconnecte-toi dès que la connexion revient.',
+                  'The server is not responding. Your progress is stored on the server: log in again once the connection is back.',
+              );
+    domCss();
+    const wrap = document.createElement('div');
+    wrap.id = 'perdu';
+    wrap.className = 'cm';
+    wrap.style.zIndex = '99';
+    wrap.innerHTML = `<div class="box" style="--cm-w:470px;text-align:center"><h2>${L('Connexion perdue', 'Connection lost')}</h2>
     <div style="padding:8px 14px 4px;font:800 17px/1.4 Nunito,system-ui">${text}</div>
     <button class="fermer" data-a="reload">${L('Se reconnecter', 'Reconnect')}</button></div>`;
-  document.body.appendChild(wrap); shield(wrap);
-  (wrap.querySelector('[data-a=reload]') as HTMLElement).addEventListener('click', () => location.reload());
+    document.body.appendChild(wrap);
+    shield(wrap);
+    (wrap.querySelector('[data-a=reload]') as HTMLElement).addEventListener('click', () => location.reload());
 }
 
 export async function logout() {
-  if (timer) { clearTimeout(timer); timer = null; }
-  if (ready && !dead) await push();
-  await call('logout', 'POST').catch(() => undefined);
-  localStorage.removeItem(TOKEN);
-  location.reload();
+    if (timer) {
+        clearTimeout(timer);
+        timer = null;
+    }
+    if (ready && !dead) await push();
+    await call('logout', 'POST').catch(() => undefined);
+    localStorage.removeItem(TOKEN);
+    location.reload();
 }
 
 // ---------- formulaire : connexion, inscription, confirmation de l'adresse, mot de passe oublié ----------
@@ -202,23 +304,24 @@ const UNREACH = () => L('Serveur injoignable.', 'Can’t reach the server.');
 
 /** Fiche du compte reçue du serveur (connexion, inscription, confirmation…). */
 function takeAccount(d: Record<string, unknown>) {
-  if (d.pseudo) account.pseudo = String(d.pseudo);
-  if (d.role) account.role = String(d.role);
-  if ('secret' in d) account.secret = !!d.secret;
-  if ('email' in d) account.email = d.email ? String(d.email) : '';
-  if ('emailOk' in d) account.emailOk = !!d.emailOk;
-  if ('mail' in d) account.mail = !!d.mail;
+    if (d.pseudo) account.pseudo = String(d.pseudo);
+    if (d.role) account.role = String(d.role);
+    if ('secret' in d) account.secret = !!d.secret;
+    if ('email' in d) account.email = d.email ? String(d.email) : '';
+    if ('emailOk' in d) account.emailOk = !!d.emailOk;
+    if ('mail' in d) account.mail = !!d.mail;
 }
 
 /** Saisie du mot de passe avec un bouton « Voir ». */
 const pwField = (name: string, ph: string, ac: string) =>
-  `<div class="f pw"><input name="${name}" type="password" placeholder="${ph}" autocomplete="${ac}" required><button type="button" class="eye" tabindex="-1">${L('Voir', 'Show')}</button><div class="hint"></div></div>`;
-const field = (name: string, ph: string, extra = '') => `<div class="f"><input name="${name}" placeholder="${ph}" ${extra}><div class="hint"></div></div>`;
+    `<div class="f pw"><input name="${name}" type="password" placeholder="${ph}" autocomplete="${ac}" required><button type="button" class="eye" tabindex="-1">${L('Voir', 'Show')}</button><div class="hint"></div></div>`;
+const field = (name: string, ph: string, extra = '') =>
+    `<div class="f"><input name="${name}" placeholder="${ph}" ${extra}><div class="hint"></div></div>`;
 
 function loginForm(start: Screen = 'login'): Promise<void> {
-  return new Promise((resolve) => {
-    const css = document.createElement('style');
-    css.textContent = `
+    return new Promise((resolve) => {
+        const css = document.createElement('style');
+        css.textContent = `
 #compte{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:4vw;padding:24px;box-sizing:border-box;overflow-y:auto;
   background:#0b0d14 url(art/chargement_l.webp) center/cover;font-family:Nunito,system-ui,sans-serif}
 #compte::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(8,9,14,.35),rgba(8,9,14,.82));pointer-events:none}
@@ -301,62 +404,85 @@ function loginForm(start: Screen = 'login'): Promise<void> {
 #compte .links a{color:#d8b0ff;font-weight:800;font-size:14px}
 #compte .ok-msg{color:#8dff9a}
 `;
-    document.head.appendChild(css);
-    const wrap = document.createElement('div');
-    wrap.id = 'compte';
-    shield(wrap);
-    const emb = (f: string) => `<img src="art/i_embleme_${f}.webp" alt="">`;
-    wrap.innerHTML = `<div class="bienvenue">
+        document.head.appendChild(css);
+        const wrap = document.createElement('div');
+        wrap.id = 'compte';
+        shield(wrap);
+        const emb = (f: string) => `<img src="art/i_embleme_${f}.webp" alt="">`;
+        wrap.innerHTML = `<div class="bienvenue">
       <img class="logo" src="art/logo.webp" alt="Crépuscule">
       <h1>${L('Des peuples en guerre. Un duel. Un Cœur à abattre.', 'Peoples at war. One duel. One Heart to bring down.')}</h1>
       <div class="fan">${['humains', 'orcs', 'squelettes', 'elfes', 'nains', 'demons'].map((f) => `<img src="art/faction_${f}.webp" alt="">`).join('')}</div>
       <ul>
         <li>${emb('humains')}${L('De nombreux peuples et des centaines de cartes illustrées', 'Many peoples and hundreds of illustrated cards')}</li>
-        <li>${emb('orcs')}${L('Duels contre l\'ordinateur ou contre tes amis', 'Duel the Computer or your friends')}</li>
+        <li>${emb('orcs')}${L("Duels contre l'ordinateur ou contre tes amis", 'Duel the Computer or your friends')}</li>
         <li>${emb('nains')}${L('Ouvre des packs et construis ton deck', 'Open packs and build your deck')}</li>
         <li>${emb('elfes')}${L('Gratuit, sans rien à installer', 'Free, nothing to install')}</li>
       </ul>
       <a class="regles" href="${L('regles.html', 'regles-en.html')}" target="_blank" rel="noopener">${L('Découvrir les règles →', 'Learn the rules →')}</a>
     </div>
     <form autocomplete="on" novalidate></form>`;
-    document.body.appendChild(wrap);
-    const form = wrap.querySelector('form')!;
-    let login = '';   // pseudo ou adresse tapés (gardés d'un écran à l'autre)
+        document.body.appendChild(wrap);
+        const form = wrap.querySelector('form')!;
+        let login = ''; // pseudo ou adresse tapés (gardés d'un écran à l'autre)
 
-    const finish = () => { wrap.remove(); css.remove(); resolve(); };
-    /** Session ouverte (connexion, inscription, nouveau mot de passe) : la sauvegarde du compte remplace l'état local. */
-    const open = (d: Record<string, unknown>) => {
-      localStorage.setItem(TOKEN, String(d.token));
-      takeAccount(d); account.trophies = Number(d.trophies ?? 0);
-      apply((d.save as Record<string, string>) ?? null);   // nouveau compte : départ à zéro
-      ver = Number(d.ver ?? 0); ready = true; watchServer();
-    };
-    const inp = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
-    const hint = (n: string, t: string, ok = false) => {
-      const f = inp(n).closest('.f')!, h = f.querySelector('.hint') as HTMLElement;
-      h.textContent = t; h.className = `hint ${t ? (ok ? 'ok' : 'ko') : ''}`;
-      f.classList.toggle('ko', !!t && !ok); f.classList.toggle('ok', !!t && ok);
-    };
-    const err = (t: string, ok = false) => { const e = form.querySelector('.err') as HTMLElement; e.textContent = t; e.classList.toggle('ok-msg', ok); };
-    /** Appel au serveur : affiche l'erreur (sous le bon champ si le serveur le dit), sinon rend les données. */
-    const ask = async (path: string, body: unknown, method = 'POST') => {
-      err('…');
-      const r = await call(path, method, body).catch(() => null);
-      if (!r) { err(UNREACH()); return null; }
-      if (!r.ok) {
-        const f = String(r.data.field ?? ''), msg = String(r.data.error ?? L('Erreur.', 'Error.'));
-        if (f && form.elements.namedItem(f)) { err(''); hint(f, msg); inp(f).focus(); } else err(msg);
-        return null;
-      }
-      err('');
-      return r.data;
-    };
-    const langs = `<div class="langs">${LANGS.map((l) => `<a href="#" data-lang="${l.id}" lang="${l.id}"${l.id === LANG ? ' class="on" aria-current="true"' : ''}>${flagSvg(l.id, 21, 14)}${l.name}</a>`).join('')}</div>`;
+        const finish = () => {
+            wrap.remove();
+            css.remove();
+            resolve();
+        };
+        /** Session ouverte (connexion, inscription, nouveau mot de passe) : la sauvegarde du compte remplace l'état local. */
+        const open = (d: Record<string, unknown>) => {
+            localStorage.setItem(TOKEN, String(d.token));
+            takeAccount(d);
+            account.trophies = Number(d.trophies ?? 0);
+            apply((d.save as Record<string, string>) ?? null); // nouveau compte : départ à zéro
+            ver = Number(d.ver ?? 0);
+            ready = true;
+            watchServer();
+        };
+        const inp = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+        const hint = (n: string, t: string, ok = false) => {
+            const f = inp(n).closest('.f')!,
+                h = f.querySelector('.hint') as HTMLElement;
+            h.textContent = t;
+            h.className = `hint ${t ? (ok ? 'ok' : 'ko') : ''}`;
+            f.classList.toggle('ko', !!t && !ok);
+            f.classList.toggle('ok', !!t && ok);
+        };
+        const err = (t: string, ok = false) => {
+            const e = form.querySelector('.err') as HTMLElement;
+            e.textContent = t;
+            e.classList.toggle('ok-msg', ok);
+        };
+        /** Appel au serveur : affiche l'erreur (sous le bon champ si le serveur le dit), sinon rend les données. */
+        const ask = async (path: string, body: unknown, method = 'POST') => {
+            err('…');
+            const r = await call(path, method, body).catch(() => null);
+            if (!r) {
+                err(UNREACH());
+                return null;
+            }
+            if (!r.ok) {
+                const f = String(r.data.field ?? ''),
+                    msg = String(r.data.error ?? L('Erreur.', 'Error.'));
+                if (f && form.elements.namedItem(f)) {
+                    err('');
+                    hint(f, msg);
+                    inp(f).focus();
+                } else err(msg);
+                return null;
+            }
+            err('');
+            return r.data;
+        };
+        const langs = `<div class="langs">${LANGS.map((l) => `<a href="#" data-lang="${l.id}" lang="${l.id}"${l.id === LANG ? ' class="on" aria-current="true"' : ''}>${flagSvg(l.id, 21, 14)}${l.name}</a>`).join('')}</div>`;
 
-    function show(sc: Screen) {
-      form.onsubmit = null; form.oninput = null;
-      const html: Record<Screen, string> = {
-        login: `<h2>${L('Connexion', 'Log in')}</h2>
+        function show(sc: Screen) {
+            form.onsubmit = null;
+            form.oninput = null;
+            const html: Record<Screen, string> = {
+                login: `<h2>${L('Connexion', 'Log in')}</h2>
           ${field('login', L('Pseudo ou e-mail', 'Username or email'), `autocomplete="username" maxlength="120" required value="${esc(login)}"`)}
           ${pwField('mdp', L('Mot de passe', 'Password'), 'current-password')}
           <div class="err"></div>
@@ -365,7 +491,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
           <div class="sep">${L('Pas encore de compte ?', 'No account yet?')}</div>
           <button type="button" class="alt" data-go="register">${L('Créer un compte', 'Create an account')}</button>
           <div class="note">${L('Avec un compte, ta progression (gemmes, cartes, decks) est sauvegardée et tu peux jouer avec tes amis.', 'With an account, your progress (gems, cards, decks) is saved and you can play with your friends.')}</div>`,
-        register: `<h2>${L('Créer un compte', 'Create an account')}</h2>
+                register: `<h2>${L('Créer un compte', 'Create an account')}</h2>
           ${field('pseudo', L('Pseudo', 'Username'), `autocomplete="username" maxlength="20" required value="${esc(login.includes('@') ? '' : login)}"`)}
           ${field('email', L('Adresse e-mail', 'Email address'), `type="email" autocomplete="email" maxlength="120" required value="${esc(login.includes('@') ? login : '')}"`)}
           ${pwField('mdp', L('Mot de passe (6 car. min.)', 'Password (6+ characters)'), 'new-password')}
@@ -375,19 +501,31 @@ function loginForm(start: Screen = 'login'): Promise<void> {
           <div class="note">${L('Ton adresse sert à confirmer ton compte et à retrouver ton mot de passe. Elle n’est jamais montrée aux autres joueurs.', 'Your address is used to confirm your account and recover your password. It’s never shown to other players.')}</div>
           <div class="sep">${L('Déjà un compte ?', 'Already have an account?')}</div>
           <button type="button" class="alt" data-go="login">${L('Se connecter', 'Log in')}</button>`,
-        verify: `<h2>${L('Confirme ton adresse', 'Confirm your address')}</h2>
-          <div class="lead">${account.mail
-            ? L(`Un code à 6 chiffres vient de partir à <b>${esc(account.email)}</b>. Saisis-le ici (pense à regarder dans les indésirables).`, `A 6-digit code was just sent to <b>${esc(account.email)}</b>. Enter it here (check your spam folder too).`)
-            : L(`Ton adresse <b>${esc(account.email)}</b> est enregistrée. L’envoi des e-mails n’est pas encore en place : tu pourras la confirmer plus tard depuis « Mon compte ».`, `Your address <b>${esc(account.email)}</b> is saved. Emails aren’t set up yet: you can confirm it later from “My account”.`)}</div>
-          ${account.mail ? `${field('code', '••••••', 'class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"')}
+                verify: `<h2>${L('Confirme ton adresse', 'Confirm your address')}</h2>
+          <div class="lead">${
+              account.mail
+                  ? L(
+                        `Un code à 6 chiffres vient de partir à <b>${esc(account.email)}</b>. Saisis-le ici (pense à regarder dans les indésirables).`,
+                        `A 6-digit code was just sent to <b>${esc(account.email)}</b>. Enter it here (check your spam folder too).`,
+                    )
+                  : L(
+                        `Ton adresse <b>${esc(account.email)}</b> est enregistrée. L’envoi des e-mails n’est pas encore en place : tu pourras la confirmer plus tard depuis « Mon compte ».`,
+                        `Your address <b>${esc(account.email)}</b> is saved. Emails aren’t set up yet: you can confirm it later from “My account”.`,
+                    )
+          }</div>
+          ${
+              account.mail
+                  ? `${field('code', '••••••', 'class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"')}
           <div class="err"></div>
           <button type="submit">${L('Confirmer', 'Confirm')}</button>
           <div class="links"><a href="#" data-a="resend">${L('Renvoyer le code', 'Resend the code')}</a><a href="#" data-a="change">${L('Mauvaise adresse ?', 'Wrong address?')}</a></div>
           <div class="change" hidden>${field('email', L('Bonne adresse e-mail', 'Correct email address'), `type="email" autocomplete="email" maxlength="120" value="${esc(account.email)}"`)}
-            <button type="button" class="alt" data-a="setemail">${L('Envoyer le code à cette adresse', 'Send the code to this address')}</button></div>` : '<div class="err"></div>'}
+            <button type="button" class="alt" data-a="setemail">${L('Envoyer le code à cette adresse', 'Send the code to this address')}</button></div>`
+                  : '<div class="err"></div>'
+          }
           <div class="sep"></div>
           <button type="button" class="alt" data-a="play">${account.mail ? L('Plus tard, jouer maintenant', 'Later, play now') : L('Jouer', 'Play')}</button>`,
-        forgot: `<h2>${L('Mot de passe oublié', 'Forgot password')}</h2>
+                forgot: `<h2>${L('Mot de passe oublié', 'Forgot password')}</h2>
           <div class="lead">${L('Indique ton pseudo ou ton adresse e-mail : on t’envoie un code pour choisir un nouveau mot de passe.', 'Enter your username or email address: we’ll send you a code to choose a new password.')}</div>
           ${field('login', L('Pseudo ou e-mail', 'Username or email'), `autocomplete="username" maxlength="120" required value="${esc(login)}"`)}
           <div class="err"></div>
@@ -395,7 +533,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
           <div class="links"><a href="#" data-go="question">${L('Pas d’adresse confirmée ? Question secrète', 'No confirmed address? Security question')}</a></div>
           <div class="sep"></div>
           <button type="button" class="alt" data-go="login">${L('Retour', 'Back')}</button>`,
-        reset: `<h2>${L('Nouveau mot de passe', 'New password')}</h2>
+                reset: `<h2>${L('Nouveau mot de passe', 'New password')}</h2>
           <div class="lead">${L(`Si <b>${esc(login)}</b> a une adresse confirmée, un code à 6 chiffres vient d’y partir (pense aux indésirables).`, `If <b>${esc(login)}</b> has a confirmed address, a 6-digit code was just sent there (check your spam folder).`)}</div>
           <input type="text" name="username" autocomplete="username" value="${esc(login)}" hidden>
           ${field('code', '••••••', 'class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"')}
@@ -405,7 +543,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
           <div class="links"><a href="#" data-a="again">${L('Renvoyer un code', 'Send another code')}</a></div>
           <div class="sep"></div>
           <button type="button" class="alt" data-go="login">${L('Retour', 'Back')}</button>`,
-        question: `<h2>${L('Question secrète', 'Security question')}</h2>
+                question: `<h2>${L('Question secrète', 'Security question')}</h2>
           ${field('login', L('Pseudo', 'Username'), `autocomplete="username" maxlength="20" value="${esc(login.includes('@') ? '' : login)}"`)}
           <button type="button" data-a="ask">${L('Voir ma question secrète', 'Show my security question')}</button>
           <div class="step2" hidden><div class="q"></div>
@@ -415,153 +553,280 @@ function loginForm(start: Screen = 'login'): Promise<void> {
           <div class="err"></div>
           <div class="sep"></div>
           <button type="button" class="alt" data-go="forgot">${L('Retour', 'Back')}</button>`,
-      };
-      form.innerHTML = html[sc] + langs;
-      const $ = (q: string) => form.querySelector(q) as HTMLElement | null;
-      form.querySelectorAll<HTMLElement>('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
-        e.preventDefault();
-        const l = form.elements.namedItem('login') as HTMLInputElement | null;
-        if (l) login = l.value.trim();
-        show(a.dataset.go as Screen);
-      }));
-      form.querySelectorAll<HTMLButtonElement>('.eye').forEach((b) => b.addEventListener('click', () => {
-        const i = b.previousElementSibling as HTMLInputElement, vis = i.type === 'password';
-        i.type = vis ? 'text' : 'password'; b.textContent = vis ? L('Cacher', 'Hide') : L('Voir', 'Show');
-      }));
-      form.querySelectorAll<HTMLElement>('.langs a').forEach((a) => a.addEventListener('click', (e) => {
-        e.preventDefault();
-        const l = a.dataset.lang as Lang;
-        if (l === LANG) return;
-        document.body.style.transition = 'opacity .25s'; document.body.style.opacity = '0';
-        setTimeout(() => setLang(l), 260);
-      }));
-      // une saisie efface le message d'erreur de son champ
-      form.oninput = (e) => { const t = e.target as HTMLInputElement; if (t.name && t.closest('.f.ko')) hint(t.name, ''); };
-      const codeIn = form.elements.namedItem('code') as HTMLInputElement | null;
-      codeIn?.addEventListener('input', () => {
-        codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 6);
-        if (codeIn.value.length === 6 && sc === 'verify') form.requestSubmit();
-      });
+            };
+            form.innerHTML = html[sc] + langs;
+            const $ = (q: string) => form.querySelector(q) as HTMLElement | null;
+            form.querySelectorAll<HTMLElement>('[data-go]').forEach((a) =>
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const l = form.elements.namedItem('login') as HTMLInputElement | null;
+                    if (l) login = l.value.trim();
+                    show(a.dataset.go as Screen);
+                }),
+            );
+            form.querySelectorAll<HTMLButtonElement>('.eye').forEach((b) =>
+                b.addEventListener('click', () => {
+                    const i = b.previousElementSibling as HTMLInputElement,
+                        vis = i.type === 'password';
+                    i.type = vis ? 'text' : 'password';
+                    b.textContent = vis ? L('Cacher', 'Hide') : L('Voir', 'Show');
+                }),
+            );
+            form.querySelectorAll<HTMLElement>('.langs a').forEach((a) =>
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const l = a.dataset.lang as Lang;
+                    if (l === LANG) return;
+                    document.body.style.transition = 'opacity .25s';
+                    document.body.style.opacity = '0';
+                    setTimeout(() => setLang(l), 260);
+                }),
+            );
+            // une saisie efface le message d'erreur de son champ
+            form.oninput = (e) => {
+                const t = e.target as HTMLInputElement;
+                if (t.name && t.closest('.f.ko')) hint(t.name, '');
+            };
+            const codeIn = form.elements.namedItem('code') as HTMLInputElement | null;
+            codeIn?.addEventListener('input', () => {
+                codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 6);
+                if (codeIn.value.length === 6 && sc === 'verify') form.requestSubmit();
+            });
 
-      if (sc === 'login') {
-        form.onsubmit = async (e) => {
-          e.preventDefault();
-          login = inp('login').value.trim();
-          if (!login) { hint('login', L('Indique ton pseudo ou ton adresse e-mail.', 'Enter your username or email address.')); return; }
-          const d = await ask('login', { pseudo: login, mdp: inp('mdp').value });
-          if (d) { open(d); finish(); }
-        };
-      }
+            if (sc === 'login') {
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    login = inp('login').value.trim();
+                    if (!login) {
+                        hint(
+                            'login',
+                            L('Indique ton pseudo ou ton adresse e-mail.', 'Enter your username or email address.'),
+                        );
+                        return;
+                    }
+                    const d = await ask('login', { pseudo: login, mdp: inp('mdp').value });
+                    if (d) {
+                        open(d);
+                        finish();
+                    }
+                };
+            }
 
-      if (sc === 'register') {
-        // vérifications pendant la saisie : pseudo libre (dès qu'on s'arrête de taper), adresse libre (en quittant le champ)
-        let tm: ReturnType<typeof setTimeout> | null = null;
-        const checkPseudo = async () => {
-          const v = inp('pseudo').value.trim();
-          if (!v) { hint('pseudo', ''); return; }
-          if (!/^[\p{L}\p{N}_-]{3,20}$/u.test(v)) { hint('pseudo', L('3 à 20 lettres, chiffres, - ou _.', '3 to 20 letters, digits, - or _.')); return; }
-          const r = await call('available', 'POST', { pseudo: v }).catch(() => null);
-          if (!r?.ok || inp('pseudo').value.trim() !== v) return;
-          hint('pseudo', r.data.pseudo === 'taken' ? L('Ce pseudo est déjà pris.', 'That username is already taken.') : L('✓ Pseudo libre', '✓ Username available'), r.data.pseudo === 'free');
-        };
-        inp('pseudo').addEventListener('input', () => { if (tm) clearTimeout(tm); tm = setTimeout(() => void checkPseudo(), 450); });
-        inp('email').addEventListener('blur', async () => {
-          const v = inp('email').value.trim();
-          if (!v) return;
-          if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) { hint('email', L('Cette adresse e-mail n’est pas valide.', 'That email address isn’t valid.')); return; }
-          const r = await call('available', 'POST', { email: v }).catch(() => null);
-          if (r?.ok && r.data.email === 'taken') hint('email', L('Cette adresse a déjà un compte : connecte-toi, ou « Mot de passe oublié ».', 'That address already has an account: log in, or use “Forgot your password”.'));
-        });
-        inp('mdp').addEventListener('blur', () => { const n = inp('mdp').value.length; hint('mdp', n && n < 6 ? L('Au moins 6 caractères.', 'At least 6 characters.') : ''); });
-        inp('mdp2').addEventListener('blur', () => { const v = inp('mdp2').value; hint('mdp2', v && v !== inp('mdp').value ? L('Les deux mots de passe sont différents.', 'The two passwords don’t match.') : ''); });
-        form.onsubmit = async (e) => {
-          e.preventDefault();
-          const pseudo = inp('pseudo').value.trim(), email = inp('email').value.trim(), mdp = inp('mdp').value;
-          if (!pseudo) { hint('pseudo', L('Choisis un pseudo.', 'Pick a username.')); inp('pseudo').focus(); return; }
-          if (!email) { hint('email', L('Indique ton adresse e-mail.', 'Enter your email address.')); inp('email').focus(); return; }
-          if (mdp.length < 6) { hint('mdp', L('Au moins 6 caractères.', 'At least 6 characters.')); inp('mdp').focus(); return; }
-          if (inp('mdp2').value !== mdp) { hint('mdp2', L('Les deux mots de passe sont différents.', 'The two passwords don’t match.')); inp('mdp2').focus(); return; }
-          const d = await ask('register', { pseudo, email, mdp });
-          if (!d) return;
-          open(d);
-          login = pseudo;
-          show('verify');
-        };
-      }
+            if (sc === 'register') {
+                // vérifications pendant la saisie : pseudo libre (dès qu'on s'arrête de taper), adresse libre (en quittant le champ)
+                let tm: ReturnType<typeof setTimeout> | null = null;
+                const checkPseudo = async () => {
+                    const v = inp('pseudo').value.trim();
+                    if (!v) {
+                        hint('pseudo', '');
+                        return;
+                    }
+                    if (!/^[\p{L}\p{N}_-]{3,20}$/u.test(v)) {
+                        hint('pseudo', L('3 à 20 lettres, chiffres, - ou _.', '3 to 20 letters, digits, - or _.'));
+                        return;
+                    }
+                    const r = await call('available', 'POST', { pseudo: v }).catch(() => null);
+                    if (!r?.ok || inp('pseudo').value.trim() !== v) return;
+                    hint(
+                        'pseudo',
+                        r.data.pseudo === 'taken'
+                            ? L('Ce pseudo est déjà pris.', 'That username is already taken.')
+                            : L('✓ Pseudo libre', '✓ Username available'),
+                        r.data.pseudo === 'free',
+                    );
+                };
+                inp('pseudo').addEventListener('input', () => {
+                    if (tm) clearTimeout(tm);
+                    tm = setTimeout(() => void checkPseudo(), 450);
+                });
+                inp('email').addEventListener('blur', async () => {
+                    const v = inp('email').value.trim();
+                    if (!v) return;
+                    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) {
+                        hint('email', L('Cette adresse e-mail n’est pas valide.', 'That email address isn’t valid.'));
+                        return;
+                    }
+                    const r = await call('available', 'POST', { email: v }).catch(() => null);
+                    if (r?.ok && r.data.email === 'taken')
+                        hint(
+                            'email',
+                            L(
+                                'Cette adresse a déjà un compte : connecte-toi, ou « Mot de passe oublié ».',
+                                'That address already has an account: log in, or use “Forgot your password”.',
+                            ),
+                        );
+                });
+                inp('mdp').addEventListener('blur', () => {
+                    const n = inp('mdp').value.length;
+                    hint('mdp', n && n < 6 ? L('Au moins 6 caractères.', 'At least 6 characters.') : '');
+                });
+                inp('mdp2').addEventListener('blur', () => {
+                    const v = inp('mdp2').value;
+                    hint(
+                        'mdp2',
+                        v && v !== inp('mdp').value
+                            ? L('Les deux mots de passe sont différents.', 'The two passwords don’t match.')
+                            : '',
+                    );
+                });
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    const pseudo = inp('pseudo').value.trim(),
+                        email = inp('email').value.trim(),
+                        mdp = inp('mdp').value;
+                    if (!pseudo) {
+                        hint('pseudo', L('Choisis un pseudo.', 'Pick a username.'));
+                        inp('pseudo').focus();
+                        return;
+                    }
+                    if (!email) {
+                        hint('email', L('Indique ton adresse e-mail.', 'Enter your email address.'));
+                        inp('email').focus();
+                        return;
+                    }
+                    if (mdp.length < 6) {
+                        hint('mdp', L('Au moins 6 caractères.', 'At least 6 characters.'));
+                        inp('mdp').focus();
+                        return;
+                    }
+                    if (inp('mdp2').value !== mdp) {
+                        hint('mdp2', L('Les deux mots de passe sont différents.', 'The two passwords don’t match.'));
+                        inp('mdp2').focus();
+                        return;
+                    }
+                    const d = await ask('register', { pseudo, email, mdp });
+                    if (!d) return;
+                    open(d);
+                    login = pseudo;
+                    show('verify');
+                };
+            }
 
-      if (sc === 'verify') {
-        $('[data-a=play]')!.addEventListener('click', finish);
-        form.onsubmit = async (e) => {
-          e.preventDefault();
-          if (!codeIn) return;
-          if (codeIn.value.length !== 6) { hint('code', L('Le code a 6 chiffres.', 'The code has 6 digits.')); return; }
-          const d = await ask('verify', { code: codeIn.value });
-          if (!d) { codeIn.select(); return; }
-          takeAccount(d);
-          err(L('✓ Adresse confirmée !', '✓ Address confirmed!'), true);
-          setTimeout(finish, 700);
-        };
-        $('[data-a=resend]')?.addEventListener('click', async (e) => {
-          e.preventDefault();
-          if (await ask('resend', {})) err(L('Nouveau code envoyé.', 'New code sent.'), true);
-        });
-        $('[data-a=change]')?.addEventListener('click', (e) => { e.preventDefault(); $('.change')!.hidden = false; inp('email').focus(); });
-        $('[data-a=setemail]')?.addEventListener('click', async () => {
-          const d = await ask('email', { email: inp('email').value.trim() });
-          if (d) { takeAccount(d); show('verify'); }
-        });
-        codeIn?.focus();
-      }
+            if (sc === 'verify') {
+                $('[data-a=play]')!.addEventListener('click', finish);
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    if (!codeIn) return;
+                    if (codeIn.value.length !== 6) {
+                        hint('code', L('Le code a 6 chiffres.', 'The code has 6 digits.'));
+                        return;
+                    }
+                    const d = await ask('verify', { code: codeIn.value });
+                    if (!d) {
+                        codeIn.select();
+                        return;
+                    }
+                    takeAccount(d);
+                    err(L('✓ Adresse confirmée !', '✓ Address confirmed!'), true);
+                    setTimeout(finish, 700);
+                };
+                $('[data-a=resend]')?.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    if (await ask('resend', {})) err(L('Nouveau code envoyé.', 'New code sent.'), true);
+                });
+                $('[data-a=change]')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    $('.change')!.hidden = false;
+                    inp('email').focus();
+                });
+                $('[data-a=setemail]')?.addEventListener('click', async () => {
+                    const d = await ask('email', { email: inp('email').value.trim() });
+                    if (d) {
+                        takeAccount(d);
+                        show('verify');
+                    }
+                });
+                codeIn?.focus();
+            }
 
-      if (sc === 'forgot') {
-        form.onsubmit = async (e) => {
-          e.preventDefault();
-          login = inp('login').value.trim();
-          if (!login) { hint('login', L('Indique ton pseudo ou ton adresse e-mail.', 'Enter your username or email address.')); return; }
-          const d = await ask('forgot', { login });
-          if (!d) return;
-          if (!d.mail) { err(L('L’envoi des e-mails n’est pas encore en place : utilise ta question secrète.', 'Emails aren’t set up yet: use your security question.')); return; }
-          show('reset');
-        };
-      }
+            if (sc === 'forgot') {
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    login = inp('login').value.trim();
+                    if (!login) {
+                        hint(
+                            'login',
+                            L('Indique ton pseudo ou ton adresse e-mail.', 'Enter your username or email address.'),
+                        );
+                        return;
+                    }
+                    const d = await ask('forgot', { login });
+                    if (!d) return;
+                    if (!d.mail) {
+                        err(
+                            L(
+                                'L’envoi des e-mails n’est pas encore en place : utilise ta question secrète.',
+                                'Emails aren’t set up yet: use your security question.',
+                            ),
+                        );
+                        return;
+                    }
+                    show('reset');
+                };
+            }
 
-      if (sc === 'reset') {
-        $('[data-a=again]')!.addEventListener('click', async (e) => {
-          e.preventDefault();
-          if (await ask('forgot', { login })) err(L('Si le compte a une adresse confirmée, un nouveau code est parti (un par minute au plus).', 'If the account has a confirmed address, a new code was sent (one per minute at most).'), true);
-        });
-        form.onsubmit = async (e) => {
-          e.preventDefault();
-          if (codeIn!.value.length !== 6) { hint('code', L('Le code a 6 chiffres.', 'The code has 6 digits.')); return; }
-          const d = await ask('reset', { login, code: codeIn!.value, mdp: inp('mdp').value });
-          if (d) { open(d); finish(); }
-        };
-        codeIn?.focus();
-      }
+            if (sc === 'reset') {
+                $('[data-a=again]')!.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    if (await ask('forgot', { login }))
+                        err(
+                            L(
+                                'Si le compte a une adresse confirmée, un nouveau code est parti (un par minute au plus).',
+                                'If the account has a confirmed address, a new code was sent (one per minute at most).',
+                            ),
+                            true,
+                        );
+                });
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    if (codeIn!.value.length !== 6) {
+                        hint('code', L('Le code a 6 chiffres.', 'The code has 6 digits.'));
+                        return;
+                    }
+                    const d = await ask('reset', { login, code: codeIn!.value, mdp: inp('mdp').value });
+                    if (d) {
+                        open(d);
+                        finish();
+                    }
+                };
+                codeIn?.focus();
+            }
 
-      if (sc === 'question') {
-        $('[data-a=ask]')!.addEventListener('click', async () => {
-          login = inp('login').value.trim();
-          const d = await ask('question', { pseudo: login });
-          if (!d) return;
-          $('.q')!.textContent = String(d.question);
-          $('.step2')!.hidden = false;
-          inp('answer').focus();
-        });
-        form.onsubmit = async (e) => {
-          e.preventDefault();
-          if ($('.step2')!.hidden) return;
-          const d = await ask('recover', { pseudo: inp('login').value.trim(), answer: inp('answer').value, mdp: inp('mdp').value });
-          if (d) { open(d); finish(); }
-        };
-      }
+            if (sc === 'question') {
+                $('[data-a=ask]')!.addEventListener('click', async () => {
+                    login = inp('login').value.trim();
+                    const d = await ask('question', { pseudo: login });
+                    if (!d) return;
+                    $('.q')!.textContent = String(d.question);
+                    $('.step2')!.hidden = false;
+                    inp('answer').focus();
+                });
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    if ($('.step2')!.hidden) return;
+                    const d = await ask('recover', {
+                        pseudo: inp('login').value.trim(),
+                        answer: inp('answer').value,
+                        mdp: inp('mdp').value,
+                    });
+                    if (d) {
+                        open(d);
+                        finish();
+                    }
+                };
+            }
 
-      const first = form.querySelector('input:not([hidden]):not([value]), input:not([hidden])[value=""]') as HTMLInputElement | null;
-      if (sc !== 'verify' && sc !== 'reset') (first ?? (form.querySelector('input') as HTMLInputElement | null))?.focus();
-    }
-    show(start);
-  });
+            const first = form.querySelector(
+                'input:not([hidden]):not([value]), input:not([hidden])[value=""]',
+            ) as HTMLInputElement | null;
+            if (sc !== 'verify' && sc !== 'reset')
+                (first ?? (form.querySelector('input') as HTMLInputElement | null))?.focus();
+        }
+        show(start);
+    });
 }
 
 /** Écran « Confirme ton adresse » ouvert depuis le jeu (rappel de l'accueil) : même fenêtre que l'inscription. */
-export function openVerify(): Promise<void> { return loginForm('verify'); }
+export function openVerify(): Promise<void> {
+    return loginForm('verify');
+}

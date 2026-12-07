@@ -20,17 +20,19 @@ export const LAZY = /^(carte_|faction_|emote_|couv_camp|fond_campagne|fond_eclip
 
 /** À appeler dans le preload() d'un écran : met en file les images manquantes (émotes : version réduite m/). */
 export function loadLazy(s: Phaser.Scene, keys: string[]) {
-  if (!LAZY_ON) return;
-  const v = (globalThis as { CREP_V?: string }).CREP_V;
-  s.load.setPath('art/');
-  for (const k of keys) if (!s.textures.exists(k) && hasArt(k)) s.load.image(k, `${k.startsWith('emote_') ? 'm/' : ''}${k}.webp${v ? `?v=${v}` : ''}`);
+    if (!LAZY_ON) return;
+    const v = (globalThis as { CREP_V?: string }).CREP_V;
+    s.load.setPath('art/');
+    for (const k of keys)
+        if (!s.textures.exists(k) && hasArt(k))
+            s.load.image(k, `${k.startsWith('emote_') ? 'm/' : ''}${k}.webp${v ? `?v=${v}` : ''}`);
 }
 
 /** Entrée en bataille : libère les images des autres écrans et les cartes qui ne sont pas dans la partie. */
 export function freeForBattle(s: Phaser.Scene, keepCards: Set<string>) {
-  if (BUNDLE) return;
-  for (const key of Object.keys(s.textures.list)) {
-    const decor = LAZY_ON && (key === 'chargement' || (LAZY.test(key) && !key.startsWith('emote_')));
-    if (decor || (CARD_BY_ID[key] && !keepCards.has(key))) s.textures.remove(key);
-  }
+    if (BUNDLE) return;
+    for (const key of Object.keys(s.textures.list)) {
+        const decor = LAZY_ON && (key === 'chargement' || (LAZY.test(key) && !key.startsWith('emote_')));
+        if (decor || (CARD_BY_ID[key] && !keepCards.has(key))) s.textures.remove(key);
+    }
 }

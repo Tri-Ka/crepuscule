@@ -26,27 +26,46 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 /** Ouvre le journal (les lignes les plus récentes en bas, déjà affichées). */
 export function openBattleLog(lines: string[]) {
-  if (document.getElementById('journal')) return;
-  const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'journal'; wrap.className = 'cm'; document.body.appendChild(wrap);
-  shield(wrap);
-  const close = () => { if (!wrap.isConnected) return; wrap.remove(); css.remove(); window.removeEventListener('keydown', onKey); };
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-  window.addEventListener('keydown', onKey);
-  wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
-  const me = /^(Toi|You)\b/, foe = /^(Adv\.|Opp\.)/;
-  const html = lines.map((raw) => {
-    if (raw.startsWith('§')) return `<div class="tour">${esc(raw.slice(1))}</div>`;
-    const sub = /^\s/.test(raw), t = raw.trim();
-    if (sub) return `<div class="l sub">${esc(t)}</div>`;
-    const m = t.match(me) ?? t.match(foe);
-    if (m) return `<div class="l ${me.test(t) ? 'moi' : 'adv'}"><b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}</div>`;
-    return `<div class="l info">${esc(t)}</div>`;
-  }).join('');
-  wrap.innerHTML = `<div class="box"><h2><img src="art/i_parchemin.webp" alt="">${L('Journal de bataille', 'Battle log')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button>
+    if (document.getElementById('journal')) return;
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.appendChild(css);
+    const wrap = document.createElement('div');
+    wrap.id = 'journal';
+    wrap.className = 'cm';
+    document.body.appendChild(wrap);
+    shield(wrap);
+    const close = () => {
+        if (!wrap.isConnected) return;
+        wrap.remove();
+        css.remove();
+        window.removeEventListener('keydown', onKey);
+    };
+    const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', onKey);
+    wrap.addEventListener('pointerdown', (e) => {
+        if (e.target === wrap) close();
+    });
+    const me = /^(Toi|You)\b/,
+        foe = /^(Adv\.|Opp\.)/;
+    const html = lines
+        .map((raw) => {
+            if (raw.startsWith('§')) return `<div class="tour">${esc(raw.slice(1))}</div>`;
+            const sub = /^\s/.test(raw),
+                t = raw.trim();
+            if (sub) return `<div class="l sub">${esc(t)}</div>`;
+            const m = t.match(me) ?? t.match(foe);
+            if (m)
+                return `<div class="l ${me.test(t) ? 'moi' : 'adv'}"><b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}</div>`;
+            return `<div class="l info">${esc(t)}</div>`;
+        })
+        .join('');
+    wrap.innerHTML = `<div class="box"><h2><img src="art/i_parchemin.webp" alt="">${L('Journal de bataille', 'Battle log')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button>
     <div class="list">${html || `<div class="vide">${L('Rien ne s’est encore passé.', 'Nothing has happened yet.')}</div>`}</div>
     <button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
-  wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
-  const list = wrap.querySelector('.list') as HTMLElement;
-  list.scrollTop = list.scrollHeight;
+    wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
+    const list = wrap.querySelector('.list') as HTMLElement;
+    list.scrollTop = list.scrollHeight;
 }

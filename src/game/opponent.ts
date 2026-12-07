@@ -34,16 +34,45 @@ const CSS = `
 
 /** Ouvre le choix ; `pick(hero)` : héros adverse choisi, ou null pour « au hasard ». */
 export function chooseOpponent(pick: (hero: string | null) => void) {
-  const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'adv'; wrap.className = 'cm'; document.body.appendChild(wrap); shield(wrap);
-  const close = () => { wrap.remove(); css.remove(); document.removeEventListener('keydown', esc); };
-  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-  document.addEventListener('keydown', esc);
-  wrap.innerHTML = `<div class="box"><h2>${L('Ton adversaire', 'Your opponent')}</h2><button class="x" aria-label="${L('Fermer', 'Close')}"></button>
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.appendChild(css);
+    const wrap = document.createElement('div');
+    wrap.id = 'adv';
+    wrap.className = 'cm';
+    document.body.appendChild(wrap);
+    shield(wrap);
+    const close = () => {
+        wrap.remove();
+        css.remove();
+        document.removeEventListener('keydown', esc);
+    };
+    const esc = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', esc);
+    wrap.innerHTML = `<div class="box"><h2>${L('Ton adversaire', 'Your opponent')}</h2><button class="x" aria-label="${L('Fermer', 'Close')}"></button>
     <button class="rand" data-h=""><img src="art/i_combat.webp" alt="">${L('Adversaire au hasard', 'Random opponent')}</button>
-    <div class="list">${FACTIONS.map((f) => `<div class="fac"><b style="color:${f.color};font-family:'${f.font}','Lilita One',system-ui">${f.name}</b><div class="hs">${PLAYABLE_HEROES_OF(f.id).filter(heroUnlocked).map((h) =>
-      `<button class="h" data-h="${h.id}" title="${h.name} · ${h.power.name}"><img src="art/avatar_${h.id}.webp" alt=""${h.id === 'na_runa' ? ` onerror="this.onerror=null;this.src='art/heros_na_runa.webp'"` : h.id === 'el_aelune' ? ` onerror="this.onerror=null;this.src='art/heros_el_aelune.webp'"` : h.id === 'sq_general' ? ` onerror="this.onerror=null;this.src='art/heros_sq_general.webp'"` : h.id === 'h_varn_repenti' ? ` onerror="this.onerror=null;this.src='art/heros_h_brandon.webp'"` : h.id === 'o_chamane_cendres' ? ` onerror="this.onerror=null;this.src='art/heros_o_zog.webp'"` : ''}><span>${h.name}</span></button>`).join('')}</div></div>`).join('')}</div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
-  wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
-  wrap.querySelectorAll('.x, [data-a=close2]').forEach((b) => b.addEventListener('click', close));
-  wrap.querySelectorAll<HTMLElement>('[data-h]').forEach((b) => b.addEventListener('click', () => { close(); pick(b.dataset.h || null); }));
+    <div class="list">${FACTIONS.map(
+        (f) =>
+            `<div class="fac"><b style="color:${f.color};font-family:'${f.font}','Lilita One',system-ui">${f.name}</b><div class="hs">${PLAYABLE_HEROES_OF(
+                f.id,
+            )
+                .filter(heroUnlocked)
+                .map(
+                    (h) =>
+                        `<button class="h" data-h="${h.id}" title="${h.name} · ${h.power.name}"><img src="art/avatar_${h.id}.webp" alt=""${h.id === 'na_runa' ? ` onerror="this.onerror=null;this.src='art/heros_na_runa.webp'"` : h.id === 'el_aelune' ? ` onerror="this.onerror=null;this.src='art/heros_el_aelune.webp'"` : h.id === 'sq_general' ? ` onerror="this.onerror=null;this.src='art/heros_sq_general.webp'"` : h.id === 'h_varn_repenti' ? ` onerror="this.onerror=null;this.src='art/heros_h_brandon.webp'"` : h.id === 'o_chamane_cendres' ? ` onerror="this.onerror=null;this.src='art/heros_o_zog.webp'"` : ''}><span>${h.name}</span></button>`,
+                )
+                .join('')}</div></div>`,
+    ).join('')}</div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
+    wrap.addEventListener('click', (e) => {
+        if (e.target === wrap) close();
+    });
+    wrap.querySelectorAll('.x, [data-a=close2]').forEach((b) => b.addEventListener('click', close));
+    wrap.querySelectorAll<HTMLElement>('[data-h]').forEach((b) =>
+        b.addEventListener('click', () => {
+            close();
+            pick(b.dataset.h || null);
+        }),
+    );
 }

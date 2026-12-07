@@ -50,116 +50,228 @@ const CSS = `
 
 /** Réduit la police d'un texte sur une ligne jusqu'à ce qu'il tienne dans sa zone (pseudo long, titre long). */
 function fitText(el: HTMLElement | null, min = 14) {
-  if (!el) return;
-  let size = parseFloat(getComputedStyle(el).fontSize);
-  while (el.scrollWidth > el.clientWidth + 1 && size > min) { size -= 1; el.style.fontSize = `${size}px`; }
+    if (!el) return;
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && size > min) {
+        size -= 1;
+        el.style.fontSize = `${size}px`;
+    }
 }
 
 const PENDING = 'crepuscule.attente';
 /** Partie créée en attente d'un adversaire (code), rappelée dans le menu si on ferme la fenêtre. */
-export const pendingCode = () => { try { return localStorage.getItem(PENDING); } catch { return null; } };
-export const setPending = (c: string | null) => { try { if (c) localStorage.setItem(PENDING, c); else localStorage.removeItem(PENDING); } catch { /* ignoré */ } };
+export const pendingCode = () => {
+    try {
+        return localStorage.getItem(PENDING);
+    } catch {
+        return null;
+    }
+};
+export const setPending = (c: string | null) => {
+    try {
+        if (c) localStorage.setItem(PENDING, c);
+        else localStorage.removeItem(PENDING);
+    } catch {
+        /* ignoré */
+    }
+};
 
 /** Annule la partie en attente (côté serveur) et oublie le code. */
 export async function cancelPending() {
-  const code = pendingCode();
-  setPending(null);
-  if (code) await call(`room/cancel?code=${code}`, 'POST').catch(() => null);
+    const code = pendingCode();
+    setPending(null);
+    if (code) await call(`room/cancel?code=${code}`, 'POST').catch(() => null);
 }
 
 /** Fenêtre « en attente » : code à donner ; « Fermer » garde la partie (rappel dans le menu), « Annuler la partie » la supprime. */
 export function showWaiting(code: string, online: (code: string) => void, onEnd?: () => void, to?: string) {
-  const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'jouer'; wrap.className = 'cm'; document.body.appendChild(wrap); shield(wrap);
-  let closed = false;
-  const close = () => { closed = true; wrap.remove(); css.remove(); };
-  const who = to ? to.replace(/[&<>"]/g, '') : '';
-  const head = to
-    ? `<h2>${L('Invitation envoyée', 'Invitation sent')}</h2><div class="note">${L('En attente de la réponse de', 'Waiting for a reply from')}</div><div class="code" style="font-size:40px;letter-spacing:1px">${who}</div><div class="note etat">${L('L’invitation expire au bout de 2 minutes.', 'The invitation expires after 2 minutes.')}</div>`
-    : `<h2>${L('Partie créée', 'Game created')}</h2><div class="note">${L('Donne ce code à ton adversaire :', 'Give this code to your opponent:')}</div><div class="code">${code}</div><div class="note">${L('En attente de son arrivée…', 'Waiting for them to arrive…')}</div>`;
-  wrap.innerHTML = `<div class="box"><button class="x" data-a="close" aria-label="${L('Fermer (la partie reste en attente)', 'Close (the game stays open)')}" title="${L('Fermer : la partie reste en attente', 'Close: the game stays open')}"></button>${head}
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.appendChild(css);
+    const wrap = document.createElement('div');
+    wrap.id = 'jouer';
+    wrap.className = 'cm';
+    document.body.appendChild(wrap);
+    shield(wrap);
+    let closed = false;
+    const close = () => {
+        closed = true;
+        wrap.remove();
+        css.remove();
+    };
+    const who = to ? to.replace(/[&<>"]/g, '') : '';
+    const head = to
+        ? `<h2>${L('Invitation envoyée', 'Invitation sent')}</h2><div class="note">${L('En attente de la réponse de', 'Waiting for a reply from')}</div><div class="code" style="font-size:40px;letter-spacing:1px">${who}</div><div class="note etat">${L('L’invitation expire au bout de 2 minutes.', 'The invitation expires after 2 minutes.')}</div>`
+        : `<h2>${L('Partie créée', 'Game created')}</h2><div class="note">${L('Donne ce code à ton adversaire :', 'Give this code to your opponent:')}</div><div class="code">${code}</div><div class="note">${L('En attente de son arrivée…', 'Waiting for them to arrive…')}</div>`;
+    wrap.innerHTML = `<div class="box"><button class="x" data-a="close" aria-label="${L('Fermer (la partie reste en attente)', 'Close (the game stays open)')}" title="${L('Fermer : la partie reste en attente', 'Close: the game stays open')}"></button>${head}
     <button class="alt" data-a="cancel">${to ? L('Annuler l’invitation', 'Cancel the invitation') : L('Annuler la partie', 'Cancel the game')}</button>
     <button class="alt fermer" data-a="close2">${L('Fermer (la partie reste en attente)', 'Close (the game stays open)')}</button></div>`;
-  fitText(wrap.querySelector('.code')); fitText(wrap.querySelector('h2'));
-  wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
-  (wrap.querySelector('[data-a=cancel]') as HTMLElement).addEventListener('click', () => { close(); onEnd?.(); void cancelPending(); });
-  void (async () => {
-    while (!closed) {
-      const s = await call(`room/state?code=${code}&v=0`).catch(() => null);
-      if (closed) return;
-      if (s?.ok && (s.data.status === 'playing' || s.data.status === 'mulligan')) { setPending(null); close(); online(code); return; }
-      // suivi : l'ami a accepté et choisit son armée
-      const etat = wrap.querySelector('.etat') as HTMLElement | null;
-      if (etat && s?.ok) etat.innerHTML = s.data.preparing ? L(`<b style="color:#8dff9a">✔ ${who || 'Ton ami'} a accepté</b> et choisit sa faction, son héros et son deck…`, `<b style="color:#8dff9a">✔ ${who || 'Your friend'} accepted</b> and is picking a faction, hero and deck…`) : L('L’invitation expire au bout de 2 minutes.', 'The invitation expires after 2 minutes.');
-      if (s?.ok && s.data.status === 'declined') {   // invitation refusée
-        setPending(null); onEnd?.(); closed = true;
-        wrap.innerHTML = `<div class="box"><h2>${L('Invitation refusée', 'Invitation declined')}</h2><div class="note">${L(`${who || 'Ton ami'} ne peut pas jouer pour l’instant.`, `${who || 'Your friend'} can’t play right now.`)}</div><button class="alt">${L('Fermer', 'Close')}</button></div>`;
-        fitText(wrap.querySelector('h2'));
-        (wrap.querySelector('button') as HTMLElement).addEventListener('click', () => { wrap.remove(); css.remove(); });
-        return;
-      }
-      if (s && !s.ok && s.status === 404) {   // partie disparue (annulée ailleurs, serveur redémarré…)
-        setPending(null); onEnd?.(); closed = true;
-        wrap.innerHTML = `<div class="box"><h2>${L('Partie introuvable', 'Game not found')}</h2><div class="note">${L('Cette partie n’existe plus. Crée-en une nouvelle.', 'This game no longer exists. Create a new one.')}</div><button class="alt">${L('Fermer', 'Close')}</button></div>`;
-        fitText(wrap.querySelector('h2'));
-        (wrap.querySelector('button') as HTMLElement).addEventListener('click', () => { wrap.remove(); css.remove(); });
-        return;
-      }
-      if (!s?.ok) await new Promise((res) => setTimeout(res, 2000));
-    }
-  })();
+    fitText(wrap.querySelector('.code'));
+    fitText(wrap.querySelector('h2'));
+    wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
+    (wrap.querySelector('[data-a=cancel]') as HTMLElement).addEventListener('click', () => {
+        close();
+        onEnd?.();
+        void cancelPending();
+    });
+    void (async () => {
+        while (!closed) {
+            const s = await call(`room/state?code=${code}&v=0`).catch(() => null);
+            if (closed) return;
+            if (s?.ok && (s.data.status === 'playing' || s.data.status === 'mulligan')) {
+                setPending(null);
+                close();
+                online(code);
+                return;
+            }
+            // suivi : l'ami a accepté et choisit son armée
+            const etat = wrap.querySelector('.etat') as HTMLElement | null;
+            if (etat && s?.ok)
+                etat.innerHTML = s.data.preparing
+                    ? L(
+                          `<b style="color:#8dff9a">✔ ${who || 'Ton ami'} a accepté</b> et choisit sa faction, son héros et son deck…`,
+                          `<b style="color:#8dff9a">✔ ${who || 'Your friend'} accepted</b> and is picking a faction, hero and deck…`,
+                      )
+                    : L('L’invitation expire au bout de 2 minutes.', 'The invitation expires after 2 minutes.');
+            if (s?.ok && s.data.status === 'declined') {
+                // invitation refusée
+                setPending(null);
+                onEnd?.();
+                closed = true;
+                wrap.innerHTML = `<div class="box"><h2>${L('Invitation refusée', 'Invitation declined')}</h2><div class="note">${L(`${who || 'Ton ami'} ne peut pas jouer pour l’instant.`, `${who || 'Your friend'} can’t play right now.`)}</div><button class="alt">${L('Fermer', 'Close')}</button></div>`;
+                fitText(wrap.querySelector('h2'));
+                (wrap.querySelector('button') as HTMLElement).addEventListener('click', () => {
+                    wrap.remove();
+                    css.remove();
+                });
+                return;
+            }
+            if (s && !s.ok && s.status === 404) {
+                // partie disparue (annulée ailleurs, serveur redémarré…)
+                setPending(null);
+                onEnd?.();
+                closed = true;
+                wrap.innerHTML = `<div class="box"><h2>${L('Partie introuvable', 'Game not found')}</h2><div class="note">${L('Cette partie n’existe plus. Crée-en une nouvelle.', 'This game no longer exists. Create a new one.')}</div><button class="alt">${L('Fermer', 'Close')}</button></div>`;
+                fitText(wrap.querySelector('h2'));
+                (wrap.querySelector('button') as HTMLElement).addEventListener('click', () => {
+                    wrap.remove();
+                    css.remove();
+                });
+                return;
+            }
+            if (!s?.ok) await new Promise((res) => setTimeout(res, 2000));
+        }
+    })();
 }
 
 /** Ouvre le choix ; `bot()` lance une partie contre l'ordinateur, `online(code)` une partie en ligne prête. */
 /** `bot` null : multijoueur seulement (pas de partie contre l'ordinateur) ; `invite` : bouton « Inviter un ami ». */
-export function openPlayMenu(deck: string[], hero: string, bot: (() => void) | null, online: (code: string) => void, invite?: () => void) {
-  if (!account.online) { bot?.(); return; }   // pas de serveur (artifact) : contre l'ordinateur directement
-  const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'jouer'; wrap.className = 'cm'; document.body.appendChild(wrap); shield(wrap);
-  let cancelled = false;
-  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-  const close = () => { cancelled = true; wrap.remove(); css.remove(); document.removeEventListener('keydown', esc); };
-  document.addEventListener('keydown', esc);
-  wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
-  const box = (html: string) => { wrap.innerHTML = `<div class="box">${html}</div>`; fitText(wrap.querySelector('h2')); return wrap.querySelector('.box') as HTMLElement; };
-  const on = (sel: string, fn: () => void) => (wrap.querySelector(sel) as HTMLElement).addEventListener('click', fn);
+export function openPlayMenu(
+    deck: string[],
+    hero: string,
+    bot: (() => void) | null,
+    online: (code: string) => void,
+    invite?: () => void,
+) {
+    if (!account.online) {
+        bot?.();
+        return;
+    } // pas de serveur (artifact) : contre l'ordinateur directement
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.appendChild(css);
+    const wrap = document.createElement('div');
+    wrap.id = 'jouer';
+    wrap.className = 'cm';
+    document.body.appendChild(wrap);
+    shield(wrap);
+    let cancelled = false;
+    const esc = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') close();
+    };
+    const close = () => {
+        cancelled = true;
+        wrap.remove();
+        css.remove();
+        document.removeEventListener('keydown', esc);
+    };
+    document.addEventListener('keydown', esc);
+    wrap.addEventListener('click', (e) => {
+        if (e.target === wrap) close();
+    });
+    const box = (html: string) => {
+        wrap.innerHTML = `<div class="box">${html}</div>`;
+        fitText(wrap.querySelector('h2'));
+        return wrap.querySelector('.box') as HTMLElement;
+    };
+    const on = (sel: string, fn: () => void) => (wrap.querySelector(sel) as HTMLElement).addEventListener('click', fn);
 
-  const home = () => {
-    box(`<button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}" title="${L('Fermer', 'Close')}"></button>
+    const home = () => {
+        box(`<button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}" title="${L('Fermer', 'Close')}"></button>
       <h2>${bot ? L('Jouer', 'Play') : L('Multijoueur', 'Multiplayer')}</h2>
-      ${bot ? `<button class="big" data-a="bot"><i class="ic bot"></i><span><b>${L('Contre l\'ordinateur', 'Vs. the Computer')}</b><small>${L('Partie immédiate, sans attendre', 'Instant game, no waiting')}</small></span></button>
-      <div class="sep">${L('En ligne, contre un ami', 'Online, vs. a friend')}</div>` : ''}
+      ${
+          bot
+              ? `<button class="big" data-a="bot"><i class="ic bot"></i><span><b>${L("Contre l'ordinateur", 'Vs. the Computer')}</b><small>${L('Partie immédiate, sans attendre', 'Instant game, no waiting')}</small></span></button>
+      <div class="sep">${L('En ligne, contre un ami', 'Online, vs. a friend')}</div>`
+              : ''
+      }
       ${invite ? `<button class="big" data-a="invite"><i class="ic ami"></i><span><b>${L('Inviter un ami', 'Invite a friend')}</b><small>${L('Choisis-le dans ta liste d’amis', 'Pick them from your friends list')}</small></span></button>` : ''}
       <button class="big" data-a="create"><i class="ic creer"></i><span><b>${L('Créer une partie', 'Create a game')}</b><small>${L('Tu reçois un code à donner à ton ami', 'You get a code to give your friend')}</small></span></button>
       <div class="join"><input maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="${L('Code de la partie', 'Game code')}">
         <button class="alt" data-a="join" title="${L('Rejoindre avec ce code', 'Join with this code')}"><i class="ic cle"></i><span>${L('Rejoindre', 'Join')}</span></button></div>
       <div class="err"></div>
       <button class="alt fermer" data-a="close2">${L('Fermer', 'Close')}</button>`);
-    if (bot) on('[data-a=bot]', () => { close(); bot(); });
-    if (invite) on('[data-a=invite]', () => { close(); invite(); });
-    on('[data-a=close]', close); on('[data-a=close2]', close);
-    on('[data-a=create]', () => void create());
-    const input = wrap.querySelector('input') as HTMLInputElement;
-    const join = async () => {
-      const err = wrap.querySelector('.err') as HTMLElement;
-      err.textContent = '…';
-      const r = await call('room/join', 'POST', { code: input.value.trim().toUpperCase(), deck, hero }).catch(() => null);
-      if (!r) { err.textContent = L('Serveur injoignable.', 'Can’t reach the server.'); return; }
-      if (!r.ok) { err.textContent = String(r.data.error ?? L('Erreur.', 'Error.')); return; }
-      close(); online(String(r.data.code));
+        if (bot)
+            on('[data-a=bot]', () => {
+                close();
+                bot();
+            });
+        if (invite)
+            on('[data-a=invite]', () => {
+                close();
+                invite();
+            });
+        on('[data-a=close]', close);
+        on('[data-a=close2]', close);
+        on('[data-a=create]', () => void create());
+        const input = wrap.querySelector('input') as HTMLInputElement;
+        const join = async () => {
+            const err = wrap.querySelector('.err') as HTMLElement;
+            err.textContent = '…';
+            const r = await call('room/join', 'POST', { code: input.value.trim().toUpperCase(), deck, hero }).catch(
+                () => null,
+            );
+            if (!r) {
+                err.textContent = L('Serveur injoignable.', 'Can’t reach the server.');
+                return;
+            }
+            if (!r.ok) {
+                err.textContent = String(r.data.error ?? L('Erreur.', 'Error.'));
+                return;
+            }
+            close();
+            online(String(r.data.code));
+        };
+        on('[data-a=join]', () => void join());
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') void join();
+        });
     };
-    on('[data-a=join]', () => void join());
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') void join(); });
-  };
 
-  const create = async () => {
-    const r = await call('room/create', 'POST', { deck, hero }).catch(() => null);
-    if (!r?.ok) { home(); (wrap.querySelector('.err') as HTMLElement).textContent = String(r?.data.error ?? L('Serveur injoignable.', 'Can’t reach the server.')); return; }
-    const code = String(r.data.code);
-    setPending(code);
-    close();
-    showWaiting(code, online);
-  };
+    const create = async () => {
+        const r = await call('room/create', 'POST', { deck, hero }).catch(() => null);
+        if (!r?.ok) {
+            home();
+            (wrap.querySelector('.err') as HTMLElement).textContent = String(
+                r?.data.error ?? L('Serveur injoignable.', 'Can’t reach the server.'),
+            );
+            return;
+        }
+        const code = String(r.data.code);
+        setPending(code);
+        close();
+        showWaiting(code, online);
+    };
 
-  home();
+    home();
 }

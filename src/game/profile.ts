@@ -7,11 +7,11 @@ import { shield } from './ui-dom.ts';
 import { account, call, logout } from './account.ts';
 
 const QUESTIONS = [
-  L('Le nom de mon premier animal ?', 'The name of my first pet?'),
-  L('Ma ville de naissance ?', 'The city where I was born?'),
-  L('Le prénom de mon meilleur ami d’enfance ?', 'The first name of my childhood best friend?'),
-  L('Mon plat préféré ?', 'My favorite dish?'),
-  L('Le nom de mon école primaire ?', 'The name of my elementary school?'),
+    L('Le nom de mon premier animal ?', 'The name of my first pet?'),
+    L('Ma ville de naissance ?', 'The city where I was born?'),
+    L('Le prénom de mon meilleur ami d’enfance ?', 'The first name of my childhood best friend?'),
+    L('Mon plat préféré ?', 'My favorite dish?'),
+    L('Le nom de mon école primaire ?', 'The name of my elementary school?'),
 ];
 
 const CSS = `
@@ -46,22 +46,47 @@ const CSS = `
 
 /** Bloc « Adresse e-mail » : état, code de confirmation, ajout ou changement d'adresse. */
 function mailSection(open = false) {
-  const st = !account.email ? 'none' : account.emailOk ? 'ok' : 'wait';
-  const badge = st === 'ok' ? `<span class="good">${L('confirmée', 'confirmed')}</span>` : st === 'wait' ? (account.mail ? `<span class="warn">${L('à confirmer', 'to confirm')}</span>` : '') : `<span class="warn">${L('à ajouter', 'to add')}</span>`;
-  const cur = st === 'none'
-    ? L('Aucune adresse : ajoute-la pour pouvoir retrouver ton compte si tu oublies ton mot de passe.', 'No address yet: add one so you can recover your account if you forget your password.')
-    : st === 'ok' ? L(`<b>${esc(account.email)}</b> : confirmée. Elle sert à retrouver ton mot de passe.`, `<b>${esc(account.email)}</b>: confirmed. It’s used to recover your password.`)
-      : account.mail ? L(`Un code à 6 chiffres a été envoyé à <b>${esc(account.email)}</b> (pense aux indésirables).`, `A 6-digit code was sent to <b>${esc(account.email)}</b> (check your spam folder).`)
-        : L(`<b>${esc(account.email)}</b> : enregistrée. Tu pourras la confirmer quand l’envoi des e-mails sera en place.`, `<b>${esc(account.email)}</b>: saved. You’ll be able to confirm it once emails are set up.`);
-  const code = st === 'wait' && account.mail ? `<form data-f="code" autocomplete="off">
+    const st = !account.email ? 'none' : account.emailOk ? 'ok' : 'wait';
+    const badge =
+        st === 'ok'
+            ? `<span class="good">${L('confirmée', 'confirmed')}</span>`
+            : st === 'wait'
+              ? account.mail
+                  ? `<span class="warn">${L('à confirmer', 'to confirm')}</span>`
+                  : ''
+              : `<span class="warn">${L('à ajouter', 'to add')}</span>`;
+    const cur =
+        st === 'none'
+            ? L(
+                  'Aucune adresse : ajoute-la pour pouvoir retrouver ton compte si tu oublies ton mot de passe.',
+                  'No address yet: add one so you can recover your account if you forget your password.',
+              )
+            : st === 'ok'
+              ? L(
+                    `<b>${esc(account.email)}</b> : confirmée. Elle sert à retrouver ton mot de passe.`,
+                    `<b>${esc(account.email)}</b>: confirmed. It’s used to recover your password.`,
+                )
+              : account.mail
+                ? L(
+                      `Un code à 6 chiffres a été envoyé à <b>${esc(account.email)}</b> (pense aux indésirables).`,
+                      `A 6-digit code was sent to <b>${esc(account.email)}</b> (check your spam folder).`,
+                  )
+                : L(
+                      `<b>${esc(account.email)}</b> : enregistrée. Tu pourras la confirmer quand l’envoi des e-mails sera en place.`,
+                      `<b>${esc(account.email)}</b>: saved. You’ll be able to confirm it once emails are set up.`,
+                  );
+    const code =
+        st === 'wait' && account.mail
+            ? `<form data-f="code" autocomplete="off">
       <input name="code" class="code" placeholder="••••••" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
       <div class="msg"></div><button type="submit">${L('Confirmer l’adresse', 'Confirm address')}</button>
-      <a href="#" class="lnk" data-a="resend">${L('Renvoyer le code', 'Resend the code')}</a></form>` : '';
-  const change = `<form data-f="mail" autocomplete="on">
+      <a href="#" class="lnk" data-a="resend">${L('Renvoyer le code', 'Resend the code')}</a></form>`
+            : '';
+    const change = `<form data-f="mail" autocomplete="on">
       <input name="email" type="email" autocomplete="email" maxlength="120" placeholder="${st === 'none' ? L('Ton adresse e-mail', 'Your email address') : L('Nouvelle adresse e-mail', 'New email address')}">
       ${st === 'ok' ? `<input name="mdp" type="password" placeholder="${L('Ton mot de passe, pour confirmer', 'Your password, to confirm')}" autocomplete="current-password">` : ''}
       <div class="msg"></div><button type="submit"${st === 'none' ? '' : ' class="alt"'}>${st === 'none' ? L('Ajouter l’adresse', 'Add address') : L('Changer d’adresse', 'Change address')}</button></form>`;
-  return `<details data-s="mail"${open || (st !== 'ok' && (st === 'none' || account.mail)) ? ' open' : ''}><summary>${L('Adresse e-mail', 'Email address')} ${badge}</summary>
+    return `<details data-s="mail"${open || (st !== 'ok' && (st === 'none' || account.mail)) ? ' open' : ''}><summary>${L('Adresse e-mail', 'Email address')} ${badge}</summary>
     <div class="cur">${cur}</div>${code}${change}</details>`;
 }
 
@@ -69,10 +94,14 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 /** Ouvre « Mon compte ». `onChange` : appelé quand l'adresse ou la question secrète change (pour mettre à jour le rappel). */
 export function openProfile(onChange?: () => void) {
-  if (document.getElementById('profil')) return;
-  const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'profil'; wrap.className = 'cm';
-  wrap.innerHTML = `<div class="box"><h2>${L('Mon compte', 'My account')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="list"><div class="who">${esc(account.pseudo)}</div>
+    if (document.getElementById('profil')) return;
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.appendChild(css);
+    const wrap = document.createElement('div');
+    wrap.id = 'profil';
+    wrap.className = 'cm';
+    wrap.innerHTML = `<div class="box"><h2>${L('Mon compte', 'My account')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="list"><div class="who">${esc(account.pseudo)}</div>
     ${mailSection()}
     <details><summary>${L('Changer de mot de passe', 'Change password')}</summary>
     <form data-f="pw" autocomplete="on">
@@ -94,81 +123,159 @@ export function openProfile(onChange?: () => void) {
     <hr>
     ${account.role === 'admin' ? `<button class="alt" data-a="admin">${L('Espace admin', 'Admin area')}</button>` : ''}
     <button class="alt" data-a="logout">${L('Se déconnecter', 'Log out')}</button></div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
-  document.body.appendChild(wrap);
-  const close = () => { wrap.remove(); css.remove(); };
-  wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
-  shield(wrap);
-  wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
-  (wrap.querySelector('[data-a=logout]') as HTMLElement).addEventListener('click', () => void logout());
-  wrap.querySelector('[data-a=admin]')?.addEventListener('click', () => { location.href = 'admin.html'; });
-
-  const form = (k: string) => wrap.querySelector(`[data-f=${k}]`) as HTMLFormElement;
-  const field = (f: HTMLFormElement, n: string) => f.elements.namedItem(n) as HTMLInputElement;
-  const say = (f: HTMLFormElement, t: string, ok = false) => { const m = f.querySelector('.msg') as HTMLElement; m.textContent = t; m.className = `msg ${ok ? 'ok' : 'ko'}`; };
-
-  bindMail();
-  function bindMail() {
-    const box = wrap.querySelector('[data-s=mail]') as HTMLElement;
-    const redraw = () => { box.outerHTML = mailSection(true); bindMail(); onChange?.(); };
-    const c = wrap.querySelector('[data-f=code]') as HTMLFormElement | null;
-    if (c) {
-      const ci = field(c, 'code');
-      ci.addEventListener('input', () => { ci.value = ci.value.replace(/\D/g, '').slice(0, 6); if (ci.value.length === 6) c.requestSubmit(); });
-      c.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        say(c, '…', true);
-        const r = await call('verify', 'POST', { code: ci.value }).catch(() => null);
-        if (!r) { say(c, L('Serveur injoignable.', 'Can’t reach the server.')); return; }
-        if (!r.ok) { say(c, String(r.data.error ?? L('Erreur.', 'Error.'))); ci.select(); return; }
-        account.emailOk = !!r.data.emailOk;
-        redraw();
-      });
-      (c.querySelector('[data-a=resend]') as HTMLElement).addEventListener('click', async (e) => {
-        e.preventDefault();
-        say(c, '…', true);
-        const r = await call('resend', 'POST', {}).catch(() => null);
-        if (!r) { say(c, L('Serveur injoignable.', 'Can’t reach the server.')); return; }
-        say(c, r.ok ? L('Nouveau code envoyé.', 'New code sent.') : String(r.data.error ?? L('Erreur.', 'Error.')), r.ok);
-      });
-    }
-    const m = form('mail');
-    m.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      say(m, '…', true);
-      const mdp = m.elements.namedItem('mdp') as HTMLInputElement | null;
-      const r = await call('email', 'POST', { email: field(m, 'email').value.trim(), ...(mdp ? { mdp: mdp.value } : {}) }).catch(() => null);
-      if (!r) { say(m, L('Serveur injoignable.', 'Can’t reach the server.')); return; }
-      if (!r.ok) { say(m, String(r.data.error ?? L('Erreur.', 'Error.'))); return; }
-      account.email = String(r.data.email ?? ''); account.emailOk = !!r.data.emailOk;
-      redraw();
+    document.body.appendChild(wrap);
+    const close = () => {
+        wrap.remove();
+        css.remove();
+    };
+    wrap.addEventListener('pointerdown', (e) => {
+        if (e.target === wrap) close();
     });
-  }
+    shield(wrap);
+    wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
+    (wrap.querySelector('[data-a=logout]') as HTMLElement).addEventListener('click', () => void logout());
+    wrap.querySelector('[data-a=admin]')?.addEventListener('click', () => {
+        location.href = 'admin.html';
+    });
 
-  const pw = form('pw');
-  pw.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (field(pw, 'mdp').value !== field(pw, 'mdp2').value) { say(pw, L('Les deux nouveaux mots de passe sont différents.', 'The two new passwords don’t match.')); return; }
-    say(pw, '…', true);
-    const r = await call('password', 'POST', { old: field(pw, 'old').value, mdp: field(pw, 'mdp').value }).catch(() => null);
-    if (!r) { say(pw, L('Serveur injoignable.', 'Can’t reach the server.')); return; }
-    if (!r.ok) { say(pw, String(r.data.error ?? L('Erreur.', 'Error.'))); return; }
-    pw.reset(); field(pw, 'username').value = account.pseudo;
-    say(pw, L('Mot de passe changé. Tes autres appareils sont déconnectés.', 'Password changed. Your other devices have been logged out.'), true);
-  });
+    const form = (k: string) => wrap.querySelector(`[data-f=${k}]`) as HTMLFormElement;
+    const field = (f: HTMLFormElement, n: string) => f.elements.namedItem(n) as HTMLInputElement;
+    const say = (f: HTMLFormElement, t: string, ok = false) => {
+        const m = f.querySelector('.msg') as HTMLElement;
+        m.textContent = t;
+        m.className = `msg ${ok ? 'ok' : 'ko'}`;
+    };
 
-  const q = form('q');
-  const sel = q.elements.namedItem('question') as HTMLSelectElement;
-  sel.addEventListener('change', () => { field(q, 'custom').hidden = sel.value !== ''; });
-  q.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const question = sel.value || field(q, 'custom').value.trim();
-    say(q, '…', true);
-    const r = await call('secret', 'POST', { question, answer: field(q, 'answer').value, mdp: field(q, 'mdp').value }).catch(() => null);
-    if (!r) { say(q, L('Serveur injoignable.', 'Can’t reach the server.')); return; }
-    if (!r.ok) { say(q, String(r.data.error ?? L('Erreur.', 'Error.'))); return; }
-    account.secret = true; onChange?.();
-    field(q, 'answer').value = ''; field(q, 'mdp').value = '';
-    (wrap.querySelector('.cur') as HTMLElement).textContent = L('Déjà définie : tu peux la changer.', 'Already set: you can change it.');
-    say(q, L('Question secrète enregistrée.', 'Security question saved.'), true);
-  });
+    bindMail();
+    function bindMail() {
+        const box = wrap.querySelector('[data-s=mail]') as HTMLElement;
+        const redraw = () => {
+            box.outerHTML = mailSection(true);
+            bindMail();
+            onChange?.();
+        };
+        const c = wrap.querySelector('[data-f=code]') as HTMLFormElement | null;
+        if (c) {
+            const ci = field(c, 'code');
+            ci.addEventListener('input', () => {
+                ci.value = ci.value.replace(/\D/g, '').slice(0, 6);
+                if (ci.value.length === 6) c.requestSubmit();
+            });
+            c.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                say(c, '…', true);
+                const r = await call('verify', 'POST', { code: ci.value }).catch(() => null);
+                if (!r) {
+                    say(c, L('Serveur injoignable.', 'Can’t reach the server.'));
+                    return;
+                }
+                if (!r.ok) {
+                    say(c, String(r.data.error ?? L('Erreur.', 'Error.')));
+                    ci.select();
+                    return;
+                }
+                account.emailOk = !!r.data.emailOk;
+                redraw();
+            });
+            (c.querySelector('[data-a=resend]') as HTMLElement).addEventListener('click', async (e) => {
+                e.preventDefault();
+                say(c, '…', true);
+                const r = await call('resend', 'POST', {}).catch(() => null);
+                if (!r) {
+                    say(c, L('Serveur injoignable.', 'Can’t reach the server.'));
+                    return;
+                }
+                say(
+                    c,
+                    r.ok ? L('Nouveau code envoyé.', 'New code sent.') : String(r.data.error ?? L('Erreur.', 'Error.')),
+                    r.ok,
+                );
+            });
+        }
+        const m = form('mail');
+        m.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            say(m, '…', true);
+            const mdp = m.elements.namedItem('mdp') as HTMLInputElement | null;
+            const r = await call('email', 'POST', {
+                email: field(m, 'email').value.trim(),
+                ...(mdp ? { mdp: mdp.value } : {}),
+            }).catch(() => null);
+            if (!r) {
+                say(m, L('Serveur injoignable.', 'Can’t reach the server.'));
+                return;
+            }
+            if (!r.ok) {
+                say(m, String(r.data.error ?? L('Erreur.', 'Error.')));
+                return;
+            }
+            account.email = String(r.data.email ?? '');
+            account.emailOk = !!r.data.emailOk;
+            redraw();
+        });
+    }
+
+    const pw = form('pw');
+    pw.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (field(pw, 'mdp').value !== field(pw, 'mdp2').value) {
+            say(pw, L('Les deux nouveaux mots de passe sont différents.', 'The two new passwords don’t match.'));
+            return;
+        }
+        say(pw, '…', true);
+        const r = await call('password', 'POST', { old: field(pw, 'old').value, mdp: field(pw, 'mdp').value }).catch(
+            () => null,
+        );
+        if (!r) {
+            say(pw, L('Serveur injoignable.', 'Can’t reach the server.'));
+            return;
+        }
+        if (!r.ok) {
+            say(pw, String(r.data.error ?? L('Erreur.', 'Error.')));
+            return;
+        }
+        pw.reset();
+        field(pw, 'username').value = account.pseudo;
+        say(
+            pw,
+            L(
+                'Mot de passe changé. Tes autres appareils sont déconnectés.',
+                'Password changed. Your other devices have been logged out.',
+            ),
+            true,
+        );
+    });
+
+    const q = form('q');
+    const sel = q.elements.namedItem('question') as HTMLSelectElement;
+    sel.addEventListener('change', () => {
+        field(q, 'custom').hidden = sel.value !== '';
+    });
+    q.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const question = sel.value || field(q, 'custom').value.trim();
+        say(q, '…', true);
+        const r = await call('secret', 'POST', {
+            question,
+            answer: field(q, 'answer').value,
+            mdp: field(q, 'mdp').value,
+        }).catch(() => null);
+        if (!r) {
+            say(q, L('Serveur injoignable.', 'Can’t reach the server.'));
+            return;
+        }
+        if (!r.ok) {
+            say(q, String(r.data.error ?? L('Erreur.', 'Error.')));
+            return;
+        }
+        account.secret = true;
+        onChange?.();
+        field(q, 'answer').value = '';
+        field(q, 'mdp').value = '';
+        (wrap.querySelector('.cur') as HTMLElement).textContent = L(
+            'Déjà définie : tu peux la changer.',
+            'Already set: you can change it.',
+        );
+        say(q, L('Question secrète enregistrée.', 'Security question saved.'), true);
+    });
 }

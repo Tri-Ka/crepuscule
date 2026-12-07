@@ -5,23 +5,37 @@ import { pauseGame, resumeGame, shield } from './ui-dom.ts';
 import { openPlayerProfile } from './profile-link.ts';
 import { L, P } from '../i18n.ts';
 
-export interface Tier { id: string; name: string; min: number; color: string }
+export interface Tier {
+    id: string;
+    name: string;
+    min: number;
+    color: string;
+}
 /** Paliers : emblème art/web/rang_<id>.webp. */
 export const TIERS: Tier[] = [
-  { id: 'bronze', name: 'Bronze', min: 0, color: '#d98a4e' },
-  { id: 'argent', name: L('Argent', 'Silver'), min: 200, color: '#cfd6e0' },
-  { id: 'or', name: L('Or', 'Gold'), min: 500, color: '#f0c24b' },
-  { id: 'platine', name: L('Platine', 'Platinum'), min: 900, color: '#a8e0f0' },
-  { id: 'diamant', name: L('Diamant', 'Diamond'), min: 1400, color: '#6cc8ff' },
-  { id: 'legende', name: L('Légende', 'Legend'), min: 2000, color: '#d8a0ff' },
+    { id: 'bronze', name: 'Bronze', min: 0, color: '#d98a4e' },
+    { id: 'argent', name: L('Argent', 'Silver'), min: 200, color: '#cfd6e0' },
+    { id: 'or', name: L('Or', 'Gold'), min: 500, color: '#f0c24b' },
+    { id: 'platine', name: L('Platine', 'Platinum'), min: 900, color: '#a8e0f0' },
+    { id: 'diamant', name: L('Diamant', 'Diamond'), min: 1400, color: '#6cc8ff' },
+    { id: 'legende', name: L('Légende', 'Legend'), min: 2000, color: '#d8a0ff' },
 ];
 export const tierOf = (n: number) => [...TIERS].reverse().find((t) => n >= t.min) ?? TIERS[0];
 export const nextTier = (n: number) => TIERS.find((t) => t.min > n) ?? null;
 
 const SEEN = 'crepuscule.trophees.vus';
 /** Dernière valeur montrée à l'accueil (pour animer la différence). */
-export const seenTrophies = () => { const v = localStorage.getItem(SEEN); return v === null ? null : Number(v); };
-export const markTrophiesSeen = (n: number) => { try { localStorage.setItem(SEEN, String(n)); } catch { /* ignoré */ } };
+export const seenTrophies = () => {
+    const v = localStorage.getItem(SEEN);
+    return v === null ? null : Number(v);
+};
+export const markTrophiesSeen = (n: number) => {
+    try {
+        localStorage.setItem(SEEN, String(n));
+    } catch {
+        /* ignoré */
+    }
+};
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -67,52 +81,97 @@ const CSS = `
 
 /** Fenêtre « Classement ». */
 export async function openRanking(startTab?: 'joueurs' | 'ligues') {
-  if (document.getElementById('classement')) return;
-  const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
-  const wrap = document.createElement('div'); wrap.id = 'classement'; wrap.className = 'cm'; document.body.appendChild(wrap);
-  shield(wrap);
-  pauseGame();
-  const close = () => { if (!wrap.isConnected) return; wrap.remove(); css.remove(); window.removeEventListener('keydown', onKey); resumeGame(); };
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-  window.addEventListener('keydown', onKey);
-  wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
-  wrap.innerHTML = `<div class="box"><h2><img src="art/i_classement.webp" alt="">${L('Classement', 'Leaderboard')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="corps"><div class="vide">${L('Chargement…', 'Loading…')}</div></div>
+    if (document.getElementById('classement')) return;
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.appendChild(css);
+    const wrap = document.createElement('div');
+    wrap.id = 'classement';
+    wrap.className = 'cm';
+    document.body.appendChild(wrap);
+    shield(wrap);
+    pauseGame();
+    const close = () => {
+        if (!wrap.isConnected) return;
+        wrap.remove();
+        css.remove();
+        window.removeEventListener('keydown', onKey);
+        resumeGame();
+    };
+    const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', onKey);
+    wrap.addEventListener('pointerdown', (e) => {
+        if (e.target === wrap) close();
+    });
+    wrap.innerHTML = `<div class="box"><h2><img src="art/i_classement.webp" alt="">${L('Classement', 'Leaderboard')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="corps"><div class="vide">${L('Chargement…', 'Loading…')}</div></div>
     <button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
-  wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
-  const body = wrap.querySelector('.corps') as HTMLElement;
-  body.style.cssText = 'display:flex;flex-direction:column;min-height:0;flex:1';
-  const r = await call('ranking').catch(() => null);
-  if (!r?.ok) { body.innerHTML = `<div class="vide">${L('Classement indisponible (serveur injoignable).', 'Leaderboard unavailable (can’t reach the server).')}</div>`; return; }
-  const top = (r.data.top as { pseudo: string; trophies: number }[]) ?? [], me = r.data.me as { trophies: number; rank: number | null; best: number };
-  account.trophies = me.trophies;
-  const t = tierOf(me.trophies), nx = nextTier(me.trophies);
-  const pct = nx ? Math.round(((me.trophies - t.min) / (nx.min - t.min)) * 100) : 100;
-  const tr = (n: number) => `<span class="tr"><img src="art/i_trophee.webp" alt="">${n}</span>`;
-  body.innerHTML = `<div class="moi"><img src="art/rang_${t.id}.webp" alt=""><div class="t">
+    wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
+    const body = wrap.querySelector('.corps') as HTMLElement;
+    body.style.cssText = 'display:flex;flex-direction:column;min-height:0;flex:1';
+    const r = await call('ranking').catch(() => null);
+    if (!r?.ok) {
+        body.innerHTML = `<div class="vide">${L('Classement indisponible (serveur injoignable).', 'Leaderboard unavailable (can’t reach the server).')}</div>`;
+        return;
+    }
+    const top = (r.data.top as { pseudo: string; trophies: number }[]) ?? [],
+        me = r.data.me as { trophies: number; rank: number | null; best: number };
+    account.trophies = me.trophies;
+    const t = tierOf(me.trophies),
+        nx = nextTier(me.trophies);
+    const pct = nx ? Math.round(((me.trophies - t.min) / (nx.min - t.min)) * 100) : 100;
+    const tr = (n: number) => `<span class="tr"><img src="art/i_trophee.webp" alt="">${n}</span>`;
+    body.innerHTML = `<div class="moi"><img src="art/rang_${t.id}.webp" alt=""><div class="t">
       <div class="rang" style="color:${t.color}">${t.name}</div>${tr(me.trophies)}
-      <div class="pos">${me.rank ? L(`${me.rank}<sup>${me.rank === 1 ? "er" : "e"}</sup> sur ${Number(r.data.total)} joueurs classés`, `#${me.rank} of ${Number(r.data.total)} ranked players`) : L('Pas encore classé : gagne une partie', 'Not ranked yet: win a game')} · ${L('record', 'best')} ${me.best}</div>
+      <div class="pos">${me.rank ? L(`${me.rank}<sup>${me.rank === 1 ? 'er' : 'e'}</sup> sur ${Number(r.data.total)} joueurs classés`, `#${me.rank} of ${Number(r.data.total)} ranked players`) : L('Pas encore classé : gagne une partie', 'Not ranked yet: win a game')} · ${L('record', 'best')} ${me.best}</div>
       <div class="barre"><i style="width:${pct}%"></i></div>
       <div class="suiv">${nx ? L(`Encore ${nx.min - me.trophies} trophées pour ${nx.name}`, `${nx.min - me.trophies} more ${P(nx.min - me.trophies, '', '', 'trophy', 'trophies')} to reach ${nx.name}`) : L('Ligue la plus haute atteinte', 'Top league reached')}</div></div></div>
     <div class="onglets"><button data-o="joueurs" class="on">${L('Joueurs', 'Players')}</button><button data-o="ligues">${L('Ligues', 'Leagues')}</button></div>
-    <div class="list" data-p="joueurs">${top.length ? top.map((x, i) => `<div class="row ${x.pseudo === account.pseudo ? 'me' : ''} ${i < 3 ? `top${i + 1}` : ''}" data-prof="${esc(x.pseudo)}" role="button" tabindex="0" title="${L(`Voir le profil de ${esc(x.pseudo)}`, `See ${esc(x.pseudo)}’s profile`)}">
+    <div class="list" data-p="joueurs">${
+        top.length
+            ? top
+                  .map(
+                      (
+                          x,
+                          i,
+                      ) => `<div class="row ${x.pseudo === account.pseudo ? 'me' : ''} ${i < 3 ? `top${i + 1}` : ''}" data-prof="${esc(x.pseudo)}" role="button" tabindex="0" title="${L(`Voir le profil de ${esc(x.pseudo)}`, `See ${esc(x.pseudo)}’s profile`)}">
       <span class="n">${i + 1}</span><img class="e" src="art/rang_${tierOf(x.trophies).id}.webp" alt=""><span class="p">${esc(x.pseudo)}</span>
-      <span class="v"><img src="art/i_trophee.webp" alt="">${x.trophies}</span></div>`).join('') : `<div class="vide">${L('Personne n’est encore classé.', 'Nobody is ranked yet.')}</div>`}</div>
-    <div class="list" data-p="ligues" hidden>${[...TIERS].reverse().map((x) => {
-      const cur = x.id === t.id, got = me.trophies >= x.min, nb = top.filter((p) => tierOf(p.trophies).id === x.id).length;
-      return `<div class="ligue ${cur ? 'cur' : ''} ${got ? '' : 'lock'}"><img src="art/rang_${x.id}.webp" alt="">
+      <span class="v"><img src="art/i_trophee.webp" alt="">${x.trophies}</span></div>`,
+                  )
+                  .join('')
+            : `<div class="vide">${L('Personne n’est encore classé.', 'Nobody is ranked yet.')}</div>`
+    }</div>
+    <div class="list" data-p="ligues" hidden>${[...TIERS]
+        .reverse()
+        .map((x) => {
+            const cur = x.id === t.id,
+                got = me.trophies >= x.min,
+                nb = top.filter((p) => tierOf(p.trophies).id === x.id).length;
+            return `<div class="ligue ${cur ? 'cur' : ''} ${got ? '' : 'lock'}"><img src="art/rang_${x.id}.webp" alt="">
         <div class="lt"><div class="ln" style="color:${x.color}">${x.name}</div>
         <div class="ls">${nb} ${P(nb, 'joueur', 'joueurs', 'player', 'players')}${!got ? ` · ${L('encore', 'needs')} ${x.min - me.trophies}` : ''}</div></div>
         <span class="v"><img src="art/i_trophee.webp" alt="">${x.min}${x.min ? '+' : ''}</span></div>`;
-    }).join('')}</div>
+        })
+        .join('')}</div>
     <div class="note">${L('En ligne contre un joueur : environ +30 par victoire, −8 par défaite. Contre l’ordinateur : +5 et −1 (50 trophées par jour au plus). Sous 100 trophées, une défaite ne coûte rien.', 'Online vs. a player: about +30 per win, −8 per loss. Vs. the Computer: +5 and −1 (50 trophies a day at most). Under 100 trophies, a loss costs nothing.')}</div>`;
-  // onglets Joueurs / Ligues ; toucher son emblème ouvre les ligues
-  const show = (o: string) => {
-    body.querySelectorAll<HTMLElement>('[data-o]').forEach((b) => b.classList.toggle('on', b.dataset.o === o));
-    body.querySelectorAll<HTMLElement>('[data-p]').forEach((l) => { l.hidden = l.dataset.p !== o; });
-  };
-  body.querySelectorAll<HTMLElement>('[data-o]').forEach((b) => b.addEventListener('click', () => show(b.dataset.o!)));
-  (body.querySelector('.moi img') as HTMLElement).addEventListener('click', () => show('ligues'));
-  // toucher un joueur : son profil (hauts faits, trophées)
-  body.querySelectorAll<HTMLElement>('[data-prof]').forEach((r) => r.addEventListener('click', () => { close(); openPlayerProfile(r.dataset.prof!); }));
-  if (startTab) show(startTab);
+    // onglets Joueurs / Ligues ; toucher son emblème ouvre les ligues
+    const show = (o: string) => {
+        body.querySelectorAll<HTMLElement>('[data-o]').forEach((b) => b.classList.toggle('on', b.dataset.o === o));
+        body.querySelectorAll<HTMLElement>('[data-p]').forEach((l) => {
+            l.hidden = l.dataset.p !== o;
+        });
+    };
+    body.querySelectorAll<HTMLElement>('[data-o]').forEach((b) =>
+        b.addEventListener('click', () => show(b.dataset.o!)),
+    );
+    (body.querySelector('.moi img') as HTMLElement).addEventListener('click', () => show('ligues'));
+    // toucher un joueur : son profil (hauts faits, trophées)
+    body.querySelectorAll<HTMLElement>('[data-prof]').forEach((r) =>
+        r.addEventListener('click', () => {
+            close();
+            openPlayerProfile(r.dataset.prof!);
+        }),
+    );
+    if (startTab) show(startTab);
 }

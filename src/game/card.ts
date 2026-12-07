@@ -15,30 +15,53 @@ import { FRAME_BODY, FRAME_INSET } from './frame-inset.ts';
 // retrait du bord de son image (tresses des Nains, drapés des Squelettes…) ; on l'affiche agrandi d'autant, pour que
 // son corps tombe là où tombe celui du cadre elfe équivalent. Les coins débordent un peu de la carte.
 export const frameScale = (key: string): [number, number] => {
-  const [bx, by] = FRAME_BODY[key] ?? [0, 0], [ex, ey] = FRAME_BODY[key.replace(/^cadre_[a-z]+_/, 'cadre_el_')] ?? [0, 0];
-  return [(1 - 2 * ex) / (1 - 2 * bx), (1 - 2 * ey) / (1 - 2 * by)];
+    const [bx, by] = FRAME_BODY[key] ?? [0, 0],
+        [ex, ey] = FRAME_BODY[key.replace(/^cadre_[a-z]+_/, 'cadre_el_')] ?? [0, 0];
+    return [(1 - 2 * ex) / (1 - 2 * bx), (1 - 2 * ey) / (1 - 2 * by)];
 };
 // bandeau de nom des cadres de plateau (% du cadre ; parchemin clair mesuré au centre) : il n'est pas à la même
 // hauteur selon la faction (plus bas chez les Squelettes)
-export const PLATE_NAME: Record<string, [number, number]> = { cadre_h_plateau: [85.2, 93.3], cadre_o_plateau: [86.7, 93.1], cadre_sq_plateau: [89.6, 95.5], cadre_el_plateau: [85.4, 92.1], cadre_na_plateau: [86.2, 92.2], cadre_de_plateau: [84.3, 90.4], cadre_fe_plateau: [82.4, 88.7], cadre_sa_plateau: [80.2, 87.4], cadre_pi_plateau: [84.6, 91.4], cadre_dr_plateau: [83, 89.3] };
+export const PLATE_NAME: Record<string, [number, number]> = {
+    cadre_h_plateau: [85.2, 93.3],
+    cadre_o_plateau: [86.7, 93.1],
+    cadre_sq_plateau: [89.6, 95.5],
+    cadre_el_plateau: [85.4, 92.1],
+    cadre_na_plateau: [86.2, 92.2],
+    cadre_de_plateau: [84.3, 90.4],
+    cadre_fe_plateau: [82.4, 88.7],
+    cadre_sa_plateau: [80.2, 87.4],
+    cadre_pi_plateau: [84.6, 91.4],
+    cadre_dr_plateau: [83, 89.3],
+};
 const plateName = (key: string) => {
-  const b = PLATE_NAME[key]; if (!b) return undefined;
-  const sy = frameScale(key)[1], Y = (p: number) => 50 + (p - 50) * sy;
-  return { top: Y(b[0]), bottom: Y(b[1]) };
+    const b = PLATE_NAME[key];
+    if (!b) return undefined;
+    const sy = frameScale(key)[1],
+        Y = (p: number) => 50 + (p - 50) * sy;
+    return { top: Y(b[0]), bottom: Y(b[1]) };
 };
 // mesures du cadre (fenêtre, encart, bandeau de nom ; en % du cadre) ramenées en % de la carte
 const FR_CACHE: Record<string, (typeof FRAMES)[string]> = {};
 const FR = (key: string): (typeof FRAMES)[string] | undefined => {
-  const f = FRAMES[key];
-  if (!f || FR_CACHE[key]) return FR_CACHE[key] ?? f;
-  const [sx, sy] = frameScale(key), X = (p: number) => 50 + (p - 50) * sx, Y = (p: number) => 50 + (p - 50) * sy;
-  const v = (a: { top: number; bottom: number }) => ({ top: Y(a.top), bottom: Y(a.bottom) });
-  return (FR_CACHE[key] = { ...f,
-    win: f.win && { left: X(f.win.left), top: Y(f.win.top), width: f.win.width * sx, height: f.win.height * sy },
-    text: f.text && { ...v(f.text), ...(f.text.name ? { name: v(f.text.name) } : {}) } });
+    const f = FRAMES[key];
+    if (!f || FR_CACHE[key]) return FR_CACHE[key] ?? f;
+    const [sx, sy] = frameScale(key),
+        X = (p: number) => 50 + (p - 50) * sx,
+        Y = (p: number) => 50 + (p - 50) * sy;
+    const v = (a: { top: number; bottom: number }) => ({ top: Y(a.top), bottom: Y(a.bottom) });
+    return (FR_CACHE[key] = {
+        ...f,
+        win: f.win && { left: X(f.win.left), top: Y(f.win.top), width: f.win.width * sx, height: f.win.height * sy },
+        text: f.text && { ...v(f.text), ...(f.text.name ? { name: v(f.text.name) } : {}) },
+    });
 };
 /** Médaillon de type (vue complète) : même place et même taille sur toutes les cartes (aucun cadre n'a de logement dessiné). */
-const medSpot = (_key: string, w: number, h: number) => ({ tx: -w / 2 + w * 0.31, ty: -h / 2 + h * 0.105, td: w * 0.13, R: 1.22 });
+const medSpot = (_key: string, w: number, h: number) => ({
+    tx: -w / 2 + w * 0.31,
+    ty: -h / 2 + h * 0.105,
+    td: w * 0.13,
+    R: 1.22,
+});
 import { L } from '../i18n.ts';
 import { effectText, playParts, textLines, type TextLine } from '../cards/helpers.ts';
 import { fit, FONT, FONT_BODY, H as GH, RES, tween, W as GW } from './ui.ts';
@@ -47,37 +70,112 @@ export const RATIO = 4 / 3;
 /** Cartes prismatiques : taille (largeur, hauteur, en multiples de la carte) et décalage vertical (fraction de la carte)
  *  de leur cadre de diamant, pour que ses bords tombent exactement là où tombent ceux du cadre d'or (mesuré sur
  *  art/ui/cadre_prisme_*.png : leurs marges transparentes sont plus larges). L'illustration couvre alors toute la carte. */
-const PRISM_FIT: Record<string, [number, number, number]> = {'h': [1.218, 1.292, -0.0166], 'o': [1.22, 1.273, -0.012], 'sq': [1.195, 1.202, -0.0134], 'el': [1.254, 1.166, 0.0055], 'na': [1.208, 1.191, -0.0145], 'de': [1.192, 1.171, 0.0067], 'fe': [1.192, 1.18, -0.0044], 'sa': [1.191, 1.182, -0.0115], 'pi': [1.19, 1.227, -0.0093], 'dr': [1.191, 1.208, 0.0004], '': [1.212, 1.212, -0.0038]};
+const PRISM_FIT: Record<string, [number, number, number]> = {
+    h: [1.218, 1.292, -0.0166],
+    o: [1.22, 1.273, -0.012],
+    sq: [1.195, 1.202, -0.0134],
+    el: [1.254, 1.166, 0.0055],
+    na: [1.208, 1.191, -0.0145],
+    de: [1.192, 1.171, 0.0067],
+    fe: [1.192, 1.18, -0.0044],
+    sa: [1.191, 1.182, -0.0115],
+    pi: [1.19, 1.227, -0.0093],
+    dr: [1.191, 1.208, 0.0004],
+    '': [1.212, 1.212, -0.0038],
+};
 
 /** Textures de reflet (créées une fois) : bandes diagonales qui se répètent, défilées sur la carte. */
 const PRISM_GAP = 2;
 function ensureFoil(scene: Phaser.Scene) {
-  if (scene.textures.exists('foil_leg')) return;
-  for (const [key, stops] of [
-    ['foil_leg', ['rgba(255,80,80,0)', 'rgba(255,210,90,.9)', 'rgba(120,255,160,.7)', 'rgba(110,170,255,.8)', 'rgba(220,120,255,.7)', 'rgba(255,80,80,0)']],
-    ['foil_rare', ['rgba(120,170,255,0)', 'rgba(170,215,255,.85)', 'rgba(255,255,255,.9)', 'rgba(120,170,255,0)']],
-    ['foil_glare', ['rgba(255,255,255,0)', 'rgba(255,255,255,.55)', 'rgba(255,255,255,0)']],
-    ['foil_prism', ['rgba(255,255,255,0)', 'rgba(255,120,160,.7)', 'rgba(255,240,140,.85)', 'rgba(255,255,255,1)', 'rgba(120,255,220,.85)', 'rgba(120,160,255,.8)', 'rgba(220,140,255,.7)', 'rgba(255,255,255,0)']],
-    ['foil_gold', ['rgba(255,200,80,0)', 'rgba(255,230,140,.9)', 'rgba(255,255,220,1)', 'rgba(255,200,80,.8)', 'rgba(255,200,80,0)']],
-  ] as const) {
-    // prismatique : texture 2 × plus large, la bande puis du vide → une pause entre deux passages du reflet
-    const t = scene.textures.createCanvas(key, key === 'foil_prism' ? PRISM_GAP * 600 : 600, 400);
-    if (!t) continue;
-    const ctx = t.getContext();
-    const g = ctx.createLinearGradient(0, 0, 600, 400);
-    // une bande lumineuse étroite, le reste transparent
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.38, 'rgba(0,0,0,0)');
-    stops.forEach((c, i) => g.addColorStop(0.4 + (0.2 * i) / (stops.length - 1), c));
-    g.addColorStop(0.62, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 600, 400); t.refresh();
-  }
+    if (scene.textures.exists('foil_leg')) return;
+    for (const [key, stops] of [
+        [
+            'foil_leg',
+            [
+                'rgba(255,80,80,0)',
+                'rgba(255,210,90,.9)',
+                'rgba(120,255,160,.7)',
+                'rgba(110,170,255,.8)',
+                'rgba(220,120,255,.7)',
+                'rgba(255,80,80,0)',
+            ],
+        ],
+        ['foil_rare', ['rgba(120,170,255,0)', 'rgba(170,215,255,.85)', 'rgba(255,255,255,.9)', 'rgba(120,170,255,0)']],
+        ['foil_glare', ['rgba(255,255,255,0)', 'rgba(255,255,255,.55)', 'rgba(255,255,255,0)']],
+        [
+            'foil_prism',
+            [
+                'rgba(255,255,255,0)',
+                'rgba(255,120,160,.7)',
+                'rgba(255,240,140,.85)',
+                'rgba(255,255,255,1)',
+                'rgba(120,255,220,.85)',
+                'rgba(120,160,255,.8)',
+                'rgba(220,140,255,.7)',
+                'rgba(255,255,255,0)',
+            ],
+        ],
+        [
+            'foil_gold',
+            [
+                'rgba(255,200,80,0)',
+                'rgba(255,230,140,.9)',
+                'rgba(255,255,220,1)',
+                'rgba(255,200,80,.8)',
+                'rgba(255,200,80,0)',
+            ],
+        ],
+    ] as const) {
+        // prismatique : texture 2 × plus large, la bande puis du vide → une pause entre deux passages du reflet
+        const t = scene.textures.createCanvas(key, key === 'foil_prism' ? PRISM_GAP * 600 : 600, 400);
+        if (!t) continue;
+        const ctx = t.getContext();
+        const g = ctx.createLinearGradient(0, 0, 600, 400);
+        // une bande lumineuse étroite, le reste transparent
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.38, 'rgba(0,0,0,0)');
+        stops.forEach((c, i) => g.addColorStop(0.4 + (0.2 * i) / (stops.length - 1), c));
+        g.addColorStop(0.62, 'rgba(0,0,0,0)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 600, 400);
+        t.refresh();
+    }
 }
 /** Nom affiché des types de créature (tags). */
 const TAG_FR: Record<string, string> = {
-  soldat: L('Soldat', 'Soldier'), clerc: L('Clerc', 'Cleric'), archer: 'Archer', mage: 'Mage', chevalier: L('Chevalier', 'Knight'), paysan: L('Paysan', 'Peasant'), roi: L('Roi', 'King'),
-  esprit: L('Esprit', 'Spirit'), chien: L('Chien', 'Dog'), squelette: L('Squelette', 'Skeleton'), sorcier: L('Sorcier', 'Sorcerer'), mortvivant: L('Mort-vivant', 'Undead'), sylvain: L('Sylvain', 'Sylvan'), druide: L('Druide', 'Druid'), rodeur: L('Rôdeur', 'Ranger'), grunt: L('Guerrier', 'Warrior'), gobelin: L('Gobelin', 'Goblin'), lanceur: L('Lanceur', 'Thrower'), chaman: L('Chaman', 'Shaman'), bete: L('Bête', 'Beast'), brute: 'Brute', garde: L('Garde', 'Guard'),
-  nain: L('Nain', 'Dwarf'), forgeron: L('Forgeron', 'Smith'), mineur: L('Mineur', 'Miner'), arbaletrier: L('Arbalétrier', 'Crossbowman'), artilleur: L('Artilleur', 'Gunner'), runiste: L('Runiste', 'Runesmith'), golem: 'Golem',
-  demon: L('Démon', 'Demon'), diablotin: L('Diablotin', 'Imp'), demoniste: L('Démoniste', 'Warlock'),
+    soldat: L('Soldat', 'Soldier'),
+    clerc: L('Clerc', 'Cleric'),
+    archer: 'Archer',
+    mage: 'Mage',
+    chevalier: L('Chevalier', 'Knight'),
+    paysan: L('Paysan', 'Peasant'),
+    roi: L('Roi', 'King'),
+    esprit: L('Esprit', 'Spirit'),
+    chien: L('Chien', 'Dog'),
+    squelette: L('Squelette', 'Skeleton'),
+    sorcier: L('Sorcier', 'Sorcerer'),
+    mortvivant: L('Mort-vivant', 'Undead'),
+    sylvain: L('Sylvain', 'Sylvan'),
+    druide: L('Druide', 'Druid'),
+    rodeur: L('Rôdeur', 'Ranger'),
+    grunt: L('Guerrier', 'Warrior'),
+    gobelin: L('Gobelin', 'Goblin'),
+    lanceur: L('Lanceur', 'Thrower'),
+    chaman: L('Chaman', 'Shaman'),
+    bete: L('Bête', 'Beast'),
+    brute: 'Brute',
+    garde: L('Garde', 'Guard'),
+    nain: L('Nain', 'Dwarf'),
+    forgeron: L('Forgeron', 'Smith'),
+    mineur: L('Mineur', 'Miner'),
+    arbaletrier: L('Arbalétrier', 'Crossbowman'),
+    artilleur: L('Artilleur', 'Gunner'),
+    runiste: L('Runiste', 'Runesmith'),
+    golem: 'Golem',
+    demon: L('Démon', 'Demon'),
+    diablotin: L('Diablotin', 'Imp'),
+    demoniste: L('Démoniste', 'Warlock'),
 };
 /** Cadre selon la faction, le type et la rareté (classique / rare / légendaire) ; plateau : cadre compact unique. */
 /** Cadres dont le cimier déborde dans la fenêtre d'illustration (légendaires, sauf les Nains : arche sans cimier). */
@@ -86,200 +184,400 @@ const CREST = /^cadre_(h|o|sq|el|de|fe|sa|pi|dr)_(creature|sort)_leg$/;
 const ART_DROP: Record<string, number> = { h_grand_maitre: 0.17 };
 /** Fond d'attente d'une illustration pas encore chargée : dégradé sombre du crépuscule. */
 function artWaitKey(scene: Phaser.Scene) {
-  if (!scene.textures.exists('art_attente')) {
-    const t = scene.textures.createCanvas('art_attente', 16, 16);
-    if (t) { const x = t.getContext(), g = x.createLinearGradient(0, 0, 0, 16); g.addColorStop(0, '#3a2a55'); g.addColorStop(1, '#1a1426'); x.fillStyle = g; x.fillRect(0, 0, 16, 16); t.refresh(); }
-  }
-  return 'art_attente';
+    if (!scene.textures.exists('art_attente')) {
+        const t = scene.textures.createCanvas('art_attente', 16, 16);
+        if (t) {
+            const x = t.getContext(),
+                g = x.createLinearGradient(0, 0, 0, 16);
+            g.addColorStop(0, '#3a2a55');
+            g.addColorStop(1, '#1a1426');
+            x.fillStyle = g;
+            x.fillRect(0, 0, 16, 16);
+            t.refresh();
+        }
+    }
+    return 'art_attente';
 }
-const frameOf = (c: Card, compact: boolean) => `cadre_${FACTION[c.faction].prefix}_${compact ? 'plateau' : `${c.kind === 'spell' ? 'sort' : 'creature'}${c.rarity === 'rare' ? '_rare' : c.rarity === 'legendaire' ? '_leg' : ''}`}`;
+const frameOf = (c: Card, compact: boolean) =>
+    `cadre_${FACTION[c.faction].prefix}_${compact ? 'plateau' : `${c.kind === 'spell' ? 'sort' : 'creature'}${c.rarity === 'rare' ? '_rare' : c.rarity === 'legendaire' ? '_leg' : ''}`}`;
 
-const statStyle = (size: number): Phaser.Types.GameObjects.Text.TextStyle => ({ fontFamily: FONT, fontSize: `${size}px`, color: '#ffffff', stroke: '#000000', strokeThickness: Math.round(size * 0.18) });
+const statStyle = (size: number): Phaser.Types.GameObjects.Text.TextStyle => ({
+    fontFamily: FONT,
+    fontSize: `${size}px`,
+    color: '#ffffff',
+    stroke: '#000000',
+    strokeThickness: Math.round(size * 0.18),
+});
 
 /** `still` : sans animation de rareté (grilles de nombreuses cartes : économise le mobile). */
 /** Texture de bulle de poison (créée une fois) : disque vert translucide, bord clair, reflet. */
 function ensureBubble(scene: Phaser.Scene) {
-  if (scene.textures.exists('bulle')) return;
-  const t = scene.textures.createCanvas('bulle', 48, 48);
-  if (!t) return;
-  const ctx = t.getContext();
-  const g = ctx.createRadialGradient(20, 18, 2, 24, 24, 22);
-  g.addColorStop(0, 'rgba(220,255,190,.9)'); g.addColorStop(0.35, 'rgba(120,240,70,.45)'); g.addColorStop(0.85, 'rgba(70,200,40,.55)'); g.addColorStop(1, 'rgba(40,120,20,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(24, 24, 21, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(200,255,160,.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(24, 24, 19, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(17, 16, 4.5, 0, Math.PI * 2); ctx.fill();
-  t.refresh();
+    if (scene.textures.exists('bulle')) return;
+    const t = scene.textures.createCanvas('bulle', 48, 48);
+    if (!t) return;
+    const ctx = t.getContext();
+    const g = ctx.createRadialGradient(20, 18, 2, 24, 24, 22);
+    g.addColorStop(0, 'rgba(220,255,190,.9)');
+    g.addColorStop(0.35, 'rgba(120,240,70,.45)');
+    g.addColorStop(0.85, 'rgba(70,200,40,.55)');
+    g.addColorStop(1, 'rgba(40,120,20,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(24, 24, 21, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(200,255,160,.95)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(24, 24, 19, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.beginPath();
+    ctx.arc(17, 16, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    t.refresh();
 }
 
 /** Petites flèches et « + » dessinés (créés une fois) : surcharges des pastilles d'effet. */
 function ensurePipTex(scene: Phaser.Scene) {
-  if (scene.textures.exists('pip_up')) return;
-  const arrow = (key: string, fill: string, down: boolean) => {
-    const t = scene.textures.createCanvas(key, 64, 64);
-    if (!t) return;
-    const ctx = t.getContext();
-    if (down) { ctx.translate(0, 64); ctx.scale(1, -1); }
-    ctx.beginPath();
-    ctx.moveTo(32, 5); ctx.lineTo(59, 33); ctx.lineTo(43, 33); ctx.lineTo(43, 59); ctx.lineTo(21, 59); ctx.lineTo(21, 33); ctx.lineTo(5, 33); ctx.closePath();
-    ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = '#140c04'; ctx.stroke();
-    ctx.fillStyle = fill; ctx.fill();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(32, 12); ctx.lineTo(50, 31); ctx.stroke();
-    t.refresh();
-  };
-  arrow('pip_up', '#5fe04a', false);
-  arrow('pip_down', '#ff5a48', true);
-  const t = scene.textures.createCanvas('pip_plus', 64, 64);
-  if (t) {
-    const ctx = t.getContext();
-    ctx.beginPath();
-    for (const [x, y] of [[23, 5], [41, 5], [41, 23], [59, 23], [59, 41], [41, 41], [41, 59], [23, 59], [23, 41], [5, 41], [5, 23], [23, 23]]) ctx.lineTo(x, y);
-    ctx.closePath();
-    ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = '#140c04'; ctx.stroke();
-    ctx.fillStyle = '#5fe04a'; ctx.fill();
-    t.refresh();
-  }
-  // carte piochée : carte claire bien nette (bord doré, étoile), légèrement penchée
-  const cd = scene.textures.createCanvas('pip_carte', 64, 64);
-  if (cd) {
-    const ctx = cd.getContext();
-    ctx.translate(32, 32); ctx.rotate(-0.18);
-    const rr = (x: number, y: number, w: number, h: number, r: number) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
-    rr(-17, -25, 34, 50, 6); ctx.fillStyle = '#140c04'; ctx.fill();
-    rr(-14, -22, 28, 44, 4); ctx.fillStyle = '#e9b949'; ctx.fill();
-    rr(-10, -18, 20, 36, 3); ctx.fillStyle = '#5a3fa8'; ctx.fill();
-    ctx.fillStyle = '#ffe38a'; ctx.beginPath();
-    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, r = i % 2 ? 3.2 : 8.5; ctx.lineTo(Math.sin(a) * r, -Math.cos(a) * r); }
-    ctx.closePath(); ctx.fill();
-    cd.refresh();
-  }
-  // invocation : deux silhouettes claires (une devant l'autre), contour épais ; le « + » vert se pose par-dessus
-  const iv = scene.textures.createCanvas('pip_invoque', 64, 64);
-  if (iv) {
-    const ctx = iv.getContext();
-    const guy = (x: number, y: number, k: number, fill: string) => {
-      ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = '#140c04'; ctx.fillStyle = fill;
-      ctx.beginPath(); ctx.arc(x, y - 13 * k, 9 * k, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(x - 16 * k, y + 16 * k); ctx.quadraticCurveTo(x - 16 * k, y - 2 * k, x, y - 2 * k); ctx.quadraticCurveTo(x + 16 * k, y - 2 * k, x + 16 * k, y + 16 * k); ctx.closePath(); ctx.stroke(); ctx.fill();
+    if (scene.textures.exists('pip_up')) return;
+    const arrow = (key: string, fill: string, down: boolean) => {
+        const t = scene.textures.createCanvas(key, 64, 64);
+        if (!t) return;
+        const ctx = t.getContext();
+        if (down) {
+            ctx.translate(0, 64);
+            ctx.scale(1, -1);
+        }
+        ctx.beginPath();
+        ctx.moveTo(32, 5);
+        ctx.lineTo(59, 33);
+        ctx.lineTo(43, 33);
+        ctx.lineTo(43, 59);
+        ctx.lineTo(21, 59);
+        ctx.lineTo(21, 33);
+        ctx.lineTo(5, 33);
+        ctx.closePath();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = '#140c04';
+        ctx.stroke();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(255,255,255,.55)';
+        ctx.beginPath();
+        ctx.moveTo(32, 12);
+        ctx.lineTo(50, 31);
+        ctx.stroke();
+        t.refresh();
     };
-    guy(40, 26, 0.85, '#9fb6d8');
-    guy(26, 36, 1, '#e9e2cf');
-    iv.refresh();
-  }
-  // « à l'entrée » : étincelle dorée à quatre branches (la carte qui arrive en jeu), contour épais
-  const en = scene.textures.createCanvas('pip_entree', 64, 64);
-  if (en) {
-    const ctx = en.getContext();
-    const star = (cx: number, cy: number, R: number, r0: number) => {
-      ctx.beginPath();
-      for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, rr = i % 2 ? r0 : R; ctx.lineTo(cx + Math.sin(a) * rr, cy - Math.cos(a) * rr); }
-      ctx.closePath();
-    };
-    ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#140c04';
-    star(30, 34, 27, 8); ctx.stroke(); ctx.fillStyle = '#ffd24a'; ctx.fill();
-    star(30, 34, 13, 4); ctx.fillStyle = '#fff6c8'; ctx.fill();
-    ctx.lineWidth = 4; star(52, 10, 9, 3); ctx.stroke(); ctx.fillStyle = '#ffe58a'; ctx.fill();
-    en.refresh();
-  }
-  // « à la mort » : petit crâne blanc, contour épais
-  const sk = scene.textures.createCanvas('pip_crane', 64, 64);
-  if (sk) {
-    const ctx = sk.getContext();
-    ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#140c04'; ctx.fillStyle = '#f4efe2';
-    ctx.beginPath(); ctx.arc(32, 27, 21, Math.PI * 0.8, Math.PI * 2.2); ctx.lineTo(44, 50); ctx.lineTo(20, 50); ctx.closePath();
-    ctx.stroke(); ctx.fill();
-    ctx.fillStyle = '#140c04';
-    ctx.beginPath(); ctx.ellipse(23, 29, 6, 7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(41, 29, 6, 7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(32, 36); ctx.lineTo(28, 42); ctx.lineTo(36, 42); ctx.closePath(); ctx.fill();
-    ctx.lineWidth = 3; for (const x of [27, 32, 37]) { ctx.beginPath(); ctx.moveTo(x, 45); ctx.lineTo(x, 51); ctx.stroke(); }
-    sk.refresh();
-  }
+    arrow('pip_up', '#5fe04a', false);
+    arrow('pip_down', '#ff5a48', true);
+    const t = scene.textures.createCanvas('pip_plus', 64, 64);
+    if (t) {
+        const ctx = t.getContext();
+        ctx.beginPath();
+        for (const [x, y] of [
+            [23, 5],
+            [41, 5],
+            [41, 23],
+            [59, 23],
+            [59, 41],
+            [41, 41],
+            [41, 59],
+            [23, 59],
+            [23, 41],
+            [5, 41],
+            [5, 23],
+            [23, 23],
+        ])
+            ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = '#140c04';
+        ctx.stroke();
+        ctx.fillStyle = '#5fe04a';
+        ctx.fill();
+        t.refresh();
+    }
+    // carte piochée : carte claire bien nette (bord doré, étoile), légèrement penchée
+    const cd = scene.textures.createCanvas('pip_carte', 64, 64);
+    if (cd) {
+        const ctx = cd.getContext();
+        ctx.translate(32, 32);
+        ctx.rotate(-0.18);
+        const rr = (x: number, y: number, w: number, h: number, r: number) => {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        };
+        rr(-17, -25, 34, 50, 6);
+        ctx.fillStyle = '#140c04';
+        ctx.fill();
+        rr(-14, -22, 28, 44, 4);
+        ctx.fillStyle = '#e9b949';
+        ctx.fill();
+        rr(-10, -18, 20, 36, 3);
+        ctx.fillStyle = '#5a3fa8';
+        ctx.fill();
+        ctx.fillStyle = '#ffe38a';
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4,
+                r = i % 2 ? 3.2 : 8.5;
+            ctx.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        cd.refresh();
+    }
+    // invocation : deux silhouettes claires (une devant l'autre), contour épais ; le « + » vert se pose par-dessus
+    const iv = scene.textures.createCanvas('pip_invoque', 64, 64);
+    if (iv) {
+        const ctx = iv.getContext();
+        const guy = (x: number, y: number, k: number, fill: string) => {
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#140c04';
+            ctx.fillStyle = fill;
+            ctx.beginPath();
+            ctx.arc(x, y - 13 * k, 9 * k, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x - 16 * k, y + 16 * k);
+            ctx.quadraticCurveTo(x - 16 * k, y - 2 * k, x, y - 2 * k);
+            ctx.quadraticCurveTo(x + 16 * k, y - 2 * k, x + 16 * k, y + 16 * k);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.fill();
+        };
+        guy(40, 26, 0.85, '#9fb6d8');
+        guy(26, 36, 1, '#e9e2cf');
+        iv.refresh();
+    }
+    // « à l'entrée » : étincelle dorée à quatre branches (la carte qui arrive en jeu), contour épais
+    const en = scene.textures.createCanvas('pip_entree', 64, 64);
+    if (en) {
+        const ctx = en.getContext();
+        const star = (cx: number, cy: number, R: number, r0: number) => {
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const a = (i * Math.PI) / 4,
+                    rr = i % 2 ? r0 : R;
+                ctx.lineTo(cx + Math.sin(a) * rr, cy - Math.cos(a) * rr);
+            }
+            ctx.closePath();
+        };
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#140c04';
+        star(30, 34, 27, 8);
+        ctx.stroke();
+        ctx.fillStyle = '#ffd24a';
+        ctx.fill();
+        star(30, 34, 13, 4);
+        ctx.fillStyle = '#fff6c8';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        star(52, 10, 9, 3);
+        ctx.stroke();
+        ctx.fillStyle = '#ffe58a';
+        ctx.fill();
+        en.refresh();
+    }
+    // « à la mort » : petit crâne blanc, contour épais
+    const sk = scene.textures.createCanvas('pip_crane', 64, 64);
+    if (sk) {
+        const ctx = sk.getContext();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#140c04';
+        ctx.fillStyle = '#f4efe2';
+        ctx.beginPath();
+        ctx.arc(32, 27, 21, Math.PI * 0.8, Math.PI * 2.2);
+        ctx.lineTo(44, 50);
+        ctx.lineTo(20, 50);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fill();
+        ctx.fillStyle = '#140c04';
+        ctx.beginPath();
+        ctx.ellipse(23, 29, 6, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(41, 29, 6, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(32, 36);
+        ctx.lineTo(28, 42);
+        ctx.lineTo(36, 42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.lineWidth = 3;
+        for (const x of [27, 32, 37]) {
+            ctx.beginPath();
+            ctx.moveTo(x, 45);
+            ctx.lineTo(x, 51);
+            ctx.stroke();
+        }
+        sk.refresh();
+    }
 }
 
 /** Pastille d'effet : icône principale, petite surcharge (coin bas droit ; zzz : coin haut droit), déclenchée à la mort. */
-interface Pip { icon: string; over?: string; death?: boolean; /** « à l'entrée » : étincelle dorée en haut à gauche */ play?: boolean; /** nombre affiché en « +n » (cartes piochées) */ n?: number }
+interface Pip {
+    icon: string;
+    over?: string;
+    death?: boolean;
+    /** « à l'entrée » : étincelle dorée en haut à gauche */ play?: boolean;
+    /** nombre affiché en « +n » (cartes piochées) */ n?: number;
+}
 const PIP_OF: Partial<Record<Effect['t'], Pip>> = {
-  hitEnemy: { icon: 'i_atq' }, hitTarget: { icon: 'i_atq' }, hitAllEnemies: { icon: 'i_atq' }, killTargetIfHpLE: { icon: 'i_atq' },
-  hurtHeart: { icon: 'i_coeur', over: 'i_atq' },
-  healHeart: { icon: 'i_coeur', over: 'pip_plus' }, healTarget: { icon: 'i_pv', over: 'pip_plus' },
-  buffAdjacent: { icon: 'i_atq', over: 'pip_plus' }, buffAllies: { icon: 'i_atq', over: 'pip_plus' }, buffSelf: { icon: 'i_atq', over: 'pip_plus' }, buffTarget: { icon: 'i_atq', over: 'pip_plus' },
-  weakenTarget: { icon: 'pip_down' }, armorTarget: { icon: 'i_armure' },
-  poisonTarget: { icon: 'i_venin' }, poisonEnemy: { icon: 'i_venin' }, poisonAllEnemies: { icon: 'i_venin' },
-  sleepTarget: { icon: 'i_sommeil' }, sleepEnemy: { icon: 'i_sommeil' }, sleepAllEnemies: { icon: 'i_sommeil' },
-  draw: { icon: 'pip_carte' },
-  returnFromGrave: { icon: 'i_mort', over: 'pip_up' }, reviveFromGrave: { icon: 'i_mort', over: 'pip_up' },
-  summon: { icon: 'pip_invoque', over: 'pip_plus' }, summonFromDeck: { icon: 'pip_invoque', over: 'pip_plus' },
-  bounceTarget: { icon: 'i_renvoi' }, bounceEnemy: { icon: 'i_renvoi' }, bounceAllEnemies: { icon: 'i_renvoi' },
-  discardEnemy: { icon: 'i_defausse' },
+    hitEnemy: { icon: 'i_atq' },
+    hitTarget: { icon: 'i_atq' },
+    hitAllEnemies: { icon: 'i_atq' },
+    killTargetIfHpLE: { icon: 'i_atq' },
+    hurtHeart: { icon: 'i_coeur', over: 'i_atq' },
+    healHeart: { icon: 'i_coeur', over: 'pip_plus' },
+    healTarget: { icon: 'i_pv', over: 'pip_plus' },
+    buffAdjacent: { icon: 'i_atq', over: 'pip_plus' },
+    buffAllies: { icon: 'i_atq', over: 'pip_plus' },
+    buffSelf: { icon: 'i_atq', over: 'pip_plus' },
+    buffTarget: { icon: 'i_atq', over: 'pip_plus' },
+    weakenTarget: { icon: 'pip_down' },
+    armorTarget: { icon: 'i_armure' },
+    poisonTarget: { icon: 'i_venin' },
+    poisonEnemy: { icon: 'i_venin' },
+    poisonAllEnemies: { icon: 'i_venin' },
+    sleepTarget: { icon: 'i_sommeil' },
+    sleepEnemy: { icon: 'i_sommeil' },
+    sleepAllEnemies: { icon: 'i_sommeil' },
+    draw: { icon: 'pip_carte' },
+    returnFromGrave: { icon: 'i_mort', over: 'pip_up' },
+    reviveFromGrave: { icon: 'i_mort', over: 'pip_up' },
+    summon: { icon: 'pip_invoque', over: 'pip_plus' },
+    summonFromDeck: { icon: 'pip_invoque', over: 'pip_plus' },
+    bounceTarget: { icon: 'i_renvoi' },
+    bounceEnemy: { icon: 'i_renvoi' },
+    bounceAllEnemies: { icon: 'i_renvoi' },
+    discardEnemy: { icon: 'i_defausse' },
 };
 const withN = (p: Pip, e: Effect): Pip => (e.t === 'draw' ? { ...p, n: e.n } : p);
 /** Pastilles d'une carte, par ordre d'importance, regroupées (une par catégorie) : Dort le Jour / la Nuit,
  *  Grandit, puis les effets À l'entrée et À la mort. */
 export function pipsOf(c: Card): Pip[] {
-  const out: Pip[] = [], seen = new Set<string>();
-  const add = (p: Pip) => { const k = `${p.icon}|${p.over ?? ''}|${p.death ? 1 : 0}`; if (!seen.has(k)) { seen.add(k); out.push(p); } };
-  if (c.sleeps) add({ icon: c.sleeps === 'day' ? 'i_jour' : 'i_nuit', over: 'i_sommeil' });
-  for (const g of c.grow) add({ icon: g.when === 'day' ? 'i_jour' : 'i_nuit', over: 'pip_up' });
-  for (const e of c.onPlay) { const p = PIP_OF[e.t]; if (p) add(withN(p, e)); }
-  for (const e of c.onDeath) { const p = PIP_OF[e.t]; if (p) add({ ...withN(p, e), death: true }); }
-  return out;
+    const out: Pip[] = [],
+        seen = new Set<string>();
+    const add = (p: Pip) => {
+        const k = `${p.icon}|${p.over ?? ''}|${p.death ? 1 : 0}`;
+        if (!seen.has(k)) {
+            seen.add(k);
+            out.push(p);
+        }
+    };
+    if (c.sleeps) add({ icon: c.sleeps === 'day' ? 'i_jour' : 'i_nuit', over: 'i_sommeil' });
+    for (const g of c.grow) add({ icon: g.when === 'day' ? 'i_jour' : 'i_nuit', over: 'pip_up' });
+    for (const e of c.onPlay) {
+        const p = PIP_OF[e.t];
+        if (p) add(withN(p, e));
+    }
+    for (const e of c.onDeath) {
+        const p = PIP_OF[e.t];
+        if (p) add({ ...withN(p, e), death: true });
+    }
+    return out;
 }
 
 /** Icône d'effet (pastille) : icône principale + surcharge ; `disc` : sur un disque sombre cerclé (plateau). */
 function pipIcon(scene: Phaser.Scene, p: Pip, s: number, disc: boolean) {
-  ensurePipTex(scene);
-  const r = s / 2, items: Phaser.GameObjects.GameObject[] = [];
-  const icon = (k: string, x: number, y: number, d: number) => { const im = scene.add.image(x, y, k); return im.setScale(d / Math.max(im.width, im.height)); };
-  if (disc) {
-    const g = scene.add.graphics();
-    g.fillStyle(0x000000, 0.35).fillCircle(0, r * 0.12, r * 1.04);
-    g.fillStyle(p.death ? 0x22142e : 0x1a140c, 0.92).fillCircle(0, 0, r);
-    g.lineStyle(Math.max(1.2, s * 0.09), p.death ? 0xb98cff : 0xe2b964, 1).strokeCircle(0, 0, r * 0.95);
-    items.push(g);
-  }
-  const k = disc ? 0.82 : 1;
-  items.push(icon(p.icon, 0, 0, s * k));
-  if (p.over === 'i_sommeil') items.push(icon(p.over, r * 0.5, -r * 0.52, s * 0.66 * k));   // « zzz » qui s'échappe en haut à droite
-  else if (p.over) items.push(icon(p.over, r * 0.5, r * 0.45, s * 0.56 * k));
-  if (p.n !== undefined) {   // « +1 » en gros chiffres cerclés de noir, en bas à droite
-    const fs = Math.max(6, Math.round(s * 0.46 * k));
-    items.push(scene.add.text(r * 0.48, r * 0.42, p.n < 0 ? `−${-p.n}` : `+${p.n}`, { fontFamily: FONT, fontSize: `${fs}px`, color: p.n < 0 ? '#ff8a7a' : '#8dff9a', stroke: '#000000', strokeThickness: Math.max(2, Math.round(fs * 0.3)) }).setOrigin(0.5));
-  }
-  if (p.death) items.push(icon('pip_crane', -r * 0.6, -r * 0.5, s * 0.55 * k));   // petit crâne accolé en haut à gauche : « à la mort »
-  if (p.play) items.push(icon('pip_entree', -r * 0.62, -r * 0.55, s * 0.62 * k));   // étincelle dorée en haut à gauche : « à l'entrée »
-  return scene.add.container(0, 0, items);
+    ensurePipTex(scene);
+    const r = s / 2,
+        items: Phaser.GameObjects.GameObject[] = [];
+    const icon = (k: string, x: number, y: number, d: number) => {
+        const im = scene.add.image(x, y, k);
+        return im.setScale(d / Math.max(im.width, im.height));
+    };
+    if (disc) {
+        const g = scene.add.graphics();
+        g.fillStyle(0x000000, 0.35).fillCircle(0, r * 0.12, r * 1.04);
+        g.fillStyle(p.death ? 0x22142e : 0x1a140c, 0.92).fillCircle(0, 0, r);
+        g.lineStyle(Math.max(1.2, s * 0.09), p.death ? 0xb98cff : 0xe2b964, 1).strokeCircle(0, 0, r * 0.95);
+        items.push(g);
+    }
+    const k = disc ? 0.82 : 1;
+    items.push(icon(p.icon, 0, 0, s * k));
+    if (p.over === 'i_sommeil')
+        items.push(icon(p.over, r * 0.5, -r * 0.52, s * 0.66 * k)); // « zzz » qui s'échappe en haut à droite
+    else if (p.over) items.push(icon(p.over, r * 0.5, r * 0.45, s * 0.56 * k));
+    if (p.n !== undefined) {
+        // « +1 » en gros chiffres cerclés de noir, en bas à droite
+        const fs = Math.max(6, Math.round(s * 0.46 * k));
+        items.push(
+            scene.add
+                .text(r * 0.48, r * 0.42, p.n < 0 ? `−${-p.n}` : `+${p.n}`, {
+                    fontFamily: FONT,
+                    fontSize: `${fs}px`,
+                    color: p.n < 0 ? '#ff8a7a' : '#8dff9a',
+                    stroke: '#000000',
+                    strokeThickness: Math.max(2, Math.round(fs * 0.3)),
+                })
+                .setOrigin(0.5),
+        );
+    }
+    if (p.death) items.push(icon('pip_crane', -r * 0.6, -r * 0.5, s * 0.55 * k)); // petit crâne accolé en haut à gauche : « à la mort »
+    if (p.play) items.push(icon('pip_entree', -r * 0.62, -r * 0.55, s * 0.62 * k)); // étincelle dorée en haut à gauche : « à l'entrée »
+    return scene.add.container(0, 0, items);
 }
 
 const BUFF = new Set<Effect['t']>(['buffAdjacent', 'buffAllies', 'buffSelf', 'buffTarget']);
 /** Regroupe les lignes de Jour (et de Nuit) en une seule, à la place de la première : stats à la suite, puis « de jour ». */
 function groupCycle(lines: TextLine[]): TextLine[] {
-  const out: TextLine[] = [];
-  for (const l of lines) {
-    if (l.kind !== 'cycle') { out.push(l); continue; }
-    const m = /^([+−-]?\d+ \S+) (.*)$/.exec(l.text);
-    const prev = out.find((o) => o.kind === 'cycle' && o.when === l.when);
-    if (prev && m) prev.text = prev.text.replace(/ (\S+ \S+)$/, ` ${m[1]} $1`);   // la stat s'insère avant « de jour »
-    else out.push({ ...l });
-  }
-  return out;
+    const out: TextLine[] = [];
+    for (const l of lines) {
+        if (l.kind !== 'cycle') {
+            out.push(l);
+            continue;
+        }
+        const m = /^([+−-]?\d+ \S+) (.*)$/.exec(l.text);
+        const prev = out.find((o) => o.kind === 'cycle' && o.when === l.when);
+        if (prev && m)
+            prev.text = prev.text.replace(/ (\S+ \S+)$/, ` ${m[1]} $1`); // la stat s'insère avant « de jour »
+        else out.push({ ...l });
+    }
+    return out;
 }
 
 /** Icône d'une ligne de règle de l'encart. */
 function lineIcon(l: TextLine): Pip | null {
-  const dn = l.when === 'day' ? 'i_jour' : 'i_nuit';
-  switch (l.kind) {
-    case 'stat': return null;   // bonus de stat : l'icône ATQ / PV est déjà dans le texte
-    case 'cycle': return { icon: dn };
-    case 'sleeps': return { icon: dn, over: 'i_sommeil' };
-    case 'grow': return { icon: dn, over: 'pip_up' };
-    case 'death': { const e = l.effects?.[0]; const p = e && PIP_OF[e.t]; return p ? { ...withN(p, e), death: true } : { icon: 'pip_crane' }; }
-    default: {
-      const e = l.effects?.[0];
-      if (e && BUFF.has(e.t)) return null;   // bonus : l'épée / le cœur « +1 » du texte disent tout (la flèche verte ne se comprenait pas)
-      const p = e && PIP_OF[e.t]; const q = p ? withN(p, e) : { icon: 'i_sort' };
-      return q;
+    const dn = l.when === 'day' ? 'i_jour' : 'i_nuit';
+    switch (l.kind) {
+        case 'stat':
+            return null; // bonus de stat : l'icône ATQ / PV est déjà dans le texte
+        case 'cycle':
+            return { icon: dn };
+        case 'sleeps':
+            return { icon: dn, over: 'i_sommeil' };
+        case 'grow':
+            return { icon: dn, over: 'pip_up' };
+        case 'death': {
+            const e = l.effects?.[0];
+            const p = e && PIP_OF[e.t];
+            return p ? { ...withN(p, e), death: true } : { icon: 'pip_crane' };
+        }
+        default: {
+            const e = l.effects?.[0];
+            if (e && BUFF.has(e.t)) return null; // bonus : l'épée / le cœur « +1 » du texte disent tout (la flèche verte ne se comprenait pas)
+            const p = e && PIP_OF[e.t];
+            const q = p ? withN(p, e) : { icon: 'i_sort' };
+            return q;
+        }
     }
-  }
 }
 
 /** Stats écrites en icônes dans le texte des cartes : « +1/+0 » → [ATQ]+1, « +1 PV de nuit » → [PV]+1 de nuit.
@@ -290,834 +588,1531 @@ const SLOT = '\u2003\u2009';
 const BADGE = '\u2002\u2009\u200a';
 const STAT_RE = /([+−-]?\d+)\/([+−-]?\d+)|([+−-]\d+) (ATQ|ATK|PV|HP)\b/g;
 function statIcons(text: string) {
-  const icons: string[] = [];
-  const str = text.replace(STAT_RE, (_m, a?: string, h?: string, v?: string, st?: string) => {
-    // le chiffre n'est plus écrit dans le texte : il chevauche l'icône en bas à droite (comme le « +1 » de la pioche)
-    if (v) { icons.push(`${st === 'ATQ' || st === 'ATK' ? 'i_atq' : 'i_pv'}|${v}`); return SLOT + BADGE; }
-    const out: string[] = [];
-    for (const [k, n] of [['i_atq', a!], ['i_pv', h!]]) if (Number(n.replace('−', '-')) !== 0) { icons.push(`${k}|${n}`); out.push(SLOT + BADGE); }
-    return out.join('\u00a0');
-  });
-  return { str, icons };
+    const icons: string[] = [];
+    const str = text.replace(STAT_RE, (_m, a?: string, h?: string, v?: string, st?: string) => {
+        // le chiffre n'est plus écrit dans le texte : il chevauche l'icône en bas à droite (comme le « +1 » de la pioche)
+        if (v) {
+            icons.push(`${st === 'ATQ' || st === 'ATK' ? 'i_atq' : 'i_pv'}|${v}`);
+            return SLOT + BADGE;
+        }
+        const out: string[] = [];
+        for (const [k, n] of [
+            ['i_atq', a!],
+            ['i_pv', h!],
+        ])
+            if (Number(n.replace('−', '-')) !== 0) {
+                icons.push(`${k}|${n}`);
+                out.push(SLOT + BADGE);
+            }
+        return out.join('\u00a0');
+    });
+    return { str, icons };
 }
 /** Ajustement du nom de carte selon la police de la faction : w = largeur permise, h = hauteur (taille) permise. */
-export const NAME_FIT: Record<string, { w: number; h: number }> = { Kavoon: { w: 0.86, h: 1 }, 'Jolly Lodger': { w: 1, h: 1.3 } };
+export const NAME_FIT: Record<string, { w: number; h: number }> = {
+    Kavoon: { w: 0.86, h: 1 },
+    'Jolly Lodger': { w: 1, h: 1.3 },
+};
 let measureCtx: CanvasRenderingContext2D | null = null;
 /** Ligne de règle prête à poser : icône de tête, texte avec emplacements SLOT, icônes de ces emplacements. */
-interface RuleRow { pip: Pip | null; str: string; icons: string[]; /** mot-clé en gras en tête de ligne (« À l'entrée : ») */ lead?: string }
-
-export interface CardOpts { compact?: boolean; faceDown?: boolean; still?: boolean; /** sans badges ATQ / PV (défausse) */ noStats?: boolean; /** présentoir du profil : ni coût, ni ATQ / PV, ni médaillon */ bare?: boolean }
-
-export class CardView extends Phaser.GameObjects.Container {
-  readonly card: Card;
-  /** Largeur / hauteur de la carte (pas `w` : Phaser l'utilise pour la profondeur et le remet à 0 dans setPosition). */
-  readonly cardW: number;
-  readonly cardH: number;
-  readonly compact: boolean;
-  private front: Phaser.GameObjects.Container;
-  private back: Phaser.GameObjects.Image;
-  private frame: Phaser.GameObjects.Image;
-  private atkTxt?: Phaser.GameObjects.Text;
-  private hpTxt?: Phaser.GameObjects.Text;
-  private armorIcon?: Phaser.GameObjects.Image;
-  private statParts: Phaser.GameObjects.Components.Visible[] = [];
-  private kwBox: Phaser.GameObjects.Container;
-  private halo: Phaser.GameObjects.Graphics | null = null;
-  private veil: Phaser.GameObjects.Image | null = null;
-  /** Illustration (assombrie par teinte quand la carte est voilée). */
-  private art: Phaser.GameObjects.Image | null = null;
-  private nightOn = false;
-  private zzz: Phaser.GameObjects.Image | null = null;
-  private zzzHalo: Phaser.GameObjects.Graphics | null = null;
-  private costTxt?: Phaser.GameObjects.Text;
-  /** icônes en relief (coût, type, ATQ, PV) : détachées de la carte quand on la fait pivoter */
-  private pops: Phaser.GameObjects.GameObject[] = [];
-  private pop<T extends Phaser.GameObjects.GameObject>(o: T): T { this.pops.push(o); return o; }
-  /** Marques Jour / Nuit (soleil ou lune + bonus) : allumées quand le moment est actif. */
-  private cycleMarks: { img: Phaser.GameObjects.Image; txt: Phaser.GameObjects.Text; when: 'day' | 'night'; s0: number; bg?: Phaser.GameObjects.Graphics; extra?: Phaser.GameObjects.Text[] }[] = [];
-  private sleepVeil = false;
-  private dimmed = false;
-  private glowTween: Phaser.Tweens.Tween | null = null;
-  private sheen: Phaser.GameObjects.TileSprite | null = null;
-  faceDown: boolean;
-  /** Données libres utilisées par les scènes (uid de créature, index en main…). */
-  meta: Record<string, number | string> = {};
-
-  constructor(scene: Phaser.Scene, id: string, w: number, opts: CardOpts = {}) {
-    super(scene, 0, 0);
-    this.card = CARD_BY_ID[id];
-    this.cardW = w;
-    this.cardH = w * RATIO;
-    this.compact = !!opts.compact;
-    const c = this.card, hw = w / 2, hh = this.cardH / 2;
-    const frameKey = frameOf(c, this.compact);
-    // légende « pleine illustration » (vue complète) : l'image couvre toute la carte, sans cadre de faction
-    const full = !this.compact && FULL_ART.has(c.id), prism = full && FULL_PRISM.has(c.id), gold = full && !prism && FULL_GOLD.has(c.id);
-    const win = full ? { left: 0, top: 0, width: 100, height: 100 } : FR(frameKey)?.win ?? { left: 8, top: 7, width: 84, height: this.compact ? 76 : 46 };
-
-    // Illustration recadrée « cover » dans la fenêtre. On découpe un cadre (frame) de la texture plutôt que setCrop :
-    // setCrop se trompe quand la carte est inclinée (éventail de la main) et laisse des trous.
-    const ww = (w * win.width) / 100, wh0 = (this.cardH * win.height) / 100;
-    // cadres légendaires à cimier (soleil, crâne, fleur, cornes) : le cimier mord sur le haut de la fenêtre et cacherait
-    // la tête du personnage ; l'illustration descend donc d'autant, et la bande libérée (sous le cimier) reprend le ciel
-    // de l'image, étiré
-    // (prismatiques : leurs illustrations laissent le haut au ciel, sous la crête de diamant du cadre)
-    const dy = !full && CREST.test(frameKey) ? wh0 * (ART_DROP[c.id] ?? 0) : 0, wh = wh0 - dy;
-    const fname = full ? 'fen_full' : `fen_${frameKey}`;
-    const art = scene.add.image(-hw + (w * win.left) / 100 + ww / 2, -hh + (this.cardH * win.top) / 100 + dy + wh / 2, artWaitKey(scene)).setDisplaySize(ww, wh);
-    this.art = art;
-    const sky: Phaser.GameObjects.Image | null = dy ? scene.add.image(art.x, -hh + (this.cardH * win.top) / 100 + dy / 2 + 1, artWaitKey(scene)).setDisplaySize(ww, dy + 2) : null;
-    // illustration : tout de suite si elle est déjà chargée, sinon dès qu'elle arrive (src/game/art-loader.ts)
-    const paint = () => {
-      if (!art.scene || !scene.textures.exists(c.id)) return;
-      const tex = scene.textures.get(c.id);
-      const src = tex.getSourceImage() as { width: number; height: number };
-      if (!tex.has(fname)) {
-        const sc = Math.max(ww / src.width, wh / src.height);
-        const cw = Math.min(src.width, ww / sc), ch = Math.min(src.height, wh / sc);
-        tex.add(fname, 0, Math.round((src.width - cw) / 2), Math.round((src.height - ch) * (full ? 0 : dy ? 0.15 : 0.3)), Math.round(cw), Math.round(ch));
-      }
-      art.setTexture(c.id, fname).setDisplaySize(ww, wh);
-      if (sky) {
-        const f = tex.get(fname), skyName = `${fname}_ciel`;
-        if (!tex.has(skyName)) tex.add(skyName, 0, f.cutX, f.cutY, f.cutWidth, Math.max(2, Math.round(f.cutHeight * 0.03)));
-        sky.setTexture(c.id, skyName).setDisplaySize(ww, dy + 2);
-      }
-    };
-    needArt(scene, c.id, paint);
-
-    const [fsx, fsy] = full ? [1, 1] : frameScale(frameKey), FW = w * fsx, FH = this.cardH * fsy;
-    this.frame = full ? scene.add.image(0, 0, frameKey).setDisplaySize(w, this.cardH).setAlpha(0) : scene.add.image(0, 0, frameKey).setDisplaySize(FW, FH);
-    // rareté lisible d'un coup d'œil, quelle que soit la faction : liseré coloré derrière le cadre
-    // (rare : halo bleu saphir ; légendaire : halo d'or qui respire), gemme de rareté en bas
-    const rar = c.rarity ?? 'commune', leg = rar === 'legendaire', rare = rar === 'rare';
-    const parts: Phaser.GameObjects.GameObject[] = [];
-    // pleine illustration : le cadre visible est le cadre ornementé (agrandi de 13 %), c'est lui qui donne la silhouette du halo
-    const prismKey = `cadre_prisme_${FACTION[c.faction].prefix}`;
-    const pf: [number, number, number] = prism ? PRISM_FIT[FACTION[c.faction].prefix] ?? PRISM_FIT[''] : [1.13, 1.13, -0.012];
-    const fullKey = prism ? (scene.textures.exists(prismKey) ? prismKey : 'cadre_prisme') : gold ? 'cadre_or' : 'cadre_legende';
-    const haloOn = rare || leg;
-    if (haloOn && (!full || scene.textures.exists(fullKey))) {   // rare : halo bleu saphir ; légendaire : halo d'or, plus large, qui respire
-      // silhouettes du cadre lui-même, teintées, de plus en plus grandes et transparentes : la lueur épouse la forme
-      // exacte de chaque cadre (drapés, encoches…) au lieu d'un rectangle qui dépasserait dans les creux
-      const [sk, sw, sh, sy] = full ? [fullKey, w * pf[0], this.cardH * pf[1], this.cardH * pf[2]] : [frameKey, FW, FH, 0];
-      const sil = (grow: number, color: number, alpha: number) => scene.add.image(0, sy, sk).setDisplaySize(sw + grow * 2, sh + grow * 2)
-        .setTint(color).setTintMode(Phaser.TintModes.FILL).setAlpha(alpha);
-      const col = leg ? 0xffb020 : 0x3d8bff;
-      const edge = scene.add.container(0, 0, ([[0.05, 0.12], [0.039, 0.16], [0.029, 0.22], [0.02, 0.3], [0.011, 0.42], [0.004, 0.6]] as const).map(([g, a]) => sil(w * g * (leg ? 1.35 : 1), col, a)));
-      parts.push(edge);
-      if (leg && !opts.still) scene.tweens.add({ targets: edge, alpha: { from: 1, to: 0.55 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      // prismatique : le halo fait le tour de l'arc-en-ciel (chaque couche décalée : la bordure chatoie comme un diamant)
-      if (prism) {
-        const layers = edge.list as Phaser.GameObjects.Image[];
-        const paintHue = (h: number) => layers.forEach((im, k) => im.setTint(Phaser.Display.Color.HSVToRGB(((h + k * 0.07) % 1 + 1) % 1, 0.55, 1).color));
-        paintHue(0);
-        if (!opts.still) scene.tweens.addCounter({ from: 0, to: 1, duration: 3200, repeat: -1, onUpdate: (t) => { if (edge.active) paintHue(t.getValue() ?? 0); } });
-      }
-    }
-    if (sky) parts.push(sky);
-    parts.push(art, this.frame);
-    if (full) {
-      // voile en bas pour le texte (sombre ; ambré sur les cartes d'or), puis le cadre ornementé dessiné par-dessus
-      const fx = scene.add.graphics(), veil = prism ? 0x0a1230 : gold ? 0x3a2200 : 0x05060a;
-      fx.fillGradientStyle(veil, veil, veil, veil, 0, 0, gold ? 0.75 : 0.88, gold ? 0.75 : 0.88).fillRect(-hw, -hh + this.cardH * 0.5, w, this.cardH * 0.5);
-      parts.push(fx);
-      // cadre agrandi : sa bordure et sa couronne débordent autour de la carte au lieu de mordre sur l'illustration
-      if (scene.textures.exists(fullKey)) parts.push(scene.add.image(0, this.cardH * pf[2], fullKey).setDisplaySize(w * pf[0], this.cardH * pf[1]));
-    }
-
-    // Nom sur le ruban, texte dans l'encart.
-    // bandeau de nom mesuré sur le cadre (art/prompts/fenetres.mjs) ; vue compacte : position fixe
-    const band = full ? { top: 54, bottom: 64 } : !this.compact ? FR(frameKey)?.text?.name : plateName(frameKey);
-    const nameTop = band ? band.top / 100 : this.compact ? 0.843 : 0.558, nameH = band ? (band.bottom - band.top) / 100 : this.compact ? 0.086 : 0.09;
-    const nameW = w * (this.compact ? 0.5 : full ? 0.98 : 0.78), nameY = -hh + this.cardH * (nameTop + nameH / 2);
-    const name = scene.add.text(0, nameY, c.name, { fontFamily: `"${FACTION[c.faction].font}", ${FONT}`, fontStyle: 'bold', fontSize: '10px', color: prism ? '#f2fbff' : gold ? '#fff3c0' : full ? '#ffd96a' : '#3a2410', align: 'center', ...(full ? { stroke: prism ? '#14204a' : '#2a1400', strokeThickness: Math.max(2, Math.round(w * 0.018)) } : {}) }).setOrigin(0.5);   // nom dans la zone sculptée du cadre, comme sur les cartes standard
-    // correctifs par police : Kavoon déborde de sa largeur mesurée (lettres à crochets), Jolly Lodger est haute et étroite
-    const tune = NAME_FIT[FACTION[c.faction].font] ?? { w: 1, h: 1 };
-    fit(name, nameW * 0.9 * tune.w, this.cardH * nameH * (full ? 0.85 : 1.12) * tune.h, Math.round(w * (this.compact ? 0.085 : full ? 0.1 : 0.08) * tune.h), 6);   // boîte du texte ≈ hauteur des lettres : elle peut remplir le bandeau
-    parts.push(name);
-    if (!this.compact) {
-      // encart de texte mesuré sur chaque cadre (art/prompts/fenetres.mjs) : le type en italique en haut, les mots-clés
-      // (icône + nom), puis une ligne par effet, précédée de son icône ; la police est la plus grande qui tient dans l'encart
-      const own = full ? { top: 65, bottom: 92 } : FR(frameKey)?.text ?? { top: 68, bottom: 90 };
-      // cadres rare / légendaire : la mesure s'arrête plus haut (ornement du bas) alors que le parchemin descend presque
-      // aussi bas que sur le cadre classique : on prend la mesure du classique, un peu remontée
-      const plain = FR(frameKey.replace(/_(rare|leg)$/, ''))?.text;
-      const box0 = !full && plain && plain !== own ? { ...own, bottom: Math.max(own.bottom, Math.min(plain.bottom - 0.5, own.bottom + 1.5)) } : own;
-      // mesure ratée sur les cadres de créature orcs (encart coupé à ~10 % de haut alors que le parchemin descend
-      // aussi bas que sur les autres cadres) : on lui rend une hauteur normale
-      const bad = box0.bottom - box0.top < 15, box = bad ? { ...box0, top: Math.min(box0.top, 60.5), bottom: rar === 'legendaire' ? 83 : rar === 'rare' ? 84 : 86 } : box0;
-      const top = (this.cardH * (box.top + 1.8)) / 100, bottom = (this.cardH * (box.bottom - 1.2)) / 100;   // marge basse : le texte ne touche pas le bord du parchemin
-      const kinds = c.kind === 'creature' ? c.tags.map((t) => TAG_FR[t] ?? t).join(' · ') : '';
-      const kindH = kinds ? this.cardH * 0.042 : 0;
-      if (kinds) {
-        const k = scene.add.text(0, -hh + top - this.cardH * 0.006 + kindH / 2, kinds, { fontFamily: FONT_BODY, fontSize: '10px', fontStyle: 'italic 800', color: full ? '#e8c88a' : '#7a5a30', align: 'center' }).setOrigin(0.5);
-        fit(k, w * 0.6, kindH * 1.1, Math.round(w * 0.06), 6);
-        parts.push(k);
-      }
-      // bonus / malus de Jour et de Nuit regroupés : une ligne « soleil » et une ligne « lune »
-      // (« +1 ATQ de jour », « −1 PV de jour » → « [soleil] [épée]+1 [cœur]−1 de jour »)
-      // un tableau : une ligne par effet (1re colonne l'icône, 2e le texte) ; « À l'entrée : » / « À la mort : »
-      // n'est écrit qu'en tête du premier effet de son déclencheur
-      const up = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-      const lines = groupCycle(textLines(c)).flatMap((l): (TextLine & { lead?: string })[] => {
-        if ((l.kind !== 'play' && l.kind !== 'death') || !l.effects?.length) return [l];
-        // comme le « Cri de guerre : » de Hearthstone : « À l'entrée : » / « À la mort : » en gras, en tête du premier effet
-        const parts = l.kind === 'play' ? playParts(l.effects) : l.effects.map(effectText);
-        const lead = l.kind === 'play' ? L("À l'entrée :", 'On play:') : L('À la mort :', 'On death:');
-        return l.effects.map((e, i) => ({ ...l, effects: [e], text: i ? up(parts[i]) : parts[i], lead: i ? undefined : lead }));
-      });
-      const kwN = c.keywords.length;
-      // mots-clés seuls : grande ligne d'icônes centrée dans l'encart ; sinon, première ligne de règle (même police)
-      const kwH = !kwN || lines.length ? 0 : Math.min(this.cardH * 0.13, bottom - top - kindH);
-      if (kwH) {
-        const is = kwH * 0.92, fsz = Math.round(kwH * 0.62), gap = is * 0.35;
-        const row = scene.add.container(0, -hh + (top + kindH + bottom) / 2);
-        let x = 0;
-        c.keywords.forEach((k, i) => {
-          const ic = scene.add.image(x + is / 2, 0, `i_${k}`).setDisplaySize(is, is);
-          const lb = scene.add.text(x + is + is * 0.12, 0, KW_NAME[k], { fontFamily: FONT, fontSize: `${fsz}px`, color: full ? '#ffe9a8' : '#5a3a14', ...(full ? { stroke: '#000', strokeThickness: Math.max(2, Math.round(fsz * 0.2)) } : {}) }).setOrigin(0, 0.5);
-          row.add([ic, lb]);
-          x += is + is * 0.12 + lb.width + (i < kwN - 1 ? gap : 0);
-        });
-        row.each((o: Phaser.GameObjects.Components.Transform) => { o.x -= x / 2; });
-        const maxW = w * 0.74;
-        if (x > maxW) row.setScale(maxW / x);
-        parts.push(row);
-      }
-      const bodyTop = top + kindH * 0.8, bodyH = Math.max(bottom - bodyTop, this.cardH * 0.05);
-      const style = { fontFamily: FONT_BODY, fontSize: '10px', fontStyle: '800', color: full ? '#f6efe0' : '#3a2a18', align: 'left', lineSpacing: -2, ...(full ? { stroke: '#000', strokeThickness: Math.max(2, Math.round(w * 0.01)) } : {}) };
-      if (lines.length) {
-        const rows: RuleRow[] = lines.map((l) => {
-          // bonus de stat (« +1 ATQ en 1re ligne ») : l'épée / le cœur « +1 » devient l'icône de tête, le texte dit la condition
-          const m = l.kind === 'stat' ? /^([+−-]?\d+) (ATQ|ATK|PV|HP) (.+)$/.exec(l.text) : null;
-          if (m) return { pip: { icon: /ATQ|ATK/.test(m[2]) ? 'i_atq' : 'i_pv', n: Number(m[1].replace('−', '-')) }, str: m[3].charAt(0).toUpperCase() + m[3].slice(1), icons: [] };
-          const r: RuleRow = { pip: lineIcon(l), ...statIcons(l.text), lead: l.lead };
-          // pas d'icône d'effet mais des icônes de stats (bonus « [épée]+1 [cœur]+1 à un allié ») : la première
-          // prend la 1re colonne, comme toutes les autres lignes
-          const at = r.str.indexOf(SLOT + BADGE);
-          if (!r.pip && at >= 0) {
-            const [k, n] = r.icons[0].split('|');
-            const rest = (r.str.slice(0, at) + r.str.slice(at + SLOT.length + BADGE.length)).replace(/^[ \u00a0]+/, '').replace(/ {2,}/g, ' ').replace(/ :\s*$/, '');
-            return { pip: { icon: k, n: Number(n.replace('−', '-')), death: l.kind === 'death' }, str: l.lead ? rest : up(rest), icons: r.icons.slice(1), lead: l.lead };
-          }
-          return r;
-        });
-        if (kwN) {   // « [Raid] Raid  [Venin] Venin » : 1re icône en tête de ligne, les suivantes dans le texte
-          const [k0, ...ks] = c.keywords;
-          rows.unshift({ pip: { icon: `i_${k0}` }, str: KW_NAME[k0] + ks.map((k) => `  ${SLOT}${KW_NAME[k]}`).join(''), icons: ks.map((k) => `i_${k}`) });
-        }
-        // beaucoup de lignes : les lignes courtes et simples qui se suivent (mot-clé, bonus de Jour / Nuit, « +1 ATQ en
-        // 1re ligne »…) se partagent une ligne (« [Raid] Raid   [lune][épée]+1 de nuit »), pour laisser de la place
-        // (et une police lisible) aux effets
-        const simple = (r: RuleRow) => !!r.pip && !r.pip.over && !r.pip.death && !r.lead;
-        const vis = (r: RuleRow) => r.str.replace(/[\u2002\u2003\u2009\u200a\u2060]/g, '').trim().length + 3 * (r.icons.length + 1);
-        for (let i = 0; rows.length >= 3 && i < rows.length - 1; ) {
-          const a = rows[i], b = rows[i + 1];
-          // sur une ligne partagée, le soleil / la lune suffisent : « de jour » / « de nuit » ne s'écrivent plus
-          const dn = (r: RuleRow) => (/^i_(jour|nuit)$/.test(r.pip!.icon) ? r.str.replace(/ ?(de jour|de nuit|by day|at night|by night)\s*$/i, '') : r.str);
-          if (simple(a) && simple(b) && vis({ ...a, str: dn(a) }) + vis({ ...b, str: dn(b) }) <= 25) {
-            const pn = b.pip!.n;
-            rows.splice(i, 2, { pip: a.pip, str: `${dn(a)}   ${SLOT}${pn !== undefined ? BADGE : ''}${dn(b)}\u2060`, icons: [...a.icons, pn !== undefined ? `${b.pip!.icon}|${pn < 0 ? '−' + -pn : '+' + pn}` : b.pip!.icon, ...b.icons] });
-          } else i++;
-        }
-        // cadres orcs : bords latéraux épais ; marques Jour / Nuit au bas de l'encart, à gauche et à droite : bloc plus étroit
-        const narrow = false;
-        // largeur du parchemin ≈ celle de la fenêtre d'illustration (cadres squelettes plus étroits : drapés sur les côtés)
-        const winW = full ? w : (w * (FR(frameKey)?.win?.width ?? 84)) / 100;
-        parts.push(...this.ruleLines(rows, -hh + bodyTop, bodyH, Math.min(w * (narrow ? 0.66 : bad ? 0.66 : 0.78), winW * (/^cadre_sq_/.test(frameKey) ? 0.92 : 1.02)), Math.round(w * 0.068), style));   // même police de base pour toutes les cartes
-      } else if (c.kind === 'creature' && !kwN) {
-        const body = scene.add.text(0, -hh + bodyTop + bodyH / 2, L('Aucun effet.', 'No effect.'), { ...style, align: 'center' }).setOrigin(0.5);
-        fit(body, w * 0.72, bodyH, Math.round(w * 0.075), 6);
-        parts.push(body);
-      }
-    }
-
-    // gemme de rareté en bas, au centre du cadre (vue complète)
-    if (!this.compact && c.collectible) parts.push(scene.add.image(0, hh - this.cardH * 0.035, RARITY_GEM[rar]).setDisplaySize(w * 0.15, w * 0.15));
-
-    // Gemme de coût (cartes jouables, vue complète).
-    if (opts.bare) opts = { ...opts, noStats: true };
-    if (!this.compact && c.collectible && !opts.bare) {
-      const gs = w * 0.31;
-      parts.push(this.pop(scene.add.image(-hw + gs * 0.27, -hh + gs * 0.33, 'gemme_cout').setDisplaySize(gs, gs)));
-      this.costTxt = scene.add.text(-hw + gs * 0.27, -hh + gs * 0.335, String(c.cost), statStyle(Math.round(w * 0.15))).setOrigin(0.5);
-      parts.push(this.pop(this.costTxt));
-    }
-
-    // Sort : badge violet à l'étoile à la place de l'ATQ, et baguette dans le médaillon du haut (vue complète),
-    // pour le distinguer d'un coup d'œil d'une créature
-    if (c.kind === 'spell' && !opts.noStats && scene.textures.exists('badge_sort')) {
-      const bs = w * (this.compact ? 0.31 : 0.28);
-      parts.push(this.pop(scene.add.image(-hw + bs * 0.26, hh - bs * 0.22, 'badge_sort').setDisplaySize(bs, bs)));
-      if (!this.compact && scene.textures.exists('i_baguette')) {
-        const { td, tx, ty, R } = medSpot(frameKey, w, this.cardH);
-        if (scene.textures.exists('medaillon')) parts.push(this.pop(scene.add.image(tx, ty, 'medaillon').setDisplaySize(td * R, td * R)));
-        parts.push(this.pop(scene.add.image(tx, ty, 'i_baguette').setDisplaySize(td * 0.98, td * 0.98)));
-      }
-    }
-
-    // Badges ATQ / PV.
-    const s0 = parts.length;
-    if (c.kind === 'creature' && !opts.noStats) {
-      const bs = w * (this.compact ? 0.31 : 0.28);
-      const by = hh - bs * 0.22;
-      const fs = Math.round(w * (this.compact ? 0.17 : 0.14));
-      // badge d'attaque = rôle : orange aux épées croisées (corps à corps), vert à l'arc (tir : à distance, sans riposte)
-      const ranged = c.tags.some((t) => RANGED_TAGS.includes(t));
-      parts.push(this.pop(scene.add.image(-hw + bs * 0.26, by, ranged ? 'badge_tir' : 'badge_atq').setDisplaySize(bs, bs)));
-      // type dans le médaillon du cadre (vue complète) : arc = à distance, épée et hache = corps à corps
-      const gs0 = w * 0.31;
-      if (!this.compact) {
-        // type d'attaque (arc = tir, épée et hache = corps à corps) : médaillon doré sur le bord haut,
-        // juste à droite de la gemme de coût, au même endroit sur toutes les cartes
-        // position et taille FIXES, identiques sur toutes les cartes ; médaillon doré unique (art/web/medaillon.webp)
-        const { td, tx, ty, R } = medSpot(frameKey, w, this.cardH), key = 'medaillon';
-        if (scene.textures.exists(key)) parts.push(this.pop(scene.add.image(tx, ty, key).setDisplaySize(td * R, td * R)));
-        parts.push(this.pop(scene.add.image(tx, ty, ranged ? 'i_tir' : 'i_melee').setDisplaySize(td * 0.98, td * 0.98)));
-      }
-      parts.push(this.pop(scene.add.image(hw - bs * 0.26, by + bs * 0.06, 'badge_pv').setDisplaySize(bs * 0.98, bs * 0.9)));   // un peu plus bas : la pointe du cœur alourdit le bas, sinon il paraît trop haut   // cœur, un peu plus large que haut
-      this.atkTxt = scene.add.text(-hw + bs * 0.26, by, String(c.atk), statStyle(fs)).setOrigin(0.5);
-      this.hpTxt = scene.add.text(hw - bs * 0.26, by + bs * 0.03, String(c.hp), statStyle(fs)).setOrigin(0.5);
-      parts.push(this.pop(this.atkTxt));
-      // Armure : bouclier posé sur la goutte de PV (bien visible), masqué tant que la créature n'en a pas
-      this.armorIcon = scene.add.image(hw - bs * 0.26, by - bs * 0.02, 'i_armure').setDisplaySize(bs * 1.3, bs * 1.3).setVisible(false);
-      parts.push(this.pop(this.armorIcon));
-      parts.push(this.pop(this.hpTxt));   // le chiffre reste au-dessus du bouclier
-      // Jour / Nuit : petites icônes collées au badge concerné (ATQ à gauche, PV à droite), côté intérieur de la carte,
-      // empilées vers le haut s'il y en a deux ; « +1 » vert ou « −1 » rouge juste à côté (vue réduite : icône seule)
-      for (const st of ['atk', 'hp'] as const) {
-        // carte en grand : les lignes « soleil » / « lune » de l'encart le disent déjà ; marques seulement sur le plateau
-        const effs = this.compact ? c.scaling.filter((x) => x.stat === st && (x.when.c === 'day' || x.when.c === 'night')) : [];
-        const left = st === 'atk', bx = left ? -hw + bs * 0.26 : hw - bs * 0.26, dir = left ? 1 : -1;
-        const ms = bs * (this.compact ? 0.5 : 0.6);
-        effs.forEach((e, k) => {
-          // icône juste au-dessus du badge (2e marque : encore au-dessus), chiffre collé en bas à droite qui chevauche l'icône
-          const mx = bx + dir * bs * 0.04, my = by - bs * 0.78 - k * ms * 0.95;
-          const img = scene.add.image(mx, my, e.when.c === 'day' ? 'i_jour' : 'i_nuit').setDisplaySize(ms, ms);
-          const t = scene.add.text(mx + ms * 0.36, my + ms * 0.26, `${e.amount > 0 ? '+' : '−'}${Math.abs(e.amount)}`, { ...statStyle(Math.round(fs * 0.62)), color: e.amount > 0 ? '#8dff9a' : '#ff8a7a' }).setOrigin(0.5);
-          if (this.compact) t.setVisible(false);
-          parts.push(img, t);
-          this.cycleMarks.push({ img, txt: t, when: e.when.c as 'day' | 'night', s0: img.scaleX });
-        });
-      }
-    }
-    // Plateau (texte illisible) : pastilles d'effet en colonne à cheval sur le bord gauche du cadre (hors illustration
-    // autant que possible), entre la pastille de
-    // poison (coin haut gauche) et les marques Jour / Nuit de l'ATQ ; une par catégorie : on voit d'un coup d'œil
-    // « dort la nuit », « grandit », « pioche », « empoisonne »… Cerclée d'or, ou de violet avec une petite tombe (à la mort).
-    const pips = this.compact ? pipsOf(c).slice(0, 3) : [];
-    if (pips.length) {
-      const gap = w * 0.02, s = Math.min(w * 0.23, (w * 0.56 - gap * (pips.length - 1)) / pips.length);
-      const x = -hw + w * 0.025, y0 = -this.cardH * 0.01 - ((pips.length - 1) * (s + gap)) / 2;
-      pips.forEach((p, i) => parts.push(pipIcon(scene, p, s, true).setPosition(x, y0 + i * (s + gap))));
-    }
-    // badges, marques Jour / Nuit et pastilles d'effet : masqués d'un coup sur la défausse (hideStats)
-    this.statParts = parts.slice(s0) as unknown as Phaser.GameObjects.Components.Visible[];
-
-    this.kwBox = scene.add.container(hw - w * 0.15, -hh + w * 0.15);
-    parts.push(this.kwBox);
-
-    // rareté : reflet irisé qui glisse (légendaire : arc-en-ciel doré et scintillements ; rare : éclat bleu acier)
-    if ((c.rarity === 'legendaire' || c.rarity === 'rare') && !opts.still) {
-      const leg = c.rarity === 'legendaire';
-      ensureFoil(scene);
-      const sheen = scene.add.tileSprite(0, 0, w * 0.92, this.cardH * 0.95, prism ? 'foil_prism' : gold ? 'foil_gold' : leg ? 'foil_leg' : 'foil_rare').setBlendMode('ADD').setAlpha(prism ? 0.55 : gold ? 0.6 : leg ? 0.38 : 0.22);
-      sheen.tileScaleX = sheen.tileScaleY = w / 300;
-      parts.splice(parts.indexOf(this.frame) + 1, 0, sheen);   // sur l'illustration et le cadre, sous badges et textes
-      this.sheen = sheen;
-      scene.tweens.add({ targets: sheen, tilePositionX: { from: 0, to: prism ? PRISM_GAP * 600 : 600 }, duration: prism ? 3000 * PRISM_GAP : leg ? 2600 : 4200, repeat: -1, delay: Math.random() * 1500 });
-      if (leg) {
-        for (let k = 0; k < (prism ? 9 : 5); k++) {
-          const st = scene.add.image((Math.random() - 0.5) * w * 0.8, (Math.random() - 0.5) * this.cardH * 0.85, 'spark').setBlendMode('ADD').setTint(prism ? [0xffffff, 0xbff4ff, 0xfff2b8, 0xffc8f0][k % 4] : 0xfff0b0).setDisplaySize(w * 0.12, w * 0.12).setAlpha(0);
-          parts.push(st);
-          scene.tweens.add({ targets: st, alpha: { from: 0, to: 0.95 }, scale: { from: st.scale * 0.4, to: st.scale * 1.2 }, duration: 520, yoyo: true, repeat: -1, delay: Math.random() * 2400, repeatDelay: 900 + Math.random() * 1800,
-            onRepeat: () => st.setPosition((Math.random() - 0.5) * w * 0.8, (Math.random() - 0.5) * this.cardH * 0.85) });
-        }
-      }
-    }
-    this.front = scene.add.container(0, 0, parts);
-    this.back = scene.add.image(0, 0, 'dos_carte').setDisplaySize(w, this.cardH);
-    this.faceDown = !!opts.faceDown;
-    this.front.setVisible(!this.faceDown);
-    this.back.setVisible(this.faceDown);
-    this.add([this.front, this.back]);
-    this.setSize(w, this.cardH);
-    scene.add.existing(this);
-  }
-
-  /** Lignes de règle de l'encart, une par effet, chacune précédée de son icône : la plus grande police commune
-   *  qui tient dans la boîte (largeur `maxW`, hauteur `boxH` à partir de `y0`) ; bloc centré, lignes alignées à gauche. */
-  private ruleLines(rich: RuleRow[], y0: number, boxH: number, maxW: number, start: number, style: Phaser.Types.GameObjects.Text.TextStyle) {
-    const scene = this.scene;
-    const texts = rich.map((r) => scene.add.text(0, 0, r.str, style).setOrigin(0, 0.5));
-    // mot-clé en gras (« À l'entrée : ») : posé à part, sur une place laissée en tête de la 1re ligne du texte
-    // (espaces demi-cadratin, que le retour à la ligne de Phaser ne coupe pas)
-    const leads = rich.map((r) => (r.lead ? scene.add.text(0, 0, r.lead, { ...style, fontFamily: FONT, fontStyle: 'normal' }).setOrigin(0, 0.5) : null));
-    const room = (i: number, fs: number) => {
-      const ld = leads[i]; if (!ld) return;
-      ld.setFontSize(fs);
-      measureCtx ??= document.createElement('canvas').getContext('2d');
-      measureCtx!.font = (texts[i].style as unknown as { _font: string })._font;
-      const n = Math.round((ld.width + fs * 0.28) / measureCtx!.measureText('\u200a').width);   // espaces ultra-fines : place au plus juste
-      texts[i].setText('\u200a'.repeat(n) + rich[i].str);
-    };
-    // une seule méthode pour toutes les cartes : même taille de police partout (réduite seulement si ça ne tient pas),
-    // un tableau à deux colonnes (icône | texte) calé sur le bord gauche de l'encart, et pas de mot seul en fin de ligne
-    const std = start;
-    let fs = std, is = 0, pad = 0, gap = 0, heights: number[] = [];
-    const widow = (t: Phaser.GameObjects.Text) => { const ls = t.getWrappedText(t.text).map((l) => l.trim()).filter(Boolean); return ls.length > 1 && !/\s/.test(ls[ls.length - 1]); };
-    const anyPip = rich.some((r) => r.pip);
-    const leadSlot = (i: number) => rich[i].str.startsWith(SLOT);
-    for (;;) {
-      is = Math.round(fs * 1.2); pad = is * 0.2; gap = fs * 0.16;
-      // sans icône d'effet, la ligne prend toute la largeur (pas de retrait vide à gauche)
-      const avail = (_i: number) => (anyPip ? maxW - is - pad : maxW);
-      texts.forEach((t, i) => { t.setFontSize(fs); room(i, fs); t.setWordWrapWidth(avail(i), true); });
-      heights = texts.map((t) => Math.max(t.height, is));
-      const total = heights.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
-      const fits = total <= boxH && texts.every((t, i) => t.width <= avail(i));
-      // un mot seul sur la dernière ligne (« à un / allié ») : on réduit un peu (au plus 15 %) pour le remonter
-      if ((fits && (!texts.some(widow) || fs <= std * 0.85)) || fs <= 6) break;
-      fs -= 1;
-    }
-    const blockW = anyPip ? is + pad + Math.max(...texts.map((t) => t.width)) : 0;   // tableau centré dans l'encart, colonnes alignées entre elles
-    const total = heights.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
-    let y = y0 + (boxH - total) / 2;
-    const out: Phaser.GameObjects.GameObject[] = [];
-    const geom: { maxW: number; boxH: number; total: number; fs: number; is: number; rows: { pip: boolean; tx: number; tw: number; th: number; px: number; icons: number[] }[] } = { maxW, boxH, total, fs, is, rows: [] };
-    (this as unknown as { ruleGeom: typeof geom }).ruleGeom = geom;   // tests : vérification automatique de la mise en page
-    texts.forEach((t, i) => {
-      const cy = y + heights[i] / 2, x0 = -blockW / 2;
-      // icône calée sur la première ligne du texte quand il s'enroule sur plusieurs lignes
-      const iy = t.height > is * 1.3 ? y + is / 2 : cy;
-      const p = rich[i].pip;
-      if (p) out.push(pipIcon(scene, p, is, false).setPosition(x0 + is / 2, iy));
-      // aucune icône de tête dans tout le bloc : lignes centrées (chaque ligne enroulée aussi) ; sinon, alignées sur le texte des autres
-      // ligne sans icône d'effet qui commence par des icônes de stats (« ⚔+1 ❤+1 aux autres alliés ») : ses icônes
-      // prennent la colonne des icônes d'effet, pour que toutes les lignes partent du même bord
-      if (anyPip) t.setPosition(!p && leadSlot(i) ? x0 + is / 2 - this.slotW(t) * 0.45 : x0 + is + pad, cy);
-      else t.setAlign('center').setOrigin(0.5, 0.5).setPosition(0, cy);
-      out.push(t);
-      const ld = leads[i];
-      if (ld) {   // sur la 1re ligne du texte, à sa gauche (texte centré : décalé comme cette ligne)
-        const stroke = t.style.strokeThickness ?? 0, rows = t.getWrappedText(t.text), lineH = (t.height - stroke) / Math.max(1, rows.length);
-        let lx = t.x - t.width * t.originX + stroke / 2;
-        if (t.style.align === 'center') { measureCtx!.font = (t.style as unknown as { _font: string })._font; lx += (t.width - stroke - measureCtx!.measureText(rows[0].replace(/ +$/, '')).width) / 2; }
-        out.push(ld.setPosition(lx, t.y - t.height / 2 + stroke / 2 + lineH / 2));
-      }
-      const ics = rich[i].icons.length ? this.inlineIcons(t, rich[i].icons, fs) : [];
-      out.push(...ics);
-      geom.rows.push({ pip: !!p, px: x0 + is / 2, tx: t.x - t.width * t.originX, tw: t.width, th: t.height, icons: ics.filter((o) => o.type === 'Image').map((o) => (o as Phaser.GameObjects.Image).x) });
-      y += heights[i] + gap;
-    });
-    return out;
-  }
-
-  /** Largeur d'un emplacement d'icône (SLOT) dans la police du texte `t`. */
-  private slotW(t: Phaser.GameObjects.Text) {
-    measureCtx ??= document.createElement('canvas').getContext('2d');
-    measureCtx!.font = (t.style as unknown as { _font: string })._font;
-    return measureCtx!.measureText(SLOT).width;
-  }
-
-  /** Pose les icônes de stats sur les emplacements SLOT du texte `t` (origine 0 / 0,5, aligné à gauche). */
-  private inlineIcons(t: Phaser.GameObjects.Text, icons: string[], fs: number) {
-    measureCtx ??= document.createElement('canvas').getContext('2d');
-    const ctx = measureCtx!;
-    ctx.font = (t.style as unknown as { _font: string })._font;
-    const stroke = t.style.strokeThickness ?? 0;
-    const rows = t.getWrappedText(t.text);
-    const lineH = (t.height - stroke) / Math.max(1, rows.length), top = t.y - t.height / 2;
-    const left = t.x - t.width * t.originX, centered = t.style.align === 'center';
-    const slotW = ctx.measureText(SLOT).width, d = Math.min(slotW * 1.05, fs * 1.15);
-    const out: (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[] = [];
-    let k = 0;
-    rows.forEach((row, r) => {
-      for (let at = row.indexOf(SLOT); at >= 0 && k < icons.length; at = row.indexOf(SLOT, at + 1)) {
-        const shift = centered ? (t.width - stroke - ctx.measureText(row.replace(/ +$/, '')).width) / 2 : 0;   // seuls les espaces ordinaires tombent en fin de ligne : une ligne d'icônes n'est pas vide
-        const x = left + stroke / 2 + shift + ctx.measureText(row.slice(0, at)).width + slotW * 0.45;
-        const [key, n] = icons[k++].split('|'), y = top + stroke / 2 + (r + 0.5) * lineH;
-        const img = this.scene.add.image(x, y, key);
-        out.push(img.setScale(d / Math.max(img.width, img.height)));
-        if (n) {   // « +1 » vert (« −1 » rouge) cerclé de noir, qui chevauche l'icône en bas à droite
-          const bf = Math.max(7, Math.round(d * 0.74)), neg = /^[−-]/.test(n);
-          out.push(this.scene.add.text(x + d * 0.55, y + d * 0.2, n.replace('-', '−'), { fontFamily: FONT, fontSize: `${bf}px`, color: neg ? '#ff8a7a' : '#8dff9a', stroke: '#000000', strokeThickness: Math.max(2, Math.round(bf * 0.3)) }).setOrigin(0.5));
-        }
-      }
-    });
-    return out;
-  }
-
-  /** Stats affichées : vert au-dessus de la valeur de base, rouge en dessous ; rebond quand une valeur change. */
-  setStats(atk: number, hp: number, damaged: boolean) {
-    const col = (v: number, base: number, hurt = false) => (hurt || v < base ? '#ff8a7a' : v > base ? '#8dff9a' : '#ffffff');
-    const bump = (t: Phaser.GameObjects.Text | undefined, v: number, flash: string) => {
-      if (!t) return;
-      const old = Number(t.text);
-      t.setText(String(v));
-      if (t.text !== '' && old !== v && !Number.isNaN(old) && this.scene) {
-        t.setColor(flash);
-        this.scene.tweens.add({ targets: t, scale: { from: 1.9, to: 1 }, duration: 380, ease: 'Back.out' });
-      }
-    };
-    bump(this.atkTxt, atk, atk > Number(this.atkTxt?.text) ? '#8dff9a' : '#ff8a7a');
-    bump(this.hpTxt, hp, hp > Number(this.hpTxt?.text) ? '#8dff9a' : '#ff8a7a');
-    // la carte peut avoir été détruite entre-temps (main redessinée) : un texte détruit n'a plus de canvas
-    this.scene?.time.delayedCall(400, () => {
-      const alive = (t?: Phaser.GameObjects.Text): t is Phaser.GameObjects.Text => !!t?.active && !!t.scene && !!(t as unknown as { canvas?: unknown }).canvas;
-      if (alive(this.atkTxt)) this.atkTxt.setColor(col(atk, this.card.atk));
-      if (alive(this.hpTxt)) this.hpTxt.setColor(col(hp, this.card.hp, damaged));
-    });
-    this.atkTxt?.setColor(col(atk, this.card.atk));
-    this.hpTxt?.setColor(col(hp, this.card.hp, damaged));
-    return this;
-  }
-
-  /** Coût réel (événement Terre brûlée…) : rouge s'il est plus cher que d'habitude. */
-  setCost(n: number) {
-    if (!this.costTxt) return this;
-    this.costTxt.setText(String(n)).setColor(n > this.card.cost ? '#ff8a7a' : n < this.card.cost ? '#8dff9a' : '#ffffff');
-    return this;
-  }
-
-  /** Créature qui ne peut pas agir : voilée, grosse icône au centre qui respire (« zzz » par défaut ; nuage de Brouillard…). */
-  setSleeping(on: boolean, icon = 'i_sommeil') {
-    if (on && !this.zzz) {
-      // halo derrière l'icône d'état (allumé pour le Rempart : la créature est protégée, ça doit sauter aux yeux)
-      this.zzzHalo = this.scene.add.graphics({ x: 0, y: -this.cardH * 0.12 });
-      const r = this.cardW * 0.36;
-      for (const [k, a] of [[1.05, 0.22], [0.88, 0.35], [0.72, 0.55], [0.58, 0.8]] as const) this.zzzHalo.fillStyle(0xffc23a, a).fillCircle(0, 0, r * k);
-      this.zzzHalo.lineStyle(this.cardW * 0.035, 0xfff4c8, 1).strokeCircle(0, 0, r * 0.62);
-      this.zzzHalo.setBlendMode('ADD');
-      this.zzz = this.scene.add.image(0, -this.cardH * 0.12, icon);
-      this.front.add([this.zzzHalo, this.zzz]);
-      this.scene.tweens.add({ targets: [this.zzz, this.zzzHalo], y: -this.cardH * 0.12 - this.cardW * 0.06, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });   // l'icône d'état reste pleinement visible : seule la carte est voilée
-      this.scene.tweens.add({ targets: this.zzzHalo, scale: 1.12, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    }
-    if (on && this.zzz && this.zzz.texture.key !== icon) this.zzz.setTexture(icon);
-    this.zzz?.setDisplaySize(this.cardW * 0.55, this.cardW * 0.55);
-    this.zzzHalo?.setVisible(on && icon === 'i_rempart');
-    this.zzz?.setVisible(on);
-    this.sleepVeil = on;
-    this.setDim(on || this.dimmed);
-    return this;
-  }
-
-  /** Moment de la partie : la marque Jour / Nuit active brille (et pulse doucement), l'autre pâlit. null : hors partie. */
-  setCycle(day: boolean | null, eclipse = false) {
-    for (const m of this.cycleMarks) {
-      const on = day === null || eclipse || (m.when === 'day') === day;
-      for (const o of [m.img, m.txt, m.bg, ...(m.extra ?? [])]) o?.setAlpha(on ? 1 : 0.35);
-      const tw = m.img.getData('pulse') as Phaser.Tweens.Tween | undefined;
-      if (on && day !== null && !tw && this.scene) m.img.setData('pulse', this.scene.tweens.add({ targets: m.img, scale: m.s0 * 1.15, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
-      if ((!on || day === null) && tw) { tw.remove(); m.img.setData('pulse', undefined).setScale(m.s0); }
-    }
-    return this;
-  }
-
-  /** Teinte d'ambiance : la nuit, la carte bleuit. */
-  setNight(on: boolean) {
-    this.nightOn = on;
-    const night = 0x9aa6ff;
-    // teinte propre d'un élément (badge de tir vert…) multipliée par la teinte de nuit
-    const mul = (a: number, b: number) => (((((a >> 16) & 255) * ((b >> 16) & 255)) / 255) << 16) | (((((a >> 8) & 255) * ((b >> 8) & 255)) / 255) << 8) | (((a & 255) * (b & 255)) / 255);
-    this.front.each((o: Phaser.GameObjects.GameObject) => {
-      if (o === this.veil) return;
-      const base = (o.getData?.('tint') as number | undefined) ?? 0xffffff;
-      (o as unknown as { setTint?: (c: number) => void }).setTint?.(on ? mul(base, night) : base);
-    });
-    return this;
-  }
-
-  private poisonTag?: Phaser.GameObjects.Container;
-  /** Voile verdâtre et bulles de poison qui montent en boucle (au-dessus de l'illustration, sous les badges). */
-  private poisonFx?: Phaser.GameObjects.Container;
-  /** Empoisonnée : voile vert sur la carte, bulles qui montent, pastille (goutte + tours restants) en haut au centre ; 0 = aucune. */
-  setPoison(turns: number) {
-    if (!turns) { this.poisonTag?.setVisible(false); this.poisonFx?.setVisible(false); return this; }
-    const scene = this.scene, cw = this.cardW, ch = this.cardH;
-    if (!this.poisonFx) {
-      ensureBubble(scene);
-      const veil = scene.add.graphics(), r = cw * 0.07;
-      veil.fillStyle(0x3fbf2a, 0.2).fillRoundedRect(-cw / 2, -ch / 2, cw, ch, r);
-      veil.fillGradientStyle(0x6dff3a, 0x6dff3a, 0x2f9a18, 0x2f9a18, 0, 0, 0.42, 0.42).fillRect(-cw / 2 + r * 0.3, 0, cw - r * 0.6, ch / 2 - r * 0.3);
-      veil.lineStyle(cw * 0.025, 0x8dff5a, 0.85).strokeRoundedRect(-cw / 2, -ch / 2, cw, ch, r);
-      const parts: Phaser.GameObjects.GameObject[] = [veil];
-      // bulles : chacune monte du bas de la carte, grossit, apparaît puis s'efface, et repart d'ailleurs
-      const y0 = ch * 0.4, y1 = -ch * 0.32;
-      for (let i = 0; i < 7; i++) {
-        const b = scene.add.image((Math.random() - 0.5) * cw * 0.75, y0, 'bulle').setAlpha(0);
-        const size = cw * (0.07 + Math.random() * 0.07);
-        b.setDisplaySize(size, size);
-        const s0 = b.scale;
-        scene.tweens.add({
-          targets: b, y: { from: y0, to: y1 }, duration: 1500 + Math.random() * 900, delay: i * 260, repeat: -1, ease: 'Sine.in',
-          onRepeat: () => { b.x = (Math.random() - 0.5) * cw * 0.75; },
-          onUpdate: () => { const t = (y0 - b.y) / (y0 - y1); b.setAlpha(Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * 0.95).setScale(s0 * (0.7 + t * 0.6)); },
-        });
-        parts.push(b);
-      }
-      this.poisonFx = scene.add.container(0, 0, parts);
-      this.front.addAt(this.poisonFx, this.front.getIndex(this.veil ?? this.frame) + 1);
-      scene.tweens.add({ targets: veil, alpha: { from: 1, to: 0.55 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    }
-    if (!this.poisonTag) {
-      // pastille de poison peinte + tours restants (gros chiffre cerclé de vert foncé), lueur verte derrière
-      const s = cw * 0.44;
-      const glow = scene.add.image(0, 0, 'spark').setTint(0x7dff4a).setBlendMode('ADD').setDisplaySize(s * 2.2, s * 2.2).setAlpha(0.7);
-      const ico = scene.add.image(0, 0, 'badge_poison').setDisplaySize(s, s);
-      const n = scene.add.text(s * 0.3, s * 0.24, '', { fontFamily: FONT, fontSize: `${Math.round(s * 0.5)}px`, color: '#ffffff', stroke: '#0b2a05', strokeThickness: Math.max(4, Math.round(s * 0.11)) }).setOrigin(0.5);
-      this.poisonTag = scene.add.container(-cw / 2 + s * 0.42, -ch / 2 + s * 0.42, [glow, ico, n]);   // coin haut gauche : libre sur les cartes du plateau
-      this.front.add(this.poisonTag);
-      scene.tweens.add({ targets: this.poisonTag, scale: 1.12, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    }
-    (this.poisonTag.list[2] as Phaser.GameObjects.Text).setText(String(turns));
-    this.front.bringToTop(this.poisonTag);   // toujours lisible, même par-dessus le « zzz »
-    this.poisonTag.setVisible(true);
-    this.poisonFx.setVisible(true);
-    return this;
-  }
-
-  /** Carte posée sur la défausse : sans badges ATQ / PV ni icônes d'état (poison, mots-clés). */
-  hideStats() {
-    for (const o of this.statParts) o.setVisible(false);
-    this.kwBox?.setVisible(false);
-    this.poisonTag?.setVisible(false);
-    this.poisonFx?.setVisible(false);
-    this.zzz?.setVisible(false);
-    this.zzzHalo?.setVisible(false);
-    return this;
-  }
-
-  /** Icônes des mots-clés actifs (colonne en haut à droite). */
-  setKeywords(icons: string[]) {
-    this.scene.tweens.killTweensOf(this.kwBox.list);
-    this.kwBox.removeAll(true);
-    // chaque icône sur une pastille sombre cerclée d'or : elle se détache de n'importe quelle illustration ;
-    // le Rempart (créature à abattre en premier) a en plus une lueur dorée qui respire
-    const s = this.cardW * 0.23, sc = this.scene;
-    icons.forEach((k, i) => {
-      const y = i * s * 1.12, g = sc.add.graphics({ x: 0, y });
-      g.fillStyle(0x000000, 0.45).fillCircle(s * 0.04, s * 0.06, s * 0.52);
-      g.fillStyle(0x141a26, 0.95).fillCircle(0, 0, s * 0.5).lineStyle(Math.max(1.5, s * 0.08), k === 'rempart' ? 0xffd25a : 0xb98a4a, 1).strokeCircle(0, 0, s * 0.48);
-      if (k === 'rempart') {
-        const glow = sc.add.image(0, y, 'spark').setTint(0xffc23a).setBlendMode('ADD').setDisplaySize(s * 2, s * 2).setAlpha(0.75);
-        this.kwBox.add(glow);
-        sc.tweens.add({ targets: glow, alpha: 0.35, scale: glow.scale * 0.85, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      }
-      this.kwBox.add([g, sc.add.image(0, y, `i_${k}`).setDisplaySize(s * 0.8, s * 0.8)]);
-    });
-    return this;
-  }
-
-  /** Carte vue en grand qu'on attrape et fait pivoter du doigt (ou à la souris), comme une vraie carte sous la lumière.
-   *  La carte est rendue chaque image dans une texture, affichée sur un maillage pivoté en vraie perspective 3D ;
-   *  un reflet glisse selon l'angle, et la carte revient à plat quand on la lâche. */
-  enableTilt() {
-    const scene = this.scene, w = this.cardW, h = this.cardH;
-    ensureFoil(scene);
-    const glare = scene.add.tileSprite(0, 0, w * 0.94, h * 0.96, 'foil_glare').setBlendMode('ADD').setAlpha(0);
-    glare.tileScaleX = glare.tileScaleY = w / 300;
-    this.front.addAt(glare, this.front.getIndex(this.frame) + 1);
-    // texture de rendu (marge pour le liseré et les badges qui débordent), à la résolution de l'écran
-    const big = !this.compact && FULL_PRISM.has(this.card.id);   // prismatique : couronne et halo débordent bien plus haut
-    const R = RES, MW = w * (big ? 1.5 : 1.3), MH = h * (big ? 1.45 : 1.2), key = `tilt_${Math.random().toString(36).slice(2)}`;
-    const dt = scene.textures.addDynamicTexture(key, Math.ceil(MW * R), Math.ceil(MH * R));
-    if (!dt) return this;
-    const N = 12, verts: number[] = [], idx: number[] = [];
-    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) verts.push(0, 0, i / N, j / N);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1;
-      idx.push(a, b, c, 0, b, d, c, 0);
-    }
-    const mesh = scene.add.mesh2d(this.x, this.y, key, verts, idx, true).setDepth(this.depth);
-    mesh.buildOrderedIndices(1, true);
-    const zone = scene.add.zone(this.x, this.y, w, h).setDepth(this.depth + 1).setInteractive({ useHandCursor: true });
-    // icônes en relief (coût, type, ATQ, PV) : elles restent DANS la carte (même perspective qu'elle), mais leurs socles
-    // reçoivent une tranche de quelques millimètres (couches sombres décalées vers le bas à droite : lumière en haut à
-    // gauche) et une ombre portée ; selon l'angle, chaque icône glisse un peu au-dessus de son ombre (parallaxe)
-    const LIFT = w * 0.045, NL = 5, ex = w * 0.009, ey = w * 0.013;
-    const BASES = new Set(['gemme_cout', 'medaillon', 'badge_atq', 'badge_tir', 'badge_pv', 'badge_sort']);
-    const pops = this.pops.filter((o) => o.active && this.front.exists(o)) as (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[];
-    const items = pops.map((o) => {
-      const it = { o, bx: o.x, by: o.y, sh: null as Phaser.GameObjects.Image | null, layers: [] as Phaser.GameObjects.Image[] };
-      if (o instanceof Phaser.GameObjects.Image && BASES.has(o.texture.key)) {
-        const copy = (tint: number, a: number) => scene.add.image(o.x, o.y, o.texture.key, o.frame.name).setScale(o.scaleX, o.scaleY).setTint(tint).setTintMode(Phaser.TintModes.FILL).setAlpha(a);
-        it.sh = copy(0x000000, 0.4);
-        for (let l = 0; l < NL; l++) it.layers.push(copy(Phaser.Display.Color.GetColor(0x1a + ((0x5a - 0x1a) * l) / (NL - 1), 0x12 + ((0x44 - 0x12) * l) / (NL - 1), 0x08 + ((0x26 - 0x08) * l) / (NL - 1)), 1));
-        this.front.addAt([it.sh, ...it.layers], this.front.getIndex(o));   // sous l'icône
-      }
-      return it;
-    });
-    const placePops = (ax: number, ay: number) => {
-      const dx = LIFT * Math.sin(ay), dy = -LIFT * Math.sin(ax);   // décalage de l'icône au-dessus de son socle
-      for (const it of items) {
-        it.o.setPosition(it.bx + dx, it.by + dy);
-        it.sh?.setPosition(it.bx + ex * 2.4, it.by + ey * 2.4).setVisible(it.o.visible);
-        it.layers.forEach((im, l) => { const t = (NL - l) / NL; im.setPosition(it.bx + dx + ex * t, it.by + dy + ey * t).setVisible(it.o.visible); });
-      }
-    };
-    // épaisseur (≈ 3 mm sur une vraie carte) : tranche dessinée couche par couche derrière la carte
-    const edge = scene.add.graphics().setPosition(this.x, this.y).setDepth(this.depth - 0.5);
-    const rar = this.card.rarity ?? 'commune';
-    // la tranche reste cachée derrière le cadre : rentrée du retrait de ses côtés (drapés des Squelettes, tresses des
-    // Nains…), sinon elle dépasse tout autour comme un épais liseré (le fin filet bleu des rares est dessiné à part)
-    const fk = this.frame.texture.key, [sx, sy] = frameScale(fk), [ix0, iy0] = FRAME_INSET[fk] ?? [0, 0];
-    const ix = Math.max(0, 0.5 - (0.5 - ix0) * sx), iy = Math.max(0, 0.5 - (0.5 - iy0) * sy);   // retrait ramené à la carte (cadre agrandi)
-    const EW = w * (1 - 2 * ix - 0.03), EH = h * (1 - 2 * iy - 0.03), ER = w * 0.07, T = w * 0.055;
-    // tranche sombre et neutre pour toutes les raretés (la rareté se voit au halo, pas à la tranche)
-    const edgeCol = [0x4a3e2c, 0x15110a];
-    const outline: [number, number][] = [];
-    for (const [cx0, cy0, a0] of [[EW / 2 - ER, -EH / 2 + ER, -Math.PI / 2], [EW / 2 - ER, EH / 2 - ER, 0], [-EW / 2 + ER, EH / 2 - ER, Math.PI / 2], [-EW / 2 + ER, -EH / 2 + ER, Math.PI]] as const)
-      for (let q = 0; q <= 5; q++) { const a = a0 + (q / 5) * (Math.PI / 2); outline.push([cx0 + Math.cos(a) * ER, cy0 + Math.sin(a) * ER]); }
-    this.setVisible(false);
-    let tx = 0, ty = 0, ax = 0, ay = 0, grab: { x: number; y: number } | null = null;
-    zone.on('pointerdown', (p: Phaser.Input.Pointer) => { grab = { x: p.worldX, y: p.worldY }; });
-    const onMove = (p: Phaser.Input.Pointer) => {
-      if (!grab || !p.isDown) return;
-      tx = Phaser.Math.Clamp((p.worldX - grab.x) / (w * 0.7), -1, 1);
-      ty = Phaser.Math.Clamp((p.worldY - grab.y) / (h * 0.6), -1, 1);
-    };
-    const onUp = () => { grab = null; tx = 0; ty = 0; };
-    scene.input.on('pointermove', onMove);
-    scene.input.on('pointerup', onUp);
-    const MAX = 0.55, D = w * 3.2;   // angle maximal (radians) et distance de la caméra
-    const tick = (_t: number, delta: number) => {
-      if (!this.active || !mesh.active) return;
-      const k = Math.min(1, delta / (grab ? 55 : 160));
-      ay += (tx * MAX - ay) * k;   // glisser à droite : le bord droit s'éloigne
-      ax += (-ty * MAX - ax) * k;  // glisser vers le bas : le haut s'éloigne
-      // reflet : bande de lumière qui traverse selon l'angle
-      glare.setAlpha(Math.min(0.7, Math.hypot(ax, ay) * 1.4));
-      glare.tilePositionX = -ay * 420 + ax * 120; glare.tilePositionY = ax * 300;
-      if (this.sheen) this.sheen.tilePositionY = ax * 200;
-      // rendu de la carte dans la texture
-      placePops(ax, ay);
-      this.front.setScale(R);
-      dt.clear(); dt.draw(this.front, (MW * R) / 2, (MH * R) / 2); dt.render();
-      this.front.setScale(1);
-      // sommets : rotation autour de Y puis X, projection en perspective
-      const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-      const proj = (px: number, py: number, pz: number) => {
-        const x1 = px * cy + pz * sy, z1 = -px * sy + pz * cy;
-        const y2 = py * cx - z1 * sx, z2 = py * sx + z1 * cx, f = D / (D + z2);
-        return { x: x1 * f, y: y2 * f };
-      };
-      // tranche : couches successives de la face avant (z = 0) vers l'arrière (z = T), de la plus foncée à la plus claire
-      edge.clear();
-      const L = 8;
-      for (let l = L; l >= 1; l--) {
-        const z = (T * l) / L, t = l / L;
-        const col = Phaser.Display.Color.Interpolate.ColorWithColor(Phaser.Display.Color.ValueToColor(edgeCol[0]), Phaser.Display.Color.ValueToColor(edgeCol[1]), 100, t * 100);
-        edge.fillStyle(Phaser.Display.Color.GetColor(col.r, col.g, col.b), 1);
-        edge.fillPoints(outline.map(([px, py]) => { const p2 = proj(px, py, z); return new Phaser.Math.Vector2(p2.x, p2.y); }), true);
-      }
-      for (let n = 0; n < verts.length; n += 4) {
-        const px = (verts[n + 2] - 0.5) * MW, py = (verts[n + 3] - 0.5) * MH;
-        const x1 = px * cy, z1 = -px * sy;
-        const y2 = py * cx - z1 * sx, z2 = py * sx + z1 * cx;
-        const f = D / (D + z2);
-        verts[n] = x1 * f; verts[n + 1] = y2 * f;
-      }
-    };
-    scene.events.on('update', tick);
-    tick(0, 1000);
-    this.once('destroy', () => {
-      scene.input.off('pointermove', onMove); scene.input.off('pointerup', onUp); scene.events.off('update', tick);
-      mesh.destroy(); zone.destroy(); edge.destroy(); scene.textures.remove(key);
-    });
-    return this;
-  }
-
-  /** Affiche le bouclier d'Armure sur les PV (avec un éclat quand il apparaît). */
-  setArmor(on: boolean) {
-    const a = this.armorIcon;
-    if (!a || a.visible === on) return this;
-    a.setVisible(on);
-    if (on) { const sc = a.scale; a.setScale(sc * 1.8).setAlpha(0); this.scene.tweens.add({ targets: a, scale: sc, alpha: 1, duration: 300, ease: 'Back.out' }); }
-    return this;
-  }
-
-  /** Lueur d'état autour de la carte (null : aucune). `pulse` : respiration lente. Halo dessiné : peu coûteux. */
-  setGlow(color: number | null, pulse = false) {
-    this.glowTween?.remove();
-    this.glowTween = null;
-    if (color === null) { this.halo?.setVisible(false); return this; }
-    if (!this.halo) { this.halo = this.scene.add.graphics(); this.addAt(this.halo, 0); }
-    const g = this.halo.clear().setVisible(true).setAlpha(1);
-    const r = this.cardW * 0.07;
-    g.lineStyle(this.cardW * 0.14, color, 0.22).strokeRoundedRect(-this.cardW / 2, -this.cardH / 2, this.cardW, this.cardH, r);
-    g.lineStyle(this.cardW * 0.08, color, 0.45).strokeRoundedRect(-this.cardW / 2, -this.cardH / 2, this.cardW, this.cardH, r);
-    g.lineStyle(this.cardW * 0.03, color, 0.95).strokeRoundedRect(-this.cardW / 2, -this.cardH / 2, this.cardW, this.cardH, r);
-    if (pulse) this.glowTween = this.scene.tweens.add({ targets: g, alpha: 0.35, duration: 750, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    return this;
-  }
-
-  /** Assombrit la carte (injouable, non retenue…) sans la rendre transparente. */
-  setDim(on: boolean) {
-    if (!this.sleepVeil) this.dimmed = on;
-    const show = on || this.sleepVeil;
-    if (show && !this.veil) {
-      // Image (et non Graphics) : reste dans l'ordre de rendu de la carte quand les cartes se chevauchent.
-      // Le voile ne couvre que l'illustration et le cadre (juste au-dessus d'eux) ; badges et textes, qui débordent
-      // du cadre, sont atténués eux-mêmes : pas de badge à moitié dans l'ombre.
-      // silhouette exacte du cadre (pas un rectangle : il dépasserait en noir dans les creux du cadre) ; l'illustration,
-      // dans le trou de la fenêtre, est assombrie par sa teinte
-      this.veil = this.scene.add.image(this.frame.x, this.frame.y, this.frame.texture.key).setDisplaySize(this.frame.displayWidth, this.frame.displayHeight)
-        .setTint(0x000000).setTintMode(Phaser.TintModes.FILL).setAlpha(0.55);
-      this.front.addAt(this.veil, this.front.getIndex(this.frame) + 1);
-    }
-    this.veil?.setVisible(show);
-    // même assombrissement que le voile (noir à 55 %) : teinte grise sur l'illustration
-    // (teinte de base de l'illustration, que la nuit multiplie : voir setNight)
-    if (this.art) { const t = show ? 0x737373 : 0xffffff; this.art.setData('tint', t).setTint(this.nightOn ? (show ? 0x6f77b7 : 0x9aa6ff) : t); }
-    if (this.veil) {
-      const from = this.front.getIndex(this.veil) + 1;
-      this.front.list.slice(from).forEach((o) => { if (o !== this.zzz && o !== this.zzzHalo && o !== this.poisonTag && o !== this.poisonFx) (o as unknown as { setAlpha(a: number): void }).setAlpha(show ? 0.5 : 1); });
-    }
-    return this;
-  }
-
-  /** Retourne la carte face visible (ou face cachée), avec un demi-tour animé. */
-  async flip(toFaceDown = false, d = 170) {
-    if (this.faceDown === toFaceDown) return;
-    await tween(this.scene, { targets: this, scaleX: 0, duration: d, ease: 'Sine.in' });
-    this.faceDown = toFaceDown;
-    this.front.setVisible(!toFaceDown);
-    this.back.setVisible(toFaceDown);
-    // Revient à l'échelle verticale (qui a pu changer pendant le vol) : la carte ne reste jamais écrasée.
-    await tween(this.scene, { targets: this, scaleX: this.scaleY, duration: d, ease: 'Sine.out' });
-  }
+interface RuleRow {
+    pip: Pip | null;
+    str: string;
+    icons: string[];
+    /** mot-clé en gras en tête de ligne (« À l'entrée : ») */ lead?: string;
 }
 
-const KW_NAME: Record<string, string> = { raid: L('Raid', 'Charge'), venin: L('Venin', 'Venom'), perforant: L('Perforant', 'Piercing'), armure: L('Armure', 'Armor'), rempart: L('Rempart', 'Bulwark') };
+export interface CardOpts {
+    compact?: boolean;
+    faceDown?: boolean;
+    still?: boolean;
+    /** sans badges ATQ / PV (défausse) */ noStats?: boolean;
+    /** présentoir du profil : ni coût, ni ATQ / PV, ni médaillon */ bare?: boolean;
+}
+
+export class CardView extends Phaser.GameObjects.Container {
+    readonly card: Card;
+    /** Largeur / hauteur de la carte (pas `w` : Phaser l'utilise pour la profondeur et le remet à 0 dans setPosition). */
+    readonly cardW: number;
+    readonly cardH: number;
+    readonly compact: boolean;
+    private front: Phaser.GameObjects.Container;
+    private back: Phaser.GameObjects.Image;
+    private frame: Phaser.GameObjects.Image;
+    private atkTxt?: Phaser.GameObjects.Text;
+    private hpTxt?: Phaser.GameObjects.Text;
+    private armorIcon?: Phaser.GameObjects.Image;
+    private statParts: Phaser.GameObjects.Components.Visible[] = [];
+    private kwBox: Phaser.GameObjects.Container;
+    private halo: Phaser.GameObjects.Graphics | null = null;
+    private veil: Phaser.GameObjects.Image | null = null;
+    /** Illustration (assombrie par teinte quand la carte est voilée). */
+    private art: Phaser.GameObjects.Image | null = null;
+    private nightOn = false;
+    private zzz: Phaser.GameObjects.Image | null = null;
+    private zzzHalo: Phaser.GameObjects.Graphics | null = null;
+    private costTxt?: Phaser.GameObjects.Text;
+    /** icônes en relief (coût, type, ATQ, PV) : détachées de la carte quand on la fait pivoter */
+    private pops: Phaser.GameObjects.GameObject[] = [];
+    private pop<T extends Phaser.GameObjects.GameObject>(o: T): T {
+        this.pops.push(o);
+        return o;
+    }
+    /** Marques Jour / Nuit (soleil ou lune + bonus) : allumées quand le moment est actif. */
+    private cycleMarks: {
+        img: Phaser.GameObjects.Image;
+        txt: Phaser.GameObjects.Text;
+        when: 'day' | 'night';
+        s0: number;
+        bg?: Phaser.GameObjects.Graphics;
+        extra?: Phaser.GameObjects.Text[];
+    }[] = [];
+    private sleepVeil = false;
+    private dimmed = false;
+    private glowTween: Phaser.Tweens.Tween | null = null;
+    private sheen: Phaser.GameObjects.TileSprite | null = null;
+    faceDown: boolean;
+    /** Données libres utilisées par les scènes (uid de créature, index en main…). */
+    meta: Record<string, number | string> = {};
+
+    constructor(scene: Phaser.Scene, id: string, w: number, opts: CardOpts = {}) {
+        super(scene, 0, 0);
+        this.card = CARD_BY_ID[id];
+        this.cardW = w;
+        this.cardH = w * RATIO;
+        this.compact = !!opts.compact;
+        const c = this.card,
+            hw = w / 2,
+            hh = this.cardH / 2;
+        const frameKey = frameOf(c, this.compact);
+        // légende « pleine illustration » (vue complète) : l'image couvre toute la carte, sans cadre de faction
+        const full = !this.compact && FULL_ART.has(c.id),
+            prism = full && FULL_PRISM.has(c.id),
+            gold = full && !prism && FULL_GOLD.has(c.id);
+        const win = full
+            ? { left: 0, top: 0, width: 100, height: 100 }
+            : (FR(frameKey)?.win ?? { left: 8, top: 7, width: 84, height: this.compact ? 76 : 46 });
+
+        // Illustration recadrée « cover » dans la fenêtre. On découpe un cadre (frame) de la texture plutôt que setCrop :
+        // setCrop se trompe quand la carte est inclinée (éventail de la main) et laisse des trous.
+        const ww = (w * win.width) / 100,
+            wh0 = (this.cardH * win.height) / 100;
+        // cadres légendaires à cimier (soleil, crâne, fleur, cornes) : le cimier mord sur le haut de la fenêtre et cacherait
+        // la tête du personnage ; l'illustration descend donc d'autant, et la bande libérée (sous le cimier) reprend le ciel
+        // de l'image, étiré
+        // (prismatiques : leurs illustrations laissent le haut au ciel, sous la crête de diamant du cadre)
+        const dy = !full && CREST.test(frameKey) ? wh0 * (ART_DROP[c.id] ?? 0) : 0,
+            wh = wh0 - dy;
+        const fname = full ? 'fen_full' : `fen_${frameKey}`;
+        const art = scene.add
+            .image(
+                -hw + (w * win.left) / 100 + ww / 2,
+                -hh + (this.cardH * win.top) / 100 + dy + wh / 2,
+                artWaitKey(scene),
+            )
+            .setDisplaySize(ww, wh);
+        this.art = art;
+        const sky: Phaser.GameObjects.Image | null = dy
+            ? scene.add
+                  .image(art.x, -hh + (this.cardH * win.top) / 100 + dy / 2 + 1, artWaitKey(scene))
+                  .setDisplaySize(ww, dy + 2)
+            : null;
+        // illustration : tout de suite si elle est déjà chargée, sinon dès qu'elle arrive (src/game/art-loader.ts)
+        const paint = () => {
+            if (!art.scene || !scene.textures.exists(c.id)) return;
+            const tex = scene.textures.get(c.id);
+            const src = tex.getSourceImage() as { width: number; height: number };
+            if (!tex.has(fname)) {
+                const sc = Math.max(ww / src.width, wh / src.height);
+                const cw = Math.min(src.width, ww / sc),
+                    ch = Math.min(src.height, wh / sc);
+                tex.add(
+                    fname,
+                    0,
+                    Math.round((src.width - cw) / 2),
+                    Math.round((src.height - ch) * (full ? 0 : dy ? 0.15 : 0.3)),
+                    Math.round(cw),
+                    Math.round(ch),
+                );
+            }
+            art.setTexture(c.id, fname).setDisplaySize(ww, wh);
+            if (sky) {
+                const f = tex.get(fname),
+                    skyName = `${fname}_ciel`;
+                if (!tex.has(skyName))
+                    tex.add(skyName, 0, f.cutX, f.cutY, f.cutWidth, Math.max(2, Math.round(f.cutHeight * 0.03)));
+                sky.setTexture(c.id, skyName).setDisplaySize(ww, dy + 2);
+            }
+        };
+        needArt(scene, c.id, paint);
+
+        const [fsx, fsy] = full ? [1, 1] : frameScale(frameKey),
+            FW = w * fsx,
+            FH = this.cardH * fsy;
+        this.frame = full
+            ? scene.add.image(0, 0, frameKey).setDisplaySize(w, this.cardH).setAlpha(0)
+            : scene.add.image(0, 0, frameKey).setDisplaySize(FW, FH);
+        // rareté lisible d'un coup d'œil, quelle que soit la faction : liseré coloré derrière le cadre
+        // (rare : halo bleu saphir ; légendaire : halo d'or qui respire), gemme de rareté en bas
+        const rar = c.rarity ?? 'commune',
+            leg = rar === 'legendaire',
+            rare = rar === 'rare';
+        const parts: Phaser.GameObjects.GameObject[] = [];
+        // pleine illustration : le cadre visible est le cadre ornementé (agrandi de 13 %), c'est lui qui donne la silhouette du halo
+        const prismKey = `cadre_prisme_${FACTION[c.faction].prefix}`;
+        const pf: [number, number, number] = prism
+            ? (PRISM_FIT[FACTION[c.faction].prefix] ?? PRISM_FIT[''])
+            : [1.13, 1.13, -0.012];
+        const fullKey = prism
+            ? scene.textures.exists(prismKey)
+                ? prismKey
+                : 'cadre_prisme'
+            : gold
+              ? 'cadre_or'
+              : 'cadre_legende';
+        const haloOn = rare || leg;
+        if (haloOn && (!full || scene.textures.exists(fullKey))) {
+            // rare : halo bleu saphir ; légendaire : halo d'or, plus large, qui respire
+            // silhouettes du cadre lui-même, teintées, de plus en plus grandes et transparentes : la lueur épouse la forme
+            // exacte de chaque cadre (drapés, encoches…) au lieu d'un rectangle qui dépasserait dans les creux
+            const [sk, sw, sh, sy] = full
+                ? [fullKey, w * pf[0], this.cardH * pf[1], this.cardH * pf[2]]
+                : [frameKey, FW, FH, 0];
+            const sil = (grow: number, color: number, alpha: number) =>
+                scene.add
+                    .image(0, sy, sk)
+                    .setDisplaySize(sw + grow * 2, sh + grow * 2)
+                    .setTint(color)
+                    .setTintMode(Phaser.TintModes.FILL)
+                    .setAlpha(alpha);
+            const col = leg ? 0xffb020 : 0x3d8bff;
+            const edge = scene.add.container(
+                0,
+                0,
+                (
+                    [
+                        [0.05, 0.12],
+                        [0.039, 0.16],
+                        [0.029, 0.22],
+                        [0.02, 0.3],
+                        [0.011, 0.42],
+                        [0.004, 0.6],
+                    ] as const
+                ).map(([g, a]) => sil(w * g * (leg ? 1.35 : 1), col, a)),
+            );
+            parts.push(edge);
+            if (leg && !opts.still)
+                scene.tweens.add({
+                    targets: edge,
+                    alpha: { from: 1, to: 0.55 },
+                    duration: 900,
+                    yoyo: true,
+                    repeat: -1,
+                    ease: 'Sine.inOut',
+                });
+            // prismatique : le halo fait le tour de l'arc-en-ciel (chaque couche décalée : la bordure chatoie comme un diamant)
+            if (prism) {
+                const layers = edge.list as Phaser.GameObjects.Image[];
+                const paintHue = (h: number) =>
+                    layers.forEach((im, k) =>
+                        im.setTint(Phaser.Display.Color.HSVToRGB((((h + k * 0.07) % 1) + 1) % 1, 0.55, 1).color),
+                    );
+                paintHue(0);
+                if (!opts.still)
+                    scene.tweens.addCounter({
+                        from: 0,
+                        to: 1,
+                        duration: 3200,
+                        repeat: -1,
+                        onUpdate: (t) => {
+                            if (edge.active) paintHue(t.getValue() ?? 0);
+                        },
+                    });
+            }
+        }
+        if (sky) parts.push(sky);
+        parts.push(art, this.frame);
+        if (full) {
+            // voile en bas pour le texte (sombre ; ambré sur les cartes d'or), puis le cadre ornementé dessiné par-dessus
+            const fx = scene.add.graphics(),
+                veil = prism ? 0x0a1230 : gold ? 0x3a2200 : 0x05060a;
+            fx.fillGradientStyle(veil, veil, veil, veil, 0, 0, gold ? 0.75 : 0.88, gold ? 0.75 : 0.88).fillRect(
+                -hw,
+                -hh + this.cardH * 0.5,
+                w,
+                this.cardH * 0.5,
+            );
+            parts.push(fx);
+            // cadre agrandi : sa bordure et sa couronne débordent autour de la carte au lieu de mordre sur l'illustration
+            if (scene.textures.exists(fullKey))
+                parts.push(
+                    scene.add.image(0, this.cardH * pf[2], fullKey).setDisplaySize(w * pf[0], this.cardH * pf[1]),
+                );
+        }
+
+        // Nom sur le ruban, texte dans l'encart.
+        // bandeau de nom mesuré sur le cadre (art/prompts/fenetres.mjs) ; vue compacte : position fixe
+        const band = full ? { top: 54, bottom: 64 } : !this.compact ? FR(frameKey)?.text?.name : plateName(frameKey);
+        const nameTop = band ? band.top / 100 : this.compact ? 0.843 : 0.558,
+            nameH = band ? (band.bottom - band.top) / 100 : this.compact ? 0.086 : 0.09;
+        const nameW = w * (this.compact ? 0.5 : full ? 0.98 : 0.78),
+            nameY = -hh + this.cardH * (nameTop + nameH / 2);
+        const name = scene.add
+            .text(0, nameY, c.name, {
+                fontFamily: `"${FACTION[c.faction].font}", ${FONT}`,
+                fontStyle: 'bold',
+                fontSize: '10px',
+                color: prism ? '#f2fbff' : gold ? '#fff3c0' : full ? '#ffd96a' : '#3a2410',
+                align: 'center',
+                ...(full
+                    ? { stroke: prism ? '#14204a' : '#2a1400', strokeThickness: Math.max(2, Math.round(w * 0.018)) }
+                    : {}),
+            })
+            .setOrigin(0.5); // nom dans la zone sculptée du cadre, comme sur les cartes standard
+        // correctifs par police : Kavoon déborde de sa largeur mesurée (lettres à crochets), Jolly Lodger est haute et étroite
+        const tune = NAME_FIT[FACTION[c.faction].font] ?? { w: 1, h: 1 };
+        fit(
+            name,
+            nameW * 0.9 * tune.w,
+            this.cardH * nameH * (full ? 0.85 : 1.12) * tune.h,
+            Math.round(w * (this.compact ? 0.085 : full ? 0.1 : 0.08) * tune.h),
+            6,
+        ); // boîte du texte ≈ hauteur des lettres : elle peut remplir le bandeau
+        parts.push(name);
+        if (!this.compact) {
+            // encart de texte mesuré sur chaque cadre (art/prompts/fenetres.mjs) : le type en italique en haut, les mots-clés
+            // (icône + nom), puis une ligne par effet, précédée de son icône ; la police est la plus grande qui tient dans l'encart
+            const own = full ? { top: 65, bottom: 92 } : (FR(frameKey)?.text ?? { top: 68, bottom: 90 });
+            // cadres rare / légendaire : la mesure s'arrête plus haut (ornement du bas) alors que le parchemin descend presque
+            // aussi bas que sur le cadre classique : on prend la mesure du classique, un peu remontée
+            const plain = FR(frameKey.replace(/_(rare|leg)$/, ''))?.text;
+            const box0 =
+                !full && plain && plain !== own
+                    ? { ...own, bottom: Math.max(own.bottom, Math.min(plain.bottom - 0.5, own.bottom + 1.5)) }
+                    : own;
+            // mesure ratée sur les cadres de créature orcs (encart coupé à ~10 % de haut alors que le parchemin descend
+            // aussi bas que sur les autres cadres) : on lui rend une hauteur normale
+            const bad = box0.bottom - box0.top < 15,
+                box = bad
+                    ? {
+                          ...box0,
+                          top: Math.min(box0.top, 60.5),
+                          bottom: rar === 'legendaire' ? 83 : rar === 'rare' ? 84 : 86,
+                      }
+                    : box0;
+            const top = (this.cardH * (box.top + 1.8)) / 100,
+                bottom = (this.cardH * (box.bottom - 1.2)) / 100; // marge basse : le texte ne touche pas le bord du parchemin
+            const kinds = c.kind === 'creature' ? c.tags.map((t) => TAG_FR[t] ?? t).join(' · ') : '';
+            const kindH = kinds ? this.cardH * 0.042 : 0;
+            if (kinds) {
+                const k = scene.add
+                    .text(0, -hh + top - this.cardH * 0.006 + kindH / 2, kinds, {
+                        fontFamily: FONT_BODY,
+                        fontSize: '10px',
+                        fontStyle: 'italic 800',
+                        color: full ? '#e8c88a' : '#7a5a30',
+                        align: 'center',
+                    })
+                    .setOrigin(0.5);
+                fit(k, w * 0.6, kindH * 1.1, Math.round(w * 0.06), 6);
+                parts.push(k);
+            }
+            // bonus / malus de Jour et de Nuit regroupés : une ligne « soleil » et une ligne « lune »
+            // (« +1 ATQ de jour », « −1 PV de jour » → « [soleil] [épée]+1 [cœur]−1 de jour »)
+            // un tableau : une ligne par effet (1re colonne l'icône, 2e le texte) ; « À l'entrée : » / « À la mort : »
+            // n'est écrit qu'en tête du premier effet de son déclencheur
+            const up = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+            const lines = groupCycle(textLines(c)).flatMap((l): (TextLine & { lead?: string })[] => {
+                if ((l.kind !== 'play' && l.kind !== 'death') || !l.effects?.length) return [l];
+                // comme le « Cri de guerre : » de Hearthstone : « À l'entrée : » / « À la mort : » en gras, en tête du premier effet
+                const parts = l.kind === 'play' ? playParts(l.effects) : l.effects.map(effectText);
+                const lead = l.kind === 'play' ? L("À l'entrée :", 'On play:') : L('À la mort :', 'On death:');
+                return l.effects.map((e, i) => ({
+                    ...l,
+                    effects: [e],
+                    text: i ? up(parts[i]) : parts[i],
+                    lead: i ? undefined : lead,
+                }));
+            });
+            const kwN = c.keywords.length;
+            // mots-clés seuls : grande ligne d'icônes centrée dans l'encart ; sinon, première ligne de règle (même police)
+            const kwH = !kwN || lines.length ? 0 : Math.min(this.cardH * 0.13, bottom - top - kindH);
+            if (kwH) {
+                const is = kwH * 0.92,
+                    fsz = Math.round(kwH * 0.62),
+                    gap = is * 0.35;
+                const row = scene.add.container(0, -hh + (top + kindH + bottom) / 2);
+                let x = 0;
+                c.keywords.forEach((k, i) => {
+                    const ic = scene.add.image(x + is / 2, 0, `i_${k}`).setDisplaySize(is, is);
+                    const lb = scene.add
+                        .text(x + is + is * 0.12, 0, KW_NAME[k], {
+                            fontFamily: FONT,
+                            fontSize: `${fsz}px`,
+                            color: full ? '#ffe9a8' : '#5a3a14',
+                            ...(full ? { stroke: '#000', strokeThickness: Math.max(2, Math.round(fsz * 0.2)) } : {}),
+                        })
+                        .setOrigin(0, 0.5);
+                    row.add([ic, lb]);
+                    x += is + is * 0.12 + lb.width + (i < kwN - 1 ? gap : 0);
+                });
+                row.each((o: Phaser.GameObjects.Components.Transform) => {
+                    o.x -= x / 2;
+                });
+                const maxW = w * 0.74;
+                if (x > maxW) row.setScale(maxW / x);
+                parts.push(row);
+            }
+            const bodyTop = top + kindH * 0.8,
+                bodyH = Math.max(bottom - bodyTop, this.cardH * 0.05);
+            const style = {
+                fontFamily: FONT_BODY,
+                fontSize: '10px',
+                fontStyle: '800',
+                color: full ? '#f6efe0' : '#3a2a18',
+                align: 'left',
+                lineSpacing: -2,
+                ...(full ? { stroke: '#000', strokeThickness: Math.max(2, Math.round(w * 0.01)) } : {}),
+            };
+            if (lines.length) {
+                const rows: RuleRow[] = lines.map((l) => {
+                    // bonus de stat (« +1 ATQ en 1re ligne ») : l'épée / le cœur « +1 » devient l'icône de tête, le texte dit la condition
+                    const m = l.kind === 'stat' ? /^([+−-]?\d+) (ATQ|ATK|PV|HP) (.+)$/.exec(l.text) : null;
+                    if (m)
+                        return {
+                            pip: { icon: /ATQ|ATK/.test(m[2]) ? 'i_atq' : 'i_pv', n: Number(m[1].replace('−', '-')) },
+                            str: m[3].charAt(0).toUpperCase() + m[3].slice(1),
+                            icons: [],
+                        };
+                    const r: RuleRow = { pip: lineIcon(l), ...statIcons(l.text), lead: l.lead };
+                    // pas d'icône d'effet mais des icônes de stats (bonus « [épée]+1 [cœur]+1 à un allié ») : la première
+                    // prend la 1re colonne, comme toutes les autres lignes
+                    const at = r.str.indexOf(SLOT + BADGE);
+                    if (!r.pip && at >= 0) {
+                        const [k, n] = r.icons[0].split('|');
+                        const rest = (r.str.slice(0, at) + r.str.slice(at + SLOT.length + BADGE.length))
+                            .replace(/^[ \u00a0]+/, '')
+                            .replace(/ {2,}/g, ' ')
+                            .replace(/ :\s*$/, '');
+                        return {
+                            pip: { icon: k, n: Number(n.replace('−', '-')), death: l.kind === 'death' },
+                            str: l.lead ? rest : up(rest),
+                            icons: r.icons.slice(1),
+                            lead: l.lead,
+                        };
+                    }
+                    return r;
+                });
+                if (kwN) {
+                    // « [Raid] Raid  [Venin] Venin » : 1re icône en tête de ligne, les suivantes dans le texte
+                    const [k0, ...ks] = c.keywords;
+                    rows.unshift({
+                        pip: { icon: `i_${k0}` },
+                        str: KW_NAME[k0] + ks.map((k) => `  ${SLOT}${KW_NAME[k]}`).join(''),
+                        icons: ks.map((k) => `i_${k}`),
+                    });
+                }
+                // beaucoup de lignes : les lignes courtes et simples qui se suivent (mot-clé, bonus de Jour / Nuit, « +1 ATQ en
+                // 1re ligne »…) se partagent une ligne (« [Raid] Raid   [lune][épée]+1 de nuit »), pour laisser de la place
+                // (et une police lisible) aux effets
+                const simple = (r: RuleRow) => !!r.pip && !r.pip.over && !r.pip.death && !r.lead;
+                const vis = (r: RuleRow) =>
+                    r.str.replace(/[\u2002\u2003\u2009\u200a\u2060]/g, '').trim().length + 3 * (r.icons.length + 1);
+                for (let i = 0; rows.length >= 3 && i < rows.length - 1;) {
+                    const a = rows[i],
+                        b = rows[i + 1];
+                    // sur une ligne partagée, le soleil / la lune suffisent : « de jour » / « de nuit » ne s'écrivent plus
+                    const dn = (r: RuleRow) =>
+                        /^i_(jour|nuit)$/.test(r.pip!.icon)
+                            ? r.str.replace(/ ?(de jour|de nuit|by day|at night|by night)\s*$/i, '')
+                            : r.str;
+                    if (simple(a) && simple(b) && vis({ ...a, str: dn(a) }) + vis({ ...b, str: dn(b) }) <= 25) {
+                        const pn = b.pip!.n;
+                        rows.splice(i, 2, {
+                            pip: a.pip,
+                            str: `${dn(a)}   ${SLOT}${pn !== undefined ? BADGE : ''}${dn(b)}\u2060`,
+                            icons: [
+                                ...a.icons,
+                                pn !== undefined ? `${b.pip!.icon}|${pn < 0 ? '−' + -pn : '+' + pn}` : b.pip!.icon,
+                                ...b.icons,
+                            ],
+                        });
+                    } else i++;
+                }
+                // cadres orcs : bords latéraux épais ; marques Jour / Nuit au bas de l'encart, à gauche et à droite : bloc plus étroit
+                const narrow = false;
+                // largeur du parchemin ≈ celle de la fenêtre d'illustration (cadres squelettes plus étroits : drapés sur les côtés)
+                const winW = full ? w : (w * (FR(frameKey)?.win?.width ?? 84)) / 100;
+                parts.push(
+                    ...this.ruleLines(
+                        rows,
+                        -hh + bodyTop,
+                        bodyH,
+                        Math.min(
+                            w * (narrow ? 0.66 : bad ? 0.66 : 0.78),
+                            winW * (/^cadre_sq_/.test(frameKey) ? 0.92 : 1.02),
+                        ),
+                        Math.round(w * 0.068),
+                        style,
+                    ),
+                ); // même police de base pour toutes les cartes
+            } else if (c.kind === 'creature' && !kwN) {
+                const body = scene.add
+                    .text(0, -hh + bodyTop + bodyH / 2, L('Aucun effet.', 'No effect.'), { ...style, align: 'center' })
+                    .setOrigin(0.5);
+                fit(body, w * 0.72, bodyH, Math.round(w * 0.075), 6);
+                parts.push(body);
+            }
+        }
+
+        // gemme de rareté en bas, au centre du cadre (vue complète)
+        if (!this.compact && c.collectible)
+            parts.push(scene.add.image(0, hh - this.cardH * 0.035, RARITY_GEM[rar]).setDisplaySize(w * 0.15, w * 0.15));
+
+        // Gemme de coût (cartes jouables, vue complète).
+        if (opts.bare) opts = { ...opts, noStats: true };
+        if (!this.compact && c.collectible && !opts.bare) {
+            const gs = w * 0.31;
+            parts.push(
+                this.pop(scene.add.image(-hw + gs * 0.27, -hh + gs * 0.33, 'gemme_cout').setDisplaySize(gs, gs)),
+            );
+            this.costTxt = scene.add
+                .text(-hw + gs * 0.27, -hh + gs * 0.335, String(c.cost), statStyle(Math.round(w * 0.15)))
+                .setOrigin(0.5);
+            parts.push(this.pop(this.costTxt));
+        }
+
+        // Sort : badge violet à l'étoile à la place de l'ATQ, et baguette dans le médaillon du haut (vue complète),
+        // pour le distinguer d'un coup d'œil d'une créature
+        if (c.kind === 'spell' && !opts.noStats && scene.textures.exists('badge_sort')) {
+            const bs = w * (this.compact ? 0.31 : 0.28);
+            parts.push(this.pop(scene.add.image(-hw + bs * 0.26, hh - bs * 0.22, 'badge_sort').setDisplaySize(bs, bs)));
+            if (!this.compact && scene.textures.exists('i_baguette')) {
+                const { td, tx, ty, R } = medSpot(frameKey, w, this.cardH);
+                if (scene.textures.exists('medaillon'))
+                    parts.push(this.pop(scene.add.image(tx, ty, 'medaillon').setDisplaySize(td * R, td * R)));
+                parts.push(this.pop(scene.add.image(tx, ty, 'i_baguette').setDisplaySize(td * 0.98, td * 0.98)));
+            }
+        }
+
+        // Badges ATQ / PV.
+        const s0 = parts.length;
+        if (c.kind === 'creature' && !opts.noStats) {
+            const bs = w * (this.compact ? 0.31 : 0.28);
+            const by = hh - bs * 0.22;
+            const fs = Math.round(w * (this.compact ? 0.17 : 0.14));
+            // badge d'attaque = rôle : orange aux épées croisées (corps à corps), vert à l'arc (tir : à distance, sans riposte)
+            const ranged = c.tags.some((t) => RANGED_TAGS.includes(t));
+            parts.push(
+                this.pop(
+                    scene.add.image(-hw + bs * 0.26, by, ranged ? 'badge_tir' : 'badge_atq').setDisplaySize(bs, bs),
+                ),
+            );
+            // type dans le médaillon du cadre (vue complète) : arc = à distance, épée et hache = corps à corps
+            const gs0 = w * 0.31;
+            if (!this.compact) {
+                // type d'attaque (arc = tir, épée et hache = corps à corps) : médaillon doré sur le bord haut,
+                // juste à droite de la gemme de coût, au même endroit sur toutes les cartes
+                // position et taille FIXES, identiques sur toutes les cartes ; médaillon doré unique (art/web/medaillon.webp)
+                const { td, tx, ty, R } = medSpot(frameKey, w, this.cardH),
+                    key = 'medaillon';
+                if (scene.textures.exists(key))
+                    parts.push(this.pop(scene.add.image(tx, ty, key).setDisplaySize(td * R, td * R)));
+                parts.push(
+                    this.pop(
+                        scene.add.image(tx, ty, ranged ? 'i_tir' : 'i_melee').setDisplaySize(td * 0.98, td * 0.98),
+                    ),
+                );
+            }
+            parts.push(
+                this.pop(
+                    scene.add.image(hw - bs * 0.26, by + bs * 0.06, 'badge_pv').setDisplaySize(bs * 0.98, bs * 0.9),
+                ),
+            ); // un peu plus bas : la pointe du cœur alourdit le bas, sinon il paraît trop haut   // cœur, un peu plus large que haut
+            this.atkTxt = scene.add.text(-hw + bs * 0.26, by, String(c.atk), statStyle(fs)).setOrigin(0.5);
+            this.hpTxt = scene.add.text(hw - bs * 0.26, by + bs * 0.03, String(c.hp), statStyle(fs)).setOrigin(0.5);
+            parts.push(this.pop(this.atkTxt));
+            // Armure : bouclier posé sur la goutte de PV (bien visible), masqué tant que la créature n'en a pas
+            this.armorIcon = scene.add
+                .image(hw - bs * 0.26, by - bs * 0.02, 'i_armure')
+                .setDisplaySize(bs * 1.3, bs * 1.3)
+                .setVisible(false);
+            parts.push(this.pop(this.armorIcon));
+            parts.push(this.pop(this.hpTxt)); // le chiffre reste au-dessus du bouclier
+            // Jour / Nuit : petites icônes collées au badge concerné (ATQ à gauche, PV à droite), côté intérieur de la carte,
+            // empilées vers le haut s'il y en a deux ; « +1 » vert ou « −1 » rouge juste à côté (vue réduite : icône seule)
+            for (const st of ['atk', 'hp'] as const) {
+                // carte en grand : les lignes « soleil » / « lune » de l'encart le disent déjà ; marques seulement sur le plateau
+                const effs = this.compact
+                    ? c.scaling.filter((x) => x.stat === st && (x.when.c === 'day' || x.when.c === 'night'))
+                    : [];
+                const left = st === 'atk',
+                    bx = left ? -hw + bs * 0.26 : hw - bs * 0.26,
+                    dir = left ? 1 : -1;
+                const ms = bs * (this.compact ? 0.5 : 0.6);
+                effs.forEach((e, k) => {
+                    // icône juste au-dessus du badge (2e marque : encore au-dessus), chiffre collé en bas à droite qui chevauche l'icône
+                    const mx = bx + dir * bs * 0.04,
+                        my = by - bs * 0.78 - k * ms * 0.95;
+                    const img = scene.add
+                        .image(mx, my, e.when.c === 'day' ? 'i_jour' : 'i_nuit')
+                        .setDisplaySize(ms, ms);
+                    const t = scene.add
+                        .text(mx + ms * 0.36, my + ms * 0.26, `${e.amount > 0 ? '+' : '−'}${Math.abs(e.amount)}`, {
+                            ...statStyle(Math.round(fs * 0.62)),
+                            color: e.amount > 0 ? '#8dff9a' : '#ff8a7a',
+                        })
+                        .setOrigin(0.5);
+                    if (this.compact) t.setVisible(false);
+                    parts.push(img, t);
+                    this.cycleMarks.push({ img, txt: t, when: e.when.c as 'day' | 'night', s0: img.scaleX });
+                });
+            }
+        }
+        // Plateau (texte illisible) : pastilles d'effet en colonne à cheval sur le bord gauche du cadre (hors illustration
+        // autant que possible), entre la pastille de
+        // poison (coin haut gauche) et les marques Jour / Nuit de l'ATQ ; une par catégorie : on voit d'un coup d'œil
+        // « dort la nuit », « grandit », « pioche », « empoisonne »… Cerclée d'or, ou de violet avec une petite tombe (à la mort).
+        const pips = this.compact ? pipsOf(c).slice(0, 3) : [];
+        if (pips.length) {
+            const gap = w * 0.02,
+                s = Math.min(w * 0.23, (w * 0.56 - gap * (pips.length - 1)) / pips.length);
+            const x = -hw + w * 0.025,
+                y0 = -this.cardH * 0.01 - ((pips.length - 1) * (s + gap)) / 2;
+            pips.forEach((p, i) => parts.push(pipIcon(scene, p, s, true).setPosition(x, y0 + i * (s + gap))));
+        }
+        // badges, marques Jour / Nuit et pastilles d'effet : masqués d'un coup sur la défausse (hideStats)
+        this.statParts = parts.slice(s0) as unknown as Phaser.GameObjects.Components.Visible[];
+
+        this.kwBox = scene.add.container(hw - w * 0.15, -hh + w * 0.15);
+        parts.push(this.kwBox);
+
+        // rareté : reflet irisé qui glisse (légendaire : arc-en-ciel doré et scintillements ; rare : éclat bleu acier)
+        if ((c.rarity === 'legendaire' || c.rarity === 'rare') && !opts.still) {
+            const leg = c.rarity === 'legendaire';
+            ensureFoil(scene);
+            const sheen = scene.add
+                .tileSprite(
+                    0,
+                    0,
+                    w * 0.92,
+                    this.cardH * 0.95,
+                    prism ? 'foil_prism' : gold ? 'foil_gold' : leg ? 'foil_leg' : 'foil_rare',
+                )
+                .setBlendMode('ADD')
+                .setAlpha(prism ? 0.55 : gold ? 0.6 : leg ? 0.38 : 0.22);
+            sheen.tileScaleX = sheen.tileScaleY = w / 300;
+            parts.splice(parts.indexOf(this.frame) + 1, 0, sheen); // sur l'illustration et le cadre, sous badges et textes
+            this.sheen = sheen;
+            scene.tweens.add({
+                targets: sheen,
+                tilePositionX: { from: 0, to: prism ? PRISM_GAP * 600 : 600 },
+                duration: prism ? 3000 * PRISM_GAP : leg ? 2600 : 4200,
+                repeat: -1,
+                delay: Math.random() * 1500,
+            });
+            if (leg) {
+                for (let k = 0; k < (prism ? 9 : 5); k++) {
+                    const st = scene.add
+                        .image((Math.random() - 0.5) * w * 0.8, (Math.random() - 0.5) * this.cardH * 0.85, 'spark')
+                        .setBlendMode('ADD')
+                        .setTint(prism ? [0xffffff, 0xbff4ff, 0xfff2b8, 0xffc8f0][k % 4] : 0xfff0b0)
+                        .setDisplaySize(w * 0.12, w * 0.12)
+                        .setAlpha(0);
+                    parts.push(st);
+                    scene.tweens.add({
+                        targets: st,
+                        alpha: { from: 0, to: 0.95 },
+                        scale: { from: st.scale * 0.4, to: st.scale * 1.2 },
+                        duration: 520,
+                        yoyo: true,
+                        repeat: -1,
+                        delay: Math.random() * 2400,
+                        repeatDelay: 900 + Math.random() * 1800,
+                        onRepeat: () =>
+                            st.setPosition((Math.random() - 0.5) * w * 0.8, (Math.random() - 0.5) * this.cardH * 0.85),
+                    });
+                }
+            }
+        }
+        this.front = scene.add.container(0, 0, parts);
+        this.back = scene.add.image(0, 0, 'dos_carte').setDisplaySize(w, this.cardH);
+        this.faceDown = !!opts.faceDown;
+        this.front.setVisible(!this.faceDown);
+        this.back.setVisible(this.faceDown);
+        this.add([this.front, this.back]);
+        this.setSize(w, this.cardH);
+        scene.add.existing(this);
+    }
+
+    /** Lignes de règle de l'encart, une par effet, chacune précédée de son icône : la plus grande police commune
+     *  qui tient dans la boîte (largeur `maxW`, hauteur `boxH` à partir de `y0`) ; bloc centré, lignes alignées à gauche. */
+    private ruleLines(
+        rich: RuleRow[],
+        y0: number,
+        boxH: number,
+        maxW: number,
+        start: number,
+        style: Phaser.Types.GameObjects.Text.TextStyle,
+    ) {
+        const scene = this.scene;
+        const texts = rich.map((r) => scene.add.text(0, 0, r.str, style).setOrigin(0, 0.5));
+        // mot-clé en gras (« À l'entrée : ») : posé à part, sur une place laissée en tête de la 1re ligne du texte
+        // (espaces demi-cadratin, que le retour à la ligne de Phaser ne coupe pas)
+        const leads = rich.map((r) =>
+            r.lead
+                ? scene.add.text(0, 0, r.lead, { ...style, fontFamily: FONT, fontStyle: 'normal' }).setOrigin(0, 0.5)
+                : null,
+        );
+        const room = (i: number, fs: number) => {
+            const ld = leads[i];
+            if (!ld) return;
+            ld.setFontSize(fs);
+            measureCtx ??= document.createElement('canvas').getContext('2d');
+            measureCtx!.font = (texts[i].style as unknown as { _font: string })._font;
+            const n = Math.round((ld.width + fs * 0.28) / measureCtx!.measureText('\u200a').width); // espaces ultra-fines : place au plus juste
+            texts[i].setText('\u200a'.repeat(n) + rich[i].str);
+        };
+        // une seule méthode pour toutes les cartes : même taille de police partout (réduite seulement si ça ne tient pas),
+        // un tableau à deux colonnes (icône | texte) calé sur le bord gauche de l'encart, et pas de mot seul en fin de ligne
+        const std = start;
+        let fs = std,
+            is = 0,
+            pad = 0,
+            gap = 0,
+            heights: number[] = [];
+        const widow = (t: Phaser.GameObjects.Text) => {
+            const ls = t
+                .getWrappedText(t.text)
+                .map((l) => l.trim())
+                .filter(Boolean);
+            return ls.length > 1 && !/\s/.test(ls[ls.length - 1]);
+        };
+        const anyPip = rich.some((r) => r.pip);
+        const leadSlot = (i: number) => rich[i].str.startsWith(SLOT);
+        for (;;) {
+            is = Math.round(fs * 1.2);
+            pad = is * 0.2;
+            gap = fs * 0.16;
+            // sans icône d'effet, la ligne prend toute la largeur (pas de retrait vide à gauche)
+            const avail = (_i: number) => (anyPip ? maxW - is - pad : maxW);
+            texts.forEach((t, i) => {
+                t.setFontSize(fs);
+                room(i, fs);
+                t.setWordWrapWidth(avail(i), true);
+            });
+            heights = texts.map((t) => Math.max(t.height, is));
+            const total = heights.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
+            const fits = total <= boxH && texts.every((t, i) => t.width <= avail(i));
+            // un mot seul sur la dernière ligne (« à un / allié ») : on réduit un peu (au plus 15 %) pour le remonter
+            if ((fits && (!texts.some(widow) || fs <= std * 0.85)) || fs <= 6) break;
+            fs -= 1;
+        }
+        const blockW = anyPip ? is + pad + Math.max(...texts.map((t) => t.width)) : 0; // tableau centré dans l'encart, colonnes alignées entre elles
+        const total = heights.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
+        let y = y0 + (boxH - total) / 2;
+        const out: Phaser.GameObjects.GameObject[] = [];
+        const geom: {
+            maxW: number;
+            boxH: number;
+            total: number;
+            fs: number;
+            is: number;
+            rows: { pip: boolean; tx: number; tw: number; th: number; px: number; icons: number[] }[];
+        } = { maxW, boxH, total, fs, is, rows: [] };
+        (this as unknown as { ruleGeom: typeof geom }).ruleGeom = geom; // tests : vérification automatique de la mise en page
+        texts.forEach((t, i) => {
+            const cy = y + heights[i] / 2,
+                x0 = -blockW / 2;
+            // icône calée sur la première ligne du texte quand il s'enroule sur plusieurs lignes
+            const iy = t.height > is * 1.3 ? y + is / 2 : cy;
+            const p = rich[i].pip;
+            if (p) out.push(pipIcon(scene, p, is, false).setPosition(x0 + is / 2, iy));
+            // aucune icône de tête dans tout le bloc : lignes centrées (chaque ligne enroulée aussi) ; sinon, alignées sur le texte des autres
+            // ligne sans icône d'effet qui commence par des icônes de stats (« ⚔+1 ❤+1 aux autres alliés ») : ses icônes
+            // prennent la colonne des icônes d'effet, pour que toutes les lignes partent du même bord
+            if (anyPip) t.setPosition(!p && leadSlot(i) ? x0 + is / 2 - this.slotW(t) * 0.45 : x0 + is + pad, cy);
+            else t.setAlign('center').setOrigin(0.5, 0.5).setPosition(0, cy);
+            out.push(t);
+            const ld = leads[i];
+            if (ld) {
+                // sur la 1re ligne du texte, à sa gauche (texte centré : décalé comme cette ligne)
+                const stroke = t.style.strokeThickness ?? 0,
+                    rows = t.getWrappedText(t.text),
+                    lineH = (t.height - stroke) / Math.max(1, rows.length);
+                let lx = t.x - t.width * t.originX + stroke / 2;
+                if (t.style.align === 'center') {
+                    measureCtx!.font = (t.style as unknown as { _font: string })._font;
+                    lx += (t.width - stroke - measureCtx!.measureText(rows[0].replace(/ +$/, '')).width) / 2;
+                }
+                out.push(ld.setPosition(lx, t.y - t.height / 2 + stroke / 2 + lineH / 2));
+            }
+            const ics = rich[i].icons.length ? this.inlineIcons(t, rich[i].icons, fs) : [];
+            out.push(...ics);
+            geom.rows.push({
+                pip: !!p,
+                px: x0 + is / 2,
+                tx: t.x - t.width * t.originX,
+                tw: t.width,
+                th: t.height,
+                icons: ics.filter((o) => o.type === 'Image').map((o) => (o as Phaser.GameObjects.Image).x),
+            });
+            y += heights[i] + gap;
+        });
+        return out;
+    }
+
+    /** Largeur d'un emplacement d'icône (SLOT) dans la police du texte `t`. */
+    private slotW(t: Phaser.GameObjects.Text) {
+        measureCtx ??= document.createElement('canvas').getContext('2d');
+        measureCtx!.font = (t.style as unknown as { _font: string })._font;
+        return measureCtx!.measureText(SLOT).width;
+    }
+
+    /** Pose les icônes de stats sur les emplacements SLOT du texte `t` (origine 0 / 0,5, aligné à gauche). */
+    private inlineIcons(t: Phaser.GameObjects.Text, icons: string[], fs: number) {
+        measureCtx ??= document.createElement('canvas').getContext('2d');
+        const ctx = measureCtx!;
+        ctx.font = (t.style as unknown as { _font: string })._font;
+        const stroke = t.style.strokeThickness ?? 0;
+        const rows = t.getWrappedText(t.text);
+        const lineH = (t.height - stroke) / Math.max(1, rows.length),
+            top = t.y - t.height / 2;
+        const left = t.x - t.width * t.originX,
+            centered = t.style.align === 'center';
+        const slotW = ctx.measureText(SLOT).width,
+            d = Math.min(slotW * 1.05, fs * 1.15);
+        const out: (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[] = [];
+        let k = 0;
+        rows.forEach((row, r) => {
+            for (let at = row.indexOf(SLOT); at >= 0 && k < icons.length; at = row.indexOf(SLOT, at + 1)) {
+                const shift = centered ? (t.width - stroke - ctx.measureText(row.replace(/ +$/, '')).width) / 2 : 0; // seuls les espaces ordinaires tombent en fin de ligne : une ligne d'icônes n'est pas vide
+                const x = left + stroke / 2 + shift + ctx.measureText(row.slice(0, at)).width + slotW * 0.45;
+                const [key, n] = icons[k++].split('|'),
+                    y = top + stroke / 2 + (r + 0.5) * lineH;
+                const img = this.scene.add.image(x, y, key);
+                out.push(img.setScale(d / Math.max(img.width, img.height)));
+                if (n) {
+                    // « +1 » vert (« −1 » rouge) cerclé de noir, qui chevauche l'icône en bas à droite
+                    const bf = Math.max(7, Math.round(d * 0.74)),
+                        neg = /^[−-]/.test(n);
+                    out.push(
+                        this.scene.add
+                            .text(x + d * 0.55, y + d * 0.2, n.replace('-', '−'), {
+                                fontFamily: FONT,
+                                fontSize: `${bf}px`,
+                                color: neg ? '#ff8a7a' : '#8dff9a',
+                                stroke: '#000000',
+                                strokeThickness: Math.max(2, Math.round(bf * 0.3)),
+                            })
+                            .setOrigin(0.5),
+                    );
+                }
+            }
+        });
+        return out;
+    }
+
+    /** Stats affichées : vert au-dessus de la valeur de base, rouge en dessous ; rebond quand une valeur change. */
+    setStats(atk: number, hp: number, damaged: boolean) {
+        const col = (v: number, base: number, hurt = false) =>
+            hurt || v < base ? '#ff8a7a' : v > base ? '#8dff9a' : '#ffffff';
+        const bump = (t: Phaser.GameObjects.Text | undefined, v: number, flash: string) => {
+            if (!t) return;
+            const old = Number(t.text);
+            t.setText(String(v));
+            if (t.text !== '' && old !== v && !Number.isNaN(old) && this.scene) {
+                t.setColor(flash);
+                this.scene.tweens.add({ targets: t, scale: { from: 1.9, to: 1 }, duration: 380, ease: 'Back.out' });
+            }
+        };
+        bump(this.atkTxt, atk, atk > Number(this.atkTxt?.text) ? '#8dff9a' : '#ff8a7a');
+        bump(this.hpTxt, hp, hp > Number(this.hpTxt?.text) ? '#8dff9a' : '#ff8a7a');
+        // la carte peut avoir été détruite entre-temps (main redessinée) : un texte détruit n'a plus de canvas
+        this.scene?.time.delayedCall(400, () => {
+            const alive = (t?: Phaser.GameObjects.Text): t is Phaser.GameObjects.Text =>
+                !!t?.active && !!t.scene && !!(t as unknown as { canvas?: unknown }).canvas;
+            if (alive(this.atkTxt)) this.atkTxt.setColor(col(atk, this.card.atk));
+            if (alive(this.hpTxt)) this.hpTxt.setColor(col(hp, this.card.hp, damaged));
+        });
+        this.atkTxt?.setColor(col(atk, this.card.atk));
+        this.hpTxt?.setColor(col(hp, this.card.hp, damaged));
+        return this;
+    }
+
+    /** Coût réel (événement Terre brûlée…) : rouge s'il est plus cher que d'habitude. */
+    setCost(n: number) {
+        if (!this.costTxt) return this;
+        this.costTxt
+            .setText(String(n))
+            .setColor(n > this.card.cost ? '#ff8a7a' : n < this.card.cost ? '#8dff9a' : '#ffffff');
+        return this;
+    }
+
+    /** Créature qui ne peut pas agir : voilée, grosse icône au centre qui respire (« zzz » par défaut ; nuage de Brouillard…). */
+    setSleeping(on: boolean, icon = 'i_sommeil') {
+        if (on && !this.zzz) {
+            // halo derrière l'icône d'état (allumé pour le Rempart : la créature est protégée, ça doit sauter aux yeux)
+            this.zzzHalo = this.scene.add.graphics({ x: 0, y: -this.cardH * 0.12 });
+            const r = this.cardW * 0.36;
+            for (const [k, a] of [
+                [1.05, 0.22],
+                [0.88, 0.35],
+                [0.72, 0.55],
+                [0.58, 0.8],
+            ] as const)
+                this.zzzHalo.fillStyle(0xffc23a, a).fillCircle(0, 0, r * k);
+            this.zzzHalo.lineStyle(this.cardW * 0.035, 0xfff4c8, 1).strokeCircle(0, 0, r * 0.62);
+            this.zzzHalo.setBlendMode('ADD');
+            this.zzz = this.scene.add.image(0, -this.cardH * 0.12, icon);
+            this.front.add([this.zzzHalo, this.zzz]);
+            this.scene.tweens.add({
+                targets: [this.zzz, this.zzzHalo],
+                y: -this.cardH * 0.12 - this.cardW * 0.06,
+                duration: 900,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.inOut',
+            }); // l'icône d'état reste pleinement visible : seule la carte est voilée
+            this.scene.tweens.add({
+                targets: this.zzzHalo,
+                scale: 1.12,
+                duration: 700,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.inOut',
+            });
+        }
+        if (on && this.zzz && this.zzz.texture.key !== icon) this.zzz.setTexture(icon);
+        this.zzz?.setDisplaySize(this.cardW * 0.55, this.cardW * 0.55);
+        this.zzzHalo?.setVisible(on && icon === 'i_rempart');
+        this.zzz?.setVisible(on);
+        this.sleepVeil = on;
+        this.setDim(on || this.dimmed);
+        return this;
+    }
+
+    /** Moment de la partie : la marque Jour / Nuit active brille (et pulse doucement), l'autre pâlit. null : hors partie. */
+    setCycle(day: boolean | null, eclipse = false) {
+        for (const m of this.cycleMarks) {
+            const on = day === null || eclipse || (m.when === 'day') === day;
+            for (const o of [m.img, m.txt, m.bg, ...(m.extra ?? [])]) o?.setAlpha(on ? 1 : 0.35);
+            const tw = m.img.getData('pulse') as Phaser.Tweens.Tween | undefined;
+            if (on && day !== null && !tw && this.scene)
+                m.img.setData(
+                    'pulse',
+                    this.scene.tweens.add({
+                        targets: m.img,
+                        scale: m.s0 * 1.15,
+                        duration: 700,
+                        yoyo: true,
+                        repeat: -1,
+                        ease: 'Sine.inOut',
+                    }),
+                );
+            if ((!on || day === null) && tw) {
+                tw.remove();
+                m.img.setData('pulse', undefined).setScale(m.s0);
+            }
+        }
+        return this;
+    }
+
+    /** Teinte d'ambiance : la nuit, la carte bleuit. */
+    setNight(on: boolean) {
+        this.nightOn = on;
+        const night = 0x9aa6ff;
+        // teinte propre d'un élément (badge de tir vert…) multipliée par la teinte de nuit
+        const mul = (a: number, b: number) =>
+            (((((a >> 16) & 255) * ((b >> 16) & 255)) / 255) << 16) |
+            (((((a >> 8) & 255) * ((b >> 8) & 255)) / 255) << 8) |
+            (((a & 255) * (b & 255)) / 255);
+        this.front.each((o: Phaser.GameObjects.GameObject) => {
+            if (o === this.veil) return;
+            const base = (o.getData?.('tint') as number | undefined) ?? 0xffffff;
+            (o as unknown as { setTint?: (c: number) => void }).setTint?.(on ? mul(base, night) : base);
+        });
+        return this;
+    }
+
+    private poisonTag?: Phaser.GameObjects.Container;
+    /** Voile verdâtre et bulles de poison qui montent en boucle (au-dessus de l'illustration, sous les badges). */
+    private poisonFx?: Phaser.GameObjects.Container;
+    /** Empoisonnée : voile vert sur la carte, bulles qui montent, pastille (goutte + tours restants) en haut au centre ; 0 = aucune. */
+    setPoison(turns: number) {
+        if (!turns) {
+            this.poisonTag?.setVisible(false);
+            this.poisonFx?.setVisible(false);
+            return this;
+        }
+        const scene = this.scene,
+            cw = this.cardW,
+            ch = this.cardH;
+        if (!this.poisonFx) {
+            ensureBubble(scene);
+            const veil = scene.add.graphics(),
+                r = cw * 0.07;
+            veil.fillStyle(0x3fbf2a, 0.2).fillRoundedRect(-cw / 2, -ch / 2, cw, ch, r);
+            veil.fillGradientStyle(0x6dff3a, 0x6dff3a, 0x2f9a18, 0x2f9a18, 0, 0, 0.42, 0.42).fillRect(
+                -cw / 2 + r * 0.3,
+                0,
+                cw - r * 0.6,
+                ch / 2 - r * 0.3,
+            );
+            veil.lineStyle(cw * 0.025, 0x8dff5a, 0.85).strokeRoundedRect(-cw / 2, -ch / 2, cw, ch, r);
+            const parts: Phaser.GameObjects.GameObject[] = [veil];
+            // bulles : chacune monte du bas de la carte, grossit, apparaît puis s'efface, et repart d'ailleurs
+            const y0 = ch * 0.4,
+                y1 = -ch * 0.32;
+            for (let i = 0; i < 7; i++) {
+                const b = scene.add.image((Math.random() - 0.5) * cw * 0.75, y0, 'bulle').setAlpha(0);
+                const size = cw * (0.07 + Math.random() * 0.07);
+                b.setDisplaySize(size, size);
+                const s0 = b.scale;
+                scene.tweens.add({
+                    targets: b,
+                    y: { from: y0, to: y1 },
+                    duration: 1500 + Math.random() * 900,
+                    delay: i * 260,
+                    repeat: -1,
+                    ease: 'Sine.in',
+                    onRepeat: () => {
+                        b.x = (Math.random() - 0.5) * cw * 0.75;
+                    },
+                    onUpdate: () => {
+                        const t = (y0 - b.y) / (y0 - y1);
+                        b.setAlpha(Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * 0.95).setScale(
+                            s0 * (0.7 + t * 0.6),
+                        );
+                    },
+                });
+                parts.push(b);
+            }
+            this.poisonFx = scene.add.container(0, 0, parts);
+            this.front.addAt(this.poisonFx, this.front.getIndex(this.veil ?? this.frame) + 1);
+            scene.tweens.add({
+                targets: veil,
+                alpha: { from: 1, to: 0.55 },
+                duration: 900,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.inOut',
+            });
+        }
+        if (!this.poisonTag) {
+            // pastille de poison peinte + tours restants (gros chiffre cerclé de vert foncé), lueur verte derrière
+            const s = cw * 0.44;
+            const glow = scene.add
+                .image(0, 0, 'spark')
+                .setTint(0x7dff4a)
+                .setBlendMode('ADD')
+                .setDisplaySize(s * 2.2, s * 2.2)
+                .setAlpha(0.7);
+            const ico = scene.add.image(0, 0, 'badge_poison').setDisplaySize(s, s);
+            const n = scene.add
+                .text(s * 0.3, s * 0.24, '', {
+                    fontFamily: FONT,
+                    fontSize: `${Math.round(s * 0.5)}px`,
+                    color: '#ffffff',
+                    stroke: '#0b2a05',
+                    strokeThickness: Math.max(4, Math.round(s * 0.11)),
+                })
+                .setOrigin(0.5);
+            this.poisonTag = scene.add.container(-cw / 2 + s * 0.42, -ch / 2 + s * 0.42, [glow, ico, n]); // coin haut gauche : libre sur les cartes du plateau
+            this.front.add(this.poisonTag);
+            scene.tweens.add({
+                targets: this.poisonTag,
+                scale: 1.12,
+                duration: 600,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.inOut',
+            });
+        }
+        (this.poisonTag.list[2] as Phaser.GameObjects.Text).setText(String(turns));
+        this.front.bringToTop(this.poisonTag); // toujours lisible, même par-dessus le « zzz »
+        this.poisonTag.setVisible(true);
+        this.poisonFx.setVisible(true);
+        return this;
+    }
+
+    /** Carte posée sur la défausse : sans badges ATQ / PV ni icônes d'état (poison, mots-clés). */
+    hideStats() {
+        for (const o of this.statParts) o.setVisible(false);
+        this.kwBox?.setVisible(false);
+        this.poisonTag?.setVisible(false);
+        this.poisonFx?.setVisible(false);
+        this.zzz?.setVisible(false);
+        this.zzzHalo?.setVisible(false);
+        return this;
+    }
+
+    /** Icônes des mots-clés actifs (colonne en haut à droite). */
+    setKeywords(icons: string[]) {
+        this.scene.tweens.killTweensOf(this.kwBox.list);
+        this.kwBox.removeAll(true);
+        // chaque icône sur une pastille sombre cerclée d'or : elle se détache de n'importe quelle illustration ;
+        // le Rempart (créature à abattre en premier) a en plus une lueur dorée qui respire
+        const s = this.cardW * 0.23,
+            sc = this.scene;
+        icons.forEach((k, i) => {
+            const y = i * s * 1.12,
+                g = sc.add.graphics({ x: 0, y });
+            g.fillStyle(0x000000, 0.45).fillCircle(s * 0.04, s * 0.06, s * 0.52);
+            g.fillStyle(0x141a26, 0.95)
+                .fillCircle(0, 0, s * 0.5)
+                .lineStyle(Math.max(1.5, s * 0.08), k === 'rempart' ? 0xffd25a : 0xb98a4a, 1)
+                .strokeCircle(0, 0, s * 0.48);
+            if (k === 'rempart') {
+                const glow = sc.add
+                    .image(0, y, 'spark')
+                    .setTint(0xffc23a)
+                    .setBlendMode('ADD')
+                    .setDisplaySize(s * 2, s * 2)
+                    .setAlpha(0.75);
+                this.kwBox.add(glow);
+                sc.tweens.add({
+                    targets: glow,
+                    alpha: 0.35,
+                    scale: glow.scale * 0.85,
+                    duration: 800,
+                    yoyo: true,
+                    repeat: -1,
+                    ease: 'Sine.inOut',
+                });
+            }
+            this.kwBox.add([g, sc.add.image(0, y, `i_${k}`).setDisplaySize(s * 0.8, s * 0.8)]);
+        });
+        return this;
+    }
+
+    /** Carte vue en grand qu'on attrape et fait pivoter du doigt (ou à la souris), comme une vraie carte sous la lumière.
+     *  La carte est rendue chaque image dans une texture, affichée sur un maillage pivoté en vraie perspective 3D ;
+     *  un reflet glisse selon l'angle, et la carte revient à plat quand on la lâche. */
+    enableTilt() {
+        const scene = this.scene,
+            w = this.cardW,
+            h = this.cardH;
+        ensureFoil(scene);
+        const glare = scene.add
+            .tileSprite(0, 0, w * 0.94, h * 0.96, 'foil_glare')
+            .setBlendMode('ADD')
+            .setAlpha(0);
+        glare.tileScaleX = glare.tileScaleY = w / 300;
+        this.front.addAt(glare, this.front.getIndex(this.frame) + 1);
+        // texture de rendu (marge pour le liseré et les badges qui débordent), à la résolution de l'écran
+        const big = !this.compact && FULL_PRISM.has(this.card.id); // prismatique : couronne et halo débordent bien plus haut
+        const R = RES,
+            MW = w * (big ? 1.5 : 1.3),
+            MH = h * (big ? 1.45 : 1.2),
+            key = `tilt_${Math.random().toString(36).slice(2)}`;
+        const dt = scene.textures.addDynamicTexture(key, Math.ceil(MW * R), Math.ceil(MH * R));
+        if (!dt) return this;
+        const N = 12,
+            verts: number[] = [],
+            idx: number[] = [];
+        for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) verts.push(0, 0, i / N, j / N);
+        for (let j = 0; j < N; j++)
+            for (let i = 0; i < N; i++) {
+                const a = j * (N + 1) + i,
+                    b = a + 1,
+                    c = a + N + 1,
+                    d = c + 1;
+                idx.push(a, b, c, 0, b, d, c, 0);
+            }
+        const mesh = scene.add.mesh2d(this.x, this.y, key, verts, idx, true).setDepth(this.depth);
+        mesh.buildOrderedIndices(1, true);
+        const zone = scene.add
+            .zone(this.x, this.y, w, h)
+            .setDepth(this.depth + 1)
+            .setInteractive({ useHandCursor: true });
+        // icônes en relief (coût, type, ATQ, PV) : elles restent DANS la carte (même perspective qu'elle), mais leurs socles
+        // reçoivent une tranche de quelques millimètres (couches sombres décalées vers le bas à droite : lumière en haut à
+        // gauche) et une ombre portée ; selon l'angle, chaque icône glisse un peu au-dessus de son ombre (parallaxe)
+        const LIFT = w * 0.045,
+            NL = 5,
+            ex = w * 0.009,
+            ey = w * 0.013;
+        const BASES = new Set(['gemme_cout', 'medaillon', 'badge_atq', 'badge_tir', 'badge_pv', 'badge_sort']);
+        const pops = this.pops.filter((o) => o.active && this.front.exists(o)) as (
+            Phaser.GameObjects.Image | Phaser.GameObjects.Text
+        )[];
+        const items = pops.map((o) => {
+            const it = {
+                o,
+                bx: o.x,
+                by: o.y,
+                sh: null as Phaser.GameObjects.Image | null,
+                layers: [] as Phaser.GameObjects.Image[],
+            };
+            if (o instanceof Phaser.GameObjects.Image && BASES.has(o.texture.key)) {
+                const copy = (tint: number, a: number) =>
+                    scene.add
+                        .image(o.x, o.y, o.texture.key, o.frame.name)
+                        .setScale(o.scaleX, o.scaleY)
+                        .setTint(tint)
+                        .setTintMode(Phaser.TintModes.FILL)
+                        .setAlpha(a);
+                it.sh = copy(0x000000, 0.4);
+                for (let l = 0; l < NL; l++)
+                    it.layers.push(
+                        copy(
+                            Phaser.Display.Color.GetColor(
+                                0x1a + ((0x5a - 0x1a) * l) / (NL - 1),
+                                0x12 + ((0x44 - 0x12) * l) / (NL - 1),
+                                0x08 + ((0x26 - 0x08) * l) / (NL - 1),
+                            ),
+                            1,
+                        ),
+                    );
+                this.front.addAt([it.sh, ...it.layers], this.front.getIndex(o)); // sous l'icône
+            }
+            return it;
+        });
+        const placePops = (ax: number, ay: number) => {
+            const dx = LIFT * Math.sin(ay),
+                dy = -LIFT * Math.sin(ax); // décalage de l'icône au-dessus de son socle
+            for (const it of items) {
+                it.o.setPosition(it.bx + dx, it.by + dy);
+                it.sh?.setPosition(it.bx + ex * 2.4, it.by + ey * 2.4).setVisible(it.o.visible);
+                it.layers.forEach((im, l) => {
+                    const t = (NL - l) / NL;
+                    im.setPosition(it.bx + dx + ex * t, it.by + dy + ey * t).setVisible(it.o.visible);
+                });
+            }
+        };
+        // épaisseur (≈ 3 mm sur une vraie carte) : tranche dessinée couche par couche derrière la carte
+        const edge = scene.add
+            .graphics()
+            .setPosition(this.x, this.y)
+            .setDepth(this.depth - 0.5);
+        const rar = this.card.rarity ?? 'commune';
+        // la tranche reste cachée derrière le cadre : rentrée du retrait de ses côtés (drapés des Squelettes, tresses des
+        // Nains…), sinon elle dépasse tout autour comme un épais liseré (le fin filet bleu des rares est dessiné à part)
+        const fk = this.frame.texture.key,
+            [sx, sy] = frameScale(fk),
+            [ix0, iy0] = FRAME_INSET[fk] ?? [0, 0];
+        const ix = Math.max(0, 0.5 - (0.5 - ix0) * sx),
+            iy = Math.max(0, 0.5 - (0.5 - iy0) * sy); // retrait ramené à la carte (cadre agrandi)
+        const EW = w * (1 - 2 * ix - 0.03),
+            EH = h * (1 - 2 * iy - 0.03),
+            ER = w * 0.07,
+            T = w * 0.055;
+        // tranche sombre et neutre pour toutes les raretés (la rareté se voit au halo, pas à la tranche)
+        const edgeCol = [0x4a3e2c, 0x15110a];
+        const outline: [number, number][] = [];
+        for (const [cx0, cy0, a0] of [
+            [EW / 2 - ER, -EH / 2 + ER, -Math.PI / 2],
+            [EW / 2 - ER, EH / 2 - ER, 0],
+            [-EW / 2 + ER, EH / 2 - ER, Math.PI / 2],
+            [-EW / 2 + ER, -EH / 2 + ER, Math.PI],
+        ] as const)
+            for (let q = 0; q <= 5; q++) {
+                const a = a0 + (q / 5) * (Math.PI / 2);
+                outline.push([cx0 + Math.cos(a) * ER, cy0 + Math.sin(a) * ER]);
+            }
+        this.setVisible(false);
+        let tx = 0,
+            ty = 0,
+            ax = 0,
+            ay = 0,
+            grab: { x: number; y: number } | null = null;
+        zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
+            grab = { x: p.worldX, y: p.worldY };
+        });
+        const onMove = (p: Phaser.Input.Pointer) => {
+            if (!grab || !p.isDown) return;
+            tx = Phaser.Math.Clamp((p.worldX - grab.x) / (w * 0.7), -1, 1);
+            ty = Phaser.Math.Clamp((p.worldY - grab.y) / (h * 0.6), -1, 1);
+        };
+        const onUp = () => {
+            grab = null;
+            tx = 0;
+            ty = 0;
+        };
+        scene.input.on('pointermove', onMove);
+        scene.input.on('pointerup', onUp);
+        const MAX = 0.55,
+            D = w * 3.2; // angle maximal (radians) et distance de la caméra
+        const tick = (_t: number, delta: number) => {
+            if (!this.active || !mesh.active) return;
+            const k = Math.min(1, delta / (grab ? 55 : 160));
+            ay += (tx * MAX - ay) * k; // glisser à droite : le bord droit s'éloigne
+            ax += (-ty * MAX - ax) * k; // glisser vers le bas : le haut s'éloigne
+            // reflet : bande de lumière qui traverse selon l'angle
+            glare.setAlpha(Math.min(0.7, Math.hypot(ax, ay) * 1.4));
+            glare.tilePositionX = -ay * 420 + ax * 120;
+            glare.tilePositionY = ax * 300;
+            if (this.sheen) this.sheen.tilePositionY = ax * 200;
+            // rendu de la carte dans la texture
+            placePops(ax, ay);
+            this.front.setScale(R);
+            dt.clear();
+            dt.draw(this.front, (MW * R) / 2, (MH * R) / 2);
+            dt.render();
+            this.front.setScale(1);
+            // sommets : rotation autour de Y puis X, projection en perspective
+            const cy = Math.cos(ay),
+                sy = Math.sin(ay),
+                cx = Math.cos(ax),
+                sx = Math.sin(ax);
+            const proj = (px: number, py: number, pz: number) => {
+                const x1 = px * cy + pz * sy,
+                    z1 = -px * sy + pz * cy;
+                const y2 = py * cx - z1 * sx,
+                    z2 = py * sx + z1 * cx,
+                    f = D / (D + z2);
+                return { x: x1 * f, y: y2 * f };
+            };
+            // tranche : couches successives de la face avant (z = 0) vers l'arrière (z = T), de la plus foncée à la plus claire
+            edge.clear();
+            const L = 8;
+            for (let l = L; l >= 1; l--) {
+                const z = (T * l) / L,
+                    t = l / L;
+                const col = Phaser.Display.Color.Interpolate.ColorWithColor(
+                    Phaser.Display.Color.ValueToColor(edgeCol[0]),
+                    Phaser.Display.Color.ValueToColor(edgeCol[1]),
+                    100,
+                    t * 100,
+                );
+                edge.fillStyle(Phaser.Display.Color.GetColor(col.r, col.g, col.b), 1);
+                edge.fillPoints(
+                    outline.map(([px, py]) => {
+                        const p2 = proj(px, py, z);
+                        return new Phaser.Math.Vector2(p2.x, p2.y);
+                    }),
+                    true,
+                );
+            }
+            for (let n = 0; n < verts.length; n += 4) {
+                const px = (verts[n + 2] - 0.5) * MW,
+                    py = (verts[n + 3] - 0.5) * MH;
+                const x1 = px * cy,
+                    z1 = -px * sy;
+                const y2 = py * cx - z1 * sx,
+                    z2 = py * sx + z1 * cx;
+                const f = D / (D + z2);
+                verts[n] = x1 * f;
+                verts[n + 1] = y2 * f;
+            }
+        };
+        scene.events.on('update', tick);
+        tick(0, 1000);
+        this.once('destroy', () => {
+            scene.input.off('pointermove', onMove);
+            scene.input.off('pointerup', onUp);
+            scene.events.off('update', tick);
+            mesh.destroy();
+            zone.destroy();
+            edge.destroy();
+            scene.textures.remove(key);
+        });
+        return this;
+    }
+
+    /** Affiche le bouclier d'Armure sur les PV (avec un éclat quand il apparaît). */
+    setArmor(on: boolean) {
+        const a = this.armorIcon;
+        if (!a || a.visible === on) return this;
+        a.setVisible(on);
+        if (on) {
+            const sc = a.scale;
+            a.setScale(sc * 1.8).setAlpha(0);
+            this.scene.tweens.add({ targets: a, scale: sc, alpha: 1, duration: 300, ease: 'Back.out' });
+        }
+        return this;
+    }
+
+    /** Lueur d'état autour de la carte (null : aucune). `pulse` : respiration lente. Halo dessiné : peu coûteux. */
+    setGlow(color: number | null, pulse = false) {
+        this.glowTween?.remove();
+        this.glowTween = null;
+        if (color === null) {
+            this.halo?.setVisible(false);
+            return this;
+        }
+        if (!this.halo) {
+            this.halo = this.scene.add.graphics();
+            this.addAt(this.halo, 0);
+        }
+        const g = this.halo.clear().setVisible(true).setAlpha(1);
+        const r = this.cardW * 0.07;
+        g.lineStyle(this.cardW * 0.14, color, 0.22).strokeRoundedRect(
+            -this.cardW / 2,
+            -this.cardH / 2,
+            this.cardW,
+            this.cardH,
+            r,
+        );
+        g.lineStyle(this.cardW * 0.08, color, 0.45).strokeRoundedRect(
+            -this.cardW / 2,
+            -this.cardH / 2,
+            this.cardW,
+            this.cardH,
+            r,
+        );
+        g.lineStyle(this.cardW * 0.03, color, 0.95).strokeRoundedRect(
+            -this.cardW / 2,
+            -this.cardH / 2,
+            this.cardW,
+            this.cardH,
+            r,
+        );
+        if (pulse)
+            this.glowTween = this.scene.tweens.add({
+                targets: g,
+                alpha: 0.35,
+                duration: 750,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.inOut',
+            });
+        return this;
+    }
+
+    /** Assombrit la carte (injouable, non retenue…) sans la rendre transparente. */
+    setDim(on: boolean) {
+        if (!this.sleepVeil) this.dimmed = on;
+        const show = on || this.sleepVeil;
+        if (show && !this.veil) {
+            // Image (et non Graphics) : reste dans l'ordre de rendu de la carte quand les cartes se chevauchent.
+            // Le voile ne couvre que l'illustration et le cadre (juste au-dessus d'eux) ; badges et textes, qui débordent
+            // du cadre, sont atténués eux-mêmes : pas de badge à moitié dans l'ombre.
+            // silhouette exacte du cadre (pas un rectangle : il dépasserait en noir dans les creux du cadre) ; l'illustration,
+            // dans le trou de la fenêtre, est assombrie par sa teinte
+            this.veil = this.scene.add
+                .image(this.frame.x, this.frame.y, this.frame.texture.key)
+                .setDisplaySize(this.frame.displayWidth, this.frame.displayHeight)
+                .setTint(0x000000)
+                .setTintMode(Phaser.TintModes.FILL)
+                .setAlpha(0.55);
+            this.front.addAt(this.veil, this.front.getIndex(this.frame) + 1);
+        }
+        this.veil?.setVisible(show);
+        // même assombrissement que le voile (noir à 55 %) : teinte grise sur l'illustration
+        // (teinte de base de l'illustration, que la nuit multiplie : voir setNight)
+        if (this.art) {
+            const t = show ? 0x737373 : 0xffffff;
+            this.art.setData('tint', t).setTint(this.nightOn ? (show ? 0x6f77b7 : 0x9aa6ff) : t);
+        }
+        if (this.veil) {
+            const from = this.front.getIndex(this.veil) + 1;
+            this.front.list.slice(from).forEach((o) => {
+                if (o !== this.zzz && o !== this.zzzHalo && o !== this.poisonTag && o !== this.poisonFx)
+                    (o as unknown as { setAlpha(a: number): void }).setAlpha(show ? 0.5 : 1);
+            });
+        }
+        return this;
+    }
+
+    /** Retourne la carte face visible (ou face cachée), avec un demi-tour animé. */
+    async flip(toFaceDown = false, d = 170) {
+        if (this.faceDown === toFaceDown) return;
+        await tween(this.scene, { targets: this, scaleX: 0, duration: d, ease: 'Sine.in' });
+        this.faceDown = toFaceDown;
+        this.front.setVisible(!toFaceDown);
+        this.back.setVisible(toFaceDown);
+        // Revient à l'échelle verticale (qui a pu changer pendant le vol) : la carte ne reste jamais écrasée.
+        await tween(this.scene, { targets: this, scaleX: this.scaleY, duration: d, ease: 'Sine.out' });
+    }
+}
+
+const KW_NAME: Record<string, string> = {
+    raid: L('Raid', 'Charge'),
+    venin: L('Venin', 'Venom'),
+    perforant: L('Perforant', 'Piercing'),
+    armure: L('Armure', 'Armor'),
+    rempart: L('Rempart', 'Bulwark'),
+};
 const KW_HELP: Record<string, string> = {
-  raid: L('attaque dès son arrivée', 'attacks as soon as it arrives'), venin: L('empoisonne ce qu’il blesse : −1 PV par tour pendant 3 tours', 'poisons what it wounds: −1 HP per turn for 3 turns'), perforant: L('l’excédent de dégâts traverse : la carte derrière, puis le Cœur', 'excess damage goes through: the card behind, then the Heart'),
-  armure: L('absorbe entièrement le prochain dégât', 'fully absorbs the next damage'), rempart: L('doit être attaqué en premier', 'must be attacked first'),
+    raid: L('attaque dès son arrivée', 'attacks as soon as it arrives'),
+    venin: L(
+        'empoisonne ce qu’il blesse : −1 PV par tour pendant 3 tours',
+        'poisons what it wounds: −1 HP per turn for 3 turns',
+    ),
+    perforant: L(
+        'l’excédent de dégâts traverse : la carte derrière, puis le Cœur',
+        'excess damage goes through: the card behind, then the Heart',
+    ),
+    armure: L('absorbe entièrement le prochain dégât', 'fully absorbs the next damage'),
+    rempart: L('doit être attaqué en premier', 'must be attacked first'),
 };
 
 /** Aperçu en grand d'une carte (appui long) : carte agrandie + détails. Retourne la fonction qui le ferme. */
 /** `st` : valeurs du moment (créature en main ou en jeu), sinon celles de la carte. */
-export function showPreview(scene: Phaser.Scene, id: string, depth = 1000, st?: { atk: number; hp: number; hurt?: boolean }): () => void {
-  const c = CARD_BY_ID[id];
-  const W = GW, H = GH;
-  const dim = scene.add.rectangle(W / 2, H / 2, W, H, 0x05060a, 0.78).setDepth(depth).setAlpha(0);
-  // la carte (avec son cadre qui déborde) et les lignes d'info doivent tenir dans l'écran, en paysage comme en portrait
-  const cw = Math.min(560, (H * 0.6) / RATIO), cy = H * 0.06 + (cw * RATIO * 1.1) / 2;
-  const big = new CardView(scene, id, cw).setPosition(W / 2, cy).setDepth(depth + 1).setScale(0.6).setAlpha(0);
-  if (st && c.kind === 'creature') big.setStats(st.atk, st.hp, !!st.hurt);
-  const lines = [
-    c.kind === 'spell' ? L('Sort', 'Spell') : L(`Créature · ${st?.atk ?? c.atk} ATQ / ${st?.hp ?? c.hp} PV`, `Creature · ${st?.atk ?? c.atk} ATK / ${st?.hp ?? c.hp} HP`) + (c.tags.length ? ` · ${c.tags.map((t) => TAG_FR[t] ?? t).join(', ')}` : ''),
-    c.collectible ? L(`Coût : ${c.cost} Lueur`, `Cost: ${c.cost} Glimmer`) : L('Carte invoquée (hors deck)', 'Summoned card (not in deck)'),
-    ...c.keywords.map((k) => L(`${KW_NAME[k]} : ${KW_HELP[k]}.`, `${KW_NAME[k]}: ${KW_HELP[k]}.`)),
-  ];
-  const info = scene.add.text(W / 2, cy + cw * RATIO * 0.55 + 36, lines.join('\n'), {
-    fontFamily: FONT_BODY, fontStyle: '800', fontSize: H < 1200 ? '28px' : '36px', color: '#efe8d8', align: 'center', lineSpacing: 8, stroke: '#000', strokeThickness: 5, wordWrap: { width: W * 0.86 },
-  }).setOrigin(0.5, 0).setDepth(depth + 1).setAlpha(0);
-  scene.tweens.add({ targets: [dim, info], alpha: 1, duration: 140 });
-  scene.tweens.add({ targets: big, alpha: 1, scale: 1, duration: 200, ease: 'Back.out', onComplete: () => { if (big.active) big.enableTilt(); } });
-  return () => { scene.tweens.add({ targets: [dim, big, info], alpha: 0, duration: 120, onComplete: () => { dim.destroy(); big.destroy(); info.destroy(); } }); };
+export function showPreview(
+    scene: Phaser.Scene,
+    id: string,
+    depth = 1000,
+    st?: { atk: number; hp: number; hurt?: boolean },
+): () => void {
+    const c = CARD_BY_ID[id];
+    const W = GW,
+        H = GH;
+    const dim = scene.add
+        .rectangle(W / 2, H / 2, W, H, 0x05060a, 0.78)
+        .setDepth(depth)
+        .setAlpha(0);
+    // la carte (avec son cadre qui déborde) et les lignes d'info doivent tenir dans l'écran, en paysage comme en portrait
+    const cw = Math.min(560, (H * 0.6) / RATIO),
+        cy = H * 0.06 + (cw * RATIO * 1.1) / 2;
+    const big = new CardView(scene, id, cw)
+        .setPosition(W / 2, cy)
+        .setDepth(depth + 1)
+        .setScale(0.6)
+        .setAlpha(0);
+    if (st && c.kind === 'creature') big.setStats(st.atk, st.hp, !!st.hurt);
+    const lines = [
+        c.kind === 'spell'
+            ? L('Sort', 'Spell')
+            : L(
+                  `Créature · ${st?.atk ?? c.atk} ATQ / ${st?.hp ?? c.hp} PV`,
+                  `Creature · ${st?.atk ?? c.atk} ATK / ${st?.hp ?? c.hp} HP`,
+              ) + (c.tags.length ? ` · ${c.tags.map((t) => TAG_FR[t] ?? t).join(', ')}` : ''),
+        c.collectible
+            ? L(`Coût : ${c.cost} Lueur`, `Cost: ${c.cost} Glimmer`)
+            : L('Carte invoquée (hors deck)', 'Summoned card (not in deck)'),
+        ...c.keywords.map((k) => L(`${KW_NAME[k]} : ${KW_HELP[k]}.`, `${KW_NAME[k]}: ${KW_HELP[k]}.`)),
+    ];
+    const info = scene.add
+        .text(W / 2, cy + cw * RATIO * 0.55 + 36, lines.join('\n'), {
+            fontFamily: FONT_BODY,
+            fontStyle: '800',
+            fontSize: H < 1200 ? '28px' : '36px',
+            color: '#efe8d8',
+            align: 'center',
+            lineSpacing: 8,
+            stroke: '#000',
+            strokeThickness: 5,
+            wordWrap: { width: W * 0.86 },
+        })
+        .setOrigin(0.5, 0)
+        .setDepth(depth + 1)
+        .setAlpha(0);
+    scene.tweens.add({ targets: [dim, info], alpha: 1, duration: 140 });
+    scene.tweens.add({
+        targets: big,
+        alpha: 1,
+        scale: 1,
+        duration: 200,
+        ease: 'Back.out',
+        onComplete: () => {
+            if (big.active) big.enableTilt();
+        },
+    });
+    return () => {
+        scene.tweens.add({
+            targets: [dim, big, info],
+            alpha: 0,
+            duration: 120,
+            onComplete: () => {
+                dim.destroy();
+                big.destroy();
+                info.destroy();
+            },
+        });
+    };
 }
 
 /** Tap court → onTap ; appui long → aperçu de la carte jusqu'au relâchement. Un glisser annule les deux.
@@ -1125,37 +2120,79 @@ export function showPreview(scene: Phaser.Scene, id: string, depth = 1000, st?: 
  *  elle est sélectionnée, les emplacements s'allument, on peut la poser directement).
  *  L'aperçu se ferme aussi au prochain appui n'importe où (sans bloquer ce geste) et si le système annule le
  *  toucher (appui long sur tablette : iOS / Android envoient souvent « touchcancel » au lieu du relâchement). */
-export function tapOrHold(obj: Phaser.GameObjects.GameObject, id: () => string, onTap: (afterHold?: boolean) => void, holdMs = 380, tapAfterHold = false, preview?: () => () => void, stats?: () => { atk: number; hp: number; hurt?: boolean } | undefined) {
-  const scene = obj.scene;
-  let timer: Phaser.Time.TimerEvent | null = null;
-  let close: (() => void) | null = null;
-  let start = { x: 0, y: 0 }, moved = false, down = false;
-  const shut = () => { if (close) { close(); close = null; } };
-  obj.on('pointerdown', (p: Phaser.Input.Pointer) => {
-    down = true; moved = false; start = { x: p.worldX, y: p.worldY };
-    timer = scene.time.delayedCall(holdMs, () => { if (down && !moved) close = preview ? preview() : showPreview(scene, id(), 1000, stats?.()); });
-  });
-  obj.on('pointermove', (p: Phaser.Input.Pointer) => { if (down && Math.hypot(p.worldX - start.x, p.worldY - start.y) > 14) { moved = true; timer?.remove(); shut(); } });
-  const end = (tap: boolean) => {
-    if (!down) return;
-    down = false;
-    timer?.remove();
-    if (close) { shut(); if (tap && tapAfterHold && obj.active) onTap(true); return; }
-    if (tap && !moved) onTap();
-  };
-  obj.on('pointerup', () => end(true));
-  obj.on('pointerupoutside', () => end(false));
-  const onUp = () => { if (close) { shut(); down = false; } };
-  const onDown = () => { if (close && !down) shut(); };
-  const cancel = () => { timer?.remove(); down = false; shut(); };
-  scene.input.on('pointerup', onUp);
-  scene.input.on('pointerdown', onDown);
-  const canvas = scene.game.canvas;
-  canvas.addEventListener('touchcancel', cancel);
-  canvas.addEventListener('pointercancel', cancel);
-  obj.once('destroy', () => {
-    scene.input?.off('pointerup', onUp); scene.input?.off('pointerdown', onDown);
-    canvas.removeEventListener('touchcancel', cancel); canvas.removeEventListener('pointercancel', cancel);
-    shut();
-  });
+export function tapOrHold(
+    obj: Phaser.GameObjects.GameObject,
+    id: () => string,
+    onTap: (afterHold?: boolean) => void,
+    holdMs = 380,
+    tapAfterHold = false,
+    preview?: () => () => void,
+    stats?: () => { atk: number; hp: number; hurt?: boolean } | undefined,
+) {
+    const scene = obj.scene;
+    let timer: Phaser.Time.TimerEvent | null = null;
+    let close: (() => void) | null = null;
+    let start = { x: 0, y: 0 },
+        moved = false,
+        down = false;
+    const shut = () => {
+        if (close) {
+            close();
+            close = null;
+        }
+    };
+    obj.on('pointerdown', (p: Phaser.Input.Pointer) => {
+        down = true;
+        moved = false;
+        start = { x: p.worldX, y: p.worldY };
+        timer = scene.time.delayedCall(holdMs, () => {
+            if (down && !moved) close = preview ? preview() : showPreview(scene, id(), 1000, stats?.());
+        });
+    });
+    obj.on('pointermove', (p: Phaser.Input.Pointer) => {
+        if (down && Math.hypot(p.worldX - start.x, p.worldY - start.y) > 14) {
+            moved = true;
+            timer?.remove();
+            shut();
+        }
+    });
+    const end = (tap: boolean) => {
+        if (!down) return;
+        down = false;
+        timer?.remove();
+        if (close) {
+            shut();
+            if (tap && tapAfterHold && obj.active) onTap(true);
+            return;
+        }
+        if (tap && !moved) onTap();
+    };
+    obj.on('pointerup', () => end(true));
+    obj.on('pointerupoutside', () => end(false));
+    const onUp = () => {
+        if (close) {
+            shut();
+            down = false;
+        }
+    };
+    const onDown = () => {
+        if (close && !down) shut();
+    };
+    const cancel = () => {
+        timer?.remove();
+        down = false;
+        shut();
+    };
+    scene.input.on('pointerup', onUp);
+    scene.input.on('pointerdown', onDown);
+    const canvas = scene.game.canvas;
+    canvas.addEventListener('touchcancel', cancel);
+    canvas.addEventListener('pointercancel', cancel);
+    obj.once('destroy', () => {
+        scene.input?.off('pointerup', onUp);
+        scene.input?.off('pointerdown', onDown);
+        canvas.removeEventListener('touchcancel', cancel);
+        canvas.removeEventListener('pointercancel', cancel);
+        shut();
+    });
 }

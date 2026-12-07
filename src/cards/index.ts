@@ -55,27 +55,158 @@ import { builder } from './helpers.ts';
 import { FACTIONS } from '../factions.ts';
 
 /** Gardes de départ : chaque joueur commence avec une rangée de Gardes 1/1 en 1re ligne (CONFIG.GUARDS). */
-const GUARD_NAME: Record<string, string> = { humains: 'Garde du royaume', orcs: 'Garde orc', squelettes: 'Garde squelette', elfes: 'Sentinelle elfe', nains: 'Garde nain', demons: 'Garde diablotin', fees: 'Lutin de garde', sauriens: 'Garde saurien', pirates: 'Matelot de garde', dragons: 'Garde kobold' };
-export const GUARDS = FACTIONS.map((f) => builder(f.id).summoned('garde', GUARD_NAME[f.id] ?? 'Garde', 1, 1, { tags: ['garde'] }));
+const GUARD_NAME: Record<string, string> = {
+    humains: 'Garde du royaume',
+    orcs: 'Garde orc',
+    squelettes: 'Garde squelette',
+    elfes: 'Sentinelle elfe',
+    nains: 'Garde nain',
+    demons: 'Garde diablotin',
+    fees: 'Lutin de garde',
+    sauriens: 'Garde saurien',
+    pirates: 'Matelot de garde',
+    dragons: 'Garde kobold',
+};
+export const GUARDS = FACTIONS.map((f) =>
+    builder(f.id).summoned('garde', GUARD_NAME[f.id] ?? 'Garde', 1, 1, { tags: ['garde'] }),
+);
 export const guardOf = (f: Faction) => `${FACTIONS.find((x) => x.id === f)!.prefix}_x_garde`;
 
-export const ALL_CARDS: Card[] = [...PIOCHE_HUMAINS, ...PIOCHE_ORCS, ...PIOCHE_SQUELETTES, ...PIOCHE_ELFES, ...PIOCHE_NAINS, ...PIOCHE_DEMONS, ...PIOCHE_FEES, ...PIOCHE_SAURIENS, ...PIOCHE_PIRATES, ...PIOCHE_DRAGONS, ...HUMAINS, ...HUMAINS2, ...ORCS, ...ORCS2, ...SQUELETTES, ...SQUELETTES2, ...ELFES, ...ELFES2, ...NAINS, ...NAINS2, ...DEMONS, ...DEMONS2, ...HUMAINS3, ...ORCS3, ...SQUELETTES3, ...ELFES3, ...NAINS3, ...DEMONS3, ...HUMAINS4, ...ORCS4, ...SQUELETTES4, ...ELFES4, ...NAINS4, ...DEMONS4, ...GUARDS, ...LEGENDES, ...FEES, ...SAURIENS, ...PIRATES, ...DRAGONS, ...HUMAINS5, ...ORCS5, ...SQUELETTES5, ...ELFES5, ...NAINS5, ...DEMONS5, ...FEES2, ...SAURIENS2, ...PIRATES2, ...DRAGONS2, ...DEFIS, ...STORY_CARDS];
+export const ALL_CARDS: Card[] = [
+    ...PIOCHE_HUMAINS,
+    ...PIOCHE_ORCS,
+    ...PIOCHE_SQUELETTES,
+    ...PIOCHE_ELFES,
+    ...PIOCHE_NAINS,
+    ...PIOCHE_DEMONS,
+    ...PIOCHE_FEES,
+    ...PIOCHE_SAURIENS,
+    ...PIOCHE_PIRATES,
+    ...PIOCHE_DRAGONS,
+    ...HUMAINS,
+    ...HUMAINS2,
+    ...ORCS,
+    ...ORCS2,
+    ...SQUELETTES,
+    ...SQUELETTES2,
+    ...ELFES,
+    ...ELFES2,
+    ...NAINS,
+    ...NAINS2,
+    ...DEMONS,
+    ...DEMONS2,
+    ...HUMAINS3,
+    ...ORCS3,
+    ...SQUELETTES3,
+    ...ELFES3,
+    ...NAINS3,
+    ...DEMONS3,
+    ...HUMAINS4,
+    ...ORCS4,
+    ...SQUELETTES4,
+    ...ELFES4,
+    ...NAINS4,
+    ...DEMONS4,
+    ...GUARDS,
+    ...LEGENDES,
+    ...FEES,
+    ...SAURIENS,
+    ...PIRATES,
+    ...DRAGONS,
+    ...HUMAINS5,
+    ...ORCS5,
+    ...SQUELETTES5,
+    ...ELFES5,
+    ...NAINS5,
+    ...DEMONS5,
+    ...FEES2,
+    ...SAURIENS2,
+    ...PIRATES2,
+    ...DRAGONS2,
+    ...DEFIS,
+    ...STORY_CARDS,
+];
 for (const s of [BASIC_FEES, BASIC_SAURIENS, BASIC_PIRATES, BASIC_DRAGONS]) for (const id of s) BASIC.add(id);
-for (const c of ALL_CARDS) { c.rarity = rarityOf(c.id); c.basic = BASIC.has(c.id); }
-applyCycle(ALL_CARDS);   // bonus et malus de Jour / Nuit carte par carte (src/cards/cycle.ts)
+for (const c of ALL_CARDS) {
+    c.rarity = rarityOf(c.id);
+    c.basic = BASIC.has(c.id);
+}
+applyCycle(ALL_CARDS); // bonus et malus de Jour / Nuit carte par carte (src/cards/cycle.ts)
 
 export const CARD_BY_ID: Record<string, Card> = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
 
 /** Cartes jouables en deck, par faction (hors cartes invoquées). */
 export const CARDS_OF: Record<Faction, Card[]> = {
-  humains: [...PIOCHE_HUMAINS, ...[...HUMAINS, ...HUMAINS2, ...HUMAINS3, ...HUMAINS4, ...HUMAINS5, ...LEGENDES.filter((c) => c.faction === 'humains')], ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'humains')].filter((c) => c.collectible),
-  orcs: [...PIOCHE_ORCS, ...[...ORCS, ...ORCS2, ...ORCS3, ...ORCS4, ...ORCS5, ...LEGENDES.filter((c) => c.faction === 'orcs')], ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'orcs')].filter((c) => c.collectible),
-  squelettes: [...PIOCHE_SQUELETTES, ...[...SQUELETTES, ...SQUELETTES2, ...SQUELETTES3, ...SQUELETTES4, ...SQUELETTES5, ...LEGENDES.filter((c) => c.faction === 'squelettes')], ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'squelettes')].filter((c) => c.collectible),
-  elfes: [...PIOCHE_ELFES, ...[...ELFES, ...ELFES2, ...ELFES3, ...ELFES4, ...ELFES5, ...LEGENDES.filter((c) => c.faction === 'elfes')], ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'elfes')].filter((c) => c.collectible),
-  nains: [...PIOCHE_NAINS, ...[...NAINS, ...NAINS2, ...NAINS3, ...NAINS4, ...NAINS5, ...LEGENDES.filter((c) => c.faction === 'nains')], ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'nains')].filter((c) => c.collectible),
-  demons: [...PIOCHE_DEMONS, ...[...DEMONS, ...DEMONS2, ...DEMONS3, ...DEMONS4, ...DEMONS5, ...LEGENDES.filter((c) => c.faction === 'demons')], ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'demons')].filter((c) => c.collectible),
-  fees: [...PIOCHE_FEES, ...FEES, ...FEES2, ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'fees')].filter((c) => c.collectible),
-  sauriens: [...PIOCHE_SAURIENS, ...SAURIENS, ...SAURIENS2, ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'sauriens')].filter((c) => c.collectible),
-  pirates: [...PIOCHE_PIRATES, ...PIRATES, ...PIRATES2, ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'pirates')].filter((c) => c.collectible),
-  dragons: [...PIOCHE_DRAGONS, ...DRAGONS, ...DRAGONS2, ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'dragons')].filter((c) => c.collectible),
+    humains: [
+        ...PIOCHE_HUMAINS,
+        ...[
+            ...HUMAINS,
+            ...HUMAINS2,
+            ...HUMAINS3,
+            ...HUMAINS4,
+            ...HUMAINS5,
+            ...LEGENDES.filter((c) => c.faction === 'humains'),
+        ],
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'humains'),
+    ].filter((c) => c.collectible),
+    orcs: [
+        ...PIOCHE_ORCS,
+        ...[...ORCS, ...ORCS2, ...ORCS3, ...ORCS4, ...ORCS5, ...LEGENDES.filter((c) => c.faction === 'orcs')],
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'orcs'),
+    ].filter((c) => c.collectible),
+    squelettes: [
+        ...PIOCHE_SQUELETTES,
+        ...[
+            ...SQUELETTES,
+            ...SQUELETTES2,
+            ...SQUELETTES3,
+            ...SQUELETTES4,
+            ...SQUELETTES5,
+            ...LEGENDES.filter((c) => c.faction === 'squelettes'),
+        ],
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'squelettes'),
+    ].filter((c) => c.collectible),
+    elfes: [
+        ...PIOCHE_ELFES,
+        ...[...ELFES, ...ELFES2, ...ELFES3, ...ELFES4, ...ELFES5, ...LEGENDES.filter((c) => c.faction === 'elfes')],
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'elfes'),
+    ].filter((c) => c.collectible),
+    nains: [
+        ...PIOCHE_NAINS,
+        ...[...NAINS, ...NAINS2, ...NAINS3, ...NAINS4, ...NAINS5, ...LEGENDES.filter((c) => c.faction === 'nains')],
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'nains'),
+    ].filter((c) => c.collectible),
+    demons: [
+        ...PIOCHE_DEMONS,
+        ...[
+            ...DEMONS,
+            ...DEMONS2,
+            ...DEMONS3,
+            ...DEMONS4,
+            ...DEMONS5,
+            ...LEGENDES.filter((c) => c.faction === 'demons'),
+        ],
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'demons'),
+    ].filter((c) => c.collectible),
+    fees: [...PIOCHE_FEES, ...FEES, ...FEES2, ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'fees')].filter(
+        (c) => c.collectible,
+    ),
+    sauriens: [
+        ...PIOCHE_SAURIENS,
+        ...SAURIENS,
+        ...SAURIENS2,
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'sauriens'),
+    ].filter((c) => c.collectible),
+    pirates: [
+        ...PIOCHE_PIRATES,
+        ...PIRATES,
+        ...PIRATES2,
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'pirates'),
+    ].filter((c) => c.collectible),
+    dragons: [
+        ...PIOCHE_DRAGONS,
+        ...DRAGONS,
+        ...DRAGONS2,
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'dragons'),
+    ].filter((c) => c.collectible),
 };

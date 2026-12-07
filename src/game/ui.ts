@@ -14,14 +14,17 @@ export const LAND = vw / vh > 1.15;
  *  demande seulement. Ne dépend pas de l'orientation : une tablette couchée a la mémoire graphique d'une tablette. */
 export const LIGHT = !LAND || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 /** Surface de jeu. Portrait : 1080 de large, hauteur selon l'écran. Paysage : 1080 de haut, largeur selon l'écran. */
-export const W = LAND ? Math.round(Math.min(2560, Math.max(1920, (1080 * vw) / vh)))
-  : Math.round(Math.min(1560, Math.max(1080, (1920 * vw) / vh)));   // tablette en portrait : plus large, sans bandes
+export const W = LAND
+    ? Math.round(Math.min(2560, Math.max(1920, (1080 * vw) / vh)))
+    : Math.round(Math.min(1560, Math.max(1080, (1920 * vw) / vh))); // tablette en portrait : plus large, sans bandes
 export const H = LAND ? 1080 : Math.round(Math.min(2400, Math.max(1920, (1080 * vh) / vw)));
 /** Décalages pour centrer une mise en page conçue en 1080×1920 (portrait) ou 1920×1080 (paysage). */
 /** Netteté : rendu à la vraie résolution de l'écran (taille affichée × densité de pixels), entre 1 et 2 fois la
  *  surface logique W × H. Les scènes travaillent toujours en coordonnées logiques (caméra zoomée, voir main.ts). */
-export const RES = typeof window === 'undefined' ? 1
-  : Math.max(1, Math.min(2, Math.round(Math.min(vw / W, vh / H) * (window.devicePixelRatio || 1) * 4) / 4));
+export const RES =
+    typeof window === 'undefined'
+        ? 1
+        : Math.max(1, Math.min(2, Math.round(Math.min(vw / W, vh / H) * (window.devicePixelRatio || 1) * 4) / 4));
 export const OY = LAND ? 0 : Math.round((H - 1920) / 2);
 export const OX = LAND ? Math.round((W - 1920) / 2) : Math.round((W - 1080) / 2);
 /** Polices (art/fonts, Google Fonts) : Lilita One pour titres, noms, chiffres et boutons ; Nunito pour les textes longs. */
@@ -35,42 +38,75 @@ export type Scene = Phaser.Scene;
 type Txt = Phaser.GameObjects.Text;
 
 /** Style de texte avec contour sombre (lisible sur les décors). */
-export function style(size: number, color = '#f3ead8', extra: Phaser.Types.GameObjects.Text.TextStyle = {}): Phaser.Types.GameObjects.Text.TextStyle {
-  return { fontFamily: FONT, fontSize: `${size}px`, color, stroke: '#0b0d14', strokeThickness: Math.max(2, Math.round(size * 0.14)), ...extra };
+export function style(
+    size: number,
+    color = '#f3ead8',
+    extra: Phaser.Types.GameObjects.Text.TextStyle = {},
+): Phaser.Types.GameObjects.Text.TextStyle {
+    return {
+        fontFamily: FONT,
+        fontSize: `${size}px`,
+        color,
+        stroke: '#0b0d14',
+        strokeThickness: Math.max(2, Math.round(size * 0.14)),
+        ...extra,
+    };
 }
 
-export const text = (s: Scene, x: number, y: number, str: string, size: number, color?: string, extra?: Phaser.Types.GameObjects.Text.TextStyle) =>
-  s.add.text(x, y, str, style(size, color, extra)).setOrigin(0.5);
+export const text = (
+    s: Scene,
+    x: number,
+    y: number,
+    str: string,
+    size: number,
+    color?: string,
+    extra?: Phaser.Types.GameObjects.Text.TextStyle,
+) => s.add.text(x, y, str, style(size, color, extra)).setOrigin(0.5);
 
 /** Réduit la police jusqu'à ce que le texte tienne dans la boîte. */
 /** Comme fit(), mais sur une seule ligne (libellés de boutons : jamais de retour à la ligne qui toucherait le cadre). */
 export function fitLine(t: Txt, maxW: number, start: number, min = 8) {
-  let size = start;
-  t.setWordWrapWidth(null as unknown as number);
-  t.setFontSize(size);
-  while (t.width > maxW && size > min) { size -= 1; t.setFontSize(size); }
-  return t;
+    let size = start;
+    t.setWordWrapWidth(null as unknown as number);
+    t.setFontSize(size);
+    while (t.width > maxW && size > min) {
+        size -= 1;
+        t.setFontSize(size);
+    }
+    return t;
 }
 
 export function fit(t: Txt, maxW: number, maxH: number, start: number, min = 8) {
-  let size = start;
-  t.setWordWrapWidth(maxW, true);
-  t.setFontSize(size);
-  while ((t.height > maxH || t.width > maxW) && size > min) { size -= 1; t.setFontSize(size); }
-  return t;
+    let size = start;
+    t.setWordWrapWidth(maxW, true);
+    t.setFontSize(size);
+    while ((t.height > maxH || t.width > maxW) && size > min) {
+        size -= 1;
+        t.setFontSize(size);
+    }
+    return t;
 }
 
 export function tween(s: Scene, cfg: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
-  return new Promise((resolve) => {
-    if (reducedMotion) cfg = { ...cfg, duration: 1, delay: 0 };
-    s.tweens.add({ ...cfg, onComplete: (...a: unknown[]) => { (cfg.onComplete as ((...x: unknown[]) => void) | undefined)?.(...a); resolve(); } });
-  });
+    return new Promise((resolve) => {
+        if (reducedMotion) cfg = { ...cfg, duration: 1, delay: 0 };
+        s.tweens.add({
+            ...cfg,
+            onComplete: (...a: unknown[]) => {
+                (cfg.onComplete as ((...x: unknown[]) => void) | undefined)?.(...a);
+                resolve();
+            },
+        });
+    });
 }
 
 export const wait = (s: Scene, d: number) => new Promise<void>((r) => s.time.delayedCall(ms(d), r));
 
 /** Taille d'origine d'une texture (pour les tranches des NineSlice). */
-const texSize = (s: Scene, key: string) => { const img = s.textures.get(key).getSourceImage() as { width: number; height: number }; return { w: img.width, h: img.height }; };
+const texSize = (s: Scene, key: string) => {
+    const img = s.textures.get(key).getSourceImage() as { width: number; height: number };
+    return { w: img.width, h: img.height };
+};
 
 /** Panneau bois/fer étirable. `edge` : part du bord gardée intacte (fraction de la texture). */
 /** Panneau de bois ferré à la taille voulue sans rien étirer : les 4 coins (ferrures) gardent leur taille, les bords de
@@ -79,265 +115,489 @@ const texSize = (s: Scene, key: string) => { const img = s.textures.get(key).get
 /** Panneau de bois. Le cadre est posé juste au-dessus du fond mais SOUS le contenu : une carte, une pastille ou un
  *  bouton qui chevauche le bord reste entièrement visible (les infos d'interface ne sont jamais cachées). `under = false` :
  *  cadre PAR-DESSUS le contenu, seulement pour une liste qui défile et doit passer sous le bois. */
-export function panel(s: Scene, x: number, y: number, w: number, h: number, key = 'panneau', edge = 0.28, under = true) {
-  // fond : centre uni de `key` ; cadre : `<key>_cadre` (même image, centre évidé), sinon `key` lui-même
-  const fk = s.textures.exists(`${key}_cadre`) ? `${key}_cadre` : key;
-  const tex = s.textures.get(fk), t = texSize(s, fk), tb = texSize(s, key);
-  const ex = Math.round(t.w * edge), ey = Math.round(t.h * edge);
-  const k = Math.min(1, w / (2 * ex + 2), h / (2 * ey + 2));   // très petit panneau : coins réduits
-  const cx = ex * k, cy = ey * k, mw = w - 2 * cx, mh = h - 2 * cy;
-  const fr = (n: string, fx: number, fy: number, fw: number, fh: number) => {
-    const id = `${fk}#p${n}`;
-    if (!tex.has(id)) tex.add(id, 0, fx, fy, fw, fh);
-    return id;
-  };
-  const W0 = t.w, H0 = t.h, iw = W0 - 2 * ex, ih = H0 - 2 * ey;
-  // fond (uni : peut s'étirer), jusque sous le milieu des bords
-  const c = s.add.container(x, y), bx = Math.round(tb.w * edge), by = Math.round(tb.h * edge);
-  const btex = s.textures.get(key), bid = `${key}#pfond`;
-  if (!btex.has(bid)) btex.add(bid, 0, bx, by, tb.w - 2 * bx, tb.h - 2 * by);
-  c.add(s.add.image(0, 0, key, bid).setDisplaySize(w - cx, h - cy));
-  // cadre : posé PAR-DESSUS le contenu du panneau (ce qui déborde passe sous le bois)
-  const f = s.add.container(x, y);
-  const tile = (n: string, fx: number, fy: number, fw: number, fh: number, px: number, py: number, dw: number, dh: number) =>
-    f.add(s.add.tileSprite(px, py, dw / k, dh / k, fk, fr(n, fx, fy, fw, fh)).setScale(k));
-  tile('t', ex, 0, iw, ey, 0, -h / 2 + cy / 2, mw, cy);
-  tile('b', ex, H0 - ey, iw, ey, 0, h / 2 - cy / 2, mw, cy);
-  tile('l', 0, ey, ex, ih, -w / 2 + cx / 2, 0, cx, mh);
-  tile('r', W0 - ex, ey, ex, ih, w / 2 - cx / 2, 0, cx, mh);
-  for (const [n, fx, fy, sx, sy] of [['tl', 0, 0, -1, -1], ['tr', W0 - ex, 0, 1, -1], ['bl', 0, H0 - ey, -1, 1], ['br', W0 - ex, H0 - ey, 1, 1]] as const)
-    f.add(s.add.image(sx * (w / 2 - cx / 2), sy * (h / 2 - cy / 2), fk, fr(n, fx, fy, ex, ey)).setDisplaySize(cx, cy));
-  c.setSize(w, h);
-  // le cadre suit le fond à chaque image (position, échelle, transparence, visibilité, tweens compris) ; dans un conteneur,
-  // il passe en dernier (dessus) ; sinon il prend une profondeur au-dessus du contenu (fond + 9)
-  const sync = () => {
-    if (!c.active) return;
-    const p = c.parentContainer;
-    if (p) {
-      if (f.parentContainer !== p) p.add(f);
-      if (under) { if (p.getIndex(f) !== p.getIndex(c) + 1) { p.remove(f); p.addAt(f, p.getIndex(c) + 1); } }
-      else if (p.getIndex(f) !== p.length - 1) p.bringToTop(f);
-    } else f.setDepth(c.depth + (under ? 0.01 : 9));
-    f.setPosition(c.x, c.y).setScale(c.scaleX, c.scaleY).setAngle(c.angle).setAlpha(c.alpha).setVisible(c.visible);
-  };
-  sync();
-  s.events.on('postupdate', sync);
-  c.once('destroy', () => { s.events.off('postupdate', sync); f.destroy(); });
-  return c;
+export function panel(
+    s: Scene,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    key = 'panneau',
+    edge = 0.28,
+    under = true,
+) {
+    // fond : centre uni de `key` ; cadre : `<key>_cadre` (même image, centre évidé), sinon `key` lui-même
+    const fk = s.textures.exists(`${key}_cadre`) ? `${key}_cadre` : key;
+    const tex = s.textures.get(fk),
+        t = texSize(s, fk),
+        tb = texSize(s, key);
+    const ex = Math.round(t.w * edge),
+        ey = Math.round(t.h * edge);
+    const k = Math.min(1, w / (2 * ex + 2), h / (2 * ey + 2)); // très petit panneau : coins réduits
+    const cx = ex * k,
+        cy = ey * k,
+        mw = w - 2 * cx,
+        mh = h - 2 * cy;
+    const fr = (n: string, fx: number, fy: number, fw: number, fh: number) => {
+        const id = `${fk}#p${n}`;
+        if (!tex.has(id)) tex.add(id, 0, fx, fy, fw, fh);
+        return id;
+    };
+    const W0 = t.w,
+        H0 = t.h,
+        iw = W0 - 2 * ex,
+        ih = H0 - 2 * ey;
+    // fond (uni : peut s'étirer), jusque sous le milieu des bords
+    const c = s.add.container(x, y),
+        bx = Math.round(tb.w * edge),
+        by = Math.round(tb.h * edge);
+    const btex = s.textures.get(key),
+        bid = `${key}#pfond`;
+    if (!btex.has(bid)) btex.add(bid, 0, bx, by, tb.w - 2 * bx, tb.h - 2 * by);
+    c.add(s.add.image(0, 0, key, bid).setDisplaySize(w - cx, h - cy));
+    // cadre : posé PAR-DESSUS le contenu du panneau (ce qui déborde passe sous le bois)
+    const f = s.add.container(x, y);
+    const tile = (
+        n: string,
+        fx: number,
+        fy: number,
+        fw: number,
+        fh: number,
+        px: number,
+        py: number,
+        dw: number,
+        dh: number,
+    ) => f.add(s.add.tileSprite(px, py, dw / k, dh / k, fk, fr(n, fx, fy, fw, fh)).setScale(k));
+    tile('t', ex, 0, iw, ey, 0, -h / 2 + cy / 2, mw, cy);
+    tile('b', ex, H0 - ey, iw, ey, 0, h / 2 - cy / 2, mw, cy);
+    tile('l', 0, ey, ex, ih, -w / 2 + cx / 2, 0, cx, mh);
+    tile('r', W0 - ex, ey, ex, ih, w / 2 - cx / 2, 0, cx, mh);
+    for (const [n, fx, fy, sx, sy] of [
+        ['tl', 0, 0, -1, -1],
+        ['tr', W0 - ex, 0, 1, -1],
+        ['bl', 0, H0 - ey, -1, 1],
+        ['br', W0 - ex, H0 - ey, 1, 1],
+    ] as const)
+        f.add(
+            s.add.image(sx * (w / 2 - cx / 2), sy * (h / 2 - cy / 2), fk, fr(n, fx, fy, ex, ey)).setDisplaySize(cx, cy),
+        );
+    c.setSize(w, h);
+    // le cadre suit le fond à chaque image (position, échelle, transparence, visibilité, tweens compris) ; dans un conteneur,
+    // il passe en dernier (dessus) ; sinon il prend une profondeur au-dessus du contenu (fond + 9)
+    const sync = () => {
+        if (!c.active) return;
+        const p = c.parentContainer;
+        if (p) {
+            if (f.parentContainer !== p) p.add(f);
+            if (under) {
+                if (p.getIndex(f) !== p.getIndex(c) + 1) {
+                    p.remove(f);
+                    p.addAt(f, p.getIndex(c) + 1);
+                }
+            } else if (p.getIndex(f) !== p.length - 1) p.bringToTop(f);
+        } else f.setDepth(c.depth + (under ? 0.01 : 9));
+        f.setPosition(c.x, c.y).setScale(c.scaleX, c.scaleY).setAngle(c.angle).setAlpha(c.alpha).setVisible(c.visible);
+    };
+    sync();
+    s.events.on('postupdate', sync);
+    c.once('destroy', () => {
+        s.events.off('postupdate', sync);
+        f.destroy();
+    });
+    return c;
 }
 
 /** Tapis de jeu (néoprène cousu, paysage imprimé aux deux bouts) de w × h, composé une fois en une seule image :
  *  le milieu (bande centrale du tapis, couture comprise) s'étire sur toute la largeur, puis chaque bout est posé à
  *  ses proportions (hauteur = h, au plus 30 % de la largeur), en transparence (40 %), et se fond dans le milieu par un long dégradé. */
 export function mat(s: Scene, x: number, y: number, w: number, h: number, key = 'tapis') {
-  const W2 = Math.round(w), H2 = Math.round(h), id = `${key}@${W2}x${H2}`, M = 30;   // M : marge de l'ombre portée
-  if (!s.textures.exists(id)) {
-    const src = s.textures.get(key).getSourceImage() as HTMLImageElement, TW = src.width, TH = src.height, k = H2 / TH;
-    const ct = s.textures.createCanvas(id, W2 + 2 * M, H2 + 2 * M)!, g = ct.context;
-    // ombre portée douce sous le tapis (il est posé sur le décor)
-    g.save(); g.shadowColor = 'rgba(0,0,0,0.75)'; g.shadowBlur = 24; g.shadowOffsetY = 8; g.fillStyle = '#000';
-    g.beginPath(); g.roundRect(M + 2, M + 2, W2 - 4, H2 - 4, H2 * 0.09); g.fill(); g.restore();
-    g.translate(M, M);
-    // fond neutre + couture haut / bas, rogné aux coins arrondis du tapis
-    g.save(); g.beginPath(); g.roundRect(1, 1, W2 - 2, H2 - 2, H2 * 0.09); g.clip();
-    g.drawImage(src, TW * 0.47, 0, TW * 0.06, TH, 0, 0, W2, H2);
-    g.restore();
-    const side = Math.min(TW * 0.32 * k, W2 * 0.3), sw = side / k;   // largeur affichée / prise dans l'image
-    for (const right of [false, true]) {
-      const o = document.createElement('canvas'); o.width = Math.ceil(side); o.height = H2;
-      const og = o.getContext('2d')!;
-      og.drawImage(src, right ? TW - sw : 0, 0, sw, TH, 0, 0, side, H2);
-      // fondu vers l'intérieur sur 75 % du bout
-      const grad = og.createLinearGradient(right ? side : 0, 0, right ? 0 : side, 0);
-      grad.addColorStop(0, 'rgba(0,0,0,1)'); grad.addColorStop(0.25, 'rgba(0,0,0,1)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
-      og.globalCompositeOperation = 'destination-in'; og.fillStyle = grad; og.fillRect(0, 0, side, H2);
-      g.globalAlpha = 0.4; g.drawImage(o, right ? W2 - side : 0, 0); g.globalAlpha = 1;   // décor discret : il ne vole pas la vedette aux cartes
+    const W2 = Math.round(w),
+        H2 = Math.round(h),
+        id = `${key}@${W2}x${H2}`,
+        M = 30; // M : marge de l'ombre portée
+    if (!s.textures.exists(id)) {
+        const src = s.textures.get(key).getSourceImage() as HTMLImageElement,
+            TW = src.width,
+            TH = src.height,
+            k = H2 / TH;
+        const ct = s.textures.createCanvas(id, W2 + 2 * M, H2 + 2 * M)!,
+            g = ct.context;
+        // ombre portée douce sous le tapis (il est posé sur le décor)
+        g.save();
+        g.shadowColor = 'rgba(0,0,0,0.75)';
+        g.shadowBlur = 24;
+        g.shadowOffsetY = 8;
+        g.fillStyle = '#000';
+        g.beginPath();
+        g.roundRect(M + 2, M + 2, W2 - 4, H2 - 4, H2 * 0.09);
+        g.fill();
+        g.restore();
+        g.translate(M, M);
+        // fond neutre + couture haut / bas, rogné aux coins arrondis du tapis
+        g.save();
+        g.beginPath();
+        g.roundRect(1, 1, W2 - 2, H2 - 2, H2 * 0.09);
+        g.clip();
+        g.drawImage(src, TW * 0.47, 0, TW * 0.06, TH, 0, 0, W2, H2);
+        g.restore();
+        const side = Math.min(TW * 0.32 * k, W2 * 0.3),
+            sw = side / k; // largeur affichée / prise dans l'image
+        for (const right of [false, true]) {
+            const o = document.createElement('canvas');
+            o.width = Math.ceil(side);
+            o.height = H2;
+            const og = o.getContext('2d')!;
+            og.drawImage(src, right ? TW - sw : 0, 0, sw, TH, 0, 0, side, H2);
+            // fondu vers l'intérieur sur 75 % du bout
+            const grad = og.createLinearGradient(right ? side : 0, 0, right ? 0 : side, 0);
+            grad.addColorStop(0, 'rgba(0,0,0,1)');
+            grad.addColorStop(0.25, 'rgba(0,0,0,1)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            og.globalCompositeOperation = 'destination-in';
+            og.fillStyle = grad;
+            og.fillRect(0, 0, side, H2);
+            g.globalAlpha = 0.4;
+            g.drawImage(o, right ? W2 - side : 0, 0);
+            g.globalAlpha = 1; // décor discret : il ne vole pas la vedette aux cartes
+        }
+        // liseré sombre du bord (pas de bande d'image opaque : elle laissait un filet clair)
+        g.lineWidth = 3;
+        g.strokeStyle = 'rgba(8,6,12,0.9)';
+        g.beginPath();
+        g.roundRect(1.5, 1.5, W2 - 3, H2 - 3, H2 * 0.09);
+        g.stroke();
+        ct.refresh();
     }
-    // liseré sombre du bord (pas de bande d'image opaque : elle laissait un filet clair)
-    g.lineWidth = 3; g.strokeStyle = 'rgba(8,6,12,0.9)';
-    g.beginPath(); g.roundRect(1.5, 1.5, W2 - 3, H2 - 3, H2 * 0.09); g.stroke();
-    ct.refresh();
-  }
-  return s.add.image(x, y, id);
+    return s.add.image(x, y, id);
 }
 
 /** Ombre portée douce (rectangle arrondi flou) de w × h centrée en (x, y), à poser sous une carte ou un panneau. */
 export function softShadow(s: Scene, x: number, y: number, w: number, h: number, r = 16) {
-  const W2 = Math.round(w), H2 = Math.round(h), id = `ombre@${W2}x${H2}`, M = 40;
-  if (!s.textures.exists(id)) {
-    const ct = s.textures.createCanvas(id, W2 + 2 * M, H2 + 2 * M)!, g = ct.context;
-    g.shadowColor = 'rgba(0,0,0,0.85)'; g.shadowBlur = 30; g.shadowOffsetX = 2000; g.fillStyle = '#000';
-    g.beginPath(); g.roundRect(M - 2000, M, W2, H2, r); g.fill();   // seul le flou est dessiné (la forme est hors champ)
-    ct.refresh();
-  }
-  return s.add.image(x, y, id);
+    const W2 = Math.round(w),
+        H2 = Math.round(h),
+        id = `ombre@${W2}x${H2}`,
+        M = 40;
+    if (!s.textures.exists(id)) {
+        const ct = s.textures.createCanvas(id, W2 + 2 * M, H2 + 2 * M)!,
+            g = ct.context;
+        g.shadowColor = 'rgba(0,0,0,0.85)';
+        g.shadowBlur = 30;
+        g.shadowOffsetX = 2000;
+        g.fillStyle = '#000';
+        g.beginPath();
+        g.roundRect(M - 2000, M, W2, H2, r);
+        g.fill(); // seul le flou est dessiné (la forme est hors champ)
+        ct.refresh();
+    }
+    return s.add.image(x, y, id);
 }
 
-export interface Button extends Phaser.GameObjects.Container { setEnabled(on: boolean): Button; setLabel(l: string): Button }
+export interface Button extends Phaser.GameObjects.Container {
+    setEnabled(on: boolean): Button;
+    setLabel(l: string): Button;
+}
 
 /** Cadre de bois ferré évidé (centre transparent), à poser PAR-DESSUS une image de w × h : son bord de bois recouvre
  *  le bord de l'image (rien ne dépasse). Sans la texture : le panneau plein, derrière l'image. */
 export function frameOver(s: Scene, x: number, y: number, w: number, h: number) {
-  if (!s.textures.exists('cadre_vide')) return panel(s, x, y, w + 44, h + 44).setDepth(-1);
-  // coupe à 28 % (comme panel) : les plaques de métal des coins (~27 % de l'image) restent entières, jamais étirées
-  const t = texSize(s, 'cadre_vide'), e = Math.round(Math.min(t.w, t.h) * 0.28), o = 30;
-  return s.add.nineslice(x, y, 'cadre_vide', undefined, w + 2 * o, h + 2 * o, e, e, e, e);
+    if (!s.textures.exists('cadre_vide')) return panel(s, x, y, w + 44, h + 44).setDepth(-1);
+    // coupe à 28 % (comme panel) : les plaques de métal des coins (~27 % de l'image) restent entières, jamais étirées
+    const t = texSize(s, 'cadre_vide'),
+        e = Math.round(Math.min(t.w, t.h) * 0.28),
+        o = 30;
+    return s.add.nineslice(x, y, 'cadre_vide', undefined, w + 2 * o, h + 2 * o, e, e, e, e);
 }
 
 /** Plaque de bouton forgée, à la largeur voulue sans rien déformer : l'image est mise à la hauteur h, ses deux bouts
  *  (20 % de chaque côté) et son ornement central (pointe ou rivet, 40 à 60 %) gardent leurs proportions ; seules deux
  *  bandes lisses prises dans la partie unie s'allongent entre eux. Bouton trop étroit : l'image entière, aplatie. */
 function forgedBar(s: Scene, key: string, w: number, h: number, add = false): Phaser.GameObjects.Container {
-  const tex = s.textures.get(key), src = tex.getSourceImage() as { width: number; height: number };
-  const TW = src.width, TH = src.height, k = h / TH;
-  const frame = (n: string, a: number, b: number) => {
-    const id = `${key}#${n}`;
-    if (!tex.has(id)) tex.add(id, 0, Math.round(a * TW), 0, Math.round((b - a) * TW), TH);
-    return id;
-  };
-  const cap = 0.2 * TW * k, mid = 0.2 * TW * k, fill = (w - 2 * cap - mid) / 2;
-  const c = s.add.container(0, 0);
-  const put = (id: string, x: number, dw: number) => {
-    const im = s.add.image(x, 0, key, id).setOrigin(0, 0.5).setDisplaySize(dw, h);
-    if (add) im.setBlendMode('ADD');
-    c.add(im);
-  };
-  if (fill < 2) { put(frame('all', 0, 1), -w / 2, w); return c; }
-  const plain = frame('uni', 0.29, 0.37);
-  put(plain, -w / 2 + cap - 1, fill + 2);          // bandes lisses d'abord (un pixel de recouvrement : pas de jour)
-  put(plain, mid / 2 - 1, fill + 2);
-  put(frame('g', 0, 0.2), -w / 2, cap);
-  put(frame('m', 0.4, 0.6), -mid / 2, mid);
-  put(frame('d', 0.8, 1), w / 2 - cap, cap);
-  return c;
+    const tex = s.textures.get(key),
+        src = tex.getSourceImage() as { width: number; height: number };
+    const TW = src.width,
+        TH = src.height,
+        k = h / TH;
+    const frame = (n: string, a: number, b: number) => {
+        const id = `${key}#${n}`;
+        if (!tex.has(id)) tex.add(id, 0, Math.round(a * TW), 0, Math.round((b - a) * TW), TH);
+        return id;
+    };
+    const cap = 0.2 * TW * k,
+        mid = 0.2 * TW * k,
+        fill = (w - 2 * cap - mid) / 2;
+    const c = s.add.container(0, 0);
+    const put = (id: string, x: number, dw: number) => {
+        const im = s.add.image(x, 0, key, id).setOrigin(0, 0.5).setDisplaySize(dw, h);
+        if (add) im.setBlendMode('ADD');
+        c.add(im);
+    };
+    if (fill < 2) {
+        put(frame('all', 0, 1), -w / 2, w);
+        return c;
+    }
+    const plain = frame('uni', 0.29, 0.37);
+    put(plain, -w / 2 + cap - 1, fill + 2); // bandes lisses d'abord (un pixel de recouvrement : pas de jour)
+    put(plain, mid / 2 - 1, fill + 2);
+    put(frame('g', 0, 0.2), -w / 2, cap);
+    put(frame('m', 0.4, 0.6), -mid / 2, mid);
+    put(frame('d', 0.8, 1), w / 2 - cap, cap);
+    return c;
 }
 
 /** Bouton forgé (principal en or, secondaire en fer), avec appui animé. */
-export function button(s: Scene, x: number, y: number, w: number, label: string, onClick: () => void, primary = false, h = 112): Button {
-  const key = primary ? 'bouton_principal' : 'bouton_secondaire';
-  // même hauteur de plaque : le corps du bouton d'or n'occupe que 86 % de son image (pointes en haut et en bas), celui
-  // du bouton de fer 99 % ; le fer est donc dessiné un peu moins haut (sinon il paraît plus gros que l'or)
-  const bh = primary ? h : Math.round(h * 0.872);
-  const bg = forgedBar(s, key, w, bh);
-  const fs = Math.round(Math.max(40, h * 0.36));
-  const lbl = text(s, 0, -2, label, fs, primary ? '#3b2604' : '#f3ead8', primary ? { stroke: '#ffe9a0', strokeThickness: 2 } : {});
-  // reflet lumineux (survol) : copie du fond en mode additif, invisible au repos
-  const glow = forgedBar(s, key, w, bh, true).setAlpha(0);
-  const c = s.add.container(x, y, [bg, glow, lbl]) as Button;
-  c.setSize(w, h).setInteractive({ useHandCursor: true });
-  let enabled = true;
-  juice(s, c, glow as unknown as Parameters<typeof juice>[2], () => enabled, () => { onClick(); }, w);
-  c.setEnabled = (on: boolean) => { enabled = on; c.setAlpha(on ? 1 : 0.45); return c; };
-  c.setLabel = (l: string) => { lbl.setText(l); fitLine(lbl, w - 70, fs, 16); return c; };
-  fitLine(lbl, w - 70, fs, 16);   // libellé long (« Défier <pseudo> ») : réduit sur une ligne pour tenir dans le bouton
-  return c;
+export function button(
+    s: Scene,
+    x: number,
+    y: number,
+    w: number,
+    label: string,
+    onClick: () => void,
+    primary = false,
+    h = 112,
+): Button {
+    const key = primary ? 'bouton_principal' : 'bouton_secondaire';
+    // même hauteur de plaque : le corps du bouton d'or n'occupe que 86 % de son image (pointes en haut et en bas), celui
+    // du bouton de fer 99 % ; le fer est donc dessiné un peu moins haut (sinon il paraît plus gros que l'or)
+    const bh = primary ? h : Math.round(h * 0.872);
+    const bg = forgedBar(s, key, w, bh);
+    const fs = Math.round(Math.max(40, h * 0.36));
+    const lbl = text(
+        s,
+        0,
+        -2,
+        label,
+        fs,
+        primary ? '#3b2604' : '#f3ead8',
+        primary ? { stroke: '#ffe9a0', strokeThickness: 2 } : {},
+    );
+    // reflet lumineux (survol) : copie du fond en mode additif, invisible au repos
+    const glow = forgedBar(s, key, w, bh, true).setAlpha(0);
+    const c = s.add.container(x, y, [bg, glow, lbl]) as Button;
+    c.setSize(w, h).setInteractive({ useHandCursor: true });
+    let enabled = true;
+    juice(
+        s,
+        c,
+        glow as unknown as Parameters<typeof juice>[2],
+        () => enabled,
+        () => {
+            onClick();
+        },
+        w,
+    );
+    c.setEnabled = (on: boolean) => {
+        enabled = on;
+        c.setAlpha(on ? 1 : 0.45);
+        return c;
+    };
+    c.setLabel = (l: string) => {
+        lbl.setText(l);
+        fitLine(lbl, w - 70, fs, 16);
+        return c;
+    };
+    fitLine(lbl, w - 70, fs, 16); // libellé long (« Défier <pseudo> ») : réduit sur une ligne pour tenir dans le bouton
+    return c;
 }
 
 /** Bouton « ? » : ouvre le lexique des termes du jeu (présent sur tous les écrans). */
 export function helpButton(s: Scene, x: number, y: number) {
-  return roundButton(s, x, y, '?', () => openGlossary());
+    return roundButton(s, x, y, '?', () => openGlossary());
 }
 
 /** Vie des boutons : au survol, il grossit un peu et s'illumine (petit tic sonore) ; à l'appui, il s'enfonce ;
  *  au relâchement, il rebondit avec une gerbe d'étincelles. L'échelle de base est celle du bouton au premier survol. */
-function juice(s: Scene, c: Phaser.GameObjects.Container, glow: Phaser.GameObjects.Components.Alpha & Phaser.GameObjects.GameObject, enabled: () => boolean, onClick: () => void, w: number, round = false) {
-  let base = 0, hover = false, down = false;
-  const b = () => (base ||= c.scaleX || 1);
-  const to = (scale: number, ms: number, ease = 'Sine.out') => s.tweens.add({ targets: c, scaleX: b() * scale, scaleY: b() * scale, duration: ms, ease });
-  c.on('pointerover', () => {
-    if (!enabled() || hover) return;
-    hover = true; b();
-    to(1.05, 120);
-    s.tweens.add({ targets: glow, alpha: round ? 0.35 : 0.32, duration: 120 });
-    sfx('hover');
-  });
-  c.on('pointerout', () => {
-    hover = false; down = false;
-    if (base) to(1, 140);
-    s.tweens.add({ targets: glow, alpha: 0, duration: 160 });
-  });
-  c.on('pointerdown', () => {
-    if (!enabled()) return;
-    down = true; b();
-    to(0.93, 60);
-    sfx('press');
-  });
-  c.on('pointerup', () => {
-    if (!enabled()) return;
-    if (!down && !hover) return;
-    down = false;
-    s.tweens.add({ targets: c, scaleX: b() * (hover ? 1.05 : 1), scaleY: b() * (hover ? 1.05 : 1), duration: 220, ease: 'Back.out' });
-    s.tweens.add({ targets: glow, alpha: { from: 0.6, to: hover ? 0.32 : 0 }, duration: 260 });
-    if (!reducedMotion && s.textures.exists('spark')) sparks(s, c.x + (c.parentContainer?.x ?? 0), c.y + (c.parentContainer?.y ?? 0), 0xffe08a, round ? 10 : 14, Math.max(120, w * 0.6));
-    onClick();
-  });
+function juice(
+    s: Scene,
+    c: Phaser.GameObjects.Container,
+    glow: Phaser.GameObjects.Components.Alpha & Phaser.GameObjects.GameObject,
+    enabled: () => boolean,
+    onClick: () => void,
+    w: number,
+    round = false,
+) {
+    let base = 0,
+        hover = false,
+        down = false;
+    const b = () => (base ||= c.scaleX || 1);
+    const to = (scale: number, ms: number, ease = 'Sine.out') =>
+        s.tweens.add({ targets: c, scaleX: b() * scale, scaleY: b() * scale, duration: ms, ease });
+    c.on('pointerover', () => {
+        if (!enabled() || hover) return;
+        hover = true;
+        b();
+        to(1.05, 120);
+        s.tweens.add({ targets: glow, alpha: round ? 0.35 : 0.32, duration: 120 });
+        sfx('hover');
+    });
+    c.on('pointerout', () => {
+        hover = false;
+        down = false;
+        if (base) to(1, 140);
+        s.tweens.add({ targets: glow, alpha: 0, duration: 160 });
+    });
+    c.on('pointerdown', () => {
+        if (!enabled()) return;
+        down = true;
+        b();
+        to(0.93, 60);
+        sfx('press');
+    });
+    c.on('pointerup', () => {
+        if (!enabled()) return;
+        if (!down && !hover) return;
+        down = false;
+        s.tweens.add({
+            targets: c,
+            scaleX: b() * (hover ? 1.05 : 1),
+            scaleY: b() * (hover ? 1.05 : 1),
+            duration: 220,
+            ease: 'Back.out',
+        });
+        s.tweens.add({ targets: glow, alpha: { from: 0.6, to: hover ? 0.32 : 0 }, duration: 260 });
+        if (!reducedMotion && s.textures.exists('spark'))
+            sparks(
+                s,
+                c.x + (c.parentContainer?.x ?? 0),
+                c.y + (c.parentContainer?.y ?? 0),
+                0xffe08a,
+                round ? 10 : 14,
+                Math.max(120, w * 0.6),
+            );
+        onClick();
+    });
 }
 
 /** Bouton rond (retour). */
 /** Flèche « retour » centrée dans un bouton rond de diamètre `d` : trait crème cerclé de sombre, comme le texte des boutons. */
 function backArrow(s: Scene, d: number) {
-  const g = s.add.graphics(), L = d * 0.2, H = d * 0.15;
-  const path = (w: number, col: number) => {
-    g.lineStyle(w, col, 1);
-    g.beginPath(); g.moveTo(L, 0); g.lineTo(-L, 0); g.strokePath();
-    g.beginPath(); g.moveTo(-L + H, -H); g.lineTo(-L, 0); g.lineTo(-L + H, H); g.strokePath();
-  };
-  Object.assign(g, { lineCap: 'round', lineJoin: 'round' });   // propriétés lues par le rendu, absentes des types de Phaser
-  path(d * 0.15, 0x0b0d14); path(d * 0.075, 0xf3ead8);
-  return g;
+    const g = s.add.graphics(),
+        L = d * 0.2,
+        H = d * 0.15;
+    const path = (w: number, col: number) => {
+        g.lineStyle(w, col, 1);
+        g.beginPath();
+        g.moveTo(L, 0);
+        g.lineTo(-L, 0);
+        g.strokePath();
+        g.beginPath();
+        g.moveTo(-L + H, -H);
+        g.lineTo(-L, 0);
+        g.lineTo(-L + H, H);
+        g.strokePath();
+    };
+    Object.assign(g, { lineCap: 'round', lineJoin: 'round' }); // propriétés lues par le rendu, absentes des types de Phaser
+    path(d * 0.15, 0x0b0d14);
+    path(d * 0.075, 0xf3ead8);
+    return g;
 }
 
 function arrowIcon(s: Scene, d: number) {
-  const im = s.add.image(0, 0, 'i_retour_a');
-  return im.setScale((d * 0.62) / im.width);
+    const im = s.add.image(0, 0, 'i_retour_a');
+    return im.setScale((d * 0.62) / im.width);
 }
 
 export function roundButton(s: Scene, x: number, y: number, label: string, onClick: () => void, d = 118) {
-  const bg = s.add.image(0, 0, 'bouton_rond').setDisplaySize(d, d);
-  const glow = s.add.image(0, 0, 'bouton_rond').setDisplaySize(d, d).setBlendMode('ADD').setAlpha(0);
-  // flèche retour dessinée (pas le caractère « ← » : sur téléphone il vient d'une police de secours, décalé du centre)
-  // flèche retour : icône dessinée (argent et or) ; à défaut, flèche tracée
-  const face = label === '←' ? (s.textures.exists('i_retour_a') ? arrowIcon(s, d) : backArrow(s, d)) : text(s, 0, -3, label, 56);
-  const c = s.add.container(x, y, [bg, glow, face]);
-  c.setSize(d, d).setInteractive({ useHandCursor: true });
-  juice(s, c, glow, () => true, () => { onClick(); }, d, true);
-  return c;
+    const bg = s.add.image(0, 0, 'bouton_rond').setDisplaySize(d, d);
+    const glow = s.add.image(0, 0, 'bouton_rond').setDisplaySize(d, d).setBlendMode('ADD').setAlpha(0);
+    // flèche retour dessinée (pas le caractère « ← » : sur téléphone il vient d'une police de secours, décalé du centre)
+    // flèche retour : icône dessinée (argent et or) ; à défaut, flèche tracée
+    const face =
+        label === '←'
+            ? s.textures.exists('i_retour_a')
+                ? arrowIcon(s, d)
+                : backArrow(s, d)
+            : text(s, 0, -3, label, 56);
+    const c = s.add.container(x, y, [bg, glow, face]);
+    c.setSize(d, d).setInteractive({ useHandCursor: true });
+    juice(
+        s,
+        c,
+        glow,
+        () => true,
+        () => {
+            onClick();
+        },
+        d,
+        true,
+    );
+    return c;
 }
 
 /** Bouton de fermeture des fenêtres : rond de fer à croix rouge (art/web/jouer_fermer, le même que les fenêtres HTML),
  *  avec la vie des boutons ronds (survol, appui, rebond). Diamètre `d`. */
 export function closeButton(s: Scene, x: number, y: number, onClick: () => void, d = 88) {
-  if (!s.textures.exists('jouer_fermer')) return roundButton(s, x, y, '✕', onClick, d);
-  const bg = s.add.image(0, 0, 'jouer_fermer').setDisplaySize(d, d);
-  const glow = s.add.image(0, 0, 'jouer_fermer').setDisplaySize(d, d).setBlendMode('ADD').setAlpha(0);
-  const c = s.add.container(x, y, [bg, glow]);
-  c.setSize(d, d).setInteractive({ useHandCursor: true });
-  juice(s, c, glow, () => true, () => { onClick(); }, d, true);
-  return c;
+    if (!s.textures.exists('jouer_fermer')) return roundButton(s, x, y, '✕', onClick, d);
+    const bg = s.add.image(0, 0, 'jouer_fermer').setDisplaySize(d, d);
+    const glow = s.add.image(0, 0, 'jouer_fermer').setDisplaySize(d, d).setBlendMode('ADD').setAlpha(0);
+    const c = s.add.container(x, y, [bg, glow]);
+    c.setSize(d, d).setInteractive({ useHandCursor: true });
+    juice(
+        s,
+        c,
+        glow,
+        () => true,
+        () => {
+            onClick();
+        },
+        d,
+        true,
+    );
+    return c;
 }
 
 /** Options de l'en-tête. Ordinateur : boutons ronds « ? » (lexique) et « ♪ » (son), le son à `x`, l'aide à `x - gap`.
  *  Téléphone : un seul bouton « ☰ » à `x` qui déplie un petit menu (Lexique, Son) ; toucher ailleurs le replie. */
-export function optionsButtons(s: Scene, x: number, y: number, opt: { scale?: number; depth?: number; gap?: number } = {}) {
-  const sc = opt.scale ?? 1, depth = opt.depth ?? 45;
-  if (LAND) {
-    soundButton(s, x, y).setScale(sc).setDepth(depth);
-    helpButton(s, x - (opt.gap ?? 130) * sc, y).setScale(sc).setDepth(depth);
-    // langue : pas en pleine partie (le changement recharge la page ; la place y est prise par le texte du tour)
-    if (s.scene.key !== 'play') langButton(s, x - 2 * (opt.gap ?? 130) * sc, y, sc).setDepth(depth);
-    return;
-  }
-  let m: { close: () => boolean } | null = null;
-  const open = () => {
-    if (m?.close()) { m = null; return; }
-    m = dropMenu(s, x, y, sc, depth, [
-      { icon: '?', label: L('Lexique', 'Glossary'), fn: () => openGlossary() },
-      { icon: SOUND_ICON[soundMode()], label: SOUND_LABEL[soundMode()], fn: () => { cycleSound(); }, dim: soundMode() === 'off' },
-      { flag: LANG, label: `${LANGS.find((l) => l.id === LANG)!.name}  ▸`, fn: () => { m = langMenu(s, x, y, sc, depth, btn); } },
-    ], btn);
-  };
-  const btn = roundButton(s, x, y, '☰', open).setScale(sc).setDepth(depth);
-  s.events.once('shutdown', () => m?.close());
+export function optionsButtons(
+    s: Scene,
+    x: number,
+    y: number,
+    opt: { scale?: number; depth?: number; gap?: number } = {},
+) {
+    const sc = opt.scale ?? 1,
+        depth = opt.depth ?? 45;
+    if (LAND) {
+        soundButton(s, x, y).setScale(sc).setDepth(depth);
+        helpButton(s, x - (opt.gap ?? 130) * sc, y)
+            .setScale(sc)
+            .setDepth(depth);
+        // langue : pas en pleine partie (le changement recharge la page ; la place y est prise par le texte du tour)
+        if (s.scene.key !== 'play') langButton(s, x - 2 * (opt.gap ?? 130) * sc, y, sc).setDepth(depth);
+        return;
+    }
+    let m: { close: () => boolean } | null = null;
+    const open = () => {
+        if (m?.close()) {
+            m = null;
+            return;
+        }
+        m = dropMenu(
+            s,
+            x,
+            y,
+            sc,
+            depth,
+            [
+                { icon: '?', label: L('Lexique', 'Glossary'), fn: () => openGlossary() },
+                {
+                    icon: SOUND_ICON[soundMode()],
+                    label: SOUND_LABEL[soundMode()],
+                    fn: () => {
+                        cycleSound();
+                    },
+                    dim: soundMode() === 'off',
+                },
+                {
+                    flag: LANG,
+                    label: `${LANGS.find((l) => l.id === LANG)!.name}  ▸`,
+                    fn: () => {
+                        m = langMenu(s, x, y, sc, depth, btn);
+                    },
+                },
+            ],
+            btn,
+        );
+    };
+    const btn = roundButton(s, x, y, '☰', open).setScale(sc).setDepth(depth);
+    s.events.once('shutdown', () => m?.close());
 }
 
 type MenuRow = { icon?: string; flag?: Lang; label: string; fn: () => void; dim?: boolean; on?: boolean };
@@ -345,33 +605,67 @@ type MenuRow = { icon?: string; flag?: Lang; label: string; fn: () => void; dim?
 /** Petit menu déroulant sous un bouton rond (en x, y) : une rangée par choix, icône ronde à gauche.
  *  Toucher un choix le referme puis lance son action ; toucher ailleurs le referme. `close()` renvoie true s'il était ouvert.
  *  Dessiné en HTML, au-dessus du canevas : il passe ainsi par-dessus les panneaux HTML (Amis…) au lieu d'être caché dessous. */
-export function dropMenu(s: Scene, x: number, y: number, sc: number, _depth: number, rows: MenuRow[], owner?: Phaser.GameObjects.GameObject) {
-  let menu: HTMLDivElement | null = null;
-  // toucher le bouton qui a ouvert le menu : c'est lui qui le referme (sinon il le rouvrirait aussitôt)
-  const outside = (_p: unknown, over: Phaser.GameObjects.GameObject[]) => { if (!over.some((o) => o === owner)) close(); };
-  // un appui ailleurs dans la page (hors canevas et hors menu) referme aussi le menu
-  const domOutside = (e: Event) => { if (!(e.target instanceof HTMLCanvasElement) && !menu?.contains(e.target as Node)) close(); };
-  let raf = 0;
-  const close = () => {
-    const was = !!menu;
-    cancelAnimationFrame(raf); s.input.off('pointerdown', outside); document.removeEventListener('pointerdown', domOutside, true);
-    window.removeEventListener('resize', place);
-    if (menu) { const m = menu; m.style.opacity = '0'; m.style.pointerEvents = 'none'; setTimeout(() => m.remove(), 160); }
-    menu = null; return was;
-  };
-  const PW = 400, RH = 96;
-  // le menu suit le canevas (taille et position à l'écran) : mesures du jeu × échelle d'affichage
-  const place = () => {
-    if (!menu) return;
-    const r = s.game.canvas.getBoundingClientRect(), k = (r.width / W) * sc;
-    const right = x < W / 2 ? x - 59 * sc + PW * sc : x + 59 * sc;
-    Object.assign(menu.style, { left: `${r.left + (right - PW * sc) * (r.width / W)}px`, top: `${r.top + (y + 70 * sc) * (r.height / H)}px`, width: `${PW}px`, transform: `scale(${k})` });
-  };
-  const img = (key: string) => { try { return s.textures.getBase64(key); } catch { return ''; } };
-  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  menu = document.createElement('div');
-  menu.className = 'drop-menu';
-  menu.innerHTML = `<style>
+export function dropMenu(
+    s: Scene,
+    x: number,
+    y: number,
+    sc: number,
+    _depth: number,
+    rows: MenuRow[],
+    owner?: Phaser.GameObjects.GameObject,
+) {
+    let menu: HTMLDivElement | null = null;
+    // toucher le bouton qui a ouvert le menu : c'est lui qui le referme (sinon il le rouvrirait aussitôt)
+    const outside = (_p: unknown, over: Phaser.GameObjects.GameObject[]) => {
+        if (!over.some((o) => o === owner)) close();
+    };
+    // un appui ailleurs dans la page (hors canevas et hors menu) referme aussi le menu
+    const domOutside = (e: Event) => {
+        if (!(e.target instanceof HTMLCanvasElement) && !menu?.contains(e.target as Node)) close();
+    };
+    let raf = 0;
+    const close = () => {
+        const was = !!menu;
+        cancelAnimationFrame(raf);
+        s.input.off('pointerdown', outside);
+        document.removeEventListener('pointerdown', domOutside, true);
+        window.removeEventListener('resize', place);
+        if (menu) {
+            const m = menu;
+            m.style.opacity = '0';
+            m.style.pointerEvents = 'none';
+            setTimeout(() => m.remove(), 160);
+        }
+        menu = null;
+        return was;
+    };
+    const PW = 400,
+        RH = 96;
+    // le menu suit le canevas (taille et position à l'écran) : mesures du jeu × échelle d'affichage
+    const place = () => {
+        if (!menu) return;
+        const r = s.game.canvas.getBoundingClientRect(),
+            k = (r.width / W) * sc;
+        const right = x < W / 2 ? x - 59 * sc + PW * sc : x + 59 * sc;
+        Object.assign(menu.style, {
+            left: `${r.left + (right - PW * sc) * (r.width / W)}px`,
+            top: `${r.top + (y + 70 * sc) * (r.height / H)}px`,
+            width: `${PW}px`,
+            transform: `scale(${k})`,
+        });
+    };
+    const img = (key: string) => {
+        try {
+            return s.textures.getBase64(key);
+        } catch {
+            return '';
+        }
+    };
+    const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    menu = document.createElement('div');
+    menu.className = 'drop-menu';
+    menu.innerHTML =
+        `<style>
 .drop-menu{position:fixed;z-index:60;transform-origin:0 0;box-sizing:border-box;padding:12px 0;background:#161b27;border:5px solid #b98a4a;border-radius:22px;
   box-shadow:6px 10px 0 rgba(0,0,0,.45);font-family:${FONT.replace(/"/g, "'")};opacity:0;margin-top:-16px;transition:opacity .16s,margin-top .16s cubic-bezier(.2,.8,.3,1)}
 .drop-menu.on{opacity:1;margin-top:0}
@@ -383,116 +677,202 @@ export function dropMenu(s: Scene, x: number, y: number, sc: number, _depth: num
 .drop-menu .r.dim .ic{opacity:.5}
 .drop-menu .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #000}
 .drop-menu .ck{flex:none;width:50px;font-size:40px;color:#f0c24b}
-</style>` + rows.map((r, i) => `<div class="r${r.on ? ' on' : ''}${r.dim ? ' dim' : ''}" data-i="${i}">
+</style>` +
+        rows
+            .map(
+                (r, i) => `<div class="r${r.on ? ' on' : ''}${r.dim ? ' dim' : ''}" data-i="${i}">
   <span class="ic${r.flag ? ' flag' : ''}" style="background-image:url(${r.flag ? img(flagKey(s, r.flag)) : img('bouton_rond')})">${r.flag ? '' : esc(r.icon ?? '')}</span>
-  <span class="t">${esc(r.label)}</span>${r.on ? '<span class="ck">✓</span>' : ''}</div>`).join('');
-  menu.querySelectorAll<HTMLElement>('.r').forEach((el) => el.addEventListener('click', () => { const r = rows[Number(el.dataset.i)]; sfx('click'); close(); r.fn(); }));
-  document.body.appendChild(menu);
-  place();
-  // libellé trop long : police réduite jusqu'à ce qu'il tienne dans sa rangée
-  menu.querySelectorAll<HTMLElement>('.t').forEach((t) => { let f = 36; while (t.scrollWidth > t.clientWidth && f > 20) t.style.fontSize = `${--f}px`; });
-  requestAnimationFrame(() => menu?.classList.add('on'));
-  window.addEventListener('resize', place);
-  const follow = () => { place(); raf = requestAnimationFrame(follow); };
-  raf = requestAnimationFrame(follow);
-  // toucher en dehors : repli (au prochain appui, pas celui qui vient d'ouvrir)
-  s.time.delayedCall(0, () => { if (menu) { s.input.on('pointerdown', outside); document.addEventListener('pointerdown', domOutside, true); } });
-  s.events.once('shutdown', close);
-  return { close };
+  <span class="t">${esc(r.label)}</span>${r.on ? '<span class="ck">✓</span>' : ''}</div>`,
+            )
+            .join('');
+    menu.querySelectorAll<HTMLElement>('.r').forEach((el) =>
+        el.addEventListener('click', () => {
+            const r = rows[Number(el.dataset.i)];
+            sfx('click');
+            close();
+            r.fn();
+        }),
+    );
+    document.body.appendChild(menu);
+    place();
+    // libellé trop long : police réduite jusqu'à ce qu'il tienne dans sa rangée
+    menu.querySelectorAll<HTMLElement>('.t').forEach((t) => {
+        let f = 36;
+        while (t.scrollWidth > t.clientWidth && f > 20) t.style.fontSize = `${--f}px`;
+    });
+    requestAnimationFrame(() => menu?.classList.add('on'));
+    window.addEventListener('resize', place);
+    const follow = () => {
+        place();
+        raf = requestAnimationFrame(follow);
+    };
+    raf = requestAnimationFrame(follow);
+    // toucher en dehors : repli (au prochain appui, pas celui qui vient d'ouvrir)
+    s.time.delayedCall(0, () => {
+        if (menu) {
+            s.input.on('pointerdown', outside);
+            document.addEventListener('pointerdown', domOutside, true);
+        }
+    });
+    s.events.once('shutdown', close);
+    return { close };
 }
 
 /** Liste des langues avec leur drapeau, la langue actuelle cochée. */
 function langMenu(s: Scene, x: number, y: number, sc: number, depth: number, owner?: Phaser.GameObjects.GameObject) {
-  return dropMenu(s, x, y, sc, depth, LANGS.map((l) => ({ flag: l.id, label: l.name, on: l.id === LANG, fn: () => switchLang(s, l.id) })), owner);
+    return dropMenu(
+        s,
+        x,
+        y,
+        sc,
+        depth,
+        LANGS.map((l) => ({ flag: l.id, label: l.name, on: l.id === LANG, fn: () => switchLang(s, l.id) })),
+        owner,
+    );
 }
 
 /** Change de langue en douceur : l'écran s'assombrit avec un mot dans la nouvelle langue, puis la page se recharge
  *  (les textes sont fixés au chargement). */
 export function switchLang(s: Scene, l: Lang) {
-  if (l === LANG) return;
-  const veil = s.add.rectangle(W / 2, H / 2, W, H, 0x06070c, 1).setDepth(10000).setAlpha(0).setInteractive();
-  const f = s.add.image(W / 2, H / 2 - 60, flagKey(s, l)).setDisplaySize(150, 150).setDepth(10001).setAlpha(0);
-  const t = text(s, W / 2, H / 2 + 70, l === 'fr' ? 'Français…' : 'English…', 52, '#f0c24b').setDepth(10001).setAlpha(0);
-  s.tweens.add({ targets: [veil, f, t], alpha: 1, duration: 260, ease: 'Sine.out', onComplete: () => s.time.delayedCall(120, () => setLang(l)) });
+    if (l === LANG) return;
+    const veil = s.add
+        .rectangle(W / 2, H / 2, W, H, 0x06070c, 1)
+        .setDepth(10000)
+        .setAlpha(0)
+        .setInteractive();
+    const f = s.add
+        .image(W / 2, H / 2 - 60, flagKey(s, l))
+        .setDisplaySize(150, 150)
+        .setDepth(10001)
+        .setAlpha(0);
+    const t = text(s, W / 2, H / 2 + 70, l === 'fr' ? 'Français…' : 'English…', 52, '#f0c24b')
+        .setDepth(10001)
+        .setAlpha(0);
+    s.tweens.add({
+        targets: [veil, f, t],
+        alpha: 1,
+        duration: 260,
+        ease: 'Sine.out',
+        onComplete: () => s.time.delayedCall(120, () => setLang(l)),
+    });
 }
 
 /** Bouton rond de langue (ordinateur) : le drapeau de la langue actuelle ; toucher = liste des langues. */
 export function langButton(s: Scene, x: number, y: number, sc = 1) {
-  let m: { close: () => boolean } | null = null;
-  const b = roundButton(s, x, y, '', () => { if (m?.close()) { m = null; return; } m = langMenu(s, x, y, sc, b.depth, b); });
-  b.setScale(sc);
-  b.addAt(s.add.image(0, -2, flagKey(s, LANG)).setDisplaySize(70, 70), 2);
-  return b;
+    let m: { close: () => boolean } | null = null;
+    const b = roundButton(s, x, y, '', () => {
+        if (m?.close()) {
+            m = null;
+            return;
+        }
+        m = langMenu(s, x, y, sc, b.depth, b);
+    });
+    b.setScale(sc);
+    b.addAt(s.add.image(0, -2, flagKey(s, LANG)).setDisplaySize(70, 70), 2);
+    return b;
 }
 
 /** Réglage du son : icône et libellé (menu téléphone). */
 const SOUND_ICON: Record<SoundMode, string> = { on: '♪', sfx: '♪', off: '✕' };
 const SOUND_LABEL: Record<SoundMode, string> = {
-  on: L('Son : musique et bruitages', 'Sound: music and effects'),
-  sfx: L('Son : bruitages seuls', 'Sound: effects only'),
-  off: L('Son : coupé', 'Sound: off'),
+    on: L('Son : musique et bruitages', 'Sound: music and effects'),
+    sfx: L('Son : bruitages seuls', 'Sound: effects only'),
+    off: L('Son : coupé', 'Sound: off'),
 };
 
 /** Bouton rond du son, 3 réglages à la suite : tout → musique coupée (bruitages gardés) → tout coupé.
  *  Icône : ♪ (tout), ♪ barré de rouge (plus de musique), haut-parleur barré d'une croix rouge (silence). */
 export function soundButton(s: Scene, x: number, y: number) {
-  const b = roundButton(s, x, y, '♪', () => { cycleSound(); draw(); });
-  const note = b.list[2] as Phaser.GameObjects.Text;
-  const g = s.add.graphics();
-  b.add(g);
-  const draw = () => {
-    const m = soundMode();
-    g.clear();
-    note.setVisible(m !== 'off');
-    if (m === 'sfx') g.lineStyle(9, 0x000000, 0.8).lineBetween(-30, 30, 30, -30).lineStyle(6, 0xe8402a, 1).lineBetween(-30, 30, 30, -30);
-    if (m === 'off') {
-      // haut-parleur (blanc cassé, contour sombre) et croix rouge
-      g.fillStyle(0xf3ead8, 1).lineStyle(4, 0x1a120a, 1);
-      g.beginPath(); g.moveTo(-30, -11); g.lineTo(-16, -11); g.lineTo(0, -26); g.lineTo(0, 26); g.lineTo(-16, 11); g.lineTo(-30, 11); g.closePath(); g.fillPath(); g.strokePath();
-      g.lineStyle(6, 0xe8402a, 1).lineBetween(10, -12, 30, 12).lineBetween(10, 12, 30, -12);
-    }
-    b.setAlpha(m === 'off' ? 0.7 : 1);
-  };
-  draw();
-  return b;
+    const b = roundButton(s, x, y, '♪', () => {
+        cycleSound();
+        draw();
+    });
+    const note = b.list[2] as Phaser.GameObjects.Text;
+    const g = s.add.graphics();
+    b.add(g);
+    const draw = () => {
+        const m = soundMode();
+        g.clear();
+        note.setVisible(m !== 'off');
+        if (m === 'sfx')
+            g.lineStyle(9, 0x000000, 0.8)
+                .lineBetween(-30, 30, 30, -30)
+                .lineStyle(6, 0xe8402a, 1)
+                .lineBetween(-30, 30, 30, -30);
+        if (m === 'off') {
+            // haut-parleur (blanc cassé, contour sombre) et croix rouge
+            g.fillStyle(0xf3ead8, 1).lineStyle(4, 0x1a120a, 1);
+            g.beginPath();
+            g.moveTo(-30, -11);
+            g.lineTo(-16, -11);
+            g.lineTo(0, -26);
+            g.lineTo(0, 26);
+            g.lineTo(-16, 11);
+            g.lineTo(-30, 11);
+            g.closePath();
+            g.fillPath();
+            g.strokePath();
+            g.lineStyle(6, 0xe8402a, 1).lineBetween(10, -12, 30, 12).lineBetween(10, 12, 30, -12);
+        }
+        b.setAlpha(m === 'off' ? 0.7 : 1);
+    };
+    draw();
+    return b;
 }
 
 /** Étiquette de cuir avec texte. */
 export function pill(s: Scene, x: number, y: number, label: string, color = '#f6e7cc', size = 32) {
-  const t = texSize(s, 'etiquette');
-  const lbl = text(s, 0, -1, label, size, color);
-  const w = Math.max(150, lbl.width + 70);
-  const bg = s.add.nineslice(0, 0, 'etiquette', undefined, w, size * 2.1, t.w * 0.25, t.w * 0.25, t.h * 0.4, t.h * 0.4);
-  const c = s.add.container(x, y, [bg, lbl]) as Phaser.GameObjects.Container & { set(label: string, color?: string): void };
-  c.set = (l: string, col?: string) => { lbl.setText(l); if (col) lbl.setColor(col); bg.setSize(Math.max(150, lbl.width + 70), size * 2.1); };
-  return c;
+    const t = texSize(s, 'etiquette');
+    const lbl = text(s, 0, -1, label, size, color);
+    const w = Math.max(150, lbl.width + 70);
+    const bg = s.add.nineslice(
+        0,
+        0,
+        'etiquette',
+        undefined,
+        w,
+        size * 2.1,
+        t.w * 0.25,
+        t.w * 0.25,
+        t.h * 0.4,
+        t.h * 0.4,
+    );
+    const c = s.add.container(x, y, [bg, lbl]) as Phaser.GameObjects.Container & {
+        set(label: string, color?: string): void;
+    };
+    c.set = (l: string, col?: string) => {
+        lbl.setText(l);
+        if (col) lbl.setColor(col);
+        bg.setSize(Math.max(150, lbl.width + 70), size * 2.1);
+    };
+    return c;
 }
 
 /** Image plein écran recadrée (comme background-size: cover). */
 export function cover(s: Scene, key: string, depth = -10) {
-  // en paysage, le décor dédié (`<clé>_l`, format 16:9) remplace le décor portrait
-  if (LAND && s.textures.exists(`${key}_l`)) key = `${key}_l`;
-  const img = s.add.image(W / 2, H / 2, key).setDepth(depth);
-  const sc = Math.max(W / img.width, H / img.height);
-  return img.setScale(sc);
+    // en paysage, le décor dédié (`<clé>_l`, format 16:9) remplace le décor portrait
+    if (LAND && s.textures.exists(`${key}_l`)) key = `${key}_l`;
+    const img = s.add.image(W / 2, H / 2, key).setDepth(depth);
+    const sc = Math.max(W / img.width, H / img.height);
+    return img.setScale(sc);
 }
 
 /** Effet visuel (sprite fx_*) : apparaît, grossit, s'efface. */
 /** `sound` : false quand l'appelant joue déjà son propre bruitage (impacts typés, voir projectiles.ts). */
 export function fx(s: Scene, key: string, x: number, y: number, size: number, delay = 0, sound = true) {
-  if (sound && FX_SOUND[key]) sfx(FX_SOUND[key], delay / 1000);
-  if (reducedMotion) return;
-  const img = s.add.image(x, y, key).setDepth(900).setAlpha(0);
-  const base = size / Math.max(img.width, img.height);
-  img.setScale(base * 0.25).setAngle(-10);
-  s.tweens.chain({
-    targets: img,
-    tweens: [
-      { scale: base * 1.08, alpha: 1, angle: 0, duration: 170, delay, ease: 'Back.out' },
-      { scale: base * 1.25, alpha: 0, duration: 520, delay: 120, ease: 'Sine.in' },
-    ],
-    onComplete: () => img.destroy(),
-  });
+    if (sound && FX_SOUND[key]) sfx(FX_SOUND[key], delay / 1000);
+    if (reducedMotion) return;
+    const img = s.add.image(x, y, key).setDepth(900).setAlpha(0);
+    const base = size / Math.max(img.width, img.height);
+    img.setScale(base * 0.25).setAngle(-10);
+    s.tweens.chain({
+        targets: img,
+        tweens: [
+            { scale: base * 1.08, alpha: 1, angle: 0, duration: 170, delay, ease: 'Back.out' },
+            { scale: base * 1.25, alpha: 0, duration: 520, delay: 120, ease: 'Sine.in' },
+        ],
+        onComplete: () => img.destroy(),
+    });
 }
 
 /** Gerbe d'étincelles (particules). */
@@ -500,150 +880,264 @@ export function fx(s: Scene, key: string, x: number, y: number, size: number, de
 // Une fenêtre = une liste d'objets posés à plat sur la scène (voile plein écran, panneau, textes, boutons…).
 // modalIn : le voile apparaît en fondu, le reste jaillit du centre (rebond léger) ; modalOut : tout se replie en
 // fondu, puis est détruit. Un voile = un rectangle aussi large que l'écran.
-type Modal = Phaser.GameObjects.GameObject & { x: number; y: number; scaleX: number; scaleY: number; alpha: number; width?: number; setAlpha?: (a: number) => unknown };
+type Modal = Phaser.GameObjects.GameObject & {
+    x: number;
+    y: number;
+    scaleX: number;
+    scaleY: number;
+    alpha: number;
+    width?: number;
+    setAlpha?: (a: number) => unknown;
+};
 const isVeil = (o: Modal) => o instanceof Phaser.GameObjects.Rectangle && (o.width ?? 0) >= W - 1;
 export function modalIn(s: Scene, objs: Phaser.GameObjects.GameObject[], cx = W / 2, cy = H / 2, delay = 0) {
-  const K = 0.8;
-  for (const g of objs as Modal[]) {
-    if (!g.active || typeof g.x !== 'number') continue;
-    const a = g.alpha ?? 1;
-    if (isVeil(g)) { g.alpha = 0; s.tweens.add({ targets: g, alpha: a, duration: 200, ease: 'Sine.out' }); continue; }
-    const x = g.x, y = g.y, sx = g.scaleX, sy = g.scaleY;
-    g.x = cx + (x - cx) * K; g.y = cy + (y - cy) * K + 30; g.scaleX = sx * K; g.scaleY = sy * K; g.alpha = 0;
-    s.tweens.add({ targets: g, x, y, scaleX: sx, scaleY: sy, duration: 340, delay, ease: 'Back.out' });
-    s.tweens.add({ targets: g, alpha: a, duration: 180, delay, ease: 'Sine.out' });
-  }
+    const K = 0.8;
+    for (const g of objs as Modal[]) {
+        if (!g.active || typeof g.x !== 'number') continue;
+        const a = g.alpha ?? 1;
+        if (isVeil(g)) {
+            g.alpha = 0;
+            s.tweens.add({ targets: g, alpha: a, duration: 200, ease: 'Sine.out' });
+            continue;
+        }
+        const x = g.x,
+            y = g.y,
+            sx = g.scaleX,
+            sy = g.scaleY;
+        g.x = cx + (x - cx) * K;
+        g.y = cy + (y - cy) * K + 30;
+        g.scaleX = sx * K;
+        g.scaleY = sy * K;
+        g.alpha = 0;
+        s.tweens.add({ targets: g, x, y, scaleX: sx, scaleY: sy, duration: 340, delay, ease: 'Back.out' });
+        s.tweens.add({ targets: g, alpha: a, duration: 180, delay, ease: 'Sine.out' });
+    }
 }
 export function modalOut(s: Scene, objs: Phaser.GameObjects.GameObject[], done?: () => void, cx = W / 2, cy = H / 2) {
-  const live = (objs as Modal[]).filter((o) => o.active && !o.getData?.('closing'));
-  if (!live.length) { done?.(); return; }
-  for (const g of live) {
-    g.setData('closing', true);
-    g.disableInteractive?.();
-    s.tweens.killTweensOf(g);
-    if (isVeil(g) || typeof g.x !== 'number') { s.tweens.add({ targets: g, alpha: 0, duration: 200 }); continue; }
-    const K = 0.86;
-    s.tweens.add({ targets: g, x: cx + (g.x - cx) * K, y: cy + (g.y - cy) * K + 20, scaleX: g.scaleX * K, scaleY: g.scaleY * K, alpha: 0, duration: 170, ease: 'Cubic.in' });
-  }
-  s.time.delayedCall(210, () => { live.forEach((o) => o.destroy()); done?.(); });
+    const live = (objs as Modal[]).filter((o) => o.active && !o.getData?.('closing'));
+    if (!live.length) {
+        done?.();
+        return;
+    }
+    for (const g of live) {
+        g.setData('closing', true);
+        g.disableInteractive?.();
+        s.tweens.killTweensOf(g);
+        if (isVeil(g) || typeof g.x !== 'number') {
+            s.tweens.add({ targets: g, alpha: 0, duration: 200 });
+            continue;
+        }
+        const K = 0.86;
+        s.tweens.add({
+            targets: g,
+            x: cx + (g.x - cx) * K,
+            y: cy + (g.y - cy) * K + 20,
+            scaleX: g.scaleX * K,
+            scaleY: g.scaleY * K,
+            alpha: 0,
+            duration: 170,
+            ease: 'Cubic.in',
+        });
+    }
+    s.time.delayedCall(210, () => {
+        live.forEach((o) => o.destroy());
+        done?.();
+    });
 }
 
 export function sparks(s: Scene, x: number, y: number, tint: number, n = 18, speed = 420) {
-  if (reducedMotion) return;
-  const e = s.add.particles(x, y, 'spark', {
-    speed: { min: speed * 0.3, max: speed }, angle: { min: 0, max: 360 }, lifespan: { min: 300, max: 650 },
-    scale: { start: 1.1, end: 0 }, alpha: { start: 1, end: 0 }, tint, blendMode: 'ADD', gravityY: 600, emitting: false,
-  }).setDepth(910);
-  e.explode(n);
-  s.time.delayedCall(800, () => e.destroy());
+    if (reducedMotion) return;
+    const e = s.add
+        .particles(x, y, 'spark', {
+            speed: { min: speed * 0.3, max: speed },
+            angle: { min: 0, max: 360 },
+            lifespan: { min: 300, max: 650 },
+            scale: { start: 1.1, end: 0 },
+            alpha: { start: 1, end: 0 },
+            tint,
+            blendMode: 'ADD',
+            gravityY: 600,
+            emitting: false,
+        })
+        .setDepth(910);
+    e.explode(n);
+    s.time.delayedCall(800, () => e.destroy());
 }
 
 /** Chiffre flottant (dégâts en rouge, soins en vert). */
 export function floatNum(s: Scene, x: number, y: number, value: number) {
-  if (reducedMotion) return;
-  const t = text(s, x, y, (value > 0 ? '+' : '') + value, 64, value > 0 ? '#6be28b' : '#ff6a62').setDepth(950).setScale(0.6);
-  s.tweens.chain({ targets: t, tweens: [{ scale: 1.25, y: y - 20, duration: 150, ease: 'Back.out' }, { y: y - 110, alpha: 0, scale: 1, duration: 750, ease: 'Sine.in' }], onComplete: () => t.destroy() });
+    if (reducedMotion) return;
+    const t = text(s, x, y, (value > 0 ? '+' : '') + value, 64, value > 0 ? '#6be28b' : '#ff6a62')
+        .setDepth(950)
+        .setScale(0.6);
+    s.tweens.chain({
+        targets: t,
+        tweens: [
+            { scale: 1.25, y: y - 20, duration: 150, ease: 'Back.out' },
+            { y: y - 110, alpha: 0, scale: 1, duration: 750, ease: 'Sine.in' },
+        ],
+        onComplete: () => t.destroy(),
+    });
 }
 
 /** Grande bannière violette (changement de tour). */
 export function banner(s: Scene, label: string, icon?: string) {
-  sfx('turn');
-  if (reducedMotion) return;
-  const bw = Math.min(W * (LAND ? 0.5 : 0.72), 640);
-  // bannière qui flotte : le tissu est tendu sur une « corde » de points (Rope) qui ondule, vague qui court le long
-  // de la bannière ; un peu plus claire sur les pentes qui montent, plus sombre dans celles qui descendent
-  const tex = s.textures.get('banniere_tour'), src = tex.getSourceImage() as { width: number; height: number };
-  const N = 48, sc = bw / src.width, bh = src.height * sc;
-  const pts = Array.from({ length: N }, (_, i) => ({ x: -src.width / 2 + (src.width * i) / (N - 1), y: 0 }));
-  const rope = s.add.rope(0, 0, 'banniere_tour', undefined, pts).setScale(sc);
-  const items: Phaser.GameObjects.GameObject[] = [rope];
-  const inner = s.add.container(0, 0);   // texte et icône : suivent le tissu au centre
-  // « Titre · suite » : titre en grand (avec l'icône), la suite en dessous, plus petite.
-  const [head, ...rest] = label.split(' · ');
-  const sub = rest.join(' · ');
-  const ty = sub ? -20 : -4;
-  const t = text(s, icon ? 26 : 0, ty, head, 42, '#ffe9a8');
-  fit(t, bw * 0.58, 56, 42, 22);
-  inner.add(t);
-  if (icon) inner.add(s.add.image(t.x - t.displayWidth / 2 - 30, ty, icon).setDisplaySize(52, 52));
-  if (sub) inner.add(fit(text(s, 0, 24, sub, 28, '#f3ead8'), bw * 0.6, 40, 28, 18));
-  items.push(inner);
-  const c = s.add.container(W / 2, H * 0.42, items).setDepth(980).setAlpha(0).setScale(0.8);
-  const amp = bh * 0.045, K = (Math.PI * 2 * 1.4) / (N - 1);   // hauteur de la vague ; 1,4 vague sur la largeur
-  const cols: number[] = new Array(N).fill(0xffffff);
-  let ph = 0;
-  const stop = () => s.events.off('update', wave);
-  const wave = (_t: number, dt: number) => {
-    if (!rope.active || !rope.points?.length) { stop(); return; }   // bannière détruite (fin d'animation, écran fermé)
-    ph += dt * 0.0055;
-    for (let i = 0; i < N; i++) {
-      const a = ph - i * K, edge = 0.55 + 0.45 * Math.sin((Math.PI * i) / (N - 1));   // les pointes bougent un peu moins
-      rope.points[i].y = (Math.sin(a) * amp * edge) / sc;
-      const l = Math.round(234 + 21 * Math.cos(a));
-      cols[i] = (l << 16) | (l << 8) | l;
-    }
-    rope.setColors(cols); rope.setDirty();
-    inner.y = Math.sin(ph - ((N - 1) / 2) * K) * amp * 0.8;
-  };
-  wave(0, 0);
-  s.events.on('update', wave);
-  c.once('destroy', stop);
-  s.events.once('shutdown', stop);
-  s.tweens.chain({
-    targets: c,
-    tweens: [{ alpha: 1, scale: 1, duration: 220, ease: 'Back.out' }, { alpha: 1, duration: 900 }, { alpha: 0, y: H * 0.42 - 30, duration: 320 }],
-    onComplete: () => c.destroy(),
-  });
+    sfx('turn');
+    if (reducedMotion) return;
+    const bw = Math.min(W * (LAND ? 0.5 : 0.72), 640);
+    // bannière qui flotte : le tissu est tendu sur une « corde » de points (Rope) qui ondule, vague qui court le long
+    // de la bannière ; un peu plus claire sur les pentes qui montent, plus sombre dans celles qui descendent
+    const tex = s.textures.get('banniere_tour'),
+        src = tex.getSourceImage() as { width: number; height: number };
+    const N = 48,
+        sc = bw / src.width,
+        bh = src.height * sc;
+    const pts = Array.from({ length: N }, (_, i) => ({ x: -src.width / 2 + (src.width * i) / (N - 1), y: 0 }));
+    const rope = s.add.rope(0, 0, 'banniere_tour', undefined, pts).setScale(sc);
+    const items: Phaser.GameObjects.GameObject[] = [rope];
+    const inner = s.add.container(0, 0); // texte et icône : suivent le tissu au centre
+    // « Titre · suite » : titre en grand (avec l'icône), la suite en dessous, plus petite.
+    const [head, ...rest] = label.split(' · ');
+    const sub = rest.join(' · ');
+    const ty = sub ? -20 : -4;
+    const t = text(s, icon ? 26 : 0, ty, head, 42, '#ffe9a8');
+    fit(t, bw * 0.58, 56, 42, 22);
+    inner.add(t);
+    if (icon) inner.add(s.add.image(t.x - t.displayWidth / 2 - 30, ty, icon).setDisplaySize(52, 52));
+    if (sub) inner.add(fit(text(s, 0, 24, sub, 28, '#f3ead8'), bw * 0.6, 40, 28, 18));
+    items.push(inner);
+    const c = s.add
+        .container(W / 2, H * 0.42, items)
+        .setDepth(980)
+        .setAlpha(0)
+        .setScale(0.8);
+    const amp = bh * 0.045,
+        K = (Math.PI * 2 * 1.4) / (N - 1); // hauteur de la vague ; 1,4 vague sur la largeur
+    const cols: number[] = new Array(N).fill(0xffffff);
+    let ph = 0;
+    const stop = () => s.events.off('update', wave);
+    const wave = (_t: number, dt: number) => {
+        if (!rope.active || !rope.points?.length) {
+            stop();
+            return;
+        } // bannière détruite (fin d'animation, écran fermé)
+        ph += dt * 0.0055;
+        for (let i = 0; i < N; i++) {
+            const a = ph - i * K,
+                edge = 0.55 + 0.45 * Math.sin((Math.PI * i) / (N - 1)); // les pointes bougent un peu moins
+            rope.points[i].y = (Math.sin(a) * amp * edge) / sc;
+            const l = Math.round(234 + 21 * Math.cos(a));
+            cols[i] = (l << 16) | (l << 8) | l;
+        }
+        rope.setColors(cols);
+        rope.setDirty();
+        inner.y = Math.sin(ph - ((N - 1) / 2) * K) * amp * 0.8;
+    };
+    wave(0, 0);
+    s.events.on('update', wave);
+    c.once('destroy', stop);
+    s.events.once('shutdown', stop);
+    s.tweens.chain({
+        targets: c,
+        tweens: [
+            { alpha: 1, scale: 1, duration: 220, ease: 'Back.out' },
+            { alpha: 1, duration: 900 },
+            { alpha: 0, y: H * 0.42 - 30, duration: 320 },
+        ],
+        onComplete: () => c.destroy(),
+    });
 }
 
 /** Petit tremblement de caméra. */
-export const shake = (s: Scene, strength = 0.004) => { if (!reducedMotion) s.cameras.main.shake(200, strength); };
+export const shake = (s: Scene, strength = 0.004) => {
+    if (!reducedMotion) s.cameras.main.shake(200, strength);
+};
 
 /** Défilement au doigt / à la souris avec inertie (lancer) et molette.
  *  `axis` : 'x' ou 'y' ; `min` : position minimale (≤ 0), la maximale est 0 ; `apply(v)` : place le contenu.
  *  Renvoie `moved()` : vrai si le dernier geste était un glisser (pour ne pas le prendre pour un toucher), et `set(v)`. */
-export function dragScroll(s: Scene, axis: 'x' | 'y', min: number, apply: (v: number) => void, enabled: () => boolean = () => true) {
-  let pos = 0, vel = 0, last: number | null = null, lastT = 0, moved = 0, held = false;
-  const clamp = (v: number) => Math.max(min, Math.min(0, v));
-  const set = (v: number) => { pos = clamp(v); apply(pos); };
-  const coord = (p: Phaser.Input.Pointer) => (axis === 'x' ? p.x : p.y) / RES;
-  const down = (p: Phaser.Input.Pointer) => { if (!enabled()) return; held = true; last = coord(p); lastT = p.time; vel = 0; moved = 0; };
-  const move = (p: Phaser.Input.Pointer) => {
-    if (!held || last === null || !p.isDown || !enabled()) return;
-    const c = coord(p), d = c - last, dt = Math.max(1, p.time - lastT);
-    moved += Math.abs(d);
-    vel = 0.75 * (d / dt) + 0.25 * vel;   // vitesse lissée (px/ms)
-    last = c; lastT = p.time;
-    set(pos + d);
-  };
-  const release = () => { held = false; last = null; };
-  // molette : on vise une position, rejointe en douceur (pas de saut brusque)
-  let target: number | null = null;
-  const wheel = (_p: unknown, _o: unknown, dx: number, dy: number) => {
-    if (!enabled()) return;
-    vel = 0;
-    target = clamp((target ?? pos) - (axis === 'x' ? dx || dy : dy) * 1.2);
-  };
-  // inertie : la vitesse décroît après le lâcher
-  const tick = (_t: number, dt: number) => {
-    if (target !== null && !held) {
-      const d = target - pos;
-      if (Math.abs(d) < 0.5) { set(target); target = null; } else set(pos + d * Math.min(1, dt / 90));
-      return;
-    }
-    if (held) target = null;
-    if (held || Math.abs(vel) < 0.02) return;
-    set(pos + vel * dt);
-    vel *= Math.pow(0.94, dt / 16.7);
-    if (pos === min || pos === 0) vel = 0;
-  };
-  const destroy = () => {
-    s.input.off('pointerdown', down).off('pointermove', move).off('pointerup', release).off('pointerupoutside', release).off('wheel', wheel);
-    s.events.off('update', tick).off('shutdown', destroy);
-  };
-  s.input.on('pointerdown', down).on('pointermove', move).on('pointerup', release).on('pointerupoutside', release).on('wheel', wheel);
-  s.events.on('update', tick).once('shutdown', destroy);
-  return { moved: () => moved > 14, set, get: () => pos, destroy };
+export function dragScroll(
+    s: Scene,
+    axis: 'x' | 'y',
+    min: number,
+    apply: (v: number) => void,
+    enabled: () => boolean = () => true,
+) {
+    let pos = 0,
+        vel = 0,
+        last: number | null = null,
+        lastT = 0,
+        moved = 0,
+        held = false;
+    const clamp = (v: number) => Math.max(min, Math.min(0, v));
+    const set = (v: number) => {
+        pos = clamp(v);
+        apply(pos);
+    };
+    const coord = (p: Phaser.Input.Pointer) => (axis === 'x' ? p.x : p.y) / RES;
+    const down = (p: Phaser.Input.Pointer) => {
+        if (!enabled()) return;
+        held = true;
+        last = coord(p);
+        lastT = p.time;
+        vel = 0;
+        moved = 0;
+    };
+    const move = (p: Phaser.Input.Pointer) => {
+        if (!held || last === null || !p.isDown || !enabled()) return;
+        const c = coord(p),
+            d = c - last,
+            dt = Math.max(1, p.time - lastT);
+        moved += Math.abs(d);
+        vel = 0.75 * (d / dt) + 0.25 * vel; // vitesse lissée (px/ms)
+        last = c;
+        lastT = p.time;
+        set(pos + d);
+    };
+    const release = () => {
+        held = false;
+        last = null;
+    };
+    // molette : on vise une position, rejointe en douceur (pas de saut brusque)
+    let target: number | null = null;
+    const wheel = (_p: unknown, _o: unknown, dx: number, dy: number) => {
+        if (!enabled()) return;
+        vel = 0;
+        target = clamp((target ?? pos) - (axis === 'x' ? dx || dy : dy) * 1.2);
+    };
+    // inertie : la vitesse décroît après le lâcher
+    const tick = (_t: number, dt: number) => {
+        if (target !== null && !held) {
+            const d = target - pos;
+            if (Math.abs(d) < 0.5) {
+                set(target);
+                target = null;
+            } else set(pos + d * Math.min(1, dt / 90));
+            return;
+        }
+        if (held) target = null;
+        if (held || Math.abs(vel) < 0.02) return;
+        set(pos + vel * dt);
+        vel *= Math.pow(0.94, dt / 16.7);
+        if (pos === min || pos === 0) vel = 0;
+    };
+    const destroy = () => {
+        s.input
+            .off('pointerdown', down)
+            .off('pointermove', move)
+            .off('pointerup', release)
+            .off('pointerupoutside', release)
+            .off('wheel', wheel);
+        s.events.off('update', tick).off('shutdown', destroy);
+    };
+    s.input
+        .on('pointerdown', down)
+        .on('pointermove', move)
+        .on('pointerup', release)
+        .on('pointerupoutside', release)
+        .on('wheel', wheel);
+    s.events.on('update', tick).once('shutdown', destroy);
+    return { moved: () => moved > 14, set, get: () => pos, destroy };
 }
 
 /** « overflow: hidden » pour une liste qui défile : le conteneur est posé loin à droite du monde (hors de l'écran
@@ -656,30 +1150,57 @@ export function dragScroll(s: Scene, axis: 'x' | 'y', min: number, apply: (v: nu
  *  Renvoie { hide, destroy } (destroy aussi appelé à la fermeture de la scène ou à la destruction du conteneur). */
 const CLIP_OFF = 100000;
 let clipN = 0;
-export function clipView(s: Scene, content: Phaser.GameObjects.Container, rect: { x: number; y: number; w: number; h: number }, hideWhen?: () => boolean) {
-  const off = CLIP_OFF * (1 + (clipN++ % 20));   // plusieurs listes découpées à la fois : chacune sa région du monde
-  content.x += off;
-  // la caméra principale est zoomée de RES (écrans haute densité) : fenêtre en pixels du canevas, même zoom
-  const cam = s.cameras.add(Math.round(rect.x * RES), Math.round(rect.y * RES), Math.round(rect.w * RES), Math.round(rect.h * RES))
-    .setZoom(RES).centerOn(rect.x + off + rect.w / 2, rect.y + rect.h / 2);
-  const main = s.cameras.main;
-  const fadeIn = (_c: unknown, _e: unknown, d: number, r: number, g: number, b: number) => cam.fadeIn(d, r, g, b);
-  const fadeOut = (_c: unknown, _e: unknown, d: number, r: number, g: number, b: number) => cam.fadeOut(d, r, g, b);
-  main.on('camerafadeinstart', fadeIn); main.on('camerafadeoutstart', fadeOut);
-  const f = main.fadeEffect as Phaser.Cameras.Scene2D.Effects.Fade & { red: number; green: number; blue: number };
-  if (f.isRunning) (f.direction ? cam.fadeOut : cam.fadeIn).call(cam, Math.max(1, f.duration * (1 - f.progress)), f.red, f.green, f.blue);
-  let alive = true, hidden = false;
-  const tick = () => { if (alive) cam.setVisible(!(hidden || hideWhen?.())); };
-  s.events.on('postupdate', tick);
-  const destroy = () => {
-    if (!alive) return;
-    alive = false; s.cameras.remove(cam);
-    s.events.off('postupdate', tick); main.off('camerafadeinstart', fadeIn); main.off('camerafadeoutstart', fadeOut);
-  };
-  s.events.once('shutdown', destroy);
-  content.once('destroy', destroy);
-  tick();
-  return { hide: (h: boolean) => { hidden = h; tick(); }, destroy };
+export function clipView(
+    s: Scene,
+    content: Phaser.GameObjects.Container,
+    rect: { x: number; y: number; w: number; h: number },
+    hideWhen?: () => boolean,
+) {
+    const off = CLIP_OFF * (1 + (clipN++ % 20)); // plusieurs listes découpées à la fois : chacune sa région du monde
+    content.x += off;
+    // la caméra principale est zoomée de RES (écrans haute densité) : fenêtre en pixels du canevas, même zoom
+    const cam = s.cameras
+        .add(Math.round(rect.x * RES), Math.round(rect.y * RES), Math.round(rect.w * RES), Math.round(rect.h * RES))
+        .setZoom(RES)
+        .centerOn(rect.x + off + rect.w / 2, rect.y + rect.h / 2);
+    const main = s.cameras.main;
+    const fadeIn = (_c: unknown, _e: unknown, d: number, r: number, g: number, b: number) => cam.fadeIn(d, r, g, b);
+    const fadeOut = (_c: unknown, _e: unknown, d: number, r: number, g: number, b: number) => cam.fadeOut(d, r, g, b);
+    main.on('camerafadeinstart', fadeIn);
+    main.on('camerafadeoutstart', fadeOut);
+    const f = main.fadeEffect as Phaser.Cameras.Scene2D.Effects.Fade & { red: number; green: number; blue: number };
+    if (f.isRunning)
+        (f.direction ? cam.fadeOut : cam.fadeIn).call(
+            cam,
+            Math.max(1, f.duration * (1 - f.progress)),
+            f.red,
+            f.green,
+            f.blue,
+        );
+    let alive = true,
+        hidden = false;
+    const tick = () => {
+        if (alive) cam.setVisible(!(hidden || hideWhen?.()));
+    };
+    s.events.on('postupdate', tick);
+    const destroy = () => {
+        if (!alive) return;
+        alive = false;
+        s.cameras.remove(cam);
+        s.events.off('postupdate', tick);
+        main.off('camerafadeinstart', fadeIn);
+        main.off('camerafadeoutstart', fadeOut);
+    };
+    s.events.once('shutdown', destroy);
+    content.once('destroy', destroy);
+    tick();
+    return {
+        hide: (h: boolean) => {
+            hidden = h;
+            tick();
+        },
+        destroy,
+    };
 }
 
 /** Position écran (surface logique W × H) du pointeur, quelle que soit la caméra sous lui (voir clipView). */
@@ -687,279 +1208,488 @@ export const screenXY = (p: Phaser.Input.Pointer) => ({ x: p.x / RES, y: p.y / R
 
 /** Titre de fenêtre sur le ruban de parchemin (ruban_nom, étiré par le milieu : les bouts enroulés gardent leur forme).
  *  Centré en (x, y) ; `maxW` : largeur maximale du ruban ; `size` : taille du texte. Renvoie un conteneur. */
-export function ribbonTitle(s: Scene, x: number, y: number, label: string, maxW = 700, size = 50): Phaser.GameObjects.Container {
-  const src = s.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
-  const rh = size * 2.3, k = rh / src.height, end = src.width * 0.3 * k;
-  const t = s.add.text(0, -rh * 0.07, label, { fontFamily: FONT, fontSize: `${size}px`, color: '#3a2412' }).setOrigin(0.5);
-  fit(t, maxW - end * 2.4, rh * 0.5, size, 18);
-  const rw = Math.min(maxW, Math.max(src.width * k, t.displayWidth + end * 2.6));
-  const rib = s.add.nineslice(0, 0, 'ruban_nom', undefined, rw / k, src.height, src.width * 0.3, src.width * 0.3, 0, 0).setScale(k);
-  return s.add.container(x, y, [rib, t]).setSize(rw, rh);
+export function ribbonTitle(
+    s: Scene,
+    x: number,
+    y: number,
+    label: string,
+    maxW = 700,
+    size = 50,
+): Phaser.GameObjects.Container {
+    const src = s.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
+    const rh = size * 2.3,
+        k = rh / src.height,
+        end = src.width * 0.3 * k;
+    const t = s.add
+        .text(0, -rh * 0.07, label, { fontFamily: FONT, fontSize: `${size}px`, color: '#3a2412' })
+        .setOrigin(0.5);
+    fit(t, maxW - end * 2.4, rh * 0.5, size, 18);
+    const rw = Math.min(maxW, Math.max(src.width * k, t.displayWidth + end * 2.6));
+    const rib = s.add
+        .nineslice(0, 0, 'ruban_nom', undefined, rw / k, src.height, src.width * 0.3, src.width * 0.3, 0, 0)
+        .setScale(k);
+    return s.add.container(x, y, [rib, t]).setSize(rw, rh);
 }
 
 /** Barre de défilement verticale dans le style du jeu : rail de bois (art/ui/defil_rail) et poignée dorée
  *  (art/ui/defil_poignee) qu'on peut tirer. Centrée en x, de `top` sur `h` px. `view` : hauteur visible, `full` : hauteur
  *  du contenu ; `get()` / `set(v)` : position de défilement (0 en haut, `min` ≤ 0 en bas). Suit le défilement à chaque image.
  *  Rien n'est affiché si tout le contenu tient. Renvoie les objets créés (à détruire avec la liste). */
-export function scrollBar(s: Scene, x: number, top: number, h: number, view: number, full: number, min: number, get: () => number, set: (v: number) => void, depth = 50): Phaser.GameObjects.GameObject[] {
-  if (min >= 0 || full <= view) return [];
-  const th = Math.max(90, (h * view) / full), tw = 30;
-  const rail = s.textures.exists('defil_rail') ? s.add.nineslice(x, top + h / 2, 'defil_rail', undefined, 26, h, 0, 0, 40, 40)
-    : s.add.rectangle(x, top + h / 2, 10, h, 0x000000, 0.35);
-  // poignée : pilule lisse (defil_lisse) qui s'allonge, rainures (defil_grip) posées au milieu à leur taille : jamais étirées
-  const pk = s.textures.exists('defil_lisse') ? 'defil_lisse' : 'defil_poignee';
-  const thumb = (s.textures.exists(pk) ? s.add.nineslice(x, top + th / 2, pk, undefined, tw, th, 0, 0, 30, 30)
-    : s.add.rectangle(x, top + th / 2, 10, th, 0xf0c24b, 0.85)).setInteractive({ useHandCursor: true, draggable: true });
-  // reflet au survol : copie additive de la poignée, visible tant que le pointeur est dessus ou qu'on la tire
-  const grip = s.textures.exists('defil_grip') ? s.add.image(x, thumb.y, 'defil_grip').setScale(tw / 40) : null;
-  const glow = (s.textures.exists(pk) ? s.add.nineslice(x, thumb.y, pk, undefined, tw, th, 0, 0, 30, 30)
-    : s.add.rectangle(x, thumb.y, 10, th, 0xffffff, 1)).setBlendMode('ADD').setAlpha(0);
-  rail.setDepth(depth); thumb.setDepth(depth + 1); grip?.setDepth(depth + 1.5); glow.setDepth(depth + 2);
-  let over = false, dragging = false;
-  const lit = () => { s.tweens.killTweensOf(glow); s.tweens.add({ targets: glow, alpha: over || dragging ? 0.35 : 0, duration: 120 }); };
-  thumb.on('pointerover', () => { over = true; lit(); });
-  thumb.on('pointerout', () => { over = false; lit(); });
-  thumb.on('dragstart', () => { dragging = true; lit(); });
-  thumb.on('dragend', () => { dragging = false; lit(); });
-  // saisir la poignée ne lance pas aussi le glisser de la liste (dragScroll écoute les appuis de toute la scène)
-  thumb.on('pointerdown', (_p: unknown, _x: unknown, _y: unknown, e: { stopPropagation(): void }) => e.stopPropagation());
-  thumb.on('drag', (_p: Phaser.Input.Pointer, _x: number, y: number) => set(Math.max(0, Math.min(1, (y - top - th / 2) / (h - th))) * min));
-  const tick = () => {
-    if (!thumb.active) return;
-    thumb.y = top + th / 2 + (get() / min) * (h - th);
-    if (glow.active) { glow.y = thumb.y; glow.setVisible(thumb.visible); }
-    if (grip?.active) { grip.y = thumb.y; grip.setVisible(thumb.visible).setAlpha(thumb.alpha); }
-  };
-  s.events.on('update', tick);
-  thumb.once('destroy', () => { s.events.off('update', tick); glow.destroy(); grip?.destroy(); });
-  tick();
-  return grip ? [rail, thumb, grip, glow] : [rail, thumb, glow];
+export function scrollBar(
+    s: Scene,
+    x: number,
+    top: number,
+    h: number,
+    view: number,
+    full: number,
+    min: number,
+    get: () => number,
+    set: (v: number) => void,
+    depth = 50,
+): Phaser.GameObjects.GameObject[] {
+    if (min >= 0 || full <= view) return [];
+    const th = Math.max(90, (h * view) / full),
+        tw = 30;
+    const rail = s.textures.exists('defil_rail')
+        ? s.add.nineslice(x, top + h / 2, 'defil_rail', undefined, 26, h, 0, 0, 40, 40)
+        : s.add.rectangle(x, top + h / 2, 10, h, 0x000000, 0.35);
+    // poignée : pilule lisse (defil_lisse) qui s'allonge, rainures (defil_grip) posées au milieu à leur taille : jamais étirées
+    const pk = s.textures.exists('defil_lisse') ? 'defil_lisse' : 'defil_poignee';
+    const thumb = (
+        s.textures.exists(pk)
+            ? s.add.nineslice(x, top + th / 2, pk, undefined, tw, th, 0, 0, 30, 30)
+            : s.add.rectangle(x, top + th / 2, 10, th, 0xf0c24b, 0.85)
+    ).setInteractive({ useHandCursor: true, draggable: true });
+    // reflet au survol : copie additive de la poignée, visible tant que le pointeur est dessus ou qu'on la tire
+    const grip = s.textures.exists('defil_grip') ? s.add.image(x, thumb.y, 'defil_grip').setScale(tw / 40) : null;
+    const glow = (
+        s.textures.exists(pk)
+            ? s.add.nineslice(x, thumb.y, pk, undefined, tw, th, 0, 0, 30, 30)
+            : s.add.rectangle(x, thumb.y, 10, th, 0xffffff, 1)
+    )
+        .setBlendMode('ADD')
+        .setAlpha(0);
+    rail.setDepth(depth);
+    thumb.setDepth(depth + 1);
+    grip?.setDepth(depth + 1.5);
+    glow.setDepth(depth + 2);
+    let over = false,
+        dragging = false;
+    const lit = () => {
+        s.tweens.killTweensOf(glow);
+        s.tweens.add({ targets: glow, alpha: over || dragging ? 0.35 : 0, duration: 120 });
+    };
+    thumb.on('pointerover', () => {
+        over = true;
+        lit();
+    });
+    thumb.on('pointerout', () => {
+        over = false;
+        lit();
+    });
+    thumb.on('dragstart', () => {
+        dragging = true;
+        lit();
+    });
+    thumb.on('dragend', () => {
+        dragging = false;
+        lit();
+    });
+    // saisir la poignée ne lance pas aussi le glisser de la liste (dragScroll écoute les appuis de toute la scène)
+    thumb.on('pointerdown', (_p: unknown, _x: unknown, _y: unknown, e: { stopPropagation(): void }) =>
+        e.stopPropagation(),
+    );
+    thumb.on('drag', (_p: Phaser.Input.Pointer, _x: number, y: number) =>
+        set(Math.max(0, Math.min(1, (y - top - th / 2) / (h - th))) * min),
+    );
+    const tick = () => {
+        if (!thumb.active) return;
+        thumb.y = top + th / 2 + (get() / min) * (h - th);
+        if (glow.active) {
+            glow.y = thumb.y;
+            glow.setVisible(thumb.visible);
+        }
+        if (grip?.active) {
+            grip.y = thumb.y;
+            grip.setVisible(thumb.visible).setAlpha(thumb.alpha);
+        }
+    };
+    s.events.on('update', tick);
+    thumb.once('destroy', () => {
+        s.events.off('update', tick);
+        glow.destroy();
+        grip?.destroy();
+    });
+    tick();
+    return grip ? [rail, thumb, grip, glow] : [rail, thumb, glow];
 }
 
 // ---------- fenêtre (modale) commune ----------
 export type ModalButton = { label: string; fn: () => void; primary?: boolean; w?: number };
 export interface ModalOpts {
-  /** Taille du cadre (centré en cx, cy : par défaut le milieu de l'écran). */
-  w: number; h: number; cx?: number; cy?: number;
-  /** Titre sur le ruban de parchemin, à cheval sur le bord haut du cadre. */
-  title: string; titleSize?: number;
-  /** Ligne sous le titre (gris). */
-  subtitle?: string;
-  /** Hauteur réservée sous le titre (et le sous-titre) avant le corps : onglets, bascules… posés à `m.headY`. */
-  headerH?: number;
-  /** Ligne d'aide grise en bas du cadre (sous le corps, au-dessus des boutons s'il y en a). */
-  footer?: string;
-  /** Échap : renvoyer true si l'appelant l'a traité (fermer une fiche ouverte par-dessus) au lieu de fermer la fenêtre. */
-  escape?: () => boolean;
-  /** Profondeur du voile ; le reste est posé au-dessus (par défaut 50). */
-  depth?: number;
-  /** Toucher le voile referme (par défaut oui). Échap referme toujours. */
-  veilClose?: boolean;
-  veilAlpha?: number;
-  /** Actions en bas du cadre (button() du jeu), dans la même rangée que le bouton Fermer (toujours présent, à gauche). */
-  buttons?: ModalButton[];
-  /** Corps qui défile : découpé net (clipView), barre de défilement, glisser et molette ; appeler ensuite m.setScroll(bas). */
-  scroll?: boolean;
-  /** Position de défilement de départ (réouverture). */
-  scrollStart?: number;
-  /** Appelé dès la fermeture (avant la fin de l'animation). */
-  onClose?: () => void;
-  /** Animation d'entrée (par défaut oui). */
-  animate?: boolean;
+    /** Taille du cadre (centré en cx, cy : par défaut le milieu de l'écran). */
+    w: number;
+    h: number;
+    cx?: number;
+    cy?: number;
+    /** Titre sur le ruban de parchemin, à cheval sur le bord haut du cadre. */
+    title: string;
+    titleSize?: number;
+    /** Ligne sous le titre (gris). */
+    subtitle?: string;
+    /** Hauteur réservée sous le titre (et le sous-titre) avant le corps : onglets, bascules… posés à `m.headY`. */
+    headerH?: number;
+    /** Ligne d'aide grise en bas du cadre (sous le corps, au-dessus des boutons s'il y en a). */
+    footer?: string;
+    /** Échap : renvoyer true si l'appelant l'a traité (fermer une fiche ouverte par-dessus) au lieu de fermer la fenêtre. */
+    escape?: () => boolean;
+    /** Profondeur du voile ; le reste est posé au-dessus (par défaut 50). */
+    depth?: number;
+    /** Toucher le voile referme (par défaut oui). Échap referme toujours. */
+    veilClose?: boolean;
+    veilAlpha?: number;
+    /** Actions en bas du cadre (button() du jeu), dans la même rangée que le bouton Fermer (toujours présent, à gauche). */
+    buttons?: ModalButton[];
+    /** Corps qui défile : découpé net (clipView), barre de défilement, glisser et molette ; appeler ensuite m.setScroll(bas). */
+    scroll?: boolean;
+    /** Position de défilement de départ (réouverture). */
+    scrollStart?: number;
+    /** Appelé dès la fermeture (avant la fin de l'animation). */
+    onClose?: () => void;
+    /** Animation d'entrée (par défaut oui). */
+    animate?: boolean;
 }
 export interface ModalWin {
-  /** Objets de la fenêtre (voile, cadre, titre, boutons…) ; ajouter les siens avec add() ou track(). */
-  objs: Phaser.GameObjects.GameObject[];
-  /** Conteneur du contenu : ses enfants sont en coordonnées écran ; découpé à `body` si scroll. */
-  content: Phaser.GameObjects.Container;
-  /** Zone libre pour le contenu (coordonnées écran), entre le titre (ou le sous-titre) et la rangée de boutons. */
-  body: { x: number; y: number; w: number; h: number };
-  /** Marge à garder entre le contenu et les bords haut / bas du corps qui défile. */
-  pad: number;
-  /** Haut de la zone réservée par `headerH` (coordonnées écran). */
-  headY: number;
-  top: number; bot: number; cx: number; cy: number; depth: number;
-  /** Boutons d'action (sans le bouton Fermer). */
-  buttons: Button[];
-  subtitle: Phaser.GameObjects.Text | null;
-  /** Ajoute au contenu (profondeur et animation de la fenêtre). */
-  add: (...o: Phaser.GameObjects.GameObject[]) => void;
-  /** Objet posé hors du contenu (au-dessus du cadre) : animé et détruit avec la fenêtre. */
-  track: <T extends Phaser.GameObjects.GameObject>(o: T) => T;
-  /** Corps qui défile : `bottom` = bas (coordonnées écran, à défilement nul) du dernier élément du contenu. */
-  setScroll: (bottom: number) => void;
-  getScroll: () => number;
-  /** Vrai si le dernier geste dans le corps était un glisser (ne pas le prendre pour un toucher). */
-  moved: () => boolean;
-  /** Cache le corps découpé (sa caméra se dessine par-dessus tout) pendant une fiche ou une fenêtre posée au-dessus. */
-  hide: (h: boolean) => void;
-  setTitle: (label: string) => void;
-  /** Ferme (animation modalOut) ; `instant` : détruit tout de suite (fenêtre reconstruite à l'identique). */
-  close: (instant?: boolean) => void;
-  readonly closed: boolean;
+    /** Objets de la fenêtre (voile, cadre, titre, boutons…) ; ajouter les siens avec add() ou track(). */
+    objs: Phaser.GameObjects.GameObject[];
+    /** Conteneur du contenu : ses enfants sont en coordonnées écran ; découpé à `body` si scroll. */
+    content: Phaser.GameObjects.Container;
+    /** Zone libre pour le contenu (coordonnées écran), entre le titre (ou le sous-titre) et la rangée de boutons. */
+    body: { x: number; y: number; w: number; h: number };
+    /** Marge à garder entre le contenu et les bords haut / bas du corps qui défile. */
+    pad: number;
+    /** Haut de la zone réservée par `headerH` (coordonnées écran). */
+    headY: number;
+    top: number;
+    bot: number;
+    cx: number;
+    cy: number;
+    depth: number;
+    /** Boutons d'action (sans le bouton Fermer). */
+    buttons: Button[];
+    subtitle: Phaser.GameObjects.Text | null;
+    /** Ajoute au contenu (profondeur et animation de la fenêtre). */
+    add: (...o: Phaser.GameObjects.GameObject[]) => void;
+    /** Objet posé hors du contenu (au-dessus du cadre) : animé et détruit avec la fenêtre. */
+    track: <T extends Phaser.GameObjects.GameObject>(o: T) => T;
+    /** Corps qui défile : `bottom` = bas (coordonnées écran, à défilement nul) du dernier élément du contenu. */
+    setScroll: (bottom: number) => void;
+    getScroll: () => number;
+    /** Vrai si le dernier geste dans le corps était un glisser (ne pas le prendre pour un toucher). */
+    moved: () => boolean;
+    /** Cache le corps découpé (sa caméra se dessine par-dessus tout) pendant une fiche ou une fenêtre posée au-dessus. */
+    hide: (h: boolean) => void;
+    setTitle: (label: string) => void;
+    /** Ferme (animation modalOut) ; `instant` : détruit tout de suite (fenêtre reconstruite à l'identique). */
+    close: (instant?: boolean) => void;
+    readonly closed: boolean;
 }
 
 /** Fenêtre commune à tout le jeu : voile, cadre de bois (panel), titre sur le ruban (ribbonTitle) à cheval sur le bord
  *  haut, sous-titre, ✕ rond, corps (fixe ou qui défile : clipView + scrollBar + glisser + molette), rangée de boutons,
  *  animations modalIn / modalOut, Échap. */
 export function modal(s: Scene, o: ModalOpts): ModalWin {
-  const D = o.depth ?? 50, cx = o.cx ?? W / 2, cy = o.cy ?? H / 2, w = Math.min(o.w, W - 20), TS = o.titleSize ?? (LAND ? 46 : 50);
-  // le ruban dépasse du bord haut : le cadre est raccourci s'il le faut pour que tout reste à l'écran
-  const h = Math.min(o.h, 2 * Math.min(cy - (TS * 2.3) / 2 + 6, H - 10 - cy));
-  const top = cy - h / 2, bot = cy + h / 2;
-  const objs: Phaser.GameObjects.GameObject[] = [];
-  const veil = s.add.rectangle(W / 2, H / 2, W, H, 0x05060a, o.veilAlpha ?? 0.82).setDepth(D).setInteractive();
-  const bg = panel(s, cx, cy, w, h).setDepth(D + 1).setInteractive();   // le cadre avale les touchers
-  objs.push(veil, bg);
-  // titre : le ruban est à cheval sur le bord haut ; le ✕ en haut à droite, dans le cadre
-  const xb = true;   // toutes les fenêtres se ferment de la même façon : la croix du coin (et Échap)
-  const tMax = Math.min(780, w - (xb ? 2 * 110 : 80));
-  let rib = ribbonTitle(s, cx, top + 14, o.title, tMax, TS).setDepth(D + 5);
-  objs.push(rib);
-  const rh = TS * 2.3;
-  let y = top + 14 + rh / 2 + 14;
-  let sub: Phaser.GameObjects.Text | null = null;
-  if (o.subtitle) {
-    sub = text(s, cx, y + 22, o.subtitle, LAND ? 28 : 30, '#b3ab98', { align: 'center' }).setDepth(D + 4);
-    fit(sub, w - 140, 72, LAND ? 28 : 30, 14);
-    y = sub.y + sub.displayHeight / 2 + 14;
-    objs.push(sub);
-  }
-  const headY = y;
-  y += o.headerH ?? 0;
-  // rangée du bas : toujours le bouton Fermer (fer, même largeur partout), puis les actions de la fenêtre
-  const CLOSE_W = 300;
-  const btnH = LAND ? 96 : 108, btns: (ModalButton & { close?: boolean })[] = [{ label: L('Fermer', 'Close'), fn: () => close(), w: CLOSE_W, close: true }, ...(o.buttons ?? [])];
-  const by = bot - (LAND ? 106 : 118);   // les boutons ne collent pas au bas du cadre : ~60 px de bois et de marge dessous
-  let bodyBot = by - btnH / 2 - 22;
-  if (o.footer) {
-    const ft = text(s, cx, bodyBot - 22, o.footer, 28, '#b3ab98').setDepth(D + 4);
-    fit(ft, w - 160, 40, 28, 14);
-    objs.push(ft);
-    bodyBot -= 54;
-  }
-  const SBW = o.scroll ? 56 : 0;
-  const body = { x: cx - w / 2 + 44, y, w: w - 88 - SBW, h: bodyBot - y };
-  const content = s.add.container(0, 0).setDepth(D + 2);
-  let closed = false, hidden = false;
-  const buttons: Button[] = [];
-  const close = (instant = false) => {
-    if (closed) return;
-    closed = true;
-    off();
-    if (instant) { objs.forEach((x) => x.destroy()); o.onClose?.(); return; }
-    if (clip) { const c = content; s.tweens.add({ targets: c, alpha: 0, duration: 150, onComplete: () => c.destroy() }); }
-    modalOut(s, clip ? objs.filter((x) => x !== content) : objs);
-    o.onClose?.();
-  };
-  // ✕ : rond de fer à croix rouge, posé sur le coin haut droit du cadre
-  if (xb) objs.push(closeButton(s, cx + w / 2 - 26, top + 26, () => s.time.delayedCall(0, () => close())).setDepth(D + 6));
-  {
-    const gap = 30, nAct = btns.length - 1;
-    const bw = btns.map((b) => b.w ?? Math.min(LAND ? 380 : 360, (w - 120 - CLOSE_W - gap * nAct) / Math.max(1, nAct)));
-    let x = cx - (bw.reduce((a, b) => a + b, 0) + gap * (btns.length - 1)) / 2;
-    btns.forEach((b, i) => {
-      const bt = button(s, x + bw[i] / 2, by, bw[i], b.label, b.fn, !!b.primary && !b.close, btnH).setDepth(D + 4);
-      x += bw[i] + gap;
-      if (!b.close) buttons.push(bt);
-      objs.push(bt);
-    });
-  }
-  objs.push(content);
-  // corps qui défile
-  const PAD = 30;
-  const clip = o.scroll ? clipView(s, content, body) : null;
-  let pos = 0, goal = 0, min = 0, held: number | null = null, moved = 0, bar: Phaser.GameObjects.GameObject[] = [];
-  const apply = () => { content.y = pos; };
-  const inBody = (p: Phaser.Input.Pointer) => { const q = screenXY(p); return q.x > body.x - 30 && q.x < body.x + body.w + 30 && q.y > body.y && q.y < body.y + body.h; };
-  const onDown = (p: Phaser.Input.Pointer) => { moved = 0; held = clip && !hidden && inBody(p) ? screenXY(p).y : null; };
-  const onMove = (p: Phaser.Input.Pointer) => {
-    if (held === null || !p.isDown) return;
-    const yy = screenXY(p).y, d = yy - held; held = yy; moved += Math.abs(d);
-    pos = goal = Math.max(min, Math.min(0, pos + d)); apply();
-  };
-  const onUp = () => { held = null; };
-  const onWheel = (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => { if (clip && !hidden && inBody(p)) goal = Math.max(min, Math.min(0, goal - dy * 1.2)); };
-  const glide = (_t: number, dt: number) => { if (held !== null || Math.abs(goal - pos) < 0.5) return; pos += (goal - pos) * Math.min(1, dt / 70); apply(); };
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !closed && !o.escape?.()) close(); };
-  if (clip) { s.input.on('pointerdown', onDown); s.input.on('pointermove', onMove); s.input.on('pointerup', onUp); s.input.on('wheel', onWheel); s.events.on('update', glide); }
-  window.addEventListener('keydown', onKey);
-  function off() {
-    window.removeEventListener('keydown', onKey);
-    s.input.off('pointerdown', onDown); s.input.off('pointermove', onMove); s.input.off('pointerup', onUp); s.input.off('wheel', onWheel);
-    s.events.off('update', glide);
-  }
-  s.events.once('shutdown', off);
-  if (o.veilClose !== false) veil.on('pointerup', () => { if (moved < 14) close(); });
-  const m: ModalWin = {
-    objs, content, body, pad: PAD, headY, top, bot, cx, cy, depth: D, buttons, subtitle: sub,
-    add: (...a) => { content.add(a); },
-    track: (x) => { objs.push(x); if (o.animate !== false && !closed) modalIn(s, [x], cx, cy); return x; },   // entre avec le cadre
-    setScroll: (bottom) => {
-      if (!clip) return;
-      const full = bottom - body.y + PAD;
-      min = Math.min(0, body.h - full);
-      pos = goal = Math.max(min, Math.min(0, o.scrollStart ?? 0)); apply();
-      bar.forEach((x) => x.destroy());
-      bar = scrollBar(s, body.x + body.w + 30, body.y + 10, body.h - 20, body.h, full, min, () => pos, (v) => { pos = goal = v; apply(); }, D + 3);
-      objs.push(...bar);
-    },
-    getScroll: () => pos,
-    moved: () => moved > 14,
-    hide: (x) => { hidden = x; clip?.hide(x); },
-    setTitle: (label) => {
-      const i = objs.indexOf(rib);
-      const r = ribbonTitle(s, cx, top + 14, label, tMax, TS).setDepth(D + 5);
-      rib.destroy(); rib = r;
-      if (i >= 0) objs[i] = r;
-    },
-    close,
-    get closed() { return closed; },
-  };
-  if (o.animate !== false) {
-    modalIn(s, clip ? objs.filter((x) => x !== content) : objs, cx, cy);
-    if (clip) { content.setAlpha(0); s.tweens.add({ targets: content, alpha: 1, duration: 220, delay: 120 }); }
-  }
-  return m;
+    const D = o.depth ?? 50,
+        cx = o.cx ?? W / 2,
+        cy = o.cy ?? H / 2,
+        w = Math.min(o.w, W - 20),
+        TS = o.titleSize ?? (LAND ? 46 : 50);
+    // le ruban dépasse du bord haut : le cadre est raccourci s'il le faut pour que tout reste à l'écran
+    const h = Math.min(o.h, 2 * Math.min(cy - (TS * 2.3) / 2 + 6, H - 10 - cy));
+    const top = cy - h / 2,
+        bot = cy + h / 2;
+    const objs: Phaser.GameObjects.GameObject[] = [];
+    const veil = s.add
+        .rectangle(W / 2, H / 2, W, H, 0x05060a, o.veilAlpha ?? 0.82)
+        .setDepth(D)
+        .setInteractive();
+    const bg = panel(s, cx, cy, w, h)
+        .setDepth(D + 1)
+        .setInteractive(); // le cadre avale les touchers
+    objs.push(veil, bg);
+    // titre : le ruban est à cheval sur le bord haut ; le ✕ en haut à droite, dans le cadre
+    const xb = true; // toutes les fenêtres se ferment de la même façon : la croix du coin (et Échap)
+    const tMax = Math.min(780, w - (xb ? 2 * 110 : 80));
+    let rib = ribbonTitle(s, cx, top + 14, o.title, tMax, TS).setDepth(D + 5);
+    objs.push(rib);
+    const rh = TS * 2.3;
+    let y = top + 14 + rh / 2 + 14;
+    let sub: Phaser.GameObjects.Text | null = null;
+    if (o.subtitle) {
+        sub = text(s, cx, y + 22, o.subtitle, LAND ? 28 : 30, '#b3ab98', { align: 'center' }).setDepth(D + 4);
+        fit(sub, w - 140, 72, LAND ? 28 : 30, 14);
+        y = sub.y + sub.displayHeight / 2 + 14;
+        objs.push(sub);
+    }
+    const headY = y;
+    y += o.headerH ?? 0;
+    // rangée du bas : toujours le bouton Fermer (fer, même largeur partout), puis les actions de la fenêtre
+    const CLOSE_W = 300;
+    const btnH = LAND ? 96 : 108,
+        btns: (ModalButton & { close?: boolean })[] = [
+            { label: L('Fermer', 'Close'), fn: () => close(), w: CLOSE_W, close: true },
+            ...(o.buttons ?? []),
+        ];
+    const by = bot - (LAND ? 106 : 118); // les boutons ne collent pas au bas du cadre : ~60 px de bois et de marge dessous
+    let bodyBot = by - btnH / 2 - 22;
+    if (o.footer) {
+        const ft = text(s, cx, bodyBot - 22, o.footer, 28, '#b3ab98').setDepth(D + 4);
+        fit(ft, w - 160, 40, 28, 14);
+        objs.push(ft);
+        bodyBot -= 54;
+    }
+    const SBW = o.scroll ? 56 : 0;
+    const body = { x: cx - w / 2 + 44, y, w: w - 88 - SBW, h: bodyBot - y };
+    const content = s.add.container(0, 0).setDepth(D + 2);
+    let closed = false,
+        hidden = false;
+    const buttons: Button[] = [];
+    const close = (instant = false) => {
+        if (closed) return;
+        closed = true;
+        off();
+        if (instant) {
+            objs.forEach((x) => x.destroy());
+            o.onClose?.();
+            return;
+        }
+        if (clip) {
+            const c = content;
+            s.tweens.add({ targets: c, alpha: 0, duration: 150, onComplete: () => c.destroy() });
+        }
+        modalOut(s, clip ? objs.filter((x) => x !== content) : objs);
+        o.onClose?.();
+    };
+    // ✕ : rond de fer à croix rouge, posé sur le coin haut droit du cadre
+    if (xb)
+        objs.push(
+            closeButton(s, cx + w / 2 - 26, top + 26, () => s.time.delayedCall(0, () => close())).setDepth(D + 6),
+        );
+    {
+        const gap = 30,
+            nAct = btns.length - 1;
+        const bw = btns.map(
+            (b) => b.w ?? Math.min(LAND ? 380 : 360, (w - 120 - CLOSE_W - gap * nAct) / Math.max(1, nAct)),
+        );
+        let x = cx - (bw.reduce((a, b) => a + b, 0) + gap * (btns.length - 1)) / 2;
+        btns.forEach((b, i) => {
+            const bt = button(s, x + bw[i] / 2, by, bw[i], b.label, b.fn, !!b.primary && !b.close, btnH).setDepth(
+                D + 4,
+            );
+            x += bw[i] + gap;
+            if (!b.close) buttons.push(bt);
+            objs.push(bt);
+        });
+    }
+    objs.push(content);
+    // corps qui défile
+    const PAD = 30;
+    const clip = o.scroll ? clipView(s, content, body) : null;
+    let pos = 0,
+        goal = 0,
+        min = 0,
+        held: number | null = null,
+        moved = 0,
+        bar: Phaser.GameObjects.GameObject[] = [];
+    const apply = () => {
+        content.y = pos;
+    };
+    const inBody = (p: Phaser.Input.Pointer) => {
+        const q = screenXY(p);
+        return q.x > body.x - 30 && q.x < body.x + body.w + 30 && q.y > body.y && q.y < body.y + body.h;
+    };
+    const onDown = (p: Phaser.Input.Pointer) => {
+        moved = 0;
+        held = clip && !hidden && inBody(p) ? screenXY(p).y : null;
+    };
+    const onMove = (p: Phaser.Input.Pointer) => {
+        if (held === null || !p.isDown) return;
+        const yy = screenXY(p).y,
+            d = yy - held;
+        held = yy;
+        moved += Math.abs(d);
+        pos = goal = Math.max(min, Math.min(0, pos + d));
+        apply();
+    };
+    const onUp = () => {
+        held = null;
+    };
+    const onWheel = (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
+        if (clip && !hidden && inBody(p)) goal = Math.max(min, Math.min(0, goal - dy * 1.2));
+    };
+    const glide = (_t: number, dt: number) => {
+        if (held !== null || Math.abs(goal - pos) < 0.5) return;
+        pos += (goal - pos) * Math.min(1, dt / 70);
+        apply();
+    };
+    const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape' && !closed && !o.escape?.()) close();
+    };
+    if (clip) {
+        s.input.on('pointerdown', onDown);
+        s.input.on('pointermove', onMove);
+        s.input.on('pointerup', onUp);
+        s.input.on('wheel', onWheel);
+        s.events.on('update', glide);
+    }
+    window.addEventListener('keydown', onKey);
+    function off() {
+        window.removeEventListener('keydown', onKey);
+        s.input.off('pointerdown', onDown);
+        s.input.off('pointermove', onMove);
+        s.input.off('pointerup', onUp);
+        s.input.off('wheel', onWheel);
+        s.events.off('update', glide);
+    }
+    s.events.once('shutdown', off);
+    if (o.veilClose !== false)
+        veil.on('pointerup', () => {
+            if (moved < 14) close();
+        });
+    const m: ModalWin = {
+        objs,
+        content,
+        body,
+        pad: PAD,
+        headY,
+        top,
+        bot,
+        cx,
+        cy,
+        depth: D,
+        buttons,
+        subtitle: sub,
+        add: (...a) => {
+            content.add(a);
+        },
+        track: (x) => {
+            objs.push(x);
+            if (o.animate !== false && !closed) modalIn(s, [x], cx, cy);
+            return x;
+        }, // entre avec le cadre
+        setScroll: (bottom) => {
+            if (!clip) return;
+            const full = bottom - body.y + PAD;
+            min = Math.min(0, body.h - full);
+            pos = goal = Math.max(min, Math.min(0, o.scrollStart ?? 0));
+            apply();
+            bar.forEach((x) => x.destroy());
+            bar = scrollBar(
+                s,
+                body.x + body.w + 30,
+                body.y + 10,
+                body.h - 20,
+                body.h,
+                full,
+                min,
+                () => pos,
+                (v) => {
+                    pos = goal = v;
+                    apply();
+                },
+                D + 3,
+            );
+            objs.push(...bar);
+        },
+        getScroll: () => pos,
+        moved: () => moved > 14,
+        hide: (x) => {
+            hidden = x;
+            clip?.hide(x);
+        },
+        setTitle: (label) => {
+            const i = objs.indexOf(rib);
+            const r = ribbonTitle(s, cx, top + 14, label, tMax, TS).setDepth(D + 5);
+            rib.destroy();
+            rib = r;
+            if (i >= 0) objs[i] = r;
+        },
+        close,
+        get closed() {
+            return closed;
+        },
+    };
+    if (o.animate !== false) {
+        modalIn(s, clip ? objs.filter((x) => x !== content) : objs, cx, cy);
+        if (clip) {
+            content.setAlpha(0);
+            s.tweens.add({ targets: content, alpha: 1, duration: 220, delay: 120 });
+        }
+    }
+    return m;
 }
 
 /** Barre ornementale (bois, or, ferrures) sur toute la largeur, centrée verticalement sur `y`.
  *  `kind` 'haut' : festons vers le bas et plaques de fer ; 'bas' : festons vers le haut. Les segments sont coupés aux
  *  creux du feston : ils se raccordent sans couture. Renvoie les objets créés. */
 export function trimBar(s: Scene, y: number, h: number, kind: 'haut' | 'bas', depth = 40) {
-  const p = kind === 'haut' ? 'hb' : 'bb', out: Phaser.GameObjects.Image[] = [];
-  const tex = (k: string) => s.textures.get(k).getSourceImage() as { width: number; height: number };
-  const sc = h / tex(`${p}_seg`).height;
-  const cl = tex(`${p}_cap_g`).width * sc, cr = tex(`${p}_cap_d`).width * sc, sw0 = tex(`${p}_seg`).width * sc;
-  const n = Math.max(1, Math.round((W - cl - cr) / sw0)), sw = (W - cl - cr) / n;
-  out.push(s.add.image(0, y, `${p}_cap_g`).setOrigin(0, 0.5).setDisplaySize(cl, h));
-  for (let i = 0; i < n; i++) out.push(s.add.image(cl + i * sw - 0.5, y, `${p}_seg`).setOrigin(0, 0.5).setDisplaySize(sw + 1, h));
-  out.push(s.add.image(W, y, `${p}_cap_d`).setOrigin(1, 0.5).setDisplaySize(cr, h));
-  if (kind === 'haut') {
-    const pw = tex('hb_plaque').width * sc, ph = tex('hb_plaque').height * sc;
-    for (let i = 1; i < n; i += 2) out.push(s.add.image(cl + i * sw + sw - 44 * sc, y - h / 2, 'hb_plaque').setOrigin(0.5, 0).setDisplaySize(pw, ph));
-  }
-  out.forEach((o) => o.setDepth(depth));
-  return out;
+    const p = kind === 'haut' ? 'hb' : 'bb',
+        out: Phaser.GameObjects.Image[] = [];
+    const tex = (k: string) => s.textures.get(k).getSourceImage() as { width: number; height: number };
+    const sc = h / tex(`${p}_seg`).height;
+    const cl = tex(`${p}_cap_g`).width * sc,
+        cr = tex(`${p}_cap_d`).width * sc,
+        sw0 = tex(`${p}_seg`).width * sc;
+    const n = Math.max(1, Math.round((W - cl - cr) / sw0)),
+        sw = (W - cl - cr) / n;
+    out.push(s.add.image(0, y, `${p}_cap_g`).setOrigin(0, 0.5).setDisplaySize(cl, h));
+    for (let i = 0; i < n; i++)
+        out.push(
+            s.add
+                .image(cl + i * sw - 0.5, y, `${p}_seg`)
+                .setOrigin(0, 0.5)
+                .setDisplaySize(sw + 1, h),
+        );
+    out.push(s.add.image(W, y, `${p}_cap_d`).setOrigin(1, 0.5).setDisplaySize(cr, h));
+    if (kind === 'haut') {
+        const pw = tex('hb_plaque').width * sc,
+            ph = tex('hb_plaque').height * sc;
+        for (let i = 1; i < n; i += 2)
+            out.push(
+                s.add
+                    .image(cl + i * sw + sw - 44 * sc, y - h / 2, 'hb_plaque')
+                    .setOrigin(0.5, 0)
+                    .setDisplaySize(pw, ph),
+            );
+    }
+    out.forEach((o) => o.setDepth(depth));
+    return out;
 }
 
 /** En-tête commun à tous les écrans : fond sombre, barre ornementale en bas ; au centre, le logo sur un blason
  *  (accueil) ou le titre de l'écran sur une plaque dorée. Renvoie la hauteur occupée (bas des festons). */
 export function header(s: Scene, opts: { title?: string; logo?: boolean; height?: number } = {}) {
-  const HB = opts.height ?? (LAND ? 128 : 196), bh = LAND ? 74 : 92;
-  const bg = s.add.graphics().setDepth(38);
-  bg.fillGradientStyle(0x0a0c13, 0x0a0c13, 0x151a28, 0x151a28, 0.97, 0.97, 0.97, 0.97).fillRect(0, 0, W, HB);
-  trimBar(s, HB, bh, 'haut', 39);
-  if (opts.logo) {
-    const bl = s.add.image(W / 2, HB - bh * 0.2, 'hb_blason').setOrigin(0.5, 0.3).setDepth(41);
-    bl.setScale((LAND ? 170 : 220) / bl.width);
-  } else if (opts.title) {
-    const pl = s.add.image(W / 2, HB - bh * 0.05, 'plaque_titre').setDepth(41);
-    pl.setScale((LAND ? 520 : 640) / pl.width);
-    const t = text(s, W / 2, pl.y - 2, opts.title, LAND ? 40 : 48, '#4a2a08', { stroke: '#ffe9b0', strokeThickness: 2 }).setDepth(42);
-    fit(t, pl.displayWidth * 0.72, pl.displayHeight * 0.5, LAND ? 40 : 48, 18);
-  }
-  return HB + bh * 0.5;
+    const HB = opts.height ?? (LAND ? 128 : 196),
+        bh = LAND ? 74 : 92;
+    const bg = s.add.graphics().setDepth(38);
+    bg.fillGradientStyle(0x0a0c13, 0x0a0c13, 0x151a28, 0x151a28, 0.97, 0.97, 0.97, 0.97).fillRect(0, 0, W, HB);
+    trimBar(s, HB, bh, 'haut', 39);
+    if (opts.logo) {
+        const bl = s.add
+            .image(W / 2, HB - bh * 0.2, 'hb_blason')
+            .setOrigin(0.5, 0.3)
+            .setDepth(41);
+        bl.setScale((LAND ? 170 : 220) / bl.width);
+    } else if (opts.title) {
+        const pl = s.add.image(W / 2, HB - bh * 0.05, 'plaque_titre').setDepth(41);
+        pl.setScale((LAND ? 520 : 640) / pl.width);
+        const t = text(s, W / 2, pl.y - 2, opts.title, LAND ? 40 : 48, '#4a2a08', {
+            stroke: '#ffe9b0',
+            strokeThickness: 2,
+        }).setDepth(42);
+        fit(t, pl.displayWidth * 0.72, pl.displayHeight * 0.5, LAND ? 40 : 48, 18);
+    }
+    return HB + bh * 0.5;
 }
 
 /** Milieu vertical de l'en-tête standard (boutons ronds, gemmes…). */
@@ -967,32 +1697,66 @@ export const HEAD_Y = LAND ? 64 : 98;
 
 /** Pied commun : barre ornementale au-dessus d'un fond sombre qui va jusqu'en bas de l'écran. */
 export function footer(s: Scene, top: number, depth = 8) {
-  const bh = LAND ? 52 : 64;
-  s.add.rectangle(W / 2, (top + H) / 2, W, H - top, 0x0b0d14, 1).setDepth(depth);
-  trimBar(s, top, bh, 'bas', depth + 1);
+    const bh = LAND ? 52 : 64;
+    s.add.rectangle(W / 2, (top + H) / 2, W, H - top, 0x0b0d14, 1).setDepth(depth);
+    trimBar(s, top, bh, 'bas', depth + 1);
 }
 
 /** Gemmes qui s'envolent de (x0, y0) vers le compteur (x1, y1) en arc, l'une après l'autre ; impact à l'arrivée
  *  (étincelles, petit choc), `onHit(i)` à chaque gemme arrivée, `onDone` à la fin. */
-export function flyGems(s: Scene, x0: number, y0: number, x1: number, y1: number, n: number, onHit: (i: number) => void, onDone?: () => void, depth = 60, tex = 'gemme_verte', tint = 0x8dff7a) {
-  let left = n;
-  for (let i = 0; i < n; i++) {
-    const g = s.add.image(x0 + (Math.random() - 0.5) * 60, y0 + (Math.random() - 0.5) * 30, tex).setDisplaySize(52, 54).setDepth(depth).setAlpha(0);
-    const sc = g.scale;
-    const p = { t: 0 }, sx = g.x, sy = g.y;
-    // point de contrôle : la gemme part d'abord sur le côté, puis file vers le compteur
-    const cx = (sx + x1) / 2 + (Math.random() - 0.5) * 300, cy = Math.min(sy, y1) - 80 - Math.random() * 120;
-    s.tweens.add({ targets: g, alpha: 1, scale: { from: sc * 0.4, to: sc * 1.15 }, duration: 160, delay: i * 70 });
-    s.tweens.add({ targets: p, t: 1, duration: reducedMotion ? 1 : 620, delay: i * 70 + 120, ease: 'Cubic.in',
-      onUpdate: () => { const t = p.t, u = 1 - t; g.setPosition(u * u * sx + 2 * u * t * cx + t * t * x1, u * u * sy + 2 * u * t * cy + t * t * y1).setScale(sc * (1.15 - 0.45 * t)).setAngle(t * 200); },
-      onComplete: () => {
-        g.destroy();
-        sparks(s, x1, y1, tint, 8, 260);
-        const ring = s.add.circle(x1, y1, 18).setStrokeStyle(5, tint, 1).setDepth(depth + 1);
-        s.tweens.add({ targets: ring, scale: 2.6, alpha: 0, duration: 320, onComplete: () => ring.destroy() });
-        sfx('gemme');   // tintement à chaque gemme qui arrive au compteur
-        onHit(i);
-        if (--left === 0) onDone?.();
-      } });
-  }
+export function flyGems(
+    s: Scene,
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    n: number,
+    onHit: (i: number) => void,
+    onDone?: () => void,
+    depth = 60,
+    tex = 'gemme_verte',
+    tint = 0x8dff7a,
+) {
+    let left = n;
+    for (let i = 0; i < n; i++) {
+        const g = s.add
+            .image(x0 + (Math.random() - 0.5) * 60, y0 + (Math.random() - 0.5) * 30, tex)
+            .setDisplaySize(52, 54)
+            .setDepth(depth)
+            .setAlpha(0);
+        const sc = g.scale;
+        const p = { t: 0 },
+            sx = g.x,
+            sy = g.y;
+        // point de contrôle : la gemme part d'abord sur le côté, puis file vers le compteur
+        const cx = (sx + x1) / 2 + (Math.random() - 0.5) * 300,
+            cy = Math.min(sy, y1) - 80 - Math.random() * 120;
+        s.tweens.add({ targets: g, alpha: 1, scale: { from: sc * 0.4, to: sc * 1.15 }, duration: 160, delay: i * 70 });
+        s.tweens.add({
+            targets: p,
+            t: 1,
+            duration: reducedMotion ? 1 : 620,
+            delay: i * 70 + 120,
+            ease: 'Cubic.in',
+            onUpdate: () => {
+                const t = p.t,
+                    u = 1 - t;
+                g.setPosition(u * u * sx + 2 * u * t * cx + t * t * x1, u * u * sy + 2 * u * t * cy + t * t * y1)
+                    .setScale(sc * (1.15 - 0.45 * t))
+                    .setAngle(t * 200);
+            },
+            onComplete: () => {
+                g.destroy();
+                sparks(s, x1, y1, tint, 8, 260);
+                const ring = s.add
+                    .circle(x1, y1, 18)
+                    .setStrokeStyle(5, tint, 1)
+                    .setDepth(depth + 1);
+                s.tweens.add({ targets: ring, scale: 2.6, alpha: 0, duration: 320, onComplete: () => ring.destroy() });
+                sfx('gemme'); // tintement à chaque gemme qui arrive au compteur
+                onHit(i);
+                if (--left === 0) onDone?.();
+            },
+        });
+    }
 }

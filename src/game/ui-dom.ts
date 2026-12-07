@@ -1,15 +1,34 @@
 // Fenêtres HTML posées sur le jeu : les touchers et clics qu'elles reçoivent ne doivent pas atteindre le jeu
 // en dessous (Phaser écoute aussi les relâchements sur toute la page : sans ce bouclier, un clic dans une fenêtre
 // déclenchait le bouton du jeu situé au même endroit).
-const EVENTS = ['pointerdown', 'pointerup', 'pointermove', 'pointercancel', 'mousedown', 'mouseup', 'mousemove', 'click', 'wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel'];
+const EVENTS = [
+    'pointerdown',
+    'pointerup',
+    'pointermove',
+    'pointercancel',
+    'mousedown',
+    'mouseup',
+    'mousemove',
+    'click',
+    'wheel',
+    'touchstart',
+    'touchmove',
+    'touchend',
+    'touchcancel',
+];
 /** Fenêtre HTML qui couvre tout l'écran : le jeu, caché derrière, arrête de se redessiner (fluidité sur téléphone :
  *  sinon le canevas continue à 60 images/s sous la fenêtre). Compteur : plusieurs fenêtres peuvent s'empiler. */
 let paused = 0;
-export function pauseGame() { if (paused++ === 0) (globalThis as { crepuscule?: { loop: { sleep: () => void } } }).crepuscule?.loop.sleep(); }
-export function resumeGame() { if (paused > 0 && --paused === 0) (globalThis as { crepuscule?: { loop: { wake: () => void } } }).crepuscule?.loop.wake(); }
+export function pauseGame() {
+    if (paused++ === 0) (globalThis as { crepuscule?: { loop: { sleep: () => void } } }).crepuscule?.loop.sleep();
+}
+export function resumeGame() {
+    if (paused > 0 && --paused === 0)
+        (globalThis as { crepuscule?: { loop: { wake: () => void } } }).crepuscule?.loop.wake();
+}
 
 export function shield(el: HTMLElement) {
-  for (const ev of EVENTS) el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+    for (const ev of EVENTS) el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
 }
 
 // TOUS les boutons HTML (fenêtres, panneaux) : mêmes effets que ceux du jeu (survol lumineux, appui enfoncé) et mêmes sons.
@@ -60,14 +79,33 @@ const BTN_CSS = `
 let cssIn = false;
 /** Styles communs des fenêtres HTML (une seule fois) ; utile aussi avant le lancement du jeu (« connexion perdue »). */
 export function domCss() {
-  if (cssIn) return;
-  cssIn = true;
-  const st = document.createElement('style'); st.textContent = BTN_CSS; document.head.appendChild(st);
+    if (cssIn) return;
+    cssIn = true;
+    const st = document.createElement('style');
+    st.textContent = BTN_CSS;
+    document.head.appendChild(st);
 }
 export function domButtons(sfx: (name: string) => void) {
-  domCss();
-  const btn = (e: Event) => { const t = (e.target as HTMLElement | null)?.closest?.('button'); return t && !(t as HTMLButtonElement).disabled ? t : null; };
-  let over: Element | null = null;
-  document.addEventListener('pointerover', (e) => { const b = btn(e); if (b && b !== over && (e as PointerEvent).pointerType === 'mouse') sfx('hover'); over = b; }, true);
-  document.addEventListener('pointerdown', (e) => { if (btn(e)) sfx('press'); }, true);
+    domCss();
+    const btn = (e: Event) => {
+        const t = (e.target as HTMLElement | null)?.closest?.('button');
+        return t && !(t as HTMLButtonElement).disabled ? t : null;
+    };
+    let over: Element | null = null;
+    document.addEventListener(
+        'pointerover',
+        (e) => {
+            const b = btn(e);
+            if (b && b !== over && (e as PointerEvent).pointerType === 'mouse') sfx('hover');
+            over = b;
+        },
+        true,
+    );
+    document.addEventListener(
+        'pointerdown',
+        (e) => {
+            if (btn(e)) sfx('press');
+        },
+        true,
+    );
 }
