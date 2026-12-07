@@ -509,7 +509,6 @@ export const inputMethods = {
         const p = this.g.players[this.me];
         const idx = p.board.findIndex((c) => c.uid === this.selMove);
         if (idx < 0 || p.mana < CONFIG.RECALL_COST) return;
-        this.recalling.add(p.board[idx].uid);
         this.run({ type: 'recall', idx });
     },
 

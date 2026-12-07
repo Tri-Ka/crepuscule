@@ -109,6 +109,11 @@ export const actionsMethods = {
             await this.performPower(action.idx, isBot);
             return;
         }
+        // rappel (le sien ou celui de l'adversaire) : la créature retourne dans la main de son camp, pas à la défausse
+        if (action.type === 'recall') {
+            const recalled = g.players[g.active].board[action.idx];
+            if (recalled) this.recalling.add(recalled.uid);
+        }
         if (action.type === 'attack') {
             const side = g.active;
             const attacker = g.players[side].board[action.attacker];

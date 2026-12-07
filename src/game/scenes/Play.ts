@@ -84,7 +84,7 @@ export class PlayScene extends Phaser.Scene {
     pushPreview: { uid: number; x: number; y: number; dir: -1 | 1 | 'v' } | null = null; // glisser-déposer : créature décalée en aperçu
     selPower = false; // pouvoir de faction armé : toucher un allié pour l'appliquer
     powerFxUid = -1; // créature qui vient de recevoir le pouvoir (pas d'effet de renfort générique)     // uid de la créature à déplacer ou rappeler (placement)
-    recalling = new Set<number>(); // créatures rappelées : elles rejoignent la main au lieu de la défausse
+    recalling = new Set<number>(); // créatures rappelées (par l'un ou l'autre) : elles rejoignent la main de leur camp
     busy = false;
     botRunning = false;
     log: string[] = [];

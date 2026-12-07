@@ -121,13 +121,10 @@ export const renderMethods = {
             if (cur.has(uid)) continue;
             this.creatures.delete(uid);
             const snap = this.prev.get(uid);
-            if (this.recalling.has(uid)) {
-                this.recalling.delete(uid);
-                jobs.push(this.backToHand(v));
-                continue;
-            }
-            // renvoyée en main par un effet : elle vole vers la main de son propriétaire (la tienne en bas, l'adverse en haut)
-            if (g.bounced?.includes(uid)) {
+            // rappelée, ou renvoyée en main par un effet : elle vole vers la main de son camp (la tienne en bas,
+            // l'adverse en haut)
+            const recalled = this.recalling.delete(uid);
+            if (recalled || g.bounced?.includes(uid)) {
                 jobs.push(
                     (snap?.side ?? v.meta.side) === this.me
                         ? this.backToHand(v)
