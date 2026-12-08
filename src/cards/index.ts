@@ -56,9 +56,12 @@ import { DEMONS5 } from './demons5.ts';
 import { FEES2 } from './fees2.ts';
 import { SAURIENS2 } from './sauriens2.ts';
 import { PIRATES2 } from './pirates2.ts';
+import { MARQUES } from './marques.ts';
 import { DRAGONS2 } from './dragons2.ts';
+import { TERRES, TERRES_CARDS } from './terres.ts';
 import { BASIC, rarityOf } from './rarity.ts';
 import { applyCycle } from './cycle.ts';
+import { applyRefonteDragons } from './dragons-refonte.ts';
 import { LEGENDES } from './legendes.ts';
 import { DEFIS, STORY_CARDS } from './defis.ts';
 import { builder } from './helpers.ts';
@@ -83,6 +86,7 @@ export const GUARDS = FACTIONS.map((f) =>
 export const guardOf = (f: Faction) => `${FACTIONS.find((x) => x.id === f)!.prefix}_x_garde`;
 
 export const ALL_CARDS: Card[] = [
+    ...MARQUES,
     ...PIOCHE_HUMAINS,
     ...PIOCHE2_HUMAINS,
     ...PIOCHE_ORCS,
@@ -143,6 +147,7 @@ export const ALL_CARDS: Card[] = [
     ...SAURIENS2,
     ...PIRATES2,
     ...DRAGONS2,
+    ...TERRES_CARDS,
     ...DEFIS,
     ...STORY_CARDS,
 ];
@@ -151,6 +156,7 @@ for (const c of ALL_CARDS) {
     c.rarity = rarityOf(c.id);
     c.basic = BASIC.has(c.id);
 }
+applyRefonteDragons(ALL_CARDS); // Dragons : « peu de créatures, mais énormes » (src/cards/dragons-refonte.ts)
 applyCycle(ALL_CARDS); // bonus et malus de Jour / Nuit carte par carte (src/cards/cycle.ts)
 
 export const CARD_BY_ID: Record<string, Card> = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
@@ -169,12 +175,16 @@ export const CARDS_OF: Record<Faction, Card[]> = {
             ...LEGENDES.filter((c) => c.faction === 'humains'),
         ],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'humains'),
+        ...MARQUES.filter((c) => c.faction === 'humains'),
+        ...TERRES.humains,
     ].filter((c) => c.collectible),
     orcs: [
         ...PIOCHE_ORCS,
         ...PIOCHE2_ORCS,
         ...[...ORCS, ...ORCS2, ...ORCS3, ...ORCS4, ...ORCS5, ...LEGENDES.filter((c) => c.faction === 'orcs')],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'orcs'),
+        ...MARQUES.filter((c) => c.faction === 'orcs'),
+        ...TERRES.orcs,
     ].filter((c) => c.collectible),
     squelettes: [
         ...PIOCHE_SQUELETTES,
@@ -188,18 +198,24 @@ export const CARDS_OF: Record<Faction, Card[]> = {
             ...LEGENDES.filter((c) => c.faction === 'squelettes'),
         ],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'squelettes'),
+        ...MARQUES.filter((c) => c.faction === 'squelettes'),
+        ...TERRES.squelettes,
     ].filter((c) => c.collectible),
     elfes: [
         ...PIOCHE_ELFES,
         ...PIOCHE2_ELFES,
         ...[...ELFES, ...ELFES2, ...ELFES3, ...ELFES4, ...ELFES5, ...LEGENDES.filter((c) => c.faction === 'elfes')],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'elfes'),
+        ...MARQUES.filter((c) => c.faction === 'elfes'),
+        ...TERRES.elfes,
     ].filter((c) => c.collectible),
     nains: [
         ...PIOCHE_NAINS,
         ...PIOCHE2_NAINS,
         ...[...NAINS, ...NAINS2, ...NAINS3, ...NAINS4, ...NAINS5, ...LEGENDES.filter((c) => c.faction === 'nains')],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'nains'),
+        ...MARQUES.filter((c) => c.faction === 'nains'),
+        ...TERRES.nains,
     ].filter((c) => c.collectible),
     demons: [
         ...PIOCHE_DEMONS,
@@ -213,6 +229,8 @@ export const CARDS_OF: Record<Faction, Card[]> = {
             ...LEGENDES.filter((c) => c.faction === 'demons'),
         ],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'demons'),
+        ...MARQUES.filter((c) => c.faction === 'demons'),
+        ...TERRES.demons,
     ].filter((c) => c.collectible),
     fees: [
         ...PIOCHE_FEES,
@@ -220,6 +238,8 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...FEES,
         ...FEES2,
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'fees'),
+        ...MARQUES.filter((c) => c.faction === 'fees'),
+        ...TERRES.fees,
     ].filter((c) => c.collectible),
     sauriens: [
         ...PIOCHE_SAURIENS,
@@ -227,6 +247,8 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...SAURIENS,
         ...SAURIENS2,
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'sauriens'),
+        ...MARQUES.filter((c) => c.faction === 'sauriens'),
+        ...TERRES.sauriens,
     ].filter((c) => c.collectible),
     pirates: [
         ...PIOCHE_PIRATES,
@@ -234,6 +256,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...PIRATES,
         ...PIRATES2,
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'pirates'),
+        ...TERRES.pirates,
     ].filter((c) => c.collectible),
     dragons: [
         ...PIOCHE_DRAGONS,
@@ -241,5 +264,6 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...DRAGONS,
         ...DRAGONS2,
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'dragons'),
+        ...TERRES.dragons,
     ].filter((c) => c.collectible),
 };

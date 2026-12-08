@@ -46,7 +46,17 @@ async function missingArt() {
             .map((k) => `hist_${f}_${k}`)
             .concat(`couv_hist_${f}`),
     );
-    return [...ALL_CARDS.map((c) => c.id), ...story].filter((k) => !have.has(k));
+    // éléments d'interface récents, pas encore dessinés partout : le jeu a un repli (emplacement teinté…)
+    const ui = [
+        'emplacement_piege_degats',
+        'emplacement_piege_poison',
+        'emplacement_piege_sommeil',
+        'emplacement_piege_malus',
+        'emplacement_benediction',
+        'emplacement_benediction_atq',
+        'emplacement_benediction_raid',
+    ];
+    return [...ALL_CARDS.map((c) => c.id), ...story, ...ui].filter((k) => !have.has(k));
 }
 const MISSING = await missingArt();
 async function bundle(entry) {
@@ -180,7 +190,7 @@ ${APP_HEAD}
 @font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:block}
 ${FACTION_FONTS}html,body{margin:0;height:100%;background:#0b0d14;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #app{position:fixed;inset:0}canvas{display:block}${CURSOR_CSS}</style></head>
-<body>${readFileSync('src/web/connexion.html', 'utf8')}${installHtml()}<div id="app"></div>${CURSOR_JS}<script>window.CREP_V='${VERSION}';</script><script>(function(){var V=window.CREP_V,shown=0;function check(){if(shown||document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(/^[0-9a-z]{6,12}$/.test(t)&&t!==V)show()}).catch(function(){})}function show(){shown=1;var b=document.createElement('button');b.type='button';b.textContent=document.documentElement.lang==='en'?'New version · Update':'Nouvelle version · Mettre à jour';b.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;font:800 17px Nunito,sans-serif;color:#3b2604;background:linear-gradient(#ffe08a,#f0b52e);border:3px solid #3b2604;border-radius:14px;padding:10px 20px;box-shadow:0 4px 14px rgba(0,0,0,.55);cursor:pointer';b.onclick=function(){location.reload()};document.body.appendChild(b)}document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});setInterval(check,6e5)})()</script><script type="text/plain" id="crep-game">${await bundle('src/game/main.ts')}</script>
+<body>${readFileSync('src/web/connexion.html', 'utf8')}${installHtml()}<div id="app"></div>${CURSOR_JS}<script>window.CREP_V='${VERSION}';</script><script>(function(){var V=window.CREP_V,shown=0;function check(){if(shown||document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(/^[0-9a-z]{6,12}$/.test(t)&&t!==V)show()}).catch(function(){})}function show(){shown=1;var b=document.createElement('button');b.type='button';b.textContent=document.documentElement.lang==='en'?'New version · Update':'Nouvelle version · Mettre à jour';b.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;font:800 17px Nunito,sans-serif;color:#3b2604;background:linear-gradient(#ffe08a,#f0b52e);border:3px solid #3b2604;border-radius:14px;padding:10px 20px;box-shadow:0 4px 14px rgba(0,0,0,.55);cursor:pointer';b.onclick=function(){b.disabled=true;window.crepReload?window.crepReload():location.reload()};document.body.appendChild(b)}document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});setInterval(check,6e5)})()</script><script type="text/plain" id="crep-game">${await bundle('src/game/main.ts')}</script>
 <script>window.crepBoot=function(){if(window.crepBooted)return;window.crepBooted=1;crepNeedNet(function(){var s=document.createElement('script');s.textContent=document.getElementById('crep-game').textContent;document.body.appendChild(s)})};if(!window.crepGate)crepBoot()</script></body></html>`;
 writeFileSync('dist/index.html', game);
 console.log(`dist/index.html : ${(game.length / 1024).toFixed(0)} Ko (Phaser)`);
@@ -363,4 +373,27 @@ if (existsSync('art/son')) {
         n++;
     }
     console.log(`dist/art/son : ${n} sons, ${(total / 1024).toFixed(0)} Ko`);
+}
+
+// ----- voix du conteur (art/narration/<langue>/<clé>.mp3 → dist/art/narration/) -----
+// Fabriquées par outils/narration-textes.mjs puis le générateur de voix ; liste.json dit au jeu lesquelles existent
+// (src/game/narration.ts), pour ne jamais demander un fichier absent.
+if (existsSync('art/narration')) {
+    const list = {};
+    let total = 0;
+    for (const lang of ['fr', 'en']) {
+        const dir = `art/narration/${lang}`;
+        if (!existsSync(dir)) continue;
+        mkdirSync(`dist/${dir}`, { recursive: true });
+        list[lang] = readdirSync(dir)
+            .filter((f) => f.endsWith('.mp3'))
+            .map((f) => {
+                copyFileSync(`${dir}/${f}`, `dist/${dir}/${f}`);
+                total += statSync(`${dir}/${f}`).size;
+                return f.replace(/\.mp3$/, '');
+            });
+    }
+    writeFileSync('dist/art/narration/liste.json', JSON.stringify(list));
+    const n = Object.values(list).reduce((s, l) => s + l.length, 0);
+    console.log(`dist/art/narration : ${n} passages narrés, ${(total / 1024).toFixed(0)} Ko`);
 }

@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "o_gobelin_saboteur",
+    "o_loup_affame",
+    "o_grunt_cogneur",
+    "o_sanglier_charge",
+    "o_chaman_colliers",
+    "o_lanceur_haches",
+    "o_gobelin_petardier",
+    "o_veteran_balafre",
+    "o_loup_meute_grise"
+  ]
+}

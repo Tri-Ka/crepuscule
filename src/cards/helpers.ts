@@ -1,10 +1,11 @@
 // Constructeurs de cartes + génération automatique du texte de règles.
 
 import type { SpellTarget } from '../types.ts';
-import type { Card, Effect, Faction, Grow, Keyword, Scaling, ScalingCond } from '../types.ts';
+import type { Card, Effect, Faction, Grow, Keyword, Scaling, ScalingCond, SlotMark } from '../types.ts';
 import { FACTION } from '../factions.ts';
 import { EN, L } from '../i18n.ts';
 import { NAMES_EN } from './names-en.ts';
+import { isTrap, markText } from '../marks.ts';
 
 export interface CreatureOpts {
     tags?: string[];
@@ -21,6 +22,20 @@ export const atk = (amount: number, when: ScalingCond): Scaling => ({ stat: 'atk
 export const hp = (amount: number, when: ScalingCond): Scaling => ({ stat: 'hp', amount, when });
 /** Croissance permanente à chaque Jour / Nuit passé sur le plateau. */
 export const grow = (stat: 'atk' | 'hp', amount: number, when: 'day' | 'night'): Grow => ({ stat, amount, when });
+
+// Effets de marque d'emplacement (pièges, bénédictions), pour alléger l'écriture des cartes.
+/** Sort : piège l'emplacement vide ennemi choisi (cible 'enemySlot'). */
+export const trap = (mark: SlotMark): Effect => ({ t: 'markEnemySlot', mark });
+/** Sort : bénit l'emplacement vide allié choisi (cible 'allySlot'). */
+export const bless = (mark: SlotMark): Effect => ({ t: 'markAllySlot', mark });
+/** Piège tous les emplacements vides ennemis. */
+export const trapAll = (mark: SlotMark): Effect => ({ t: 'markEnemySlots', mark });
+/** Bénit tous ses emplacements vides. */
+export const blessAll = (mark: SlotMark): Effect => ({ t: 'markAllySlots', mark });
+/** Créature : bénit les emplacements vides voisins (même ligne). */
+export const blessNear = (mark: SlotMark): Effect => ({ t: 'markAdjacentSlots', mark });
+/** Créature, à sa mort : laisse la marque sur l'emplacement qu'elle libère. */
+export const blessOwn = (mark: SlotMark): Effect => ({ t: 'markOwnSlot', mark });
 
 /** Noms des cartes invoquées, pour le texte des effets (à définir avant les cartes qui les invoquent). */
 const NAME_BY_ID: Record<string, string> = {};
@@ -141,6 +156,18 @@ function effectTextFr(e: Effect): string {
             return e.n > 1
                 ? `l'adversaire défausse ${e.n} cartes de son choix`
                 : "l'adversaire défausse 1 carte de son choix";
+        case 'markEnemySlot':
+            return `piège un emplacement ennemi vide (${markText(e.mark, false)})`;
+        case 'markAllySlot':
+            return `bénit un de tes emplacements vides (${markText(e.mark, false)})`;
+        case 'markEnemySlots':
+            return `piège tous les emplacements ennemis vides (${markText(e.mark, false)})`;
+        case 'markAllySlots':
+            return `bénit tous tes emplacements vides (${markText(e.mark, false)})`;
+        case 'markAdjacentSlots':
+            return `${isTrap(e.mark) ? 'piège' : 'bénit'} les emplacements vides voisins (${markText(e.mark, false)})`;
+        case 'markOwnSlot':
+            return `laisse ${isTrap(e.mark) ? 'un piège' : 'une bénédiction'} sur son emplacement (${markText(e.mark, false)})`;
     }
 }
 
@@ -206,6 +233,18 @@ function effectTextEn(e: Effect): string {
             return `return enemy creatures costing ${e.maxCost} or less to their owner's hand`;
         case 'discardEnemy':
             return `your opponent discards ${e.n} card${e.n > 1 ? 's' : ''} of their choice`;
+        case 'markEnemySlot':
+            return `trap an empty enemy slot (${markText(e.mark, true)})`;
+        case 'markAllySlot':
+            return `bless one of your empty slots (${markText(e.mark, true)})`;
+        case 'markEnemySlots':
+            return `trap every empty enemy slot (${markText(e.mark, true)})`;
+        case 'markAllySlots':
+            return `bless all your empty slots (${markText(e.mark, true)})`;
+        case 'markAdjacentSlots':
+            return `${isTrap(e.mark) ? 'trap' : 'bless'} the empty neighboring slots (${markText(e.mark, true)})`;
+        case 'markOwnSlot':
+            return `leaves a ${isTrap(e.mark) ? 'trap' : 'blessing'} on its slot (${markText(e.mark, true)})`;
     }
 }
 

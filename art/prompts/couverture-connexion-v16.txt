@@ -1,0 +1,12 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v16.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v15.png. Reproduce it IDENTICALLY: the orc on the LEFT and the human knight on the RIGHT, forehead against forehead, exact same faces, expressions, armor, poses, framing, sky, sun, colors and cartoon style. NO moon.
+
+ONE CORRECTION — the two camps in the background are on the WRONG sides: the human castle (blue fleur-de-lis banners) is behind the orc and the orc camp (wooden towers with skulls, red skull banners, fires) is behind the human. SWAP THEM:
+- LEFT background, behind the orc: the ORC CAMP — wooden watchtowers with horned skulls, spiked palisade, red skull banners, fires and lava, orc warriors on the hill.
+- RIGHT background, behind the human knight: the HUMAN CASTLE — stone towers, blue banners with golden fleur-de-lis, knights with shields on the ramparts.
+- In the distant battlefield at the bottom center: orc red banners on the left half, human blue banners on the right half.
+Each army stands behind its own hero. Change nothing else.
+
+NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

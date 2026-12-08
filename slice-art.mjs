@@ -2,7 +2,7 @@
 // Usage : node slice-art.mjs art/planches/planche-01.png [...]
 // Chaque planche a un manifeste voisin (même nom, .json) :
 //   { "cols": 3, "rows": 3, "cards": ["h_archer", "h_vieux_soldat", …] }   // ordre : gauche→droite, haut→bas
-//   options : "dir", "key", "square", "inset", "webSize", "trim" (voir plus bas)
+//   options : "dir", "key", "keyNear", "keyFar", "square", "inset", "webSize", "trim" (voir plus bas)
 // Sorties : art/<faction>/<id>.png (case entière, carrée) et art/web/<id>.webp (WEB_SIZE px, pour l'interface).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -96,7 +96,7 @@ async function slice(planche) {
             const dir = path.join('art', manifest.dir ?? FACTION_DIR[id.split('_')[0]] ?? 'autres');
             fs.mkdirSync(dir, { recursive: true });
             let cell = sharp(planche).extract({ left, top, width, height });
-            if (manifest.key) cell = await chromaKey(cell, manifest.key);
+            if (manifest.key) cell = await chromaKey(cell, manifest.key, manifest.keyNear, manifest.keyFar);
             if (manifest.clearEdges) cell = await clearEdges(cell);
             // trim : rogne les marges devenues transparentes (boutons, rubans… plus larges que hauts).
             if (manifest.trim) cell = sharp(await cell.png().trim({ threshold: 1 }).toBuffer());
@@ -140,11 +140,13 @@ async function clearEdges(img) {
 }
 
 /** Rend transparente la couleur de fond `hex` (bord adouci, débordement de couleur atténué). */
-async function chromaKey(img, hex) {
+async function chromaKey(img, hex, near = 70, far = 150) {
     const k = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const NEAR = 70,
-        FAR = 150; // distance RVB : en dessous transparent, au-delà opaque
+    // distance RVB : en dessous de NEAR transparent, au-delà de FAR opaque (réglable par planche : keyNear, keyFar,
+    // à resserrer quand les sujets ont des violets proches de la couleur clé)
+    const NEAR = near,
+        FAR = far;
     for (let i = 0; i < data.length; i += 4) {
         const d = Math.hypot(data[i] - k[0], data[i + 1] - k[1], data[i + 2] - k[2]);
         if (d >= FAR) continue;

@@ -123,6 +123,7 @@ export const hudMethods = {
             const manaTxt = text(this, 0, my, '', 40, '#ffd070').setOrigin(0, 0.5).setDepth(D.bar);
             const py = y + pileDY(mine);
             if (mine) this.myDiscard = { x: DISCARD_X, y: py };
+            else this.foeDiscard = { x: DISCARD_X, y: py };
             text(this, DISCARD_X, py + 2, L('défausse', 'discard'), 22, '#776f60').setDepth(D.pile - 1);
             this.add
                 .rectangle(DISCARD_X, py, PILE_CW, (PILE_CW * 4) / 3)

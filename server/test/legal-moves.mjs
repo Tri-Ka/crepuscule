@@ -8,6 +8,7 @@ import { greedyAgent, lookaheadAgent, makeStrategist, PLAN, randomAgent } from '
 import {
     applyAction,
     autoMulligan,
+    card as cardOf,
     costOf,
     isLegalAction,
     legalActions,
@@ -141,8 +142,45 @@ const tooExpensive = findCheat((game) => {
     return handIdx >= 0 ? { type: 'play', handIdx, row: 0, slot: 0 } : null;
 });
 
+/** Sort de marque en main (piège ou bénédiction d'emplacement) et Lueur suffisante. */
+function markSpellInHand(game) {
+    const me = game.players[game.active];
+    const handIdx = me.hand.findIndex(
+        (id) => /^(enemySlot|allySlot)$/.test(cardOf(id).target) && costOf(game, id) <= me.mana,
+    );
+
+    return handIdx >= 0 ? { handIdx, target: cardOf(me.hand[handIdx]).target } : null;
+}
+
+/** Sort de marque visant un emplacement OCCUPÉ (la marque ne se pose que sur un emplacement vide). */
+const markOnOccupied = findCheat((game) => {
+    const spell = markSpellInHand(game);
+    if (!spell) {
+        return null;
+    }
+    const owner = game.players[spell.target === 'enemySlot' ? 1 - game.active : game.active];
+    const occupied = owner.board[0];
+
+    return occupied ? { type: 'play', handIdx: spell.handIdx, row: occupied.row, slot: occupied.slot } : null;
+});
+
+/** Sort de marque hors du plateau, ou sans emplacement. */
+const markOffBoard = findCheat((game) => {
+    const spell = markSpellInHand(game);
+
+    return spell ? { type: 'play', handIdx: spell.handIdx, row: 1, slot: 7 } : null;
+});
+const markNoSlot = findCheat((game) => {
+    const spell = markSpellInHand(game);
+
+    return spell ? { type: 'play', handIdx: spell.handIdx } : null;
+});
+
 const cheats = [
     ['attaquer deux fois', doubleAttack],
+    ['marque sur un emplacement occupé', markOnOccupied],
+    ['marque hors du plateau', markOffBoard],
+    ['marque sans emplacement', markNoSlot],
     ['frapper le Cœur malgré la défense', heartThroughWall],
     ['carte trop chère', tooExpensive],
 ];

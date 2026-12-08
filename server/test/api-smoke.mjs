@@ -167,6 +167,27 @@ async function run() {
     await call('login par email', 'POST', 'login', { pseudo: 'alice@test.fr', mdp: 'secret1' });
     let ta = (await call('login Alice', 'POST', 'login', { pseudo: 'Alice', mdp: 'secret1' })).data.token;
     const tb = b.token;
+    // ----- invité : un pseudo seul, puis adresse et mot de passe pour devenir un compte complet -----
+    await call('guest pseudo invalide', 'POST', 'guest', { pseudo: 'g' });
+    await call('guest pseudo pris', 'POST', 'guest', { pseudo: 'alice' });
+    const tg = (await call('guest Gus', 'POST', 'guest', { pseudo: 'Gus' })).data.token;
+    await call('guest save GET', 'GET', 'save', undefined, tg);
+    await call('guest login impossible', 'POST', 'login', { pseudo: 'Gus', mdp: '' });
+    await call('upgrade email pris', 'POST', 'upgrade', { email: 'alice@test.fr', mdp: 'secret3' }, tg);
+    await call('upgrade mdp court', 'POST', 'upgrade', { email: 'gus@test.fr', mdp: '12' }, tg);
+    await call('upgrade Gus', 'POST', 'upgrade', { email: 'gus@test.fr', mdp: 'secret3' }, tg);
+    await call('upgrade déjà complet', 'POST', 'upgrade', { email: 'gus2@test.fr', mdp: 'secret3' }, tg);
+    await call('login Gus après upgrade', 'POST', 'login', { pseudo: 'gus@test.fr', mdp: 'secret3' });
+    await call('upgrade compte normal', 'POST', 'upgrade', { email: 'b2@test.fr', mdp: 'secret3' }, tb);
+    // ----- suppression de son propre compte -----
+    await call('suppression mauvais mdp', 'POST', 'unregister', { mdp: 'faux' }, tg);
+    await call('suppression Gus', 'POST', 'unregister', { mdp: 'secret3' }, tg);
+    await call('Gus supprimé : session fermée', 'GET', 'save', undefined, tg);
+    await call('Gus supprimé : connexion impossible', 'POST', 'login', { pseudo: 'Gus', mdp: 'secret3' });
+    const tz = (await call('guest Zed', 'POST', 'guest', { pseudo: 'Zed' })).data.token;
+    await call('suppression invité mauvais pseudo', 'POST', 'unregister', { pseudo: 'Zod' }, tz);
+    await call('suppression invité', 'POST', 'unregister', { pseudo: 'zed' }, tz);
+    await call('pseudo invité libéré', 'POST', 'available', { pseudo: 'Zed' });
     await call('sans jeton', 'GET', 'save');
     // limite d'essais : 11 connexions de la même adresse en moins d'une minute
     for (let i = 0; i < 11; i++) {

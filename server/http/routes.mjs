@@ -68,6 +68,7 @@ function publicRoutes(auth) {
         route('*', 'ping', 'public', async (req, res) => send(res, 200, { ok: true })),
         route('POST', 'register', 'public', auth.register, limited),
         route('POST', 'login', 'public', auth.login, limited),
+        route('POST', 'guest', 'public', auth.guest, limited),
         route('POST', 'available', 'public', auth.available),
         route('POST', 'forgot', 'public', auth.forgot, limited),
         route('POST', 'reset', 'public', auth.reset, limited),
@@ -89,8 +90,10 @@ function accountRoutes(account) {
         route('POST', 'resend', 'user', account.resendCode),
         route('POST', 'email', 'user', account.changeEmail, limited),
         route('POST', 'password', 'user', account.changePassword, limited),
+        route('POST', 'upgrade', 'user', account.upgradeGuest, limited),
         route('POST', 'secret', 'user', account.setSecretQuestion, limited),
         route('POST', 'logout', 'user', account.logout),
+        route('POST', 'unregister', 'user', account.deleteOwnAccount, limited),
         route('GET', 'profile', 'user', account.profile),
         route('GET', 'ranking', 'user', account.ranking),
     ];

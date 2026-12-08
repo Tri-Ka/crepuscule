@@ -120,6 +120,30 @@ export class AuthService {
     }
 
     /**
+     * Jouer en invité : un compte avec seulement un pseudo, sans adresse ni mot de passe. La progression est gardée
+     * sur le serveur, mais le compte n'est retrouvé que par la session de ce navigateur ; il devient un compte complet
+     * en ajoutant une adresse et un mot de passe (voir AccountService.upgradeGuest).
+     *
+     * @param {{ pseudo?: unknown }} input
+     * @param {RequestContext} context
+     * @returns {Promise<ServiceResult>}
+     */
+    async guest({ pseudo = '' }, context) {
+        const typedPseudo = String(pseudo).trim();
+
+        if (!isValidPseudo(typedPseudo)) {
+            return fail('pseudo_invalid');
+        }
+        if (await this.users.get(typedPseudo)) {
+            return fail('pseudo_taken');
+        }
+
+        const user = newGuest(typedPseudo);
+
+        return ok(await this.#openSessionFor(user, 'guest', where(context), context));
+    }
+
+    /**
      * Connexion par pseudo ou adresse e-mail.
      *
      * @param {{ pseudo?: unknown, mdp?: unknown }} input
@@ -344,6 +368,23 @@ export class AuthService {
  */
 function where(context) {
     return { ip: context.ip, device: context.device };
+}
+
+/**
+ * Nouveau compte invité : un mot de passe aléatoire que personne ne connaît (on ne peut pas s'y connecter par le
+ * formulaire), sans adresse ni sauvegarde.
+ *
+ * @param {string} pseudo
+ * @returns {User}
+ */
+function newGuest(pseudo) {
+    const user = newUser(pseudo, '', newSalt());
+
+    delete user.email;
+    delete user.emailOk;
+    user.guest = true;
+
+    return user;
 }
 
 /**

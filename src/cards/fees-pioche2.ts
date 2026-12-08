@@ -43,7 +43,7 @@ export const PIOCHE2_FEES = [
     }),
     c('marraine_clairieres', 'Marraine des clairières', 4, 2, 3, { tags: ['fee'], onPlay: [{ t: 'draw', n: 2 }] }),
     c('korrigan_conteur', 'Korrigan conteur', 4, 3, 3, { tags: ['korrigan'], onDeath: [{ t: 'draw', n: 2 }] }),
-    c('souveraine_mousserons', 'Souveraine des mousserons', 6, 3, 4, {
+    c('souveraine_mousserons', 'Souveraine des mousserons', 5, 3, 4, {
         tags: ['champignon'],
         onPlay: [
             { t: 'draw', n: 2 },

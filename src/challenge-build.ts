@@ -4,6 +4,7 @@
 //   2. Cœur de l'adversaire : le plus petit (parmi HEARTS) qui fait passer le taux de victoire de l'IA joueuse sous la
 //      cible (normal 65 %, moyen 45 %, dur 30 %) ; en dur, l'adversaire a aussi Lueur max +1.
 // Usage : node src/challenge-build.ts   (WORKERS=n ; quelques minutes)
+//         ONLY=orcs_2,fees_0 node src/challenge-build.ts : ne refait que ces défis, les autres sont recopiés tels quels.
 import { availableParallelism } from 'node:os';
 import { writeFileSync } from 'node:fs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -16,16 +17,24 @@ import { EXCLUSIVE } from './cards/defis.ts';
 import { HEROES_OF } from './heroes.ts';
 import { CAMPAIGN_DECKS } from './campaign-decks.ts';
 import { CHALLENGES, MIN_HEART, type ChallengeDef } from './challenges.ts';
+import { CHALLENGE_DECKS } from './challenge-decks.ts';
 
 const ITERS = 500,
     FIT_GAMES = 8,
     MEASURE = 200;
 const TARGET = [0.65, 0.45, 0.3];
-/** Réglages essayés, du plus facile au plus dur : Cœur adverse, puis (dur seulement) Lueur max +1. */
+/**
+ * Réglages essayés, du plus facile au plus dur : [Cœur adverse, Lueur max en plus].
+ * On commence par retirer de la Lueur max à l'adversaire (au Cœur minimum) quand son deck de campagne est trop fort
+ * pour le thème imposé ; viennent ensuite les Cœurs croissants, puis (moyen et dur) Lueur max +1.
+ */
 const STEPS = (d: number) =>
     [
+        [MIN_HEART[d], -3],
+        [MIN_HEART[d], -2],
+        [MIN_HEART[d], -1],
         ...[3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 25].map((h) => [h, 0]),
-        ...(d === 2 ? [10, 12, 15, 18, 20, 25].map((h) => [h, 1]) : []),
+        ...(d >= 1 ? [10, 12, 15, 18, 20, 25].map((h) => [h, 1]) : []),
     ].filter(([h]) => h >= MIN_HEART[d]);
 
 export function themePool(c: ChallengeDef): Record<string, number> {
@@ -103,8 +112,14 @@ function build(c: ChallengeDef, seed: number) {
 if (isMainThread) {
     const t0 = Date.now(),
         N = Number(process.env.WORKERS ?? Math.max(1, availableParallelism() - 1));
-    const todo = CHALLENGES.map((c, i) => ({ id: c.id, seed: 9100 + i * 17 }));
-    const out: ReturnType<typeof build>[] = [];
+    const only = process.env.ONLY?.split(',');
+    const todo = CHALLENGES.map((c, i) => ({ id: c.id, seed: 9100 + i * 17 })).filter(
+        (j) => !only || only.includes(j.id),
+    );
+    // défis non refaits : recopiés depuis le fichier actuel
+    const out: ReturnType<typeof build>[] = only
+        ? CHALLENGES.filter((c) => !only.includes(c.id)).map((c) => ({ id: c.id, ...CHALLENGE_DECKS[c.id] }))
+        : [];
     await new Promise<void>((done) => {
         let next = 0,
             running = 0;
@@ -119,7 +134,7 @@ if (isMainThread) {
             w.on('message', (r: ReturnType<typeof build>) => {
                 out.push(r);
                 console.log(
-                    `${r.id.padEnd(14)} Cœur ${r.heart}${r.mana ? ' +1 Lueur' : ''} · ${(100 * r.win).toFixed(0)} % (${out.length}/${todo.length})`,
+                    `${r.id.padEnd(14)} Cœur ${r.heart}${r.mana ? ` Lueur ${r.mana > 0 ? '+' : ''}${r.mana}` : ''} · ${(100 * r.win).toFixed(0)} % (${out.length}/${todo.length})`,
                 );
             });
             w.on('error', (e) => {

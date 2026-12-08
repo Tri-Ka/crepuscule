@@ -161,7 +161,7 @@ export const renderMethods = {
                 let v = this.creatures.get(c.uid);
                 // créature poussée par une carte posée qui attend sa cible : elle laisse déjà la place
                 const sh = side === this.me ? this.aimShift(c) : null;
-                const x = slotX(sh?.slot ?? c.slot),
+                const x = slotX(sh?.slot ?? c.slot, side === this.me),
                     y = rowY(side === this.me, sh?.row ?? c.row);
                 if (!v) {
                     v = new CardView(this, c.cardId, BOARD_CW, { compact: true })
@@ -552,6 +552,7 @@ export const renderMethods = {
             .setVisible(myTurn && !sel && !!moving && recallable(moving.cardId))
             .setEnabled(g.players[this.me].mana >= CONFIG.RECALL_COST);
         this.drawInserts();
+        this.drawMarks();
         this.updateEventBadge();
 
         // --- défausse : tas reconstruit à la reprise d'une partie, cartes reparties de la défausse retirées du tas, compteur
@@ -656,7 +657,7 @@ export const renderMethods = {
             const c = this.g.players[side].board.find((x) => x.uid === v.meta.uid);
             if (c && v.active) {
                 this.tweens.killTweensOf(v);
-                v.setPosition(slotX(c.slot), rowY(side === this.me, c.row))
+                v.setPosition(slotX(c.slot, side === this.me), rowY(side === this.me, c.row))
                     .setAngle(0)
                     .setScale(this.selAtt === c.uid ? 1.07 : 1);
             }

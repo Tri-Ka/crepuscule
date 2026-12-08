@@ -1,0 +1,9 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v20.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v19.png. Reproduce it IDENTICALLY: the two characters, their faces, armor, poses, the dusk sky, the horizon line at eye level (the far orc camp on the left and the far castle on the right sit on it), the battlefield ground with the torn banners, broken wheel, spears and small fires, colors and cartoon style. NO moon.
+
+ONE CORRECTION — the small sun disc visible under their chins, between their mouths, is BELOW the horizon line: impossible. REMOVE that sun disc completely; in that little gap under their chins, show only the battlefield ground continuing (grass, dirt, a small fire).
+The setting sun is now HIDDEN BEHIND THEIR TWO HEADS, exactly on the horizon line at eye level, right behind the point where their foreheads touch: we don't see the disc, only its intense golden-orange glow bursting out around their heads as a bright halo / rim light, and the sun rays radiating from behind them across the sky. The plain right at the horizon on both sides is lit warm orange by it.
+
+Change nothing else. NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

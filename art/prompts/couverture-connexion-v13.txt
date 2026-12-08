@@ -1,0 +1,12 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v13.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v12.png. Keep IDENTICAL: framing, the two heads forehead against forehead (orc Grok left, knight Sire Brandon right), faces and furious expressions, the flash between them, the sun, sky, background castle and palisade, colors, cartoon style. No weapons. NO moon, NO stars.
+
+ONE CORRECTION — the two raised fists are too far FORWARD and too prominent (they hide the chin, the sun and the space between the heroes), and the knight's gauntlet fist is DISPROPORTIONATE, far too big for a human.
+- Move both fists DOWN and BACK, close against their own chests, at the very BOTTOM edge of the image (the bottom of each fist may be cut by the frame). Nothing must overlap the faces, the chins or the setting sun between them; the sun must be fully visible again between their chests.
+- The knight's gauntlet fist: a NORMAL human proportion — about as large as his jaw, NOT larger than his head. Riveted plates, fingers curled, thumb over them.
+- The orc's green fist stays big and powerful (orcs have big hands) but also pulled back against his chest, slightly bigger than the knight's.
+- Arms anatomically logical: elbows bent, forearms coming from their shoulders, fists clenched in front of their chests like boxers holding their guard.
+
+Change nothing else. NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

@@ -1,6 +1,7 @@
 // Briques d'interface Phaser : textes, boutons, panneaux, étiquettes, effets, bannière, attentes.
 import * as Phaser from 'phaser';
 import { cycleSound, FX_SOUND, sfx, soundMode, type SoundMode } from './audio.ts';
+import { narratorOn, toggleNarrator } from './narration.ts';
 import { openGlossary } from './glossary.ts';
 import { L, LANG, LANGS, setLang, type Lang } from '../i18n.ts';
 import { flagKey } from './flags.ts';
@@ -550,7 +551,7 @@ export function optionsButtons(
     s: Scene,
     x: number,
     y: number,
-    opt: { scale?: number; depth?: number; gap?: number } = {},
+    opt: { scale?: number; depth?: number; gap?: number; narrator?: boolean } = {},
 ) {
     const sc = opt.scale ?? 1,
         depth = opt.depth ?? 45;
@@ -561,6 +562,11 @@ export function optionsButtons(
             .setDepth(depth);
         // langue : pas en pleine partie (le changement recharge la page ; la place y est prise par le texte du tour)
         if (s.scene.key !== 'play') langButton(s, x - 2 * (opt.gap ?? 130) * sc, y, sc).setDepth(depth);
+        // conteur : seulement là où des passages sont lus à voix haute
+        if (opt.narrator)
+            narratorButton(s, x - 3 * (opt.gap ?? 130) * sc, y)
+                .setScale(sc)
+                .setDepth(depth);
         return;
     }
     let m: { close: () => boolean } | null = null;
@@ -585,6 +591,20 @@ export function optionsButtons(
                     },
                     dim: soundMode() === 'off',
                 },
+                ...(opt.narrator
+                    ? [
+                          {
+                              icon: '❞',
+                              label: narratorOn()
+                                  ? L('Conteur : activé', 'Narrator: on')
+                                  : L('Conteur : coupé', 'Narrator: off'),
+                              fn: () => {
+                                  toggleNarrator();
+                              },
+                              dim: !narratorOn(),
+                          },
+                      ]
+                    : []),
                 {
                     flag: LANG,
                     label: `${LANGS.find((l) => l.id === LANG)!.name}  ▸`,
@@ -816,6 +836,41 @@ export function soundButton(s: Scene, x: number, y: number) {
         }
         b.setAlpha(m === 'off' ? 0.7 : 1);
     };
+    draw();
+    return b;
+}
+
+/**
+ * Bouton rond du conteur : une bulle de parole, barrée de rouge quand la voix est coupée.
+ * Toucher active ou coupe la lecture à voix haute des récits (src/game/narration.ts).
+ */
+export function narratorButton(s: Scene, x: number, y: number) {
+    const b = roundButton(s, x, y, '', () => {
+        toggleNarrator();
+        draw();
+    });
+    const g = s.add.graphics();
+    b.add(g);
+
+    const draw = () => {
+        const on = narratorOn();
+        g.clear();
+
+        // bulle (blanc cassé, contour sombre) avec sa pointe, et trois points de parole
+        g.fillStyle(0xf3ead8, 1).lineStyle(4, 0x1a120a, 1);
+        g.fillEllipse(0, -6, 58, 40).strokeEllipse(0, -6, 58, 40);
+        g.fillTriangle(-16, 8, -4, 12, -22, 26).lineBetween(-16, 10, -22, 26).lineBetween(-22, 26, -4, 13);
+        g.fillStyle(0x1a120a, 1);
+        for (const dx of [-13, 0, 13]) g.fillCircle(dx, -6, 4);
+
+        if (!on)
+            g.lineStyle(9, 0x000000, 0.8)
+                .lineBetween(-30, 30, 30, -30)
+                .lineStyle(6, 0xe8402a, 1)
+                .lineBetween(-30, 30, 30, -30);
+        b.setAlpha(on ? 1 : 0.7);
+    };
+
     draw();
     return b;
 }

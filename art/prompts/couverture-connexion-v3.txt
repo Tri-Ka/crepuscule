@@ -1,0 +1,21 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v3.png — LANDSCAPE, wide 16:9 (the widest landscape size you can make). Do not create or modify any other file.
+
+First LOOK at these reference images (open them) and match their drawing style and character designs exactly: art/heros/heros_o_grok.png (the orc warlord Grok), art/heros/heros_h_brandon.png (the human knight Sire Brandon), art/web/chargement_l.webp (the game's battlefield at dusk). Do NOT look at or copy any previous cover: this is a brand-new illustration.
+
+SUBJECT — a video-game box-art cover, epic and tense: a close-up face-off between the orc warlord Grok (LEFT, facing right) and the human knight Sire Brandon (RIGHT, facing left), forehead against forehead, eye to eye, seen from the chest up. Both furious, NOBODY smiles. Orc: green skin, red war paint, tusks, black top-knot, gold earring, skull shoulder guard, snarling, red glowing eyes. Knight: steel helmet with gold trim and big blue plume, brown hair, scar on the cheek, blue cape, fleur-de-lis tabard, gritted teeth.
+
+WEAPONS — this is the most important point, it must be crystal clear and anatomically logical:
+- The orc holds his big double-bladed war axe UPRIGHT, the right way up: his green hand grips the wooden handle at chest height (fingers clearly wrapped around the handle, thumb on top), the handle goes straight UP past his shoulder, and the big metal axe head is ABOVE, next to his head, fully visible against the sky, blade edges pointing sideways. The bottom of the handle goes down out of the frame. Nothing upside-down, no blade at the bottom.
+- The knight mirrors him: his steel gauntlet grips the hilt of his sword held UPRIGHT, the blade rising straight up past his shoulder, fully visible, the point above his helmet.
+- The axe head and the sword blade frame the two faces like two raised banners. Every hand must clearly be holding its weapon; no unreadable fists.
+
+SKY / LIGHT: dusk. ONE single light source: a huge setting sun on the horizon between and behind their faces. NO moon, NO stars, no second disc in the sky. Purple and amber twilight sky, sparks and embers, a crackling flash where their foreheads meet. Warm gold rim light from the sun, cool violet on the outer sides.
+
+BACKGROUND, small and far: orc palisade with red skull banners and fires on the hills on the left; human castle with blue fleur-de-lis banners on the right.
+
+COMPOSITION: the two heads fill the central ~45% of the width; the far left and far right thirds are calmer and darker (interface panels will cover them).
+
+STYLE: exactly the game's cartoon style — thick dark outlines, bold rounded shapes, big expressive heads, vivid saturated colors, cel shading. Funny drawing style, serious epic situation.
+NO text, NO logo, NO letters, NO frame, NO border, NO watermark. Full bleed.
+
+At the end, print the written path, its dimensions and file size.

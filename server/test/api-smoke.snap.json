@@ -44,6 +44,7 @@
   "body": {
    "email": "alice@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "role": "joueur",
@@ -84,6 +85,7 @@
   "body": {
    "email": "bob@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Bob",
    "role": "joueur",
@@ -107,6 +109,7 @@
   "body": {
    "email": "alice@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "role": "joueur",
@@ -123,6 +126,7 @@
   "body": {
    "email": "alice@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "role": "joueur",
@@ -131,6 +135,190 @@
    "token": "<…>",
    "trophies": 0,
    "ver": 0
+  }
+ },
+ {
+  "name": "guest pseudo invalide",
+  "status": 400,
+  "body": {
+   "error": "Pseudo : 3 à 20 lettres, chiffres, - ou _.",
+   "field": "pseudo"
+  }
+ },
+ {
+  "name": "guest pseudo pris",
+  "status": 409,
+  "body": {
+   "error": "Ce pseudo est déjà pris.",
+   "field": "pseudo"
+  }
+ },
+ {
+  "name": "guest Gus",
+  "status": 200,
+  "body": {
+   "email": null,
+   "emailOk": false,
+   "guest": true,
+   "mail": false,
+   "pseudo": "Gus",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "token": "<…>",
+   "trophies": 0,
+   "ver": 0
+  }
+ },
+ {
+  "name": "guest save GET",
+  "status": 200,
+  "body": {
+   "email": null,
+   "emailOk": false,
+   "guest": true,
+   "mail": false,
+   "pseudo": "Gus",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "trophies": 0,
+   "ver": 0
+  }
+ },
+ {
+  "name": "guest login impossible",
+  "status": 401,
+  "body": {
+   "error": "Pseudo ou mot de passe incorrect."
+  }
+ },
+ {
+  "name": "upgrade email pris",
+  "status": 409,
+  "body": {
+   "error": "Cette adresse est déjà utilisée par un autre compte.",
+   "field": "email"
+  }
+ },
+ {
+  "name": "upgrade mdp court",
+  "status": 400,
+  "body": {
+   "error": "Mot de passe : au moins 6 caractères.",
+   "field": "mdp"
+  }
+ },
+ {
+  "name": "upgrade Gus",
+  "status": 200,
+  "body": {
+   "email": "gus@test.fr",
+   "emailOk": false,
+   "guest": false,
+   "mail": false,
+   "pseudo": "Gus",
+   "role": "joueur",
+   "secret": false
+  }
+ },
+ {
+  "name": "upgrade déjà complet",
+  "status": 400,
+  "body": {
+   "error": "Ce compte est déjà complet."
+  }
+ },
+ {
+  "name": "login Gus après upgrade",
+  "status": 200,
+  "body": {
+   "email": "gus@test.fr",
+   "emailOk": false,
+   "guest": false,
+   "mail": false,
+   "pseudo": "Gus",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "token": "<…>",
+   "trophies": 0,
+   "ver": 0
+  }
+ },
+ {
+  "name": "upgrade compte normal",
+  "status": 400,
+  "body": {
+   "error": "Ce compte est déjà complet."
+  }
+ },
+ {
+  "name": "suppression mauvais mdp",
+  "status": 401,
+  "body": {
+   "error": "Mot de passe incorrect.",
+   "field": "mdp"
+  }
+ },
+ {
+  "name": "suppression Gus",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "Gus supprimé : session fermée",
+  "status": 401,
+  "body": {
+   "error": "Session expirée : reconnecte-toi."
+  }
+ },
+ {
+  "name": "Gus supprimé : connexion impossible",
+  "status": 401,
+  "body": {
+   "error": "Pseudo ou mot de passe incorrect."
+  }
+ },
+ {
+  "name": "guest Zed",
+  "status": 200,
+  "body": {
+   "email": null,
+   "emailOk": false,
+   "guest": true,
+   "mail": false,
+   "pseudo": "Zed",
+   "role": "joueur",
+   "save": null,
+   "secret": false,
+   "token": "<…>",
+   "trophies": 0,
+   "ver": 0
+  }
+ },
+ {
+  "name": "suppression invité mauvais pseudo",
+  "status": 400,
+  "body": {
+   "error": "Retape ton pseudo exactement pour confirmer.",
+   "field": "pseudo"
+  }
+ },
+ {
+  "name": "suppression invité",
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ {
+  "name": "pseudo invité libéré",
+  "status": 200,
+  "body": {
+   "pseudo": "free"
   }
  },
  {
@@ -161,6 +349,7 @@
   "body": {
    "email": "alice@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "role": "joueur",
@@ -214,6 +403,7 @@
   "body": {
    "email": "alice@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "role": "joueur",
@@ -320,6 +510,7 @@
   "body": {
    "email": "alice@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "role": "joueur",
@@ -357,6 +548,7 @@
   "body": {
    "email": "alice@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "role": "joueur",
@@ -411,6 +603,7 @@
   "body": {
    "email": "alice@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "question": null,
@@ -460,6 +653,7 @@
   "body": {
    "email": "alice@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "role": "joueur",
@@ -530,6 +724,7 @@
   "body": {
    "email": "alice2@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Alice",
    "role": "joueur",
@@ -1216,17 +1411,19 @@
   "status": 200,
   "body": {
    "accounts": 2,
-   "active": 2,
+   "active": 4,
    "admins": 1,
    "banned": 0,
    "perDay": "<…>",
    "since": "<…>",
    "totals": {
+    "delete_self": 2,
     "email": 1,
     "game": 2,
+    "guest": 2,
     "invite": 1,
-    "login": 2,
-    "login_fail": 11,
+    "login": 3,
+    "login_fail": 12,
     "pack": 2,
     "password": 1,
     "quest": 1,
@@ -1235,7 +1432,8 @@
     "register": 2,
     "save_repaired": 1,
     "secret": 1,
-    "session": 4
+    "session": 5,
+    "upgrade": 1
    }
   }
  },
@@ -1414,6 +1612,7 @@
   "body": {
    "email": "bob@test.fr",
    "emailOk": false,
+   "guest": false,
    "mail": false,
    "pseudo": "Bob",
    "role": "joueur",
@@ -1507,6 +1706,14 @@
    "login_fail",
    "login",
    "login",
+   "guest",
+   "session",
+   "login_fail",
+   "upgrade",
+   "login",
+   "delete_self",
+   "guest",
+   "delete_self",
    "login_fail",
    "login_fail",
    "login_fail",

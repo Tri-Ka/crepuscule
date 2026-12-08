@@ -1,0 +1,146 @@
+// Extension « Terres bénies » des Humains : 30 cartes. Le royaume tient ses positions : boucliers, prières,
+// bénédictions d'emplacement pour les renforts, et quelques pièges paysans.
+import { builder, atk, hp, trap, bless, trapAll, blessAll, blessNear, blessOwn } from './helpers.ts';
+import { NAMES_EN } from './names-en.ts';
+import type { Card } from '../types.ts';
+
+const { creature: c, spell: s } = builder('humains');
+
+Object.assign(NAMES_EN, {
+    h_s_ligne_boucliers: 'Shield Line',
+    h_s_tour_garde: 'Watch Shift',
+    h_s_herse: 'Falling Portcullis',
+    h_s_priere_aube: 'Dawn Prayer',
+    h_s_ordre_charge: 'Order to Charge',
+    h_s_sentence_divine: 'Divine Sentence',
+    h_s_eau_benite: 'Holy Water',
+    h_s_fourches: 'Pitchforks and Flails',
+    h_ecuyer_zele: 'Zealous Squire',
+    h_sonneur_cloche: 'Bell Ringer',
+    h_garde_pont: 'Bridge Guard',
+    h_archere_tour: 'Tower Archer',
+    h_frere_infirmier: 'Infirmarian Brother',
+    h_sergent_camp: 'Camp Sergeant',
+    h_sapeur_royal: 'Royal Sapper',
+    h_chevalier_veilleur: 'Watchful Knight',
+    h_porte_reliques: 'Relic Bearer',
+    h_arbaletrier_ronde: 'Wall-Walk Crossbowman',
+    h_inquisitrice: 'Inquisitor',
+    h_thaumaturge_bataille: 'Battle Thaumaturge',
+    h_commandeur_garnison: 'Garrison Commander',
+    h_paladin_soleil_levant: 'Paladin of the Rising Sun',
+    h_cavaliere_etendard: 'Standard-Bearing Rider',
+    h_moine_lanterne: 'Lantern Monk',
+    h_fermier_vigilant: 'Watchful Farmer',
+    h_servants_baliste: 'Ballista Crew',
+    h_gauvard: 'Sir Gauvard, Lion of the Realm',
+    h_iseult: 'Lady Iseult, Warden of the Marches',
+    h_frere_gaspard: 'Brother Gaspard, the Blesser',
+    h_roi_eudes: 'King Eudes the Just',
+});
+
+export const HUMAINS6: Card[] = [
+    // --- sorts ---
+    s('ligne_boucliers', 'Ligne de boucliers', 2, 'none', [blessAll({ armor: true })]),
+    s('tour_garde', 'Tour de garde', 2, 'allySlot', [bless({ atk: 1, hp: 1 }), { t: 'draw', n: 1 }]),
+    s('herse', 'Herse tombante', 2, 'enemySlot', [trap({ dmg: 3 })]),
+    s('priere_aube', 'Prière de l’aube', 3, 'none', [{ t: 'buffAllies', atk: 0, hp: 2 }, { t: 'healHeart', n: 2 }]),
+    s('ordre_charge', 'Ordre de charge', 2, 'allySlot', [bless({ atk: 2, raid: true })]),
+    s('sentence_divine', 'Sentence divine', 4, 'enemy', [{ t: 'killTargetIfHpLE', n: 5 }]),
+    s('eau_benite', 'Eau bénite', 1, 'ally', [{ t: 'healTarget', n: 3 }, { t: 'armorTarget' }]),
+    s('fourches', 'Fourches et fléaux', 2, 'enemySlot', [trap({ dmg: 2, atk: -1 })]),
+
+    // --- créatures ---
+    c('fermier_vigilant', 'Fermier vigilant', 1, 1, 1, { tags: ['paysan'], onDeath: [blessOwn({ hp: 2 })] }),
+    c('ecuyer_zele', 'Écuyer zélé', 1, 1, 2, { tags: ['soldat'], onPlay: [blessNear({ hp: 1 })] }),
+    c('sonneur_cloche', 'Sonneur de cloche', 2, 1, 3, { tags: ['paysan'], onPlay: [blessNear({ armor: true })] }),
+    c('garde_pont', 'Garde du pont', 2, 2, 3, { tags: ['soldat'], kw: ['rempart'] }),
+    c('archere_tour', 'Archère de la tour', 2, 2, 1, { tags: ['archer'], scaling: [atk(1, { c: 'back' })] }),
+    c('moine_lanterne', 'Moine à la lanterne', 2, 1, 3, { tags: ['clerc'], onDeath: [{ t: 'draw', n: 1 }] }),
+    c('frere_infirmier', 'Frère infirmier', 3, 2, 4, { tags: ['clerc'], onPlay: [{ t: 'healHeart', n: 2 }] }),
+    c('sergent_camp', 'Sergent du camp', 3, 3, 3, { tags: ['soldat'], onPlay: [blessAll({ atk: 1 })] }),
+    c('sapeur_royal', 'Sapeur royal', 3, 2, 3, { tags: ['soldat'], onPlay: [trapAll({ dmg: 1 })] }),
+    c('porte_reliques', 'Porte-reliques', 3, 2, 4, { tags: ['clerc'], onDeath: [blessOwn({ atk: 2, hp: 2 })] }),
+    c('arbaletrier_ronde', 'Arbalétrier du chemin de ronde', 3, 3, 3, { tags: ['archer'], kw: ['perforant'] }),
+    c('chevalier_veilleur', 'Chevalier veilleur', 4, 3, 6, { tags: ['chevalier'], kw: ['rempart', 'armure'] }),
+    c('inquisitrice', 'Inquisitrice', 4, 4, 4, { tags: ['clerc'], onPlay: [{ t: 'hitEnemy', n: 2 }] }),
+    c('thaumaturge_bataille', 'Thaumaturge de bataille', 4, 3, 4, { tags: ['mage'], onPlay: [{ t: 'hitAllEnemies', n: 1 }] }),
+    c('cavaliere_etendard', 'Cavalière à l’étendard', 4, 4, 4, {
+        tags: ['chevalier'],
+        kw: ['raid'],
+        onPlay: [blessNear({ atk: 1 })],
+    }),
+    c('commandeur_garnison', 'Commandeur de la garnison', 5, 4, 6, {
+        tags: ['soldat'],
+        onPlay: [blessAll({ atk: 1, hp: 1 })],
+    }),
+    c('paladin_soleil_levant', 'Paladin du soleil levant', 5, 5, 6, {
+        tags: ['chevalier'],
+        kw: ['armure'],
+        scaling: [hp(1, { c: 'day' })],
+    }),
+    c('servants_baliste', 'Servants de baliste', 5, 3, 5, { tags: ['soldat'], onPlay: [{ t: 'hitEnemy', n: 4 }] }),
+
+    // --- légendaires ---
+    c('gauvard', 'Sire Gauvard, Lion du royaume', 5, 6, 6, { tags: ['chevalier'], kw: ['raid', 'armure'] }),
+    c('iseult', 'Dame Iseult, Gardienne des marches', 5, 5, 7, {
+        tags: ['chevalier'],
+        kw: ['rempart'],
+        onPlay: [blessAll({ armor: true })],
+    }),
+    c('frere_gaspard', 'Frère Gaspard, le Bénisseur', 4, 3, 5, { tags: ['clerc'], onPlay: [blessAll({ atk: 1, hp: 2 })] }),
+    c('roi_eudes', 'Roi Eudes le Juste', 6, 6, 8, {
+        tags: ['roi'],
+        onPlay: [{ t: 'buffAllies', atk: 1, hp: 1 }, blessAll({ atk: 1, hp: 1 })],
+    }),
+];
+
+export const RARITY_HUMAINS6: Record<string, 'rare' | 'legendaire'> = {
+    h_s_ligne_boucliers: 'rare',
+    h_s_priere_aube: 'rare',
+    h_s_sentence_divine: 'rare',
+    h_sergent_camp: 'rare',
+    h_porte_reliques: 'rare',
+    h_chevalier_veilleur: 'rare',
+    h_thaumaturge_bataille: 'rare',
+    h_cavaliere_etendard: 'rare',
+    h_commandeur_garnison: 'rare',
+    h_servants_baliste: 'rare',
+    h_gauvard: 'legendaire',
+    h_iseult: 'legendaire',
+    h_frere_gaspard: 'legendaire',
+    h_roi_eudes: 'legendaire',
+};
+
+export const ART_HUMAINS6: [string, string][] = [
+    ['h_s_ligne_boucliers', 'Ligne de boucliers : rangée de soldats du royaume vue de face, boucliers bleus à fleur de lys serrés bord à bord, seuls leurs yeux déterminés dépassent, des flèches ennemies plantées dedans.'],
+    ['h_s_tour_garde', 'Tour de garde : deux gardes se saluent devant une porte de château, l’un bâille et rend sa lance, l’autre, droit comme un piquet, la reçoit avec sérieux.'],
+    ['h_s_herse', 'Herse tombante : la herse en fer d’une porte de château s’abat d’un coup, un orc ennemi en dessous lève les yeux, bouche bée, vu depuis l’intérieur de la cour.'],
+    ['h_s_priere_aube', 'Prière de l’aube : soldats agenouillés sur un rempart au lever du soleil, mains jointes, une clerc lève un symbole doré, lumière dorée qui baigne les armures, recueillement.'],
+    ['h_s_ordre_charge', 'Ordre de charge : un officier à cheval pointe son épée vers l’avant en criant, derrière lui une trompette sonne, poussière et étendards, vue de trois quarts arrière.'],
+    ['h_s_sentence_divine', 'Sentence divine : une immense épée de lumière tombe du ciel nuageux sur un démon ennemi qui lève les bras pour se protéger, terrifié, vue en plongée.'],
+    ['h_s_eau_benite', 'Eau bénite : gros plan sur une fiole de verre bénie versée sur la blessure d’un soldat assis, il serre les dents, la lumière dorée s’échappe de la plaie.'],
+    ['h_s_fourches', 'Fourches et fléaux : paysans cachés derrière une charrette renversée, fourches et fléaux en main, ils guettent la route avec des yeux plissés et méfiants.'],
+    ['h_fermier_vigilant', 'Fermier vigilant : vieux fermier en chapeau de paille assis sur une barrière, une fourche posée sur l’épaule, il scrute l’horizon en fronçant les sourcils.'],
+    ['h_ecuyer_zele', 'Écuyer zélé : jeune écuyer qui court en portant trois boucliers et deux lances empilés, il trébuche presque mais garde un sourire appliqué.'],
+    ['h_sonneur_cloche', 'Sonneur de cloche : paysan pendu à la corde d’une grosse cloche de village, les pieds décollés du sol, il tire de toutes ses forces, joues gonflées.'],
+    ['h_garde_pont', 'Garde du pont : soldat massif planté au milieu d’un pont de pierre, bouclier au sol devant lui, il barre le passage les bras croisés, mine renfrognée.'],
+    ['h_archere_tour', 'Archère de la tour : archère penchée à la fenêtre étroite d’une tour, arc bandé, un œil fermé pour viser, ses cheveux volent au vent.'],
+    ['h_moine_lanterne', 'Moine à la lanterne : moine en robe brune qui marche de nuit dans un cloître, lanterne levée, il regarde dans l’ombre par-dessus son épaule, prudent.'],
+    ['h_frere_infirmier', 'Frère infirmier : moine en tablier blanc qui bande le bras d’un soldat blessé sous une tente, l’air doux et patient, des bandages partout.'],
+    ['h_sergent_camp', 'Sergent du camp : sergent moustachu qui hurle des ordres à des recrues alignées, le doigt pointé, une veine gonflée sur le front.'],
+    ['h_sapeur_royal', 'Sapeur royal : soldat accroupi qui plante des pieux taillés dans un fossé, une pelle sur l’épaule, il s’essuie le front, concentré.'],
+    ['h_porte_reliques', 'Porte-reliques : clerc qui porte une châsse dorée sur ses épaules dans une procession, il marche lentement, les yeux mi-clos, solennel.'],
+    ['h_arbaletrier_ronde', 'Arbalétrier du chemin de ronde : arbalétrier accroupi derrière un créneau, il recharge son arbalète en tournant la manivelle, un carreau entre les dents.'],
+    ['h_chevalier_veilleur', 'Chevalier veilleur : chevalier en armure complète debout sur un rempart la nuit, appuyé sur son grand bouclier, il veille, visière levée, regard grave.'],
+    ['h_inquisitrice', 'Inquisitrice : femme en robe rouge et capuche, livre ouvert d’une main, l’autre pointée vers l’avant où jaillit une flamme blanche, regard implacable.'],
+    ['h_thaumaturge_bataille', 'Thaumaturge de bataille : mage en armure légère sur un champ de bataille, il frappe le sol de son bâton et une onde de feu bleu part en cercle, cheveux soulevés.'],
+    ['h_cavaliere_etendard', 'Cavalière à l’étendard : cavalière au galop qui brandit un grand étendard bleu et or, cheval cabré, elle crie un cri de ralliement, vue en contre-plongée.'],
+    ['h_commandeur_garnison', 'Commandeur de la garnison : vieil officier aux tempes grises penché sur une carte posée sur une table de campagne, il déplace une figurine, regard calculateur.'],
+    ['h_paladin_soleil_levant', 'Paladin du soleil levant : paladin en armure blanche et or, épée levée vers le soleil levant qui fait briller sa lame, cape qui claque au vent, héroïque.'],
+    ['h_servants_baliste', 'Servants de baliste : trois soldats autour d’une grande baliste, l’un vise, l’autre tourne le treuil, le troisième se bouche les oreilles, une énorme flèche part.'],
+    ['h_gauvard', 'Sire Gauvard, Lion du royaume : chevalier imposant au heaume en forme de tête de lion, il charge à cheval à travers une ligne ennemie, épée levée, rugissant.'],
+    ['h_iseult', 'Dame Iseult, Gardienne des marches : chevalière en armure gravée debout sur une colline frontière, grand bouclier planté devant elle, cheveux tressés, regard droit et sévère.'],
+    ['h_frere_gaspard', 'Frère Gaspard, le Bénisseur : vieux moine chauve à longue barbe blanche qui asperge d’eau bénite une rangée de soldats agenouillés, air bienveillant et un peu malicieux.'],
+    ['h_roi_eudes', 'Roi Eudes le Juste : roi barbu en armure dorée et manteau bleu, assis sur un trône en haut des marches, épée posée sur les genoux, regard juste et sévère.'],
+];

@@ -1,0 +1,11 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v11.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v10.png. Keep IDENTICAL: framing, the two heads forehead against forehead, faces and expressions, the flash, sun, sky, background, colors, cartoon style, the weapons' design AND their diagonal angles (axe over the orc's shoulder tilted to the left, sword tilted to the right, forming a V). NO moon, NO stars.
+
+ONE CORRECTION — the hands are far too SMALL: they look like tiny child hands next to the huge heads and shoulders. In this cartoon style hands must be BIG, chunky and powerful (like the big hands in art/heros/heros_o_grok.png and art/heros/heros_h_brandon.png — open them).
+- Grok's two green hands: HUGE, thick meaty fists, each about as wide as his jaw, with fat knuckles and short thick fingers fully wrapped around the axe handle, dark claws-like nails.
+- Sire Brandon's two steel gauntlets: BIG, bulky armored gauntlets, each about the size of his face's lower half, with large riveted plates over the knuckles, clearly wrapped around the sword grip.
+- Forearms and wrists thicker accordingly so the hands sit naturally on them.
+
+Change nothing else. NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

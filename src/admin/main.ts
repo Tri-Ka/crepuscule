@@ -66,6 +66,9 @@ const user = (p: string) => `<a href="#joueur/${encodeURIComponent(p)}">${esc(p)
 
 const TYPES: Record<string, string> = {
     register: 'Inscription',
+    guest: 'Partie en invité',
+    upgrade: 'Invité devenu compte',
+    delete_self: 'Compte supprimé par le joueur',
     login: 'Connexion',
     session: 'Reprise de session',
     login_fail: 'Échec de connexion',
@@ -86,7 +89,7 @@ const TYPES: Record<string, string> = {
     admin: 'Action admin',
 };
 const GROUPS: Record<string, string[]> = {
-    connexions: ['register', 'login', 'session', 'login_fail', 'logout', 'forgot', 'recover'],
+    connexions: ['register', 'guest', 'upgrade', 'delete_self', 'login', 'session', 'login_fail', 'logout', 'forgot', 'recover'],
     'e-mails': ['email', 'email_ok', 'mail', 'mail_fail'],
     parties: ['game', 'invite', 'badge', 'quest'],
     boutique: ['pack', 'sell', 'gift'],
@@ -102,6 +105,8 @@ function resultTag(r?: string) {
 function describe(e: Json): string {
     switch (e.type) {
         case 'register':
+        case 'guest':
+        case 'delete_self':
         case 'login':
         case 'session':
         case 'logout':
@@ -110,6 +115,7 @@ function describe(e: Json): string {
         case 'mail_fail':
             return `${e.kind === 'reset' ? 'code mot de passe oublié' : 'code de confirmation'}${e.error ? ` · <b class="ko">${esc(e.error)}</b>` : ''}`;
         case 'email':
+        case 'upgrade':
         case 'email_ok':
         case 'forgot':
             return esc(e.ip ?? '');

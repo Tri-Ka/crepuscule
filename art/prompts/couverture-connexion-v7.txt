@@ -1,0 +1,13 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v7.png. Do not create or modify any other file.
+
+First LOOK at these reference images (open them): art/heros/heros_o_grok.png (orc warlord Grok), art/heros/heros_h_brandon.png (human knight Sire Brandon), art/ui/dos_orcs.png and art/ui/dos_humains.png (backs of the orc and human cards), art/planches/connexion_l_v5.png (a previous cover: keep its character designs, card designs, colors, energy and style, but make a COMPLETELY DIFFERENT composition).
+
+Character designs: Grok = green skin, red war paint, tusks, black top-knot, gold earring, skull shoulder guard, red glowing eyes. Sire Brandon = steel helmet with gold trim and big blue plume, brown hair, scar on the cheek, blue cape, fleur-de-lis tabard. Everybody furious or fierce, NOBODY smiles. Every hand holding a card must clearly pinch it (thumb in front, fingers behind); anatomy logical, two arms each.
+
+SKY: dusk, ONE setting sun on the horizon, purple and amber sky. NO moon, NO stars.
+STYLE: exactly the game cartoon style (thick dark outlines, bold rounded shapes, vivid saturated colors, cel shading) with the energy of a fighting-game splash screen: strong diagonals, perspective, speed lines, flying debris, wind.
+LANDSCAPE 16:9, widest size you can make. The main action in the central ~50% of the width; far left and right edges darker and calmer (interface panels will cover them).
+NO text, NO logo, NO letters, NO frame, NO border, NO watermark. Full bleed.
+At the end, print the written path, its dimensions and file size.
+
+CONCEPT — "THE WAR TABLE": in the middle of the dusk battlefield stands a big rough wooden war table (a thick slab on a tree stump), seen from a low angle, close. Grok (left) and Sire Brandon (right) lean over it from both sides and SLAM their cards down on it at the same instant, the table shaking, wood splinters and other cards jumping in the air. From each slammed card a summoned creature BURSTS OUT, rising in a column of magic light and clashing above the table in the center: from the orc card, a roaring orc berserker with two axes in red-orange fire; from the human card, a charging knight on a white griffin in gold-blue light. The two summoned creatures collide in mid-air above the heroes' heads, shockwave, sparks. The heroes glare at each other across the table, faces lit from below by the magic.

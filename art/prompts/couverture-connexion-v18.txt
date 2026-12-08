@@ -1,0 +1,14 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v18.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v17.png. Keep IDENTICAL the two characters in the foreground: the orc on the LEFT and the human knight on the RIGHT, forehead against forehead, exact same faces, expressions, armor, poses, framing, cartoon style and colors. NO moon.
+
+ONE CORRECTION — THE PERSPECTIVE IS WRONG: the two heroes are seen straight on, at their eye level, but the landscape behind them is seen from high above, like an aerial view looking down into a valley. Those two viewpoints are incompatible.
+Repaint the background with the SAME camera as the characters: a camera standing on the ground, at the height of their heads, looking horizontally.
+- The HORIZON LINE must be at the height of their EYES / NOSES (roughly 40-45% from the top of the image), perfectly consistent across the whole width. The setting sun sits ON that horizon, just below the point where their foreheads touch.
+- Because the camera is low and horizontal, we do NOT see down into the valley: the ground is a flat plain seen at grazing angle, compressed near the horizon, mostly hidden behind the characters' shoulders.
+- Far away ON the horizon, tiny: the orc war camp silhouettes (skull towers, red banners, fires and smoke) on the LEFT; the human stone castle silhouette (towers, blue banners) on the RIGHT. Both at the same distance, sitting on the same horizon line, small and hazy with atmospheric perspective.
+- Optionally tiny lines of the two armies on the plain right at the horizon, very small, below the castles. No big soldiers, no river seen from above, no hills climbing up the image.
+- The upper half of the background is mostly the dramatic purple and amber dusk sky with clouds, smoke and embers, all converging toward the sun.
+
+NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

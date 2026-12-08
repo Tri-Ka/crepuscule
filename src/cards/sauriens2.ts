@@ -70,7 +70,7 @@ export const SAURIENS2 = [
         tags: ['saurien', 'grenouille'],
         onPlay: [{ t: 'buffAdjacent', atk: 1, hp: 0 }],
     }),
-    c('sarbacanier', 'Petit sarbacanier', 1, 1, 2, {
+    c('sarbacanier', 'Petit sarbacanier', 1, 1, 1, {
         tags: ['saurien', 'cracheur'],
         onPlay: [{ t: 'hitEnemy', n: 1 }],
     }),
@@ -99,7 +99,7 @@ export const SAURIENS2 = [
         kw: ['raid'],
         onPlay: [{ t: 'sleepEnemy' }],
     }),
-    c('crocodileau_turbulent', 'Crocodileau turbulent', 2, 3, 2, { tags: ['saurien', 'croco'], kw: ['raid'] }),
+    c('crocodileau_turbulent', 'Crocodileau turbulent', 2, 2, 2, { tags: ['saurien', 'croco'], kw: ['raid'] }),
     c('grenouille_pluie', 'Grenouille de pluie', 2, 2, 3, {
         tags: ['saurien', 'grenouille'],
         scaling: [atk(1, { c: 'night' })],

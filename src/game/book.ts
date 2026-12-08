@@ -49,6 +49,8 @@ export interface BookOpts {
     depth?: number;
     pages: number;
     start: number;
+    /** Téléphone (une page à la fois) : ouvrir sur la page de droite de la double page `start`. */
+    startRight?: boolean;
     /** contenu de la double page k : [page de gauche, page de droite] */
     build: (k: number, kit: BookKit) => [GO[], GO[]];
     canGo?: (k: number, cur: number) => boolean;
@@ -63,6 +65,11 @@ export interface BookOpts {
     blocked?: () => boolean;
     /** image recadrée pour remplir w × h (par défaut : coverIn ci-dessous) */
     coverIn?: (key: string, x: number, y: number, w: number, h: number) => GO;
+    /**
+     * La double page k vient d'être affichée (à l'ouverture, puis à chaque page tournée jusqu'au bout).
+     * side : ce que le lecteur voit, les deux pages (paysage) ou une seule (téléphone).
+     */
+    onShow?: (k: number, side: 'both' | 'left' | 'right') => void;
 }
 
 /** Image `key` recadrée pour remplir exactement w × h, centrée en (x, y) ; fy : ancrage vertical du recadrage. */
@@ -156,7 +163,7 @@ export function openBook(s: Scene, o: BookOpts) {
         own.push(g);
         return g;
     };
-    let cur = first(o.start);
+    let cur = first(o.start) + (!LAND && o.startRight ? 1 : 0);
 
     const { A, B, bx, by, bw, bh, spineX, pcx, pcy } = bookLayout(s, o.top, o.bottom, !!o.tabs);
     if (LAND) {
@@ -211,19 +218,34 @@ export function openBook(s: Scene, o: BookOpts) {
     };
     const blank: BookKit['blank'] = (r, title, sub) => {
         const objs: GO[] = [];
-        const t = ink(r.x + r.w / 2, r.y + r.h * 0.38, title, 46, INK2).setAlpha(0.55);
+        // titre, grand cadenas puis texte d'explication : le bloc entier centré verticalement dans la page
+        const LK = Math.round(Math.min(200, r.w * 0.32)),
+            GAP1 = 50,
+            GAP2 = 40;
+        const t = ink(r.x + r.w / 2, 0, title, 46, INK2)
+            .setOrigin(0.5, 0)
+            .setAlpha(0.55);
         fit(t, r.w - 20, 70, 46, 18);
-        objs.push(t);
-        if (s.textures.exists('i_verrou'))
-            objs.push(
-                s.add
-                    .image(r.x + r.w / 2, r.y + r.h * 0.38 + 90, 'i_verrou')
-                    .setDisplaySize(70, 70)
-                    .setAlpha(0.7),
-            );
-        const st = prose(r.x + 20, r.y + r.h * 0.38 + 150, sub, 28, r.w - 40);
+        const st = prose(r.x + 20, 0, sub, 28, r.w - 40);
         st.setAlign('center').setColor(INK2);
         fit(st, r.w - 40, r.h * 0.3, 28, 14);
+        const hasLock = s.textures.exists('i_verrou'),
+            total = t.displayHeight + (hasLock ? GAP1 + LK : 0) + GAP2 + st.displayHeight;
+        let y = r.y + (r.h - total) / 2;
+        t.setY(y);
+        objs.push(t);
+        y += t.displayHeight;
+        if (hasLock) {
+            y += GAP1;
+            objs.push(
+                s.add
+                    .image(r.x + r.w / 2, y + LK / 2, 'i_verrou')
+                    .setDisplaySize(LK, LK)
+                    .setAlpha(0.8),
+            );
+            y += LK;
+        }
+        st.setY(y + GAP2);
         objs.push(st);
         return objs;
     };
@@ -369,6 +391,9 @@ export function openBook(s: Scene, o: BookOpts) {
 
     let [left, right] = build(cur),
         busy = false;
+    /** Prévient l'appelant de la page désormais visible (voir BookOpts.onShow). */
+    const shown = () => o.onShow?.(spread(cur), LAND ? 'both' : cur % 2 ? 'right' : 'left');
+    s.time.delayedCall(0, shown); // après le retour d'openBook : l'appelant a fini de se préparer
     // --- la page qui tourne : le recto porte l'ancienne page, le verso la nouvelle ---
     const PX = [0.5, 0.935],
         PY = [0.05, 0.895]; // feuille de droite dans art/ui/livre_ouvert (la gauche en est le miroir)
@@ -526,6 +551,7 @@ export function openBook(s: Scene, o: BookOpts) {
                             right = nr;
                             cur = k;
                             refresh();
+                            shown();
                         } else {
                             nl.destroy();
                             nr.destroy();

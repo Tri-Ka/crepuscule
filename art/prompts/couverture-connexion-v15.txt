@@ -1,0 +1,9 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v15.png — LANDSCAPE 16:9, the widest size you can make. Do not create or modify any other file.
+
+First LOOK at these images from the game to copy their DRAWING STYLE and MOOD exactly (open them): art/heros/heros_o_grok.png, art/heros/heros_h_brandon.png, art/web/chargement_l.webp, art/web/fond_menu_l.webp. Game style: cartoon mobile card game, thick dark outlines, bold rounded shapes, big expressive heads, vivid saturated colors, cel shading, purple and amber dusk palette ("Crépuscule" = twilight). Funny drawing style, but a serious, tense, epic situation: orcs and humans are at war.
+
+Box-art cover of the game: an orc and a human knight face each other FOREHEAD AGAINST FOREHEAD, as ENEMIES about to fight. Both furious and hostile: snarling, gritted teeth, eyes locked, nobody smiles, nobody closes their eyes. A battlefield at dusk behind them.
+
+Free composition otherwise: make it a striking, original game cover.
+NO text, NO logo, NO letters, NO frame, NO watermark. Only one sun, NO moon.
+At the end, print the written path, its dimensions and file size.

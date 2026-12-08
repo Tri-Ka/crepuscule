@@ -89,6 +89,8 @@ const UI = FACTIONS.map((f) => f.prefix)
         [
             'dos_carte',
             'emplacement',
+            // emplacements marqués (piège, bénédiction) : chargés seulement une fois dessinés (repli : emplacement teinté)
+            ...['emplacement_piege_degats', 'emplacement_piege_poison', 'emplacement_piege_sommeil', 'emplacement_piege_malus', 'emplacement_benediction', 'emplacement_benediction_atq', 'emplacement_benediction_raid'].filter(hasArt),
             'livre_ouvert',
             'livre_page',
             'livre_onglet',

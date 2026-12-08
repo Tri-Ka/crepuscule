@@ -1,0 +1,11 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v9.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v3.png. Reproduce it IDENTICALLY: same framing, same orc Grok with his double-bladed axe on the left, same knight Sire Brandon on the right, same faces and expressions, same sun, sky, background castles and palisade, same colors, same cartoon style. Also open art/heros/heros_h_brandon.png for the knight's design.
+
+ONE SINGLE CORRECTION — the knight's sword looks ridiculous: it is a thin, flat, toy-like blade, like a ruler, too small next to the huge orc axe, and the hand grips it in a strange way. Replace it with a MAGNIFICENT, HEAVY knight's longsword that matches the axe in size and weight:
+- a WIDE steel blade (about as wide as the axe handle is thick, times two), with a central fuller groove running down its length, beveled edges catching the sunset light with a bright gold-orange rim highlight, a solid pointed tip; the blade rises straight up past his helmet plume, as tall as the orc's axe.
+- a big ornate golden crossguard with curved quillons and the fleur-de-lis emblem in its center, a leather-wrapped grip, a round golden pommel.
+- the steel gauntlet clearly wraps AROUND the grip just below the crossguard (fingers curled around it, thumb over the fingers), the pommel visible below the fist. Firm, natural, heroic grip, the sword held upright like a standard, mirroring the orc holding his axe.
+
+Change nothing else. NO text, NO logo, NO letters, NO frame, NO watermark. NO moon, NO stars.
+At the end, print the written path, its dimensions and file size.

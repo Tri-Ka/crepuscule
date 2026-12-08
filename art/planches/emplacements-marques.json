@@ -1,0 +1,17 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "dir": "ui",
+  "square": false,
+  "inset": 0.01,
+  "webSize": 360,
+  "cards": [
+    "emplacement_piege_degats",
+    "emplacement_piege_poison",
+    "emplacement_piege_sommeil",
+    "emplacement_piege_malus",
+    "emplacement_benediction",
+    "emplacement_benediction_atq",
+    "emplacement_benediction_raid"
+  ]
+}

@@ -8,6 +8,7 @@
  * @property {string} pseudo            Pseudo affiché (la casse d'origine est conservée).
  * @property {string} [email]           Adresse e-mail, en minuscules.
  * @property {boolean} [emailOk]        Adresse confirmée par code.
+ * @property {boolean} [guest]          Compte invité : ni adresse ni mot de passe connu, retrouvé seulement par sa session.
  * @property {string} salt              Sel du mot de passe (hexadécimal).
  * @property {string} hash              Empreinte scrypt du mot de passe (hexadécimal).
  * @property {string} created           Date d'inscription (ISO).

@@ -21,6 +21,7 @@ import { sfx } from '../../audio.ts';
 import { fit, fx, H, LAND, ms, reducedMotion, shake, text, tween, W } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
 import { type Side, cid, handIndexOf, BOARD_CW, HAND_CW, PILE_CW, CX, Y, slotX, rowY, D } from './shared.ts';
+import { slotSpell } from './marks.ts';
 
 export const inputMethods = {
     setupHandCard(this: PlayScene, v: CardView, firstKey: string) {
@@ -113,12 +114,17 @@ export const inputMethods = {
                     ? (this.spotAt(p.worldX, p.worldY) ?? this.nearestFree(p.worldX, p.worldY))
                     : null;
             this.previewPush(null);
+            const markSpot = slotSpell(c) ? this.markSpotAt(c, p.worldX, p.worldY) : null;
             if (spot) {
                 this.playCard(
                     key(),
                     { row: spot.row, slot: spot.slot, push: (spot as { push?: -1 | 1 | 'v' }).push },
                     true,
                 );
+            } else if (slotSpell(c)) {
+                // sort de marque : lâché sur un emplacement vide visé, sinon il revient en main
+                if (markSpot) this.playCard(key(), { row: markSpot.row, slot: markSpot.slot }, true);
+                else void this.refresh();
             } else if (c.kind === 'spell' && c.target !== 'none') {
                 const t = this.validTargets();
                 const hit = [...this.creatures.values()].find(
@@ -364,6 +370,7 @@ export const inputMethods = {
                 }
                 this.tweens.killTweensOf(w);
                 lift(false);
+                this.flySourceHome();
                 this.tweens.add({
                     targets: [w, v].filter(Boolean),
                     alpha: 0,
@@ -410,6 +417,20 @@ export const inputMethods = {
         sub.setWordWrapWidth(tw).setAlign('center');
         fit(sub, tw, 70, 26, 14);
         const py = LAND ? Y.hand - 290 : Y.hand - 360;
+        // la carte adverse qui impose la défausse, au milieu du camp adverse (entre ses deux lignes), halo rouge,
+        // au-dessus du voile : on voit d'où vient le coup
+        const srcId = this.g.players[this.me].discardFrom;
+        if (srcId && CARD_BY_ID[srcId]) {
+            const sv = new CardView(this, srcId, LAND ? 290 : 360);
+            sv.setPosition(CX, (Y.oppBack + Y.oppFront) / 2)
+                .setGlow(0xff6a4a)
+                .setDepth(D.hand - 1)
+                .setData('src', srcId)
+                .setScale(0.3)
+                .setAlpha(0);
+            this.tweens.add({ targets: sv, scale: 1, alpha: 1, duration: ms(320), ease: 'Back.out' });
+            this.discardSrc = sv;
+        }
         const c = this.add
             .container(CX, py, [ic, t, sub])
             .setDepth(D.hand - 1)
@@ -462,6 +483,44 @@ export const inputMethods = {
                         ease: 'Sine.inOut',
                     });
             },
+        });
+    },
+
+    /** Défausse faite : la carte adverse montrée au-dessus de l'avertissement rejoint sa place — sa créature sur le
+     *  plateau si elle y est encore (effet d'entrée), sinon la défausse adverse (sort, ou créature morte). */
+    flySourceHome(this: PlayScene) {
+        const sv = this.discardSrc;
+        this.discardSrc = undefined;
+        if (!sv) return;
+        this.tweens.killTweensOf(sv);
+        sv.setAlpha(1)
+            .setGlow(null)
+            .setDepth(D.lifted + 3);
+        const foe = this.g.players[1 - this.me];
+        const onBoard = foe.board.filter((cr) => cr.cardId === sv.getData('src'));
+        const view = onBoard.length ? this.creatures.get(onBoard[onBoard.length - 1].uid) : undefined;
+        // position et taille à l'écran de la créature (elle peut être dans un conteneur décalé)
+        const vm = view?.getWorldTransformMatrix();
+        const to =
+            view && vm
+                ? { x: vm.tx, y: vm.ty, scale: (view.cardW / sv.cardW) * vm.scaleX, fade: false }
+                : { x: this.foeDiscard.x, y: this.foeDiscard.y, scale: PILE_CW / sv.cardW, fade: true };
+        this.tweens.add({
+            targets: sv,
+            x: to.x,
+            y: to.y,
+            scale: to.scale,
+            angle: to.fade ? 12 : 0,
+            duration: ms(520),
+            delay: ms(120),
+            ease: 'Cubic.inOut',
+            onComplete: () =>
+                this.tweens.add({
+                    targets: sv,
+                    alpha: 0,
+                    duration: ms(to.fade ? 200 : 120),
+                    onComplete: () => sv.destroy(),
+                }),
         });
     },
 

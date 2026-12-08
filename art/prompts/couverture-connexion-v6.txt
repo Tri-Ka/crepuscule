@@ -1,0 +1,14 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v6.png. Do not create or modify any other file.
+
+First LOOK at these reference images (open them): art/heros/heros_o_grok.png (orc warlord Grok), art/heros/heros_h_brandon.png (human knight Sire Brandon), art/ui/dos_orcs.png and art/ui/dos_humains.png (the backs of the orc and human cards of the game), art/planches/connexion_l_v4.png (the previous cover: keep the character designs, the card designs, the colors and the style — but NOT its static composition, which was judged too stiff and lacking energy).
+
+Character designs: Grok = green skin, red war paint, tusks, black top-knot, gold earring, skull shoulder guard, red glowing eyes. Sire Brandon = steel helmet with gold trim and big blue plume, brown hair, scar on the cheek, blue cape, fleur-de-lis tabard. Both furious, NOBODY smiles. Cards = backs like dos_orcs.png / dos_humains.png, vertical, rounded corners, no text on them.
+
+SKY: dusk, ONE setting sun on the horizon, purple and amber sky. NO moon, NO stars. Small far background: orc palisade with red skull banners and fires on the left hills, human castle with blue banners on the right.
+
+STYLE: exactly the game cartoon style — thick dark outlines, bold rounded shapes, vivid saturated colors, cel shading — but with the ENERGY of an action anime / fighting-game splash screen: strong diagonals, dramatic perspective and foreshortening, speed lines, motion blur on trails, flying debris, wind in hair, plume and cape.
+LANDSCAPE 16:9, the widest landscape size you can make. The action is concentrated in the central ~50% of the width; the far left and right edges stay darker (interface panels will cover them).
+NO text, NO logo, NO letters, NO frame, NO border, NO watermark. Full bleed.
+At the end, print the written path, its dimensions and file size.
+
+ACTION — "THE DRAW": a dynamic duel pose, like two gunslingers drawing at the same instant. Dutch tilt (camera tilted ~10°). Grok, on the left, in mid-leap toward the center, throws his card toward the viewer: the card spins in the air in the foreground, huge thanks to foreshortening, trailing a red-orange fire streak. Sire Brandon, on the right, crouched in a fighting stance, has just flung his card too: it flies toward the orc trailing a gold-blue light streak. The two card trails cross in the center forming a big X of light in front of the setting sun. A few more cards (other backs of the same two designs) fan out and fly around them, scattered by the wind. Both faces fully visible, furious, eyes locked on each other. Cape, plume, hair whipping in the wind, speed lines everywhere.

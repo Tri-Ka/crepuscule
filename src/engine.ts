@@ -14,6 +14,7 @@ import type { Action, Card, Creature, Effect, Faction, GameState, PlacedMark, Pl
 
 import { HERO_BY_ID, HEROES_OF } from './heroes.ts';
 import { L } from './i18n.ts';
+import { isTrap, markText } from './marks.ts';
 
 /** Héros d'un joueur (repli : le premier de sa faction). */
 export const heroOf = (p: Player) => HERO_BY_ID[p.hero] ?? HEROES_OF(p.faction)[0];
@@ -506,43 +507,25 @@ export function freeSlots(p: Player): { row: 0 | 1; slot: number }[] {
 
 // ---------- emplacements marqués (pièges, bénédictions) ----------
 
-/** Marques au plus sur un même emplacement (les plus anciennes partent d'abord). */
-export const MAX_MARKS = 3;
-
 /** Marques posées sur l'emplacement (row, slot) de ce joueur. */
 export const marksAt = (p: Player, row: number, slot: number): PlacedMark[] =>
     (p.marks ?? []).filter((m) => m.row === row && m.slot === slot);
 
-/** Marque nuisible (piège) : dégâts, poison, sommeil ou malus. */
-export const isTrap = (m: SlotMark) => !!(m.dmg || m.poison || m.sleep || (m.atk ?? 0) < 0 || (m.hp ?? 0) < 0);
+export { isTrap, markText };
 
 /** Pose une marque sur l'emplacement (vide) d'un joueur ; rien s'il est occupé. */
 function placeMark(g: GameState, owner: Side, row: 0 | 1, slot: number, mark: SlotMark, by: Side, src: string) {
     const p = g.players[owner];
     if (!slotFree(p, row, slot)) return;
-    const list = (p.marks ??= []);
-    const here = list.filter((m) => m.row === row && m.slot === slot);
-    if (here.length >= MAX_MARKS) list.splice(list.indexOf(here[0]), 1);
-    list.push({ ...mark, row, slot, by, src });
+    // une seule marque par emplacement : la nouvelle remplace l'ancienne
+    p.marks = (p.marks ?? []).filter((m) => m.row !== row || m.slot !== slot);
+    p.marks.push({ ...mark, row, slot, by, src });
     log(
         L(
             `  ${card(src).name} marque un emplacement (J${owner + 1}, ${row === 0 ? '1re' : '2e'} ligne)`,
             `  ${card(src).name} marks a slot (J${owner + 1}, ${row === 0 ? 'front' : 'back'} row)`,
         ),
     );
-}
-
-/** Texte court d'une marque (journal, interface). */
-export function markText(m: SlotMark): string {
-    const sign = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
-    const out: string[] = [];
-    if (m.atk || m.hp) out.push(`${sign(m.atk ?? 0)}/${sign(m.hp ?? 0)}`);
-    if (m.dmg) out.push(L(`${m.dmg} dégât${m.dmg > 1 ? 's' : ''}`, `${m.dmg} damage`));
-    if (m.armor) out.push(L('Armure', 'Armor'));
-    if (m.poison) out.push(L('empoisonnée', 'poisoned'));
-    if (m.sleep) out.push(L('endormie', 'asleep'));
-    if (m.raid) out.push(L('Raid', 'Charge'));
-    return out.join(', ');
 }
 
 /** Une créature arrive sur un emplacement : ses marques s'appliquent (dans l'ordre de pose), puis disparaissent. */
@@ -618,8 +601,8 @@ interface Ctx {
     aim?: Creature;
     /** Emplacement vide choisi (sorts de marque). */
     spot?: { row: 0 | 1; slot: number };
-    /** Carte jouée (marques : nom et illustration). */
-    src?: string;
+    /** Carte d'où vient l'effet (id) ; absent pour un pouvoir de héros. */
+    source?: string;
 }
 
 /** Effets d'entrée « sur une créature ennemie » : à la pose, le joueur choisit la cible (À la mort : la plus forte). */
@@ -668,11 +651,12 @@ function summonNear(g: GameState, side: Side, cardId: string, near?: Creature): 
     return true;
 }
 
-/** Créature ennemie la plus forte (ATQ), la plus à gauche en cas d'égalité. */
+/** Créature ennemie la plus forte (ATQ), la plus à gauche en cas d'égalité, parmi celles que les Remparts laissent viser. */
 function strongest(g: GameState, side: Side): Creature | undefined {
     let best: Creature | undefined,
         bestAtk = -1;
-    for (const c of g.players[side].board) {
+    const board = g.players[side].board;
+    for (const c of shieldedTargets(board).map((i) => board[i])) {
         const a = statsOf(g, side, c).atk;
         if (a > bestAtk) {
             best = c;
@@ -682,9 +666,11 @@ function strongest(g: GameState, side: Side): Creature | undefined {
     return best;
 }
 
-/** Cible choisie si elle est encore sur le plateau, sinon la plus forte. */
+/** Cible choisie si elle est encore sur le plateau et visable (Remparts), sinon la plus forte. */
 function aimOf(g: GameState, side: Side, ctx: Ctx): Creature | undefined {
-    return ctx.aim && g.players[side].board.includes(ctx.aim) ? ctx.aim : strongest(g, side);
+    const board = g.players[side].board;
+    const ok = !!ctx.aim && shieldedTargets(board).includes(board.indexOf(ctx.aim));
+    return ok ? ctx.aim : strongest(g, side);
 }
 
 /** Renvoie une créature dans la main de son propriétaire (bonus, blessures et poison effacés) ; une créature
@@ -819,6 +805,7 @@ function runEffect(g: GameState, side: Side, e: Effect, ctx: Ctx = {}) {
         case 'discardEnemy':
             // l'adversaire choisira la carte à défausser au début de son prochain tour (avant toute autre action)
             foe.discardDue = (foe.discardDue ?? 0) + e.n;
+            if (ctx.source) foe.discardFrom = ctx.source;
             log(
                 L(
                     `  J${foeSide + 1} devra défausser ${e.n} carte${e.n > 1 ? 's' : ''} de son choix`,
@@ -859,13 +846,13 @@ function runEffect(g: GameState, side: Side, e: Effect, ctx: Ctx = {}) {
         case 'markEnemySlot':
         case 'markAllySlot': {
             const owner = e.t === 'markEnemySlot' ? foeSide : side;
-            if (ctx.spot) placeMark(g, owner, ctx.spot.row, ctx.spot.slot, e.mark, side, ctx.src ?? '?');
+            if (ctx.spot) placeMark(g, owner, ctx.spot.row, ctx.spot.slot, e.mark, side, ctx.source ?? '?');
             break;
         }
         case 'markEnemySlots':
         case 'markAllySlots': {
             const owner = e.t === 'markEnemySlots' ? foeSide : side;
-            for (const f of freeSlots(g.players[owner])) placeMark(g, owner, f.row, f.slot, e.mark, side, ctx.src ?? '?');
+            for (const f of freeSlots(g.players[owner])) placeMark(g, owner, f.row, f.slot, e.mark, side, ctx.source ?? '?');
             break;
         }
         case 'markAdjacentSlots':
@@ -928,7 +915,7 @@ function cleanup(g: GameState) {
                 ),
             );
         }
-        for (const d of dying) for (const e of card(d.c.cardId).onDeath) runEffect(g, d.side, e, { self: d.c });
+        for (const d of dying) for (const e of card(d.c.cardId).onDeath) runEffect(g, d.side, e, { self: d.c, source: d.c.cardId });
     }
     checkWinner(g);
 }
@@ -976,6 +963,20 @@ export function isReady(g: GameState, c: Creature, side: Side = g.active): boole
     );
 }
 
+/** Créatures d'un plateau (indices) qu'un tir ou un effet d'entrée peut viser : les Remparts protègent les autres.
+ *  Un Rempart de 1re ligne doit tomber avant toute autre créature ; un Rempart de 2e ligne protège sa ligne. */
+export function shieldedTargets(board: Creature[]): number[] {
+    const isRempart = (c: Creature) => card(c.cardId).keywords.includes('rempart');
+    const idx = (f: (c: Creature) => boolean) => board.map((c, i) => (f(c) ? i : -1)).filter((i) => i >= 0);
+    const frontRemparts = idx((c) => c.row === 0 && isRempart(c));
+    if (frontRemparts.length) return frontRemparts;
+    const rearRempart = board.some((c) => c.row === 1 && isRempart(c));
+    return idx((c) => c.row === 0 || !rearRempart || isRempart(c));
+}
+
+/** Créatures ennemies (indices) que les effets d'entrée du joueur `side` peuvent viser, Remparts compris. */
+export const aimTargets = (g: GameState, side: Side): number[] => shieldedTargets(g.players[other(side)].board);
+
 /** Cibles valides pour une attaque du joueur actif : la 1re ligne adverse (Rempart d'abord) et les créatures de
  *  2e ligne sans personne devant elles ; si la 1re ligne est vide, toute la 2e ligne. Un tireur (`attacker` à distance) vise les deux lignes,
  *  mais respecte les Remparts : un Rempart de 1re ligne passe avant tout, un Rempart de 2e ligne protège sa ligne.
@@ -998,11 +999,7 @@ export function attackTargets(g: GameState, attacker?: Creature): (number | 'hea
     const rearRempart = foe.board.some((c) => c.row === 1 && isRempart(c));
     // tir : vise les deux lignes, mais les Remparts arrêtent aussi les flèches — un Rempart de 1re ligne doit tomber
     // avant toute autre créature ; un Rempart de 2e ligne protège les autres créatures de la 2e ligne
-    if (attacker && CONFIG.RANGED_REACH && isRanged(attacker)) {
-        const frontRemparts = idx((c) => c.row === 0 && isRempart(c));
-        if (frontRemparts.length) return frontRemparts;
-        return meleeHeart(idx((c) => c.row === 0 || !rearRempart || isRempart(c)));
-    }
+    if (attacker && CONFIG.RANGED_REACH && isRanged(attacker)) return meleeHeart(shieldedTargets(foe.board));
     const rear = (reachable: (c: Creature) => boolean) =>
         idx((c) => c.row === 1 && reachable(c) && (!rearRempart || isRempart(c)));
     if (front.length) {
@@ -1036,7 +1033,7 @@ export function legalActions(g: GameState, withRepositioning = true): Action[] {
         if (costOf(g, id) > me.mana || seen.has(id) || me.recalled.includes(id)) return;
         seen.add(id);
         if (c.kind === 'creature') {
-            const aims = isAimed(c) && foe.board.length ? foe.board.map((_, idx) => ({ idx })) : [undefined];
+            const aims = isAimed(c) && foe.board.length ? aimTargets(g, side).map((idx) => ({ idx })) : [undefined];
             for (const f of freeSlots(me))
                 for (const target of aims)
                     out.push({ type: 'play', handIdx, row: f.row, slot: f.slot, ...(target ? { target } : {}) });
@@ -1106,7 +1103,7 @@ export function isLegalAction(g: GameState, action: unknown): boolean {
                     a.slot! >= 0 &&
                     a.slot! < CONFIG.ROW_SIZE;
                 const pushOk = a.push === undefined || a.push === -1 || a.push === 1 || a.push === 'v';
-                const aimOk = a.target === undefined || inBoard(foe.board, a.target.idx);
+                const aimOk = a.target === undefined || aimTargets(g, g.active).includes(a.target.idx);
                 return slotOk && pushOk && aimOk && (!forms[0].target || a.target !== undefined);
             }
             if (c.target === 'none') return a.target === undefined;
@@ -1282,10 +1279,10 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
         sortBoard(me);
         landOn(g, side, nc); // pièges et bénédictions de l'emplacement
         const aim = action.target ? foe.board[action.target.idx] : undefined; // cible choisie (index du plateau ennemi)
-        for (const e of c.onPlay) runEffect(g, side, e, { self: nc, aim });
+        for (const e of c.onPlay) runEffect(g, side, e, { self: nc, aim, source: c.id });
     } else if (c.target === 'enemySlot' || c.target === 'allySlot') {
         const spot = { row: (action.row ?? 0) as 0 | 1, slot: action.slot ?? 0 };
-        for (const e of c.onPlay) runEffect(g, side, e, { spot, src: id });
+        for (const e of c.onPlay) runEffect(g, side, e, { spot, source: id });
         (me.grave ??= []).push(id);
     } else {
         const b = (c.target === 'enemy' ? foe : me).board;
@@ -1293,7 +1290,10 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
         // deux effets ciblés : le joueur peut choisir une 2e cible pour le 2e (sinon, la même) ; cibles fixées avant les effets
         const target2 = action.target?.idx2 !== undefined ? (b[action.target.idx2] ?? target) : target;
         let nT = 0;
-        for (const e of c.onPlay) runEffect(g, side, e, { target: TARGETED.has(e.t) && nT++ >= 1 ? target2 : target });
+        for (const e of c.onPlay) runEffect(g, side, e, {
+                target: TARGETED.has(e.t) && nT++ >= 1 ? target2 : target,
+                source: c.id,
+            });
         (me.grave ??= []).push(id);
     }
     cleanup(g);
@@ -1307,6 +1307,7 @@ export function applyAction(g: GameState, action: Action) {
     {
         const p = g.players[g.active];
         if (p.discardDue && !p.hand.length) p.discardDue = 0;
+        if (!p.discardDue) delete p.discardFrom;
         if (p.discardDue && action.type !== 'discard') throw new Error('défausse imposée d’abord');
     }
     switch (action.type) {
@@ -1317,6 +1318,7 @@ export function applyAction(g: GameState, action: Action) {
             p.hand.splice(action.handIdx, 1);
             (p.grave ??= []).push(id);
             p.discardDue--;
+            if (!p.discardDue) delete p.discardFrom;
             log(L(`J${g.active + 1} défausse ${card(id).name}`, `J${g.active + 1} discards ${card(id).name}`));
             break;
         }

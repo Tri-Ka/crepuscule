@@ -15,7 +15,7 @@ import {
     statsOf,
     type Rng,
 } from './engine.ts';
-import type { Action, GameState } from './types.ts';
+import type { Action, GameState, SlotMark } from './types.ts';
 import { CONFIG } from './config.ts';
 
 export type Agent = (g: GameState, rng: Rng) => Action;
@@ -38,6 +38,38 @@ const hitters = (g: GameState, side: 0 | 1) =>
     ).length;
 const HEART_W = 14; // valeur d'un PV de Cœur (le Cœur n'a que quelques PV)
 
+/**
+ * Valeur d'une marque d'emplacement pour la créature qui s'y posera, en points de stats :
+ * positive pour une bénédiction, négative pour un piège.
+ * @param m marque
+ */
+function markValue(m: SlotMark): number {
+    return (
+        (m.atk ?? 0) +
+        (m.hp ?? 0) +
+        (m.armor ? 1.5 : 0) +
+        (m.raid ? 1 : 0) -
+        1.2 * (m.dmg ?? 0) -
+        (m.poison ? 2 : 0) -
+        (m.sleep ? 1.5 : 0)
+    );
+}
+
+/**
+ * Valeur des marques posées sur les deux plateaux, du point de vue de `me` : mes bénédictions et les pièges chez
+ * l'adversaire comptent pour moi. Une marque ne sert que si une créature s'y pose : la 1re ligne, qu'on remplit
+ * d'abord, compte plus que la 2e.
+ */
+function marksValue(g: GameState, me: 0 | 1): number {
+    let s = 0;
+    for (const side of [0, 1] as const)
+        for (const m of g.players[side].marks ?? []) {
+            const v = markValue(m) * (m.row === 0 ? 0.7 : 0.5);
+            s += side === me ? v : -v;
+        }
+    return s;
+}
+
 /** Valeur d'un état du point de vue de `me` ; `threat` ajoute l'anticipation de la riposte adverse. */
 function evaluate(g: GameState, me: 0 | 1, threat: boolean): number {
     if (g.winner !== null) {
@@ -50,7 +82,8 @@ function evaluate(g: GameState, me: 0 | 1, threat: boolean): number {
     let s =
         HEART_W * (a.heart - b.heart) +
         (boardPower(g, me) - boardPower(g, foe)) +
-        0.6 * (a.hand.length - b.hand.length);
+        0.6 * (a.hand.length - b.hand.length) +
+        marksValue(g, me);
     // une 1re ligne tenue vaut quelque chose en soi : elle protège le Cœur et les tireurs
     s += 2 * (shielded(g, me) ? 1 : 0) - 2 * (shielded(g, foe) ? 1 : 0);
     if (threat) {
@@ -247,6 +280,7 @@ function evaluateTactic(g: GameState, me: 0 | 1, o: TacticOpts = { smart: true, 
           o.dw * b.board.reduce((t, _c, i) => t + danger(g, foe, i), 0)
         : HEART_W * (a.heart - b.heart) + (boardPower(g, me) - boardPower(g, foe));
     s += a.hand.reduce((t, id) => t + handValue(id), 0) - 0.6 * b.hand.length;
+    s += marksValue(g, me); // pièges chez l'adversaire, bénédictions chez moi
     // carte rappelée ce tour-ci : son effet d'arrivée pourra être rejoué (moins la Lueur qu'il faudra pour la reposer)
     for (const id of a.recalled ?? [])
         if (a.hand.includes(id))
@@ -535,6 +569,10 @@ function planTurn(g: GameState, rng: Rng, o: PlanOpts): Action[] {
 /** Coup mortel : cherche toutes les suites d'actions de ce tour (déplacements compris, rappels exclus) qui achèvent l'adversaire — y compris
  *  « tuer un gardien pour ouvrir une brèche, puis frapper le Cœur ». Si l'IA peut gagner ce tour-ci, elle le fait, sans
  *  s'attarder sur les autres cartes. Recherche en profondeur, états déjà vus écartés, bornée en nœuds et en temps. */
+/** Sort qui piège un emplacement adverse : sans effet avant le tour adverse, inutile pour un létal. */
+const trapPlay = (g: GameState, a: Action) =>
+    a.type === 'play' && card(g.players[g.active].hand[a.handIdx]).target === 'enemySlot';
+
 export function findLethal(g: GameState, maxNodes = 6000, maxMs = 80): Action[] | null {
     const me = g.active,
         t0 = performance.now();
@@ -548,7 +586,7 @@ export function findLethal(g: GameState, maxNodes = 6000, maxMs = 80): Action[] 
         if (seen.has(k)) return null;
         seen.add(k);
         const legal = legalActions(st, true)
-            .filter((a) => a.type !== 'endTurn' && a.type !== 'recall')
+            .filter((a) => a.type !== 'endTurn' && a.type !== 'recall' && !trapPlay(st, a))
             .sort((a, b) => order(a) - order(b));
         for (const a of legal) {
             const nx = cloneState(st);

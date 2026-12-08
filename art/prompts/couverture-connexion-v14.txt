@@ -1,0 +1,7 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v14.png — LANDSCAPE 16:9, the widest size you can make. Do not create or modify any other file. Do not open any other image.
+
+Prompt: image de jaquette du jeu, avec un orc et un humain se faisant face front contre front.
+
+(Video-game box-art cover. No text, no logo, no letters.)
+
+At the end, print the written path, its dimensions and file size.

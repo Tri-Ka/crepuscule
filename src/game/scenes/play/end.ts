@@ -9,7 +9,7 @@ import { PLAYABLE_HEROES_OF } from '../../../heroes.ts';
 import { L, EN } from '../../../i18n.ts';
 import { CardView, RATIO, showPreview } from '../../card.ts';
 import { music, sfx } from '../../audio.ts';
-import { account, call, report } from '../../account.ts';
+import { account, call, report, scheduleSync } from '../../account.ts';
 import { addHistory, clearGame, setHistoryTrophies } from '../../session.ts';
 import {
     addGems,
@@ -164,7 +164,8 @@ export const endMethods = {
             this.tutoPoint();
         } // la bulle du tutoriel s'efface
         const g = this.g;
-        // campagne : le héros adverse a le dernier mot (et, après l'Éclipse vaincue, l'épilogue), puis le panneau de fin
+        // campagne : le héros adverse a le dernier mot (et, après l'Éclipse vaincue, l'épilogue), puis le panneau de fin ;
+        // histoire de faction : la suite du récit (« Après la bataille », épilogue) se lit ensuite dans le livre
         if (this.start.campaign && !this.vsHuman() && this.endTalk !== 2) {
             if (this.endTalk === 1) return;
             const story = storyChapter(this.start.campaign);
@@ -177,26 +178,13 @@ export const endMethods = {
                 : endLine(this.start.campaign, g.winner === this.me);
             if (last) {
                 this.endTalk = 1;
-                // contre l'Éclipse : l'épilogue ; contre un héros, la suite de l'histoire se raconte au retour sur la carte du royaume
                 const won = g.winner === this.me;
-                const scene =
-                    story && won ? (story.scene ? [story.scene] : storyForChapter(story.id)?.epilogue) : undefined;
                 const unlocks =
                     story && won && firstWin && storyForChapter(story.id)?.chapters.at(-1)?.id === story.id
                         ? PLAYABLE_HEROES_OF(storyForChapter(story.id)!.faction).filter((h) => h.hidden)
                         : [];
                 const lines: Line[] = [
                     last,
-                    ...(scene
-                        ? scene.map((l) => ({
-                              ...l,
-                              who:
-                                  l.who === 'h_brandon' && storyForChapter(story?.id)?.faction === 'humains'
-                                      ? state.hero
-                                      : l.who,
-                              img: l.img && !this.textures.exists(l.img) ? 'fond_menu' : l.img,
-                          }))
-                        : []),
                     ...(isBossId(this.start.campaign) && won ? epilogueOf(campOf(this.start.campaign)) : []),
                     ...unlocks.map((h) => ({
                         who: NARRATOR,
@@ -204,28 +192,12 @@ export const endMethods = {
                         text: L(`Nouveau héros : ${h.name}`, `New hero: ${h.name}`),
                     })),
                 ];
-                const imageKeys = [...new Set((scene ?? []).flatMap((l) => (l.img ? [l.img] : [])))];
-                const showEnd = () => {
-                    const illustrated = lines.map((l, n) =>
-                        n > 0 && scene?.[n - 1]?.img && this.textures.exists(scene[n - 1].img!)
-                            ? { ...l, img: scene[n - 1].img }
-                            : l,
-                    );
-                    this.time.delayedCall(700, () =>
-                        dialogue(this, illustrated, () => {
-                            this.endTalk = 2;
-                            this.gameOver();
-                        }),
-                    );
-                };
-                const missing = imageKeys.filter((key) => !this.textures.exists(key));
-                if (missing.length) {
-                    const v = (globalThis as { CREP_V?: string }).CREP_V;
-                    this.load.setPath('art/');
-                    missing.forEach((key) => this.load.image(key, `${key}.webp${v ? `?v=${v}` : ''}`));
-                    this.load.once('complete', showEnd);
-                    if (!this.load.isLoading()) this.load.start();
-                } else showEnd();
+                this.time.delayedCall(700, () =>
+                    dialogue(this, lines, () => {
+                        this.endTalk = 2;
+                        this.gameOver();
+                    }),
+                );
                 return;
             }
         }
@@ -293,6 +265,9 @@ export const endMethods = {
             } catch {
                 /* ignoré */
             }
+            // la sauvegarde ne part au serveur que sur demande : sans cet envoi, le drapeau était effacé au prochain
+            // chargement (la sauvegarde du serveur remplace l'état local) et le tutoriel était reproposé
+            scheduleSync();
         }
         if (!this.recorded) {
             this.recorded = true;
@@ -519,6 +494,12 @@ export const endMethods = {
                           stories: true,
                           storyList: true,
                           storyId: storyForChapter(this.start.campaign)?.id,
+                          // victoire : le livre s'ouvre sur la suite du récit de ce chapitre (« Après la bataille »)
+                          afterChapter: won
+                              ? storyForChapter(this.start.campaign)?.chapters.findIndex(
+                                    (c) => c.id === this.start.campaign,
+                                )
+                              : undefined,
                       }),
                   won,
               )

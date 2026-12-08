@@ -86,6 +86,22 @@ const SECTIONS: [string, Term[]][] = [
                 ),
             },
             {
+                name: L('Piège', 'Trap'),
+                icon: 'i_danger',
+                text: L(
+                    'Marque posée par l’adversaire sur un de tes emplacements vides (cadre rouge). La prochaine créature que tu y poses, invoques ou déplaces en subit l’effet (dégâts, malus, poison, sommeil), puis le piège disparaît. Touche l’emplacement pour savoir ce qui l’attend.',
+                    'A mark your opponent places on one of your empty slots (red frame). The next creature you play, summon or move there suffers its effect (damage, malus, poison, sleep), then the trap disappears. Tap the slot to see what awaits.',
+                ),
+            },
+            {
+                name: L('Bénédiction', 'Blessing'),
+                icon: 'emplacement',
+                text: L(
+                    'Marque posée sur un de tes propres emplacements vides (cadre doré). La prochaine créature qui y arrive reçoit le bonus (ATQ, PV, Armure, Raid), puis la bénédiction disparaît. Un emplacement ne porte qu’une marque : une nouvelle remplace l’ancienne.',
+                    'A mark placed on one of your own empty slots (golden frame). The next creature that arrives there gets the bonus (ATK, HP, Armor, Charge), then the blessing disappears. A slot holds only one mark: a new one replaces the old.',
+                ),
+            },
+            {
                 name: L('Gardes', 'Guards'),
                 icon: 'i_rempart',
                 text: L(

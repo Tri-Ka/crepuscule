@@ -60,7 +60,7 @@ export type Effect =
     | { t: 'bounceAllEnemies'; maxCost: number } // renvoie en main toutes les créatures ennemies de coût <= maxCost
     | { t: 'discardEnemy'; n: number } // l'adversaire défausse n cartes de son choix (au début de son prochain tour)
     // emplacements marqués (pièges, bénédictions) : la marque attend sur un emplacement VIDE et s'applique à la
-    // prochaine créature qui s'y pose (pose, invocation, déplacement), puis disparaît. Plusieurs marques se cumulent.
+    // prochaine créature qui s'y pose (pose, invocation, déplacement), puis disparaît. Une seule marque par emplacement.
     | { t: 'markEnemySlot'; mark: SlotMark } // sort : sur l'emplacement vide ennemi choisi (cible 'enemySlot')
     | { t: 'markAllySlot'; mark: SlotMark } // sort : sur son emplacement vide choisi (cible 'allySlot')
     | { t: 'markEnemySlots'; mark: SlotMark } // sur tous les emplacements vides ennemis
@@ -176,6 +176,8 @@ export interface Player {
     marks?: PlacedMark[];
     /** Cartes à défausser (au choix) avant de jouer quoi que ce soit : imposé par un effet adverse (discardEnemy). */
     discardDue?: number;
+    /** Carte adverse qui a imposé la dernière défausse (id) : l'interface la montre pendant le choix. */
+    discardFrom?: string;
     /** Ravitaillement déjà utilisé ce tour-ci. */
     supplied: boolean;
     /** Faction du joueur (déduite du deck). */

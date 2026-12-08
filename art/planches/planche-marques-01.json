@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_s_terre_consacree",
+    "h_porte_etendard_camp",
+    "h_s_benediction_remparts",
+    "o_s_chausse_trappes",
+    "o_gobelin_poseur_pieges",
+    "o_s_trou_loup",
+    "sq_s_tombe_ouverte",
+    "sq_gisant_crypte",
+    "sq_s_terre_maudite"
+  ]
+}

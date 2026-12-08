@@ -4,7 +4,7 @@
 
 import { L } from '../i18n.ts';
 import { shield } from './ui-dom.ts';
-import { account, call, logout } from './account.ts';
+import { account, call, forgetAccount, logout, takeAccount } from './account.ts';
 
 const QUESTIONS = [
     L('Le nom de mon premier animal ?', 'The name of my first pet?'),
@@ -26,6 +26,11 @@ const CSS = `
   font:400 20px/1.1 'Lilita One',system-ui;color:#3b2604;text-shadow:0 1px 0 #ffe9a0aa;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
 #profil button.alt{border-image-source:url(art/bouton_secondaire.webp);color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.55)}
 #profil .msg{min-height:20px;font-weight:800;margin:2px 0 6px}
+/* message vide : il ne prend pas de place (sinon un trou sous les champs, et le bas de la fenêtre déborde) */
+#profil .msg:empty{min-height:0;margin:0}
+/* pied fixe sous la liste qui défile : « Se déconnecter » (et l'espace admin) toujours entiers, jamais coupés */
+#profil .pied{flex:none;padding:8px 8px 0 4px;border-top:2px solid #3a3020;margin-top:4px}
+#profil .pied button:not(.x){margin:4px 0}
 #profil .ok{color:#8dff9a} #profil .ko{color:#ff8a80}
 #profil .cur{font-size:14px;color:#b3ab98;text-align:left;margin:-2px 0 8px}
 #profil hr{border:0;border-top:2px solid #3a3020;margin:16px 0 8px}
@@ -90,19 +95,41 @@ function mailSection(open = false) {
     <div class="cur">${cur}</div>${code}${change}</details>`;
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/**
+ * Bloc « Garder ma progression » d'un compte invité : adresse e-mail et mot de passe, le pseudo et la sauvegarde
+ * restent les mêmes.
+ */
+function guestSection() {
+    return `<details data-s="guest" open><summary>${L('Garder ma progression', 'Keep my progress')} <span class="warn">${L('invité', 'guest')}</span></summary>
+    <div class="cur">${L('Tu joues en invité : ta progression n’existe que sur ce navigateur. Ajoute une adresse et un mot de passe pour la retrouver partout (rien n’est perdu).', 'You’re playing as a guest: your progress only lives on this browser. Add an address and a password to get it back anywhere (nothing is lost).')}</div>
+    <form data-f="upgrade" autocomplete="on">
+      <input type="text" name="username" autocomplete="username" value="${esc(account.pseudo)}" hidden>
+      <input name="email" type="email" autocomplete="email" maxlength="120" placeholder="${L('Ton adresse e-mail', 'Your email address')}">
+      <input name="mdp" type="password" placeholder="${L('Mot de passe (6 caractères min.)', 'Password (6 characters min.)')}" autocomplete="new-password">
+      <input name="mdp2" type="password" placeholder="${L('Mot de passe, encore', 'Password, again')}" autocomplete="new-password">
+      <div class="msg"></div><button type="submit">${L('Créer mon compte', 'Create my account')}</button>
+    </form></details>`;
+}
 
-/** Ouvre « Mon compte ». `onChange` : appelé quand l'adresse ou la question secrète change (pour mettre à jour le rappel). */
-export function openProfile(onChange?: () => void) {
-    if (document.getElementById('profil')) return;
-    const css = document.createElement('style');
-    css.textContent = CSS;
-    document.head.appendChild(css);
-    const wrap = document.createElement('div');
-    wrap.id = 'profil';
-    wrap.className = 'cm';
-    wrap.innerHTML = `<div class="box"><h2>${L('Mon compte', 'My account')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="list"><div class="who">${esc(account.pseudo)}</div>
-    ${mailSection()}
+/**
+ * Bloc « Supprimer mon compte », replié : avertissement, puis mot de passe (ou pseudo à retaper pour un invité).
+ */
+function deleteSection() {
+    const proof = account.guest
+        ? `<input name="pseudo" autocomplete="off" maxlength="20" placeholder="${L(`Retape ton pseudo : ${esc(account.pseudo)}`, `Type your username: ${esc(account.pseudo)}`)}">`
+        : `<input type="text" name="username" autocomplete="username" value="${esc(account.pseudo)}" hidden>
+      <input name="mdp" type="password" placeholder="${L('Ton mot de passe, pour confirmer', 'Your password, to confirm')}" autocomplete="current-password">`;
+    return `<details data-s="delete"><summary>${L('Supprimer mon compte', 'Delete my account')}</summary>
+    <div class="cur">${L('Ton compte et toute ta progression (cartes, decks, gemmes, trophées, amis) seront effacés <strong>définitivement</strong>. Rien ne pourra être récupéré.', 'Your account and all your progress (cards, decks, gems, trophies, friends) will be erased <strong>for good</strong>. Nothing can be recovered.')}</div>
+    <form data-f="delete" autocomplete="off">
+      ${proof}
+      <div class="msg"></div><button type="submit" class="alt">${L('Supprimer définitivement', 'Delete for good')}</button>
+    </form></details>`;
+}
+
+/** Blocs d'un compte complet : adresse e-mail, mot de passe, question secrète. */
+function accountSections() {
+    return `${mailSection()}
     <details><summary>${L('Changer de mot de passe', 'Change password')}</summary>
     <form data-f="pw" autocomplete="on">
       <input type="text" name="username" autocomplete="username" value="${esc(account.pseudo)}" hidden>
@@ -119,9 +146,44 @@ export function openProfile(onChange?: () => void) {
       <input name="answer" placeholder="${L('Ta réponse (majuscules et accents ignorés)', 'Your answer (case and accents ignored)')}" maxlength="100" autocomplete="off" data-lpignore="true" data-1p-ignore>
       <input name="mdp" type="password" placeholder="${L('Ton mot de passe, pour confirmer', 'Your password, to confirm')}" autocomplete="current-password">
       <div class="msg"></div><button type="submit">${L('Enregistrer la question', 'Save question')}</button>
-    </form></details>
-    <hr>
+    </form></details>`;
+}
+
+/**
+ * Bouton « Se déconnecter ». Un invité est d'abord prévenu qu'il perdra tout : il faut toucher une seconde fois.
+ */
+function bindLogout(wrap: HTMLElement) {
+    const button = wrap.querySelector('[data-a=logout]') as HTMLElement;
+    const warning = wrap.querySelector('[data-a=leave-warn]') as HTMLElement;
+    let warned = !account.guest;
+    button.addEventListener('click', () => {
+        if (warned) {
+            void logout();
+            return;
+        }
+        warned = true;
+        warning.hidden = false;
+        button.textContent = L('Me déconnecter quand même', 'Log out anyway');
+    });
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/** Ouvre « Mon compte ». `onChange` : appelé quand l'adresse ou la question secrète change (pour mettre à jour le rappel). */
+export function openProfile(onChange?: () => void) {
+    if (document.getElementById('profil')) return;
+    const css = document.createElement('style');
+    css.textContent = CSS;
+    document.head.appendChild(css);
+    const wrap = document.createElement('div');
+    wrap.id = 'profil';
+    wrap.className = 'cm';
+    const sections = (account.guest ? guestSection() : accountSections()) + deleteSection();
+    wrap.innerHTML = `<div class="box"><h2>${L('Mon compte', 'My account')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="list"><div class="who">${esc(account.pseudo)}</div>
+    ${sections}</div>
+    <div class="pied">
     ${account.role === 'admin' ? `<button class="alt" data-a="admin">${L('Espace admin', 'Admin area')}</button>` : ''}
+    <div class="msg ko" data-a="leave-warn" hidden>${L('Un compte invité ne peut pas être retrouvé : en te déconnectant, tu perds toute ta progression.', 'A guest account can’t be recovered: if you log out, you lose all your progress.')}</div>
     <button class="alt" data-a="logout">${L('Se déconnecter', 'Log out')}</button></div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
     document.body.appendChild(wrap);
     const close = () => {
@@ -133,7 +195,7 @@ export function openProfile(onChange?: () => void) {
     });
     shield(wrap);
     wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
-    (wrap.querySelector('[data-a=logout]') as HTMLElement).addEventListener('click', () => void logout());
+    bindLogout(wrap);
     wrap.querySelector('[data-a=admin]')?.addEventListener('click', () => {
         location.href = 'admin.html';
     });
@@ -145,6 +207,61 @@ export function openProfile(onChange?: () => void) {
         m.textContent = t;
         m.className = `msg ${ok ? 'ok' : 'ko'}`;
     };
+
+    bindDelete();
+    if (account.guest) {
+        bindUpgrade();
+        return;
+    }
+
+    /** Suppression du compte : une fois faite, le jeu oublie la session et revient à l'écran de connexion. */
+    function bindDelete() {
+        const d = form('delete');
+        d.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            say(d, '…', true);
+            const proof = account.guest ? { pseudo: field(d, 'pseudo').value.trim() } : { mdp: field(d, 'mdp').value };
+            const r = await call('unregister', 'POST', proof).catch(() => null);
+            if (!r) {
+                say(d, L('Serveur injoignable.', 'Can’t reach the server.'));
+                return;
+            }
+            if (!r.ok) {
+                say(d, String(r.data.error ?? L('Erreur.', 'Error.')));
+                return;
+            }
+            forgetAccount();
+        });
+    }
+
+    /** L'invité ajoute adresse et mot de passe : la fenêtre se rouvre en compte complet (adresse à confirmer). */
+    function bindUpgrade() {
+        const u = form('upgrade');
+        u.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (field(u, 'mdp').value !== field(u, 'mdp2').value) {
+                say(u, L('Les deux mots de passe sont différents.', 'The two passwords don’t match.'));
+                return;
+            }
+            say(u, '…', true);
+            const r = await call('upgrade', 'POST', {
+                email: field(u, 'email').value.trim(),
+                mdp: field(u, 'mdp').value,
+            }).catch(() => null);
+            if (!r) {
+                say(u, L('Serveur injoignable.', 'Can’t reach the server.'));
+                return;
+            }
+            if (!r.ok) {
+                say(u, String(r.data.error ?? L('Erreur.', 'Error.')));
+                return;
+            }
+            takeAccount(r.data);
+            onChange?.();
+            close();
+            openProfile(onChange);
+        });
+    }
 
     bindMail();
     function bindMail() {

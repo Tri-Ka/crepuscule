@@ -1,0 +1,11 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v10.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v9.png. Keep IDENTICAL: the two heads forehead against forehead (orc Grok left, knight Sire Brandon right), their faces and furious expressions, the flash between them, the sun, sky, background castle and palisade, the colors, the cartoon style, and the DESIGN of the two weapons (the orc's big double-bladed axe with wooden handle, the knight's wide longsword with golden fleur-de-lis crossguard and round pommel). NO moon, NO stars.
+
+ONE CORRECTION — the angle of the weapons looks stiff and unnatural: both are perfectly vertical, like flagpoles, while the forearms holding them are horizontal, which no one does. Re-pose the arms and weapons naturally, as real warriors would hold them in a tense face-off:
+- Grok RESTS his axe ON HIS SHOULDER: his green hand grips the handle near his chest, the handle goes diagonally up and BACK over his shoulder (tilted about 35-45° outward, toward the left edge of the image), the double axe head sits behind and above his shoulder, fully visible against the sky. The wrist, forearm and handle form one continuous logical line.
+- Sire Brandon holds his sword RAISED AND READY, the blade resting against his shoulder: his gauntlet grips the grip at chest height, the blade goes diagonally up and BACK past his shoulder and plume (tilted about 35-45° outward, toward the right edge of the image), the whole blade visible against the sky. Wrist, forearm and blade aligned naturally.
+- The two weapons form a symmetrical V that frames the two faces. Hands clearly wrapped around the handle/grip. Anatomically correct arms and shoulders.
+
+Change nothing else. NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

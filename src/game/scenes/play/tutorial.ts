@@ -181,7 +181,7 @@ export const TUTO: {
         cont: true,
         at: 'rempart',
         enter: (g, me) => {
-            g.players[me].mana = 6;
+            g.players[me].mana = 7;
         },
     },
     {
@@ -193,10 +193,34 @@ export const TUTO: {
         zones: ['main:h_s_javelot', 'ennemis', 'lancer'],
         allow: (a, g, me) => a.type === 'play' && g.players[me].hand[a.handIdx] === 'h_s_javelot',
     },
+    // sort d'emplacement : on bénit la case vide de la brèche, le Milicien qui la bouche en profitera
     {
         text: L(
-            'Attention : chez toi aussi une colonne est vide (panneau ⚠ sur ton portrait), ton Cœur est exposé ! Pose le Milicien dans cette colonne pour la boucher.',
-            `Careful: one of your columns is empty too (⚠ sign on your portrait), your Heart is exposed! Place the ${CARD_BY_ID.h_milicien.name} in that column to plug it.`,
+            'Attention : chez toi aussi une colonne est vide (panneau ⚠ sur ton portrait), ton Cœur est exposé ! Avant de la boucher, prépare la place.',
+            'Careful: one of your columns is empty too (⚠ sign on your portrait), your Heart is exposed! Before plugging it, prepare the spot.',
+        ),
+        cont: true,
+        at: 'brecheMoi',
+        skip: (g, me) => tutoBreach(g, me) === undefined,
+    },
+    {
+        text: L(
+            'Un sort d’emplacement marque une case vide : un piège chez l’ennemi, une bénédiction chez toi. Lance Terre consacrée sur ta colonne vide.',
+            `A slot spell marks an empty slot: a trap on the enemy’s side, a blessing on yours. Cast ${CARD_BY_ID.h_s_terre_consacree.name} on your empty column.`,
+        ),
+        at: 'main:h_s_terre_consacree',
+        zones: ['main:h_s_terre_consacree', 'brecheMoi'],
+        skip: (g, me) => tutoBreach(g, me) === undefined,
+        allow: (a, g, me) =>
+            a.type === 'play' &&
+            g.players[me].hand[a.handIdx] === 'h_s_terre_consacree' &&
+            a.row === 0 &&
+            a.slot === tutoBreach(g, me),
+    },
+    {
+        text: L(
+            'L’emplacement est béni (bordure dorée). La première créature qui s’y pose reçoit +2 PV et l’Armure. Pose le Milicien dessus pour boucher la brèche.',
+            `The slot is blessed (golden border). The first creature to land there gets +2 HP and Armor. Place the ${CARD_BY_ID.h_milicien.name} on it to plug the breach.`,
         ),
         at: 'main:h_milicien',
         zones: ['main:h_milicien', 'brecheMoi'],
@@ -318,7 +342,7 @@ export const tutorialMethods = {
         this.g = newGame(deck('humains'), deck('orcs'), mulberry32(7), ['h_aube', HEROES_OF('orcs')[0].id]);
         const g = this.g;
         g.events = [];
-        g.players[0].hand = ['h_archer_novice', 'h_s_javelot', 'h_milicien'];
+        g.players[0].hand = ['h_archer_novice', 'h_s_javelot', 'h_s_terre_consacree', 'h_milicien'];
         g.players[1].hand = ['o_brute', 'o_grunt', 'o_cogneur'];
         g.players[1].heart = 2;
         tutoMemory.heart0 = g.players[0].heart;
@@ -556,6 +580,8 @@ export const tutorialMethods = {
             return this.tutoTarget(st.at);
         if (this.selHand) {
             const c = CARD_BY_ID[cid(this.selHand)];
+            // sort d'emplacement : le repère va sur la case vide de la brèche
+            if (c.kind === 'spell' && c.target === 'allySlot') return breach === undefined ? null : slot(0, breach);
             if (c.kind === 'spell')
                 return c.target === 'none' ? { x: this.btnCast.x, y: this.btnCast.y, r: 120 } : bestTarget();
             if (st.zones?.includes('brecheMoi')) return breach === undefined ? null : slot(0, breach);

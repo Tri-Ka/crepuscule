@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "dr_kobold_porte_torche",
+    "dr_kobold_ecailleur",
+    "dr_gardienne_antre",
+    "dr_dragon_couvant",
+    "dr_gardienne_nid",
+    "dr_drake_fournaise",
+    "dr_wyverne_falaises",
+    "dr_dragonne_neiges",
+    "dr_wyrm_antre"
+  ]
+}

@@ -16,7 +16,7 @@ import { CampaignScene } from './scenes/Campaign.ts';
 import { SoundsScene } from './scenes/Sounds.ts';
 import { H, LAND, RES, W } from './ui.ts';
 import { reloadSoundPref, revealSound, sfx, unlockAudio } from './audio.ts';
-import { initAccount } from './account.ts';
+import { initAccount, reloadAfterSave } from './account.ts';
 import { CardView, showPreview } from './card.ts';
 import { ALL_CARDS } from '../cards/index.ts';
 import { startFriends } from './friends.ts';
@@ -82,6 +82,8 @@ async function start() {
     });
 
     gameRef = game;
+    // en local seulement : le jeu accessible depuis la console (vérifier un écran sans rejouer toute une partie)
+    if (location.hostname === 'localhost') (globalThis as { __game?: Phaser.Game }).__game = game;
     // tests locaux : accès au jeu depuis la console (jamais en ligne)
     if (location.hostname === 'localhost') (window as unknown as { __crep: Phaser.Game }).__crep = game;
     // écran courant (jamais « artloader » : la démarrer ailleurs l'arrêterait, et plus aucune illustration ne chargerait)
@@ -160,7 +162,7 @@ window.addEventListener('resize', () => {
     reorient = setTimeout(() => {
         const land = window.innerWidth / Math.max(1, window.innerHeight) > 1.15;
         const typing = document.activeElement instanceof HTMLInputElement; // clavier virtuel ouvert : on ne touche à rien
-        if (land !== LAND && !typing) location.reload();
+        if (land !== LAND && !typing) reloadAfterSave(); // la partie en cours doit être sauvée avant
         else refit();
     }, 500);
 });

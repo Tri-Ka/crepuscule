@@ -90,13 +90,13 @@ export const ORCS5 = [
     // plus il y a de monde dans l'arène, plus elle se donne en spectacle
     c('gladiatrice', 'Gladiatrice de la fosse', 2, 2, 3, { tags: ['grunt'], scaling: [atk(1, { c: 'enemies' })] }),
     c('bebe_rhino', 'Bébé rhino', 2, 3, 2, { tags: ['bete'], kw: ['perforant'] }),
-    c('catapulte_poche', 'Catapulteur de poche', 2, 1, 3, {
+    c('catapulte_poche', 'Catapulteur de poche', 2, 1, 2, {
         tags: ['gobelin', 'lanceur'],
         onPlay: [{ t: 'hitEnemy', n: 1 }],
         scaling: [atk(1, { c: 'back' })],
     }),
     // le chameau crache au visage du plus costaud d'en face
-    c('chameau', 'Chameau grincheux', 2, 2, 3, { tags: ['bete'], onPlay: [{ t: 'hitEnemy', n: 1 }] }),
+    c('chameau', 'Chameau grincheux', 2, 2, 2, { tags: ['bete'], onPlay: [{ t: 'hitEnemy', n: 1 }] }),
     // le parieur a misé contre lui-même : s'il tombe, l'adversaire paie
     c('parieur', 'Gobelin parieur', 2, 2, 1, { tags: ['gobelin'], onDeath: [{ t: 'hurtHeart', n: 1 }] }),
     c('porte_enclume', 'Porte-enclume', 2, 1, 4, { tags: ['brute'], kw: ['rempart'] }),

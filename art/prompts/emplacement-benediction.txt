@@ -1,0 +1,7 @@
+Génère UNE SEULE image avec ton outil de génération d'images : un sol de plateau pour le jeu de cartes original « Crépuscule ». Ouvre d'abord art/planches/emplacements-marques.png : c'est une planche de 6 sols de la même série. Garde EXACTEMENT ce style (trait cartoon épais, vue exactement du dessus, petits éléments éparpillés, discrétion) ; chaque sol de la série est un TERRAIN différent (terre craquelée, marécage, sous-bois de nuit, dalles violettes, prairie, terre battue). Celui-ci doit être un terrain nouveau, PAS des dalles ni des pavés. Enregistre-la exactement à art/planches/emplacement-benediction.png (PNG PORTRAIT 2:3, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+L'image entière est le sol, de bord à bord : aucun cadre, aucune bordure, rien qui ressemble à une carte à jouer. Petits éléments ÉPARPILLÉS sur toute la surface, sans gros motif central, sans cercle. Aucun texte, aucune lettre, aucun chiffre.
+
+BÉNÉDICTION (PV, Armure) : un sol céleste de nuages moelleux blancs et dorés, lumineux, comme un sol de paradis vu du dessus ; éparpillés : plumes d'ange blanches, petits cœurs dorés qui brillent, petits boucliers dorés, étincelles, fins rayons de lumière. Dominante blanc, or pâle et bleu ciel très clair : AUCUN vert (ne pas confondre avec le poison), aucun rouge.
+
+À la fin, indique le chemin écrit et ses dimensions.

@@ -70,6 +70,7 @@ import { actionsMethods } from './play/actions.ts';
 import { effectsMethods } from './play/effects.ts';
 import { pilesMethods } from './play/piles.ts';
 import { endMethods } from './play/end.ts';
+import { marksMethods } from './play/marks.ts';
 
 export class PlayScene extends Phaser.Scene {
     g!: GameState;
@@ -151,6 +152,12 @@ export class PlayScene extends Phaser.Scene {
     btnDiscard!: Button;
     btnRecall!: Button;
     inserts: Phaser.GameObjects.GameObject[] = [];
+    /** Emplacements marqués dessinés (cadres, icônes) : refaits à chaque refresh. */
+    markViews: Phaser.GameObjects.GameObject[] = [];
+    /** Dernier déclenchement de marques déjà animé (évite de le rejouer à chaque refresh). */
+    lastBurst = '';
+    /** Emplacements marqués au dernier refresh (« camp:ligne:case:nombre ») : les nouveaux apparaissent avec un éclat. */
+    prevMarks: Set<string> | null = null;
     overlay: Phaser.GameObjects.GameObject[] = [];
     infoCard: Phaser.GameObjects.Container | null = null;
     supplyTxt!: Phaser.GameObjects.Text;
@@ -257,6 +264,9 @@ export class PlayScene extends Phaser.Scene {
         this.known = [new Set(), new Set()];
         this.oppHandShown = 0;
         this.inserts = [];
+        this.markViews = [];
+        this.lastBurst = '';
+        this.prevMarks = null;
         this.overlay = [];
         this.prevHeart = null;
         this.prevDay = null;
@@ -927,7 +937,11 @@ export class PlayScene extends Phaser.Scene {
     discardWarn?: Phaser.GameObjects.Container;
     discardVeil?: Phaser.GameObjects.Rectangle;
     discardSpot?: Phaser.GameObjects.Container;
+    /** Carte adverse affichée au-dessus de l'avertissement de défausse. */
+    discardSrc?: CardView;
     myDiscard = { x: 0, y: 0 };
+    /** Centre de la défausse adverse (la carte qui m'a fait défausser y file quand c'est un sort). */
+    foeDiscard = { x: 0, y: 0 };
 }
 
 // ---------- méthodes apportées par les modules de ./play/ ----------
@@ -1043,6 +1057,7 @@ export interface PlayScene {
     overDiscard: (typeof inputMethods)['overDiscard'];
     discardHover: (typeof inputMethods)['discardHover'];
     discardWarning: (typeof inputMethods)['discardWarning'];
+    flySourceHome: (typeof inputMethods)['flySourceHome'];
     mustDiscard: (typeof inputMethods)['mustDiscard'];
     canMove: (typeof inputMethods)['canMove'];
     canAct: (typeof inputMethods)['canAct'];
@@ -1090,6 +1105,13 @@ export interface PlayScene {
     claimEndReward: (typeof endMethods)['claimEndReward'];
     takeBotReward: (typeof endMethods)['takeBotReward'];
     gameOver: (typeof endMethods)['gameOver'];
+    // ./play/marks.ts
+    drawMarks: (typeof marksMethods)['drawMarks'];
+    drawMarkSlot: (typeof marksMethods)['drawMarkSlot'];
+    showMarkInfo: (typeof marksMethods)['showMarkInfo'];
+    burstMarks: (typeof marksMethods)['burstMarks'];
+    drawMarkTargets: (typeof marksMethods)['drawMarkTargets'];
+    markSpotAt: (typeof marksMethods)['markSpotAt'];
 }
 
 Object.assign(
@@ -1107,4 +1129,5 @@ Object.assign(
     effectsMethods,
     pilesMethods,
     endMethods,
+    marksMethods,
 );

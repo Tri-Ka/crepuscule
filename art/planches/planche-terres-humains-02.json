@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_ecuyer_zele",
+    "h_sonneur_cloche",
+    "h_garde_pont",
+    "h_archere_tour",
+    "h_moine_lanterne",
+    "h_frere_infirmier",
+    "h_sergent_camp",
+    "h_sapeur_royal",
+    "h_porte_reliques"
+  ]
+}

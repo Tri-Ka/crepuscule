@@ -47,12 +47,22 @@ BOARD=3 HEART=25 node src/simulate.ts   # surcharger les réglages (voir src/con
     Humains — Dame Aube « Bénédiction » 2 : +1/+1 à un allié · Sire Brandon « Appel aux armes » 2 : invoque une Recrue 1/1 ·
     Maître Flèche « Carreau » 2 : 1 dégât à une créature ennemie ;
     Orcs — Grok « Rage » 2 : +2 ATQ à un allié · Zog « Renfort gobelin » 2 : invoque un Gobelin 1/1 ·
-    Mère Vipère « Venin rampant » 2 : empoisonne une créature ennemie ;
+    Mère Vipère « Venin rampant » 3 : empoisonne une créature ennemie ;
   - attaquer avec chaque créature prête (pas le tour de sa pose, sauf Raid). Les dégâts restent.
 - **Jour / Nuit** : alterne à chaque manche (les deux joueurs). Bonus de jour surtout Humains, de nuit surtout Orcs.
 - **Événements de bataille** : une manche sur trois (manches 2, 5, 8, 11), le temps de cette manche, pour les deux camps (Brouillard, Pluie de
   flèches, Convoi de ravitaillement, Éclipse, Aube sacrée, Terre brûlée, Charge, Marché noir — voir `EVENTS` dans `src/engine.ts`).
 - **Fin** : Cœur à 0. Pas de limite de tours ; pioche vide = **usure** : 1 PV de Cœur perdu à chaque début de tour sans carte à piocher (`FATIGUE`).
+
+### Emplacements marqués (pièges et bénédictions)
+Certaines cartes posent une **marque** sur un emplacement **vide** : chez l'adversaire, c'est un **piège** (dégâts,
+malus, poison, sommeil) ; chez soi, une **bénédiction** (bonus d'ATQ / PV, Armure, Raid). La prochaine créature qui
+arrive sur cet emplacement (pose, invocation, déplacement, poussée) en subit l'effet, puis la marque disparaît.
+Un emplacement ne porte qu'une marque : une nouvelle marque remplace l'ancienne. Les marques restent visibles
+des deux joueurs : sol dessiné propre à chaque effet (piège ou bénédiction) et son icône ; toucher l'emplacement dit ce qui
+l'attend. Effets : `markEnemySlot` / `markAllySlot` (sort à cible `enemySlot` / `allySlot`), `markEnemySlots` /
+`markAllySlots` (tous les emplacements vides), `markAdjacentSlots` (voisins d'une créature), `markOwnSlot` (à sa mort).
+Moteur : `placeMark`, `landOn` (`src/engine.ts`) ; textes : `src/marks.ts` ; cartes : `src/cards/marques.ts`.
 
 ### Stats évolutives
 ATQ/PV se recalculent en continu selon le plateau : par voisin allié (gauche/droite dans la rangée), par allié
@@ -137,6 +147,12 @@ Générées par Codex (`codex exec`, outil d'image intégré) sous forme de **pl
   `node art/prompts/avatars.mjs` en fait les avatars ronds `art/web/avatar_<id>.webp`. Icônes de rôle : `icones-02`. Badge d'attaque à distance : variante A de `icones-04` (jumeau du badge d'attaque), teinte bleu acier (`sharp().modulate({ hue: 200, saturation: 0.5, brightness: 0.85 })`) : orange = corps à corps, bleu = à distance ; le vert est réservé aux effets (poison, feu, sommeil).
 - `art/prompts/cartes.mjs [n…]` : planches de cartes 02–10 (prompts et style communs). `art/prompts/ui.mjs [icones|decor]` :
   planche d'icônes 4×4 (fond magenta rendu transparent) et décor (fond du menu, plateau jour/nuit, logo).
+- **Nouvelles cartes (chaîne à suivre à chaque extension)** : décrire l'illustration de chaque carte dans son fichier
+  (tableau `ART_…`, une pose et une expression différentes par carte), écrire prompts et manifestes
+  (`node art/prompts/cartes-terres.mjs`, sur le modèle duquel écrire le script d'une nouvelle extension ; les outils
+  communs sont dans `art/prompts/planches.mjs`, qui donne à chaque case une carte existante proche comme modèle),
+  puis `node art/generer-planches.mjs planche-terres [--parallele 3] [--refaire]` : génère chaque planche manquante
+  avec Codex et la découpe (journaux dans `art/planches/logs/`). Enfin `node build-web.mjs`.
 - `node slice-art.mjs art/planches/planche-NN.png` : découpe selon le manifeste `planche-NN.json` voisin.
   Sorties : `art/humains|orcs|autres/<id>.png` (pleine taille), `art/icones/`, `art/decor/`, et `art/web/*.webp` pour l'interface.
 - Style : cartoon comique (grosses têtes, contours épais) pour les cartes ; logo et décor dans une ambiance de bataille.

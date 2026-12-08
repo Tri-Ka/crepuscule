@@ -39,6 +39,19 @@ const MESSAGES = {
         fr: 'Nouveau mot de passe : au moins 6 caractères.',
         en: 'New password: at least 6 characters.',
     },
+    upgrade_password_invalid: {
+        status: 400,
+        field: 'mdp',
+        fr: 'Mot de passe : au moins 6 caractères.',
+        en: 'Password: at least 6 characters.',
+    },
+    not_guest: { status: 400, fr: 'Ce compte est déjà complet.', en: 'This account is already complete.' },
+    delete_pseudo_wrong: {
+        status: 400,
+        field: 'pseudo',
+        fr: 'Retape ton pseudo exactement pour confirmer.',
+        en: 'Type your username exactly to confirm.',
+    },
     question_short: { status: 400, fr: 'Choisis une question.', en: 'Pick a question.' },
     answer_short: { status: 400, fr: 'Réponse trop courte.', en: 'Answer too short.' },
     player_missing: { status: 404, fr: 'Joueur introuvable.', en: 'Player not found.' },
@@ -110,6 +123,12 @@ export class AccountController {
         sendResult(req, res, result, MESSAGES);
     };
 
+    /** POST /api/upgrade {email, mdp} → compte (l'invité devient un compte complet, adresse à confirmer) @type {UserHandler} */
+    upgradeGuest = async (req, res, { session }) => {
+        const result = await this.account.upgradeGuest(session.user, await readBody(req), contextOf(req));
+        sendResult(req, res, result, MESSAGES);
+    };
+
     /** POST /api/password {old, mdp} → {ok} @type {UserHandler} */
     changePassword = async (req, res, { session }) => {
         const result = await this.account.changePassword(session, await readBody(req), contextOf(req));
@@ -119,6 +138,12 @@ export class AccountController {
     /** POST /api/secret {mdp, question, answer} → {ok} @type {UserHandler} */
     setSecretQuestion = async (req, res, { session }) => {
         const result = await this.account.setSecretQuestion(session.user, await readBody(req), contextOf(req));
+        sendResult(req, res, result, MESSAGES);
+    };
+
+    /** POST /api/unregister {mdp} (ou {pseudo} pour un invité) → {ok} ; le compte est supprimé @type {UserHandler} */
+    deleteOwnAccount = async (req, res, { session }) => {
+        const result = await this.account.deleteOwnAccount(session.user, await readBody(req), contextOf(req));
         sendResult(req, res, result, MESSAGES);
     };
 

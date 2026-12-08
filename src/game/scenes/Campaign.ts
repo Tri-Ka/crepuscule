@@ -60,6 +60,7 @@ import { heroCarousel } from './Heroes.ts';
 import { L } from '../../i18n.ts';
 import type { Faction } from '../../types.ts';
 import { WIN_GEMS } from '../collection.ts';
+import { narrate } from '../narration.ts';
 import {
     button,
     clipView,
@@ -250,6 +251,7 @@ export class CampaignScene extends Phaser.Scene {
     private camp: CampId | null = null;
     private stories = false;
     private storyList = false;
+    private afterChapter: number | null = null;
     /** Page des peuples (campagnes de faction). */
     private factionShelf = false;
     /** Page des histoires de ce peuple. */
@@ -264,12 +266,15 @@ export class CampaignScene extends Phaser.Scene {
         storyList?: boolean;
         storyId?: string;
         storyDeck?: number;
+        /** Chapitre (index) qu'on vient de gagner : le livre s'ouvre sur sa suite (« Après la bataille » / épilogue). */
+        afterChapter?: number;
         factionShelf?: boolean;
         storyShelf?: Faction;
     }) {
         this.factionShelf = !!data?.factionShelf;
         this.storyShelf = data?.storyShelf ?? null;
         this.reopenDeck = data?.storyDeck ?? null;
+        this.afterChapter = data?.afterChapter !== undefined && data.afterChapter >= 0 ? data.afterChapter : null;
         this.storyId = data?.storyId && STORIES[data.storyId] ? data.storyId : 'humains';
         this.stories = !!data?.stories;
         this.storyList = !!data?.storyList;
@@ -859,7 +864,7 @@ export class CampaignScene extends Phaser.Scene {
         this.cameras.main.setBackgroundColor('#101018');
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.62).setDepth(-9);
         roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ storyShelf: f })).setDepth(45);
-        optionsButtons(this, W - 80, HEAD_Y);
+        optionsButtons(this, W - 80, HEAD_Y, { narrator: true });
         header(this, { title: story.title });
         const seenKey = `crepuscule.histoires.intro.${f}`;
         let seen = false;
@@ -872,14 +877,29 @@ export class CampaignScene extends Phaser.Scene {
         const next = story.chapters.findIndex((c, i) => storyOpen(story, i) && !storyWon(c.id));
         const back = this.reopenDeck;
         this.reopenDeck = null;
+        // retour d'une victoire : la suite du récit de ce chapitre, ou l'épilogue après le dernier
+        const after = this.afterChapter;
+        this.afterChapter = null;
+        // « Après la bataille » est la case n° (nombre de répliques d'avant-combat) de la suite du chapitre :
+        // double page = case / 2, page de droite si la case est impaire
+        const afterSlot = after === null ? 0 : (dlg.get(after)?.length ?? 0);
+        const toEpilogue = after === story.chapters.length - 1 && ended;
+        const afterPage =
+            after === null
+                ? -1
+                : toEpilogue
+                  ? seq.findIndex((e) => e.t === 'epi')
+                  : seq.findIndex((e) => e.t === 'after' && e.i === after && e.part === Math.floor(afterSlot / 2));
         const cur =
             back !== null
                 ? pageOf(back)
-                : !seen
-                  ? 0
-                  : ended
-                    ? seq.findIndex((e) => e.t === 'epi')
-                    : pageOf(Math.max(0, next));
+                : afterPage >= 0
+                  ? afterPage
+                  : !seen
+                    ? 0
+                    : ended
+                      ? seq.findIndex((e) => e.t === 'epi')
+                      : pageOf(Math.max(0, next));
         if (back !== null)
             this.time.delayedCall(250, () => {
                 if (!this.popup.length) this.storyDeck(back);
@@ -1013,9 +1033,8 @@ export class CampaignScene extends Phaser.Scene {
                     L0.push(...pic.objs);
                     const ry = A.y + pic.h + 22;
                     if (recap && A.y + A.h - ry > 120) {
-                        // téléphone : l'illustration prend toute la place, pas de récit
-                        L0.push(ink(A.x, ry, L('Le récit', 'The story so far'), LAND ? 24 : 30, INK2).setOrigin(0, 0));
-                        L0.push(tell(A.x, ry + 34, recap, A.w, A.y + A.h - ry - 40));
+                        // téléphone : l'illustration prend toute la place, pas de récit ; sinon le récit, sans intertitre
+                        L0.push(tell(A.x, ry, recap, A.w, A.y + A.h - ry - 6));
                     }
                     // droite : titre, adversaire, objectif, récompenses, bouton
                     let y = B.y;
@@ -1025,51 +1044,41 @@ export class CampaignScene extends Phaser.Scene {
                     R0.push(tt);
                     y += 100;
                     R0.push(rule(B.x + B.w * 0.1, y, B.w * 0.8));
-                    y += 22;
-                    const ps = 104;
+                    // affiche de combat : l'adversaire en grand au centre, son nom, puis l'objectif en citation
+                    y += LAND ? 14 : 26;
+                    const ps = LAND ? 96 : 176,
+                        cx = B.x + B.w / 2;
                     R0.push(
                         this.add
                             .image(
-                                B.x + ps / 2,
+                                cx,
                                 y + ps / 2,
                                 this.textures.exists(`avatar_${c.foe}`) ? `avatar_${c.foe}` : `heros_${c.foe}`,
                             )
                             .setDisplaySize(ps, ps),
                     );
-                    const tx = B.x + ps + 20,
-                        tw = B.w - ps - 20;
-                    R0.push(
-                        ink(
-                            tx,
-                            y + 2,
-                            boss ? L('BOSS FINAL', 'FINAL BOSS') : L('Adversaire', 'Opponent'),
-                            22,
-                            boss ? RED : INK2,
-                        ).setOrigin(0, 0),
-                    );
-                    const nm = ink(tx, y + 28, HERO_BY_ID[c.foe].name, 34).setOrigin(0, 0);
-                    fit(nm, tw, 44, 34, 16);
+                    y += ps + (LAND ? 6 : 12);
+                    const nm = ink(cx, y, HERO_BY_ID[c.foe].name, LAND ? 32 : 42).setOrigin(0.5, 0);
+                    fit(nm, B.w - 20, LAND ? 40 : 52, LAND ? 32 : 42, 16);
                     R0.push(nm);
-                    if (boss) {
-                        const st = ink(
-                            tx,
-                            y + 70,
-                            L(
-                                `❤ Cœur ${c.heart}${c.mana ? ` · ✦ Lueur max +${c.mana}` : ''}`,
-                                `❤ Heart ${c.heart}${c.mana ? ` · ✦ Max Glimmer +${c.mana}` : ''}`,
-                            ),
-                            24,
-                            RED,
-                        ).setOrigin(0, 0);
-                        fit(st, tw, 32, 24, 12);
-                        R0.push(st);
-                    }
-                    y += ps + 18;
-                    R0.push(ink(B.x, y, L('Objectif', 'Objective'), 22, INK2).setOrigin(0, 0));
-                    const goal = prose(B.x, y + 28, c.pitch, 28, B.w, false);
-                    fit(goal, B.w, 80, 28, 13);
+                    y += nm.displayHeight + 2;
+                    // rôle sous le nom : « Adversaire », ou « Boss final » et ses bonus (Cœur, Lueur max)
+                    const role = boss
+                        ? L(
+                              `Boss final · ❤ Cœur ${c.heart}${c.mana ? ` · ✦ Lueur max +${c.mana}` : ''}`,
+                              `Final boss · ❤ Heart ${c.heart}${c.mana ? ` · ✦ Max Glimmer +${c.mana}` : ''}`,
+                          )
+                        : L('Adversaire', 'Opponent');
+                    const rl = ink(cx, y, role, LAND ? 20 : 24, boss ? RED : INK2).setOrigin(0.5, 0);
+                    fit(rl, B.w - 20, 32, LAND ? 20 : 24, 12);
+                    R0.push(rl);
+                    y += rl.displayHeight + (LAND ? 8 : 18);
+                    const goal = prose(B.x + 20, y, `« ${c.pitch} »`, LAND ? 24 : 28, B.w - 40, true);
+                    goal.setAlign('center').setColor(INK2);
+                    fit(goal, B.w - 40, LAND ? 64 : 110, LAND ? 24 : 28, 13);
+                    goal.setX(cx - goal.displayWidth / 2);
                     R0.push(goal);
-                    y += 28 + goal.displayHeight + 22;
+                    y += goal.displayHeight + (LAND ? 10 : 22);
                     // récompenses : icônes en ligne
                     const rewards: { key: string; label: string }[] = [];
                     if (c.reward.gems)
@@ -1083,20 +1092,46 @@ export class CampaignScene extends Phaser.Scene {
                     rewards.push({ key: c.trophy, label: L('Trophée', 'Trophy') });
                     if (c.reward.title)
                         rewards.push({ key: 'i_chronique', label: L('Titre et héros', 'Title and hero') });
-                    R0.push(ink(B.x, y, L('Récompenses', 'Rewards'), 22, INK2).setOrigin(0, 0));
-                    const IS = 64,
-                        rw = Math.min(170, B.w / rewards.length),
-                        riy = y + 36 + IS / 2;
+                    // le butin sous un filet pointillé (pas d'intertitre)
+                    {
+                        const dash = this.add.graphics().lineStyle(2, 0x7a5634, 0.45);
+                        for (let dx = 0; dx < B.w * 0.8; dx += 16)
+                            dash.lineBetween(B.x + B.w * 0.1 + dx, y, B.x + B.w * 0.1 + dx + 8, y);
+                        R0.push(dash);
+                    }
+                    // grandes icônes dans la place libre entre le titre « Récompenses » et les boutons du bas ;
+                    // à partir de 4 récompenses, deux lignes (2 + 2, ou 3 + 2) si les icônes y sont plus grandes
+                    // (téléphone : la page est haute) ; sinon une seule ligne (paysage : la page est basse)
+                    // paysage : page basse, on serre le titre, les libellés et le bouton pour garder de grandes icônes
+                    const rTop = y + (LAND ? 12 : 24),
+                        roomH = B.y + B.h - 46 - (LAND ? 46 : 56) - rTop, // jusqu'au-dessus du bouton du bas (86 de haut)
+                        LBL = LAND ? 34 : 50, // place du libellé sous chaque icône
+                        LFS = LAND ? 22 : 26; // taille du libellé
+                    const layout = (rows: number) => {
+                        const perRow = Math.ceil(rewards.length / rows),
+                            rw = Math.min(260, B.w / perRow);
+                        return { rows, perRow, rw, IS: Math.min(150, roomH / rows - LBL, rw - 24) };
+                    };
+                    const one = layout(1),
+                        two = layout(2);
+                    const { rows, perRow, rw } = rewards.length >= 4 && two.IS > one.IS ? two : one,
+                        IS = Math.max(40, (rows === 2 ? two : one).IS);
                     rewards.forEach((r, m) => {
-                        const x = B.x + B.w / 2 - ((rewards.length - 1) * rw) / 2 + m * rw;
+                        const line = Math.floor(m / perRow),
+                            inLine = line === rows - 1 ? rewards.length - perRow * line : perRow,
+                            col = m - line * perRow,
+                            x = B.x + B.w / 2 - ((inLine - 1) * rw) / 2 + col * rw,
+                            riy = rTop + line * (IS + LBL) + IS / 2;
                         // chapitre déjà gagné : récompenses obtenues, grisées
                         if (this.textures.exists(r.key)) {
                             const im = this.add.image(x, riy, r.key);
-                            R0.push(im.setScale(IS / Math.max(im.width, im.height)));
+                            // la gemme est une forme pleine : à taille égale elle paraît plus grosse que les autres
+                            const k = r.key === 'gemme_verte' ? 0.7 : 1;
+                            R0.push(im.setScale((IS * k) / Math.max(im.width, im.height)));
                             if (won) greyed(im);
                         }
-                        const lb = ink(x, riy + IS / 2 + 16, r.label, 20, won ? '#9a9080' : INK);
-                        fit(lb, rw - 8, 28, 20, 11);
+                        const lb = ink(x, riy + IS / 2 + LBL / 2 - 4, r.label, LFS, won ? '#9a9080' : INK);
+                        fit(lb, rw - 8, LBL - 6, LFS, 12);
                         R0.push(lb);
                     });
                     // en bas : jouer, ou le tampon « Vaincu » et rejouer
@@ -1145,11 +1180,30 @@ export class CampaignScene extends Phaser.Scene {
             return [L0, R0];
         };
 
+        // --- la voix du conteur (src/game/narration.ts) : les passages narrés de la page affichée ---
+        /** Passage narré de la page n (0 : gauche, 1 : droite) de la double page e ; les répliques restent muettes. */
+        const voiced = (e: Page, n: number): string | undefined => {
+            const c = e.t === 'ch' || e.t === 'after' ? story.chapters[e.i] : null;
+            if (e.t === 'pro') return story.intro[2 * e.part + n]?.text;
+            if (e.t === 'epi') return ended ? story.epilogue[2 * e.part + n]?.text : undefined;
+            if (e.t === 'ch') return n === 0 && storyOpen(story, e.i) ? c!.tale : undefined;
+            return 2 * e.part + n === dlg.get(e.i)!.length ? c!.scene?.text : undefined;
+        };
+        const voice = (k: number, side: 'both' | 'left' | 'right') => {
+            const sides = side === 'both' ? [0, 1] : [side === 'left' ? 0 : 1];
+            narrate(
+                this,
+                sides.map((n) => voiced(seq[k], n)).filter((t): t is string => !!t),
+            );
+        };
+
         const bk = openBook(this, {
             top,
             bottom,
             pages,
             start: cur,
+            onShow: voice,
+            startRight: cur === afterPage && !toEpilogue && afterSlot % 2 === 1,
             build,
             blankRight: (k) => {
                 const e = seq[k];
@@ -1268,7 +1322,8 @@ export class CampaignScene extends Phaser.Scene {
         const slot = (n: number, r: typeof A, out: Phaser.GameObjects.GameObject[]) => {
             if (n === 0) {
                 out.push(ink(r.x + r.w / 2, r.y + 16, L(`Chapitre ${i + 1}`, `Chapter ${i + 1}`), 26, INK2));
-                const tt = ink(r.x + r.w / 2, r.y + 60, L('Avant le combat', 'Before the battle'), 46, '#5a1e0a');
+                // le vrai titre du chapitre (pas d'intertitre « Avant le combat »)
+                const tt = ink(r.x + r.w / 2, r.y + 60, c.title, 46, '#5a1e0a');
                 fit(tt, r.w - 10, 60, 46, 18);
                 out.push(tt);
                 out.push(rule(r.x + r.w * 0.1, r.y + 100, r.w * 0.8));
@@ -1285,11 +1340,9 @@ export class CampaignScene extends Phaser.Scene {
                 probe.destroy();
                 const ph = key ? picture(key, r, Math.max(r.h * 0.25, Math.min(r.h * 0.45, r.h - th - 110))) : null;
                 if (ph) out.push(...ph.objs);
+                // la suite du récit, directement sous l'image (pas d'intertitre « Après la bataille »)
                 const ly = r.y + (ph ? ph.h + 22 : 10);
-                out.push(
-                    ink(r.x, ly, L('Après la bataille', 'After the battle'), LAND ? 24 : 30, INK2).setOrigin(0, 0),
-                );
-                out.push(tell(r.x, ly + 34, txt, r.w, r.y + r.h - ly - 40));
+                out.push(tell(r.x, ly, txt, r.w, r.y + r.h - ly - 6));
             }
         };
         slot(2 * part, A, L0);
@@ -1969,7 +2022,9 @@ export class CampaignScene extends Phaser.Scene {
         );
         fit(pow, PW - 120, 76, 28, 16);
         // récompense de la 1re victoire en icônes : gemmes, packs, légendaire (boss final), trophée ; déjà gagnée : grisée, ✓
-        const rw = this.add.container(cx, pow.y + 86);
+        // grandes icônes (la fenêtre a de la place) ; S : agrandissement par rapport aux tailles de base ci-dessous
+        const S = LAND ? 1.35 : 1.5;
+        const rw = this.add.container(cx, pow.y + 70 + 42 * S);
         {
             const lv = LEVELS[foe.level],
                 pack = foe.level === 3 ? 'pack_mystere' : `pack_${foe.faction}`;
@@ -1984,20 +2039,20 @@ export class CampaignScene extends Phaser.Scene {
             for (const [key, label, ih] of items) {
                 if (!this.textures.exists(key)) continue;
                 const im = this.add.image(0, 0, key);
-                im.setScale(ih / im.height);
+                im.setScale((ih * S) / im.height);
                 const tx = label
-                    ? text(this, 0, 0, label, 34, key === 'gemme_verte' ? '#8dff7a' : '#ffd96a', {
+                    ? text(this, 0, 0, label, Math.round(34 * S), key === 'gemme_verte' ? '#8dff7a' : '#ffd96a', {
                           stroke: '#000',
                           strokeThickness: 5,
                       }).setOrigin(0, 0.5)
                     : null;
                 im.setX(x + im.displayWidth / 2);
-                x += im.displayWidth + (tx ? 8 : 0);
+                x += im.displayWidth + (tx ? 10 : 0);
                 if (tx) {
                     tx.setX(x);
                     x += tx.width;
                 }
-                x += 46;
+                x += 46 * S;
                 // déjà gagnée : gemmes / packs / légendaire grisés (le trophée, lui, est à toi)
                 if (rewarded && !key.startsWith('tr_')) {
                     im.setAlpha(0.4);
@@ -2006,14 +2061,17 @@ export class CampaignScene extends Phaser.Scene {
                 parts.push(im);
                 if (tx) parts.push(tx);
             }
-            const tot = x - 46;
+            const tot = x - 46 * S;
             for (const o of parts) (o as Phaser.GameObjects.Image).x -= tot / 2;
-            rw.add(parts);
+            // rangée trop large (boss avec légendaire) : on la réduit pour qu'elle reste dans la fenêtre
+            const row = this.add.container(0, 0, parts);
+            row.setScale(Math.min(1, (PW - 120) / tot));
+            rw.add(row);
             if (rewarded) {
                 const ok = text(
                     this,
                     0,
-                    62,
+                    42 * S + 28,
                     L('✓ Déjà gagnée · tu peux le défier à nouveau', '✓ Already won · you can challenge them again'),
                     24,
                     '#8dff9a',

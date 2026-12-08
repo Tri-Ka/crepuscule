@@ -467,6 +467,13 @@ const PIP_OF: Partial<Record<Effect['t'], Pip>> = {
     bounceEnemy: { icon: 'i_renvoi' },
     bounceAllEnemies: { icon: 'i_renvoi' },
     discardEnemy: { icon: 'i_defausse' },
+    // emplacements marqués : piège (danger) ou bénédiction (emplacement + « plus »)
+    markEnemySlot: { icon: 'i_danger' },
+    markEnemySlots: { icon: 'i_danger' },
+    markAllySlot: { icon: 'emplacement', over: 'pip_plus' },
+    markAllySlots: { icon: 'emplacement', over: 'pip_plus' },
+    markAdjacentSlots: { icon: 'emplacement', over: 'pip_plus' },
+    markOwnSlot: { icon: 'emplacement', over: 'pip_plus' },
 };
 const withN = (p: Pip, e: Effect): Pip => (e.t === 'draw' ? { ...p, n: e.n } : p);
 /** Pastilles d'une carte posée, par ordre d'importance, regroupées (une par catégorie) : Dort le Jour / la Nuit,
@@ -1324,8 +1331,12 @@ export class CardView extends Phaser.GameObjects.Container {
             ld.setFontSize(fs);
             measureCtx ??= document.createElement('canvas').getContext('2d');
             measureCtx!.font = (texts[i].style as unknown as { _font: string })._font;
-            const n = Math.round((ld.width + fs * 0.28) / measureCtx!.measureText('\u200a').width); // espaces ultra-fines : place au plus juste
-            texts[i].setText('\u200a'.repeat(n) + rich[i].str);
+            // place du mot-cl\u00e9 en espaces ultra-fines (au plus juste), puis une espace ordinaire : Phaser ne coupe
+            // qu'aux espaces ordinaires, et un \u00ab mot \u00bb trop large pour la ligne (place coll\u00e9e au 1er mot) serait
+            // coup\u00e9 lettre \u00e0 lettre (\u00ab l'adversair / e \u00bb) ; avec l'espace, le 1er mot passe entier \u00e0 la ligne suivante
+            const gap = Math.max(0, ld.width + fs * 0.28 - measureCtx!.measureText(' ').width);
+            const n = Math.round(gap / measureCtx!.measureText('\u200a').width);
+            texts[i].setText('\u200a'.repeat(n) + ' ' + rich[i].str);
         };
         // une seule méthode pour toutes les cartes : même taille de police partout (réduite seulement si ça ne tient pas),
         // un tableau à deux colonnes (icône | texte) calé sur le bord gauche de l'encart, et pas de mot seul en fin de ligne

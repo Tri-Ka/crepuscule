@@ -10,6 +10,8 @@ import {
     normalizeAnswer,
     setPassword,
 } from '../domain/password.mjs';
+import { forgetPseudo } from '../domain/friends.mjs';
+import { samePseudo } from '../domain/pseudo.mjs';
 import { fail, ok } from '../domain/result.mjs';
 import { closeSession, closeSessions } from '../domain/session.mjs';
 
@@ -124,6 +126,40 @@ export class AccountService {
     }
 
     /**
+     * Un invité devient un compte complet : adresse e-mail (confirmée ensuite par code) et mot de passe.
+     * Pseudo, sauvegarde et session restent les mêmes : rien n'est perdu.
+     *
+     * @param {User} user
+     * @param {{ email?: unknown, mdp?: unknown }} input
+     * @param {RequestContext} context
+     * @returns {Promise<ServiceResult>}
+     */
+    async upgradeGuest(user, { email = '', mdp = '' }, context) {
+        if (!user.guest) {
+            return fail('not_guest');
+        }
+
+        const address = normalizeEmail(email);
+        if (!address) {
+            return fail('email_invalid');
+        }
+        if (!isValidPassword(mdp)) {
+            return fail('upgrade_password_invalid');
+        }
+        if (await this.users.getByEmail(address)) {
+            return fail('email_used');
+        }
+
+        user.email = address;
+        user.emailOk = false;
+        setPassword(user, mdp);
+        delete user.guest;
+        await this.#sendVerifyCode(user, address, context, 'upgrade');
+
+        return ok(this.auth.view(user));
+    }
+
+    /**
      * Change le mot de passe ; les autres appareils sont déconnectés.
      *
      * @param {import('../domain/types.mjs').Session} session
@@ -194,7 +230,49 @@ export class AccountService {
         return ok({ ok: true });
     }
 
+    /**
+     * Le joueur supprime son propre compte, définitivement. Un compte complet confirme par son mot de passe ; un invité
+     * (qui n'en a pas) en retapant son pseudo. Le pseudo est retiré des listes d'amis et des demandes des autres joueurs.
+     *
+     * @param {User} user
+     * @param {{ mdp?: unknown, pseudo?: unknown }} input
+     * @param {RequestContext} context
+     * @returns {Promise<ServiceResult>}
+     */
+    async deleteOwnAccount(user, { mdp = '', pseudo = '' }, context) {
+        if (user.guest && !samePseudo(String(pseudo).trim(), user.pseudo)) {
+            return fail('delete_pseudo_wrong');
+        }
+        if (!user.guest && !checkPassword(user, mdp)) {
+            return fail('password_wrong');
+        }
+
+        await this.#forgetInFriendLists(user);
+        await this.users.delete(user.pseudo);
+        this.events.log('delete_self', user.pseudo, { ip: context.ip, device: context.device, guest: Boolean(user.guest) });
+
+        return ok({ ok: true });
+    }
+
     // ---------- aides internes ----------
+
+    /**
+     * Retire le pseudo d'un compte supprimé des listes des joueurs qui le connaissaient (amis, demandes reçues ou
+     * envoyées). Un compte qui n'existe plus est simplement ignoré.
+     *
+     * @param {User} user
+     */
+    async #forgetInFriendLists(user) {
+        const known = new Set([...(user.friends ?? []), ...(user.friendIn ?? []), ...(user.friendOut ?? [])]);
+
+        for (const pseudo of known) {
+            const other = await this.users.get(pseudo);
+            if (other) {
+                forgetPseudo(other, user.pseudo);
+                await this.users.save(other);
+            }
+        }
+    }
 
     /**
      * Pourquoi l'adresse ne peut pas être prise : 'email_used' (autre compte), 'unchanged' (rien à faire), ou null.

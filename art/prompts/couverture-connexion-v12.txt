@@ -1,0 +1,12 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v12.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v11.png. Keep IDENTICAL: framing, the two heads forehead against forehead (orc Grok left, knight Sire Brandon right), faces and furious expressions, the flash between them, the sun, sky, background castle and palisade, colors, cartoon style. NO moon, NO stars.
+
+ONE CHANGE — REMOVE BOTH WEAPONS completely: no axe, no sword, no handle, no blade anywhere. Where the weapons were, show the sky and the background (castle on the right, palisade on the left) cleanly.
+Instead, each hero raises ONE BIG CLENCHED FIST in front of his chest, near the bottom of the frame, ready to punch, trembling with rage:
+- Grok: one HUGE green fist (as big as his jaw), fat knuckles, thick fingers tightly curled, thumb folded over the fingers, a leather and iron bracer on the wrist, veins on the forearm, knuckles facing the knight.
+- Sire Brandon: one BIG steel gauntlet fist (as big as the lower half of his face), riveted knuckle plates, fingers tightly curled, thumb over the fingers, knuckles facing the orc.
+- Each fist is attached to its own arm in a natural, anatomically logical way (the orc's arm from his left/front shoulder, the knight's from his right/front shoulder). The other arm stays down, out of frame. The two fists face each other below the faces, a few small sparks between them.
+
+Change nothing else. NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

@@ -1,0 +1,14 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v2.png — LANDSCAPE, wide 16:9 (the widest landscape size you can make). Do not create or modify any other file.
+
+First LOOK at these reference images (open them): art/couverture/connexion_l.png (the CURRENT version of this cover — keep its composition, characters, colors and style), art/heros/heros_o_grok.png (the orc warlord Grok), art/heros/heros_h_brandon.png (the human knight Sire Brandon).
+
+Redraw the same cover: extreme close-up face-off, FOREHEAD AGAINST FOREHEAD, orc Grok on the LEFT facing right (green skin, red war paint, tusks, black top-knot, gold earring, skull shoulder guard, snarling, red glowing eyes), human knight Sire Brandon on the RIGHT facing left (steel helmet with gold trim and big blue plume, brown hair, scar on the cheek, blue cape, fleur-de-lis tabard, gritted teeth, furious). Nobody smiles. Sparks and a crackling flash where their foreheads meet. Small armies on the far hills (orc palisade with red skull banners and fires on the left, human castle with blue banners on the right). Purple and amber dusk sky. Heads fill the central 40% of the width; far left and right thirds calmer and darker.
+
+TWO CORRECTIONS (mandatory):
+1. The orc's hand: in the current version the green fist at the bottom is an unreadable blob, it is not clear what it holds. Draw it clearly: ONE big green orc hand with FOUR thick fingers wrapped AROUND the wooden handle of his crude axe, thumb over the fingers, knuckles visible, the axe handle going vertically up through the fist and the jagged axe blade visible just below/beside it at the bottom-left edge. It must be obvious at first glance that he is gripping his axe, exactly like the knight grips his sword hilt on the other side (mirror the two weapons).
+2. ONE light source only: it is DUSK, the huge setting sun sits on the horizon between their faces. REMOVE THE MOON completely. No moon, no second disc, no stars anywhere in the sky.
+
+STYLE: exactly the game's cartoon style — thick dark outlines, bold rounded shapes, vivid saturated colors, cel shading, purple/amber dusk palette.
+NO text, NO logo, NO letters, NO frame, NO border, NO watermark. Full bleed.
+
+At the end, print the written path, its dimensions and file size.

@@ -294,7 +294,8 @@ export const dayNightMethods = {
                 const spots: { x: number; y: number }[] = [];
                 for (const side of [0, 1] as Side[])
                     for (const c of this.g.players[side].board)
-                        if (c.row === 0) spots.push({ x: slotX(c.slot), y: rowY(side === this.me, 0) });
+                        if (c.row === 0)
+                            spots.push({ x: slotX(c.slot, side === this.me), y: rowY(side === this.me, 0) });
                 if (!spots.length)
                     for (let i = 0; i < 3; i++) spots.push({ x: slotX(i % CONFIG.ROW_SIZE), y: rowY(i % 2 === 0, 0) });
                 spots

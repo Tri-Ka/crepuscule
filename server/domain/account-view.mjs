@@ -16,6 +16,7 @@ export function accountView(user, mailEnabled) {
         secret: Boolean(user.secretQ),
         email: user.email ?? null,
         emailOk: Boolean(user.emailOk),
+        guest: Boolean(user.guest),
         mail: mailEnabled,
     };
 }

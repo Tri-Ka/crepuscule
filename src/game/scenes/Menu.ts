@@ -6,7 +6,7 @@ import { sfx } from '../audio.ts';
 import { history } from '../session.ts';
 import { collection, dailyReady, msToNextDaily, pendingPacks } from '../collection.ts';
 import { claimQuest, msToNextWeek, quests, questsReady, questText, rerollQuest, weekly } from '../quests.ts';
-import { account } from '../account.ts';
+import { account, scheduleSync } from '../account.ts';
 import { pendingCode, showWaiting } from '../online.ts';
 import { unseenCount } from '../achievements.ts';
 import { openRules } from '../regles.ts';
@@ -157,6 +157,9 @@ const CAN_INSTALL_BY_HAND = /Android/i.test(navigator.userAgent)
     ? !inAndroidApp()
     : /iPhone|iPad|iPod/i.test(navigator.userAgent) && !fromHomeScreen();
 
+/** La fenêtre d'attente d'une partie en ligne a déjà été rouverte depuis le chargement de la page (une seule fois). */
+let waitingReopened = false;
+
 export class MenuScene extends Phaser.Scene {
     constructor() {
         super('menu');
@@ -195,8 +198,10 @@ export class MenuScene extends Phaser.Scene {
         optionsButtons(this, W - RB, HY, { scale: hs, depth: 40, gap: GAP / hs });
         if (account.online && account.pseudo) {
             const right = W - RB - GAP * (LAND ? 3 : 1) - (LAND ? 78 : 86) * hs; // ordinateur : drapeau, aide, son, puis Amis
-            // rappel sous le pseudo : adresse e-mail à ajouter (anciens comptes) ou à confirmer
-            const warn = !account.email
+            // rappel sous le pseudo : invité à sauvegarder, adresse e-mail à ajouter (anciens comptes) ou à confirmer
+            const warn = account.guest
+                ? L('⚠ invité : garde ta progression', '⚠ guest: keep your progress')
+                : !account.email
                 ? L('⚠ ajoute ton e-mail', '⚠ add your email')
                 : !account.emailOk && account.mail
                   ? L('⚠ confirme ton e-mail', '⚠ confirm your email')
@@ -267,7 +272,7 @@ export class MenuScene extends Phaser.Scene {
                 .lineStyle(3, 0x3b2604, 1)
                 .strokeRoundedRect(W / 2 - bw / 2, by0 - bh / 2, bw, bh, 16);
             this.tweens.add({ targets: [g, t], alpha: 0.65, duration: 800, yoyo: true, repeat: -1 });
-            t.setInteractive({ useHandCursor: true }).on('pointerup', () =>
+            const reopen = () =>
                 showWaiting(
                     pend,
                     (code) => this.scene.start('play', { code }),
@@ -275,8 +280,13 @@ export class MenuScene extends Phaser.Scene {
                         g.destroy();
                         t.destroy();
                     },
-                ),
-            );
+                );
+            t.setInteractive({ useHandCursor: true }).on('pointerup', reopen);
+            // page rechargée pendant l'attente (« Nouvelle version »…) : on retrouve directement la fenêtre d'attente
+            if (!waitingReopened) {
+                waitingReopened = true;
+                this.time.delayedCall(600, reopen);
+            }
         }
         // logo, puis les grands choix
         const logo = this.add.image(W / 2, 0, 'logo').setDepth(42);
@@ -581,6 +591,7 @@ export class MenuScene extends Phaser.Scene {
             } catch {
                 /* ignoré */
             }
+            scheduleSync(); // envoyé au serveur, sinon reproposé au prochain chargement
         };
         this.side(false);
         // fenêtre commune (ui.modal) : titre sur le ruban, portrait rond de Dame Aube, texte, Fermer (= plus tard) / C'est parti
@@ -690,31 +701,31 @@ export class MenuScene extends Phaser.Scene {
                 y = m.headY + TH / 2 + 4,
                 on = id === this.questTab;
             // onglet actif : bouton d'or ; l'autre : bouton de fer (assets du jeu)
-            items.push(
-                button(
-                    this,
-                    x,
-                    y,
-                    TW,
-                    lab,
-                    () => {
-                        if (!on) {
-                            sfx('card');
-                            this.questTab = id;
-                            rebuild();
-                        }
-                    },
-                    on,
-                    TH,
-                ),
+            const tab = button(
+                this,
+                x,
+                y,
+                TW,
+                lab,
+                () => {
+                    if (!on) {
+                        sfx('card');
+                        this.questTab = id;
+                        rebuild();
+                    }
+                },
+                on,
+                TH,
             );
+            items.push(tab);
+            // pastille dans le bouton lui-même (dessinée après lui) : toujours devant, et elle suit son grossissement au survol
             if (n) {
-                const bx = x + TW / 2 - 26,
-                    by = y - TH / 2 + 8;
-                items.push(
+                const bx = TW / 2 - 26,
+                    by = -TH / 2 + 8;
+                tab.add([
                     this.add.circle(bx, by, 22, 0xe0402a).setStrokeStyle(3, 0x2a0d08),
                     text(this, bx, by, String(n), 26, '#ffffff'),
-                );
+                ]);
             }
         });
         const d = week ? weekly() : quests(),

@@ -8,6 +8,8 @@ import { RARITY_PIOCHE2_FEES } from './fees-pioche2.ts';
 import { RARITY_PIOCHE2_SAURIENS } from './sauriens-pioche2.ts';
 import { RARITY_PIOCHE2_PIRATES } from './pirates-pioche2.ts';
 import { RARITY_PIOCHE2_DRAGONS } from './dragons-pioche2.ts';
+import { RARITY_MARQUES } from './marques.ts';
+import { RARITY_TERRES } from './terres.ts';
 import { RARITY_PIOCHE_HUMAINS } from './humains-pioche.ts';
 import { RARITY_PIOCHE_ORCS } from './orcs-pioche.ts';
 import { RARITY_PIOCHE_SQUELETTES } from './squelettes-pioche.ts';
@@ -509,6 +511,10 @@ Object.assign(
     RARITY_PIOCHE2_PIRATES,
     RARITY_PIOCHE2_DRAGONS,
 );
+// extension « Marques » (pièges et bénédictions d'emplacement)
+Object.assign(R, RARITY_MARQUES);
+// extension « Terres marquées » (30 cartes par peuple)
+Object.assign(R, RARITY_TERRES);
 // cartes exclusives du mode Défi
 Object.assign(R, RARITY_DEFIS);
 

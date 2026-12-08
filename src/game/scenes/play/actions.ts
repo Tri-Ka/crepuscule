@@ -583,7 +583,7 @@ export const actionsMethods = {
             let from = { x: v.x, y: v.y };
             if (card.kind === 'creature' && action.slot !== undefined) {
                 // la créature se pose d'abord à sa place, puis tire en arrivant
-                const px = slotX(action.slot),
+                const px = slotX(action.slot, mine),
                     py = rowY(mine, action.row ?? 0);
                 await tween(this, {
                     targets: v,

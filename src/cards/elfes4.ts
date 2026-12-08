@@ -79,7 +79,8 @@ export const ELFES4 = [
     c('daguet', 'Daguet', 2, 2, 3, { tags: ['bete'] }),
     c('roncier', 'Roncier vivant', 2, 2, 2, { tags: ['sylvain'], kw: ['rempart'] }),
     c('druide_amanites', 'Druide des amanites', 2, 1, 1, { tags: ['druide'], onPlay: [{ t: 'poisonEnemy' }] }),
-    s('collet', 'Collet', 2, 'enemy', [{ t: 'weakenTarget', atk: 2 }, { t: 'sleepTarget' }]),
+    // piège : la prochaine créature posée sur l'emplacement visé perd 2 ATQ et s'endort (extension « Marques »)
+    s('collet', 'Collet', 1, 'enemySlot', [{ t: 'markEnemySlot', mark: { atk: -2, sleep: true } }]),
     c('vipere', 'Vipère des fougères', 2, 1, 2, { tags: ['bete'], kw: ['venin'] }),
     c('archere_brumes', 'Archère des brumes', 2, 2, 1, {
         tags: ['archer'],

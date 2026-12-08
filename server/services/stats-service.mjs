@@ -5,7 +5,7 @@
 import { pseudoKey } from '../domain/pseudo.mjs';
 
 /** Événements qui montrent qu'un joueur est actif. */
-const ACTIVITY_TYPES = ['login', 'session', 'game', 'pack', 'register'];
+const ACTIVITY_TYPES = ['login', 'session', 'game', 'pack', 'register', 'guest'];
 
 /** Victoire « éclair » : au plus 6 tours, par destruction du Cœur adverse. */
 const FAST_WIN_TURNS = 6;

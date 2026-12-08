@@ -1,0 +1,13 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v8.png. Do not create or modify any other file.
+
+First LOOK at these reference images (open them): art/heros/heros_o_grok.png (orc warlord Grok), art/heros/heros_h_brandon.png (human knight Sire Brandon), art/ui/dos_orcs.png and art/ui/dos_humains.png (backs of the orc and human cards), art/planches/connexion_l_v5.png (a previous cover: keep its character designs, card designs, colors, energy and style, but make a COMPLETELY DIFFERENT composition).
+
+Character designs: Grok = green skin, red war paint, tusks, black top-knot, gold earring, skull shoulder guard, red glowing eyes. Sire Brandon = steel helmet with gold trim and big blue plume, brown hair, scar on the cheek, blue cape, fleur-de-lis tabard. Everybody furious or fierce, NOBODY smiles. Every hand holding a card must clearly pinch it (thumb in front, fingers behind); anatomy logical, two arms each.
+
+SKY: dusk, ONE setting sun on the horizon, purple and amber sky. NO moon, NO stars.
+STYLE: exactly the game cartoon style (thick dark outlines, bold rounded shapes, vivid saturated colors, cel shading) with the energy of a fighting-game splash screen: strong diagonals, perspective, speed lines, flying debris, wind.
+LANDSCAPE 16:9, widest size you can make. The main action in the central ~50% of the width; far left and right edges darker and calmer (interface panels will cover them).
+NO text, NO logo, NO letters, NO frame, NO border, NO watermark. Full bleed.
+At the end, print the written path, its dimensions and file size.
+
+CONCEPT — "THE ARMIES OUT OF THE CARDS": a wide epic shot from a low angle. In the lower left foreground, Grok seen from three-quarter back, one arm raised high holding his card up to the sky; in the lower right foreground, Sire Brandon seen from three-quarter back, mirroring him, card raised high. Both cards shine like portals and pour out ENTIRE ARMIES in two huge streams of light that arc across the sky toward the center: from the orc card, a torrent of orc warriors riding war boars, wolves and trolls in red-orange light; from the human card, a torrent of knights on horses, griffins and banners in gold-blue light. The two charging armies collide in the very center of the image, right in front of the huge setting sun, in a gigantic explosion of dust, light and shields. The two heroes turn their heads to glare at each other across the field, furious profiles visible.

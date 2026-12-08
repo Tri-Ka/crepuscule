@@ -10,6 +10,7 @@ import {
     twoTargets,
     TARGETED,
     attackTargets,
+    aimTargets,
     currentEvent,
     EVENTS,
     freeSlots,
@@ -25,6 +26,7 @@ import { sfx } from '../../audio.ts';
 import { shoot } from '../../projectiles.ts';
 import { LAND, ms } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
+import { slotSpell } from './marks.ts';
 import { type Side, cid, isRangedId, BOARD_CW, SLOT_STEP, slotX, rowY, HINT, D } from './shared.ts';
 
 export const hintsMethods = {
@@ -33,10 +35,11 @@ export const hintsMethods = {
             out = { creatures: new Set<number>(), heart: false };
         if (g.active !== this.me || g.winner !== null) return out;
         const opp = (1 - this.me) as Side;
-        if (this.aimPlace) g.players[opp].board.forEach((cr) => out.creatures.add(cr.uid));
+        // effet d'entrée : les Remparts protègent les autres créatures, comme contre un tir
+        if (this.aimPlace) for (const i of aimTargets(g, this.me)) out.creatures.add(g.players[opp].board[i].uid);
         if (this.selHand) {
             const c = CARD_BY_ID[cid(this.selHand)];
-            if (c.kind === 'spell' && c.target !== 'none')
+            if (c.kind === 'spell' && (c.target === 'enemy' || c.target === 'ally'))
                 g.players[c.target === 'enemy' ? opp : this.me].board.forEach((cr) => out.creatures.add(cr.uid));
         }
         if (this.selPower)
@@ -101,6 +104,11 @@ export const hintsMethods = {
                 return L(
                     'Touche « Lancer » ou glisse le sort vers le plateau.',
                     'Tap “Cast” or drag the spell onto the board.',
+                );
+            if (c.target === 'enemySlot' || c.target === 'allySlot')
+                return L(
+                    `${c.name} : ${c.onPlay.map(effectText).join(', ')}. Touche ${c.target === 'enemySlot' ? 'un emplacement vide adverse' : 'un de tes emplacements vides'} en surbrillance, ou glisses-y le sort.`,
+                    `${c.name}: ${c.onPlay.map(effectText).join(', ')}. Tap ${c.target === 'enemySlot' ? 'an empty enemy slot' : 'one of your empty slots'} that is highlighted, or drag the spell onto it.`,
                 );
             // la consigne dit ce que l'effet va faire au moment de choisir sa cible
             const who =
@@ -248,6 +256,7 @@ export const hintsMethods = {
         const g = this.g;
         if (g.active !== this.me || g.winner !== null) return;
         const c = this.selHand ? CARD_BY_ID[cid(this.selHand)] : null;
+        if (c && slotSpell(c)) return this.drawMarkTargets(c); // sort de marque : emplacements vides visés
         const placing = !!c && c.kind === 'creature';
         const mv = this.selMove !== null ? g.players[this.me].board.find((c) => c.uid === this.selMove) : undefined;
         const moving = !!mv && canMoveC(g, mv);

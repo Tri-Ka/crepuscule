@@ -28,6 +28,8 @@ export const account = {
     email: '',
     emailOk: false,
     mail: false,
+    /** Compte invité : seulement un pseudo, retrouvé par la session de ce navigateur (perdu à la déconnexion). */
+    guest: false,
 };
 
 /** Joue-t-on sur un compte en ligne ? Alors le serveur décide de l'économie (gemmes, cartes, packs). */
@@ -196,6 +198,29 @@ async function push(): Promise<void> {
         return push();
     }
 }
+/**
+ * Envoie tout de suite ce qui attend (envoi groupé en attente, ou envoi en cours) et attend la réponse du serveur.
+ * À appeler avant un rechargement voulu (« Nouvelle version », rotation de l'écran) : sinon la nouvelle page peut lire
+ * la sauvegarde du serveur avant que la dernière écriture y soit arrivée — une partie en ligne en cours y manquait,
+ * et elle n'était pas reprise.
+ */
+export async function flushSave(): Promise<void> {
+    if (!ready || dead) return;
+    if (timer) {
+        clearTimeout(timer);
+        timer = null;
+        again = !!sending; // un envoi est déjà parti : on en relance un juste après lui, avec le dernier état
+        await push();
+    } else if (sending) await sending;
+}
+/** Recharge la page une fois la sauvegarde arrivée au serveur (au plus 4 s d'attente). */
+export function reloadAfterSave() {
+    const wait = new Promise((ok) => setTimeout(ok, 4000));
+    void Promise.race([flushSave(), wait]).finally(() => location.reload());
+}
+// le bouton « Nouvelle version » (script hors du jeu, build-web.mjs) passe par ici
+if (typeof window !== 'undefined') (window as { crepReload?: () => void }).crepReload = reloadAfterSave;
+
 // onglet fermé ou quitté pendant l'attente de l'envoi groupé : on l'envoie tout de suite (la requête survit à la page).
 // Pas de page côté Node : le serveur importe les règles de récompense (campagne, défis, histoires) qui passent par ce module.
 if (typeof addEventListener === 'function')
@@ -285,6 +310,22 @@ function lost(why: 'network' | 'session') {
     (wrap.querySelector('[data-a=reload]') as HTMLElement).addEventListener('click', () => location.reload());
 }
 
+/**
+ * Compte supprimé : plus rien à envoyer au serveur ; le jeu oublie la session et la sauvegarde de ce navigateur,
+ * puis recharge (écran de connexion).
+ */
+export function forgetAccount() {
+    if (timer) {
+        clearTimeout(timer);
+        timer = null;
+    }
+    dead = true;
+    Object.keys(localStorage)
+        .filter((key) => key === TOKEN || isGameKey(key))
+        .forEach((key) => localStorage.removeItem(key));
+    location.reload();
+}
+
 export async function logout() {
     if (timer) {
         clearTimeout(timer);
@@ -298,18 +339,134 @@ export async function logout() {
 
 // ---------- formulaire : connexion, inscription, confirmation de l'adresse, mot de passe oublié ----------
 
-type Screen = 'login' | 'register' | 'verify' | 'forgot' | 'reset' | 'question';
+type Screen = 'login' | 'register' | 'guest' | 'verify' | 'forgot' | 'reset' | 'question';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const UNREACH = () => L('Serveur injoignable.', 'Can’t reach the server.');
 
 /** Fiche du compte reçue du serveur (connexion, inscription, confirmation…). */
-function takeAccount(d: Record<string, unknown>) {
+export function takeAccount(d: Record<string, unknown>) {
     if (d.pseudo) account.pseudo = String(d.pseudo);
     if (d.role) account.role = String(d.role);
     if ('secret' in d) account.secret = !!d.secret;
     if ('email' in d) account.email = d.email ? String(d.email) : '';
     if ('emailOk' in d) account.emailOk = !!d.emailOk;
     if ('mail' in d) account.mail = !!d.mail;
+    if ('guest' in d) account.guest = !!d.guest;
+}
+
+/** 50 noms de héros pour les pseudos d'invités (16 caractères au plus : 20 une fois le nombre ajouté). */
+const GUEST_NAMES = {
+    fr: [
+        'Chevalier',
+        'Rôdeur',
+        'Paladin',
+        'Druide',
+        'Barde',
+        'Archer',
+        'Sorcier',
+        'Écuyer',
+        'Nécromant',
+        'Berserker',
+        'Mage',
+        'Corsaire',
+        'Templier',
+        'Voyageur',
+        'Forgeron',
+        'Alchimiste',
+        'Arbalétrier',
+        'Mercenaire',
+        'Gladiateur',
+        'Chaman',
+        'Moine',
+        'Pèlerin',
+        'Ménestrel',
+        'Fauconnier',
+        'Sentinelle',
+        'Gardien',
+        'Éclaireur',
+        'Lancier',
+        'Brigand',
+        'Pillard',
+        'Conquérant',
+        'Seigneur',
+        'Baron',
+        'Héraut',
+        'Oracle',
+        'Prophète',
+        'Enchanteur',
+        'Invocateur',
+        'Envoûteur',
+        'Chasseur',
+        'Traqueur',
+        'Vagabond',
+        'Aventurier',
+        'Champion',
+        'Croisé',
+        'Spadassin',
+        'Hallebardier',
+        'Sapeur',
+        'Ermite',
+        'Vétéran',
+    ],
+    en: [
+        'Knight',
+        'Ranger',
+        'Paladin',
+        'Druid',
+        'Bard',
+        'Archer',
+        'Wizard',
+        'Squire',
+        'Necromancer',
+        'Berserker',
+        'Mage',
+        'Corsair',
+        'Templar',
+        'Wanderer',
+        'Blacksmith',
+        'Alchemist',
+        'Crossbowman',
+        'Mercenary',
+        'Gladiator',
+        'Shaman',
+        'Monk',
+        'Pilgrim',
+        'Minstrel',
+        'Falconer',
+        'Sentinel',
+        'Warden',
+        'Scout',
+        'Lancer',
+        'Brigand',
+        'Raider',
+        'Conqueror',
+        'Warlord',
+        'Baron',
+        'Herald',
+        'Oracle',
+        'Prophet',
+        'Enchanter',
+        'Summoner',
+        'Hexer',
+        'Hunter',
+        'Tracker',
+        'Vagabond',
+        'Adventurer',
+        'Champion',
+        'Crusader',
+        'Swordsman',
+        'Halberdier',
+        'Sapper',
+        'Hermit',
+        'Veteran',
+    ],
+};
+
+/** Pseudo d'invité au hasard : un nom de héros suivi d'un nombre (« Rôdeur4821 »), jamais le même nom que `current`. */
+function randomPseudo(current = ''): string {
+    const names = GUEST_NAMES[LANG].filter((name) => !current.startsWith(name));
+    const name = names[Math.floor(Math.random() * names.length)];
+    return `${name}${1000 + Math.floor(Math.random() * 9000)}`;
 }
 
 /** Saisie du mot de passe avec un bouton « Voir ». */
@@ -498,6 +655,46 @@ function loginForm(start: Screen = 'login'): Promise<void> {
             err('');
             return r.data;
         };
+        /** Pendant la saisie du pseudo (inscription, invité) : format, puis libre ou pris, dès qu'on s'arrête de taper. */
+        const watchPseudo = () => {
+            let tm: ReturnType<typeof setTimeout> | null = null;
+            const check = async () => {
+                const v = inp('pseudo').value.trim();
+                if (!v) {
+                    hint('pseudo', '');
+                    return;
+                }
+                if (!/^[\p{L}\p{N}_-]{3,20}$/u.test(v)) {
+                    hint('pseudo', L('3 à 20 lettres, chiffres, - ou _.', '3 to 20 letters, digits, - or _.'));
+                    return;
+                }
+                const r = await call('available', 'POST', { pseudo: v }).catch(() => null);
+                if (!r?.ok || inp('pseudo').value.trim() !== v) return;
+                hint(
+                    'pseudo',
+                    r.data.pseudo === 'taken'
+                        ? L('Ce pseudo est déjà pris.', 'That username is already taken.')
+                        : L('✓ Pseudo libre', '✓ Username available'),
+                    r.data.pseudo === 'free',
+                );
+            };
+            inp('pseudo').addEventListener('input', () => {
+                if (tm) clearTimeout(tm);
+                tm = setTimeout(() => void check(), 450);
+            });
+        };
+        /** Tire un pseudo au hasard, libre sur le serveur (quelques essais), et le met dans le champ. */
+        const suggestPseudo = async () => {
+            for (let attempt = 0; attempt < 5; attempt++) {
+                const pseudo = randomPseudo(inp('pseudo').value);
+                const r = await call('available', 'POST', { pseudo }).catch(() => null);
+                if (!form.elements.namedItem('pseudo')) return; // écran quitté entre-temps
+                if (r?.ok && r.data.pseudo !== 'free') continue;
+                inp('pseudo').value = pseudo;
+                hint('pseudo', r?.ok ? L('✓ Pseudo libre', '✓ Username available') : '', true);
+                return;
+            }
+        };
         const langs = `<div class="langs">${LANGS.map((l) => `<a href="#" data-lang="${l.id}" lang="${l.id}"${l.id === LANG ? ' class="on" aria-current="true"' : ''}>${flagSvg(l.id, 21, 14)}${l.name}</a>`).join('')}</div>`;
 
         function show(sc: Screen) {
@@ -512,6 +709,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
           <div class="links"><a href="#" data-go="forgot">${L('Mot de passe oublié ?', 'Forgot your password?')}</a></div>
           <div class="sep">${L('Pas encore de compte ?', 'No account yet?')}</div>
           <button type="button" class="alt" data-go="register">${L('Créer un compte', 'Create an account')}</button>
+          <button type="button" class="alt" data-go="guest">${L('Jouer en invité', 'Play as a guest')}</button>
           <div class="note">${L('Avec un compte, ta progression (gemmes, cartes, decks) est sauvegardée et tu peux jouer avec tes amis.', 'With an account, your progress (gems, cards, decks) is saved and you can play with your friends.')}</div>`,
                 register: `<h2>${L('Créer un compte', 'Create an account')}</h2>
           ${field('pseudo', L('Pseudo', 'Username'), `autocomplete="username" maxlength="20" required value="${esc(login.includes('@') ? '' : login)}"`)}
@@ -523,6 +721,14 @@ function loginForm(start: Screen = 'login'): Promise<void> {
           <div class="note">${L('Ton adresse sert à confirmer ton compte et à retrouver ton mot de passe. Elle n’est jamais montrée aux autres joueurs.', 'Your address is used to confirm your account and recover your password. It’s never shown to other players.')}</div>
           <div class="sep">${L('Déjà un compte ?', 'Already have an account?')}</div>
           <button type="button" class="alt" data-go="login">${L('Se connecter', 'Log in')}</button>`,
+                guest: `<h2>${L('Jouer en invité', 'Play as a guest')}</h2>
+          <div class="lead">${L('Juste un pseudo, sans e-mail ni mot de passe. Ta progression reste sur ce navigateur : ajoute une adresse plus tard depuis « Mon compte » pour la garder partout.', 'Just a username, no email or password. Your progress stays on this browser: add an address later from “My account” to keep it everywhere.')}</div>
+          ${field('pseudo', L('Pseudo', 'Username'), `autocomplete="off" maxlength="20" required value="${esc(login.includes('@') ? '' : login)}"`)}
+          <div class="links"><a href="#" data-a="reroll">${L('🎲 Un autre pseudo', '🎲 Another username')}</a></div>
+          <div class="err"></div>
+          <button type="submit">${L('Jouer', 'Play')}</button>
+          <div class="sep"></div>
+          <button type="button" class="alt" data-go="login">${L('Retour', 'Back')}</button>`,
                 verify: `<h2>${L('Confirme ton adresse', 'Confirm your address')}</h2>
           <div class="lead">${
               account.mail
@@ -634,33 +840,34 @@ function loginForm(start: Screen = 'login'): Promise<void> {
                 };
             }
 
-            if (sc === 'register') {
-                // vérifications pendant la saisie : pseudo libre (dès qu'on s'arrête de taper), adresse libre (en quittant le champ)
-                let tm: ReturnType<typeof setTimeout> | null = null;
-                const checkPseudo = async () => {
-                    const v = inp('pseudo').value.trim();
-                    if (!v) {
-                        hint('pseudo', '');
-                        return;
-                    }
-                    if (!/^[\p{L}\p{N}_-]{3,20}$/u.test(v)) {
-                        hint('pseudo', L('3 à 20 lettres, chiffres, - ou _.', '3 to 20 letters, digits, - or _.'));
-                        return;
-                    }
-                    const r = await call('available', 'POST', { pseudo: v }).catch(() => null);
-                    if (!r?.ok || inp('pseudo').value.trim() !== v) return;
-                    hint(
-                        'pseudo',
-                        r.data.pseudo === 'taken'
-                            ? L('Ce pseudo est déjà pris.', 'That username is already taken.')
-                            : L('✓ Pseudo libre', '✓ Username available'),
-                        r.data.pseudo === 'free',
-                    );
-                };
-                inp('pseudo').addEventListener('input', () => {
-                    if (tm) clearTimeout(tm);
-                    tm = setTimeout(() => void checkPseudo(), 450);
+            if (sc === 'register' || sc === 'guest') watchPseudo();
+
+            if (sc === 'guest') {
+                // pseudo tiré au hasard (sauf si le joueur en avait déjà tapé un), relançable avec le dé
+                if (!inp('pseudo').value) void suggestPseudo();
+                $('[data-a=reroll]')!.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    void suggestPseudo();
                 });
+                inp('pseudo').focus();
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    const pseudo = inp('pseudo').value.trim();
+                    if (!pseudo) {
+                        hint('pseudo', L('Choisis un pseudo.', 'Pick a username.'));
+                        inp('pseudo').focus();
+                        return;
+                    }
+                    const d = await ask('guest', { pseudo });
+                    if (d) {
+                        open(d);
+                        finish();
+                    }
+                };
+            }
+
+            if (sc === 'register') {
+                // vérification pendant la saisie : adresse libre (en quittant le champ)
                 inp('email').addEventListener('blur', async () => {
                     const v = inp('email').value.trim();
                     if (!v) return;

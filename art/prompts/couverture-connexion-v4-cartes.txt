@@ -1,0 +1,16 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v4.png — LANDSCAPE, wide 16:9 (the widest landscape size you can make). Do not create or modify any other file.
+
+First LOOK at these reference images (open them): art/planches/connexion_l_v3.png (the current cover: keep EXACTLY its characters, faces, expressions, background, sun, colors, composition and style), art/ui/dos_orcs.png (the back of an orc card of the game), art/ui/dos_humains.png (the back of a human card of the game), art/ui/cadre_o_creature_rare.png and art/ui/cadre_h_creature_rare.png (the card frames).
+
+This is a CARD GAME cover. Redraw the same cover with ONE change: instead of their weapons, the two heroes each brandish a PLAYING CARD of the game, like a duel of card players ready to slam their trump card.
+- The orc Grok (left) holds up with his big green hand, at shoulder height beside his head, ONE large game card seen from its BACK, matching art/ui/dos_orcs.png (same design and colors), held upright, the right way up. His thick green fingers pinch the edge of the card clearly (thumb in front, fingers behind), the card slightly bent by his grip, glowing red-orange magic sparks around it.
+- The knight Sire Brandon (right) mirrors him: his steel gauntlet holds up ONE large game card seen from its BACK, matching art/ui/dos_humains.png, upright, fingers clearly pinching the card, glowing gold-blue sparks around it.
+- The cards are big and readable (each about a third of the image height), rectangular with rounded corners, vertical portrait format, fully inside the frame, not overlapping the faces. NO text, NO letters on the cards.
+- No weapons at all.
+
+Everything else identical to the reference: forehead against forehead, furious faces, nobody smiles, flash where their foreheads meet, ONE setting sun between them, NO moon, NO stars, small orc palisade on the left hills and human castle on the right, purple and amber dusk. Far left and far right thirds calmer and darker.
+
+STYLE: exactly the game's cartoon style — thick dark outlines, bold rounded shapes, vivid saturated colors, cel shading.
+NO text, NO logo, NO letters, NO frame, NO border, NO watermark. Full bleed.
+
+At the end, print the written path, its dimensions and file size.

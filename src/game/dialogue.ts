@@ -8,6 +8,7 @@ import { HERO_BY_ID } from '../heroes.ts';
 import { L } from '../i18n.ts';
 import { button, fit, FONT, FONT_BODY, frameOver, H, LAND, panel, text, W } from './ui.ts';
 import { openBook } from './book.ts';
+import { narrate as speak, stopNarration } from './narration.ts';
 
 export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, depth = 1200) {
     const dim = scene.add
@@ -56,6 +57,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                                 duration: 200,
                                 onComplete: () => {
                                     bk.destroy();
+                                    stopNarration();
                                     reading = false;
                                     i = end;
                                     show();
@@ -113,6 +115,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                                     duration: 200,
                                     onComplete: () => {
                                         bk.destroy();
+                                        stopNarration();
                                         reading = false;
                                         i = end;
                                         show();
@@ -127,6 +130,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
             },
             where: (k) => `${k + 1} / ${run.length}`,
             blankRight: () => true, // téléphone : la page de droite est vide (tout tient sur la page de gauche)
+            onShow: (k) => speak(scene, [run[k].text]), // le conteur lit le passage affiché
         });
         bk.objects().forEach((g) => {
             const t = g as unknown as Phaser.GameObjects.Components.Alpha;

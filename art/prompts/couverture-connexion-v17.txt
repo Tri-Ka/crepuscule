@@ -1,0 +1,14 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v17.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v16.png. Keep IDENTICAL the two characters in the foreground: the orc on the LEFT and the human knight on the RIGHT, forehead against forehead, exact same faces, expressions, armor, poses, framing, cartoon style and colors. Same setting sun in the center, NO moon.
+
+ONE CORRECTION — the background looks like TWO DIFFERENT BACKDROPS pasted together: high cliffs with camps at the top corners seen from one angle, and a separate distant valley in the center seen from another angle, with different scales and horizons that do not connect. The wooden palisade on the human side also looks out of place.
+REPAINT THE WHOLE BACKGROUND AS ONE SINGLE, COHERENT LANDSCAPE with one consistent perspective and ONE horizon line (at the level of the sun):
+- A wide valley at dusk seen from the same viewpoint everywhere. The ground slopes gently and continuously from both sides down to a river in the center that leads to the setting sun on the horizon.
+- LEFT side, on a hill that continues naturally into the valley: the orc war camp (wooden towers with horned skulls, spiked palisade, red skull banners, fires), its warriors descending the slope toward the center.
+- RIGHT side, on a hill that continues naturally into the valley: the human castle in STONE (stone walls and towers only, NO wooden palisade), blue fleur-de-lis banners, knights descending toward the center.
+- The two armies get smaller with distance in a believable way, all on the same ground, and face each other across the valley. Smoke and embers in the same purple and amber sky everywhere.
+- Characters in the foreground are big and close; the whole landscape is far behind them, softer and a little hazy to give depth.
+
+NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

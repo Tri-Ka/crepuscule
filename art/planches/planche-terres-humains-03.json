@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_arbaletrier_ronde",
+    "h_chevalier_veilleur",
+    "h_inquisitrice",
+    "h_thaumaturge_bataille",
+    "h_cavaliere_etendard",
+    "h_commandeur_garnison",
+    "h_paladin_soleil_levant",
+    "h_servants_baliste",
+    "h_gauvard"
+  ]
+}

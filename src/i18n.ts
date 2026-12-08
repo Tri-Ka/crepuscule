@@ -13,11 +13,11 @@ export const LANGS: { id: Lang; name: string }[] = [
 
 const KEY = 'crep-lang';
 
+/** Langue du jeu : celle choisie par le joueur (drapeaux), sinon le français, quelle que soit la langue du navigateur. */
 function detect(): Lang {
     try {
         const saved = localStorage.getItem(KEY);
         if (saved === 'fr' || saved === 'en') return saved;
-        if (typeof navigator !== 'undefined') return /^fr\b/i.test(navigator.language ?? '') ? 'fr' : 'en';
     } catch {
         /* Node ou stockage bloqué */
     }

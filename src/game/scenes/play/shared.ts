@@ -75,7 +75,13 @@ export const Y = LAND
           hand: 1725 + OY * 1.8,
       };
 /** Position d'un emplacement : 1re ligne (row 0) côté centre, 2e ligne (row 1) côté joueur. */
-export const slotX = (slot: number) => CX + (slot - (CONFIG.ROW_SIZE - 1) / 2) * SLOT_STEP;
+/**
+ * Abscisse d'une colonne du plateau. Le plateau adverse est vu comme à une vraie table, de l'autre côté : sa colonne 0
+ * (à SA gauche) est à MA droite. Les règles ne relient jamais une colonne à la colonne adverse de même numéro, seul
+ * l'affichage est tourné.
+ */
+export const slotX = (slot: number, mine = true) =>
+    CX + ((mine ? slot : CONFIG.ROW_SIZE - 1 - slot) - (CONFIG.ROW_SIZE - 1) / 2) * SLOT_STEP;
 export const rowY = (mine: boolean, row: number) =>
     mine ? (row === 0 ? Y.meFront : Y.meBack) : row === 0 ? Y.oppFront : Y.oppBack;
 /** Barre de joueur : centre et largeur. */

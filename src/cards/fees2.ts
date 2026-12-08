@@ -129,7 +129,7 @@ export const FEES2 = [
         { t: 'discardEnemy', n: 1 },
     ]),
     s('essaim', 'Essaim de guêpes', 3, 'none', [{ t: 'hitAllEnemies', n: 1 }, { t: 'poisonEnemy' }]),
-    s('champignonniere', 'Champignonnière', 3, 'none', [{ t: 'summon', id: sid('champignon'), n: 3 }]),
+    s('champignonniere', 'Champignonnière', 2, 'none', [{ t: 'summon', id: sid('champignon'), n: 3 }]),
 
     // ----- 4 -----
     c('mante', 'Mante religieuse', 4, 4, 3, { tags: ['insecte'], kw: ['venin'] }),
@@ -165,7 +165,7 @@ export const FEES2 = [
         onPlay: [{ t: 'summon', id: sid('champignon'), n: 1 }],
     }),
     c('korrigan_tumulus', 'Korrigan des tumulus', 5, 7, 7, { tags: ['korrigan'], sleeps: 'day', scaling: [night(1)] }),
-    c('frelonne', "Dame Frelonne, capitaine de l'essaim", 5, 4, 4, { tags: ['insecte'], kw: ['venin', 'raid'] }),
+    c('frelonne', "Dame Frelonne, capitaine de l'essaim", 5, 5, 5, { tags: ['insecte'], kw: ['venin', 'raid'] }),
     c('bobine', 'Bobine, la fileuse de rêves', 5, 3, 4, {
         tags: ['fee'],
         scaling: [night(1)],

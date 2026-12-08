@@ -81,12 +81,12 @@ export const aimMethods = {
         this.tweens.killTweensOf(ghost);
         const hv = this.hand.get(key);
         if (hv) {
-            // jouée : la carte de main (invisible) part de l'emplacement, la créature apparaît là où était la carte posée
+            // jouée : la carte de main prend la place de la carte posée (toujours visible) et lance son effet depuis son emplacement
             if (played)
                 hv.setPosition(ghost.x, ghost.y)
                     .setScale(BOARD_CW / HAND_CW)
                     .setAngle(0)
-                    .setAlpha(0)
+                    .setAlpha(1)
                     .setVisible(true);
             else
                 hv.setPosition(ghost.x, ghost.y)

@@ -107,12 +107,12 @@ export const HEROES: Hero[] = [
         power: {
             name: L('Venin rampant', 'Creeping Venom'),
             text: L(
-                '1 dégât et empoisonne une créature ennemie (−1 PV par tour, 3 tours)',
-                '1 damage and poison an enemy creature (−1 HP per turn, 3 turns)',
+                'Empoisonne une créature ennemie (−1 PV par tour, 3 tours)',
+                'Poison an enemy creature (−1 HP per turn, 3 turns)',
             ),
             cost: 3,
             target: 'enemy',
-            effects: [{ t: 'hitTarget', n: 1 }, { t: 'poisonTarget' }],
+            effects: [{ t: 'poisonTarget' }],
             fx: 'curse',
         },
     },
@@ -193,12 +193,12 @@ export const HEROES: Hero[] = [
         title: L('Reine des elfes', 'Elf Queen'),
         power: {
             name: L('Sagesse', 'Wisdom'),
-            text: L('Pioche une carte, +2 PV au Cœur', 'Draw a card, +2 HP to your Heart'),
+            text: L('Pioche une carte, +1 PV au Cœur', 'Draw a card, +1 HP to your Heart'),
             cost: 2,
             target: 'none',
             effects: [
                 { t: 'draw', n: 1 },
-                { t: 'healHeart', n: 2 },
+                { t: 'healHeart', n: 1 },
             ],
             fx: 'summon',
         },

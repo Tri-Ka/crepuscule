@@ -61,6 +61,12 @@ export class AuthController {
         sendResult(req, res, result, MESSAGES);
     };
 
+    /** POST /api/guest {pseudo} → {token, …compte, save, ver} (compte invité, sans adresse ni mot de passe) */
+    guest = async (req, res) => {
+        const result = await this.auth.guest(await readBody(req), contextOf(req));
+        sendResult(req, res, result, MESSAGES);
+    };
+
     /** POST /api/login {pseudo (ou e-mail), mdp} → {token, …compte, save, ver} */
     login = async (req, res) => {
         const result = await this.auth.login(await readBody(req), contextOf(req));

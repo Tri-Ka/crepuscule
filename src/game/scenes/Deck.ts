@@ -449,7 +449,8 @@ export class DeckScene extends Phaser.Scene {
         if (LAND) helpButton(this, W - 230 - 200 - 60, cy).setScale(0.62);
         // bouton dessiné à sa taille normale puis réduit : ses ornements gardent leurs proportions (pas d'effet écrasé)
         if (LAND) this.play = button(this, W - 230, cy, 420, playLabel, onPlay, true, 120).setScale(0.88);
-        else this.play = button(this, W - 170, cy, 400, playLabel, onPlay, true, 120).setScale(0.75);
+        // portrait (téléphone) : bouton bien visible, ≈ 400 × 104, calé juste sous la barre du pied
+        else this.play = button(this, W - 240, cy + 2, 460, playLabel, onPlay, true, 120).setScale(0.87);
 
         // bandeaux fixes en haut et en bas ; la grille de cartes défile entre les deux (molette ou glisser)
         const footH = LAND ? 140 : 140;
@@ -762,24 +763,27 @@ export class DeckScene extends Phaser.Scene {
                 .lineStyle(3, open ? 0xf0c24b : 0x6a6252, 1)
                 .strokeRoundedRect(-w / 2, -h / 2, w, h, 22);
         draw(!!this.sortMenu);
+        // tout est dessiné pour un bouton de 96 px de haut (portrait) ; plus bas (paysage, 60 px), on réduit
+        // à l'échelle pour que le titre et le tri restent dans le cadre
+        const k = Math.min(1, h / 96);
         // icône : trois traits de longueur décroissante (tri)
         const ic = this.add.graphics(),
-            ix = -w / 2 + 20;
+            ix = -w / 2 + 20 * k;
         for (const [i, len] of [36, 26, 16].entries())
             ic.fillStyle(0x0b0d14, 1)
-                .fillRoundedRect(ix - 2, -20 + i * 15 - 2, len + 4, 10, 5)
+                .fillRoundedRect(ix - 2, (-20 + i * 15) * k - 2, len * k + 4, 10 * k, 5 * k)
                 .fillStyle(0xf0c24b, 1)
-                .fillRoundedRect(ix, -20 + i * 15, len, 6, 3);
+                .fillRoundedRect(ix, (-20 + i * 15) * k, len * k, 6 * k, 3 * k);
         c.add([bg, ic]);
-        if (onlyOwned) c.add(this.add.circle(w / 2 - 14, -h / 2 + 14, 9, 0x8dff9a).setStrokeStyle(3, 0x0b0d14));
-        const tx = ix + 50,
-            tw = w / 2 - 34 - tx;
-        const t1 = text(this, tx, -17, L('Trier / filtrer', 'Sort / filter'), 22, '#b3ab98').setOrigin(0, 0.5);
-        fitLine(t1, tw, 22, 12);
+        if (onlyOwned) c.add(this.add.circle(w / 2 - 14, -h / 2 + 14, 9 * k, 0x8dff9a).setStrokeStyle(3, 0x0b0d14));
+        const tx = ix + 50 * k,
+            tw = w / 2 - 34 * k - tx;
+        const t1 = text(this, tx, -17 * k, L('Trier / filtrer', 'Sort / filter'), 22 * k, '#b3ab98').setOrigin(0, 0.5);
+        fitLine(t1, tw, Math.round(22 * k), 12);
         const cur = SORTS.find((so) => so.id === sortId)?.label ?? '';
-        const t2 = text(this, tx, 17, cur, 32, '#efe8d8').setOrigin(0, 0.5);
-        fitLine(t2, tw, 32, 14);
-        const arrow = text(this, w / 2 - 24, 4, '▾', 30, '#f0c24b');
+        const t2 = text(this, tx, 17 * k, cur, 32 * k, '#efe8d8').setOrigin(0, 0.5);
+        fitLine(t2, tw, Math.round(32 * k), 14);
+        const arrow = text(this, w / 2 - 24 * k, 4 * k, '▾', 30 * k, '#f0c24b');
         c.add([t1, t2, arrow]);
         c.setSize(w, h).setInteractive({ useHandCursor: true });
         c.on('pointerover', () => c.setScale(1.03)).on('pointerout', () => c.setScale(1));

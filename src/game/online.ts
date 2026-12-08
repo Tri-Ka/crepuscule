@@ -3,7 +3,7 @@ import { shield } from './ui-dom.ts';
 // Choix « Jouer » : contre l'ordinateur, créer une partie en ligne (code à donner) ou rejoindre avec un code.
 // Fenêtre HTML (champ de saisie du code) aux couleurs du jeu. Version en ligne seulement (compte connecté).
 
-import { account, call } from './account.ts';
+import { account, call, scheduleSync } from './account.ts';
 
 const CSS = `
 #jouer .box{text-align:center}
@@ -74,6 +74,9 @@ export const setPending = (c: string | null) => {
     } catch {
         /* ignoré */
     }
+    // envoyé au serveur : sinon, après un rechargement (« Nouvelle version »…), la sauvegarde du serveur remplaçait
+    // l'état local et la partie en attente était oubliée
+    scheduleSync();
 };
 
 /** Annule la partie en attente (côté serveur) et oublie le code. */

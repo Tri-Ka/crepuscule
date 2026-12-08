@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_spectre_hurleur",
+    "sq_gardien_crypte",
+    "sq_necromancien_fosses",
+    "sq_pleureuse_tombes",
+    "sq_chevalier_tombe",
+    "sq_golem_ossements",
+    "sq_liche_marais",
+    "sq_wyrm_ossuaire",
+    "sq_morvaine"
+  ]
+}
