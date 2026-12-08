@@ -1,5 +1,6 @@
 // Constructeurs de cartes + génération automatique du texte de règles.
 
+import type { SpellTarget } from '../types.ts';
 import type { Card, Effect, Faction, Grow, Keyword, Scaling, ScalingCond } from '../types.ts';
 import { FACTION } from '../factions.ts';
 import { EN, L } from '../i18n.ts';
@@ -347,7 +348,7 @@ export function builder(faction: Faction) {
         a: number,
         h: number,
         o: CreatureOpts,
-        target: 'none' | 'enemy' | 'ally',
+        target: SpellTarget,
     ): Card => {
         if (EN) name = NAMES_EN[id] ?? name;
         const base = {
@@ -375,7 +376,7 @@ export function builder(faction: Faction) {
     const creature = (id: string, name: string, cost: number, a: number, h: number, o: CreatureOpts = {}): Card =>
         make(`${p}_${id}`, name, 'creature', true, cost, a, h, o, 'none');
 
-    const spell = (id: string, name: string, cost: number, target: 'none' | 'enemy' | 'ally', onPlay: Effect[]): Card =>
+    const spell = (id: string, name: string, cost: number, target: SpellTarget, onPlay: Effect[]): Card =>
         make(`${p}_s_${id}`, name, 'spell', true, cost, 0, 0, { onPlay }, target);
 
     /** Carte invoquée : jamais dans un deck. */

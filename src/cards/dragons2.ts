@@ -3,6 +3,7 @@
 // les éclosions en chaîne (œufs gigognes, œufs de wyverne, nounous et éleveurs), les souffles élémentaires
 // (givre qui endort, haleine qui empoisonne, foudre, acide), et les grands solitaires bougons avec leurs
 // dragonniers tireurs de 2e ligne.
+import type { SpellTarget } from '../types.ts';
 import type { Card, Effect, Scaling } from '../types.ts';
 import { atk, builder, grow, hp, type CreatureOpts } from './helpers.ts';
 import { NAMES_EN } from './names-en.ts';
@@ -44,7 +45,7 @@ const s = (
     fr: string,
     en: string,
     cost: number,
-    target: 'none' | 'enemy' | 'ally',
+    target: SpellTarget,
     fx: Effect[],
     art: string,
     r?: R,

@@ -2,6 +2,7 @@
 // Chaque carte est écrite en une ligne : id, nom FR, nom EN, coût, stats, drapeaux (B = base, R = rare, L = légendaire),
 // options, description de l'illustration. Les wrappers remplissent NAMES_EN, RARITY, BASIC et ART.
 
+import type { SpellTarget } from '../types.ts';
 import type { Card, Effect } from '../types.ts';
 import type { Hero } from '../heroes.ts';
 import { L } from '../i18n.ts';
@@ -53,7 +54,7 @@ const s = (
     fr: string,
     en: string,
     cost: number,
-    target: 'none' | 'enemy' | 'ally',
+    target: SpellTarget,
     fx: Effect[],
     flags: string,
     art: string,

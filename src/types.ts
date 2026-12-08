@@ -58,7 +58,41 @@ export type Effect =
     | { t: 'bounceTarget' } // sort : renvoie une créature ennemie ciblée dans la main de son propriétaire
     | { t: 'bounceEnemy' } // renvoie la créature ennemie la plus forte dans la main adverse
     | { t: 'bounceAllEnemies'; maxCost: number } // renvoie en main toutes les créatures ennemies de coût <= maxCost
-    | { t: 'discardEnemy'; n: number }; // l'adversaire défausse n cartes de son choix (au début de son prochain tour)
+    | { t: 'discardEnemy'; n: number } // l'adversaire défausse n cartes de son choix (au début de son prochain tour)
+    // emplacements marqués (pièges, bénédictions) : la marque attend sur un emplacement VIDE et s'applique à la
+    // prochaine créature qui s'y pose (pose, invocation, déplacement), puis disparaît. Plusieurs marques se cumulent.
+    | { t: 'markEnemySlot'; mark: SlotMark } // sort : sur l'emplacement vide ennemi choisi (cible 'enemySlot')
+    | { t: 'markAllySlot'; mark: SlotMark } // sort : sur son emplacement vide choisi (cible 'allySlot')
+    | { t: 'markEnemySlots'; mark: SlotMark } // sur tous les emplacements vides ennemis
+    | { t: 'markAllySlots'; mark: SlotMark } // sur tous ses emplacements vides
+    | { t: 'markAdjacentSlots'; mark: SlotMark } // créature : sur les emplacements vides voisins (même ligne)
+    | { t: 'markOwnSlot'; mark: SlotMark }; // À la mort : sur l'emplacement que la créature laisse vide
+
+/** Ce que fait une marque d'emplacement à la créature qui s'y pose. */
+export interface SlotMark {
+    /** Bonus (ou malus si négatif) permanent d'ATQ / de PV. */
+    atk?: number;
+    hp?: number;
+    /** Dégâts à l'arrivée (l'Armure les absorbe). */
+    dmg?: number;
+    armor?: boolean;
+    /** Empoisonnée à l'arrivée (sauf Armure). */
+    poison?: boolean;
+    /** S'endort à l'arrivée (n'attaque pas à son prochain tour). */
+    sleep?: boolean;
+    /** Peut attaquer dès son arrivée (comme Raid). */
+    raid?: boolean;
+}
+
+/** Marque posée sur un emplacement d'un joueur. */
+export interface PlacedMark extends SlotMark {
+    row: 0 | 1;
+    slot: number;
+    /** Camp qui l'a posée (0 / 1) : piège adverse ou bénédiction alliée. */
+    by: 0 | 1;
+    /** Carte qui l'a posée (nom et illustration dans l'interface). */
+    src: string;
+}
 
 /** Croissance : à chaque Jour (ou Nuit) passé sur le plateau, la créature gagne la stat pour de bon. */
 export interface Grow {
@@ -66,6 +100,9 @@ export interface Grow {
     amount: number;
     when: 'day' | 'night';
 }
+
+/** Cible d'un sort : aucune, une créature ennemie / alliée, ou un emplacement vide ennemi / allié (marques). */
+export type SpellTarget = 'none' | 'enemy' | 'ally' | 'enemySlot' | 'allySlot';
 
 export interface Card {
     id: string;
@@ -90,8 +127,8 @@ export interface Card {
     grow: Grow[];
     /** Créature diurne / nocturne : dort (n'attaque pas) pendant le Jour ('day') ou la Nuit ('night'). */
     sleeps?: 'day' | 'night';
-    /** Pour les sorts : type de cible attendu (une créature). */
-    target: 'none' | 'enemy' | 'ally';
+    /** Pour les sorts : type de cible attendu (une créature, ou un emplacement vide pour les marques). */
+    target: SpellTarget;
     text: string;
 }
 
@@ -120,6 +157,8 @@ export interface Creature {
     wokePhase?: number;
     /** PV « prêtés » par le cycle Jour / Nuit pour ne pas mourir au changement : repris au changement suivant. */
     cycleDebt?: number;
+    /** Peut attaquer dès son arrivée (marque d'emplacement « Raid »). */
+    rush?: boolean;
     /** Valeur de `dead` quand elle est arrivée en main : seuls les alliés morts depuis comptent pour son bonus. */
     deadBase?: number;
 }
@@ -133,6 +172,8 @@ export interface Player {
     recalled: string[];
     /** Blessures des créatures rappelées en main (PV perdus, poison) : elles les gardent quand on les rejoue. */
     wounds?: { id: string; damage: number; poison?: number }[];
+    /** Marques posées sur ses emplacements vides (pièges adverses, bénédictions alliées). */
+    marks?: PlacedMark[];
     /** Cartes à défausser (au choix) avant de jouer quoi que ce soit : imposé par un effet adverse (discardEnemy). */
     discardDue?: number;
     /** Ravitaillement déjà utilisé ce tour-ci. */
@@ -169,6 +210,8 @@ export interface GameState {
     endReason: string;
     /** Créatures renvoyées en main pendant la dernière action (uid) : l'interface les fait voler vers la main. */
     bounced?: number[];
+    /** Emplacements dont les marques viennent de se déclencher (dernière action) : l'interface les fait éclater. */
+    triggered?: { side: 0 | 1; row: 0 | 1; slot: number; trap: boolean }[];
 }
 
 export type Action =

@@ -10,7 +10,7 @@
 
 import { CONFIG } from './config.ts';
 import { CARD_BY_ID, guardOf } from './cards/index.ts';
-import type { Action, Card, Creature, Effect, Faction, GameState, Player } from './types.ts';
+import type { Action, Card, Creature, Effect, Faction, GameState, PlacedMark, Player, SlotMark } from './types.ts';
 
 import { HERO_BY_ID, HEROES_OF } from './heroes.ts';
 import { L } from './i18n.ts';
@@ -504,6 +504,73 @@ export function freeSlots(p: Player): { row: 0 | 1; slot: number }[] {
     return out;
 }
 
+// ---------- emplacements marqués (pièges, bénédictions) ----------
+
+/** Marques au plus sur un même emplacement (les plus anciennes partent d'abord). */
+export const MAX_MARKS = 3;
+
+/** Marques posées sur l'emplacement (row, slot) de ce joueur. */
+export const marksAt = (p: Player, row: number, slot: number): PlacedMark[] =>
+    (p.marks ?? []).filter((m) => m.row === row && m.slot === slot);
+
+/** Marque nuisible (piège) : dégâts, poison, sommeil ou malus. */
+export const isTrap = (m: SlotMark) => !!(m.dmg || m.poison || m.sleep || (m.atk ?? 0) < 0 || (m.hp ?? 0) < 0);
+
+/** Pose une marque sur l'emplacement (vide) d'un joueur ; rien s'il est occupé. */
+function placeMark(g: GameState, owner: Side, row: 0 | 1, slot: number, mark: SlotMark, by: Side, src: string) {
+    const p = g.players[owner];
+    if (!slotFree(p, row, slot)) return;
+    const list = (p.marks ??= []);
+    const here = list.filter((m) => m.row === row && m.slot === slot);
+    if (here.length >= MAX_MARKS) list.splice(list.indexOf(here[0]), 1);
+    list.push({ ...mark, row, slot, by, src });
+    log(
+        L(
+            `  ${card(src).name} marque un emplacement (J${owner + 1}, ${row === 0 ? '1re' : '2e'} ligne)`,
+            `  ${card(src).name} marks a slot (J${owner + 1}, ${row === 0 ? 'front' : 'back'} row)`,
+        ),
+    );
+}
+
+/** Texte court d'une marque (journal, interface). */
+export function markText(m: SlotMark): string {
+    const sign = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
+    const out: string[] = [];
+    if (m.atk || m.hp) out.push(`${sign(m.atk ?? 0)}/${sign(m.hp ?? 0)}`);
+    if (m.dmg) out.push(L(`${m.dmg} dégât${m.dmg > 1 ? 's' : ''}`, `${m.dmg} damage`));
+    if (m.armor) out.push(L('Armure', 'Armor'));
+    if (m.poison) out.push(L('empoisonnée', 'poisoned'));
+    if (m.sleep) out.push(L('endormie', 'asleep'));
+    if (m.raid) out.push(L('Raid', 'Charge'));
+    return out.join(', ');
+}
+
+/** Une créature arrive sur un emplacement : ses marques s'appliquent (dans l'ordre de pose), puis disparaissent. */
+function landOn(g: GameState, side: Side, c: Creature) {
+    const p = g.players[side];
+    if (!p.marks?.length) return;
+    const here = marksAt(p, c.row, c.slot);
+    if (!here.length) return;
+    p.marks = p.marks.filter((m) => !here.includes(m));
+    if (!p.marks.length) delete p.marks;
+    for (const m of here) {
+        log(
+            L(
+                `  ${card(c.cardId).name} déclenche ${card(m.src).name} (${markText(m)})`,
+                `  ${card(c.cardId).name} triggers ${card(m.src).name} (${markText(m)})`,
+            ),
+        );
+        if (m.atk) c.buffAtk += m.atk;
+        if (m.hp) c.buffHp += m.hp;
+        if (m.armor) c.armor = true;
+        if (m.raid) c.rush = true;
+        if (m.dmg) dealDamage(c, m.dmg);
+        if (m.poison && !c.armor) c.poison = CONFIG.POISON_TURNS;
+        if (m.sleep) sleep(g, c);
+    }
+    (g.triggered ??= []).push({ side, row: c.row, slot: c.slot, trap: here.some(isTrap) });
+}
+
 /** Créature capable d'attaquer depuis la 2e ligne. */
 /** Archer : tire sans subir de riposte. */
 export const isArcher = (c: Creature) => card(c.cardId).tags.includes('archer');
@@ -549,6 +616,10 @@ interface Ctx {
     target?: Creature;
     /** Créature ennemie choisie par le joueur pour les effets d'entrée (sinon : la plus forte). */
     aim?: Creature;
+    /** Emplacement vide choisi (sorts de marque). */
+    spot?: { row: 0 | 1; slot: number };
+    /** Carte jouée (marques : nom et illustration). */
+    src?: string;
 }
 
 /** Effets d'entrée « sur une créature ennemie » : à la pose, le joueur choisit la cible (À la mort : la plus forte). */
@@ -593,6 +664,7 @@ function summonNear(g: GameState, side: Side, cardId: string, near?: Creature): 
     p.board.push(nc);
     sortBoard(p);
     log(L(`  ${card(cardId).name} est invoqué(e) (J${side + 1})`, `  ${card(cardId).name} is summoned (J${side + 1})`));
+    landOn(g, side, nc);
     return true;
 }
 
@@ -784,6 +856,26 @@ function runEffect(g: GameState, side: Side, e: Effect, ctx: Ctx = {}) {
                 summonNear(g, side, id, ctx.self);
             }
             break;
+        case 'markEnemySlot':
+        case 'markAllySlot': {
+            const owner = e.t === 'markEnemySlot' ? foeSide : side;
+            if (ctx.spot) placeMark(g, owner, ctx.spot.row, ctx.spot.slot, e.mark, side, ctx.src ?? '?');
+            break;
+        }
+        case 'markEnemySlots':
+        case 'markAllySlots': {
+            const owner = e.t === 'markEnemySlots' ? foeSide : side;
+            for (const f of freeSlots(g.players[owner])) placeMark(g, owner, f.row, f.slot, e.mark, side, ctx.src ?? '?');
+            break;
+        }
+        case 'markAdjacentSlots':
+            if (ctx.self)
+                for (const d of [-1, 1])
+                    placeMark(g, side, ctx.self.row, ctx.self.slot + d, e.mark, side, ctx.self.cardId);
+            break;
+        case 'markOwnSlot':
+            if (ctx.self) placeMark(g, side, ctx.self.row, ctx.self.slot, e.mark, side, ctx.self.cardId);
+            break;
         case 'summonFromDeck': {
             // prend les premières CRÉATURES du dessus du deck ; les sorts rencontrés restent dans le deck
             let done = 0;
@@ -864,7 +956,7 @@ function cycleAsleep(g: GameState, c: Creature): boolean {
  *  arrivée sans Raid / Charge : les « zzz »). */
 export function canMove(g: GameState, c: Creature): boolean {
     const def = card(c.cardId);
-    const fresh = c.summonedTurn === g.turn && !def.keywords.includes('raid') && !ev(g, 'e_charge');
+    const fresh = c.summonedTurn === g.turn && !def.keywords.includes('raid') && !c.rush && !ev(g, 'e_charge');
     return !c.attacked && c.movedTurn !== g.turn && !fresh && !isAsleep(g, c);
 }
 
@@ -879,7 +971,7 @@ export function isReady(g: GameState, c: Creature, side: Side = g.active): boole
     return (
         !c.attacked &&
         canFromRow &&
-        (c.summonedTurn !== g.turn || def.keywords.includes('raid') || ev(g, 'e_charge')) &&
+        (c.summonedTurn !== g.turn || def.keywords.includes('raid') || c.rush || ev(g, 'e_charge')) &&
         statsOf(g, side, c).atk > 0
     );
 }
@@ -950,6 +1042,9 @@ export function legalActions(g: GameState, withRepositioning = true): Action[] {
                     out.push({ type: 'play', handIdx, row: f.row, slot: f.slot, ...(target ? { target } : {}) });
         } else if (c.target === 'none') {
             out.push({ type: 'play', handIdx });
+        } else if (c.target === 'enemySlot' || c.target === 'allySlot') {
+            for (const f of freeSlots(c.target === 'enemySlot' ? foe : me))
+                out.push({ type: 'play', handIdx, row: f.row, slot: f.slot });
         } else {
             const b = c.target === 'enemy' ? foe.board : me.board;
             b.forEach((_, idx) => out.push({ type: 'play', handIdx, target: { idx } }));
@@ -1015,6 +1110,13 @@ export function isLegalAction(g: GameState, action: unknown): boolean {
                 return slotOk && pushOk && aimOk && (!forms[0].target || a.target !== undefined);
             }
             if (c.target === 'none') return a.target === undefined;
+            if (c.target === 'enemySlot' || c.target === 'allySlot')
+                return (
+                    a.target === undefined &&
+                    (a.row === 0 || a.row === 1) &&
+                    Number.isInteger(a.slot) &&
+                    slotFree(c.target === 'enemySlot' ? foe : me, a.row, a.slot!)
+                );
             const board = c.target === 'enemy' ? foe.board : me.board;
             return (
                 !!a.target &&
@@ -1148,12 +1250,14 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
             const occ = me.board.find((x) => x.row === row && x.slot === slot)!;
             occ.row = (1 - row) as 0 | 1;
             log(L(`  ${card(occ.cardId).name} change de ligne`, `  ${card(occ.cardId).name} switches rows`));
+            landOn(g, side, occ);
         }
         const to = action.push && action.push !== 'v' ? pushTarget(me, row, slot, action.push) : null;
         if (to !== null) {
             const occ = me.board.find((x) => x.row === row && x.slot === slot)!;
             occ.slot = to;
             log(L(`  ${card(occ.cardId).name} se décale`, `  ${card(occ.cardId).name} shifts over`));
+            landOn(g, side, occ);
         } else if (!slotFree(me, row, slot)) {
             const f = freeSlots(me)[0];
             if (!f) throw new Error('plateau plein');
@@ -1176,8 +1280,13 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
         }
         me.board.push(nc);
         sortBoard(me);
+        landOn(g, side, nc); // pièges et bénédictions de l'emplacement
         const aim = action.target ? foe.board[action.target.idx] : undefined; // cible choisie (index du plateau ennemi)
         for (const e of c.onPlay) runEffect(g, side, e, { self: nc, aim });
+    } else if (c.target === 'enemySlot' || c.target === 'allySlot') {
+        const spot = { row: (action.row ?? 0) as 0 | 1, slot: action.slot ?? 0 };
+        for (const e of c.onPlay) runEffect(g, side, e, { spot, src: id });
+        (me.grave ??= []).push(id);
     } else {
         const b = (c.target === 'enemy' ? foe : me).board;
         const target = action.target ? b[action.target.idx] : undefined;
@@ -1194,6 +1303,7 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
 export function applyAction(g: GameState, action: Action) {
     if (g.winner !== null) return;
     if (g.bounced?.length) g.bounced = [];
+    if (g.triggered?.length) g.triggered = [];
     {
         const p = g.players[g.active];
         if (p.discardDue && !p.hand.length) p.discardDue = 0;
@@ -1222,6 +1332,8 @@ export function applyAction(g: GameState, action: Action) {
             c.movedTurn = g.turn;
             c.attacked = true;
             sortBoard(p);
+            landOn(g, g.active, c);
+            cleanup(g);
             log(
                 L(
                     `J${g.active + 1} déplace ${card(c.cardId).name} en ${action.row === 0 ? '1re' : '2e'} ligne`,
@@ -1326,6 +1438,7 @@ export function cloneState(g: GameState): GameState {
         board: p.board.map((c) => ({ ...c })),
         recalled: p.recalled.slice(),
         ...(p.wounds ? { wounds: p.wounds.slice() } : {}),
+        ...(p.marks ? { marks: p.marks.slice() } : {}),
         grave: (p.grave ?? []).slice(),
     });
     return { ...g, players: [cp(g.players[0]), cp(g.players[1])] }; // events : partagé, jamais modifié

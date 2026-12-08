@@ -1,5 +1,6 @@
 // DRAGONS — faction complète (150 cartes à collectionner + jetons). Solitaires : peu de créatures mais énormes,
 // plus fortes SEULES ({ c: 'alone' }), souffle (dégâts directs), œufs qui éclosent, kobolds sacrifiables, dragonniers.
+import type { SpellTarget } from '../types.ts';
 import type { Card, Effect, Scaling } from '../types.ts';
 import type { Hero } from '../heroes.ts';
 import { L } from '../i18n.ts';
@@ -40,7 +41,7 @@ const s = (
     fr: string,
     en: string,
     cost: number,
-    target: 'none' | 'enemy' | 'ally',
+    target: SpellTarget,
     fx: Effect[],
     art: string,
     r?: R,

@@ -2,6 +2,7 @@
 // Lutins, farfadets, fées, korrigans, champignons enchantés, papillons et lucioles : elles endorment, renvoient en main,
 // maudissent, piochent. Créatures fragiles, tireuses (tag `fee`), nocturnes. Barème de départ : coût c ≈ 2c+1 points de stats.
 
+import type { SpellTarget } from '../types.ts';
 import type { Card, Effect } from '../types.ts';
 import type { Hero } from '../heroes.ts';
 import { L } from '../i18n.ts';
@@ -50,7 +51,7 @@ const S = (
     fr: string,
     en: string,
     cost: number,
-    target: 'none' | 'enemy' | 'ally',
+    target: SpellTarget,
     fx: Effect[],
     art: string,
 ): Card => {

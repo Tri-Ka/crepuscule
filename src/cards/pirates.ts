@@ -6,6 +6,7 @@
 // Chaque carte est déclarée en une ligne par C / S / X : id, nom FR, nom EN, stats / effets, description d'illustration
 // et drapeaux (b = carte de base, r = rare, l = légendaire, f = pleine illustration, g = carte d'or).
 
+import type { SpellTarget } from '../types.ts';
 import type { Card, Effect, Rarity } from '../types.ts';
 import type { Hero } from '../heroes.ts';
 import { L } from '../i18n.ts';
@@ -62,7 +63,7 @@ const S = (
     fr: string,
     en: string,
     cost: number,
-    target: 'none' | 'enemy' | 'ally',
+    target: SpellTarget,
     fx: Effect[],
     art: string,
     flags = '',
