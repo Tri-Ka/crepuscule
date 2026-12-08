@@ -25,7 +25,7 @@ export const CONFIG = {
     HAND_START: env('HAND_START', 3),
     SECOND_PLAYER_BONUS: env('SECOND_BONUS', 0), // cartes de main supplémentaires pour le 2e joueur
     SECOND_PLAYER_MANA: env('SECOND_MANA', 0),
-    SECOND_TURNS: env('SECOND_TURNS', 2), // nombre de premiers tours du 2e joueur qui reçoivent ce bonus
+    SECOND_TURNS: env('SECOND_TURNS', 1), // nombre de premiers tours du 2e joueur qui reçoivent ce bonus
     SECOND_FIRST_TURN: env('SECOND_FIRST', 1), // Lueur en plus pour le 2e joueur, à son 1er tour seulement
     MAX_TURNS_EACH: env('MAX_TURNS', 0), // durée max d'une partie par joueur (0 = aucune limite)
     FIRST_DRAW: env('FIRST_DRAW', 1), // 1 : le 1er joueur pioche dès son 1er tour (comme Hearthstone)

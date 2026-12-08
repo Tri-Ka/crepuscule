@@ -43,7 +43,7 @@ const RULES: { icons: string[]; title: string; text: string }[] = [
         icons: ['i_lueur'],
         title: L('La Lueur', 'Glimmer'),
         text: L(
-            `Chaque carte coûte de la Lueur : 1 au premier tour, +1 par tour jusqu'à ${CONFIG.MAX_MANA}.\nTout le monde pioche à chaque début de tour. Le 2e joueur reçoit +${CONFIG.SECOND_FIRST_TURN} Lueur à ses ${CONFIG.SECOND_TURNS} premiers tours.`,
+            `Chaque carte coûte de la Lueur : 1 au premier tour, +1 par tour jusqu'à ${CONFIG.MAX_MANA}.\nTout le monde pioche à chaque début de tour. Le 2e joueur reçoit +${CONFIG.SECOND_FIRST_TURN} Lueur ${CONFIG.SECOND_TURNS === 1 ? 'à son premier tour' : `à ses ${CONFIG.SECOND_TURNS} premiers tours`}.`,
             `Every card costs Glimmer: 1 on your first turn, +1 each turn up to ${CONFIG.MAX_MANA}.\nEveryone draws at the start of each turn. The second player gets +${CONFIG.SECOND_FIRST_TURN} Glimmer on their first ${CONFIG.SECOND_TURNS} turns.`,
         ),
     },

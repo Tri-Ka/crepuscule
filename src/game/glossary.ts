@@ -331,8 +331,12 @@ const SECTIONS: [string, Term[]][] = [
             {
                 name: L('2e joueur', 'Second player'),
                 text: L(
-                    `Le joueur qui commence en second reçoit +${C.SECOND_FIRST_TURN} Lueur à ses ${C.SECOND_TURNS} premiers tours.`,
-                    `The player who goes second gets +${C.SECOND_FIRST_TURN} Glimmer on their first ${C.SECOND_TURNS} turns.`,
+                    C.SECOND_TURNS === 1
+                        ? `Le joueur qui commence en second reçoit +${C.SECOND_FIRST_TURN} Lueur à son premier tour.`
+                        : `Le joueur qui commence en second reçoit +${C.SECOND_FIRST_TURN} Lueur à ses ${C.SECOND_TURNS} premiers tours.`,
+                    C.SECOND_TURNS === 1
+                        ? `The player who goes second gets +${C.SECOND_FIRST_TURN} Glimmer on their first turn.`
+                        : `The player who goes second gets +${C.SECOND_FIRST_TURN} Glimmer on their first ${C.SECOND_TURNS} turns.`,
                 ),
             },
             {

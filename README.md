@@ -25,8 +25,8 @@ BOARD=3 HEART=25 node src/simulate.ts   # surcharger les réglages (voir src/con
 
 ## Règles
 - **Lueur ✦** (la ressource, `mana` dans le code) : 1 au premier tour, +1 par tour jusqu'à 6. Main de départ : 3 cartes
-  chacun ; tout le monde pioche à chaque début de tour, 1er tour compris. Le 2e joueur a +1 Lueur à ses 2 premiers tours
-  (`SECOND_FIRST`, `SECOND_TURNS`).
+  chacun ; tout le monde pioche à chaque début de tour, 1er tour compris. Le 2e joueur a +1 Lueur à son 1er tour
+  (`SECOND_FIRST`, `SECOND_TURNS` ; à 2 tours, le 1er joueur ne gagnait que 43,5 % des parties, 51,4 % à 1 tour).
 - **Deck** : 20 cartes de sa faction, autant d'exemplaires d'une carte classique qu'on en possède, 2 au plus pour une rare, 1 pour une légendaire, parmi les cartes de sa collection. **Mulligan** : avant le 1er tour, on peut
   remplacer des cartes de sa main de départ.
 - **Plateau** : 2 lignes de 3 emplacements fixes. La **1re ligne** protège : l'adversaire au corps à corps ne
