@@ -1,3 +1,13 @@
+import { RARITY_PIOCHE2_HUMAINS } from './humains-pioche2.ts';
+import { RARITY_PIOCHE2_ORCS } from './orcs-pioche2.ts';
+import { RARITY_PIOCHE2_SQUELETTES } from './squelettes-pioche2.ts';
+import { RARITY_PIOCHE2_ELFES } from './elfes-pioche2.ts';
+import { RARITY_PIOCHE2_NAINS } from './nains-pioche2.ts';
+import { RARITY_PIOCHE2_DEMONS } from './demons-pioche2.ts';
+import { RARITY_PIOCHE2_FEES } from './fees-pioche2.ts';
+import { RARITY_PIOCHE2_SAURIENS } from './sauriens-pioche2.ts';
+import { RARITY_PIOCHE2_PIRATES } from './pirates-pioche2.ts';
+import { RARITY_PIOCHE2_DRAGONS } from './dragons-pioche2.ts';
 import { RARITY_PIOCHE_HUMAINS } from './humains-pioche.ts';
 import { RARITY_PIOCHE_ORCS } from './orcs-pioche.ts';
 import { RARITY_PIOCHE_SQUELETTES } from './squelettes-pioche.ts';
@@ -484,6 +494,20 @@ Object.assign(
     RARITY_PIOCHE_SAURIENS,
     RARITY_PIOCHE_PIRATES,
     RARITY_PIOCHE_DRAGONS,
+);
+// extension « Pioche 2 » (20 cartes de plus par faction, surtout de la pioche)
+Object.assign(
+    R,
+    RARITY_PIOCHE2_HUMAINS,
+    RARITY_PIOCHE2_ORCS,
+    RARITY_PIOCHE2_SQUELETTES,
+    RARITY_PIOCHE2_ELFES,
+    RARITY_PIOCHE2_NAINS,
+    RARITY_PIOCHE2_DEMONS,
+    RARITY_PIOCHE2_FEES,
+    RARITY_PIOCHE2_SAURIENS,
+    RARITY_PIOCHE2_PIRATES,
+    RARITY_PIOCHE2_DRAGONS,
 );
 // cartes exclusives du mode Défi
 Object.assign(R, RARITY_DEFIS);

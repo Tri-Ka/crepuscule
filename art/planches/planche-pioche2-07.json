@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_morvane_mille_pages",
+    "sq_s_murmures_tombe",
+    "sq_s_veillee_funebre",
+    "sq_s_pacte_cendres",
+    "sq_s_main_tombe",
+    "sq_s_reveil_tombes",
+    "el_messagere_sylvaine",
+    "el_druidesse_glands",
+    "el_archere_croissant"
+  ]
+}

@@ -1828,7 +1828,7 @@ export const HEROES_SAURIENS: Hero[] = [
         power: {
             name: L('Bain de soleil', 'Sunbath'),
             text: L('+0/+2 à un allié', '+0/+2 to an ally'),
-            cost: 2,
+            cost: 3,
             target: 'ally',
             effects: [{ t: 'buffTarget', atk: 0, hp: 2 }],
             fx: 'bless',

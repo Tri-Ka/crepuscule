@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sa_cracheur_fouineur",
+    "sa_sage_lezard_temple",
+    "sa_crocodile_glouton",
+    "sa_pretre_soleil_levant",
+    "sa_gardien_pyramide",
+    "sa_raptor_eclaireur",
+    "sa_dresseur_caimans",
+    "sa_serpent_sentinelle",
+    "sa_iguane_dore"
+  ]
+}

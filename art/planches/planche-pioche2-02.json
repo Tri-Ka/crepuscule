@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_porte_etendard_gris",
+    "h_arbaletriere_remparts",
+    "h_paladin_aube",
+    "h_fermiere_vaillante",
+    "h_guetteur_lanterne",
+    "h_ermengarde_archives",
+    "h_s_ordre_mission",
+    "h_s_conseil_guerre",
+    "h_s_benediction_lettres"
+  ]
+}

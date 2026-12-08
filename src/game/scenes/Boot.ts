@@ -85,6 +85,7 @@ const UI = FACTIONS.map((f) => f.prefix)
     .flatMap((f) => ['creature', 'sort'].flatMap((k) => ['', '_rare', '_leg'].map((r) => `cadre_${f}_${k}${r}`)))
     .concat(
         FACTIONS.map((f) => `cadre_${f.prefix}_plateau`),
+        FACTIONS.map((f) => `dos_${f.id}`),
         [
             'dos_carte',
             'emplacement',

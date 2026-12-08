@@ -388,7 +388,17 @@ export class DeckScene extends Phaser.Scene {
             );
             const playW = Math.round(Math.min(400, W * 0.31)),
                 playX = W - m - playW / 2;
-            this.play = button(this, playX, ry, playW, playLabel, onPlay, true, 100);
+            // la boutique en haut, Jouer en bas à droite : même parcours qu'en paysage
+            button(
+                this,
+                playX,
+                ry,
+                playW,
+                L('Boutique', 'Shop'),
+                () => this.scene.start('shop', { back: 'deck' }),
+                false,
+                100,
+            );
             // zone du milieu : compteurs puis tri
             const x0 = m + rd * 2 + 12 + 16,
                 x1 = W - m - playW - 16,
@@ -439,17 +449,7 @@ export class DeckScene extends Phaser.Scene {
         if (LAND) helpButton(this, W - 230 - 200 - 60, cy).setScale(0.62);
         // bouton dessiné à sa taille normale puis réduit : ses ornements gardent leurs proportions (pas d'effet écrasé)
         if (LAND) this.play = button(this, W - 230, cy, 420, playLabel, onPlay, true, 120).setScale(0.88);
-        else
-            button(
-                this,
-                W - 170,
-                cy,
-                400,
-                L('Boutique', 'Shop'),
-                () => this.scene.start('shop', { back: 'deck' }),
-                true,
-                120,
-            ).setScale(0.75);
+        else this.play = button(this, W - 170, cy, 400, playLabel, onPlay, true, 120).setScale(0.75);
 
         // bandeaux fixes en haut et en bas ; la grille de cartes défile entre les deux (molette ou glisser)
         const footH = LAND ? 140 : 140;

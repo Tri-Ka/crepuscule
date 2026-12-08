@@ -19,7 +19,7 @@ import {
 } from '../../../engine.ts';
 import { L } from '../../../i18n.ts';
 import { FACTION } from '../../../factions.ts';
-import { CardView, tapOrHold } from '../../card.ts';
+import { backKey, cardBack, CardView, tapOrHold } from '../../card.ts';
 import { music, sfx, ouch } from '../../audio.ts';
 import { freeForBattle, LAZY_ON, loadLazy } from '../../lazy-art.ts';
 import { impact } from '../../projectiles.ts';
@@ -64,6 +64,26 @@ function fanSlot(i: number, n: number) {
     const maxAngle = Math.min(4 * half, 16),
         maxDrop = Math.min(7 * half * half, 70);
     return { x: CX + off * spacing, y: Y.hand + t * t * maxDrop, angle: t * maxAngle };
+}
+
+/** Largeur des dos de la main adverse. */
+const OPP_BACK_W = 62;
+
+/** Cartes dessinées au plus sur une pile de pioche. */
+const PILE_MAX = 12;
+
+/**
+ * Place d'une carte dessinée sur une pile de pioche, par rapport au centre de la pile.
+ *
+ * @param side
+ * @param card   Rang de la carte dans la pioche (0 : celle du fond) : son biais (décalage, inclinaison) lui est propre,
+ *               si bien que le dessus de la pile change à chaque carte piochée, même quand la pile est plafonnée.
+ * @param level  Étage dessiné (0 : en bas de la pile dessinée) : la hauteur.
+ */
+function pileSlot(side: Side, card: number, level: number) {
+    const s = side * 1000 + card * 7;
+
+    return { x: jitter(s + 1) * 10, y: -level * 2.2 + jitter(s + 2) * 4, angle: jitter(s + 3) * 22 };
 }
 
 export const renderMethods = {
@@ -192,7 +212,7 @@ export const renderMethods = {
                 v.meta.idx = idx;
                 if (c.uid !== this.pendingUid && (Math.abs(v.x - x) > 1 || Math.abs(v.y - y) > 1))
                     this.tweens.add({ targets: v, x, y, duration: ms(220), ease: 'Cubic.out' });
-                const sleeping = !c.attacked && !isReady(g, c, side) && c.summonedTurn === g.turn;
+                const sleeping = g.active === side && !c.attacked && !isReady(g, c, side) && c.summonedTurn === g.turn;
                 const asleep = isAsleep(g, c); // sommeil infligé, épuisée par le Jour / la Nuit, diurne / nocturne qui dort
                 const kw = CARD_BY_ID[c.cardId].keywords.filter((k) => k !== 'armure');
                 const dn = CARD_BY_ID[c.cardId].scaling.find((x2) => x2.when.c === 'day' || x2.when.c === 'night');
@@ -200,7 +220,8 @@ export const renderMethods = {
                 const dnOn = !!dn && (eclipse || (dn.when.c === 'day') === day);
                 // états dus à l'événement de la manche : Brouillard (tireur de 2e ligne bloqué), Charge (Raid pour tous)
                 const evNow = currentEvent(g);
-                const fog = evNow === 'e_brouillard' && isRanged(c);
+                // seulement pour le camp qui joue : les créatures de l'autre camp ne sont voilées que si elles dorment
+                const fog = evNow === 'e_brouillard' && isRanged(c) && g.active === side;
                 const charge = evNow === 'e_charge' && !kw.includes('raid');
                 v.setStats(s.atk, s.left, c.damage > 0)
                     .setKeywords([...(charge ? ['raid'] : []), ...(eclipse && dn ? ['eclipse'] : []), ...kw])
@@ -235,21 +256,23 @@ export const renderMethods = {
                     !isTarget &&
                     !def.keywords.includes('rempart') &&
                     g.players[side].board.some((x) => CARD_BY_ID[x.cardId].keywords.includes('rempart'));
-                v.setDim(
-                    !isTarget && mine && myTurn && !((ready && !blocked) || this.canMove(c)),
-                ) /* grisée : plus rien à faire ce tour-ci (ni attaque, ni déplacement) */
-                    .setSleeping(
-                        !isTarget && (shielded || asleep || (sleeping && !blocked) || fog || wall),
-                        shielded
-                            ? 'i_rempart'
-                            : asleep
-                              ? 'i_sommeil'
-                              : fog
-                                ? 'i_brouillard'
-                                : wall
-                                  ? 'i_bloque'
-                                  : 'i_sommeil',
-                    );
+                // grisée : créature du camp qui joue n'ayant plus rien à faire ce tour-ci (ni attaque, ni déplacement),
+                // chez moi comme chez l'adversaire ; elle reprend ses couleurs quand elle redevient une cible (attaque, soin…)
+                const spent = g.active === side && g.winner === null && !this.canAct(c, side);
+                // grosse icône d'état au centre (sommeil, Rempart, Brouillard…) : elle remplace le petit « zzz » d'une carte qui a agi
+                const veiled = !isTarget && (shielded || asleep || (sleeping && !blocked) || fog || wall);
+                v.setSpent(!isTarget && spent && !veiled).setSleeping(
+                    veiled,
+                    shielded
+                        ? 'i_rempart'
+                        : asleep
+                          ? 'i_sommeil'
+                          : fog
+                            ? 'i_brouillard'
+                            : wall
+                              ? 'i_bloque'
+                              : 'i_sommeil',
+                );
                 if (c.uid !== this.pendingUid)
                     this.tweens.add({ targets: v, scale: sel ? 1.07 : 1, duration: ms(120) });
                 // changements depuis le rendu précédent
@@ -660,19 +683,33 @@ export const renderMethods = {
         sfx('pose', 0.12);
     },
 
+    /** Dos des cartes de ce joueur : celui du peuple de son héros. */
+    backOf(this: PlayScene, side: Side): string {
+        return backKey(this, heroOf(this.g.players[side]).faction);
+    },
+
+    /**
+     * D'où part une carte piochée : la place de la carte du dessus de la pile, telle qu'elle était avant la pioche
+     * (la pile, déjà redessinée, a une carte de moins : la piochée était juste au-dessus).
+     */
+    pileTop(this: PlayScene, side: Side) {
+        const deck = this.bars[side].deck;
+        const left = this.g.players[side].deck.length;
+        const slot = pileSlot(side, left, Math.min(left + 1, PILE_MAX) - 1);
+
+        return { x: deck.x + slot.x, y: deck.y + slot.y, angle: slot.angle };
+    },
+
     /** Pile de pioche : dos de cartes empilés de travers. */
     drawDeck(this: PlayScene, side: Side) {
         const b = this.bars[side],
             n = this.g.players[side].deck.length;
         b.deck.removeAll(true);
-        for (let i = 0; i < Math.min(n, 12); i++) {
-            const s = side * 1000 + i * 7;
-            b.deck.add(
-                this.add
-                    .image(jitter(s + 1) * 10, -i * 2.2 + jitter(s + 2) * 4, 'dos_carte')
-                    .setDisplaySize(PILE_CW, (PILE_CW * 4) / 3)
-                    .setAngle(jitter(s + 3) * 22),
-            );
+        const back = this.backOf(side);
+        const shown = Math.min(n, PILE_MAX);
+        for (let i = 0; i < shown; i++) {
+            const slot = pileSlot(side, n - shown + i, i);
+            b.deck.add(cardBack(this, slot.x, slot.y, back, PILE_CW).setAngle(slot.angle));
         }
         b.deckN.setText(String(n));
     },
@@ -792,10 +829,10 @@ export const renderMethods = {
             v.meta.hi = i;
             if (isNew && !this.known[this.me].has(id)) {
                 // pioche : part du tas, se retourne en route
-                const deck = this.bars[this.me].deck;
-                v.setPosition(deck.x, deck.y)
+                const top = this.pileTop(this.me);
+                v.setPosition(top.x, top.y)
                     .setScale(PILE_CW / HAND_CW)
-                    .setAngle(jitter(i) * 20)
+                    .setAngle(top.angle)
                     .setDepth(D.fly + i);
                 const delay = drawIdx++ * 150;
                 jobs.push(
@@ -830,6 +867,7 @@ export const renderMethods = {
     layoutOppHand(this: PlayScene): Promise<void> {
         const n = this.g.players[1 - this.me].hand.length;
         const drawn = Math.max(0, n - this.oppHandShown);
+        const back = this.backOf((1 - this.me) as Side);
         const redraw = () => {
             this.oppHand.removeAll(true);
             // éventail serré : au-delà de 8 cartes, il garde la même largeur (les dos se chevauchent davantage)
@@ -839,10 +877,7 @@ export const renderMethods = {
             for (let i = 0; i < n; i++) {
                 const off = i - half;
                 this.oppHand.add(
-                    this.add
-                        .image(off * step, Math.abs(off * step) * 0.12, 'dos_carte')
-                        .setDisplaySize(62, 83)
-                        .setAngle(off * tilt),
+                    cardBack(this, off * step, Math.abs(off * step) * 0.12, back, OPP_BACK_W).setAngle(off * tilt),
                 );
             }
         };
@@ -851,13 +886,10 @@ export const renderMethods = {
             this.oppHandShown = n;
             return Promise.resolve();
         }
-        const deck = this.bars[1 - this.me].deck;
+        const top = this.pileTop((1 - this.me) as Side);
         const jobs: Promise<void>[] = [];
         for (let k = 0; k < drawn; k++) {
-            const img = this.add
-                .image(deck.x, deck.y, 'dos_carte')
-                .setDisplaySize(PILE_CW, (PILE_CW * 4) / 3)
-                .setDepth(D.fly);
+            const img = cardBack(this, top.x, top.y, back, PILE_CW).setAngle(top.angle).setDepth(D.fly);
             jobs.push(
                 wait(this, k * 150)
                     .then(() =>
@@ -865,8 +897,7 @@ export const renderMethods = {
                             targets: img,
                             x: this.oppHand.x,
                             y: this.oppHand.y,
-                            displayWidth: 62,
-                            displayHeight: 83,
+                            scale: OPP_BACK_W / PILE_CW,
                             angle: jitter(k) * 30,
                             duration: ms(400),
                             ease: 'Cubic.out',

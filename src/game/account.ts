@@ -322,9 +322,10 @@ function loginForm(start: Screen = 'login'): Promise<void> {
     return new Promise((resolve) => {
         const css = document.createElement('style');
         css.textContent = `
-#compte{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:4vw;padding:24px;box-sizing:border-box;overflow-y:auto;
-  background:#0b0d14 url(art/chargement_l.webp) center/cover;font-family:Nunito,system-ui,sans-serif}
-#compte::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(8,9,14,.35),rgba(8,9,14,.82));pointer-events:none}
+#compte{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:24px 3vw;box-sizing:border-box;overflow-y:auto;
+  background:#0b0d14 url(art/connexion_l.webp) center/cover;font-family:Nunito,system-ui,sans-serif}
+/* jaquette : le face-à-face orc / humain reste net au centre, les côtés (présentation, formulaire) sont assombris */
+#compte::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 34% 60% at 50% 45%,rgba(8,9,14,0),rgba(8,9,14,.2) 60%,rgba(8,9,14,.78));pointer-events:none}
 #compte .bienvenue,#compte form{position:relative;z-index:1;box-sizing:border-box}
 #compte .bienvenue{flex:0 1 560px;min-width:0;color:#efe8d8;text-shadow:0 2px 6px #000}
 #compte .bienvenue>img.logo{width:min(420px,90%,32vh);display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.7))}
@@ -337,7 +338,9 @@ function loginForm(start: Screen = 'login'): Promise<void> {
 #compte .fan img:first-child{margin-left:0}
 #compte .fan img:nth-child(odd){transform:rotate(-5deg)} #compte .fan img:nth-child(even){transform:rotate(4deg) translateY(8px)}
 #compte .fan img:hover{transform:translateY(-10px) scale(1.05);z-index:2}
-#compte .regles{color:#d8b0ff;font-weight:800}
+#compte .regles{display:inline-block;padding:8px 16px;border-radius:999px;border:1px solid rgba(216,176,255,.45);background:rgba(8,9,14,.45);
+  color:#d8b0ff;font-weight:800;font-size:14px;text-decoration:none}
+#compte .regles:hover{background:rgba(216,176,255,.14)}
 /* cadre de bois ferré du jeu (panneau, comme les fenêtres .cm), titre posé sur le ruban (ruban_nom) */
 #compte form{width:min(440px,94vw);flex:none;margin-top:44px;padding:34px 6px 4px;border:44px solid transparent;border-image:url(art/panneau.webp) 90 fill round;
   filter:drop-shadow(0 22px 40px rgba(0,0,0,.75));color:#efe8d8;text-align:center}
@@ -363,12 +366,31 @@ function loginForm(start: Screen = 'login'): Promise<void> {
 #compte .langs a:hover{color:#f3ead8;background:rgba(240,194,75,.1)}
 #compte .langs a.on{color:#f0c24b;border-color:#f0c24b;background:rgba(240,194,75,.14);cursor:default}
 #compte .q{margin:4px 0 12px;padding:4px 8px;border:14px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 14px;color:#f0c24b;font-weight:800}
+/* paysage, façon page d'accueil de jeu : la jaquette occupe tout l'écran ; logo, accroche et atouts sobres posés en bas
+   à gauche sur un dégradé ; pas d'éventail de cartes (la jaquette fait déjà l'image) */
+@media (min-width:861px){
+  #compte{align-items:flex-end;padding-bottom:5vh}
+  #compte::before{background:linear-gradient(to top,rgba(8,9,14,.92),rgba(8,9,14,.55) 26%,rgba(8,9,14,0) 52%),
+    linear-gradient(to right,rgba(8,9,14,.45),rgba(8,9,14,0) 30%,rgba(8,9,14,0) 68%,rgba(8,9,14,.5))}
+  #compte form{align-self:center}
+  #compte .bienvenue{flex:0 1 520px}
+  #compte .bienvenue>img.logo{width:min(300px,70%,26vh);margin-bottom:6px}
+  #compte .bienvenue h1{font-size:clamp(26px,2.4vw,38px);margin:0 0 16px;text-shadow:0 3px 12px #000}
+  #compte .fan{display:none}
+  #compte .bienvenue ul{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:0 0 18px}
+  #compte .bienvenue li{margin:0;font-size:14px;font-weight:700;line-height:1.3;color:#d8cfbd}
+  #compte .bienvenue li img{width:26px;height:26px}
+}
 @media (max-width:860px){
   /* téléphone : logo et formulaire en haut, présentation dessous ; tout tient en largeur, défilement vertical seulement */
-  #compte{flex-direction:column;justify-content:flex-start;align-items:center;gap:20px;padding:20px 10px 36px;overflow-x:hidden;background-image:url(art/chargement.webp)}
-  #compte form{order:-1;width:100%;max-width:420px;margin-top:150px;border-width:30px;padding:30px 4px 2px}
-  /* logo au-dessus du ruban du titre */
-  #compte form::before{content:'';position:absolute;left:0;right:0;top:-190px;height:96px;background:url(art/logo.webp) center/contain no-repeat}
+  #compte{flex-direction:column;justify-content:flex-start;align-items:center;gap:20px;padding:20px 10px 36px;overflow-x:hidden;
+    background:#0b0d14 url(art/connexion_l.webp) 50% 0/auto min(46vh,380px) no-repeat}
+  /* la jaquette en bandeau (recadrée sur le face-à-face), fondue dans le noir juste au-dessus du formulaire */
+  #compte::before{background:linear-gradient(to bottom,rgba(11,13,20,0) calc(min(46vh,380px) - 150px),#0b0d14 min(46vh,380px))}
+  #compte form{order:-1;width:100%;max-width:420px;margin-top:calc(min(46vh,380px) - 40px);border-width:30px;padding:30px 4px 2px}
+  /* logo au-dessus du ruban du titre, sous les visages */
+  #compte form::before{content:'';position:absolute;left:0;right:0;top:-150px;height:84px;background:url(art/logo.webp) center/contain no-repeat;
+    filter:drop-shadow(0 4px 10px #000)}
   #compte h2{top:-60px;height:66px;font-size:24px;border-width:0 48px;border-image-width:0 48px}
   #compte input{height:56px;font-size:15px;margin-bottom:10px}
   /* champs plus larges sur petit écran : le texte indicatif ne doit pas passer sous « Voir » */
@@ -376,14 +398,14 @@ function loginForm(start: Screen = 'login'): Promise<void> {
   #compte form .f.pw input{padding-right:56px}
   #compte form .f .eye{right:8px;padding:5px 7px;font-size:12px}
   #compte button:not(.eye){font-size:19px}
-  #compte .bienvenue{flex:none;width:100%;max-width:400px;text-align:center;padding:6px 0;box-sizing:border-box;border:24px solid transparent;border-image:url(art/panneau.webp) 90 fill round;filter:drop-shadow(0 12px 24px rgba(0,0,0,.7))}
+  /* présentation sobre sous le formulaire, comme en paysage : pas de cadre ni d'éventail de cartes */
+  #compte .bienvenue{flex:none;width:100%;max-width:420px;text-align:center;padding:4px 6px 0}
   #compte .bienvenue>img.logo{display:none}
-  #compte .bienvenue h1{font-size:22px;white-space:normal;margin:0 0 10px}
-  #compte .fan{justify-content:center;height:118px;margin:4px 0 12px}
-  #compte .fan img{margin-left:-11%;border-width:2px;border-radius:9px}
-  #compte .bienvenue ul{display:inline-block;text-align:left;margin-bottom:8px}
-  #compte .bienvenue li{font-size:15px;margin:6px 0}
-  #compte .bienvenue li img{width:28px;height:28px}
+  #compte .bienvenue h1{font-size:22px;white-space:normal;margin:0 0 14px}
+  #compte .fan{display:none}
+  #compte .bienvenue ul{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;text-align:left;margin:0 0 16px}
+  #compte .bienvenue li{margin:0;font-size:13px;font-weight:700;line-height:1.3;color:#d8cfbd}
+  #compte .bienvenue li img{width:24px;height:24px}
   #compte .bienvenue p{font-size:14px}}
 #compte .f{position:relative;text-align:left;margin:0 0 10px}
 #compte .f input{margin:0}

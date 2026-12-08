@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "o_s_cri_ralliement",
+    "o_s_festin_victoire",
+    "o_s_hachette_tournoyante",
+    "o_s_rage_sang",
+    "sq_crane_bavard",
+    "sq_fossoyeur_curieux",
+    "sq_eleve_necromant",
+    "sq_spectre_archives",
+    "sq_liche_bibliophile"
+  ]
+}

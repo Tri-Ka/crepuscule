@@ -1,5 +1,9 @@
-// Construit l'APK Android de Crépuscule : une « Trusted Web Activity » qui ouvre le site en plein écran (sans barre
-// de navigateur). Le jeu lui-même reste en ligne : une mise à jour du site arrive dans l'APK sans le réinstaller.
+// Construit l'APK Android de Crépuscule : une appli qui affiche le site en plein écran dans sa propre WebView
+// (android/webview/). Le jeu lui-même reste en ligne : une mise à jour du site arrive dans l'APK sans le réinstaller.
+//
+// Bubblewrap génère le projet Android (icônes, écran de lancement, Gradle) ; on y remplace ensuite la « Trusted Web
+// Activity », qui faisait afficher le jeu par le navigateur du téléphone (message « Exécuté avec … », lecteur multimédia
+// dans les notifications, protections du navigateur qui bloquaient la page des règles), par notre WebView.
 //
 // Prérequis (une fois) : Java et le SDK Android dans ~/outils-android (jdk/, sdk/), Bubblewrap dans
 // ~/outils-android/bubblewrap, la clé de signature dans android/cle/ (jamais dans git : la perdre empêche de mettre
@@ -8,7 +12,7 @@
 // Usage (depuis jeu-cartes/) : node android/construire-apk.mjs   → android/crepuscule.apk
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import path from 'node:path';
@@ -34,8 +38,11 @@ const SITE = 'https://crepuscule.alwaysdata.net';
 /** Identifiant de l'application Android (ne plus le changer : c'est lui qui fait d'un APK une mise à jour). */
 const PACKAGE_ID = 'net.alwaysdata.crepuscule';
 
-/** Numéro de version de l'APK : à augmenter à chaque nouvel APK distribué. */
-const APP_VERSION = { code: 2, name: '1.0.1' };
+/**
+ * Numéro de version de l'APK (android/version.json) : à augmenter à chaque nouvel APK distribué. Le site le lit aussi
+ * (build-web.mjs) : une appli plus ancienne affiche « Mise à jour disponible » avant de lancer le jeu.
+ */
+const APP_VERSION = JSON.parse(readFileSync(path.join(HERE, 'version.json'), 'utf8'));
 
 /** Version des outils de construction Android utilisée pour aligner et signer. */
 const BUILD_TOOLS = '34.0.0';
@@ -44,6 +51,7 @@ const KEY_DIR = path.join(HERE, 'cle');
 const KEYSTORE = path.join(KEY_DIR, 'crepuscule.keystore');
 const KEY_ALIAS = 'crepuscule';
 const PROJECT = path.join(HERE, 'projet');
+const WEBVIEW = path.join(HERE, 'webview');
 const OUTPUT = path.join(HERE, 'crepuscule.apk');
 
 /** Logo de l'écran d'accueil du jeu, montré au lancement de l'appli (à la place de l'icône). */
@@ -71,6 +79,7 @@ mkdirSync(PROJECT, { recursive: true });
 await new TwaGenerator().createTwaProject(PROJECT, manifest, log);
 await manifest.saveToFile(path.join(PROJECT, 'twa-manifest.json'));
 await useLogoOnSplash(path.join(PROJECT, 'app', 'src', 'main', 'res'));
+useWebView(path.join(PROJECT, 'app'));
 
 // 3. construction, alignement et signature
 const config = new Config(path.join(TOOLS, 'jdk'), path.join(TOOLS, 'sdk'));
@@ -107,6 +116,30 @@ execFileSync(
 );
 
 console.log(`APK prêt : ${OUTPUT}`);
+
+/**
+ * Remplace la « Trusted Web Activity » du projet généré par la WebView du jeu : nos sources Java et notre manifeste à
+ * la place des siens, sans la bibliothèque androidbrowserhelper.
+ *
+ * @param {string} app  Dossier du module « app » du projet généré.
+ */
+function useWebView(app) {
+    const main = path.join(app, 'src', 'main');
+    const java = path.join(main, 'java', ...PACKAGE_ID.split('.'));
+    rmSync(java, { recursive: true, force: true });
+    mkdirSync(java, { recursive: true });
+    copyFileSync(path.join(WEBVIEW, 'MainActivity.java'), path.join(java, 'MainActivity.java'));
+    copyFileSync(path.join(WEBVIEW, 'AndroidManifest.xml'), path.join(main, 'AndroidManifest.xml'));
+
+    const gradle = path.join(app, 'build.gradle');
+    const script = readFileSync(gradle, 'utf8')
+        .replace(/^\s*implementation 'com\.google\.androidbrowserhelper:.*$/m, '')
+        .replace(/^android \{$/m, 'android {\n    buildFeatures { buildConfig true }');
+    if (script.includes('androidbrowserhelper') || !script.includes('buildConfig true')) {
+        throw new Error(`build.gradle inattendu, à vérifier : ${gradle}`);
+    }
+    writeFileSync(gradle, script);
+}
 
 /**
  * Remplace l'image de l'écran de lancement (l'icône, par défaut) par le logo du jeu, dans chaque densité d'écran.

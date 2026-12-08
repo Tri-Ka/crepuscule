@@ -1,3 +1,13 @@
+import { PIOCHE2_HUMAINS } from './humains-pioche2.ts';
+import { PIOCHE2_ORCS } from './orcs-pioche2.ts';
+import { PIOCHE2_SQUELETTES } from './squelettes-pioche2.ts';
+import { PIOCHE2_ELFES } from './elfes-pioche2.ts';
+import { PIOCHE2_NAINS } from './nains-pioche2.ts';
+import { PIOCHE2_DEMONS } from './demons-pioche2.ts';
+import { PIOCHE2_FEES } from './fees-pioche2.ts';
+import { PIOCHE2_SAURIENS } from './sauriens-pioche2.ts';
+import { PIOCHE2_PIRATES } from './pirates-pioche2.ts';
+import { PIOCHE2_DRAGONS } from './dragons-pioche2.ts';
 import { PIOCHE_HUMAINS } from './humains-pioche.ts';
 import { PIOCHE_ORCS } from './orcs-pioche.ts';
 import { PIOCHE_SQUELETTES } from './squelettes-pioche.ts';
@@ -74,15 +84,25 @@ export const guardOf = (f: Faction) => `${FACTIONS.find((x) => x.id === f)!.pref
 
 export const ALL_CARDS: Card[] = [
     ...PIOCHE_HUMAINS,
+    ...PIOCHE2_HUMAINS,
     ...PIOCHE_ORCS,
+    ...PIOCHE2_ORCS,
     ...PIOCHE_SQUELETTES,
+    ...PIOCHE2_SQUELETTES,
     ...PIOCHE_ELFES,
+    ...PIOCHE2_ELFES,
     ...PIOCHE_NAINS,
+    ...PIOCHE2_NAINS,
     ...PIOCHE_DEMONS,
+    ...PIOCHE2_DEMONS,
     ...PIOCHE_FEES,
+    ...PIOCHE2_FEES,
     ...PIOCHE_SAURIENS,
+    ...PIOCHE2_SAURIENS,
     ...PIOCHE_PIRATES,
+    ...PIOCHE2_PIRATES,
     ...PIOCHE_DRAGONS,
+    ...PIOCHE2_DRAGONS,
     ...HUMAINS,
     ...HUMAINS2,
     ...ORCS,
@@ -139,6 +159,7 @@ export const CARD_BY_ID: Record<string, Card> = Object.fromEntries(ALL_CARDS.map
 export const CARDS_OF: Record<Faction, Card[]> = {
     humains: [
         ...PIOCHE_HUMAINS,
+        ...PIOCHE2_HUMAINS,
         ...[
             ...HUMAINS,
             ...HUMAINS2,
@@ -151,11 +172,13 @@ export const CARDS_OF: Record<Faction, Card[]> = {
     ].filter((c) => c.collectible),
     orcs: [
         ...PIOCHE_ORCS,
+        ...PIOCHE2_ORCS,
         ...[...ORCS, ...ORCS2, ...ORCS3, ...ORCS4, ...ORCS5, ...LEGENDES.filter((c) => c.faction === 'orcs')],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'orcs'),
     ].filter((c) => c.collectible),
     squelettes: [
         ...PIOCHE_SQUELETTES,
+        ...PIOCHE2_SQUELETTES,
         ...[
             ...SQUELETTES,
             ...SQUELETTES2,
@@ -168,16 +191,19 @@ export const CARDS_OF: Record<Faction, Card[]> = {
     ].filter((c) => c.collectible),
     elfes: [
         ...PIOCHE_ELFES,
+        ...PIOCHE2_ELFES,
         ...[...ELFES, ...ELFES2, ...ELFES3, ...ELFES4, ...ELFES5, ...LEGENDES.filter((c) => c.faction === 'elfes')],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'elfes'),
     ].filter((c) => c.collectible),
     nains: [
         ...PIOCHE_NAINS,
+        ...PIOCHE2_NAINS,
         ...[...NAINS, ...NAINS2, ...NAINS3, ...NAINS4, ...NAINS5, ...LEGENDES.filter((c) => c.faction === 'nains')],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'nains'),
     ].filter((c) => c.collectible),
     demons: [
         ...PIOCHE_DEMONS,
+        ...PIOCHE2_DEMONS,
         ...[
             ...DEMONS,
             ...DEMONS2,
@@ -188,23 +214,30 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ],
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'demons'),
     ].filter((c) => c.collectible),
-    fees: [...PIOCHE_FEES, ...FEES, ...FEES2, ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'fees')].filter(
-        (c) => c.collectible,
-    ),
+    fees: [
+        ...PIOCHE_FEES,
+        ...PIOCHE2_FEES,
+        ...FEES,
+        ...FEES2,
+        ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'fees'),
+    ].filter((c) => c.collectible),
     sauriens: [
         ...PIOCHE_SAURIENS,
+        ...PIOCHE2_SAURIENS,
         ...SAURIENS,
         ...SAURIENS2,
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'sauriens'),
     ].filter((c) => c.collectible),
     pirates: [
         ...PIOCHE_PIRATES,
+        ...PIOCHE2_PIRATES,
         ...PIRATES,
         ...PIRATES2,
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'pirates'),
     ].filter((c) => c.collectible),
     dragons: [
         ...PIOCHE_DRAGONS,
+        ...PIOCHE2_DRAGONS,
         ...DRAGONS,
         ...DRAGONS2,
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'dragons'),

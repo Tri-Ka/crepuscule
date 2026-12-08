@@ -162,7 +162,7 @@ export const SAURIENS2 = [
 
     // ----- 4 -----
     c('alligator_videur', 'Alligator videur', 4, 4, 6, { tags: ['saurien', 'croco'], kw: ['rempart'] }),
-    c('cracheur_deux_gosiers', 'Cracheur à deux gosiers', 4, 3, 5, {
+    c('cracheur_deux_gosiers', 'Cracheur à deux gosiers', 4, 3, 4, {
         tags: ['saurien', 'cracheur'],
         onPlay: [{ t: 'hitEnemy', n: 2 }, { t: 'poisonEnemy' }],
     }),
@@ -212,7 +212,7 @@ export const SAURIENS2 = [
         grow: [grow('hp', 1, 'day')],
     }),
     c('varan_lutteur', 'Varan lutteur', 5, 5, 6, { tags: ['saurien'], kw: ['raid'], scaling: [atk(1, { c: 'day' })] }),
-    c('bouldo', "Bouldo, l'Ermite des tourbières", 5, 3, 7, {
+    c('bouldo', "Bouldo, l'Ermite des tourbières", 5, 3, 6, {
         tags: ['saurien', 'tortue'],
         kw: ['rempart'],
         onPlay: [
@@ -227,10 +227,10 @@ export const SAURIENS2 = [
 
     // ----- 6 -----
     c('megadile', 'Mégadile', 6, 11, 10, { tags: ['saurien', 'croco'], sleeps: 'night' }),
-    c('tlaloka', 'Tlaloka, Mère des Pluies', 6, 5, 7, {
+    c('tlaloka', 'Tlaloka, Mère des Pluies', 6, 4, 6, {
         tags: ['saurien', 'chaman'],
         onPlay: [
-            { t: 'healHeart', n: 3 },
+            { t: 'healHeart', n: 2 },
             { t: 'buffAllies', atk: 1, hp: 1 },
         ],
     }),

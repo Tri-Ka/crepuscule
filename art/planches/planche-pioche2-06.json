@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_chevalier_sepulcre",
+    "sq_gardien_ossuaire",
+    "sq_rat_cimetiere",
+    "sq_archer_os_creux",
+    "sq_gargouille_veilleuse",
+    "sq_pleureuse_etang",
+    "sq_colosse_ossements",
+    "sq_corbeau_funeraire",
+    "sq_pretre_cendres"
+  ]
+}

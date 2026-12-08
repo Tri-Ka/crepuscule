@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_s_appel_aux_armes",
+    "h_s_charge_lances",
+    "o_gobelin_pilleur_sacs",
+    "o_chaman_osselets",
+    "o_eclaireur_loup_gris",
+    "o_brute_affamee",
+    "o_conteur_clan",
+    "o_meneur_pillage",
+    "o_vieux_chaman_tempetes"
+  ]
+}

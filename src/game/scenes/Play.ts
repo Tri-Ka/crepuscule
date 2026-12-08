@@ -415,15 +415,9 @@ export class PlayScene extends Phaser.Scene {
         this.avatarAt = [];
         this.eventCardClose = null;
         this.gReal = null;
-        // ← : retour au menu (la partie reste sauvegardée et reprend au prochain lancement) ; drapeau : capituler
-        // (téléphone : drapeau et journal dans la marge droite du plateau, loin de la pioche adverse)
-        roundButton(this, 72, Y.top, '←', () => {
-            this.busy = true;
-            this.scene.start('menu');
-        }).setDepth(D.bar);
-        roundButton(this, LAND ? 550 : W - 72, LAND ? Y.top : Y.oppBack - 50, '⚑', () => this.askConcede())
-            .setDepth(D.bar)
-            .setScale(0.75);
+        // pas de retour en arrière pendant une partie : le drapeau blanc, en haut à gauche, est la seule sortie
+        // (capituler ; dans le tutoriel, le quitter)
+        roundButton(this, 72, Y.top, '⚑', () => this.askConcede()).setDepth(D.bar);
         if (LAND) optionsButtons(this, 450, Y.top, { scale: 0.75, depth: D.bar, gap: 100 / 0.75 });
         else optionsButtons(this, 182, Y.top, { scale: 0.75, depth: D.bar });
         this.turnTxt = text(this, LAND ? 150 : 360, Y.top, '', 46)
@@ -470,8 +464,8 @@ export class PlayScene extends Phaser.Scene {
             .setInteractive();
         this.hint.on('pointerup', () => this.showLog());
         this.turnTxt.setInteractive({ useHandCursor: true }).on('pointerup', () => this.showLog()); // journal de la partie
-        // bouton du journal de bataille (parchemin) : à côté du drapeau
-        const lb = roundButton(this, LAND ? 650 : W - 72, LAND ? Y.top : Y.oppBack + 70, '', () => this.showLog())
+        // bouton du journal de bataille (parchemin) : à droite des options (téléphone : marge droite du plateau)
+        const lb = roundButton(this, LAND ? 550 : W - 72, LAND ? Y.top : Y.oppBack + 70, '', () => this.showLog())
             .setDepth(D.bar)
             .setScale(0.75);
         lb.add(this.add.image(0, -2, 'i_parchemin').setDisplaySize(78, 78));
@@ -741,6 +735,10 @@ export class PlayScene extends Phaser.Scene {
     /** Capituler : confirmation, puis défaite immédiate. */
     askConcede() {
         if (this.overlay.length || !this.g || this.g.winner !== null) return;
+        if (this.tuto) {
+            this.askQuitTutorial();
+            return;
+        }
         // fenêtre commune (ui.modal) : ruban « Capituler ? », explication, Capituler / Continuer
         const m = modal(this, {
             w: 780,
@@ -776,6 +774,44 @@ export class PlayScene extends Phaser.Scene {
         m.add(sub);
         this.overlay = m.objs;
     }
+    /** Drapeau blanc pendant le tutoriel : on le quitte (il ne rapporte rien tant qu'il n'est pas fini). */
+    askQuitTutorial() {
+        const m = modal(this, {
+            w: 780,
+            h: 440,
+            depth: 1100,
+            veilAlpha: 0.75,
+            title: L('Quitter le tutoriel ?', 'Leave the tutorial?'),
+            buttons: [
+                {
+                    label: L('Quitter', 'Leave'),
+                    fn: () => {
+                        m.close();
+                        this.busy = true;
+                        this.scene.start('menu');
+                    },
+                    primary: true,
+                    w: 300,
+                },
+            ],
+            onClose: () => {
+                if (this.overlay === m.objs) this.overlay = [];
+            },
+        });
+        const sub = text(
+            this,
+            W / 2,
+            m.body.y + m.body.h / 2,
+            L('Tu pourras le reprendre depuis le menu.', 'You can start it again from the menu.'),
+            32,
+            '#d8cfbd',
+            { align: 'center' },
+        );
+        fit(sub, m.body.w - 20, m.body.h - 10, 32, 18);
+        m.add(sub);
+        this.overlay = m.objs;
+    }
+
     async concede() {
         if (this.online) {
             const r = await call(`room/act?code=${this.online.code}`, 'POST', { action: { type: 'concede' } }).catch(
@@ -967,6 +1003,8 @@ export interface PlayScene {
     snapToSlot: (typeof renderMethods)['snapToSlot'];
     hitShake: (typeof renderMethods)['hitShake'];
     popIn: (typeof renderMethods)['popIn'];
+    backOf: (typeof renderMethods)['backOf'];
+    pileTop: (typeof renderMethods)['pileTop'];
     drawDeck: (typeof renderMethods)['drawDeck'];
     handSlot: (typeof renderMethods)['handSlot'];
     layoutHand: (typeof renderMethods)['layoutHand'];
@@ -1007,6 +1045,7 @@ export interface PlayScene {
     discardWarning: (typeof inputMethods)['discardWarning'];
     mustDiscard: (typeof inputMethods)['mustDiscard'];
     canMove: (typeof inputMethods)['canMove'];
+    canAct: (typeof inputMethods)['canAct'];
     freeSlotAt: (typeof inputMethods)['freeSlotAt'];
     moveSelected: (typeof inputMethods)['moveSelected'];
     recallSelected: (typeof inputMethods)['recallSelected'];

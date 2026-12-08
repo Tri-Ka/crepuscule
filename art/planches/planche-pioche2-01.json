@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_messager_front",
+    "h_scribe_caserne",
+    "h_eclaireur_cartographe",
+    "h_sergent_enrolement",
+    "h_aumonier_campagne",
+    "h_archiviste_royal",
+    "h_chevalier_sans_terre",
+    "h_capitaine_garnison",
+    "h_grand_bibliothecaire"
+  ]
+}

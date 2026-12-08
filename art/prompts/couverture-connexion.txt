@@ -1,0 +1,21 @@
+Generate TWO images with your image generation tool, then save them exactly at these paths:
+  1. art/couverture/connexion_l.png  — LANDSCAPE, wide 16:9 (e.g. 1536x864 or the widest landscape size you can make)
+  2. art/couverture/connexion.png    — PORTRAIT, tall 9:16 (e.g. 864x1536 or the tallest portrait size you can make)
+
+First LOOK at these reference images from the game (open them): art/heros/heros_o_grok.png (the orc warlord Grok), art/heros/heros_h_brandon.png (the human knight Sire Brandon), art/web/chargement_l.webp (the game's battlefield at dusk). Match their drawing style exactly.
+
+SUBJECT — a real video-game box-art cover (the front of a game case), epic and dramatic:
+an extreme close-up face-off between the orc warlord Grok and the human knight Sire Brandon, FOREHEAD AGAINST FOREHEAD, noses almost touching, eye to eye, both seen in profile / three-quarter profile.
+- The orc (same design as the reference: green skin with red war paint, tusks, black top-knot, gold earring, skull shoulder guard) is on the LEFT, facing right, snarling, teeth bared, red glowing eyes narrowed, veins on the forehead, a drop of sweat, huge clenched fist with a crude axe handle rising at the bottom edge.
+- The human knight (same design as the reference: steel helmet with gold trim and big blue plume, brown hair, scar on the cheek, blue cape, fleur-de-lis tabard) is on the RIGHT, facing left, jaw clenched, eyes furious and fearless, gritted teeth, gauntlet gripping a sword hilt rising at the bottom edge.
+- Both are menacing, hostile, NOBODY smiles. Pure tension: the moment right before the battle starts.
+- Between their faces, behind them: the huge setting sun of the dusk (orange/gold disc) splitting the sky, sparks and embers flying, a crackling flash of light where their foreheads meet.
+- Background, small and far: the two armies on the hills at dusk (human castle with blue banners on the right side, orc palisade with red skull banners and fires on the left side), purple and amber twilight sky, a pale moon.
+- Dramatic rim lighting: warm gold from the sun between them, cool violet on the outer sides.
+
+STYLE: exactly the game's cartoon style — comic mobile casual game look: thick dark outlines, bold rounded shapes, big expressive heads, vivid saturated colors, cel shading, purple/amber dusk palette. Funny drawing style but a SERIOUS, tense, epic situation.
+
+COMPOSITION:
+- Landscape version: the two heads fill the CENTRAL part of the frame (roughly the middle 40% of the width), big and close; the far left and far right thirds are calmer and darker (sky, hills, armies) because interface panels will cover them.
+- Portrait version: the two heads face each other in the MIDDLE of the frame, filling the width; the top quarter is calm sky (a logo will go there), the bottom quarter is darker ground with the weapons rising.
+- NO text, NO logo, NO title, NO letters, NO frame, NO border, NO watermark. Full bleed illustration.

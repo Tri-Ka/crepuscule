@@ -34,8 +34,8 @@ export const TUTO: {
     },
     {
         text: L(
-            'En bas, c’est ton Cœur à toi. S’il tombe à 0 PV, tu as perdu : protège-le !',
-            'At the bottom is your own Heart. If it drops to 0 HP, you lose: protect it!',
+            'En bas, c’est ton Cœur à toi. Chaque coup qui l’atteint lui retire 1 PV, peu importe la puissance de l’attaque. S’il tombe à 0 PV, tu as perdu : protège-le !',
+            'At the bottom is your own Heart. Every hit that reaches it takes 1 HP, however strong the attack. If it drops to 0 HP, you lose: protect it!',
         ),
         cont: true,
         at: 'coeurMoi',
@@ -157,8 +157,8 @@ export const TUTO: {
     },
     {
         text: L(
-            'Chez l’adversaire, une colonne entière (1re et 2e ligne) est vide : c’est une brèche ! Son Cœur est à portée : frappe-le avec ton Garde renforcé. Chaque coup retire 1 PV.',
-            'On your opponent’s side, a whole column (front and back row) is empty: that’s a breach! Their Heart is in reach: hit it with your boosted Guard. Each hit takes 1 HP.',
+            'Chez l’adversaire, une colonne entière (1re et 2e ligne) est vide : c’est une brèche ! Son Cœur est à portée : frappe-le avec ton Garde renforcé. Même renforcé, un coup ne retire que 1 PV au Cœur.',
+            'On your opponent’s side, a whole column (front and back row) is empty: that’s a breach! Their Heart is in reach: hit it with your boosted Guard. Even boosted, a hit only takes 1 HP from the Heart.',
         ),
         at: 'coeurAdv',
         zones: ['mesMeleeLibres', 'coeurAdv'],
@@ -259,18 +259,17 @@ export function tutoBreach(g: GameState, me: Side) {
 
 export const tutorialMethods = {
     /** Zones touchables de l'étape en cours (cercles) ; null = tout est permis. */
-    /** Zones cliquables pendant le tuto ; le bouton retour (←) répond toujours : on peut quitter la partie guidée
+    /** Zones cliquables pendant le tuto ; le drapeau blanc répond toujours : on peut quitter la partie guidée
      *  quand on veut (sans rien gagner, elle ne rapporte rien tant qu'elle n'est pas finie). */
     tutoZones(this: PlayScene): { x: number; y: number; r: number }[] | null {
         if (this.overlay.length) return null; // fenêtre ouverte (capituler, journal…) : elle répond normalement
         const z = this.tutoZonesStep();
-        // toujours actifs : retour au menu, lexique, son, capituler (ordinateur) ; menu d'options et capituler (téléphone)
+        // toujours actifs : drapeau blanc (quitter), lexique et son (ordinateur) ; drapeau et menu d'options (téléphone)
         const top = LAND
-            ? [72, 350, 450, 550].map((x) => ({ x, y: Y.top, r: 55 }))
+            ? [{ x: 72, y: Y.top, r: 70 }, ...[350, 450].map((x) => ({ x, y: Y.top, r: 55 }))]
             : [
                   { x: 72, y: Y.top, r: 70 },
                   { x: 182, y: Y.top, r: 60 },
-                  { x: W - 72, y: Y.top + 130, r: 60 },
               ];
         return z ? [...z, ...top] : null;
     },

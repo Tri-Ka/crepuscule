@@ -119,7 +119,7 @@ export const FEES2 = [
         scaling: [night(1)],
         onPlay: [{ t: 'draw', n: 1 }],
     }),
-    c('grelot', 'Grelot, le farfadet farceur', 3, 3, 2, {
+    c('grelot', 'Grelot, le farfadet farceur', 3, 3, 3, {
         tags: ['farfadet'],
         kw: ['raid'],
         onPlay: [{ t: 'sleepEnemy' }],

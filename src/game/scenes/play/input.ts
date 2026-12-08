@@ -476,6 +476,11 @@ export const inputMethods = {
         return canMoveC(this.g, c) && freeSlots(this.g.players[this.me]).length > 0;
     },
 
+    /** La créature `c` du camp `side` peut encore agir ce tour-ci : attaquer, ou se déplacer vers un emplacement libre. */
+    canAct(this: PlayScene, c: Creature, side: Side) {
+        return isReady(this.g, c, side) || (canMoveC(this.g, c) && freeSlots(this.g.players[side]).length > 0);
+    },
+
     /** Emplacement libre de mon côté sous (x, y), s'il y en a un. */
     freeSlotAt(this: PlayScene, x: number, y: number): { row: 0 | 1; slot: number } | null {
         for (const f of freeSlots(this.g.players[this.me]))

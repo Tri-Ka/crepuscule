@@ -20,6 +20,7 @@ import { initAccount } from './account.ts';
 import { CardView, showPreview } from './card.ts';
 import { ALL_CARDS } from '../cards/index.ts';
 import { startFriends } from './friends.ts';
+import { guardTaps } from './tap-guard.ts';
 import { state } from './state.ts';
 import { domButtons } from './ui-dom.ts';
 import { reloadCollection } from './collection.ts';
@@ -49,6 +50,7 @@ async function start() {
     factory.text = function (this: unknown, x: unknown, y: unknown, t: unknown, style: Record<string, unknown> = {}) {
         return addText.call(this, x, y, t, { resolution: RES, ...style });
     } as (...a: unknown[]) => Phaser.GameObjects.Text;
+    guardTaps(); // un doigt glissé depuis le vide jusqu'à un bouton ne vaut pas un clic (src/game/tap-guard.ts)
     const game = new Phaser.Game({
         type: Phaser.AUTO,
         parent: 'app',

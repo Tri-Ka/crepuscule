@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "dr_kobold_trieur",
+    "dr_kobold_erudit",
+    "dr_apprenti_dragonnier",
+    "dr_oeuf_murmurant",
+    "dr_dragon_bibliophile",
+    "dr_wyverne_courriere",
+    "dr_vieux_dragon_sage",
+    "dr_gardien_tresor",
+    "dr_kobold_artificier"
+  ]
+}

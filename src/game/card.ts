@@ -7,7 +7,7 @@ import { CARD_BY_ID } from '../cards/index.ts';
 import { RARITY_GEM } from '../cards/rarity.ts';
 import { FULL_ART, FULL_GOLD, FULL_PRISM } from '../cards/legendes.ts';
 import { FACTION } from '../factions.ts';
-import type { Card, Effect } from '../types.ts';
+import type { Card, Effect, Faction } from '../types.ts';
 import { FRAMES } from '../web/frames.ts';
 import { FRAME_BODY, FRAME_INSET } from './frame-inset.ts';
 
@@ -469,8 +469,8 @@ const PIP_OF: Partial<Record<Effect['t'], Pip>> = {
     discardEnemy: { icon: 'i_defausse' },
 };
 const withN = (p: Pip, e: Effect): Pip => (e.t === 'draw' ? { ...p, n: e.n } : p);
-/** Pastilles d'une carte, par ordre d'importance, regroupées (une par catégorie) : Dort le Jour / la Nuit,
- *  Grandit, puis les effets À l'entrée et À la mort. */
+/** Pastilles d'une carte posée, par ordre d'importance, regroupées (une par catégorie) : Dort le Jour / la Nuit,
+ *  Grandit, puis les effets À la mort. */
 export function pipsOf(c: Card): Pip[] {
     const out: Pip[] = [],
         seen = new Set<string>();
@@ -483,10 +483,7 @@ export function pipsOf(c: Card): Pip[] {
     };
     if (c.sleeps) add({ icon: c.sleeps === 'day' ? 'i_jour' : 'i_nuit', over: 'i_sommeil' });
     for (const g of c.grow) add({ icon: g.when === 'day' ? 'i_jour' : 'i_nuit', over: 'pip_up' });
-    for (const e of c.onPlay) {
-        const p = PIP_OF[e.t];
-        if (p) add(withN(p, e));
-    }
+    // pas d'effet « À l'entrée » : sur le plateau, il a déjà eu lieu
     for (const e of c.onDeath) {
         const p = PIP_OF[e.t];
         if (p) add({ ...withN(p, e), death: true });
@@ -622,9 +619,63 @@ interface RuleRow {
     /** mot-clé en gras en tête de ligne (« À l'entrée : ») */ lead?: string;
 }
 
+/**
+ * Dos de carte d'un peuple (art/ui/dos_<faction>) ; le dos neutre du jeu si le peuple est inconnu (carte cachée) ou
+ * si son image n'est pas chargée.
+ */
+export function backKey(scene: Phaser.Scene, faction?: Faction | null): string {
+    const own = faction ? `dos_${faction}` : '';
+
+    return own && scene.textures.exists(own) ? own : 'dos_carte';
+}
+
+/** Flou de l'ombre portée des dos, en part de la largeur de l'image source. */
+const BACK_SHADOW_BLUR = 0.035;
+
+/**
+ * Ombre portée d'une image : sa silhouette noire floutée, calculée une fois par image (texture `<clé>__ombre`, avec une
+ * marge pour le flou). Sans filtre de canevas (vieux navigateurs), silhouette nette.
+ *
+ * @returns La clé de la texture d'ombre (même échelle que l'image : la marge du flou déborde autour).
+ */
+function shadowOf(scene: Phaser.Scene, key: string): string {
+    const out = `${key}__ombre`;
+    const src = scene.textures.get(key).getSourceImage() as HTMLImageElement;
+    const pad = Math.ceil(src.width * BACK_SHADOW_BLUR * 2);
+
+    if (!scene.textures.exists(out)) {
+        const canvas = scene.textures.createCanvas(out, src.width + 2 * pad, src.height + 2 * pad)!;
+        const ctx = canvas.getContext();
+        ctx.filter = `blur(${Math.round(src.width * BACK_SHADOW_BLUR)}px) brightness(0)`;
+        ctx.drawImage(src, pad, pad);
+        canvas.refresh();
+    }
+
+    return out;
+}
+
+/**
+ * Dos de carte posé (pioche, main adverse, carte qui vole) : l'image et sa légère ombre portée, en bas à droite.
+ *
+ * @param key  Texture du dos (voir backKey).
+ * @param w    Largeur affichée.
+ * @param h    Hauteur affichée (par défaut, le format des cartes : 4/3 de la largeur).
+ */
+export function cardBack(scene: Phaser.Scene, x: number, y: number, key: string, w: number, h = (w * 4) / 3) {
+    const card = scene.add.image(0, 0, key).setDisplaySize(w, h);
+    const shadow = scene.add
+        .image(w * 0.04, h * 0.035, shadowOf(scene, key))
+        .setScale(card.scaleX, card.scaleY)
+        .setAlpha(0.45);
+
+    return scene.add.container(x, y, [shadow, card]);
+}
+
 export interface CardOpts {
     compact?: boolean;
     faceDown?: boolean;
+    /** Peuple dont la carte montre le dos (par défaut, celui de la carte). */
+    backFaction?: Faction | null;
     still?: boolean;
     /** sans badges ATQ / PV (défausse) */ noStats?: boolean;
     /** présentoir du profil : ni coût, ni ATQ / PV, ni médaillon */ bare?: boolean;
@@ -637,7 +688,8 @@ export class CardView extends Phaser.GameObjects.Container {
     readonly cardH: number;
     readonly compact: boolean;
     private front: Phaser.GameObjects.Container;
-    private back: Phaser.GameObjects.Image;
+    /** Dos de la carte et son ombre portée (carte face cachée : piochée, paquet de la boutique). */
+    private back: Phaser.GameObjects.Container;
     private frame: Phaser.GameObjects.Image;
     private atkTxt?: Phaser.GameObjects.Text;
     private hpTxt?: Phaser.GameObjects.Text;
@@ -650,6 +702,8 @@ export class CardView extends Phaser.GameObjects.Container {
     private art: Phaser.GameObjects.Image | null = null;
     private nightOn = false;
     private zzz: Phaser.GameObjects.Image | null = null;
+    /** petit « zzz » en coin : créature qui a déjà agi ce tour-ci (voir setSpent) */
+    private spentTag: Phaser.GameObjects.Image | null = null;
     private zzzHalo: Phaser.GameObjects.Graphics | null = null;
     private costTxt?: Phaser.GameObjects.Text;
     /** icônes en relief (coût, type, ATQ, PV) : détachées de la carte quand on la fait pivoter */
@@ -1236,7 +1290,7 @@ export class CardView extends Phaser.GameObjects.Container {
             }
         }
         this.front = scene.add.container(0, 0, parts);
-        this.back = scene.add.image(0, 0, 'dos_carte').setDisplaySize(w, this.cardH);
+        this.back = cardBack(scene, 0, 0, backKey(scene, opts.backFaction ?? CARD_BY_ID[id]?.faction), w, this.cardH);
         this.faceDown = !!opts.faceDown;
         this.front.setVisible(!this.faceDown);
         this.back.setVisible(this.faceDown);
@@ -1489,6 +1543,25 @@ export class CardView extends Phaser.GameObjects.Container {
         this.zzz?.setVisible(on);
         this.sleepVeil = on;
         this.setDim(on || this.dimmed);
+        return this;
+    }
+
+    /** Créature qui a déjà agi ce tour-ci : grisée, avec un petit « zzz » fixe dans le coin haut gauche (à côté de la
+     *  pastille de poison s'il y en a une), pour la distinguer d'une créature qui dort (gros « zzz » au centre). */
+    setSpent(on: boolean) {
+        if (on && !this.spentTag) {
+            this.spentTag = this.scene.add.image(0, 0, 'i_sommeil').setAngle(-12);
+            this.front.add(this.spentTag);
+        }
+        if (this.spentTag) {
+            const s = this.cardW * 0.26,
+                poisoned = !!this.poisonTag?.visible;
+            this.spentTag
+                .setDisplaySize(s, s)
+                .setPosition(-this.cardW / 2 + s * (poisoned ? 1.55 : 0.5), -this.cardH / 2 + s * 0.5)
+                .setVisible(on);
+        }
+        this.setDim(on);
         return this;
     }
 
@@ -1999,22 +2072,33 @@ export class CardView extends Phaser.GameObjects.Container {
         if (this.veil) {
             const from = this.front.getIndex(this.veil) + 1;
             this.front.list.slice(from).forEach((o) => {
-                if (o !== this.zzz && o !== this.zzzHalo && o !== this.poisonTag && o !== this.poisonFx)
+                if (
+                    o !== this.zzz &&
+                    o !== this.zzzHalo &&
+                    o !== this.spentTag &&
+                    o !== this.poisonTag &&
+                    o !== this.poisonFx
+                )
                     (o as unknown as { setAlpha(a: number): void }).setAlpha(show ? 0.5 : 1);
             });
         }
         return this;
     }
 
-    /** Retourne la carte face visible (ou face cachée), avec un demi-tour animé. */
+    /**
+     * Retourne la carte face visible (ou face cachée), avec un demi-tour animé. C'est la face qui tourne, pas la carte :
+     * la carte peut voler et changer de taille en même temps sans que les deux animations se disputent son échelle.
+     */
     async flip(toFaceDown = false, d = 170) {
         if (this.faceDown === toFaceDown) return;
-        await tween(this.scene, { targets: this, scaleX: 0, duration: d, ease: 'Sine.in' });
+        const leaving = toFaceDown ? this.front : this.back;
+        const coming = toFaceDown ? this.back : this.front;
+
+        await tween(this.scene, { targets: leaving, scaleX: 0, duration: d, ease: 'Sine.in' });
         this.faceDown = toFaceDown;
-        this.front.setVisible(!toFaceDown);
-        this.back.setVisible(toFaceDown);
-        // Revient à l'échelle verticale (qui a pu changer pendant le vol) : la carte ne reste jamais écrasée.
-        await tween(this.scene, { targets: this, scaleX: this.scaleY, duration: d, ease: 'Sine.out' });
+        leaving.setVisible(false).setScale(1);
+        coming.setVisible(true).setScale(0, 1);
+        await tween(this.scene, { targets: coming, scaleX: 1, duration: d, ease: 'Sine.out' });
     }
 }
 
