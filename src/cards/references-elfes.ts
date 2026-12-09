@@ -108,7 +108,7 @@ export const REF_ELFES: Record<string, Reference> = {
         art: 'Glouton enragé : glouton hirsute aux favoris en broussaille qui fonce en sortant trois longues griffes de métal de chaque patte.',
     },
     el_archere_jumelle: {
-        art: 'Archère jumelle : archer grisonnant et jeune archère en violet dos à dos, qui tirent des flèches enchantées : l’une prend feu, l’autre se change en filet de lianes, la troisième éclate en gerbe d’étincelles (aucune ventouse).',
+        art: 'Archère jumelle : DEUX elfes seulement, un archer grisonnant et une jeune archère en violet, dos à dos, chacun tire UNE flèche enchantée vers son côté : celle du vieil archer prend feu, celle de la jeune archère se change en filet de lianes. Chacun a exactement deux bras et un seul arc (deux arcs en tout sur l’image) ; aucune ventouse.',
     },
     el_sylvain: {
         art: 'Sylvain : grand arbre vivant au visage doux qui ne sait dire que son propre nom, et fait pousser ses branches en dôme pour protéger ses amis.',
