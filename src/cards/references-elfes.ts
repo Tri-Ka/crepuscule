@@ -70,7 +70,7 @@ export const REF_ELFES: Record<string, Reference> = {
         art: 'Ysandre, l’Œil-du-Crépuscule : archère aux cheveux roux dans la neige, qui sourit en coin à un jeune garde en cape noire et lui dit qu’il ne sait rien.',
     },
     el_hibou_neiges: {
-        art: 'Hibou des neiges : grand corbeau blanc qui se pose sur la fenêtre d’une tour, une lettre à la patte : l’hiver est arrivé.',
+        art: 'Hibou des neiges : grand hibou blanc des neiges aux yeux jaunes ronds (un hibou, pas un aigle ni un corbeau) qui se pose sur la fenêtre d’une tour, une lettre à la patte : l’hiver est arrivé.',
     },
     el_chasseresse: {
         art: 'Chasseresse : chasseresse en peau de bête au-delà d’un mur de glace, lance à la main, des cheveux tressés pleins de givre.',
@@ -102,13 +102,13 @@ export const REF_ELFES: Record<string, Reference> = {
         art: 'Enchanteresse : enchanteresse en robe verte et diadème doré, qui envoie un baiser d’où sort une volute verte, un ennemi la regarde en extase.',
     },
     el_lame_lune: {
-        art: 'Lame de lune : guerrière elfe à la peau bleue et aux bras de métal, crâne lisse, qui fait tournoyer deux lames, air rancunier.',
+        art: 'Lame de lune : guerrière elfe à la peau bleue et aux avant-bras couverts de longs brassards d’argent ciselé, crâne lisse, qui fait tournoyer deux lames, air rancunier.',
     },
     el_glouton: {
         art: 'Glouton enragé : glouton hirsute aux favoris en broussaille qui fonce en sortant trois longues griffes de métal de chaque patte.',
     },
     el_archere_jumelle: {
-        art: 'Archère jumelle : archer grisonnant et jeune archère en violet dos à dos, qui tirent des flèches à pointes farfelues (ventouse, filet, boum).',
+        art: 'Archère jumelle : archer grisonnant et jeune archère en violet dos à dos, qui tirent des flèches enchantées : l’une prend feu, l’autre se change en filet de lianes, la troisième éclate en gerbe d’étincelles (aucune ventouse).',
     },
     el_sylvain: {
         art: 'Sylvain : grand arbre vivant au visage doux qui ne sait dire que son propre nom, et fait pousser ses branches en dôme pour protéger ses amis.',
