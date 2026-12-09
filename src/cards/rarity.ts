@@ -10,6 +10,7 @@ import { RARITY_PIOCHE2_PIRATES } from './pirates-pioche2.ts';
 import { RARITY_PIOCHE2_DRAGONS } from './dragons-pioche2.ts';
 import { RARITY_MARQUES } from './marques.ts';
 import { RARITY_TERRES } from './terres.ts';
+import { RARITY_HORIZON } from './horizon.ts';
 import { RARITY_PIOCHE_HUMAINS } from './humains-pioche.ts';
 import { RARITY_PIOCHE_ORCS } from './orcs-pioche.ts';
 import { RARITY_PIOCHE_SQUELETTES } from './squelettes-pioche.ts';
@@ -515,6 +516,7 @@ Object.assign(
 Object.assign(R, RARITY_MARQUES);
 // extension « Terres marquées » (30 cartes par peuple)
 Object.assign(R, RARITY_TERRES);
+Object.assign(R, RARITY_HORIZON);
 // cartes exclusives du mode Défi
 Object.assign(R, RARITY_DEFIS);
 

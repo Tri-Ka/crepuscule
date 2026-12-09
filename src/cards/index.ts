@@ -59,6 +59,7 @@ import { PIRATES2 } from './pirates2.ts';
 import { MARQUES } from './marques.ts';
 import { DRAGONS2 } from './dragons2.ts';
 import { TERRES, TERRES_CARDS } from './terres.ts';
+import { HORIZON, HORIZON_CARDS } from './horizon.ts';
 import { BASIC, rarityOf } from './rarity.ts';
 import { applyCycle } from './cycle.ts';
 import { applyRefonteDragons } from './dragons-refonte.ts';
@@ -149,6 +150,7 @@ export const ALL_CARDS: Card[] = [
     ...PIRATES2,
     ...DRAGONS2,
     ...TERRES_CARDS,
+    ...HORIZON_CARDS,
     ...DEFIS,
     ...STORY_CARDS,
 ];
@@ -179,6 +181,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'humains'),
         ...MARQUES.filter((c) => c.faction === 'humains'),
         ...TERRES.humains,
+        ...(HORIZON.humains ?? []),
     ].filter((c) => c.collectible),
     orcs: [
         ...PIOCHE_ORCS,
@@ -187,6 +190,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'orcs'),
         ...MARQUES.filter((c) => c.faction === 'orcs'),
         ...TERRES.orcs,
+        ...(HORIZON.orcs ?? []),
     ].filter((c) => c.collectible),
     squelettes: [
         ...PIOCHE_SQUELETTES,
@@ -202,6 +206,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'squelettes'),
         ...MARQUES.filter((c) => c.faction === 'squelettes'),
         ...TERRES.squelettes,
+        ...(HORIZON.squelettes ?? []),
     ].filter((c) => c.collectible),
     elfes: [
         ...PIOCHE_ELFES,
@@ -210,6 +215,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'elfes'),
         ...MARQUES.filter((c) => c.faction === 'elfes'),
         ...TERRES.elfes,
+        ...(HORIZON.elfes ?? []),
     ].filter((c) => c.collectible),
     nains: [
         ...PIOCHE_NAINS,
@@ -218,6 +224,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'nains'),
         ...MARQUES.filter((c) => c.faction === 'nains'),
         ...TERRES.nains,
+        ...(HORIZON.nains ?? []),
     ].filter((c) => c.collectible),
     demons: [
         ...PIOCHE_DEMONS,
@@ -233,6 +240,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'demons'),
         ...MARQUES.filter((c) => c.faction === 'demons'),
         ...TERRES.demons,
+        ...(HORIZON.demons ?? []),
     ].filter((c) => c.collectible),
     fees: [
         ...PIOCHE_FEES,
@@ -242,6 +250,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'fees'),
         ...MARQUES.filter((c) => c.faction === 'fees'),
         ...TERRES.fees,
+        ...(HORIZON.fees ?? []),
     ].filter((c) => c.collectible),
     sauriens: [
         ...PIOCHE_SAURIENS,
@@ -251,6 +260,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'sauriens'),
         ...MARQUES.filter((c) => c.faction === 'sauriens'),
         ...TERRES.sauriens,
+        ...(HORIZON.sauriens ?? []),
     ].filter((c) => c.collectible),
     pirates: [
         ...PIOCHE_PIRATES,
@@ -259,6 +269,7 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...PIRATES2,
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'pirates'),
         ...TERRES.pirates,
+        ...(HORIZON.pirates ?? []),
     ].filter((c) => c.collectible),
     dragons: [
         ...PIOCHE_DRAGONS,
@@ -267,5 +278,6 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...DRAGONS2,
         ...[...DEFIS, ...STORY_CARDS].filter((c) => c.faction === 'dragons'),
         ...TERRES.dragons,
+        ...(HORIZON.dragons ?? []),
     ].filter((c) => c.collectible),
 };

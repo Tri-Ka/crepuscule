@@ -1,0 +1,24 @@
+// Extension « Grand Horizon » : complète chaque peuple jusqu'à 300 cartes (fichiers pirates4.ts, …). Toutes les
+// mécaniques du jeu y sont couvertes dans chaque peuple ; la répartition (nombre, coût, puissance) suit le lore et
+// l'équilibre du peuple. Ce module les regroupe pour index.ts, rarity.ts et les planches d'illustrations.
+
+import type { Card, Faction } from '../types.ts';
+import { PIRATES4, RARITY_PIRATES4, ART_PIRATES4 } from './pirates4.ts';
+
+/** Cartes de l'extension, par peuple (un peuple pas encore complété n'a pas d'entrée). */
+export const HORIZON: Partial<Record<Faction, Card[]>> = {
+    pirates: PIRATES4,
+};
+
+/** Toutes les cartes de l'extension. */
+export const HORIZON_CARDS: Card[] = Object.values(HORIZON).flat();
+
+/** Raretés de l'extension (les autres cartes sont classiques). */
+export const RARITY_HORIZON: Record<string, 'rare' | 'legendaire'> = {
+    ...RARITY_PIRATES4,
+};
+
+/** Description de l'illustration de chaque carte, par peuple. */
+export const ART_HORIZON: Partial<Record<Faction, [string, string][]>> = {
+    pirates: ART_PIRATES4,
+};
