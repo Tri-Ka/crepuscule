@@ -110,8 +110,6 @@ export const ART_PUISSANCE: Record<string, string> = {
     pi_pirate_colosse:
         'Colosse de bois flotté : géant fait de bois flotté, d’algues et de planches d’épave, une ancre en guise de poing, qui sort de la mer et écrase une chaloupe ennemie ; un mousse pirate perché sur son épaule ; yeux qui brillent.',
 
-    pi_taverne_flottante:
-        'Taverne flottante : grand navire-taverne de bois à plusieurs ponts, lanternes et enseigne en forme de chope, qui fend les vagues sabords ouverts et canons sortis ; sur le pont l’équipage pirate trinque en brandissant des sabres ; chaque personnage a exactement deux bras.',
 
     // ----- Dragons -----
     dr_dragon_ancien:
