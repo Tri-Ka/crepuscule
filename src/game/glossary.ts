@@ -130,13 +130,6 @@ const SECTIONS: [string, Term[]][] = [
                     `Return one of your creatures to your hand, for ${C.RECALL_COST} Glimmer.`,
                 ),
             },
-            {
-                name: L('Pousser', 'Push'),
-                text: L(
-                    'Poser une carte sur un emplacement occupé décale la créature qui s’y trouve, s’il reste de la place.',
-                    'Playing a card on an occupied slot shifts the creature already there, if there is room.',
-                ),
-            },
         ],
     ],
     [

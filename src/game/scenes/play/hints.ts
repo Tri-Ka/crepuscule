@@ -18,8 +18,6 @@ import {
     isRanged,
     isReady,
     heroOf,
-    pushTarget,
-    slotFree,
 } from '../../../engine.ts';
 import { L } from '../../../i18n.ts';
 import { sfx } from '../../audio.ts';
@@ -278,30 +276,9 @@ export const hintsMethods = {
             });
             this.inserts.push(r);
         }
-        // pose au toucher sur une créature : elle glisse vers le côté opposé à celui touché (si la place est libre)
-        if (placing)
-            for (const occ of g.players[this.me].board) {
-                if (
-                    pushTarget(g.players[this.me], occ.row, occ.slot, 1) === null &&
-                    !slotFree(g.players[this.me], 1 - occ.row, occ.slot)
-                )
-                    continue;
-                const r = this.add
-                    .rectangle(slotX(occ.slot), rowY(true, occ.row), BOARD_CW, (BOARD_CW * 4) / 3, color, 0.08)
-                    .setStrokeStyle(3, color, 0.6)
-                    .setDepth(D.board + 5)
-                    .setInteractive({ useHandCursor: true });
-                r.on('pointerup', (p: Phaser.Input.Pointer) => {
-                    const spot = this.spotAt(p.worldX, p.worldY);
-                    if (spot && this.selHand)
-                        this.playCard(this.selHand, { row: spot.row, slot: spot.slot, push: spot.push });
-                });
-                this.inserts.push(r);
-            }
     },
 
-    /** Emplacement visé par un point (glisser-déposer ou toucher) : libre, ou occupé si la créature en place peut glisser
-     *  sur un emplacement voisin libre. Viser la moitié droite d'une créature la pousse à gauche, et inversement. */
+    /** Emplacement visé par un point (glisser-déposer ou toucher) : uniquement un emplacement libre. */
     spotAt(this: PlayScene, x: number, y: number): { row: 0 | 1; slot: number; push?: -1 | 1 | 'v' } | null {
         const me = this.g.players[this.me];
         let best: { row: 0 | 1; slot: number } | null = null,
@@ -315,18 +292,8 @@ export const hintsMethods = {
                 }
             }
         if (!best || bd > SLOT_STEP * 0.75) return null;
-        if (!me.board.some((c) => c.row === best!.row && c.slot === best!.slot)) return best;
-        // viser le bord haut / bas de la créature (côté opposé à l'autre ligne) la pousse sur l'autre ligne ;
-        // viser sa moitié droite / gauche la pousse à gauche / à droite
-        const dx = (x - slotX(best.slot)) / (BOARD_CW / 2),
-            dy = (y - rowY(true, best.row)) / ((BOARD_CW * 2) / 3);
-        const otherY = rowY(true, 1 - best.row),
-            away = Math.sign(rowY(true, best.row) - otherY); // côté opposé à l'autre ligne
-        const vOk = slotFree(me, 1 - best.row, best.slot);
-        const to = pushTarget(me, best.row, best.slot, x > slotX(best.slot) ? -1 : 1);
-        const wantV = Math.abs(dy) > Math.abs(dx) && Math.sign(dy) === away;
-        if (vOk && (wantV || to === null)) return { ...best, push: 'v' };
-        return to === null ? null : { ...best, push: to < best.slot ? -1 : 1 };
+        // emplacement occupé : on ne pose pas par-dessus une créature
+        return me.board.some((c) => c.row === best!.row && c.slot === best!.slot) ? null : best;
     },
 
     /** Aperçu de la poussée pendant un glisser : la créature visée se décale vers sa future place. */
@@ -367,6 +334,13 @@ export const hintsMethods = {
 
     /** Emplacement libre de ma rangée le plus proche d'un point (glisser-déposer), ou null. */
     nearestFree(this: PlayScene, x: number, y: number) {
+        // lâchée sur une de ses créatures : la carte revient en main (pas de pose à côté par surprise)
+        if (
+            this.g.players[this.me].board.some(
+                (c) => Math.hypot(slotX(c.slot) - x, rowY(true, c.row) - y) < SLOT_STEP * 0.5,
+            )
+        )
+            return null;
         let best: { row: 0 | 1; slot: number } | null = null,
             bd = Infinity;
         for (const f of freeSlots(this.g.players[this.me])) {
