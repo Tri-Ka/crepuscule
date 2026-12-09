@@ -356,7 +356,7 @@ export const emotesMethods = {
             oups: ['wow', 'bravo'],
             wow: ['bravo', 'wow'],
             grr: ['grr', 'oups', 'hein'],
-            attends: ['attends', 'hein'],
+            attends: ['oups', 'grr'], // on le presse : il s'excuse ou râle
             hein: ['hein', 'oups'],
         };
         if (this.emoteMute || this.g.winner !== null || Math.random() > 0.7) return;

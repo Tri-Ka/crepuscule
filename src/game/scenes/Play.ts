@@ -743,7 +743,7 @@ export class PlayScene extends Phaser.Scene {
         { id: 'oups', text: L('Oups…', 'Oops…') },
         { id: 'wow', text: L('Waouh !', 'Wow!') },
         { id: 'grr', text: L('Grrr !', 'Grrr!') },
-        { id: 'attends', text: L('Attends…', 'Hold on…') },
+        { id: 'attends', text: L('Tic-tac…', 'Tick-tock…') }, // impatience : l'adversaire met du temps à jouer
         { id: 'hein', text: L('Hein ?', 'Huh?') },
     ];
 
