@@ -79,19 +79,19 @@ export const REF_NAINS: Record<string, Reference> = {
         art: 'Runiste du tonnerre : nain aux cheveux dressés d’électricité, debout sur un toit, qui appelle la foudre avec une hache de guerre à bec.',
     },
     na_scaphandre_guerre: {
-        art: 'Scaphandre de guerre : nain dans une armure de métal rouge et or qui vole porté par des runes de feu sous les bottes, une rune lumineuse au milieu du plastron.',
+        art: 'Scaphandre de guerre : nain dans une armure de métal rouge et or qui fait un bond prodigieux au-dessus d’un rempart, porté par des runes de lumière dorée gravées sous ses bottes (aucune tuyère, aucune flamme de réacteur), une rune lumineuse au milieu du plastron.',
     },
     na_colosse_vapeur: {
         art: 'Colosse à vapeur : armure de fer géante pilotée par un nain, qui retient à bras-le-corps un géant vert enragé au milieu d’une ville.',
     },
     na_inventeuse: {
-        art: 'Inventeur farfelu : nain barbu à la barbiche taillée, lunettes de forge en cuivre, qui assemble une armure dans une grotte avec trois bouts de ferraille.',
+        art: 'Inventeur farfelu : nain à la barbe brune courte, épaisse et bien taillée qui couvre tout le menton et les joues, lunettes de forge en cuivre, qui assemble une armure dans une grotte avec trois bouts de ferraille.',
     },
     na_grand_automate: {
         art: 'Grand automate : géant mécanique en bronze aux yeux rouges, qui se dresse devant une armée de petits automates identiques, l’air menaçant.',
     },
     na_vengeur: {
-        art: 'Vengeur barbu : six nains héros très différents en cercle, dos à dos, qui se mettent en garde ensemble face à une invasion.',
+        art: 'Vengeur barbu : six nains héros très différents, tous des hommes à longue barbe fournie (aucune femme), en cercle, dos à dos, qui se mettent en garde ensemble face à une invasion.',
     },
     na_tueuse_geants: {
         art: 'Tueur de géants : nain à crête orange qui rétrécit jusqu’à la taille d’une fourmi, puis grandit d’un coup jusqu’à la taille d’un géant.',
