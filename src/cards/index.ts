@@ -64,6 +64,7 @@ import { BASIC, rarityOf } from './rarity.ts';
 import { applyCycle } from './cycle.ts';
 import { applyRefonteDragons } from './dragons-refonte.ts';
 import { applyPaliers } from './paliers.ts';
+import { applyReferences } from './references.ts';
 import { LEGENDES } from './legendes.ts';
 import { DEFIS, STORY_CARDS } from './defis.ts';
 import { builder } from './helpers.ts';
@@ -161,7 +162,8 @@ for (const c of ALL_CARDS) {
 }
 applyRefonteDragons(ALL_CARDS); // Dragons : « peu de créatures, mais énormes » (src/cards/dragons-refonte.ts)
 applyCycle(ALL_CARDS); // bonus et malus de Jour / Nuit carte par carte (src/cards/cycle.ts)
-applyPaliers(ALL_CARDS); // refonte des paliers 1–7, en dernier : coûts et stats finaux (src/cards/paliers.ts)
+applyPaliers(ALL_CARDS); // refonte des paliers 1–7 : coûts et stats finaux (src/cards/paliers.ts)
+applyReferences(ALL_CARDS); // noms des cartes rhabillées en clins d'œil pop culture (src/cards/references.ts)
 
 export const CARD_BY_ID: Record<string, Card> = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
 

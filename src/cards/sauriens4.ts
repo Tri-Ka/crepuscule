@@ -244,34 +244,35 @@ export const RARITY_SAURIENS4: Record<string, 'rare' | 'legendaire'> = {
 };
 
 /**
- * Description de chaque illustration (planches Codex). Clins d'œil par petites touches : Gueule des sables (Star Wars),
- * Œil du temple (Seigneur des Anneaux), Savant du marais (Marvel).
+ * Description de chaque illustration (planches Codex). Une dizaine de clins d'œil : Gueule des sables et Cornu des
+ * sables (Star Wars), Œil du temple, Tortue-mémoire et Crue soudaine (Seigneur des Anneaux), Savant du marais, Caméléon
+ * voleur, Coup de queue et Langue empoisonnée (Marvel), Vieille couveuse (Game of Thrones).
  */
 export const ART_SAURIENS4: [string, string][] = [
     ['sa_gecko_minuit', 'Gecko de minuit : gecko aux yeux immenses et lumineux collé la tête en bas sous une branche, au clair de lune, prêt à bondir.'],
     ['sa_cracheur_nuit', 'Cracheur de nuit : homme-lézard noir aux écailles bleutées qui crache un jet de venin luminescent dans l’obscurité du marais.'],
     ['sa_raptor_faucille', 'Raptor à griffe-faucille : raptor à plumes vertes en plein saut, grande griffe recourbée levée, gueule ouverte.'],
-    ['sa_cornu_sables', 'Cornu des sables : énorme bête à trois cornes et collerette osseuse qui charge dans une tempête de sable, tête baissée.'],
+    ['sa_cornu_sables', 'Cornu des sables : énorme bête à trois cornes et collerette osseuse qui charge dans une tempête de sable, montée par un petit nomade emmitouflé de bandelettes qui brandit un bâton crochu.'],
     ['sa_lezard_coureur', 'Lézard coureur : petit lézard qui court debout sur ses pattes arrière à toute vitesse sur l’eau, éclaboussures derrière lui.'],
     ['sa_s_gueule_sables', 'Gueule des sables : immense gueule dentée ouverte au fond d’une fosse de sable, des tentacules en sortent et agrippent un soldat ennemi qui glisse.'],
     ['sa_s_oeil_temple', 'Œil du temple : au sommet d’une pyramide de pierre dans la jungle, un œil de feu immense et sans paupière brille entre deux pointes, rayon de flammes.'],
     ['sa_s_nids_chauds', 'Nids chauds : nids d’œufs mouchetés posés sur des pierres chaudes au soleil, une vapeur douce monte, des bébés lézards pointent le museau.'],
-    ['sa_s_langue_empoisonnee', 'Langue empoisonnée : longue langue verte de caméléon qui fouette l’air et frappe un guerrier ennemi au cou, gouttes de poison.'],
+    ['sa_s_langue_empoisonnee', 'Langue empoisonnée : caméléon noir et luisant aux crocs blancs démesurés qui déroule une immense langue verte vers un guerrier ennemi terrifié.'],
     ['sa_s_choeur_grenouilles', 'Chœur des grenouilles : grenouilles alignées sur des nénuphars qui coassent en chœur sous la lune, un soldat ennemi s’endort, appuyé sur sa lance.'],
     ['sa_s_cri_primitif', 'Cri primitif : homme-lézard debout sur un rocher qui pousse un cri terrible, gueule grande ouverte, des ennemis lâchent leurs armes de terreur.'],
     ['sa_s_eclosion_masse', 'Grande éclosion de la plage : des dizaines d’œufs qui éclosent en même temps sur une plage, bébés lézards et crocodileaux qui se précipitent vers l’eau.'],
-    ['sa_s_crue_soudaine', 'Crue soudaine : vague de boue brune qui déferle dans un village ennemi et emporte de petits soldats qui flottent sur des tonneaux.'],
-    ['sa_s_coup_queue', 'Coup de queue : crocodile géant qui balaie d’un coup de queue un chevalier ennemi, envoyé voler par-dessus les roseaux.'],
+    ['sa_s_crue_soudaine', 'Crue soudaine : des palétuviers géants et vivants brisent une digue de pierre, la vague de boue emporte une tour ennemie et ses petits soldats.'],
+    ['sa_s_coup_queue', 'Coup de queue : crocodile géant qui attrape un chevalier ennemi par la cape et le fracasse de gauche à droite sur le sol, en grognant « minable ».'],
     ['sa_s_retour_anciens', 'Retour des Anciens : momies d’hommes-lézards bandelées qui se relèvent de leurs sarcophages de pierre dans un temple, yeux qui s’allument en vert.'],
     ['sa_s_souvenir_ecailles', 'Souvenir des écailles : vieille chamane qui étale sur une pierre des mues d’écailles, chacune laisse apparaître l’image lumineuse d’un guerrier tombé.'],
     ['sa_grenouille_bombe', 'Grenouille-bombe : grosse grenouille rouge gonflée comme un ballon, qui tremble et rougit, sur le point d’éclater.'],
     ['sa_crapaud_explosif', 'Crapaud explosif : crapaud pustuleux qui explose en nuage de bave verte, des gouttes partent dans tous les sens.'],
-    ['sa_vieille_couveuse', 'Vieille couveuse : très vieille femelle lézard aux écailles grises couchée sur un nid immense, elle veille d’un œil, grincheuse et protectrice.'],
+    ['sa_vieille_couveuse', 'Vieille couveuse : femelle lézard aux écailles d’argent qui sort indemne d’un bûcher en flammes, trois bébés lézards à collerette accrochés à elle, au lever du jour.'],
     ['sa_lezard_encens', 'Lézard-encensoir : homme-lézard qui balance un encensoir d’où sort une épaisse fumée violette soporifique, regard ensommeillé.'],
-    ['sa_cameleon_voleur', 'Caméléon voleur : caméléon à moitié invisible qui file avec un sac de butin, seuls ses yeux et le sac sont bien visibles.'],
+    ['sa_cameleon_voleur', 'Caméléon voleur : caméléon à moitié invisible coiffé d’un casque doré à longues cornes recourbées, qui file avec un sac de butin, sourire narquois.'],
     ['sa_oeufs_sangsues', 'Œufs de sangsues : grappe d’œufs gluants et translucides accrochés à une racine, des petites sangsues remuent à l’intérieur.'],
     ['sa_patriarche_crocos', 'Patriarche des crocos : vieux crocodile énorme aux dents ébréchées allongé sur une berge, entouré de jeunes crocodiles qui l’écoutent.'],
-    ['sa_tortue_memoire', 'Tortue-mémoire : très vieille tortue dont la carapace est gravée de glyphes lumineux qui racontent des batailles, regard sage.'],
+    ['sa_tortue_memoire', 'Tortue-mémoire : très vieille tortue immense couverte de mousse et de jeunes arbres, aux yeux lents et sages, qui parle très lentement à deux petits lézards impatients.'],
     ['sa_cracheur_portee', 'Cracheur à longue portée : homme-lézard maigre qui crache un long jet de venin par-dessus un mur de pierre, en visant de loin.'],
     ['sa_serpent_hypnotique', 'Grand serpent hypnotique : serpent géant dressé, yeux en spirales colorées, deux soldats ennemis le fixent, bouche ouverte, complètement hypnotisés.'],
     ['sa_hurleur_mangroves', 'Hurleur des mangroves : homme-lézard accroupi sur une racine de palétuvier qui hurle, crête dressée, oiseaux qui s’envolent paniqués.'],

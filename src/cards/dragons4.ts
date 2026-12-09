@@ -289,8 +289,10 @@ export const RARITY_DRAGONS4: Record<string, 'rare' | 'legendaire'> = {
 };
 
 /**
- * Description de chaque illustration (planches Codex). Clins d'œil, avec modération : Le Wyrm sous la montagne et
- * Kobold sonneur de cor (Seigneur des Anneaux), Wyverne-éclair (Star Wars), Dragon d’argent (Game of Thrones).
+ * Description de chaque illustration (planches Codex). Une dizaine de clins d'œil : Le Wyrm sous la montagne, Kobold
+ * sonneur de cor, Drake de garde et Dracoliche (Seigneur des Anneaux), Wyverne-éclair et Kobold apprenti (Star Wars),
+ * Dragon d’argent et Vieille dragonne de guerre (Game of Thrones), Dragon-forgeron (Marvel), Pièce d’or ensorcelée
+ * (Pirates des Caraïbes).
  */
 export const ART_DRAGONS4: [string, string][] = [
     ['dr_s_morsure_wyrm', 'Morsure du wyrm : énorme mâchoire de dragon qui se referme sur un chevalier ennemi déjà blessé, gros plan, crocs luisants.'],
@@ -307,13 +309,13 @@ export const ART_DRAGONS4: [string, string][] = [
     ['dr_s_ossements_antre', 'Ossements de l’antre : un kobold pousse une brouette pleine d’ossements de dragons dans une grotte, des lueurs dansent sur les crânes.'],
     ['dr_s_soin_couveuse', 'Soin de la couveuse : une dragonne lèche tendrement la plaie d’un dragonnet blessé, qui fait la grimace.'],
     ['dr_s_oeil_dragon', 'Œil du dragon : un œil de dragon doré immense s’ouvre dans l’obscurité d’une caverne, un rayon brûlant en sort vers un intrus.'],
-    ['dr_s_piece_ensorcelee', 'Pièce d’or ensorcelée : une pièce d’or qui flotte en tournant au-dessus de la paume d’un kobold émerveillé, gravée d’un dragon qui bouge.'],
+    ['dr_s_piece_ensorcelee', 'Pièce d’or ensorcelée : un kobold tient une pièce d’or gravée d’une tête de mort, sous le rayon de lune sa main devient squelette, il regarde, horrifié.'],
     ['dr_wyverne_scorpion', 'Wyverne-scorpion : wyverne au dard de scorpion recourbé au bout de la queue, perchée sur un rocher, dard levé et brillant de venin.'],
     ['dr_kobold_berceur', 'Kobold berceur : petit kobold en bonnet de nuit qui joue de la flûte, assis sur une pile de pièces, yeux mi-clos.'],
     ['dr_kobold_racketteur', 'Kobold racketteur : kobold baraqué à gros gourdin qui tend la main paume ouverte vers un voyageur ennemi apeuré.'],
     ['dr_oeuf_double_jaune', 'Œuf à double jaune : gros œuf fêlé où deux petites têtes de dragonnets dépassent et se disputent la sortie.'],
     ['dr_kobold_collets', 'Kobold poseur de collets : kobold accroupi qui tend un collet de corde entre deux rochers, langue tirée de concentration.'],
-    ['dr_vieille_dragonne', 'Vieille dragonne de guerre : dragonne grise couverte de cicatrices et de vieilles flèches plantées, elle rugit devant une armée de jeunes dragons.'],
+    ['dr_vieille_dragonne', 'Vieille dragonne de guerre : immense dragonne noire aux ailes rouges, couverte de cicatrices, qui survole une cité en flammes, une petite silhouette aux cheveux d’argent sur son dos.'],
     ['dr_kobold_fossoyeur', 'Kobold fossoyeur : kobold avec une pelle trop grande, qui creuse sous la pluie, une lanterne posée à côté de lui.'],
     ['dr_wyrm_miasmes', 'Wyrm des miasmes : wyrm gris-vert enroulé dans un marais pourri, sa respiration fait monter des volutes de brume toxique.'],
     ['dr_mere_kobold', 'Mère kobold : kobold ronde en tablier qui porte deux bébés kobolds sous les bras, l’air épuisé et décidé.'],
@@ -328,12 +330,12 @@ export const ART_DRAGONS4: [string, string][] = [
     ['dr_dragon_corail', 'Dragon de corail : dragon marin couvert de coraux colorés et de coquillages, qui sort de la mer, poissons autour de lui.'],
     ['dr_drake_garde', 'Drake de garde : drake trapu couché en travers de l’entrée d’une grotte, une patte posée devant lui, regard qui dit « on ne passe pas ».'],
     ['dr_dragonnet_farceur', 'Dragonnet farceur : dragonnet qui crache une petite flamme sur la queue d’un kobold endormi, en ricanant.'],
-    ['dr_kobold_apprenti', 'Kobold apprenti : jeune kobold qui porte une pile de livres plus haute que lui, en équilibre précaire.'],
+    ['dr_kobold_apprenti', 'Kobold apprenti : jeune kobold en équilibre sur une main, les yeux fermés, un très vieux kobold minuscule et ridé assis sur ses pieds, une canne à la main.'],
     ['dr_kobold_flanc', 'Kobold tire-au-flanc : kobold qui ronfle dans un hamac tendu entre deux stalagmites, un panneau « ne pas déranger » accroché dessus.'],
     ['dr_drake_sans_lune', 'Drake des nuits sans lune : drake noir à peine visible dans la nuit, seuls ses yeux violets et l’éclat de ses dents trahissent sa présence.'],
     ['dr_dragon_argent', 'Dragon d’argent : dragon aux écailles d’argent pâle et aux yeux bleu glacé qui crache un feu bleu sur un immense mur de glace, des silhouettes minuscules au pied du mur.'],
-    ['dr_dragon_forgeron', 'Dragon-forgeron : dragon qui chauffe une forge de son souffle, deux kobolds forgerons tapent sur une lame rougeoyante.'],
+    ['dr_dragon_forgeron', 'Dragon-forgeron : dragon qui chauffe de son souffle une forge géante, deux kobolds forgerons y martèlent une hache-marteau qui crépite d’éclairs.'],
     ['dr_dragon_songes', 'Dragon des songes : dragon nacré translucide qui flotte au-dessus d’un champ de bataille endormi, poussière d’étoiles sous ses ailes.'],
     ['dr_patriarche_couvee', 'Patriarche de la couvée : très vieux dragon barbu qui veille sur deux dragonnets jouant entre ses pattes, l’air bienveillant mais terrible.'],
-    ['dr_dracoliche', 'La Dracoliche : squelette de dragon géant aux os noircis, flammes vertes dans les orbites et la cage thoracique, il se dresse dans une crypte.'],
+    ['dr_dracoliche', 'La Dracoliche : squelette de dragon aux os noircis, flammes vertes dans les orbites, monté par un cavalier en armure noire couronné et sans visage, au-dessus d’une crypte.'],
 ];
