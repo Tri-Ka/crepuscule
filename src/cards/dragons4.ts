@@ -308,7 +308,7 @@ export const ART_DRAGONS4: [string, string][] = [
     ['dr_s_renaissance_braises', 'Renaissance dans les braises : deux dragons morts se relèvent d’un lit de braises rougeoyantes, écailles qui se reforment en flammes.'],
     ['dr_s_ossements_antre', 'Ossements de l’antre : un kobold pousse une brouette pleine d’ossements de dragons dans une grotte, des lueurs dansent sur les crânes.'],
     ['dr_s_soin_couveuse', 'Soin de la couveuse : une dragonne lèche tendrement la plaie d’un dragonnet blessé, qui fait la grimace.'],
-    ['dr_s_oeil_dragon', 'Œil du dragon : un œil de dragon doré immense s’ouvre dans l’obscurité d’une caverne, un rayon brûlant en sort vers un intrus.'],
+    ['dr_s_oeil_dragon', 'Œil du dragon : un œil de dragon doré immense s’ouvre dans l’obscurité d’une caverne, un rayon brûlant en sort vers un chevalier voleur en cotte de mailles qui serre un calice d’or.'],
     ['dr_s_piece_ensorcelee', 'Pièce d’or ensorcelée : un kobold tient une pièce d’or gravée d’une tête de mort, sous le rayon de lune sa main devient squelette, il regarde, horrifié.'],
     ['dr_wyverne_scorpion', 'Wyverne-scorpion : wyverne au dard de scorpion recourbé au bout de la queue, perchée sur un rocher, dard levé et brillant de venin.'],
     ['dr_kobold_berceur', 'Kobold berceur : petit kobold en bonnet de nuit qui joue de la flûte, assis sur une pile de pièces, yeux mi-clos.'],

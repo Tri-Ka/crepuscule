@@ -122,7 +122,7 @@ export const REF_SAURIENS: Record<string, Reference> = {
         art: 'Guerrier aux écailles : guerrier lézard en armure d’écailles noires, griffes d’argent, qui croise les bras sur la poitrine en salut.',
     },
     sa_iguane_crete_fer: {
-        art: 'Iguane à crête de fer : iguane bourru aux favoris en broussaille, trois longues griffes de métal sorties de chaque poing, cigare au bec.',
+        art: 'Iguane à crête de fer : iguane bourru aux favoris en broussaille, trois longues griffes de métal sorties de chaque poing, brin d’herbe au bec.',
     },
     sa_salamandre_royale: {
         art: 'Salamandre royale : salamandre qui s’embrase entièrement en flammes et s’envole en traînant une queue de feu, bras tendus en avant.',

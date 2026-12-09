@@ -87,7 +87,7 @@ export const REF_DRAGONS: Record<string, Reference> = {
         art: 'Kobold infiltré : kobold déguisé en garde dans une armure blanche beaucoup trop grande, le casque de travers, il salue maladroitement un officier.',
     },
     dr_kobold_dynamiteur: {
-        art: 'Kobold dynamiteur : petit kobold masqué au milieu d’une salle de trône, qui brandit une bombe ronde qui clignote, tout le monde recule.',
+        art: 'Kobold dynamiteur : petit kobold masqué au milieu d’une salle de trône, qui brandit une bombe ronde dont la mèche grésille, tout le monde recule.',
     },
     dr_maitre_dragonniers: {
         art: 'Maître des dragonniers : vieux maître dragonnier debout sur une hauteur, au-dessus d’une rivière de lave, face à son ancien élève qui hésite à sauter.',
@@ -105,7 +105,7 @@ export const REF_DRAGONS: Record<string, Reference> = {
         art: 'Pluie de météores : des kobolds regardent dans le ciel une immense sphère grise et creusée, l’un murmure que ce n’est pas une lune.',
     },
     dr_dragon_ombre: {
-        art: 'Dragon d’ombre : dragon cuirassé de noir à la respiration lourde et mécanique, cape noire sur les ailes, qui serre le poing et étrangle à distance un kobold ennemi.',
+        art: 'Dragon d’ombre : dragon cuirassé de noir à la respiration lourde et rauque, cape noire sur les ailes, qui serre le poing et étrangle à distance un kobold ennemi.',
     },
     dr_dragon_bibliophile: {
         art: 'Dragon bibliophile : dragon archiviste dans une immense bibliothèque aux étagères lumineuses, il affirme à un jeune dragon que si un antre n’est pas dans ses archives, il n’existe pas.',

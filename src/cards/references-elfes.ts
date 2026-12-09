@@ -120,7 +120,7 @@ export const REF_ELFES: Record<string, Reference> = {
         art: 'Phénix sylvestre : druidesse rousse entourée d’une immense aura de feu en forme d’oiseau, les yeux brûlants, au-dessus d’un lac.',
     },
     el_danseuse: {
-        art: 'Danseuse de lames : espionne elfe rousse en tenue noire qui se bat avec deux bâtons électrifiés, en plein saut acrobatique.',
+        art: 'Danseuse de lames : espionne elfe rousse en tenue noire qui se bat avec deux bâtons de combat crépitants de magie, en plein saut acrobatique.',
     },
 
     // ----- Star Wars -----

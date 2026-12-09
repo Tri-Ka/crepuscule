@@ -280,7 +280,7 @@ export const ART_SAURIENS4: [string, string][] = [
     ['sa_tortue_tsunami', 'Tortue-tsunami : tortue colossale qui sort de la mer en soulevant une vague géante, de petits bateaux ennemis glissent sur sa carapace.'],
     ['sa_varan_marees', 'Varan des marées : grand varan qui attrape un ennemi par le pied et le traîne vers la mer, sable qui vole.'],
     ['sa_pretresse_ombok', 'Prêtresse d’Ombok : prêtresse lézarde en coiffe de crocodile doré qui lève les bras devant un autel, une silhouette de guerrier mort se relève dans la lumière.'],
-    ['sa_savant_marais', 'Savant du marais : homme-lézard en blouse blanche tachée, lunettes rondes sur le museau, penché sur des fioles bouillonnantes, une manche vide de blouse pend à son côté.'],
+    ['sa_savant_marais', 'Savant du marais : homme-lézard en tablier de cuir taché, lunettes rondes sur le museau, penché sur des fioles bouillonnantes, une manche vide de tunique pend à son côté.'],
     ['sa_mere_tortue', 'Mère-tortue de la plage : grande tortue de mer qui protège ses œufs enterrés dans le sable, carapace en bouclier face à des mouettes qui piquent.'],
     ['sa_alligator_albinos', 'Alligator albinos : alligator entièrement blanc aux yeux rouges qui prend le soleil sur un rocher, impassible, d’autres crocodiles gardent leurs distances.'],
     ['sa_serpent_plumes', 'Serpent à plumes, Messager du soleil : immense serpent couvert de plumes vertes et dorées qui s’enroule autour d’une pyramide au lever du soleil, rayons dorés.'],

@@ -319,7 +319,7 @@ export const ART_NAINS7: [string, string][] = [
     ['na_alchimiste_vert', 'Alchimiste au feu vert : nain alchimiste aux sourcils roussis qui verse une jarre de feu vert liquide dans une galerie, flammes vertes.'],
     ['na_sonneur_cor', 'Sonneur de cor du clan : nain aux joues gonflées comme des ballons qui sonne un cor en corne de bélier.'],
     ['na_forgeron_etoiles', 'Le Forgeron des étoiles : nain gigantesque aux mains brûlées qui forge une hache dans le cœur d’une étoile mourante, au-dessus d’un anneau de métal.'],
-    ['na_automate_astro', 'Automate à dôme : petit automate nain trapu au dôme de cuivre bleu et blanc, sur trois roulettes, qui siffle et clignote.'],
+    ['na_automate_astro', 'Automate à dôme : petit automate nain trapu au dôme de cuivre bleu et blanc, sur trois roulettes, qui siffle et fait tourner sa tête.'],
     ['na_tonnelier_campagne', 'Tonnelier de campagne : nain qui pose deux tonnelets au milieu du champ de bataille et s’assoit dessus, satisfait.'],
     ['na_medecin_clan', 'Rebouteux du clan : nain barbu qui remet une épaule en place d’un coup sec, le patient pousse un cri.'],
     ['na_canonnier_rempart', 'Canonnier de rempart : nain derrière un petit canon sur un créneau, qui allume la mèche avec sa pipe.'],

@@ -113,7 +113,7 @@ export const REF_SQUELETTES: Record<string, Reference> = {
         art: 'Liche mineure : liche au masque de fer riveté et à la cape verte, sur un trône de pierre, qui contemple son royaume d’un air méprisant.',
     },
     sq_morbius: {
-        art: 'Morbius, marionnettiste des âmes : savant vampire pâle et maigre en blouse noire, qui manipule des âmes au bout de fils lumineux dans son laboratoire.',
+        art: 'Morbius, marionnettiste des âmes : savant vampire pâle et maigre en robe noire d’alchimiste, qui manipule des âmes au bout de fils lumineux dans sa tour pleine de fioles.',
     },
     sq_liche_bibliophile: {
         art: 'Liche bibliophile : liche bibliothécaire sévère, chauve et sans humour, qui garde des grimoires enchaînés et toise un lecteur en retard.',
@@ -124,7 +124,7 @@ export const REF_SQUELETTES: Record<string, Reference> = {
 
     // ----- Star Wars -----
     sq_chevalier_mort: {
-        art: 'Chevalier de la mort : squelette en armure noire, cape et casque lisse à masque, respiration mécanique, qui tend la main vers un ennemi qui suffoque.',
+        art: 'Chevalier de la mort : squelette en armure noire, cape et casque lisse à masque, souffle rauque, qui tend la main vers un ennemi qui suffoque.',
     },
     sq_esprit_ancien: {
         art: 'Esprit des anciens rois : trois vieux spectres bleutés et paisibles qui apparaissent côte à côte au bord d’un feu de camp, et sourient.',

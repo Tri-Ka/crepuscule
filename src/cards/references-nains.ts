@@ -79,13 +79,13 @@ export const REF_NAINS: Record<string, Reference> = {
         art: 'Runiste du tonnerre : nain aux cheveux dressés d’électricité, debout sur un toit, qui appelle la foudre avec une hache de guerre à bec.',
     },
     na_scaphandre_guerre: {
-        art: 'Scaphandre de guerre : nain dans une armure de métal rouge et or qui vole grâce à des réacteurs sous les bottes, une lumière ronde au milieu du plastron.',
+        art: 'Scaphandre de guerre : nain dans une armure de métal rouge et or qui vole porté par des runes de feu sous les bottes, une rune lumineuse au milieu du plastron.',
     },
     na_colosse_vapeur: {
         art: 'Colosse à vapeur : armure de fer géante pilotée par un nain, qui retient à bras-le-corps un géant vert enragé au milieu d’une ville.',
     },
     na_inventeuse: {
-        art: 'Inventeur farfelu : nain barbu à la barbiche taillée, lunettes de soudeur, qui assemble une armure dans une grotte avec trois bouts de ferraille.',
+        art: 'Inventeur farfelu : nain barbu à la barbiche taillée, lunettes de forge en cuivre, qui assemble une armure dans une grotte avec trois bouts de ferraille.',
     },
     na_grand_automate: {
         art: 'Grand automate : géant mécanique en bronze aux yeux rouges, qui se dresse devant une armée de petits automates identiques, l’air menaçant.',
@@ -108,22 +108,22 @@ export const REF_NAINS: Record<string, Reference> = {
         art: 'Gyrocoptère : gyrocoptère nain rond et cabossé en forme de soucoupe, rafistolé de partout, deux nains en panne tapent dessus pour le faire repartir.',
     },
     na_s_escadrille: {
-        art: 'Escadrille de gyros : petits gyrocoptères qui foncent en file dans une tranchée de métal, des tourelles tirent de chaque côté.',
+        art: 'Escadrille de gyros : petits gyrocoptères qui foncent en file dans une gorge de pierre étroite, des balistes tirent depuis les créneaux de chaque côté.',
     },
     na_aeronef: {
         art: 'L’Aéronef du clan : immense dirigeable nain triangulaire gris qui passe au-dessus de la tête, interminable, il cache tout le ciel.',
     },
     na_grand_canon: {
-        art: 'Le Grand Canon : forteresse ronde comme une lune, en métal gris, avec une grande coupole creuse d’où part un rayon vert.',
+        art: 'Le Grand Canon : forteresse de pierre ronde comme une lune, d’où un canon géant crache un trait de feu vert magique.',
     },
     na_taupe: {
-        art: 'Taupe mécanique : énorme machine à chenilles rouillée qui traverse le désert, de petits ferrailleurs encapuchonnés aux yeux brillants en sortent.',
+        art: 'Taupe mécanique : énorme chariot-forteresse de bois et de fer à grosses roues qui traverse le désert, de petits ferrailleurs encapuchonnés aux yeux brillants en sortent.',
     },
     na_pilote_essai: {
-        art: 'Pilote d’essai : jeune nain casqué assis dans un baquet tiré par deux énormes moteurs, qui file dans un canyon en frôlant les rochers.',
+        art: 'Pilote d’essai : jeune nain casqué debout dans un char léger tiré par deux béliers lancés au galop, qui file dans un canyon en frôlant les rochers.',
     },
     na_dynamiteur: {
-        art: 'Dynamiteur : nain masqué qui brandit une petite boule de métal qui clignote, tous les clients d’une taverne de crapules lèvent les mains.',
+        art: 'Dynamiteur : nain masqué qui brandit une petite bombe ronde dont la mèche grésille, tous les clients d’une taverne de crapules lèvent les mains.',
     },
     na_forteresse: {
         art: 'La Forteresse ambulante : golem-forteresse de pierre sur quatre pattes immenses qui avance dans la neige, des nains l’entourent d’un câble.',

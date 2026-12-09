@@ -303,7 +303,7 @@ export const ART_SQUELETTES7: [string, string][] = [
     ['sq_necromancien_ruines', 'Nécromancien des ruines : vieux nécromancien ridé en robe noire, qui revient d’on ne sait où en ricanant, des éclairs violets dans les mains.'],
     ['sq_faucheuse_apprentie', 'Faucheuse apprentie : petite faucheuse en robe trop grande qui manie maladroitement une faux, en coupant une mèche de cheveux d’un ennemi.'],
     ['sq_ossuaire_roulant', 'Ossuaire roulant : charrette pleine d’os tirée par un cheval squelette, des petits squelettes en sautent en route.'],
-    ['sq_momie_solaire', 'Momie solaire : momie qui se dore au soleil dans le désert sur une chaise longue, lunettes de soleil sur les bandelettes.'],
+    ['sq_momie_solaire', 'Momie solaire : momie qui se dore au soleil dans le désert, allongée sur son sarcophage, un esclave squelette l’évente avec une feuille de palmier.'],
     ['sq_momie_pharaon', 'Momie du pharaon : momie royale en masque d’or et collier de lapis-lazuli qui sort majestueusement de son sarcophage.'],
     ['sq_squelette_hallebardier', 'Squelette hallebardier : squelette en casque rouillé qui pointe une longue hallebarde, l’air très concentré malgré ses orbites vides.'],
     ['sq_chevalier_tombes', 'Chevalier des tertres : spectre en armure antique couronné d’or pâle, qui chante d’une voix glaciale au fond d’un tertre, une épée sur la gorge d’un voyageur.'],
