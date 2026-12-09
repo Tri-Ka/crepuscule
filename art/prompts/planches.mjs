@@ -38,6 +38,12 @@ export function similarArt(id, exclude) {
 
 
 /** Bloc de style commun à toutes les cartes du jeu (copie exacte de cartes-pioche2.mjs). */
+/**
+ * Univers du jeu, posé en tête de chaque prompt d'illustration : époque, technologie, tenues. Évite les anachronismes
+ * (chapeau mou, sac à dos, moteur…) que le générateur ajoute dès qu'un personnage secondaire est décrit vaguement.
+ */
+export const UNIVERS = `Univers (impératif) : « Crépuscule » est un monde d'heroic fantasy médiévale, entre le Moyen Âge et les contes. Technologie : épées, haches, arcs, arbalètes, catapultes, magie, runes et potions ; les Nains seuls ont des machines de cuivre, de bois et de vapeur, et les Pirates des pistolets et canons à poudre d'époque. Tenues : armures, cottes de mailles, tuniques, capes à capuche, chaperons, robes, tricornes pour les pirates ; tout voyageur, marchand, paysan ou passant porte une cape ou un chaperon, une tunique et une besace de toile ou de cuir. Interdit : tout objet ou vêtement moderne (chapeau mou ou de randonneur, sac à dos, lunettes de soleil, casquette, costume-cravate, tee-shirt, montre, électricité, ampoule, moteur, laser, écran, robot, voiture, arme à feu moderne). Une référence à une œuvre moderne se transpose toujours en équivalent médiéval-fantastique.`;
+
 export const STYLE = `Style commun à toutes les cases (original, à ne pas copier d'un jeu existant) : cartoon comique et attachant de jeu mobile casual. Personnages trapus aux proportions exagérées (grosse tête, petit corps), formes rondes et simples, contours sombres épais et propres, aplats de couleurs vives avec un ombrage doux, expressions très marquées et un peu ridicules, petit gag visuel par case. Rendu net, lisible en très petit format. Fond simple uni ou dégradé léger aux couleurs du crépuscule (violet et ambre), sujet centré en buste ou en pied. Humains : petits soldats médiévaux bonhommes, couleurs bleu nuit, acier et or. Orcs : peau gris-vert, petites défenses, plus balourds que méchants, cuir brun et os. Squelettes : os blanc cassé, robes et lueurs violettes, rouille, plutôt rigolos que terrifiants. Elfes : élancés, longues oreilles, tons vert forêt, argent et or, ambiance de sous-bois et de lune. Nains : très trapus, barbes énormes souvent tressées, casques ronds et armures rivetées, tons acier, cuivre, or et rouge brique, ambiance de forge et de mine. Fées : petites fées et lutins rondouillards aux ailes translucides, tons rose, lilas, turquoise et or pâle, poussière scintillante, champignons et fleurs géantes, clairière au clair de lune, espiègles. Sauriens : hommes-lézards trapus à grosse tête, écailles vert vif, turquoise et jaune, crêtes colorées, parures de plumes et d'os, marais ensoleillé avec nénuphars et roseaux, langues qui dépassent et yeux globuleux. Pirates : pirates bonhommes à grosse tête, tricornes, bandeaux, jambes de bois, barbes tressées, rayures bleu et blanc, rouge vif, bois et or des trésors, ponts de navire et voiles. Dragons : dragons cartoon trapus et ronds à grosse tête, écailles rouge rubis, or, bronze ou vert émeraude, petites ailes, fumée aux naseaux ; kobolds minuscules à museau de lézard et casque trop grand ; montagnes volcaniques et grottes à trésors. Pour une carte de sort, illustrer l'effet en action avec un petit personnage de la faction.`;
 
 /** Deux illustrations existantes par faction, que le générateur ouvre pour imiter le rendu (copie de cartes-pioche2.mjs). */
@@ -85,6 +91,8 @@ export function cardsPrompt(tag, cols, rows, cards) {
     return `Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/${tag}.png (${shape}). Ne crée ni ne modifie aucun autre fichier.
 
 Mise en page (impératif) : grille stricte de ${cols} colonnes × ${rows} rangées, ${cols * rows} cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque illustration reste entièrement dans sa case, rien ne déborde sur les bandes. Aucun texte, aucun numéro, aucun cadre de carte, aucun logo.
+
+${UNIVERS}
 
 ${STYLE}
 Références de style (ouvre ces images et garde EXACTEMENT le même rendu) : ${refs}.${nearText}

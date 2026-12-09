@@ -67,7 +67,7 @@ export const FEES7: Card[] = [
     s('piqure_chardon', 'Piqûre de chardon', 3, 'enemy', [{ t: 'killTargetIfHpLE', n: 3 }]),
     s('epine_lancee', 'Épine lancée', 2, 'none', [{ t: 'hitEnemy', n: 2 }]),
     s('nuage_sureau', 'Nuage de sureau', 4, 'none', [{ t: 'poisonAllEnemies' }]),
-    s('portail_etincelles', 'Portail d’étincelles', 4, 'none', [{ t: 'summonFromDeck', n: 2 }]),
+    s('portail_etincelles', 'Portail d’étincelles', 5, 'none', [{ t: 'summonFromDeck', n: 2 }]),
     s('lumineux', 'Lumineux nous sommes', 3, 'none', [{ t: 'reviveFromGrave', n: 1 }]),
     s('larme_sirene', 'Larme de sirène', 1, 'none', [{ t: 'returnFromGrave', n: 1 }]),
     s('coupe_nectar', 'Coupe de nectar', 3, 'none', [{ t: 'healHeart', n: 3 }, { t: 'draw', n: 1 }]),
@@ -152,7 +152,7 @@ export const FEES7: Card[] = [
         weapon: 'mains',
         figures: [{ kind: 'homme' }],
     }),
-    c('fee_echo', 'Fée de l’écho', 3, 2, 4, {
+    c('fee_echo', 'Fée de l’écho', 3, 2, 2, {
         tags: ['fee'],
         onPlay: [{ t: 'discardEnemy', n: 1 }],
         weapon: 'mains',
@@ -237,7 +237,7 @@ export const FEES7: Card[] = [
         weapon: 'contondant',
         figures: [{ kind: 'animal' }],
     }),
-    c('ourse_fees', 'Grande ourse des fées', 6, 5, 7, {
+    c('ourse_fees', 'Grande ourse des fées', 6, 5, 6, {
         tags: ['fee'],
         kw: ['rempart'],
         weapon: 'griffes',

@@ -4131,13 +4131,13 @@
       "atk": 3,
       "pv": 5
     },
-    "ecart": -1.6384125179681868,
+    "ecart": 0,
     "apres": {
       "cout": 4,
       "atk": 3,
-      "pv": 5
+      "pv": 4
     },
-    "raison": "coût −"
+    "raison": "coût −, Fées à 60 % : nerf"
   },
   {
     "id": "fe_fee_cauchemar",
@@ -4329,13 +4329,13 @@
       "atk": 5,
       "pv": 5
     },
-    "ecart": 0.7384646437498227,
+    "ecart": 0,
     "apres": {
       "cout": 7,
-      "atk": 5,
-      "pv": 6
+      "atk": 4,
+      "pv": 5
     },
-    "raison": "palier 7"
+    "raison": "palier 7, Fées à 60 % : nerf"
   },
   {
     "id": "sa_iguanon",
@@ -11194,5 +11194,239 @@
       "pv": 6
     },
     "raison": "stats +"
+  },
+  {
+    "id": "fe_reine_clairiere",
+    "nom": "La Reine de la Clairière",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 7,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_fee_fleurs",
+    "nom": "Fée des fleurs",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_mab",
+    "nom": "Mab, reine des songes",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_selena",
+    "nom": "Séléna, la fée des marées de lune",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_luciole_guide",
+    "nom": "Luciole guide",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_reine_abeilles",
+    "nom": "La Reine des abeilles",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_fee_allumeuse",
+    "nom": "Fée allumeuse",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_coccinelle",
+    "nom": "Coccinelle porte-bonheur",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_ver_luisant",
+    "nom": "Ver luisant",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_sylphe_orages",
+    "nom": "Sylphe des orages",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_fee_aurore",
+    "nom": "Fée de l’aurore",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_vieux_bolet",
+    "nom": "Le Vieux Bolet, doyen des champignons",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 7
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 6
+    },
+    "raison": "Fées à 60 % : nerf"
+  },
+  {
+    "id": "fe_oberon",
+    "nom": "Obéron, roi des fées",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": 0,
+    "apres": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "Fées à 60 % : nerf"
   }
 ]

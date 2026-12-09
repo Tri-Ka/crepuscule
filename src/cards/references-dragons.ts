@@ -99,7 +99,7 @@ export const REF_DRAGONS: Record<string, Reference> = {
         art: 'Drake de cuivre : drake doré et anxieux qui lève les pattes au ciel en se lamentant, un petit kobold rond et bleu qui siffle et bipe à côté de lui.',
     },
     dr_cheffe_escadrille: {
-        art: 'Cheffe d’escadrille : cheffe dragonnière en combinaison orange, à la tête d’une escadrille de wyvernes aux ailes déployées en X, qui foncent dans une tranchée.',
+        art: 'Cheffe d’escadrille : cheffe dragonnière en armure de cuir orange, à la tête d’une escadrille de wyvernes aux ailes déployées en X, qui foncent dans une tranchée.',
     },
     dr_s_pluie_meteores: {
         art: 'Pluie de météores : des kobolds regardent dans le ciel une immense sphère grise et creusée, l’un murmure que ce n’est pas une lune.',
