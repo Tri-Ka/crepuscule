@@ -152,7 +152,7 @@ export const REF_NAINS: Record<string, Reference> = {
         art: 'Père Pinte, l’aubergiste : aubergiste nain dans une taverne de port bondée de pirates, en pleine bagarre générale, qui continue de servir.',
     },
     na_orpailleuse: {
-        art: 'Orpailleur : nain qui ramasse une pièce d’or aztèque au bord d’un ruisseau, au clair de lune sa main devient squelette.',
+        art: 'Orpailleur : nain coiffé d’un simple casque de fer à nasal (aucune lampe frontale, aucune lunette), une lanterne à bougie posée sur un rocher, qui ramasse une pièce d’or aztèque au bord d’un ruisseau, au clair de lune sa main devient squelette.',
     },
     na_s_futaille: {
         art: 'Futaille de réserve : nain qui sort une vieille futaille d’un trou caché sous le plancher d’une île déserte, avec un sourire immense.',
