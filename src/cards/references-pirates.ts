@@ -102,7 +102,7 @@ export const REF_PIRATES: Record<string, Reference> = {
         art: 'Le Faucon de contrebande : navire rond et rapiécé de partout, coque bricolée, voiles de toile rapiécées gonflées par le vent, sans aucune cheminée, qui file plus vite que tous les autres dans un champ de récifs.',
     },
     pi_taverne_flottante: {
-        art: 'Taverne flottante : taverne de bois à plusieurs étages bâtie sur un ponton qui flotte sur la mer, lanternes et chopes de bière qui volent ; clients étranges qui trinquent (homme-poisson bleu, crabe géant hilare, pirate barbu qui joue du luth) et un petit orchestre bizarre de sauriens dans le coin ; chaque personnage a exactement deux bras.',
+        art: 'Taverne flottante : taverne de bois à plusieurs étages bâtie sur un ponton qui fend la mer, sabords ouverts et canons sortis ; sur le ponton, une bagarre générale féroce contre des marins ennemis en uniforme : l’homme-poisson bleu cogne avec une chope, le crabe géant serre un ennemi dans ses pinces, le pirate barbu fracasse son luth sur un casque ; tabourets et chopes qui volent ; dans un coin, un petit orchestre de sauriens continue de jouer imperturbable ; visages combatifs et rageurs ; chaque personnage a exactement deux bras ; aucune bouée.',
     },
     pi_tenancier: {
         art: 'Tenancier de Tortuga : tenancier énorme et visqueux affalé sur des coussins, qui fume un narguilé, entouré de ses gardes, regard gourmand.',
