@@ -6,6 +6,7 @@ import { RARITY_NAME } from '../../cards/rarity.ts';
 import { FACTION } from '../../factions.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
 import type { Faction, Rarity } from '../../types.ts';
+import { autocomplete, type Suggestion } from './autocomplete.ts';
 
 // ---------- HTML ----------
 
@@ -155,8 +156,8 @@ export interface Field {
     placeholder?: string;
     options?: { value: string; label: string }[];
     help?: string;
-    /** Liste de suggestions (identifiant d'un <datalist> déjà présent dans la page). */
-    list?: string;
+    /** Suggestions proposées dans une liste déroulante sous le champ (voir autocomplete.ts). */
+    suggest?: () => Suggestion[] | Promise<Suggestion[]>;
 }
 
 export interface ModalOptions {
@@ -185,6 +186,12 @@ export function modal(options: ModalOptions): void {
             </footer>
         </form>`;
     document.body.append(overlay);
+
+    for (const field of options.fields ?? []) {
+        if (field.suggest) {
+            autocomplete($<HTMLInputElement>(`#f-${field.name}`, overlay), field.suggest);
+        }
+    }
 
     const form = $<HTMLFormElement>('form', overlay);
     const close = () => {
@@ -244,8 +251,7 @@ function fieldHtml(field: Field): string {
             .join('');
         input = `<select ${common}>${options}</select>`;
     } else {
-        const list = field.list ? ` list="${esc(field.list)}"` : '';
-        input = `<input type="${field.type ?? 'text'}" ${common} value="${esc(field.value ?? '')}"${list} autocomplete="off">`;
+        input = `<input type="${field.type ?? 'text'}" ${common} value="${esc(field.value ?? '')}" autocomplete="off">`;
     }
 
     return `<label class="champ"><span>${esc(field.label)}</span>${input}${field.help ? `<small>${esc(field.help)}</small>` : ''}</label>`;

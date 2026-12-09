@@ -83,20 +83,9 @@ function showError(error: ApiError): void {
     view().innerHTML = `<p class="alerte">${esc(error.message)}</p>`;
 }
 
-/** Liste de toutes les cartes jouables, proposée dans les champs « carte ». */
-function mountCardList(): void {
-    const list = document.createElement('datalist');
-    list.id = 'toutes-cartes';
-    list.innerHTML = ALL_CARDS.filter((c) => c.collectible)
-        .map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`)
-        .join('');
-    document.body.append(list);
-}
-
 /** Démarrage : coquille, cartes modifiées, première page. */
 async function start(): Promise<void> {
     mountShell(await currentPseudo());
-    mountCardList();
 
     try {
         await Promise.all([loadOverrides(), loadLabels()]);

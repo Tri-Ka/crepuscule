@@ -75,10 +75,14 @@ export const TUTO: {
     },
     {
         text: L(
-            'À toi : pose l’Archer novice en 2e ligne, derrière un Garde. En arrivant, il tire sur la créature ennemie de ton choix.',
-            `Your move: place the ${CARD_BY_ID.h_archer_novice.name} in the back row, behind a Guard. When it arrives, it shoots the enemy creature of your choice.`,
+            'À toi : pose l’Archer novice en 2e ligne, derrière un Garde. En arrivant, il tire sur la créature ennemie de ton choix. (Lueur bonus pour ce tutoriel.)',
+            `Your move: place the ${CARD_BY_ID.h_archer_novice.name} in the back row, behind a Guard. When it arrives, it shoots the enemy creature of your choice. (Bonus Glimmer for this tutorial.)`,
         ),
         at: 'main:h_archer_novice',
+        // l'Archer coûte plus que la Lueur du 1er tour : on complète juste ce qu'il faut pour le poser
+        enter: (g, me) => {
+            g.players[me].mana = Math.max(g.players[me].mana, costOf(g, 'h_archer_novice'));
+        },
         zones: ['main:h_archer_novice', 'videsMoi1'],
         allow: (a, g, me) =>
             a.type === 'play' &&

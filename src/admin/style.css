@@ -1991,3 +1991,73 @@ b.neuf {
     background: var(--panneau);
     color: var(--or);
 }
+
+/* ---------- champ à suggestions (autocomplete.ts) ---------- */
+
+.combo {
+    position: relative;
+}
+
+.combo > input {
+    width: 100%;
+}
+
+.combo-liste {
+    position: fixed;
+    z-index: 60;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border: 1px solid var(--ligne-forte);
+    border-radius: 10px;
+    background: var(--panneau-2);
+    box-shadow: var(--ombre), 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.combo-liste li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.combo-liste li img {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.combo-liste li span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.combo-liste li small {
+    color: var(--doux);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.combo-liste li:hover,
+.combo-liste li.actif {
+    background: var(--panneau);
+    color: var(--or);
+}
+
+.combo-liste li.vide {
+    color: var(--doux);
+    cursor: default;
+}
+
+.combo-liste li.vide:hover {
+    background: none;
+    color: var(--doux);
+}

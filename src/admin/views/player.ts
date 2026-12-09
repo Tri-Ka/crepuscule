@@ -1,9 +1,11 @@
 // Fiche d'un joueur : identité, chiffres clés, activité récente, actions (rôle, suspension, sessions,
 // mot de passe, gemmes, cartes, suppression) et onglets (connexions, parties, boutique, collection, admin).
 
-import { CARD_BY_ID } from '../../cards/index.ts';
+import { ALL_CARDS, CARD_BY_ID } from '../../cards/index.ts';
 import { rarityOf } from '../../cards/rarity.ts';
 import { api, type Json } from '../core/api.ts';
+import type { Suggestion } from '../core/autocomplete.ts';
+import { artUrl } from '../core/card-data.ts';
 import { barChart } from '../core/charts.ts';
 import {
     $,
@@ -342,16 +344,12 @@ function reactivate(pseudo: string): void {
  * @param card  carte proposée d'office (depuis la fiche d'une carte)
  */
 export function giveCards(pseudo: string, card = ''): void {
-    if (!pseudo) {
-        void fillPlayerList();
-    }
-
     modal({
         title: 'Donner des cartes',
         intro: 'Un nombre négatif retire des exemplaires. Ses sessions seront fermées pour qu’il recharge sa sauvegarde.',
         fields: [
-            ...(pseudo ? [] : [{ name: 'pseudo', label: 'Joueur', placeholder: 'Pseudo', list: 'tous-joueurs' }]),
-            { name: 'card', label: 'Carte (identifiant)', value: card, list: 'toutes-cartes', placeholder: 'ex. h_chevalier' },
+            ...(pseudo ? [] : [{ name: 'pseudo', label: 'Joueur', placeholder: 'Pseudo…', suggest: playerSuggestions }]),
+            { name: 'card', label: 'Carte', value: card, placeholder: 'Nom ou identifiant…', suggest: cardSuggestions },
             { name: 'count', label: 'Exemplaires', type: 'number', value: '1' },
         ],
         confirm: 'Donner',
@@ -366,16 +364,19 @@ export function giveCards(pseudo: string, card = ''): void {
     });
 }
 
-/** Pseudos des joueurs proposés dans le champ « Joueur » (liste créée au premier usage, rafraîchie à chaque ouverture). */
-async function fillPlayerList(): Promise<void> {
-    let list = document.getElementById('tous-joueurs');
-
-    if (!list) {
-        list = document.createElement('datalist');
-        list.id = 'tous-joueurs';
-        document.body.append(list);
-    }
-
+/** Pseudos des joueurs, proposés dans le champ « Joueur ». */
+async function playerSuggestions(): Promise<Suggestion[]> {
     const users = (await api('users')).users as Json[];
-    list.innerHTML = users.map((u) => `<option value="${esc(u.pseudo)}"></option>`).join('');
+
+    return users.map((u) => ({ value: String(u.pseudo), hint: u.role === 'admin' ? 'admin' : undefined }));
+}
+
+/** Cartes jouables, proposées dans le champ « Carte » (nom, identifiant, peuple, illustration). */
+function cardSuggestions(): Suggestion[] {
+    return ALL_CARDS.filter((c) => c.collectible).map((c) => ({
+        value: c.id,
+        label: c.name,
+        hint: `${c.id} · ${factionName(c.faction)} · coût ${c.cost}`,
+        image: artUrl(c.id),
+    }));
 }
