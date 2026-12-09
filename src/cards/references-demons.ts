@@ -30,7 +30,7 @@ export const REF_DEMONS: Record<string, Reference> = {
         art: 'Éruption : volcan qui explose, une tour noire s’effondre au loin, un œil de feu s’éteint dans un dernier cri.',
     },
     de_portier: {
-        art: 'Portier des enfers : héraut démon en armure noire dont le casque ne laisse voir qu’une immense bouche aux dents pourries, qui ricane devant la porte.',
+        art: 'Portier des enfers : héraut démon en armure noire dont le casque ne laisse voir qu’une immense bouche aux dents pourries, qui ricane devant la porte ; s’il tient une bannière, elle est noire et rouge, frappée d’une tête cornue (jamais de fleur de lys, emblème des Humains ennemis).',
     },
     de_sorcier_abysses: {
         art: 'Sorcier des abysses : sorcier démon à longue barbe blanche et robe blanche au sommet d’une tour noire, penché sur une pierre ronde où brille un œil de feu.',
