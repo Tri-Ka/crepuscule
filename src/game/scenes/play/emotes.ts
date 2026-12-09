@@ -353,8 +353,8 @@ export const emotesMethods = {
             salut: ['salut'],
             bravo: ['merci'],
             merci: ['salut', 'bravo'],
-            oups: ['wow', 'bravo'],
-            wow: ['bravo', 'wow'],
+            oups: ['rire', 'bravo'],
+            rire: ['grr', 'rire'], // on se moque de lui : il râle ou se moque en retour
             grr: ['grr', 'oups', 'hein'],
             attends: ['oups', 'grr'], // on le presse : il s'excuse ou râle
             hein: ['hein', 'oups'],

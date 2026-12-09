@@ -22,7 +22,7 @@ export const MULLIGAN_MS = 90_000;
 export const PREPARING_MS = 45_000;
 
 /** Émotes autorisées, et délai minimal entre deux émotes d'un même joueur (ms). */
-export const EMOTES = ['salut', 'bravo', 'merci', 'oups', 'wow', 'grr', 'attends', 'hein'];
+export const EMOTES = ['salut', 'bravo', 'merci', 'oups', 'rire', 'grr', 'attends', 'hein'];
 export const EMOTE_INTERVAL_MS = 2500;
 
 /**

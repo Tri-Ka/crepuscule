@@ -674,7 +674,7 @@ export class Preload extends Phaser.Scene {
         for (const k of ICONS) this.load.image(`i_${k}`, `i_${k}.webp`);
         // émotes des parties en ligne : 8 par faction
         const EMOTES = FACTIONS.map((f) => f.id).flatMap((f) =>
-            ['salut', 'bravo', 'merci', 'oups', 'wow', 'grr', 'attends', 'hein'].map((e) => `emote_${f}_${e}`),
+            ['salut', 'bravo', 'merci', 'oups', 'rire', 'grr', 'attends', 'hein'].map((e) => `emote_${f}_${e}`),
         );
         // téléphone (portrait) : pas les décors paysage (« _l »), jamais affichés — autant de mémoire graphique gagnée
         const all = [...UI, ...UI2, ...FX, ...DECOR, ...EVENT_IDS, ...EMOTES];
