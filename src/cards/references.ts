@@ -8,6 +8,7 @@ import { REF_DRAGONS } from './references-dragons.ts';
 import { REF_HUMAINS } from './references-humains.ts';
 import { REF_ORCS } from './references-orcs.ts';
 import { REF_SQUELETTES } from './references-squelettes.ts';
+import { REF_ELFES } from './references-elfes.ts';
 
 /** Une carte rhabillée pour porter une référence. */
 export interface Reference {
@@ -27,6 +28,7 @@ export const REFERENCES: Record<string, Reference> = {
     ...REF_HUMAINS,
     ...REF_ORCS,
     ...REF_SQUELETTES,
+    ...REF_ELFES,
 };
 
 /**
