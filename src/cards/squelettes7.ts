@@ -286,7 +286,7 @@ export const ART_SQUELETTES7: [string, string][] = [
     ['sq_s_oubli', 'Oubli : spectre qui souffle sur un parchemin ennemi, l’encre s’efface et s’envole en fumée.'],
     ['sq_s_bandelettes', 'Bandelettes fraîches : momie qui refait soigneusement ses bandelettes de lin jauni devant un miroir de bronze poli, en sifflotant ; à ses pieds, un panier d’osier plein de longues bandes de lin pliées (aucun rouleau de papier).'],
     ['sq_s_exhumation', 'Exhumation : deux squelettes tirent un cercueil hors d’une tombe à la lumière d’une lanterne, le couvercle commence à bouger.'],
-    ['sq_s_claquement_doigts', 'Claquement de doigts : liche couronnée au gantelet d’or serti de gemmes, qui claque des doigts ; en face, un ennemi s’effrite en poussière.'],
+    ['sq_s_claquement_doigts', 'Claquement de doigts : liche couronnée qui lève sa main GAUCHE, gainée d’un gantelet d’or serti de gemmes (un gantelet de main gauche, pouce du bon côté, dos de la main vers le spectateur), et claque du pouce et du majeur ; sa main droite osseuse est nue ; en face, un ennemi s’effrite en poussière.'],
     ['sq_fantome_berceur', 'Fantôme berceur : petit fantôme en bonnet de nuit qui chante une berceuse, une bougie à la main, un soldat ennemi bâille.'],
     ['sq_voleur_ames', 'Voleur d’âmes : spectre maigre qui aspire une petite lumière bleue de la poitrine d’un ennemi endormi.'],
     ['sq_capitaine_morts', 'Capitaine des morts : vieux capitaine squelette en robe de bure qui disparaît dans une lueur bleutée ; son fantôme serein veille sur ses soldats.'],

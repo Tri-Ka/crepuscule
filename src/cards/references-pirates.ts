@@ -138,7 +138,7 @@ export const REF_PIRATES: Record<string, Reference> = {
     pi_cogneur_pont: {
         fr: 'Cogneur au marteau-tonnerre',
         en: 'Thunder-Hammer Brawler',
-        art: 'Cogneur au marteau-tonnerre : grand pirate blond qui lève un marteau court crépitant d’éclairs, derrière lui trois matelots n’arrivent pas à soulever le même marteau.',
+        art: 'Cogneur au marteau-tonnerre : UN SEUL marteau dans l’image. Sur le pont, trois matelots en sueur s’arc-boutent ensemble sur le manche d’un marteau court posé au sol, sans réussir à le décoller d’un pouce ; à côté, un grand pirate blond et barbu, sûr de lui, tend la main ouverte et le marteau, crépitant d’éclairs, commence à s’envoler vers sa paume.',
     },
     pi_canonnier_borgne: {
         art: 'Canonnier borgne : canonnier chauve au bandeau sur l’œil, long manteau de cuir noir, bras croisés devant ses canons, regard grave.',
