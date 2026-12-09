@@ -43,7 +43,7 @@ export const REF_PIRATES: Record<string, Reference> = {
         art: 'Capitaine de légende : capitaine aux dreadlocks et au regard charbonneux qui arrive au port debout en haut du mât de sa barque en train de couler, dignement.',
     },
     pi_sirene_mortelle: {
-        art: 'Sirène des abysses : sirène pâle et magnifique qui sourit sous l’eau, puis révèle des crocs acérés, un marin ennemi se débat.',
+        art: 'Sirène des abysses : sirène pâle aux longs cheveux noirs et à la queue gris argenté, qui ouvre grand la bouche sur des crocs acérés bien visibles, sous l’eau sombre, un marin ennemi se débat.',
     },
     pi_galion_maudit: {
         art: 'Le Galion maudit : galion couvert de coquillages et d’algues qui jaillit des profondeurs à la verticale, l’eau ruisselle de ses canons.',
@@ -99,7 +99,7 @@ export const REF_PIRATES: Record<string, Reference> = {
     pi_galion_contrebande: {
         fr: 'Le Faucon de contrebande',
         en: 'The Smuggler’s Falcon',
-        art: 'Le Faucon de contrebande : navire rond et rapiécé de partout, coque bricolée et fumante, qui file plus vite que tous les autres dans un champ de récifs.',
+        art: 'Le Faucon de contrebande : navire rond et rapiécé de partout, coque bricolée, voiles de toile rapiécées gonflées par le vent, sans aucune cheminée, qui file plus vite que tous les autres dans un champ de récifs.',
     },
     pi_taverne_flottante: {
         art: 'Taverne flottante : taverne enfumée pleine de clients étranges (homme-poisson, crabe géant, pirate à quatre bras), un petit orchestre bizarre joue dans le coin.',
@@ -111,7 +111,7 @@ export const REF_PIRATES: Record<string, Reference> = {
         art: 'Pirate manchot : pirate qui serre et desserre une main mécanique en laiton à la place de la sienne, en la regardant pensivement.',
     },
     pi_forban_masque: {
-        art: 'Forban masqué : forban dans un scaphandre de plongée noir et luisant, longue cape, il respire bruyamment, un poing levé.',
+        art: 'Forban masqué : forban dans une armure de fer noir et luisant, heaume fermé à grille, longue cape, il respire bruyamment, un poing levé.',
     },
     pi_flibustier_double_sabre: {
         art: 'Flibustier au double sabre : flibustier au visage tatoué de rouge et de noir qui fait tournoyer un bâton armé d’une lame à chaque bout.',
@@ -169,7 +169,7 @@ export const REF_PIRATES: Record<string, Reference> = {
         art: 'Roi du trône de sabres : roi des flibustiers assis sur un trône hérissé de centaines de sabres fondus, l’air las et méfiant.',
     },
     pi_maitre_artificier: {
-        art: 'Maître artificier : artificier aux yeux brillants qui caresse une jarre d’où suinte un feu vert, des dizaines de jarres semblables empilées derrière lui.',
+        art: 'Maître artificier : artificier aux yeux brillants, tricorne nu sans lunettes, qui caresse une jarre d’où suinte un feu vert, des dizaines de jarres semblables empilées derrière lui.',
     },
     pi_barbe_tressee: {
         art: 'Pirate à barbe tressée : guerrier pirate à la peau cuivrée, une très longue tresse ornée de clochettes, torse peint, il chevauche une tortue de mer.',

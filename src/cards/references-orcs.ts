@@ -122,7 +122,7 @@ export const REF_ORCS: Record<string, Reference> = {
         art: 'Troll de la fosse : énorme troll dans une fosse sous une trappe, qui tend la main vers un prisonnier qui vient d’y tomber, son gardien pleure à côté.',
     },
     o_chef_razzia: {
-        art: 'Chef de razzia : orc enveloppé de bandelettes et de chiffons, masque de cuir aux yeux de verre, qui lève un bâton crochu en hurlant au sommet d’un rocher du désert.',
+        art: 'Chef de razzia : orc enveloppé de bandelettes et de chiffons, visage caché par des chiffons noués, les yeux nus et sans lunettes, qui lève un bâton crochu en hurlant au sommet d’un rocher du désert.',
     },
     o_parieur: {
         art: 'Gobelin parieur : gobelin élégant à la cape doublée de bleu et à la moustache fine, qui mise son propre navire sur une partie de cartes.',
@@ -131,7 +131,7 @@ export const REF_ORCS: Record<string, Reference> = {
         art: 'Gobelin saboteur : petits gobelins poilus dans une forêt de géants qui lâchent des troncs d’arbres sur les jambes d’une machine de guerre ennemie.',
     },
     o_s_quitte_double: {
-        art: 'Quitte ou double : gobelin aux commandes d’une barque volante enchantée qui fonce entre des rochers flottants en criant qu’il ne veut pas connaître ses chances.',
+        art: 'Quitte ou double : gobelin tête nue, sans lunettes, aux commandes d’une barque volante enchantée qui fonce entre des rochers flottants en criant qu’il ne veut pas connaître ses chances.',
     },
     o_rouleau: {
         art: 'Rouleau compresseur gobelin : immense forteresse de bois et de fer rouillé sur d’énormes roues qui roule dans le désert, de petits gobelins encapuchonnés aux yeux lumineux en sortent.',
