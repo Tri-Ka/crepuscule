@@ -1,0 +1,11 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v21.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v20.png. Reproduce it IDENTICALLY: the two characters, faces, armor, poses, the sky with the sun hidden behind their heads and its rays, the single horizon line at eye level, the ground-level camera, the battlefield ground in the center with the torn banners, broken wheel, spears and small fires, colors and cartoon style. NO moon.
+
+ONE CORRECTION — the two camps are much too FAR away: tiny specks on the horizon. Bring them MUCH CLOSER, standing on the plain just behind each hero, keeping the same ground-level perspective (their bases sit on the ground below the horizon line, their tops rise above it into the sky):
+- LEFT, behind the orc: the orc war camp, big and detailed, filling the left edge: wooden watchtowers with horned skulls, spiked palisade, red skull banners, tents, fires, black smoke, a crowd of orc warriors with axes and spears gathered in front of the palisade, roaring.
+- RIGHT, behind the knight: the human stone castle, big and detailed, filling the right edge: stone walls and towers, blue banners with golden fleur-de-lis, torches, a line of knights with shields and lances in front of the walls.
+- Both camps at the same distance (about 4-5 times smaller than the heroes, but clearly readable), lit by the warm sunset glow on their sides facing the center. The central area near the sun stays open plain.
+
+Change nothing else. NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

@@ -11,6 +11,7 @@ import { sfx } from '../../audio.ts';
 import { elemOf } from '../../elements.ts';
 import { fx, H, LAND, ms, reducedMotion, text, W } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
+import { slotSpell } from './marks.ts';
 import { type Side, cid, BOARD_CW, HAND_CW, slotX, rowY, D } from './shared.ts';
 
 export const aimMethods = {
@@ -195,7 +196,16 @@ export const aimMethods = {
 
     /** Pose d'une créature choisie en main : emplacement libre visé (la flèche s'y accroche). */
     placeTargetAt(this: PlayScene, x: number, y: number): { x: number; y: number; place: true } | null {
-        if (!this.selHand || this.aimPlace || CARD_BY_ID[cid(this.selHand)].kind !== 'creature') return null;
+        if (!this.selHand || this.aimPlace) return null;
+        const card = CARD_BY_ID[cid(this.selHand)];
+        // sort de marque : l'emplacement vide visé (chez moi ou chez l'adversaire) est une cible, pas un « interdit »
+        const kind = slotSpell(card);
+        if (kind) {
+            const m = this.markSpotAt(card, x, y);
+            const mine = kind === 'allySlot';
+            return m ? { x: slotX(m.slot, mine), y: rowY(mine, m.row), place: true } : null;
+        }
+        if (card.kind !== 'creature') return null;
         const f = this.spotAt(x, y);
         return f ? { x: slotX(f.slot), y: rowY(true, f.row), place: true } : null;
     },

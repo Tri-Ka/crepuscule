@@ -1,0 +1,11 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v22.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v21.png. Reproduce IDENTICALLY: the two characters (faces, armor, poses, framing), the nearby orc camp with its warriors on the left and the nearby human stone castle with its knights on the right (same size, same closeness), the battlefield ground with torn banners, broken wheel, spears and small fires, the dusk sky with rays, colors and cartoon style. NO moon.
+
+ONE CORRECTION — we can no longer SEE THE SETTING SUN: it is hidden behind their heads. Make the big setting sun clearly VISIBLE:
+- Lower the single straight horizon line across the whole width to the height of the open gap UNDER THEIR CHINS, between their necks (about 58-62% from the top of the image). The same horizon everywhere: the plain behind the camps, the camps themselves standing on the ground near it.
+- Place a LARGE golden-orange setting sun disc ON that horizon, centered in the gap between their chins and chests, its lower part sinking below the horizon, clearly visible and glowing, with its light reflecting on the plain and its rays fanning up behind their heads into the purple sky.
+- The heroes are lit with a warm golden rim light from it.
+
+Change nothing else. NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

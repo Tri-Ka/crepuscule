@@ -1,0 +1,12 @@
+Generate ONE image with your image generation tool, then save it exactly at: art/planches/connexion_l_v23.png — LANDSCAPE 16:9, same size as the reference. Do not create or modify any other file.
+
+Reference (mandatory, open it): art/planches/connexion_l_v22.png. Reproduce IDENTICALLY: the two characters (faces, armor, poses, framing), the big setting sun visible on the horizon in the gap under their chins with its rays, the battlefield ground in the center with torn banners, broken wheel, spears and small fires, the orc camp design on the left and the human stone castle design on the right with their troops, colors and cartoon style. NO moon.
+
+ONE CORRECTION — the HEIGHTS DO NOT MATCH: the horizon in the center is low (under the chins, where the sun sets), but the camps on the sides stand on a flat ground that is much HIGHER, floating above that horizon, as if there were two different backgrounds. Make the terrain ONE CONTINUOUS LANDSCAPE:
+- The flat plain and the horizon in the center stay low, at the sun's level (under the chins).
+- On each side, the ground RISES into a clearly drawn HILL: the left hill and the right hill each start from the central plain at the horizon level and climb up toward the image edges, with visible slopes (grassy, rocky, with paths), so the camps sit ON TOP of these hills. The slope line must be continuous and visible from the plain up to the camp, on both sides, so that the eye understands why the camps are higher.
+- The orc troops and the human knights come DOWN the slopes of their hill toward the central plain.
+- Both hills at the same distance and same scale, the camps keep their current size.
+
+Change nothing else. NO text, NO logo, NO letters, NO frame, NO watermark.
+At the end, print the written path, its dimensions and file size.

@@ -10,9 +10,14 @@ import { button, fit, FONT, FONT_BODY, frameOver, H, LAND, panel, text, W } from
 import { openBook } from './book.ts';
 import { narrate as speak, stopNarration } from './narration.ts';
 
+/** Téléphone : hauteur de l'en-tête laissée libre (flèche retour et menu restent utilisables pendant le dialogue). */
+const HEAD_FREE = 240;
+
 export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, depth = 1200) {
+    // voile sombre qui bloque la scène ; au téléphone, il commence sous l'en-tête
+    const top = LAND ? 0 : HEAD_FREE;
     const dim = scene.add
-        .rectangle(W / 2, H / 2, W, H, 0x05060a, 0)
+        .rectangle(W / 2, (H + top) / 2, W, H - top, 0x05060a, 0)
         .setDepth(depth)
         .setInteractive();
     scene.tweens.add({ targets: dim, fillAlpha: 0.74, duration: 250 });
@@ -34,7 +39,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
         const imgs = run.map((l) => (img = l.img && scene.textures.exists(l.img) ? l.img : img));
         reading = true;
         const bk = openBook(scene, {
-            top: LAND ? 60 : 120,
+            top: LAND ? 60 : HEAD_FREE + 10,
             bottom: H - (LAND ? 30 : 60),
             depth: depth + 2,
             pages: run.length,
@@ -131,6 +136,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
             where: (k) => `${k + 1} / ${run.length}`,
             blankRight: () => true, // téléphone : la page de droite est vide (tout tient sur la page de gauche)
             onShow: (k) => speak(scene, [run[k].text]), // le conteur lit le passage affiché
+            voice: true,
         });
         bk.objects().forEach((g) => {
             const t = g as unknown as Phaser.GameObjects.Components.Alpha;

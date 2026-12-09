@@ -6,6 +6,7 @@
 import * as Phaser from 'phaser';
 import { sfx } from './audio.ts';
 import { L } from '../i18n.ts';
+import { narratorOn, toggleNarrator } from './narration.ts';
 import { fit, FONT_BODY, LAND, panel, text, W } from './ui.ts';
 
 type Scene = Phaser.Scene;
@@ -70,6 +71,8 @@ export interface BookOpts {
      * side : ce que le lecteur voit, les deux pages (paysage) ou une seule (téléphone).
      */
     onShow?: (k: number, side: 'both' | 'left' | 'right') => void;
+    /** Les pages sont lues par le conteur : icône de son à la plume en haut à droite, pour couper ou rendre la voix. */
+    voice?: boolean;
 }
 
 /** Image `key` recadrée pour remplir exactement w × h, centrée en (x, y) ; fy : ancrage vertical du recadrage. */
@@ -394,6 +397,34 @@ export function openBook(s: Scene, o: BookOpts) {
     /** Prévient l'appelant de la page désormais visible (voir BookOpts.onShow). */
     const shown = () => o.onShow?.(spread(cur), LAND ? 'both' : cur % 2 ? 'right' : 'left');
     s.time.delayedCall(0, shown); // après le retour d'openBook : l'appelant a fini de se préparer
+    if (o.voice) voiceToggle();
+
+    /** Icône du conteur en haut à droite de la page (barrée quand la voix est coupée) ; rendue, la voix reprend la page. */
+    function voiceToggle() {
+        if (!s.textures.exists('son_encre')) return;
+        // paysage : coin haut droit de la page de droite, au-dessus du titre ; téléphone : à cheval sur le coin haut
+        // droit du contenu (page agrandie autour de son centre). Toujours sur un rond couleur papier, qui la garde
+        // lisible quand une illustration passe dessous
+        const size = LAND ? 60 : 64;
+        const right = LAND ? B.x + B.w : pcx + (B.w * ZOOM) / 2,
+            top = LAND ? B.y : pcy - (B.h * ZOOM) / 2,
+            x = right + size * (LAND ? -0.4 : -0.15),
+            y = top + size * (LAND ? 0.1 : 0.1);
+        keep(s.add.circle(x, y, size * 0.66, 0xfbe0ac).setDepth(d + 3));
+        const icon = keep(
+            s.add
+                .image(x, y, narratorOn() ? 'son_encre' : 'son_encre_coupe')
+                .setDisplaySize(size, size)
+                .setDepth(d + 3)
+                .setInteractive({ useHandCursor: true }),
+        );
+        icon.on('pointerup', () => {
+            const on = toggleNarrator();
+            icon.setTexture(on ? 'son_encre' : 'son_encre_coupe').setDisplaySize(size, size);
+            sfx('click');
+            if (on) shown();
+        });
+    }
     // --- la page qui tourne : le recto porte l'ancienne page, le verso la nouvelle ---
     const PX = [0.5, 0.935],
         PY = [0.05, 0.895]; // feuille de droite dans art/ui/livre_ouvert (la gauche en est le miroir)

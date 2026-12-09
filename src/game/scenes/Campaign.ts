@@ -864,7 +864,7 @@ export class CampaignScene extends Phaser.Scene {
         this.cameras.main.setBackgroundColor('#101018');
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.62).setDepth(-9);
         roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ storyShelf: f })).setDepth(45);
-        optionsButtons(this, W - 80, HEAD_Y, { narrator: true });
+        optionsButtons(this, W - 80, HEAD_Y);
         header(this, { title: story.title });
         const seenKey = `crepuscule.histoires.intro.${f}`;
         let seen = false;
@@ -1203,6 +1203,7 @@ export class CampaignScene extends Phaser.Scene {
             pages,
             start: cur,
             onShow: voice,
+            voice: true,
             startRight: cur === afterPage && !toEpilogue && afterSlot % 2 === 1,
             build,
             blankRight: (k) => {
