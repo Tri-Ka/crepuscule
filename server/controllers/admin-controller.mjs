@@ -3,7 +3,7 @@
 //        | overview?days= | balance?days= | economy?days= | cards | card-stats
 //   POST role {pseudo, role} | ban {pseudo, banned, reason?} | kick {pseudo} | password {pseudo, mdp}
 //        | gems {pseudo, gems} | give {pseudo, card, count} | delete {pseudo}
-//        | card {id, override} | card-art {id, large, small} | card-art-reset {id}
+//        | card {id, override} | card-art {id, large, small} | card-art-reset {id} | card-labels {id, labels}
 
 import { readBody, send, sendResult } from '../http/respond.mjs';
 
@@ -99,6 +99,14 @@ export class AdminController {
 
     resetCardArt = async (req, res, { session }) => {
         sendResult(req, res, await this.cards.resetArt(session, await readBody(req)), MESSAGES);
+    };
+
+    cardLabels = async (req, res) => {
+        sendResult(req, res, await this.cards.labels(), MESSAGES);
+    };
+
+    setCardLabels = async (req, res) => {
+        sendResult(req, res, await this.cards.setLabels(await readBody(req)), MESSAGES);
     };
 
     // ---------- actions sur un compte ----------

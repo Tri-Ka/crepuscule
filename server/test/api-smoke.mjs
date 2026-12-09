@@ -397,6 +397,10 @@ async function run() {
     await call('admin carte', 'POST', 'admin/card', { id: 'h_chevalier', override: { atk: 5, keywords: ['raid'] } }, ta);
     await call('cartes publiques', 'GET', 'cards');
     await call('admin carte origine', 'POST', 'admin/card', { id: 'h_chevalier', override: {} }, ta);
+    await call('admin étiquettes carte inconnue', 'POST', 'admin/card-labels', { id: 'zut', labels: ['x'] }, ta);
+    await call('admin étiquettes', 'POST', 'admin/card-labels', { id: 'h_chevalier', labels: [' À revoir ', 'à revoir', '', 'Combo'] }, ta);
+    await call('admin liste étiquettes', 'GET', 'admin/card-labels', undefined, ta);
+    await call('admin étiquettes retirées', 'POST', 'admin/card-labels', { id: 'h_chevalier', labels: [] }, ta);
     await call('admin illustration invalide', 'POST', 'admin/card-art', { id: 'h_chevalier', large: 'abc', small: 'abc' }, ta);
     await call('admin donner cartes', 'POST', 'admin/give', { pseudo: 'Alice', card: 'h_chevalier', count: 2 }, ta);
     await call('admin donner zéro', 'POST', 'admin/give', { pseudo: 'Alice', card: 'h_chevalier', count: 0 }, ta);

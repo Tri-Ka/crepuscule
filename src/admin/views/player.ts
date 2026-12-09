@@ -342,11 +342,15 @@ function reactivate(pseudo: string): void {
  * @param card  carte proposée d'office (depuis la fiche d'une carte)
  */
 export function giveCards(pseudo: string, card = ''): void {
+    if (!pseudo) {
+        void fillPlayerList();
+    }
+
     modal({
         title: 'Donner des cartes',
         intro: 'Un nombre négatif retire des exemplaires. Ses sessions seront fermées pour qu’il recharge sa sauvegarde.',
         fields: [
-            ...(pseudo ? [] : [{ name: 'pseudo', label: 'Joueur', placeholder: 'Pseudo exact' }]),
+            ...(pseudo ? [] : [{ name: 'pseudo', label: 'Joueur', placeholder: 'Pseudo', list: 'tous-joueurs' }]),
             { name: 'card', label: 'Carte (identifiant)', value: card, list: 'toutes-cartes', placeholder: 'ex. h_chevalier' },
             { name: 'count', label: 'Exemplaires', type: 'number', value: '1' },
         ],
@@ -360,4 +364,18 @@ export function giveCards(pseudo: string, card = ''): void {
             }
         },
     });
+}
+
+/** Pseudos des joueurs proposés dans le champ « Joueur » (liste créée au premier usage, rafraîchie à chaque ouverture). */
+async function fillPlayerList(): Promise<void> {
+    let list = document.getElementById('tous-joueurs');
+
+    if (!list) {
+        list = document.createElement('datalist');
+        list.id = 'tous-joueurs';
+        document.body.append(list);
+    }
+
+    const users = (await api('users')).users as Json[];
+    list.innerHTML = users.map((u) => `<option value="${esc(u.pseudo)}"></option>`).join('');
 }

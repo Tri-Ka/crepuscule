@@ -1671,6 +1671,44 @@
   }
  },
  {
+  "name": "admin étiquettes carte inconnue",
+  "status": 404,
+  "body": {
+   "error": "Carte inconnue."
+  }
+ },
+ {
+  "name": "admin étiquettes",
+  "status": 200,
+  "body": {
+   "labels": [
+    "À revoir",
+    "Combo"
+   ],
+   "ok": true
+  }
+ },
+ {
+  "name": "admin liste étiquettes",
+  "status": 200,
+  "body": {
+   "labels": {
+    "h_chevalier": [
+     "À revoir",
+     "Combo"
+    ]
+   }
+  }
+ },
+ {
+  "name": "admin étiquettes retirées",
+  "status": 200,
+  "body": {
+   "labels": [],
+   "ok": true
+  }
+ },
+ {
   "name": "admin illustration invalide",
   "status": 400,
   "body": {

@@ -25,10 +25,11 @@ import { RARITY_NAME } from '../../cards/rarity.ts';
 import { FACTION_IDS } from '../../factions.ts';
 import type { Card, Effect } from '../../types.ts';
 import { api } from '../core/api.ts';
-import { artUrl, cardStats, NO_STATS, overrideOf, setOverride } from '../core/card-data.ts';
+import { artUrl, cardStats, knownLabels, labelsOf, neighbours, NO_STATS, overrideOf, saveLabels, setOverride } from '../core/card-data.ts';
 import { artWindow, cardPreview, KEYWORD_NAMES, placeArt, prepareArt } from '../core/card-preview.ts';
 import { $, $$, busy, esc, factionName, fullDate, modal, num, pct, playerLink, toast, view } from '../core/dom.ts';
 import { panel, setActive } from '../core/layout.ts';
+import { tagInput } from '../core/tag-input.ts';
 import { giveCards } from './player.ts';
 
 /** Champs modifiables et leur valeur (même forme que CardOverride, sans l'illustration ni l'auteur). */
@@ -177,6 +178,7 @@ function layout(card: Card): string {
                 <p class="sous-titre"><code>${esc(card.id)}</code> · ${meta} <span id="etat" class="badge modif" hidden>non enregistrée</span></p>
             </div>
             <div class="entete-actions">
+                ${navButtons(card.id)}
                 <button class="btn" id="donner">Donner à un joueur</button>
                 <button class="btn" id="origine" ${override ? '' : 'disabled'}>Revenir à la carte du code</button>
                 <button class="btn primaire" id="enregistrer" disabled>Enregistrer</button>
@@ -195,6 +197,7 @@ function layout(card: Card): string {
                 ${panel('Bilan', '<div id="bilan"><p class="vide">Calcul…</p></div>', { className: 'compact' })}
             </aside>
             <div class="editeur-droite">
+                ${panel('Étiquettes', '<div id="etiquettes"></div>', { help: 'Repères pour retrouver la carte dans le catalogue (filtre « étiquettes » et recherche). Enregistrées tout de suite, sans effet sur le jeu.' })}
                 ${panel('Identité', identityFields())}
                 ${panel('Valeurs', valueFields())}
                 ${panel('Effets', effectFields(), { help: 'Listes JSON, reprises telles quelles par le moteur. « Ajouter » insère un exemple tiré d’une carte existante.' })}
@@ -378,11 +381,67 @@ function bindForm(): void {
     $<HTMLButtonElement>('#enregistrer').addEventListener('click', (event) => void save(event.currentTarget as HTMLButtonElement));
     $('#origine').addEventListener('click', confirmReset);
     $('#donner').addEventListener('click', () => giveCards('', cardId));
+    $$<HTMLButtonElement>('[data-aller]').forEach((button) => button.addEventListener('click', () => goTo(button.dataset.aller!)));
+    bindLabels();
     bindArt();
 
     for (const name of JSON_FIELDS) {
         describeJson(name);
     }
+}
+
+// ---------- carte précédente / suivante ----------
+
+/** Boutons vers la carte d'avant et d'après, dans l'ordre du catalogue (filtres et tri compris). */
+function navButtons(id: string): string {
+    const { prev, next } = neighbours(id, ALL_CARDS.map((c) => c.id));
+    const button = (target: string | undefined, label: string) =>
+        `<button class="btn" ${target ? `data-aller="${esc(target)}" title="${esc(CARD_BY_ID[target].name)}"` : 'disabled'}>${label}</button>`;
+
+    return `<div class="nav-cartes">${button(prev, '‹ Précédente')}${button(next, 'Suivante ›')}</div>`;
+}
+
+/** Ouvre une autre carte ; si la carte en cours a des changements non enregistrés, demande d'abord. */
+function goTo(id: string): void {
+    const open = () => {
+        location.hash = `carte/${encodeURIComponent(id)}`;
+    };
+
+    if (!dirty) {
+        open();
+        return;
+    }
+
+    modal({
+        title: 'Changements non enregistrés',
+        intro: `Les modifications de « ${esc(CARD_BY_ID[cardId].name)} » seront perdues.`,
+        confirm: 'Changer de carte sans enregistrer',
+        danger: true,
+        onSubmit: () => {
+            dirty = false;
+            open();
+        },
+    });
+}
+
+// ---------- étiquettes ----------
+
+/** Champ d'étiquettes : chaque ajout ou retrait est enregistré sur le serveur aussitôt. */
+function bindLabels(): void {
+    const id = cardId;
+    const field = tagInput($('#etiquettes'), {
+        value: labelsOf(id),
+        suggestions: knownLabels,
+        placeholder: 'Ajouter une étiquette (Entrée pour créer)…',
+        onChange: (labels) => {
+            saveLabels(id, labels)
+                .then((saved) => field.set(saved))
+                .catch((error: Error) => {
+                    toast(`Étiquettes non enregistrées : ${error.message}`, 'erreur');
+                    field.set(labelsOf(id));
+                });
+        },
+    });
 }
 
 /** Lit un champ simple dans le brouillon. */

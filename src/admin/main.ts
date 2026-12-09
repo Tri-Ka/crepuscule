@@ -9,7 +9,7 @@
 
 import { ALL_CARDS } from '../cards/index.ts';
 import { ApiError, currentPseudo } from './core/api.ts';
-import { loadOverrides } from './core/card-data.ts';
+import { loadLabels, loadOverrides } from './core/card-data.ts';
 import { esc, view } from './core/dom.ts';
 import { mountShell } from './core/layout.ts';
 import { balance } from './views/balance.ts';
@@ -99,7 +99,7 @@ async function start(): Promise<void> {
     mountCardList();
 
     try {
-        await loadOverrides();
+        await Promise.all([loadOverrides(), loadLabels()]);
     } catch (error) {
         showError(error as ApiError);
         return;

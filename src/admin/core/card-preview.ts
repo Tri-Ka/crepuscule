@@ -43,6 +43,12 @@ export function artWindow(card: Card, rarity: Rarity): { ratio: number; crop: Ar
     return { ratio: (win.width * sx) / (win.height * sy * CARD_RATIO), crop: { x: 0.5, y: 0.3, zoom: 1 } };
 }
 
+/** Au-delà de cette hauteur d'image (en % de la carte), la carte est en pleine image. */
+const FULL_ART_THRESHOLD = 85;
+
+/** Carte en pleine image : hauteur (en % de la carte) où se pose le nom, le texte en dessous. */
+const FULL_ART_BAND = 60;
+
 /**
  * HTML de l'aperçu d'une carte. L'illustration est placée par `placeArt` une fois l'image chargée.
  *
@@ -58,8 +64,11 @@ export function cardPreview(card: Card, art: string, rarity: string, ratio: numb
     const kind = card.kind === 'spell' ? 'Sort' : card.tags.join(' · ') || 'Créature';
     // hauteur de la fenêtre, en % de la carte : largeur / ratio, rapportée à la hauteur de la carte
     const height = Math.min(100, 100 / (ratio * CARD_RATIO));
+    // carte en pleine image (légende illustrée ou d'or) : le nom et le texte passent par-dessus le bas de l'image
+    const fullArt = height > FULL_ART_THRESHOLD;
+    const band = fullArt ? FULL_ART_BAND : height;
 
-    return `<div class="apercu rar-${esc(rarity)}" style="--f:${esc(color)};--haut:${height.toFixed(2)}%">
+    return `<div class="apercu rar-${esc(rarity)}${fullArt ? ' plein' : ''}" style="--f:${esc(color)};--haut:${height.toFixed(2)}%;--bandeau:${band.toFixed(2)}%">
         <div class="ap-image"><img alt="" src="${esc(art)}" onerror="this.style.visibility='hidden'"></div>
         <span class="ap-cout">${esc(card.cost)}</span>
         <div class="ap-nom">${esc(card.name)}</div>

@@ -80,6 +80,8 @@ import { createCardRepo } from './json/card-repo.mjs';
  * @property {(overrides: Record<string, object>) => Promise<void>} saveOverrides  Remplace toutes les modifications.
  * @property {(id: string, images: { large: Buffer, small: Buffer }) => Promise<void>} saveArt  Illustration WebP.
  * @property {(id: string) => Promise<void>} deleteArt                   Retire l'illustration envoyée.
+ * @property {() => Promise<Record<string, string[]>>} loadLabels        Étiquettes de l'admin (id → étiquettes).
+ * @property {(labels: Record<string, string[]>) => Promise<void>} saveLabels  Remplace toutes les étiquettes.
  */
 
 /**

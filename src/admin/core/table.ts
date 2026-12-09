@@ -24,6 +24,8 @@ export interface TableOptions<T> {
     /** Tri de départ : clé de colonne et sens (1 croissant, -1 décroissant). */
     sort?: { key: string; dir: 1 | -1 };
     onClick?: (row: T) => void;
+    /** Appelé à chaque dessin avec toutes les lignes, triées (toutes pages confondues). */
+    onRows?: (rows: T[]) => void;
     empty?: string;
 }
 
@@ -39,6 +41,7 @@ export function dataTable<T>(host: HTMLElement, options: TableOptions<T>): { ref
 
     const draw = () => {
         const rows = sorted(options.rows(), options.columns, sort);
+        options.onRows?.(rows);
         const pages = Math.max(1, Math.ceil(rows.length / perPage));
         page = Math.min(page, pages - 1);
         const visible = rows.slice(page * perPage, (page + 1) * perPage);

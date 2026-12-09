@@ -160,6 +160,8 @@ function adminRoutes(admin) {
         route('POST', 'admin/card', 'admin', admin.updateCard),
         route('POST', 'admin/card-art', 'admin', admin.uploadCardArt),
         route('POST', 'admin/card-art-reset', 'admin', admin.resetCardArt),
+        route('GET', 'admin/card-labels', 'admin', admin.cardLabels),
+        route('POST', 'admin/card-labels', 'admin', admin.setCardLabels),
     ];
 }
 

@@ -16,6 +16,33 @@ import { readWallet } from '../domain/wallet.mjs';
 /** Taille maximale d'une illustration envoyée (WebP déjà réduit par le navigateur de l'admin). */
 const MAX_ART_BYTES = 3 * 1024 * 1024;
 
+/** Nombre et longueur maximum des étiquettes d'une carte. */
+const MAX_LABELS = 20;
+const MAX_LABEL_LENGTH = 40;
+
+/**
+ * Étiquettes nettoyées : textes sans espaces autour, non vides, raccourcis, sans doublon (sans tenir compte de la casse).
+ *
+ * @param {unknown} labels
+ * @returns {string[]}
+ */
+function cleanLabels(labels) {
+    const seen = new Set();
+    const out = [];
+
+    for (const raw of Array.isArray(labels) ? labels : []) {
+        const label = String(raw ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_LABEL_LENGTH);
+        const key = label.toLowerCase();
+
+        if (label && !seen.has(key) && out.length < MAX_LABELS) {
+            seen.add(key);
+            out.push(label);
+        }
+    }
+
+    return out;
+}
+
 /** Signature d'un fichier WebP : « RIFF » … « WEBP ». */
 const isWebp = (buffer) =>
     buffer.length > 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
@@ -132,6 +159,38 @@ export class CardService {
         await this.#store(admin, cardId, rest, 'illustration d’origine', {});
 
         return ok({ ok: true, override: cardOverridesState().overrides[cardId] ?? null });
+    }
+
+    // ---------- étiquettes ----------
+
+    /** Étiquettes posées par l'admin pour retrouver des cartes (id → étiquettes). */
+    async labels() {
+        return ok({ labels: await this.cards.loadLabels() });
+    }
+
+    /**
+     * Remplace les étiquettes d'une carte (liste vide : retirées). Simples repères de l'admin, sans effet sur le jeu.
+     *
+     * @param {{ id?: unknown, labels?: unknown }} input
+     */
+    async setLabels({ id, labels }) {
+        const cardId = String(id ?? '');
+        if (!CARD_BY_ID[cardId]) {
+            return fail('card_missing');
+        }
+
+        const clean = cleanLabels(labels);
+        const all = await this.cards.loadLabels();
+
+        if (clean.length) {
+            all[cardId] = clean;
+        } else {
+            delete all[cardId];
+        }
+
+        await this.cards.saveLabels(all);
+
+        return ok({ ok: true, labels: clean });
     }
 
     // ---------- bilans ----------

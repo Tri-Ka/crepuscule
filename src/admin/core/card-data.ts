@@ -67,3 +67,60 @@ export function artUrl(id: string, small = true): string {
 
     return `art/${small ? 'm/' : ''}${id}.webp`;
 }
+
+// ---------- étiquettes de l'admin ----------
+
+let labels: Record<string, string[]> = {};
+
+/** Charge les étiquettes posées sur les cartes (repères de l'admin, sans effet sur le jeu). */
+export async function loadLabels(): Promise<void> {
+    labels = (await api('card-labels')).labels ?? {};
+}
+
+/** Étiquettes d'une carte. */
+export const labelsOf = (id: string): string[] => labels[id] ?? [];
+
+/** Toutes les étiquettes existantes, de la plus utilisée à la moins utilisée. */
+export function knownLabels(): string[] {
+    const counts = new Map<string, number>();
+
+    for (const list of Object.values(labels)) {
+        for (const label of list) {
+            counts.set(label, (counts.get(label) ?? 0) + 1);
+        }
+    }
+
+    return [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b, 'fr'));
+}
+
+/** Enregistre les étiquettes d'une carte sur le serveur et garde la version nettoyée qu'il renvoie. */
+export async function saveLabels(id: string, list: string[]): Promise<string[]> {
+    const saved: string[] = (await api('card-labels', { id, labels: list })).labels ?? [];
+    labels = { ...labels };
+
+    if (saved.length) {
+        labels[id] = saved;
+    } else {
+        delete labels[id];
+    }
+
+    return saved;
+}
+
+// ---------- parcours carte par carte ----------
+
+/** Ordre des cartes affichées dans le catalogue (filtres et tri compris), pour « précédente / suivante ». */
+let browseOrder: string[] = [];
+
+/** Retient l'ordre du catalogue tel qu'il est affiché. */
+export function setBrowseOrder(ids: string[]): void {
+    browseOrder = ids;
+}
+
+/** Cartes avant et après `id` dans le catalogue (ou dans toutes les cartes si elle n'y figure pas). */
+export function neighbours(id: string, all: string[]): { prev?: string; next?: string } {
+    const order = browseOrder.includes(id) ? browseOrder : all;
+    const index = order.indexOf(id);
+
+    return { prev: order[index - 1], next: order[index + 1] };
+}

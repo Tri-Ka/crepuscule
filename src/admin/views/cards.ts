@@ -5,7 +5,7 @@ import { ALL_CARDS } from '../../cards/index.ts';
 import { RARITY_NAME, rarityOf } from '../../cards/rarity.ts';
 import { FACTION_IDS } from '../../factions.ts';
 import type { Card } from '../../types.ts';
-import { allOverrides, artUrl, cardStats, NO_STATS, overrideOf, type CardStats } from '../core/card-data.ts';
+import { allOverrides, artUrl, cardStats, knownLabels, labelsOf, NO_STATS, overrideOf, setBrowseOrder, type CardStats } from '../core/card-data.ts';
 import { $, $$, esc, factionName, factionTag, num, rarityTag, view } from '../core/dom.ts';
 import { kpis, pageHeader, panel, setActive } from '../core/layout.ts';
 import { dataTable } from '../core/table.ts';
@@ -19,6 +19,7 @@ const state = {
     kind: '',
     cost: '',
     status: 'jouables',
+    label: '',
     layout: 'liste' as 'liste' | 'grille',
 };
 
@@ -60,7 +61,7 @@ function filtersHtml(): string {
         `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(label)}</option>`;
 
     return `<div class="filtres">
-        <input id="f-q" type="search" placeholder="Nom ou identifiant…" value="${esc(state.query)}" autocomplete="off">
+        <input id="f-q" type="search" placeholder="Nom, identifiant ou étiquette…" value="${esc(state.query)}" autocomplete="off">
         <select id="f-faction">${option('', 'Tous les peuples', state.faction)}${FACTION_IDS.map((f) => option(f, factionName(f), state.faction)).join('')}</select>
         <select id="f-rarity">${option('', 'Toutes les raretés', state.rarity)}${Object.entries(RARITY_NAME)
             .map(([k, v]) => option(k, v, state.rarity))
@@ -74,6 +75,9 @@ function filtersHtml(): string {
             ${option('illustrations', 'Illustration remplacée', state.status)}
             ${option('jamais', 'Jamais possédées', state.status)}
         </select>
+        <select id="f-label">${option('', 'Toutes les étiquettes', state.label)}${option('*', 'Avec une étiquette', state.label)}${knownLabels()
+            .map((l) => option(l, `🏷 ${l}`, state.label))
+            .join('')}</select>
     </div>`;
 }
 
@@ -91,6 +95,7 @@ function bindFilters(draw: () => void): void {
     bind('#f-kind', 'kind');
     bind('#f-cost', 'cost');
     bind('#f-status', 'status');
+    bind('#f-label', 'label');
 
     $$<HTMLButtonElement>('#affichage button').forEach((button) =>
         button.addEventListener('click', () => {
@@ -112,9 +117,18 @@ function filtered(stats: Record<string, CardStats>): Card[] {
         jamais: (c) => c.collectible && !stats[c.id]?.owners,
     };
 
+    const labelTest = (c: Card) =>
+        !state.label || (state.label === '*' ? labelsOf(c.id).length > 0 : labelsOf(c.id).includes(state.label));
+    const matches = (c: Card) =>
+        !query ||
+        c.name.toLowerCase().includes(query) ||
+        c.id.includes(query) ||
+        labelsOf(c.id).some((l) => l.toLowerCase().includes(query));
+
     return ALL_CARDS.filter(
         (c) =>
-            (!query || c.name.toLowerCase().includes(query) || c.id.includes(query)) &&
+            matches(c) &&
+            labelTest(c) &&
             (!state.faction || c.faction === state.faction) &&
             (!state.rarity || rarityOf(c.id) === state.rarity) &&
             (!state.kind || c.kind === state.kind) &&
@@ -131,7 +145,9 @@ function drawCatalogue(stats: Record<string, CardStats>): void {
     };
 
     if (state.layout === 'grille') {
-        drawGrid(host, filtered(stats), open);
+        const list = filtered(stats);
+        setBrowseOrder(list.map((c) => c.id));
+        drawGrid(host, list, open);
         return;
     }
 
@@ -142,13 +158,14 @@ function drawCatalogue(stats: Record<string, CardStats>): void {
         perPage: 30,
         sort: { key: 'name', dir: 1 },
         onClick: open,
+        onRows: (rows) => setBrowseOrder(rows.map((c) => c.id)),
         empty: 'Aucune carte ne correspond.',
         columns: [
             { key: 'img', label: '', cell: (c) => `<img class="vignette" loading="lazy" alt="" src="${esc(artUrl(c.id))}" onerror="this.style.visibility='hidden'">`, width: '44px' },
             {
                 key: 'name',
                 label: 'Carte',
-                cell: (c) => `<b>${esc(c.name)}</b>${overrideOf(c.id) ? ' <span class="badge modif">modifiée</span>' : ''}<br><small class="doux">${esc(c.id)}</small>`,
+                cell: (c) => `<b>${esc(c.name)}</b>${overrideOf(c.id) ? ' <span class="badge modif">modifiée</span>' : ''}${labelChips(c.id)}<br><small class="doux">${esc(c.id)}</small>`,
                 sort: (c) => c.name,
             },
             { key: 'faction', label: 'Peuple', cell: (c) => factionTag(c.faction), sort: (c) => factionName(c.faction) },
@@ -194,4 +211,11 @@ function drawGrid(host: HTMLElement, list: Card[], open: (card: Card) => void): 
     };
 
     draw();
+}
+
+/** Étiquettes d'une carte, en petites pastilles à côté de son nom. */
+function labelChips(id: string): string {
+    return labelsOf(id)
+        .map((label) => ` <span class="etiquette petite">${esc(label)}</span>`)
+        .join('');
 }

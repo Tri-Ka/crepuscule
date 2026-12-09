@@ -2,6 +2,7 @@
 //   DATA_DIR/cards/overrides.json   { [idCarte]: modification }   (forme : CardOverride, src/cards/overrides.ts)
 //   DATA_DIR/cards/art/<id>.webp    illustration envoyée (grande)
 //   DATA_DIR/cards/art/m/<id>.webp  la même, réduite pour téléphone
+//   DATA_DIR/cards/labels.json      { [idCarte]: étiquettes }  (repères de l'admin, sans effet sur le jeu)
 // Ces fichiers vivent avec les comptes : un déploiement (qui remplace dist/) ne les touche jamais.
 
 import { mkdirSync } from 'node:fs';
@@ -17,6 +18,7 @@ export function createCardRepo(dataDir) {
     const directory = path.join(dataDir, 'cards');
     const artDirectory = path.join(directory, 'art');
     const overridesFile = path.join(directory, 'overrides.json');
+    const labelsFile = path.join(directory, 'labels.json');
 
     mkdirSync(path.join(artDirectory, 'm'), { recursive: true });
 
@@ -27,6 +29,10 @@ export function createCardRepo(dataDir) {
         loadOverrides: async () => (await readJsonFile(overridesFile)) ?? {},
 
         saveOverrides: (overrides) => writeJsonFile(overridesFile, overrides),
+
+        loadLabels: async () => (await readJsonFile(labelsFile)) ?? {},
+
+        saveLabels: (labels) => writeJsonFile(labelsFile, labels),
 
         saveArt: async (id, { large, small }) => {
             await writeFile(artFile(id, false), large);

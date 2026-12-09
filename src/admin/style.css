@@ -1616,7 +1616,7 @@ b.neuf {
     position: absolute;
     left: 8px;
     right: 8px;
-    top: var(--haut, 58%);
+    top: var(--bandeau, 58%);
     transform: translateY(-60%);
     padding: 5px 10px;
     background: color-mix(in oklab, var(--f) 30%, #15100a);
@@ -1633,12 +1633,21 @@ b.neuf {
     position: absolute;
     left: 10px;
     right: 10px;
-    top: calc(var(--haut, 58%) + 7%);
+    top: calc(var(--bandeau, 58%) + 7%);
     bottom: 28px;
     overflow: hidden;
     text-align: center;
     font-size: 12.5px;
     line-height: 1.35;
+}
+
+/* pleine image : texte lisible par-dessus le bas de l'illustration */
+.apercu.plein .ap-texte {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 4px 12px 46px;
+    background: linear-gradient(rgba(10, 12, 18, 0.55), rgba(10, 12, 18, 0.85) 30%);
 }
 
 .ap-texte small {
@@ -1870,4 +1879,115 @@ b.neuf {
     .fiche-entete .entete-actions {
         margin-left: 0;
     }
+}
+
+/* ---------- carte précédente / suivante ---------- */
+
+.nav-cartes {
+    display: inline-flex;
+    gap: 4px;
+    margin-right: 8px;
+}
+
+/* ---------- étiquettes de l'admin (repères pour retrouver les cartes) ---------- */
+
+.etiquettes {
+    position: relative;
+}
+
+.etiquettes-champ {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 1px solid var(--ligne-forte);
+    border-radius: 10px;
+    background: var(--fond);
+    cursor: text;
+}
+
+.etiquettes-champ:focus-within {
+    border-color: var(--or-fonce);
+}
+
+.etiquettes-liste {
+    display: contents;
+}
+
+.etiquettes-champ input {
+    flex: 1;
+    min-width: 180px;
+    height: 30px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+
+.etiquette {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 4px 0 10px;
+    border-radius: 13px;
+    background: rgba(185, 162, 255, 0.14);
+    color: var(--violet);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.etiquette button {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.etiquette button:hover {
+    background: rgba(185, 162, 255, 0.2);
+}
+
+.etiquette.petite {
+    height: 18px;
+    padding: 0 7px;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.etiquettes-choix {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    max-height: 280px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border: 1px solid var(--ligne-forte);
+    border-radius: 10px;
+    background: var(--panneau-2);
+    box-shadow: var(--ombre);
+}
+
+.etiquettes-choix li {
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.etiquettes-choix li:hover,
+.etiquettes-choix li.actif {
+    background: var(--panneau);
+    color: var(--or);
 }
