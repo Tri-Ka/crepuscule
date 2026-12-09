@@ -329,7 +329,7 @@ export const ART_NAINS7: [string, string][] = [
     ['na_hachier', 'Hachier à deux mains : nain qui brandit une hache plus grande que lui et fend un bouclier en deux.'],
     ['na_chevaucheur_chevre', 'Chevaucheur de chèvre fougueux : nain sur une chèvre de montagne qui bondit de rocher en rocher, hache levée.'],
     ['na_carreaux_cuivre', 'Arbalétrier aux carreaux de vert-de-gris : nain qui charge une arbalète de carreaux en cuivre couverts de vert-de-gris.'],
-    ['na_jeune_forgeron', 'Jeune forgeron qui s’endurcit : jeune nain à la barbe naissante qui soulève une enclume au lever du soleil, en sueur.'],
+    ['na_jeune_forgeron', 'Jeune forgeron qui s’endurcit : jeune nain à la barbe rousse courte mais bien fournie qui soulève une enclume au lever du soleil, en sueur.'],
     ['na_buveur_minuit', 'Buveur de minuit : nain accoudé au comptoir à minuit qui commande une chope de plus, de plus en plus costaud et bagarreur.'],
     ['na_cuirassier', 'Cuirassier des forges : nain entièrement couvert de plaques rivetées, les flèches rebondissent sur lui.'],
     ['na_grand_golem_garde', 'Grand golem de garde : golem de pierre colossal assis devant une porte de mine, les bras croisés.'],
