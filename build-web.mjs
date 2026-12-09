@@ -203,7 +203,7 @@ const admin = `<!DOCTYPE html>
 <style>@font-face{font-family:'Lilita One';src:url(art/fonts/lilita-one.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
 ${readFileSync('src/admin/style.css', 'utf8')}</style></head>
-<body><main id="vue"></main><script>${await bundle('src/admin/main.ts')}</script></body></html>`;
+<body><main id="vue"></main><script>window.CREP_V='${VERSION}';</script><script>${await bundle('src/admin/main.ts')}</script></body></html>`;
 writeFileSync('dist/admin.html', admin);
 console.log(`dist/admin.html : ${(admin.length / 1024).toFixed(0)} Ko (admin)`);
 

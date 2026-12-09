@@ -7,6 +7,7 @@ import { FACTION } from '../../factions.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
 import type { Faction, Rarity } from '../../types.ts';
 import { autocomplete, type Suggestion } from './autocomplete.ts';
+import { artUrl } from './card-data.ts';
 
 // ---------- HTML ----------
 
@@ -117,9 +118,9 @@ export const rarityTag = (rarity?: string): string =>
 export const playerLink = (pseudo: string): string =>
     `<a href="#joueur/${encodeURIComponent(pseudo)}">${esc(pseudo)}</a>`;
 
-/** Miniature d'illustration de carte (version réduite). */
+/** Miniature d'illustration de carte (version réduite, ou remplacée dans l'admin ; voir artUrl). */
 export const cardThumb = (id: string, src?: string | null): string =>
-    `<img class="vignette" loading="lazy" alt="" src="art/${esc(src ?? `m/${id}.webp`)}" onerror="this.style.visibility='hidden'">`;
+    `<img class="vignette" loading="lazy" alt="" src="${esc(src ? `art/${src}` : artUrl(id))}" onerror="this.style.visibility='hidden'">`;
 
 // ---------- notifications ----------
 

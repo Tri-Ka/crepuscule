@@ -65,7 +65,10 @@ export function artUrl(id: string, small = true): string {
         return `art/custom/${small ? 'm/' : ''}${id}.webp?v=${encodeURIComponent(stamp)}`;
     }
 
-    return `art/${small ? 'm/' : ''}${id}.webp`;
+    // numéro de la version déployée : une illustration refaite n'est pas reprise du cache du navigateur (gardé 7 jours)
+    const version = (globalThis as { CREP_V?: string }).CREP_V;
+
+    return `art/${small ? 'm/' : ''}${id}.webp${version ? `?v=${version}` : ''}`;
 }
 
 // ---------- étiquettes de l'admin ----------
