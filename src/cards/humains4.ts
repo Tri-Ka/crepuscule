@@ -78,7 +78,11 @@ export const HUMAINS4 = [
     c('sonneur_cor', 'Sonneur de cor', 2, 1, 2, { tags: ['soldat'], onPlay: [{ t: 'buffAllies', atk: 1, hp: 0 }] }),
     c('archere_creneaux', 'Archère des créneaux', 2, 1, 3, { tags: ['archer'], scaling: [atk(1, { c: 'back' })] }),
     c('hallebardier', 'Hallebardier', 2, 2, 2, { tags: ['soldat'], kw: ['rempart'] }),
-    c('bibliothecaire', 'Bibliothécaire de combat', 2, 2, 1, { tags: ['mage'], onPlay: [{ t: 'hitEnemy', n: 2 }] }),
+    c('bibliothecaire', 'Bibliothécaire de combat', 2, 2, 1, {
+        tags: ['mage'],
+        weapon: 'contondant',
+        onPlay: [{ t: 'hitEnemy', n: 2 }],
+    }),
     c('chevalier_insomniaque', 'Chevalier insomniaque', 2, 4, 4, { tags: ['chevalier'], sleeps: 'day' }),
     c('colombophile', 'Colombophile', 2, 0, 2, { tags: ['paysan'], onPlay: [{ t: 'draw', n: 1 }] }),
     c('bretteur', 'Bretteur fanfaron', 2, 2, 1, { tags: ['soldat'], kw: ['raid'], onPlay: [{ t: 'hitEnemy', n: 1 }] }),

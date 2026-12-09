@@ -148,13 +148,13 @@ export const emotesMethods = {
 
     /** Bouton « bulle » (parties en ligne) : ouvre le choix des émotes. */
     emoteButton(this: PlayScene) {
-        // près de son héros : ordinateur, au bout de la rangée (après Lueur et sablier) ; téléphone, en badge sur le portrait
+        // en badge sur le portrait de son héros, en haut à droite (danger en haut à gauche, coût du pouvoir en bas)
         const a = this.avatarAt[this.me];
-        const x = LAND ? a.gx + 170 : a.x + a.r * 0.82,
-            y = LAND ? a.y : a.y - a.r * 0.78;
+        const x = a.x + a.r * 0.82,
+            y = a.y - a.r * 0.78;
         const b = roundButton(this, x, y, '', () => this.toggleEmoteMenu(x, y))
             .setDepth(D.bar + 6)
-            .setScale(LAND ? 0.75 : 0.62);
+            .setScale(LAND ? 0.5 : 0.62);
         const g = this.add.graphics(); // bulle dessinée (pas d'emoji : police de secours sur téléphone)
         // contour sombre épais (comme les autres icônes des boutons ronds), puis la bulle claire
         const o = 5;

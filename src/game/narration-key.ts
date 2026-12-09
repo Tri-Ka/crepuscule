@@ -18,3 +18,15 @@ export function narrationKey(text: string): string {
 
     return h.toString(16).padStart(8, '0');
 }
+
+/**
+ * Découpe un passage en phrases (après . ! ou ?, suivis d'une espace). Sert aux textes à nombre variable :
+ * chaque phrase a son propre enregistrement, joués à la suite. « … » ne coupe pas (pause dans la phrase).
+ * @param text Le passage affiché.
+ */
+export function sentences(text: string): string[] {
+    return text
+        .split(/(?<=[.!?])\s+/)
+        .map((t) => t.trim())
+        .filter(Boolean);
+}

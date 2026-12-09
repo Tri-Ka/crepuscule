@@ -189,6 +189,7 @@ export const endMethods = {
                     ...unlocks.map((h) => ({
                         who: NARRATOR,
                         img: 'fond_menu',
+                        title: L('Nouveau héros', 'New hero'),
                         text: L(`Nouveau héros : ${h.name}`, `New hero: ${h.name}`),
                     })),
                 ];

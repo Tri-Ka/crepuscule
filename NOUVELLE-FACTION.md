@@ -10,6 +10,8 @@ Après l'ajout, refaire `grep -rn "demons" src server make-cursors.mjs` : chaque
 - [ ] `src/types.ts` : ajouter `'xxx'` au type `Faction`.
 - [ ] `src/factions.ts` : entrée dans `FACTIONS` (id, nom FR/EN, préfixe court, description, couleur, halo, police, accroche).
 - [ ] `src/cards/xxx.ts` (+ `xxx2.ts`… par extension) : les cartes, avec `builder('xxx')`. Il faut au moins 20 cartes de base (offertes en 2 exemplaires), des rares, des légendaires, 2 légendes pleine illustration et 1 légende d'or.
+- [ ] **Aucune jumelle** : deux cartes d'un même peuple ne peuvent pas avoir exactement les mêmes règles (coût, stats, mots-clés, effets). `node server/test/card-twins.mjs` les refuse ; exception seulement si nom ET illustration sont franchement différents (groupe à ajouter dans `src/cards/jumelles.ts`).
+- [ ] **Toutes les métadonnées utiles sur chaque carte**, d'après son illustration : `tags` (métier, espèce), `weapon` pour les créatures de mêlée (`lame`, `hache`, `lance`, `contondant`, `mains`, `crocs`, `griffes` : l'image et le son du coup en dépendent ; un grimoire lancé, c'est `contondant`), `figures` : chaque personnage de l'image, du principal au secondaire, avec son genre ou son espèce (`homme`, `femme`, `enfant`, `animal`, `oiseau`, `insecte`, `reptile`, `poisson`, `plante`, `monstre`, `mort`, `golem`, `objet`) et leur nombre (`n`), `sleeps` si elle dort. Ne jamais compter sur le nom pour deviner ce que montre l'image.
 - [ ] `src/cards/index.ts` : importer les cartes, les ajouter à `CARDS_OF`, nom du garde de départ dans `GUARD_NAME`.
 - [ ] `src/cards/rarity.ts`, `src/cards/cycle.ts`, `src/cards/legendes.ts` : rareté, Jour/Nuit, légendes de la faction.
 - [ ] `src/cards/names-en.ts` : noms anglais de toutes les cartes, jetons compris.

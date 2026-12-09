@@ -278,8 +278,9 @@ export class ChallengeScene extends Phaser.Scene {
             fit(d, iw, 66, 26, 16);
             items.push(dt, t, d);
             by = h / 2 - 96;
+            // bas du contenu : au-dessus des boutons (132 px de haut au minimum sur téléphone, voir button())
             const mTop = top + 62 + Math.min(66, d.displayHeight) + 14,
-                mBot = by - 48;
+                mBot = by - 86;
             // à gauche : les deux héros
             const lx = -iw / 4 - 10,
                 ps = Math.min(140, mBot - mTop - 40),

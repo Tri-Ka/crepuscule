@@ -58,7 +58,9 @@ async function start() {
         height: H * RES,
         backgroundColor: '#0b0d14', // canevas opaque : un canevas transparent laisse le texte « percer » les cartes qu'il recouvre
         scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-        input: { activePointers: 2 },
+        // windowEvents: false : le jeu n'écoute que les clics et survols faits sur sa toile. Sinon, un clic sur une
+        // fenêtre HTML posée par-dessus (menus, langue, journal, profil…) atteignait aussi ce qui est dessous.
+        input: { activePointers: 2, windowEvents: false },
         // une texture par lot de dessin : avec plusieurs centaines d'images, le multi-texturage échantillonnait parfois
         // la mauvaise texture (trous rectangulaires dans les cartes, où l'on voyait le plateau)
         // mipmaps : les grandes illustrations restent nettes (pas de crénelage) quand elles sont réduites dans les grilles
@@ -162,7 +164,8 @@ window.addEventListener('resize', () => {
     reorient = setTimeout(() => {
         const land = window.innerWidth / Math.max(1, window.innerHeight) > 1.15;
         const typing = document.activeElement instanceof HTMLInputElement; // clavier virtuel ouvert : on ne touche à rien
-        if (land !== LAND && !typing) reloadAfterSave(); // la partie en cours doit être sauvée avant
+        if (land !== LAND && !typing)
+            reloadAfterSave(); // la partie en cours doit être sauvée avant
         else refit();
     }, 500);
 });

@@ -6,7 +6,7 @@ import { CONFIG } from '../../../config.ts';
 import { RANGED_TAGS } from '../../../engine.ts';
 import { L, EN } from '../../../i18n.ts';
 import { type Victim } from '../../projectiles.ts';
-import { LAND, OX, OY, W } from '../../ui.ts';
+import { H, LAND, OX, OY, W } from '../../ui.ts';
 
 /** Peuples dont les créatures crient comme des monstres (voix des impacts de flèche). */
 export const MONSTRES = new Set(['orcs', 'squelettes', 'demons', 'sauriens', 'dragons']);
@@ -38,7 +38,7 @@ export interface Snap {
 // ----- mise en page -----
 // Portrait (téléphone) : tout en colonne. Paysage (ordinateur) : barres de joueur à gauche, plateau au centre,
 // boutons et détail de la carte survolée à droite, main en bas.
-export const BOARD_CW = LAND ? 116 : 150,
+export const BOARD_CW = LAND ? 124 : 194,
     HAND_CW = LAND ? 180 : 210,
     PILE_CW = LAND ? 128 : 112,
     SHOW_CW = LAND ? 330 : 420;
@@ -48,31 +48,34 @@ export const GLIM = 92; // icône de Lueur à côté du Cœur (ordinateur)
 export const Y = LAND
     ? {
           top: 60,
-          oppBar: 340,
-          oppHero: 66,
+          oppBar: 62,
+          oppHero: 62,
+          // rangées espacées de 172 (cartes de 165 de haut) : les pastilles ATQ/PV ne mordent pas sur la voisine
           oppBack: 207,
-          oppFront: 368,
-          hint: 476,
-          meFront: 584,
-          meBack: 745,
-          meHero: 885,
-          meBar: 778,
+          oppFront: 379,
+          hint: 474,
+          meFront: 569,
+          meBack: 741,
+          meHero: 882,
+          meBar: 882,
           buttons: 0,
-          hand: 1060,
+          hand: 1095, // la main déborde sous le bord : on en voit le haut, elle remonte au survol
       }
     : {
           top: 82 + OY * 0.3,
           oppBar: 222 + OY * 0.5,
-          oppBack: 450 + OY * 0.7,
-          oppFront: 660 + OY * 0.85,
-          hint: 795 + OY,
-          meFront: 930 + OY * 1.15,
-          meBack: 1140 + OY * 1.3,
+          // plateau agrandi : le bas (ta barre, boutons, main) est tassé vers le bord
+          oppBack: 430 + OY * 0.7,
+          oppFront: 698 + OY * 0.85,
+          hint: 850 + OY,
+          meFront: 1001 + OY * 1.15,
+          meBack: 1269 + OY * 1.3,
           oppHero: 0,
           meHero: 0,
-          meBar: 1345 + OY * 1.5,
-          buttons: 1505 + OY * 1.6,
-          hand: 1725 + OY * 1.8,
+          meBar: 1495 + OY * 1.5,
+          buttons: 1622 + OY * 1.65,
+          // la main déborde sous le bord de l'écran : on en voit le haut (coût, illustration, nom)
+          hand: 1830 + OY * 1.8,
       };
 /** Position d'un emplacement : 1re ligne (row 0) côté centre, 2e ligne (row 1) côté joueur. */
 /**
@@ -84,25 +87,61 @@ export const slotX = (slot: number, mine = true) =>
     CX + ((mine ? slot : CONFIG.ROW_SIZE - 1 - slot) - (CONFIG.ROW_SIZE - 1) / 2) * SLOT_STEP;
 export const rowY = (mine: boolean, row: number) =>
     mine ? (row === 0 ? Y.meFront : Y.meBack) : row === 0 ? Y.oppFront : Y.oppBack;
-/** Barre de joueur : centre et largeur. */
-export const BAR = LAND ? { x: 295 + OX * 0.5, w: 550, h: 300 } : { x: W / 2, w: 1040, h: 210 };
-/** Hauteur des compteurs ronds des piles (au-dessus du bouton Piocher sur ordinateur). */
+/** Barre de joueur : centre et largeur. Ordinateur : un bandeau fin centré sur le héros, au-dessus (adversaire) ou
+ *  au-dessous (toi) du plateau. Téléphone : toute la largeur. */
+export const BAR = LAND ? { x: CX, w: 1040, h: 108 } : { x: W / 2, w: 1040, h: 210 };
+/** Hauteur des compteurs ronds des piles (coin bas droit de la pile). */
 export const BADGE_DY = LAND ? 0.5 : 0.62;
-export const DISCARD_X = BAR.x - BAR.w / 2 + (LAND ? 115 : 80),
-    DECK_X = BAR.x + BAR.w / 2 - (LAND ? 130 : 120);
-/** Ordinateur : mes piles remontées dans le tapis (place du bouton « Piocher » sous la pioche), celles de l'adversaire
- *  (sans bouton) un peu descendues, loin du titre. */
-export const pileDY = (mine: boolean) => (LAND ? (mine ? -18 : 26) : 0);
-export const OPP_HAND = LAND
-    ? { x: CX + SLOT_STEP + BOARD_CW / 2 + 130, y: Y.oppBack - 20 }
-    : { x: W / 2 + 220, y: Y.oppBar + 10 }; // portrait : relatif au centre (tablette plus large)
-/** Colonne de droite (paysage) : boutons et détail de carte. */
+/** Téléphone : défausse et pioche aux deux bouts de la barre du joueur. */
+export const DISCARD_X = CX - 450,
+    DECK_X = CX + 450;
+/** Marge des piles au bord de l'écran (ordinateur). */
+const PILE_EDGE = 150 + OX * 0.3;
+
+/**
+ * Place de la défausse d'un joueur. Ordinateur : dans les coins à gauche (la mienne en bas, celle de l'adversaire en
+ * haut), face visible. Téléphone : au bout gauche de sa barre.
+ *
+ * @param mine true pour ma défausse
+ * @returns le centre de la pile
+ */
+export function discardAt(mine: boolean): { x: number; y: number } {
+    if (!LAND) return { x: DISCARD_X, y: mine ? Y.meBar : Y.oppBar };
+    return { x: PILE_EDGE, y: mine ? 965 : 215 }; // la mienne assez bas pour laisser la consigne au-dessus
+}
+
+/** Échelle de la pile de pioche : ordinateur, réduite pour tenir dans le bandeau du héros. */
+export const DECK_SC = LAND ? 0.55 : 0.85;
+
+/**
+ * Place de la pioche d'un joueur. Ordinateur : au bout du bandeau de son héros (face cachée) ; celle de l'adversaire
+ * après les dos de sa main. Téléphone : au bout droit de sa barre.
+ *
+ * @param mine true pour ma pioche
+ * @returns le centre de la pile
+ */
+export function deckAt(mine: boolean): { x: number; y: number } {
+    if (!LAND) return { x: DECK_X, y: mine ? Y.meBar : Y.oppBar };
+    return mine ? { x: HERO_ROW.bandEnd + 70, y: Y.meHero } : { x: OPP_HAND.x + 150, y: Y.oppHero };
+}
+
+/** Dos de la main adverse : après sa Lueur (téléphone : relatif au centre, la tablette est plus large). */
+export const OPP_HAND = LAND ? { x: CX + 440, y: Y.oppHero } : { x: CX + 330, y: Y.oppBar };
+/** Bandeau d'un héros (avatar, nom, Cœur, Lueur), centré sur le plateau ; `h` : hauteur du double filet doré. */
+export const HERO_ROW = LAND
+    ? { avatar: CX - 400, heart: CX + 150, glim: CX + 258, bandEnd: CX + 340, h: 74, ad: 116 }
+    : { avatar: CX - 300, heart: CX + 110, glim: CX + 215, bandEnd: CX + 275, h: 96, ad: 150 };
+/** Colonne de droite (paysage) : statut du tour et boutons. */
 export const RIGHT_X = W - 290 - OX * 0.5;
+/** Panneau de la carte survolée (paysage) : à gauche, à mi-hauteur. */
+// centré dans l'espace libre entre le bord gauche et l'avatar ; juste assez grand pour la carte (270 × 360) et ses pastilles
+export const INFO = { x: (HERO_ROW.avatar - HERO_ROW.ad / 2) / 2, y: H / 2, w: 340, h: 420 };
 /** Bandeau de consigne. */
-/** Paysage : colonne de gauche, entre les deux barres (2 lignes). Portrait : entre les fronts, seulement pendant une sélection. */
+/** Seulement quand il y a quelque chose à dire (une sélection, un coup de l'adversaire). Ordinateur : texte seul,
+ *  sous l'aperçu de carte (jamais sur le plateau) ; téléphone : entre les deux camps, pendant une sélection. */
 export const HINT = LAND
-    ? { x: 295 + OX * 0.5, y: 560, w: 540, h: 120, size: 27 }
-    : { x: 615 + OX, y: 795 + OY, w: 880, h: 62, size: 30 };
+    ? { x: INFO.x, y: INFO.y + INFO.h / 2 + 50, w: 380, h: 84, size: 22 }
+    : { x: 615 + OX, y: 850 + OY, w: 880, h: 62, size: 30 };
 export const D = { slot: 1, board: 10, bar: 20, pile: 30, hand: 100, lifted: 400, fly: 600 };
 
 /** Ligne du journal du moteur : J1/J2 → Toi/Adv. (en anglais, « You » demande le verbe sans -s : « You play »). */

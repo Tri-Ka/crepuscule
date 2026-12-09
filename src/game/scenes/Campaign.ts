@@ -49,7 +49,7 @@ import {
     type Line,
     NARRATOR,
 } from '../campaign.ts';
-import { dialogue } from '../dialogue.ts';
+import { BOOK_SPACE, dialogue, UNDER_HEADER } from '../dialogue.ts';
 import { coverIn, openBook, bookLayout, storySize, type BookKit } from '../book.ts';
 import { loadLazy } from '../lazy-art.ts';
 import { STORY_KEYS } from './Boot.ts';
@@ -60,7 +60,7 @@ import { heroCarousel } from './Heroes.ts';
 import { L } from '../../i18n.ts';
 import type { Faction } from '../../types.ts';
 import { WIN_GEMS } from '../collection.ts';
-import { narrate } from '../narration.ts';
+import { narrate, stopNarration } from '../narration.ts';
 import {
     button,
     clipView,
@@ -818,8 +818,7 @@ export class CampaignScene extends Phaser.Scene {
             | { t: 'ch'; i: number }
             | { t: 'after'; i: number; part: number }
             | { t: 'epi'; part: number };
-        const top = LAND ? 175 : 250,
-            bottom = H - (LAND ? 30 : 40);
+        const { top, bottom } = BOOK_SPACE;
         // chapitre gagné, dans l'ordre : les dialogues d'avant le combat, découpés d'avance en pages (jamais rapetissés),
         // puis une page pour l'illustration et le récit de la victoire
         const dlg = new Map<number, string[]>();
@@ -866,15 +865,6 @@ export class CampaignScene extends Phaser.Scene {
         roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ storyShelf: f })).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
         header(this, { title: story.title });
-        const seenKey = `crepuscule.histoires.intro.${f}`;
-        let seen = false;
-        try {
-            seen = !!localStorage.getItem(seenKey) || story.chapters.some((c) => storyWon(c.id));
-            localStorage.setItem(seenKey, '1');
-        } catch {
-            /* */
-        }
-        const next = story.chapters.findIndex((c, i) => storyOpen(story, i) && !storyWon(c.id));
         const back = this.reopenDeck;
         this.reopenDeck = null;
         // retour d'une victoire : la suite du récit de ce chapitre, ou l'épilogue après le dernier
@@ -894,12 +884,8 @@ export class CampaignScene extends Phaser.Scene {
             back !== null
                 ? pageOf(back)
                 : afterPage >= 0
-                  ? afterPage
-                  : !seen
-                    ? 0
-                    : ended
-                      ? seq.findIndex((e) => e.t === 'epi')
-                      : pageOf(Math.max(0, next));
+                  ? afterPage // juste après une bataille : la suite du récit
+                  : 0; // sinon, toujours la première page
         if (back !== null)
             this.time.delayedCall(250, () => {
                 if (!this.popup.length) this.storyDeck(back);
@@ -1508,7 +1494,7 @@ export class CampaignScene extends Phaser.Scene {
                   text: l.text,
               }))
             : introOf(this.camp ?? 1);
-        const D = 70,
+        const D = UNDER_HEADER, // l'en-tête reste par-dessus le livre
             last = INTRO.length - 1;
         const veil = this.add
             .rectangle(W / 2, H / 2, W, H, 0x05060a, 0.86)
@@ -1525,6 +1511,7 @@ export class CampaignScene extends Phaser.Scene {
                 duration: 220,
                 onComplete: () => {
                     bk.destroy();
+                    stopNarration();
                     veil.destroy();
                     x.destroy();
                     if (this.popup === pop) this.popup = [];
@@ -1533,8 +1520,7 @@ export class CampaignScene extends Phaser.Scene {
             });
         };
         const bk = openBook(this, {
-            top: LAND ? 150 : 200,
-            bottom: H - (LAND ? 30 : 40),
+            ...BOOK_SPACE,
             depth: D,
             pages: INTRO.length,
             start: 0,
@@ -1547,7 +1533,7 @@ export class CampaignScene extends Phaser.Scene {
                 // droite : le titre de l'étape, puis le récit
                 const R0: Phaser.GameObjects.GameObject[] = [];
                 const tt = ink(B.x + B.w / 2, B.y + (LAND ? 34 : 26), pg.title, LAND ? 48 : 40, '#5a1e0a');
-                fit(tt, B.w - 10, 64, LAND ? 48 : 40, 18);
+                fit(tt, B.w - 150, 64, LAND ? 48 : 40, 18); // le coin droit est pris par l'icône du conteur
                 R0.push(tt);
                 R0.push(rule(B.x + B.w * 0.2, B.y + (LAND ? 78 : 62), B.w * 0.6));
                 const ty = B.y + (LAND ? 104 : 84),
@@ -1576,6 +1562,8 @@ export class CampaignScene extends Phaser.Scene {
             },
             where: (k) => `${k + 1} / ${INTRO.length}`,
             coverIn: (key, cx, cy, w, h) => this.coverIn(key, cx, cy, w, h),
+            onShow: (k) => narrate(this, [INTRO[k].text]), // le conteur lit le récit de l'étape
+            voice: true,
         });
         // ✕ : passer l'histoire (au coin du livre)
         const r = bk.rect;
@@ -1856,7 +1844,7 @@ export class CampaignScene extends Phaser.Scene {
                     this.popup.forEach((o) => o.destroy());
                     this.popup = [];
                 },
-                60,
+                UNDER_HEADER, // l'en-tête reste par-dessus, utilisable
             ),
         );
     }

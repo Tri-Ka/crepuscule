@@ -34,6 +34,7 @@ import {
     INTRO2,
     KINGDOM2,
     LINES2,
+    deName,
     more2,
     REPLY_BOSS2,
     REPLY_SPELL2,
@@ -188,10 +189,33 @@ export interface Line {
     who: string;
     text: string;
     me?: boolean;
-    /** héros encore envoûté : halo et fil violets sur son portrait */ spell?: boolean;
+    /** héros encore envoûté : halo violet sur son portrait */ spell?: boolean;
     /** campagne 2 : l'envoûtement est un éclat de miroir (halo argenté, pas de fil) */ shard?: boolean;
     /** illustration au-dessus de la bulle */ img?: string;
+    /** chroniqueur : titre de la page du livre (royaume, héros, « Épilogue »…) ; sans titre, « ✦ ✦ ✦ » */ title?: string;
 }
+
+/** Donne un titre aux pages du chroniqueur qui n'en ont pas encore. */
+export const titled = (lines: Line[], title?: string): Line[] =>
+    title ? lines.map((l) => (l.who === NARRATOR && !l.title ? { ...l, title } : l)) : lines;
+
+/** Titre de l'arrivée dans un royaume : ce qui le ronge, en quelques mots (le texte, lui, nomme déjà le royaume). */
+const KINGDOM_TITLE: Record<string, [string, string]> = {
+    humains: ['Les cloches sans ennemi', 'Bells Without an Enemy'],
+    orcs: ['Le tambour volé', 'The Stolen Drum'],
+    squelettes: ['Le réveil des tombes', 'The Graves Awaken'],
+    elfes: ['La forêt close', 'The Closed Forest'],
+    nains: ['Le client sans visage', 'The Faceless Client'],
+    demons: ['Le soleil noir', 'The Black Sun'],
+    fees: ['Le poison des miroirs', 'The Poison of Mirrors'],
+    sauriens: ['Le marais sans sommeil', 'The Sleepless Swamp'],
+    pirates: ['Tout, et plus encore', 'Everything, and More'],
+    dragons: ['La montagne qui gronde', 'The Rumbling Mountain'],
+};
+const kingdomTitle = (f: string) => (KINGDOM_TITLE[f] ? L(...KINGDOM_TITLE[f]) : undefined);
+
+/** Titre de la fin d'un royaume. */
+const FREED_TITLE = () => L('Trois héros libres', 'Three Heroes Free');
 export const NARRATOR = 'narrateur';
 export const BOSS_ID = BOSS.id;
 /** L'un des deux boss finals. */
@@ -751,18 +775,20 @@ const KINGDOM1: Record<string, Line[]> = {
 };
 
 /** Les deux campagnes : un royaume → ses répliques d'arrivée. */
-export const KINGDOM: Record<string, Line[]> = {
-    ...KINGDOM1,
-    ...Object.fromEntries(
-        Object.entries(KINGDOM2).map(([f, ts]) => [
-            f,
-            withImg(
-                `royaume_${f}`,
-                ts.map((text) => ({ who: NARRATOR, text })),
-            ),
-        ]),
-    ),
-};
+export const KINGDOM: Record<string, Line[]> = Object.fromEntries(
+    Object.entries({
+        ...KINGDOM1,
+        ...Object.fromEntries(
+            Object.entries(KINGDOM2).map(([f, ts]) => [
+                f,
+                withImg(
+                    `royaume_${f}`,
+                    ts.map((text) => ({ who: NARRATOR, text })),
+                ),
+            ]),
+        ),
+    }).map(([f, ls]) => [f, titled(ls, kingdomTitle(f))]),
+);
 
 /** Avant le 1er combat contre un héros : son histoire (illustrée). Après la 1re victoire : l'indice qu'il laisse. */
 const STORY1: Record<string, { ctx: string; clue: string; img?: string }> = {
@@ -950,15 +976,24 @@ const STORY1: Record<string, { ctx: string; clue: string; img?: string }> = {
         ),
     },
 };
-const STORY: Record<string, { ctx: string; clue: string; img?: string }> = { ...STORY1, ...STORY2 };
+export const STORY: Record<string, { ctx: string; clue: string; img?: string }> = { ...STORY1, ...STORY2 };
 /** Narration avant le 1er combat contre ce héros (avec sa scène illustrée). */
 export const contextLines = (hero: string): Line[] => {
     const h = HERO_BY_ID[hero];
     if (!STORY[hero] || !h) return [];
-    const c = campOf(hero),
-        k = insightOf(c);
-    // la lueur / le fil ne sont signalés qu'au moment où on les découvre (1er, 2e et 3e héros libérés), pas à chaque fois
-    const nb = beatenCount(c);
+    const text = contextText(hero, rankInKingdom(hero) - 1); // chaque royaume est une histoire indépendante
+    return [{ who: NARRATOR, text, img: `scene_${hero}`, title: h.name }];
+};
+
+/**
+ * Présentation d'un héros quand `nb` héros de sa campagne sont déjà libérés : son contexte, plus une phrase sur la
+ * lueur ou le fil, seulement au moment où on les découvre (1er, 2e et 3e héros libérés), pas à chaque fois.
+ * Fonction pure (sans lire la progression) : l'outil de narration en tire toutes les variantes à enregistrer.
+ */
+export const contextText = (hero: string, nb: number): string => {
+    const h = HERO_BY_ID[hero],
+        c = campOf(hero),
+        k = insight(nb);
     const more =
         c === 2
             ? more2(h.name, k)
@@ -972,19 +1007,26 @@ export const contextLines = (hero: string): Line[] => {
                       ` Toi, maintenant, tu guettes cette lueur. Et chez ${h.name} aussi, elle est là.`,
                       ` You watch for that glimmer now. And in ${h.name}, too, it is there.`,
                   )
-                : nb === 3
-                  ? L(
-                        ` Au poignet de ${h.name} luit un fil violet : l’envoûtement. Seule une défaite en duel peut rompre le charme.`,
-                        ` On ${h.name}’s wrist glows a violet thread: the spell. Only a defeat in a duel can break the charm.`,
-                    )
-                  : '';
-    return [{ who: NARRATOR, text: STORY[hero].ctx + more, img: `scene_${hero}` }];
+                : '';
+    return STORY[hero].ctx + more;
 };
 /** Indice laissé par ce héros à sa 1re défaite. */
-export const clueLines = (hero: string): Line[] => {
+export const clueLines = (hero: string): Line[] => titled(clueLines0(hero), HERO_BY_ID[hero]?.name);
+const clueLines0 = (hero: string): Line[] => wakeLines(hero, rankInKingdom(hero));
+
+/**
+ * Rang d'un héros dans son royaume (1 = le premier, qu'on y affronte d'abord). Chaque royaume est une histoire
+ * indépendante : la lueur, puis le fil s'y découvrent avec ses 1er, 2e et 3e héros, quel que soit l'ordre des royaumes.
+ */
+export const rankInKingdom = (hero: string) => (foeOf(hero)?.level ?? 0) + 1;
+
+/**
+ * Réveil d'un héros libéré en `n`-ième (1 = le premier), puis son indice. Fonction pure (sans lire la progression) :
+ * l'outil de narration en tire toutes les variantes à enregistrer.
+ */
+export const wakeLines = (hero: string, n: number): Line[] => {
     const h = HERO_BY_ID[hero];
     if (!STORY[hero] || !h) return [];
-    const n = freedRank(hero); // 1 = premier héros libéré
     if (campOf(hero) === 2) {
         const w = wake2(h.name, n);
         return [
@@ -1002,7 +1044,7 @@ export const clueLines = (hero: string): Line[] => {
                       text:
                           n === 1
                               ? L(
-                                    `Le Cœur de ${h.name} est tombé. Une lueur violette glisse de son poignet et s’évanouit. ${h.name} cligne des yeux, comme au sortir d’un long rêve.`,
+                                    `Le Cœur ${deName(h.name)} est tombé. Une lueur violette glisse de son poignet et s’évanouit. ${h.name} cligne des yeux, comme au sortir d’un long rêve.`,
                                     `${h.name}’s Heart has fallen. A violet glimmer slips from their wrist and fades. ${h.name} blinks, as if waking from a long dream.`,
                                 )
                               : L(
@@ -1011,53 +1053,24 @@ export const clueLines = (hero: string): Line[] => {
                                 ),
                   },
               ]
-            : n === 3
-              ? [
-                    {
-                        who: NARRATOR,
-                        img: `eveil_${hero}`,
-                        text: L(
-                            `Le Cœur de ${h.name} est tombé, et pour la troisième fois, la lueur violette s’échappe. Cette fois, tu la vois enfin : un fil, fin comme un cheveu, noué au poignet, qui monte jusqu’au ciel.`,
-                            `${h.name}’s Heart has fallen, and for the third time, the violet glimmer escapes. This time, you finally see it: a thread, thin as hair, tied to the wrist and rising to the sky.`,
-                        ),
-                    },
-                    {
-                        who: NARRATOR,
-                        img: 'histoire_fils',
-                        text: L(
-                            'Les héros sont envoûtés, tenus par ces fils. Leurs guerres, elles, sont bien réelles. Aucune lame ne les coupe : ils ne se relâchent que lorsque le héros tombe en duel. Chaque victoire en libère un… et rapproche de la main qui les tient.',
-                            'The heroes are bewitched, held by these threads. Their wars, however, are real. No blade can cut them: they only loosen when the hero falls in a duel. Each victory frees one… and brings you closer to the hand that holds them.',
-                        ),
-                    },
-                ]
-              : [
-                    {
-                        who: NARRATOR,
-                        img: `eveil_${hero}`,
-                        text: [
-                            L(
-                                `Le Cœur de ${h.name} est tombé : le fil violet se relâche, et tu le tranches. ${h.name} est libre.`,
-                                `${h.name}’s Heart has fallen: the violet thread goes slack, and you cut it. ${h.name} is free.`,
-                            ),
-                            L(
-                                `${h.name} pose un genou à terre. Le fil cède enfin. « Qu’ai-je fait sous son emprise ? »`,
-                                `${h.name} drops to one knee. The thread finally snaps. “What have I done under its power?”`,
-                            ),
-                            L(
-                                `Un fil de moins. ${h.name} regarde ses mains, l’air de les découvrir.`,
-                                `One thread fewer. ${h.name} stares at their hands as if seeing them for the first time.`,
-                            ),
-                            L(
-                                `${h.name} baisse les yeux : « J’étais donc une marionnette. » Tu regardes le fil rompu.`,
-                                `${h.name} lowers their eyes: “I was a puppet, then.” You look at the broken thread.`,
-                            ),
-                            L(
-                                `Le fil se rompt. Tout là-haut, dans le ciel violet, quelque chose tressaille.`,
-                                `The thread breaks. High above, in the violet sky, something flinches.`,
-                            ),
-                        ][n % 5],
-                    },
-                ];
+            : [
+                  {
+                      who: NARRATOR,
+                      img: `eveil_${hero}`,
+                      text: L(
+                          `Le Cœur ${deName(h.name)} est tombé, et pour la troisième fois, la lueur violette s’échappe. Cette fois, tu la vois enfin : un fil, fin comme un cheveu, noué au poignet, qui monte jusqu’au ciel.`,
+                          `${h.name}’s Heart has fallen, and for the third time, the violet glimmer escapes. This time, you finally see it: a thread, thin as hair, tied to the wrist and rising to the sky.`,
+                      ),
+                  },
+                  {
+                      who: NARRATOR,
+                      img: 'histoire_fils',
+                      text: L(
+                          'Les héros sont envoûtés, tenus par ces fils. Leurs guerres, elles, sont bien réelles. Aucune lame ne les coupe : ils ne se relâchent que lorsque le héros tombe en duel. Chaque victoire en libère un… et rapproche de la main qui les tient.',
+                          'The heroes are bewitched, held by these threads. Their wars, however, are real. No blade can cut them: they only loosen when the hero falls in a duel. Each victory frees one… and brings you closer to the hand that holds them.',
+                      ),
+                  },
+              ];
     return [...wake, { who: NARRATOR, text: STORY[hero].clue, img: STORY[hero].img ?? `indice_${hero}` }];
 };
 
@@ -1244,7 +1257,7 @@ const CHAPTER1: Record<string, [string[], string[]]> = {
         ],
     ],
 };
-const CHAPTER: Record<string, [string[], string[]]> = { ...CHAPTER1, ...CHAPTER2 };
+export const CHAPTER: Record<string, [string[], string[]]> = { ...CHAPTER1, ...CHAPTER2 };
 /** Rang de libération d'un héros (1 = le premier battu), d'après les dates de victoire. */
 function freedRank(hero: string) {
     const c = campOf(hero),
@@ -1261,6 +1274,25 @@ export const pendingChapters = (f: Faction) =>
         .filter((o) => o.faction === f && isBeaten(o.hero) && !wasSeen(`chap_${o.hero}`, campOfFaction(f)))
         .map((o) => o.hero)
         .sort((x, y) => freedRank(x) - freedRank(y));
+/**
+ * Fin d'un royaume de la campagne 1 : ses trois héros sont libres, et il reste `left` fils au-dessus des autres.
+ * @param kingdom Nom du peuple (« Humains »).
+ * @param left Nombre de héros encore envoûtés dans la campagne.
+ */
+export const free1 = (kingdom: string, left: number) =>
+    left > 0
+        ? L(
+              `Les trois héros du royaume des ${kingdom} sont libres. Mais au loin, au-dessus des autres royaumes, ${left} ${left > 1 ? 'fils violets brillent' : 'fil violet brille'} encore.`,
+              `The three heroes of the ${kingdom} kingdom are free. But far away, above the other kingdoms, ${left} violet ${left > 1 ? 'threads still shine' : 'thread still shines'}.`,
+          )
+        : L(
+              `Les trois héros du royaume des ${kingdom} sont libres. Dans tout le pays, plus un seul fil ne brille… sauf un, tout en haut du ciel.`,
+              `The three heroes of the ${kingdom} kingdom are free. Across the land, not a single thread shines any more… except one, high up in the sky.`,
+          );
+
+/** Fin d'un royaume : le texte propre à chaque campagne. */
+export const freeOf = (c: CampId) => (c === 2 ? free2 : free1);
+
 /** Le chapitre d'un héros libéré : son réveil et son indice (sauf déjà vus en fin de combat), puis la suite dans son royaume. */
 export function chapterLines(hero: string, withClue = true): Line[] {
     const c = CHAPTER[hero],
@@ -1274,24 +1306,14 @@ export function chapterLines(hero: string, withClue = true): Line[] {
     if (free === 3) {
         const fa = FACTION[f.faction],
             left = foes.length - beatenCount(cp);
-        if (cp === 2) out.push({ who: NARRATOR, img: `libre_${f.faction}`, text: free2(fa.name, left) });
-        else
-            out.push({
-                who: NARRATOR,
-                img: `libre_${f.faction}`,
-                text:
-                    left > 0
-                        ? L(
-                              `Les trois héros du royaume des ${fa.name} sont libres. Mais au loin, au-dessus des autres royaumes, ${left} fils violets brillent encore.`,
-                              `The three heroes of the ${fa.name} kingdom are free. But far away, above the other kingdoms, ${left} violet threads still shine.`,
-                          )
-                        : L(
-                              `Les trois héros du royaume des ${fa.name} sont libres. Dans tout le pays, plus un seul fil ne brille… sauf un, tout en haut du ciel.`,
-                              `The three heroes of the ${fa.name} kingdom are free. Across the land, not a single thread shines any more… except one, high up in the sky.`,
-                          ),
-            });
+        out.push({
+            who: NARRATOR,
+            img: `libre_${f.faction}`,
+            text: freeOf(cp)(fa.name, left),
+            title: FREED_TITLE(),
+        });
     }
-    return out;
+    return titled(out, HERO_BY_ID[hero]?.name);
 }
 
 /** Rebondissement : les 18 héros vaincus, l'Éclipse se dévoile. */
@@ -1361,5 +1383,5 @@ const bossLines = (ls: { img: string; text: string; boss?: boolean }[]): Line[] 
 export const REVEAL_2: Line[] = bossLines(REVEAL2);
 export const EPILOGUE_2: Line[] = bossLines(EPILOGUE2);
 /** Rebondissement / épilogue de la campagne `c`. */
-export const revealOf = (c: CampId) => (c === 2 ? REVEAL_2 : REVEAL);
-export const epilogueOf = (c: CampId) => (c === 2 ? EPILOGUE_2 : EPILOGUE);
+export const revealOf = (c: CampId) => titled(c === 2 ? REVEAL_2 : REVEAL, L('Révélation', 'Revelation'));
+export const epilogueOf = (c: CampId) => titled(c === 2 ? EPILOGUE_2 : EPILOGUE, L('Épilogue', 'Epilogue'));

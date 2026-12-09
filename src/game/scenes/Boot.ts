@@ -131,6 +131,8 @@ const UI = FACTIONS.map((f) => f.prefix)
             'bouton_rond',
             'flaque_sang',
             'ruban_nom',
+            'bandeau_heros',
+            'pastille_tour',
             'interdit',
             'defil_rail',
             'defil_poignee',

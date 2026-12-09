@@ -19,12 +19,12 @@ import {
 } from '../../../engine.ts';
 import { L } from '../../../i18n.ts';
 import { FACTION } from '../../../factions.ts';
-import { backKey, cardBack, CardView, tapOrHold } from '../../card.ts';
+import { backKey, cardBack, CardView, RATIO, tapOrHold } from '../../card.ts';
 import { music, sfx, ouch } from '../../audio.ts';
 import { freeForBattle, LAZY_ON, loadLazy } from '../../lazy-art.ts';
 import { impact } from '../../projectiles.ts';
 import { jitter, state } from '../../state.ts';
-import { floatNum, fx, LAND, ms, reducedMotion, shake, sparks, text, tween, W, wait } from '../../ui.ts';
+import { floatNum, fx, H, LAND, ms, reducedMotion, shake, sparks, text, tween, W, wait } from '../../ui.ts';
 import { PlayScene } from '../Play.ts';
 import {
     victimOf,
@@ -40,8 +40,7 @@ import {
     Y,
     slotX,
     rowY,
-    BAR,
-    DECK_X,
+    DECK_SC,
     D,
 } from './shared.ts';
 
@@ -68,6 +67,18 @@ function fanSlot(i: number, n: number) {
 
 /** Largeur des dos de la main adverse. */
 const OPP_BACK_W = 62;
+/**
+ * Hauteur d'une carte de ma main soulevée (survol ; sur ordinateur, aussi une fois choisie) : assez haut pour qu'elle
+ * soit entière à l'écran, pastilles ATQ/PV comprises (la main déborde sous le bord), et au moins 70 plus haut qu'au repos.
+ *
+ * @param restY hauteur de la carte au repos dans la main
+ * @param scale grossissement de la carte soulevée
+ */
+function liftedY(restY: number, scale: number): number {
+    const half = (HAND_CW * RATIO * scale) / 2,
+        badges = 34; // les pastilles débordent sous le cadre
+    return Math.min(restY - 70, H - half - badges);
+}
 
 /** Cartes dessinées au plus sur une pile de pioche. */
 const PILE_MAX = 12;
@@ -430,50 +441,11 @@ export const renderMethods = {
                 });
             this.drawDeck(side);
             if (side === this.me) {
-                const can =
-                    g.active === this.me &&
-                    g.winner === null &&
-                    legalActions(g, false).some((a) => a.type === 'supply');
-                this.supplyTxt
-                    .setText(can ? L(`Piocher · ${supplyCost(g)}`, `Draw · ${supplyCost(g)}`) : '')
-                    .setAlpha(1);
-                // texte + icône de Lueur centrés ensemble au-dessus de la pioche
-                // (le groupe reste dans le tapis : décalé vers la gauche s'il dépasserait le bord droit)
-                const iw = 40,
-                    gap = 6,
-                    tw = this.supplyTxt.width,
-                    gw = tw + gap + iw;
-                const gx = Math.min(DECK_X, BAR.x + BAR.w / 2 - 34 - gw / 2),
-                    x0 = gx - gw / 2;
-                this.supplyTxt.setX(x0 + tw / 2);
-                this.supplyIcon
-                    .setPosition(x0 + tw + gap + iw / 2, this.supplyTxt.y)
-                    .setVisible(can && !LAND)
-                    .setAlpha(1); // ordinateur : c'est le bouton qui porte l'icône
-                if (can && !this.supplyTxt.getData('pulse'))
-                    this.supplyTxt.setData(
-                        'pulse',
-                        this.tweens.add({
-                            targets: [this.supplyTxt, this.supplyIcon],
-                            alpha: 0.45,
-                            duration: 650,
-                            yoyo: true,
-                            repeat: -1,
-                        }),
-                    );
-                if (!can && this.supplyTxt.getData('pulse')) {
-                    (this.supplyTxt.getData('pulse') as Phaser.Tweens.Tween).remove();
-                    this.supplyTxt.setData('pulse', null);
-                }
-                if (this.supplyBtn && this.supplyBtnIcon) {
-                    // libellé + icône de Lueur centrés ensemble sur le bouton ; grisé quand on ne peut pas piocher
-                    this.supplyBtn.setLabel(L(`Piocher · ${supplyCost(g)}`, `Draw · ${supplyCost(g)}`)).setEnabled(can);
-                    const lbl = this.supplyBtn.list[2] as Phaser.GameObjects.Text,
-                        iw = 46,
-                        gap = 10;
-                    lbl.setX(-(iw + gap) / 2);
-                    this.supplyBtnIcon.setX(lbl.x + lbl.displayWidth / 2 + gap + iw / 2);
-                }
+                const can = this.canSupply();
+                // le coût seul, écrit sur l'icône de Lueur posée sur la pioche
+                this.supplyTxt.setText(can ? String(supplyCost(g)) : '');
+                this.supplyIcon.setVisible(can);
+                // badge fixe (sans pulsation : il clignotait à chaque rafraîchissement)
             }
             // pouvoir : brille s'il est utilisable, s'éteint une fois utilisé ou trop cher
             {
@@ -482,8 +454,10 @@ export const renderMethods = {
                     g.active === side && g.winner === null && legalActions(g, false).some((a) => a.type === 'power');
                 const medal = b.power.getData('medal') as Phaser.GameObjects.Image,
                     glow = b.power.getData('glow') as Phaser.GameObjects.Image;
-                medal.setTint(pp.powered || (g.active === side && !ready) ? 0x6a6458 : 0xffffff);
-                b.power.setAlpha(pp.powered ? 0.6 : 1);
+                // grisé seulement pendant son propre tour (pouvoir déjà utilisé ou trop cher) ; jamais pendant le tour de l'autre
+                medal.setTint(g.active === side && (pp.powered || !ready) ? 0xb4ada0 : 0xffffff);
+                // pouvoir déjà utilisé : portrait grisé (jamais transparent : le bandeau est sans fond, le décor passerait à travers)
+                b.power.setAlpha(1);
                 const armed = side === this.me && this.selPower;
                 glow.setTint(FACTION[pp.faction].glow); // Cœur attaquable : c'est le Cœur qui pulse, pas le portrait
                 if ((ready && side === this.me) || armed) {
@@ -698,7 +672,45 @@ export const renderMethods = {
         const left = this.g.players[side].deck.length;
         const slot = pileSlot(side, left, Math.min(left + 1, PILE_MAX) - 1);
 
-        return { x: deck.x + slot.x, y: deck.y + slot.y, angle: slot.angle };
+        return { x: deck.x + slot.x * deck.scale, y: deck.y + slot.y * deck.scale, angle: slot.angle };
+    },
+
+    /**
+     * Le pointeur est dans la colonne d'une carte de la main soulevée : sur la carte ou dessous (jusqu'au bas de l'écran).
+     *
+     * @param view la carte de la main
+     * @param p le pointeur
+     */
+    inHandColumn(this: PlayScene, view: CardView, p: Phaser.Input.Pointer): boolean {
+        const halfW = (view.cardW * view.scale) / 2,
+            top = view.y - (view.cardH * view.scale) / 2;
+        return Math.abs(p.worldX - view.x) < halfW && p.worldY > top;
+    },
+
+    /**
+     * Garde une carte de la main soulevée tant que le pointeur reste dans sa colonne, puis la laisse retomber.
+     *
+     * @param view la carte de la main
+     * @param drop la fait retomber à sa place
+     */
+    watchHandLeave(this: PlayScene, view: CardView, drop: () => void) {
+        if (view.meta.watching) return; // déjà surveillée
+        view.meta.watching = 1;
+        const stop = () => {
+            this.input.off('pointermove', onMove);
+            this.events.off('hand-hover', onOther);
+            view.meta.watching = 0;
+            if (view.active) drop();
+        };
+        const onMove = (p: Phaser.Input.Pointer) => {
+            if (!view.active || !this.inHandColumn(view, p)) stop();
+        };
+        // une carte voisine (les cartes de l'éventail se chevauchent) est survolée : celle-ci retombe
+        const onOther = (other: CardView) => {
+            if (other !== view) stop();
+        };
+        this.input.on('pointermove', onMove);
+        this.events.on('hand-hover', onOther);
     },
 
     /** Pile de pioche : dos de cartes empilés de travers. */
@@ -762,20 +774,22 @@ export const renderMethods = {
                 const view = v;
                 v.on('pointerover', () => {
                     if (view.faceDown) return;
+                    this.events.emit('hand-hover', view);
                     this.setInfo(cid(view.meta.key as string), () => this.handLive(view.meta.key as string));
                     if (view.meta.dragging || view.meta.flying || this.selHand === view.meta.key) return;
                     view.setDepth(D.lifted - 1);
                     sfx('hover_carte'); // petit glissement de carte, comme au survol des cartes de la boutique
                     this.tweens.add({
                         targets: view,
-                        y: (view.meta.hy as number) - 70,
+                        y: liftedY(view.meta.hy as number, 1.12), // entière à l'écran, pastilles comprises
                         scale: 1.12,
                         angle: 0,
                         duration: ms(130),
                         ease: 'Sine.out',
                     });
                 });
-                v.on('pointerout', () => {
+                /** La carte retombe à sa place dans la main. */
+                const drop = () => {
                     if (view.meta.dragging || view.meta.flying || this.selHand === view.meta.key) return;
                     view.setDepth(D.hand + (view.meta.hi as number));
                     this.tweens.add({
@@ -786,6 +800,12 @@ export const renderMethods = {
                         duration: ms(150),
                         ease: 'Sine.out',
                     });
+                };
+                v.on('pointerout', (p: Phaser.Input.Pointer) => {
+                    // soulevée, la carte quitte le pointeur resté en bas : elle ne retombe qu'une fois sortie de sa
+                    // colonne (sinon elle redescendrait sous le doigt, remonterait… et tremblerait)
+                    if (this.inHandColumn(view, p)) this.watchHandLeave(view, drop);
+                    else drop();
                 });
                 this.hand.set(id, v);
             }
@@ -820,7 +840,7 @@ export const renderMethods = {
             const target = sel
                 ? {
                       x: LAND ? slot.x : bx,
-                      y: LAND ? slot.y - 60 : Math.min(slot.y, Y.hand) - 12,
+                      y: LAND ? liftedY(slot.y, big) : Math.min(slot.y, Y.hand) - 12,
                       angle: 0,
                       scale: big,
                   } /* téléphone : reste sous la rangée de boutons (Annuler, Lancer, Fin) */
@@ -832,7 +852,7 @@ export const renderMethods = {
                 // pioche : part du tas, se retourne en route
                 const top = this.pileTop(this.me);
                 v.setPosition(top.x, top.y)
-                    .setScale(PILE_CW / HAND_CW)
+                    .setScale((PILE_CW * DECK_SC) / HAND_CW)
                     .setAngle(top.angle)
                     .setDepth(D.fly + i);
                 const delay = drawIdx++ * 150;
@@ -890,7 +910,9 @@ export const renderMethods = {
         const top = this.pileTop((1 - this.me) as Side);
         const jobs: Promise<void>[] = [];
         for (let k = 0; k < drawn; k++) {
-            const img = cardBack(this, top.x, top.y, back, PILE_CW).setAngle(top.angle).setDepth(D.fly);
+            const img = cardBack(this, top.x, top.y, back, PILE_CW * DECK_SC)
+                .setAngle(top.angle)
+                .setDepth(D.fly);
             jobs.push(
                 wait(this, k * 150)
                     .then(() =>
@@ -898,7 +920,7 @@ export const renderMethods = {
                             targets: img,
                             x: this.oppHand.x,
                             y: this.oppHand.y,
-                            scale: OPP_BACK_W / PILE_CW,
+                            scale: OPP_BACK_W / (PILE_CW * DECK_SC),
                             angle: jitter(k) * 30,
                             duration: ms(400),
                             ease: 'Cubic.out',

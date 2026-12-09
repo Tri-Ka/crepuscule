@@ -7,7 +7,7 @@
 import { storyForChapter, storyChapter } from '../faction-stories.ts';
 import * as Phaser from 'phaser';
 import { CONFIG } from '../../config.ts';
-import { isDay, isReady, mulligan, setLogger } from '../../engine.ts';
+import { isDay, isReady, legalActions, mulligan, setLogger } from '../../engine.ts';
 import { L } from '../../i18n.ts';
 import type { Faction, GameState } from '../../types.ts';
 import { CardView } from '../card.ts';
@@ -38,25 +38,11 @@ import {
     optionsButtons,
     OX,
     pill,
-    roundButton,
     text,
     type Button,
     W,
 } from '../ui.ts';
-import {
-    type Side,
-    type Snap,
-    BOARD_CW,
-    SLOT_STEP,
-    CX,
-    Y,
-    slotX,
-    rowY,
-    RIGHT_X,
-    HINT,
-    D,
-    whoSays,
-} from './play/shared.ts';
+import { type Side, type Snap, BOARD_CW, CX, Y, slotX, rowY, RIGHT_X, HINT, D, whoSays } from './play/shared.ts';
 import { tutorialMethods } from './play/tutorial.ts';
 import { onlineMethods } from './play/online.ts';
 import { emotesMethods } from './play/emotes.ts';
@@ -162,8 +148,6 @@ export class PlayScene extends Phaser.Scene {
     infoCard: Phaser.GameObjects.Container | null = null;
     supplyTxt!: Phaser.GameObjects.Text;
     supplyIcon!: Phaser.GameObjects.Image;
-    supplyBtn: Button | null = null;
-    supplyBtnIcon: Phaser.GameObjects.Image | null = null;
     eventBadge: Phaser.GameObjects.Container | null = null;
     eventShown: string | null = null;
     infoId = '';
@@ -413,7 +397,8 @@ export class PlayScene extends Phaser.Scene {
 
         this.bgDay = cover(this, 'plateau_jour', -20);
         this.bgNight = cover(this, 'plateau_nuit', -19).setAlpha(0);
-        this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.25).setDepth(-18);
+        // voile sombre : le décor reste une ambiance, le plateau ressort
+        this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.45).setDepth(-18);
 
         // haut d'écran
         this.online = null;
@@ -425,16 +410,23 @@ export class PlayScene extends Phaser.Scene {
         this.avatarAt = [];
         this.eventCardClose = null;
         this.gReal = null;
-        // pas de retour en arrière pendant une partie : le drapeau blanc, en haut à gauche, est la seule sortie
-        // (capituler ; dans le tutoriel, le quitter)
-        roundButton(this, 72, Y.top, '⚑', () => this.askConcede()).setDepth(D.bar);
-        if (LAND) optionsButtons(this, 450, Y.top, { scale: 0.75, depth: D.bar, gap: 100 / 0.75 });
-        else optionsButtons(this, 182, Y.top, { scale: 0.75, depth: D.bar });
-        this.turnTxt = text(this, LAND ? 150 : 360, Y.top, '', 46)
-            .setOrigin(0, 0.5)
+        // en-tête épuré : un seul bouton « ☰ » en haut à gauche. Pas de retour en arrière pendant une partie :
+        // « Abandonner » (dans le tutoriel, le quitter) est la seule sortie ; le journal y est aussi.
+        optionsButtons(this, 72, Y.top, {
+            scale: LAND ? 0.85 : 1,
+            depth: D.bar,
+            menu: true,
+            rows: [
+                { icon: '⚑', label: L('Abandonner', 'Concede'), fn: () => this.askConcede() },
+                { icon: '✎', label: L('Journal', 'Battle log'), fn: () => this.showLog() },
+            ],
+        });
+        this.turnTxt = text(this, LAND ? 140 : W / 2, Y.top, '', 46)
+            .setOrigin(LAND ? 0 : 0.5, 0.5)
             .setDepth(D.bar);
-        this.buildSky(LAND ? RIGHT_X - 175 : W - 410, Y.top); // astre à gauche, mot à droite
-        this.statusPill = pill(this, LAND ? RIGHT_X + 130 : W - 130, Y.top, '').setDepth(D.bar);
+        this.buildSky(W - (LAND ? 260 : 230), Y.top); // astre à gauche, mot à droite
+        // « À toi » / « Adversaire » : collé au bouton de fin de tour (on le regarde pour savoir quand jouer)
+        this.statusPill = pill(this, ...this.statusAt(), '', '#a8f0bd', 32, 'pastille_tour').setDepth(D.bar + 1);
 
         // emplacements de plateau
         for (const mine of [false, true])
@@ -445,26 +437,18 @@ export class PlayScene extends Phaser.Scene {
                         .setDisplaySize(BOARD_CW, (BOARD_CW * 4) / 3)
                         .setAlpha(row === 0 ? 0.55 : 0.35)
                         .setDepth(D.slot);
-                text(
-                    this,
-                    slotX(0) - SLOT_STEP * 0.5 - (LAND ? 10 : 40),
-                    rowY(mine, row),
-                    row === 0 ? L('1re\nligne', 'front\nrow') : L('2e\nligne', 'back\nrow'),
-                    24,
-                    '#8a8270',
-                    { align: 'center' },
-                )
-                    .setOrigin(1, 0.5)
-                    .setDepth(D.slot);
             }
-        // bandeau de consigne : une seule ligne, dans sa propre zone entre les deux fronts
+        // séparation des deux camps : un fin trait doré
+        this.campLine();
+        // bandeau de consigne (voir HINT), seulement quand il y a quelque chose à dire
         this.hintBg = this.add.graphics().setDepth(D.bar - 1);
-        this.hintBg
-            .fillStyle(0x0b0d14, 0.82)
-            .fillRoundedRect(HINT.x - HINT.w / 2, HINT.y - HINT.h / 2, HINT.w, HINT.h, 16);
-        this.hintBg
-            .lineStyle(3, 0xf0c24b, 0.55)
-            .strokeRoundedRect(HINT.x - HINT.w / 2, HINT.y - HINT.h / 2, HINT.w, HINT.h, 16);
+        const hx = HINT.x - HINT.w / 2,
+            hy = HINT.y - HINT.h / 2;
+        // ordinateur : texte seul, sans cadre ; téléphone : bandeau sombre bordé d'or
+        if (!LAND) {
+            this.hintBg.fillStyle(0x0b0d14, 0.82).fillRoundedRect(hx, hy, HINT.w, HINT.h, 16);
+            this.hintBg.lineStyle(3, 0xf0c24b, 0.55).strokeRoundedRect(hx, hy, HINT.w, HINT.h, 16);
+        }
         this.hint = text(this, HINT.x, HINT.y, '', HINT.size, '#f0c24b', {
             align: 'center',
             wordWrap: { width: HINT.w - 36 },
@@ -474,37 +458,35 @@ export class PlayScene extends Phaser.Scene {
             .setInteractive();
         this.hint.on('pointerup', () => this.showLog());
         this.turnTxt.setInteractive({ useHandCursor: true }).on('pointerup', () => this.showLog()); // journal de la partie
-        // bouton du journal de bataille (parchemin) : à droite des options (téléphone : marge droite du plateau)
-        const lb = roundButton(this, LAND ? 550 : W - 72, LAND ? Y.top : Y.oppBack + 70, '', () => this.showLog())
-            .setDepth(D.bar)
-            .setScale(0.75);
-        lb.add(this.add.image(0, -2, 'i_parchemin').setDisplaySize(78, 78));
 
         // main : tablette
-        // le tapis de jeu du peuple du joueur sous la main
-        mat(
-            this,
-            CX,
-            Y.hand + (LAND ? 70 : 120),
-            LAND ? 1240 : 1100,
-            LAND ? 200 : 300,
-            this.textures.exists(`tapis_${state.faction}`) ? `tapis_${state.faction}` : 'tapis',
-        ).setDepth(D.hand - 5);
+        // main : pas de tapis dessous, les cartes flottent sur le décor (plus léger)
 
         // boutons
+        // téléphone : boutons plus hauts, faciles à toucher du pouce
+        const bh = LAND ? 112 : 140;
         const bp = LAND
-            ? { cancel: [RIGHT_X, 930, 360], cast: [RIGHT_X, 810, 360], end: [RIGHT_X, 690, 420] }
+            ? { cancel: [RIGHT_X, 710, 360], cast: [RIGHT_X, 600, 360], end: [RIGHT_X, 490, 420] }
             : // téléphone : trois boutons côte à côte, 20 px aux bords et entre eux (300 + 320 + 380 + 4 × 20 = 1080) (jamais de chevauchement)
               { cancel: [170 + OX, Y.buttons, 300], cast: [500 + OX, Y.buttons, 320], end: [870 + OX, Y.buttons, 380] };
-        this.btnCancel = button(this, bp.cancel[0], bp.cancel[1], bp.cancel[2], L('Annuler', 'Cancel'), () => {
-            this.retractAim();
-            this.second = null;
-            this.selHand = null;
-            this.selAtt = null;
-            this.selMove = null;
-            this.selPower = false;
-            this.refresh();
-        }).setDepth(D.bar);
+        this.btnCancel = button(
+            this,
+            bp.cancel[0],
+            bp.cancel[1],
+            bp.cancel[2],
+            L('Annuler', 'Cancel'),
+            () => {
+                this.retractAim();
+                this.second = null;
+                this.selHand = null;
+                this.selAtt = null;
+                this.selMove = null;
+                this.selPower = false;
+                this.refresh();
+            },
+            false,
+            bh,
+        ).setDepth(D.bar);
         this.btnCast = button(
             this,
             bp.cast[0],
@@ -515,6 +497,7 @@ export class PlayScene extends Phaser.Scene {
                 if (this.selHand) this.playCard(this.selHand, {});
             },
             true,
+            bh,
         ).setDepth(D.bar);
         this.btnRecall = button(
             this,
@@ -523,6 +506,8 @@ export class PlayScene extends Phaser.Scene {
             bp.cast[2],
             L(`Rappeler · ${CONFIG.RECALL_COST}`, `Recall · ${CONFIG.RECALL_COST}`),
             () => this.recallSelected(),
+            false,
+            bh,
         ).setDepth(D.bar);
         this.btnEnd = button(
             this,
@@ -530,8 +515,9 @@ export class PlayScene extends Phaser.Scene {
             bp.end[1],
             bp.end[2],
             L('Fin', 'End'),
-            () => this.endPhase(),
+            () => this.askEndTurn(),
             true,
+            bh,
         ).setDepth(D.bar);
         this.btnDiscard = button(
             this,
@@ -541,6 +527,7 @@ export class PlayScene extends Phaser.Scene {
             L('Jeter', 'Discard'),
             () => this.discardSelected(),
             true,
+            bh,
         ).setDepth(D.bar);
         [this.btnCancel, this.btnCast, this.btnDiscard, this.btnRecall, this.btnEnd].forEach((b) =>
             b.setVisible(false),
@@ -548,6 +535,42 @@ export class PlayScene extends Phaser.Scene {
         if (LAND) this.buildInfoPanel();
 
         this.startGame();
+    }
+
+    /** Place de la pastille « À toi » : juste au-dessus du bouton de fin de tour. */
+    statusAt(): [number, number] {
+        // juste au-dessus de « Fin du tour », avec un petit écart (le bouton fait 112 px de haut, 140 sur téléphone)
+        return LAND ? [RIGHT_X, 390] : [870 + OX, Y.buttons - 106];
+    }
+
+    /** Fin trait doré entre les deux camps, plus vif au centre (comme une lame posée sur la table). */
+    campLine() {
+        this.goldLine(Y.hint, LAND ? 520 : 500, D.slot);
+        this.add
+            .image(CX, Y.hint, 'spark')
+            .setDisplaySize(60, 60)
+            .setTint(0xf0c24b)
+            .setBlendMode('ADD')
+            .setAlpha(0.6)
+            .setDepth(D.slot);
+    }
+
+    /**
+     * Trait doré horizontal centré sur le plateau, qui s'efface vers ses bouts.
+     *
+     * @param y hauteur du trait
+     * @param half demi-longueur
+     * @param depth profondeur d'affichage
+     */
+    goldLine(y: number, half: number, depth: number) {
+        const g = this.add.graphics().setDepth(depth);
+        const steps = 24;
+        for (let i = 0; i < steps; i++) {
+            const t = Math.abs(i + 0.5 - steps / 2) / (steps / 2); // 0 au centre, 1 aux bouts
+            g.lineStyle(3, 0xf0c24b, 0.55 * (1 - t));
+            const x0 = CX - half + (i * 2 * half) / steps;
+            g.lineBetween(x0, y, x0 + (2 * half) / steps, y);
+        }
     }
 
     /** Défi : la faction du deck imposé sert de décor et de cadres le temps de la partie (le deck du joueur n'est pas touché). */
@@ -743,6 +766,64 @@ export class PlayScene extends Phaser.Scene {
     }
 
     /** Capituler : confirmation, puis défaite immédiate. */
+    /** Ce que le joueur peut encore faire ce tour-ci (cartes, attaques, pouvoir), en phrases courtes. */
+    leftToDo(): string[] {
+        if (!this.g || this.g.active !== this.me) return [];
+        const acts = legalActions(this.g, false);
+        const out: string[] = [];
+        if (acts.some((a) => a.type === 'attack'))
+            out.push(L('des créatures peuvent encore attaquer', 'some creatures can still attack'));
+        if (acts.some((a) => a.type === 'play'))
+            out.push(L('tu peux encore jouer une carte', 'you can still play a card'));
+        if (acts.some((a) => a.type === 'power'))
+            out.push(L('ton pouvoir est encore disponible', 'your power is still available'));
+        return out;
+    }
+
+    /** « Fin du tour » : si le joueur peut encore agir, on le lui dit avant de passer la main. */
+    askEndTurn() {
+        if (this.overlay.length || this.busy || !this.g || this.g.active !== this.me) return;
+        const left = this.tuto ? [] : this.leftToDo();
+        if (!left.length) {
+            this.endPhase();
+            return;
+        }
+        const m = modal(this, {
+            w: 780,
+            h: 470,
+            depth: 1100,
+            veilAlpha: 0.75,
+            title: L('Finir le tour ?', 'End your turn?'),
+            buttons: [
+                {
+                    label: L('Finir le tour', 'End turn'),
+                    fn: () => {
+                        m.close();
+                        this.endPhase();
+                    },
+                    primary: true,
+                    w: 320,
+                },
+            ],
+            onClose: () => {
+                if (this.overlay === m.objs) this.overlay = [];
+            },
+        });
+        const first = left[0].charAt(0).toUpperCase() + left[0].slice(1);
+        const sub = text(
+            this,
+            W / 2,
+            m.body.y + m.body.h / 2,
+            [first, ...left.slice(1)].join(',\n') + '.',
+            32,
+            '#d8cfbd',
+            { align: 'center' },
+        );
+        fit(sub, m.body.w - 20, m.body.h - 10, 32, 18);
+        m.add(sub);
+        this.overlay = m.objs;
+    }
+
     askConcede() {
         if (this.overlay.length || !this.g || this.g.winner !== null) return;
         if (this.tuto) {
@@ -912,7 +993,7 @@ export class PlayScene extends Phaser.Scene {
     static SKY = LAND ? 92 : 104;
 
     /** Paysage : cadre de détail à droite, qui montre en grand la carte survolée ou touchée. */
-    infoMat: Phaser.GameObjects.Image | null = null;
+    infoMat: Phaser.GameObjects.Graphics | null = null;
     infoMatF = '';
     /** « Survole une carte… » : caché dès que le cadre montre quelque chose (la fiche du pouvoir n'a pas de fond opaque). */
     infoPh: Phaser.GameObjects.Text | null = null;
@@ -1000,6 +1081,8 @@ export interface PlayScene {
     revealEvent: (typeof dayNightMethods)['revealEvent'];
     // ./play/hud.ts
     buildBars: (typeof hudMethods)['buildBars'];
+    heroBand: (typeof hudMethods)['heroBand'];
+    canSupply: (typeof hudMethods)['canSupply'];
     buildInfoPanel: (typeof hudMethods)['buildInfoPanel'];
     setInfoMat: (typeof hudMethods)['setInfoMat'];
     handLive: (typeof hudMethods)['handLive'];
@@ -1019,6 +1102,8 @@ export interface PlayScene {
     popIn: (typeof renderMethods)['popIn'];
     backOf: (typeof renderMethods)['backOf'];
     pileTop: (typeof renderMethods)['pileTop'];
+    inHandColumn: (typeof renderMethods)['inHandColumn'];
+    watchHandLeave: (typeof renderMethods)['watchHandLeave'];
     drawDeck: (typeof renderMethods)['drawDeck'];
     handSlot: (typeof renderMethods)['handSlot'];
     layoutHand: (typeof renderMethods)['layoutHand'];

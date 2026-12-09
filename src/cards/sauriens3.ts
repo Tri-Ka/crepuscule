@@ -52,7 +52,7 @@ export const SAURIENS3: Card[] = [
 
     // --- créatures ---
     c('tetard_geant', 'Têtard géant', 1, 1, 2, { tags: ['grenouille'], onDeath: [blessOwn({ atk: 1, hp: 1 })] }),
-    c('rainette_mortelle', 'Rainette mortelle', 1, 1, 1, { tags: ['grenouille'], kw: ['venin'] }),
+    c('rainette_mortelle', 'Rainette mortelle', 1, 0, 2, { tags: ['grenouille'], kw: ['venin'] }),
     c('lezard_sentinelle', 'Lézard sentinelle', 2, 3, 3, { tags: ['saurien'], sleeps: 'night' }),
     c('jeune_cracheur', 'Jeune cracheur', 2, 2, 2, { tags: ['saurien', 'cracheur'], onPlay: [{ t: 'poisonEnemy' }] }),
     c('tortue_moussue', 'Tortue moussue', 2, 0, 5, { tags: ['tortue'], kw: ['rempart'] }),

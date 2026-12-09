@@ -692,49 +692,52 @@ export const EPILOGUE2: Ln[] = [
     },
 ];
 
-/** Réveil d'un héros libéré : 1er et 2e (n < 3), 3e (le secret des éclats), puis les suivants. */
+/**
+ * « de » + un nom, en bon français : « de Sylwen », « d’Ilyra », « d’Anne la Rouge », « du Borgne », « de la Reine ».
+ * @param name Nom du héros tel qu'affiché.
+ */
+export const deName = (name: string) =>
+    name.startsWith('Le ')
+        ? `du ${name.slice(3)}`
+        : name.startsWith('Les ')
+          ? `des ${name.slice(4)}`
+          : name.startsWith('La ')
+            ? `de la ${name.slice(3)}`
+            : /^[AEIOUYÉÈÊÂÎÔ]/i.test(name) // pas de h : « de Helgor »
+              ? `d’${name}`
+              : `de ${name}`;
+
+/** Réveil d'un héros libéré, selon son rang dans le royaume : 1er et 2e (n < 3), puis le 3e (le secret des éclats). */
 export const wake2 = (name: string, n: number): { text: string; extra?: { img: string; text: string } } =>
     n < 3
         ? {
               text: L(
-                  `Le Cœur de ${name} est tombé. L’éclat à son cou se fend en étoile et le reflet doré s’y éteint. ${name} cligne des yeux, comme au sortir d’un long rêve.`,
+                  `Le Cœur ${deName(name)} est tombé. L’éclat à son cou se fend en étoile et le reflet doré s’y éteint. ${name} cligne des yeux, comme au sortir d’un long rêve.`,
                   `${name}’s Heart has fallen. The shard at their neck cracks into a star and the golden reflection fades. ${name} blinks, as if waking from a long dream.`,
               ),
           }
-        : n === 3
-          ? {
-                text: L(
-                    `Le Cœur de ${name} est tombé, et pour la troisième fois, l’éclat se fendille. Cette fois, tu le vois enfin : un éclat de miroir au bout d’un cordon, qui renvoie à chacun l’image de ce qu’il désire.`,
-                    `${name}’s Heart has fallen, and for the third time, the shard cracks. This time, you finally see it: a mirror shard on a cord, giving back to everyone the image of what they desire.`,
-                ),
-                extra: {
-                    img: 'histoire_secret',
-                    text: L(
-                        'Les héros ne sont pas tes ennemis. Ils sont aveuglés par leur éclat, qui leur montre sans cesse ce qu’ils désirent. Aucune lame ne le brise : il ne se fend que lorsque le héros tombe en duel. Chaque victoire en libère un… et rassemble un éclat de plus dans ta besace.',
-                        'The heroes are not your enemies. They are blinded by their shard, which endlessly shows them what they desire. No blade can break it: it only cracks when the hero falls in a duel. Each victory frees one… and gathers one more shard in your satchel.',
-                    ),
-                },
-            }
-          : {
-                text: L(
-                    `Le Cœur de ${name} est tombé : l’éclat se fend en étoile et le reflet doré s’éteint. L’envoûtement du désir se dissipe, et tu ramasses l’éclat. ${name} est libre.`,
-                    `${name}’s Heart has fallen: the shard cracks into a star and the golden reflection fades. The spell of desire fades, and you pick up the shard. ${name} is free.`,
-                ),
-            };
+        : {
+              text: L(
+                  `Le Cœur ${deName(name)} est tombé, et pour la troisième fois, l’éclat se fendille. Cette fois, tu le vois enfin : un éclat de miroir au bout d’un cordon, qui renvoie à chacun l’image de ce qu’il désire.`,
+                  `${name}’s Heart has fallen, and for the third time, the shard cracks. This time, you finally see it: a mirror shard on a cord, giving back to everyone the image of what they desire.`,
+              ),
+              extra: {
+                  img: 'histoire_secret',
+                  text: L(
+                      'Les héros ne sont pas tes ennemis. Ils sont aveuglés par leur éclat, qui leur montre sans cesse ce qu’ils désirent. Aucune lame ne le brise : il ne se fend que lorsque le héros tombe en duel. Chaque victoire en libère un… et rassemble un éclat de plus dans ta besace.',
+                      'The heroes are not your enemies. They are blinded by their shard, which endlessly shows them what they desire. No blade can break it: it only cracks when the hero falls in a duel. Each victory frees one… and gathers one more shard in your satchel.',
+                  ),
+              },
+          };
 
-/** Narration ajoutée avant un combat selon ce que le joueur a compris (1 : un reflet d'argent ; 2 : l'éclat). */
+/** Narration ajoutée avant un combat, dès que le joueur a vu un premier reflet (k ≥ 1) : le reflet d'argent. */
 export const more2 = (name: string, k: number) =>
-    k === 1
+    k >= 1
         ? L(
               ` Quand ${name} lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.`,
               ` When ${name} looks up at you, a silver glint crosses their eyes. The same as in your last opponent’s.`,
           )
-        : k === 2
-          ? L(
-                ` Un éclat de miroir pend au cou de ${name} et luit d’un reflet doré : l’envoûtement du désir. Seule une défaite en duel peut le briser.`,
-                ` A mirror shard hangs from ${name}’s neck and gleams with a golden reflection: the spell of desire. Only a defeat in a duel can break it.`,
-            )
-          : '';
+        : '';
 
 /** Fin du chapitre d'un royaume : les trois héros sont libres (left = éclats encore brillants ailleurs). */
 export const free2 = (kingdom: string, left: number) =>

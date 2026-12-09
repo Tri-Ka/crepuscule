@@ -22,13 +22,13 @@ import { FACTION } from '../../../factions.ts';
 import type { Action, Card } from '../../../types.ts';
 import { CardView } from '../../card.ts';
 import { sfx } from '../../audio.ts';
-import { elemOf, fistFx, meleeFx, type Elem } from '../../elements.ts';
+import { elemOf, fistFx, isBlunt, meleeFx, type Elem } from '../../elements.ts';
 import { impact, shoot, type Victim, fist } from '../../projectiles.ts';
 import { foeOf, isBossId } from '../../campaign.ts';
 import { afterMove, beforeMove, countsForHardQuests } from '../../game-tally.ts';
 import { bumpMove, setHardOk } from '../../quests.ts';
 import { jitter, state } from '../../state.ts';
-import { banner, fx, H, LAND, ms, reducedMotion, shake, sparks, text, tween, W, wait } from '../../ui.ts';
+import { banner, fx, H, LAND, ms, reducedMotion, shake, softShadow, sparks, text, tween, W, wait } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
 import {
     MONSTRES,
@@ -43,8 +43,7 @@ import {
     Y,
     slotX,
     rowY,
-    DISCARD_X,
-    pileDY,
+    discardAt,
     D,
     BARE_HANDS,
     whoSays,
@@ -221,8 +220,9 @@ export const actionsMethods = {
                     ty,
                     BOARD_CW,
                     undefined,
-                    fists || (el === 'physique' && action.target === 'heart')
-                        ? 'poing'
+                    fists ||
+                        (el === 'physique' && (action.target === 'heart' || (!!attacker && isBlunt(attacker.cardId))))
+                        ? 'poing' // mains nues, coup contondant ou coup au Cœur
                         : el === 'physique'
                           ? fatal
                               ? 'coup_sanglant'
@@ -559,6 +559,9 @@ export const actionsMethods = {
             else if (card.faction === 'fees' && card.onPlay.length) sfx('cri_petit', 0.12);
         } // créature à effet d'entrée : son cri de guerre (petit cri aigu chez les fées)
         if (!(dragged && card.kind === 'creature')) {
+            // montrée en grand au-dessus du plateau : ombre portée, retirée quand la carte part à sa place
+            const shadow = softShadow(this, 0, 10, v.cardW * 0.96, v.cardH * 0.96, 22);
+            v.addAt(shadow, 0);
             await tween(this, {
                 targets: v,
                 ...show,
@@ -571,6 +574,7 @@ export const actionsMethods = {
                 await v.flip(false);
                 await wait(this, 600);
             } else await wait(this, 140);
+            shadow.destroy();
         }
         // effets visibles d'un sort : positions prises avant l'action (les cibles peuvent mourir)
         const allFx = this.effectSpots(side, card, action.target?.idx);
@@ -642,7 +646,11 @@ export const actionsMethods = {
                         y,
                         BOARD_CW,
                         undefined,
-                        el === 'physique' && BARE_HANDS.has(id) ? 'poing' : el === 'sacre' ? 'hit' : undefined,
+                        el === 'physique' && (BARE_HANDS.has(id) || isBlunt(id))
+                            ? 'poing'
+                            : el === 'sacre'
+                              ? 'hit'
+                              : undefined,
                         el === 'physique' ? meleeFx(id, BARE_HANDS.has(id) ? 'poing' : 'normal') : undefined,
                     );
                     if (el === 'physique' && BARE_HANDS.has(id)) fist(this, fistFx(id), x, y, BOARD_CW);
@@ -815,6 +823,8 @@ export const actionsMethods = {
         sfx('card');
         const done = this.refresh();
         if (!reducedMotion) {
+            const shadow = softShadow(this, 0, 10, v.cardW * 0.96, v.cardH * 0.96, 22); // montrée en grand : ombre portée
+            v.addAt(shadow, 0);
             await tween(this, {
                 targets: v,
                 x: CX,
@@ -825,6 +835,7 @@ export const actionsMethods = {
                 ease: 'Cubic.out',
             });
             await wait(this, side === this.me ? 250 : 700);
+            shadow.destroy();
         }
         await Promise.all([done, this.toDiscard(side, v)]);
     },
@@ -856,7 +867,7 @@ export const actionsMethods = {
     /** Envoie une carte sur la défausse : elle y reste, posée de travers sur le tas. */
     async toDiscard(this: PlayScene, side: Side, v: CardView) {
         const pile = this.discard[side];
-        const y = (side === this.me ? Y.meBar : Y.oppBar) + pileDY(side === this.me);
+        const at = discardAt(side === this.me);
         const k = pile.length;
         const s = side * 5000 + k * 13;
         v.disableInteractive();
@@ -864,8 +875,8 @@ export const actionsMethods = {
         sfx('draw', 0.1);
         await tween(this, {
             targets: v,
-            x: DISCARD_X + jitter(s + 1) * 26,
-            y: y + jitter(s + 2) * 18,
+            x: at.x + jitter(s + 1) * 26,
+            y: at.y + jitter(s + 2) * 18,
             angle: jitter(s + 3) * 60,
             scale: PILE_CW / v.cardW,
             duration: ms(380),

@@ -10,12 +10,23 @@ import { button, fit, FONT, FONT_BODY, frameOver, H, LAND, panel, text, W } from
 import { openBook } from './book.ts';
 import { narrate as speak, stopNarration } from './narration.ts';
 
-/** Téléphone : hauteur de l'en-tête laissée libre (flèche retour et menu restent utilisables pendant le dialogue). */
-const HEAD_FREE = 240;
+/** Hauteur de l'en-tête laissée libre par les livres posés sur un voile : flèche retour et menu restent utilisables. */
+export const HEAD_FREE = LAND ? 140 : 240;
 
+/** Place des livres de récit (chroniqueur, intro de campagne, histoires de faction) : tous à la même taille, sous l'en-tête. */
+export const BOOK_SPACE = { top: LAND ? 175 : 250, bottom: H - (LAND ? 30 : 40) };
+
+/** Profondeur à passer pour un dialogue placé sous l'en-tête des écrans de menu (en-tête : 39 à 45, src/game/ui.ts). */
+export const UNDER_HEADER = 30;
+
+/**
+ * Dialogue : bulles des héros et livre du chroniqueur, sur un voile sombre qui bloque la scène.
+ * @param depth Profondeur ; avec UNDER_HEADER, l'en-tête reste par-dessus (voile plein écran, livre en dessous).
+ */
 export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, depth = 1200) {
-    // voile sombre qui bloque la scène ; au téléphone, il commence sous l'en-tête
-    const top = LAND ? 0 : HEAD_FREE;
+    // sous l'en-tête : le voile couvre tout l'écran, l'en-tête passe devant ; sinon il s'arrête sous l'en-tête.
+    // En bataille, pas d'en-tête de menu : le voile couvre tout (sinon une bande claire reste en haut).
+    const top = depth <= UNDER_HEADER || scene.scene.key === 'play' ? 0 : HEAD_FREE;
     const dim = scene.add
         .rectangle(W / 2, (H + top) / 2, W, H - top, 0x05060a, 0)
         .setDepth(depth)
@@ -39,12 +50,11 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
         const imgs = run.map((l) => (img = l.img && scene.textures.exists(l.img) ? l.img : img));
         reading = true;
         const bk = openBook(scene, {
-            top: LAND ? 60 : HEAD_FREE + 10,
-            bottom: H - (LAND ? 30 : 60),
+            ...BOOK_SPACE,
             depth: depth + 2,
             pages: run.length,
             start: 0,
-            build: (k, { A, B, ink, story, picture, INK2 }) => {
+            build: (k, { A, B, ink, story, picture, rule, INK2 }) => {
                 const L0: Phaser.GameObjects.GameObject[] = [],
                     R0: Phaser.GameObjects.GameObject[] = [];
                 const last = k === run.length - 1;
@@ -79,9 +89,16 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                         const pic = picture(imgs[k], A, A.h * 0.42);
                         L0.push(...pic.objs);
                         y += pic.h;
-                    } else {
+                    } else if (!run[k].title) {
                         L0.push(ink(A.x + A.w / 2, A.y + 30, '✦ ✦ ✦', 28, INK2));
                         y += 70;
+                    }
+                    if (run[k].title) {
+                        // le titre de la page, sous l'illustration
+                        const tl = ink(A.x + A.w / 2, y + 30, run[k].title!, 40, '#5a1e0a');
+                        fit(tl, A.w - 20, 56, 40, 18);
+                        L0.push(tl);
+                        y += 64;
                     }
                     const bot = A.y + A.h - (last ? 110 : 20);
                     const tt = story(A.x + 10, y, run[k].text, A.w - 20, bot - y).setAlign('center');
@@ -99,8 +116,14 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                             .image(A.x + A.w / 2, A.y + A.h / 2, 'i_chronique')
                             .setDisplaySize(Math.min(A.w, A.h) * 0.6, Math.min(A.w, A.h) * 0.6),
                     );
-                R0.push(ink(B.x + B.w / 2, B.y + 30, '✦ ✦ ✦', 28, INK2));
-                const ty = B.y + 70,
+                // le titre de la page (comme le livre d'intro), en laissant le coin droit à l'icône du conteur
+                const title = run[k].title;
+                if (title) {
+                    const tl = ink(B.x + B.w / 2, B.y + 34, title, 48, '#5a1e0a');
+                    fit(tl, B.w - 150, 64, 48, 18);
+                    R0.push(tl, rule(B.x + B.w * 0.2, B.y + 78, B.w * 0.6));
+                } else R0.push(ink(B.x + B.w / 2, B.y + 30, '✦ ✦ ✦', 28, INK2));
+                const ty = B.y + (title ? 104 : 70),
                     bot = B.y + B.h - (last ? 110 : 20);
                 const tt = story(B.x + 10, ty, run[k].text, B.w - 20, bot - ty).setAlign('center');
                 tt.setY(ty + Math.max(0, (bot - ty - tt.displayHeight) / 2));
@@ -232,8 +255,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
             const py = LAND ? 0 : -BH / 2 + ps / 2 + 34;
             const key = scene.textures.exists(`avatar_${ln.who}`) ? `avatar_${ln.who}` : `heros_${ln.who}`;
             const por = scene.add.image(px, py, key).setDisplaySize(ps, ps);
-            // héros envoûté : halo violet qui pulse derrière le portrait, et le fil qui monte de lui vers le ciel
-            // (campagne 2 : halo argenté d'éclat de miroir, sans fil)
+            // héros envoûté : halo violet qui pulse derrière le portrait (campagne 2 : halo argenté d'éclat de miroir)
             if (ln.spell) {
                 const halo = scene.add.circle(px, py, ps / 2 + 16, ln.shard ? 0x9fdcff : 0x9b4dff, 0.45);
                 scene.tweens.add({
@@ -245,13 +267,6 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                     repeat: -1,
                     ease: 'Sine.inOut',
                 });
-                if (!ln.shard) {
-                    const fil = scene.add.graphics();
-                    fil.lineStyle(10, 0xb070ff, 0.25).lineBetween(px, py - ps / 2, px + 30, -BH / 2 - 160);
-                    fil.lineStyle(3, 0xd8b0ff, 1).lineBetween(px, py - ps / 2, px + 30, -BH / 2 - 160);
-                    scene.tweens.add({ targets: fil, alpha: 0.45, duration: 700, yoyo: true, repeat: -1 });
-                    items.push(fil);
-                }
                 items.push(halo);
             }
             const col = isBossId(ln.who)

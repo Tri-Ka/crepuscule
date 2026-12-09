@@ -37,6 +37,38 @@ export const ms = (d: number) => (reducedMotion ? 1 : d);
 export type Scene = Phaser.Scene;
 type Txt = Phaser.GameObjects.Text;
 
+/**
+ * Taille des textes d'interface sur téléphone : réglage unique pour tout le jeu (×1,25 : l'écran est petit).
+ * Appliqué par style(), fit() et fitLine() ; fit() réduit encore la police si le texte ne tient pas dans son cadre.
+ * Les textes des cartes n'en dépendent pas (fitBox, taille relative à la carte).
+ */
+export const TEXT_SCALE = LAND ? 1 : 1.25;
+const up = (px: number) => Math.round(px * TEXT_SCALE);
+
+/** Texte de carte : créé sans passer par la fabrique (donc sans le réglage téléphone). */
+export function rawText(s: Scene, x: number, y: number, str: string, st: Phaser.Types.GameObjects.Text.TextStyle) {
+    return s.add.existing(new Phaser.GameObjects.Text(s, x, y, str, st));
+}
+
+// Réglage global : sur téléphone, chaque texte créé par scene.add.text voit sa police agrandie de TEXT_SCALE.
+if (TEXT_SCALE !== 1) {
+    const factory = Phaser.GameObjects.GameObjectFactory.prototype as unknown as {
+        text: (x: number, y: number, t: string | string[], st?: Phaser.Types.GameObjects.Text.TextStyle) => Txt;
+    };
+    const make = factory.text;
+    factory.text = function (x, y, t, st) {
+        const px = st && parseFloat(String(st.fontSize ?? ''));
+        if (st && px) {
+            const big = up(px);
+            st = { ...st, fontSize: `${big}px` };
+            // contour proportionnel à la nouvelle taille
+            if (typeof st.strokeThickness === 'number')
+                st.strokeThickness = Math.round((st.strokeThickness * big) / px);
+        }
+        return make.call(this, x, y, t, st);
+    };
+}
+
 /** Style de texte avec contour sombre (lisible sur les décors). */
 export function style(
     size: number,
@@ -66,7 +98,7 @@ export const text = (
 /** Réduit la police jusqu'à ce que le texte tienne dans la boîte. */
 /** Comme fit(), mais sur une seule ligne (libellés de boutons : jamais de retour à la ligne qui toucherait le cadre). */
 export function fitLine(t: Txt, maxW: number, start: number, min = 8) {
-    let size = start;
+    let size = up(start);
     t.setWordWrapWidth(null as unknown as number);
     t.setFontSize(size);
     while (t.width > maxW && size > min) {
@@ -77,6 +109,11 @@ export function fitLine(t: Txt, maxW: number, start: number, min = 8) {
 }
 
 export function fit(t: Txt, maxW: number, maxH: number, start: number, min = 8) {
+    return fitBox(t, maxW, maxH, up(start), min);
+}
+
+/** Comme fit(), sans le réglage téléphone : textes des cartes, dont la taille suit celle de la carte. */
+export function fitBox(t: Txt, maxW: number, maxH: number, start: number, min = 8) {
     let size = start;
     t.setWordWrapWidth(maxW, true);
     t.setFontSize(size);
@@ -354,6 +391,11 @@ export function button(
     primary = false,
     h = 112,
 ): Button {
+    // téléphone : jamais de petit bouton (au moins 132 px de haut et 300 de large : facile à toucher, lisible)
+    if (!LAND) {
+        h = Math.max(h, 132);
+        w = Math.max(w, 300);
+    }
     const key = primary ? 'bouton_principal' : 'bouton_secondaire';
     // même hauteur de plaque : le corps du bouton d'or n'occupe que 86 % de son image (pointes en haut et en bas), celui
     // du bouton de fer 99 % ; le fer est donc dessiné un peu moins haut (sinon il paraît plus gros que l'or)
@@ -545,16 +587,20 @@ export function closeButton(s: Scene, x: number, y: number, onClick: () => void,
 }
 
 /** Options de l'en-tête. Ordinateur : boutons ronds « ? » (lexique) et « ♪ » (son), le son à `x`, l'aide à `x - gap`.
- *  Téléphone : un seul bouton « ☰ » à `x` qui déplie un petit menu (Lexique, Son) ; toucher ailleurs le replie. */
+ *  Téléphone : un seul bouton « ☰ » à `x` qui déplie un petit menu (Lexique, Son) ; toucher ailleurs le replie.
+ *
+ * @param opt.rows choix ajoutés en tête du menu (ex. en partie : Abandonner, Journal)
+ * @param opt.menu force le bouton « ☰ » et son menu, même sur ordinateur (en partie, pour un en-tête épuré)
+ */
 export function optionsButtons(
     s: Scene,
     x: number,
     y: number,
-    opt: { scale?: number; depth?: number; gap?: number } = {},
+    opt: { scale?: number; depth?: number; gap?: number; rows?: MenuRow[]; menu?: boolean } = {},
 ) {
     const sc = opt.scale ?? 1,
         depth = opt.depth ?? 45;
-    if (LAND) {
+    if (LAND && !opt.menu) {
         soundButton(s, x, y).setScale(sc).setDepth(depth);
         helpButton(s, x - (opt.gap ?? 130) * sc, y)
             .setScale(sc)
@@ -576,6 +622,7 @@ export function optionsButtons(
             sc,
             depth,
             [
+                ...(opt.rows ?? []),
                 { icon: '?', label: L('Lexique', 'Glossary'), fn: () => openGlossary() },
                 {
                     icon: SOUND_ICON[soundMode()],
@@ -585,13 +632,18 @@ export function optionsButtons(
                     },
                     dim: soundMode() === 'off',
                 },
-                {
-                    flag: LANG,
-                    label: `${LANGS.find((l) => l.id === LANG)!.name}  ▸`,
-                    fn: () => {
-                        m = langMenu(s, x, y, sc, depth, btn);
-                    },
-                },
+                // langue : pas en pleine partie sur ordinateur (le changement recharge la page)
+                ...(LAND && s.scene.key === 'play'
+                    ? []
+                    : [
+                          {
+                              flag: LANG,
+                              label: `${LANGS.find((l) => l.id === LANG)!.name}  ▸`,
+                              fn: () => {
+                                  m = langMenu(s, x, y, sc, depth, btn);
+                              },
+                          },
+                      ]),
             ],
             btn,
         );
@@ -600,7 +652,7 @@ export function optionsButtons(
     s.events.once('shutdown', () => m?.close());
 }
 
-type MenuRow = { icon?: string; flag?: Lang; label: string; fn: () => void; dim?: boolean; on?: boolean };
+export type MenuRow = { icon?: string; flag?: Lang; label: string; fn: () => void; dim?: boolean; on?: boolean };
 
 /** Petit menu déroulant sous un bouton rond (en x, y) : une rangée par choix, icône ronde à gauche.
  *  Toucher un choix le referme puis lance son action ; toucher ailleurs le referme. `close()` renvoie true s'il était ouvert.
@@ -821,29 +873,40 @@ export function soundButton(s: Scene, x: number, y: number) {
 }
 
 /** Étiquette de cuir avec texte. */
-export function pill(s: Scene, x: number, y: number, label: string, color = '#f6e7cc', size = 32) {
-    const t = texSize(s, 'etiquette');
+/**
+ * Étiquette avec un texte (statut, compteur…), étirée par le milieu pour suivre la longueur du texte.
+ *
+ * @param key texture du fond : `etiquette` (par défaut) ou `pastille_tour` (bois cerclé d'or, statut du tour)
+ */
+export function pill(s: Scene, x: number, y: number, label: string, color = '#f6e7cc', size = 32, key = 'etiquette') {
+    const t = texSize(s, key);
     const lbl = text(s, 0, -1, label, size, color);
-    const w = Math.max(150, lbl.width + 70);
-    const bg = s.add.nineslice(
-        0,
-        0,
-        'etiquette',
-        undefined,
-        w,
-        size * 2.1,
-        t.w * 0.25,
-        t.w * 0.25,
-        t.h * 0.4,
-        t.h * 0.4,
-    );
+    const h = size * 2.1;
+    // la texture est mise à l'échelle de la hauteur voulue : ses bouts arrondis gardent leur forme
+    const k = key === 'etiquette' ? 1 : h / t.h;
+    const sideW = key === 'etiquette' ? t.w * 0.25 : t.h * 0.5;
+    const widthOf = () => Math.max(150, lbl.width + 70) / k;
+    const bg = s.add
+        .nineslice(
+            0,
+            0,
+            key,
+            undefined,
+            widthOf(),
+            h / k,
+            sideW,
+            sideW,
+            key === 'etiquette' ? t.h * 0.4 : 0,
+            key === 'etiquette' ? t.h * 0.4 : 0,
+        )
+        .setScale(k);
     const c = s.add.container(x, y, [bg, lbl]) as Phaser.GameObjects.Container & {
         set(label: string, color?: string): void;
     };
     c.set = (l: string, col?: string) => {
         lbl.setText(l);
         if (col) lbl.setColor(col);
-        bg.setSize(Math.max(150, lbl.width + 70), size * 2.1);
+        bg.setSize(widthOf(), h / k);
     };
     return c;
 }

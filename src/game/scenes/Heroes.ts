@@ -206,11 +206,11 @@ export function heroCarousel(
             s,
             x,
             top + h * 0.937,
-            Math.min(w - 64, LAND ? 320 : 420),
+            Math.min(w - 64, LAND ? 320 : 520),
             L('Choisir', 'Choose'),
             select,
             true,
-            LAND ? 68 : 92,
+            LAND ? 68 : 150,
         );
         list.add([title, powerLabel, desc, portraitHit, confirm]);
     });

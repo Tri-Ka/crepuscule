@@ -10,7 +10,7 @@ export const HUMAINS2 = [
     c('tambour', 'Petit tambour', 1, 0, 2, { tags: ['soldat'], onPlay: [{ t: 'buffAdjacent', atk: 1, hp: 0 }] }),
     c('sentinelle', 'Sentinelle', 1, 1, 2, { tags: ['soldat'], kw: ['rempart'] }),
     c('apprentie', 'Apprentie mage', 1, 1, 1, { tags: ['mage'], scaling: [atk(1, { c: 'back' })] }),
-    c('page', 'Page du roi', 1, 1, 1, { tags: ['paysan'], onDeath: [{ t: 'draw', n: 1 }] }),
+    c('page', 'Page du roi', 1, 1, 2, { tags: ['paysan'], onPlay: [{ t: 'buffAdjacent', atk: 0, hp: 1 }] }),
     c('porte_lanterne', 'Porte-lanterne', 1, 1, 2, { tags: ['paysan'], scaling: [atk(1, { c: 'night' })] }),
     s('priere', 'Prière', 1, 'ally', [{ t: 'armorTarget' }, { t: 'healTarget', n: 1 }]),
 
@@ -23,7 +23,7 @@ export const HUMAINS2 = [
         scaling: [atk(1, { c: 'front' })],
         onDeath: [{ t: 'draw', n: 1 }],
     }),
-    c('veilleur', 'Veilleur de nuit', 2, 2, 3, { tags: ['soldat'], scaling: [atk(1, { c: 'night' })] }),
+    c('veilleur', 'Veilleur de nuit', 2, 1, 3, { tags: ['soldat'], kw: ['rempart'], scaling: [atk(1, { c: 'night' })] }),
     c('fauconnier', 'Fauconnier', 2, 2, 1, { tags: ['archer'], kw: ['raid'] }),
     s('barricade', 'Barricade', 2, 'ally', [{ t: 'buffTarget', atk: 0, hp: 3 }]),
     s('fleches', 'Volée de flèches', 2, 'none', [{ t: 'hitAllEnemies', n: 1 }]),

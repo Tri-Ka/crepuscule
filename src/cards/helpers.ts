@@ -1,7 +1,7 @@
 // Constructeurs de cartes + génération automatique du texte de règles.
 
 import type { SpellTarget } from '../types.ts';
-import type { Card, Effect, Faction, Grow, Keyword, Scaling, ScalingCond, SlotMark } from '../types.ts';
+import type { Card, Effect, Faction, Grow, Keyword, Scaling, ScalingCond, SlotMark, Weapon, Figure } from '../types.ts';
 import { FACTION } from '../factions.ts';
 import { EN, L } from '../i18n.ts';
 import { NAMES_EN } from './names-en.ts';
@@ -16,6 +16,10 @@ export interface CreatureOpts {
     grow?: Grow[];
     /** Dort (n'attaque pas) le Jour ou la Nuit : à compenser par de grosses stats. */
     sleeps?: 'day' | 'night';
+    /** Arme tenue sur l'illustration (image et son du coup au corps à corps). */
+    weapon?: Weapon;
+    /** Personnages de l'illustration (genre ou espèce, nombre). */
+    figures?: Figure[];
 }
 
 export const atk = (amount: number, when: ScalingCond): Scaling => ({ stat: 'atk', amount, when });
@@ -406,6 +410,8 @@ export function builder(faction: Faction) {
             onDeath: o.onDeath ?? [],
             grow: o.grow ?? [],
             ...(o.sleeps ? { sleeps: o.sleeps } : {}),
+            ...(o.weapon ? { weapon: o.weapon } : {}),
+            ...(o.figures ? { figures: o.figures } : {}),
             target,
         };
         return { ...base, text: buildText(base) };

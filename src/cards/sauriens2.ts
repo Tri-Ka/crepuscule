@@ -132,7 +132,11 @@ export const SAURIENS2 = [
 
     // ----- 3 -----
     c('pecheur_harpon', 'Pêcheur au harpon', 3, 3, 4, { tags: ['saurien'], onPlay: [{ t: 'hitEnemy', n: 2 }] }),
-    c('grenouille_tonnerre', 'Grenouille-tonnerre', 3, 3, 4, { tags: ['saurien', 'grenouille'], kw: ['raid'] }),
+    c('grenouille_tonnerre', 'Grenouille-tonnerre', 3, 2, 3, {
+        tags: ['saurien', 'grenouille'],
+        kw: ['raid'],
+        onPlay: [{ t: 'sleepEnemy' }],
+    }),
     c('chamane_averses', 'Chamane des averses', 3, 2, 4, {
         tags: ['saurien', 'chaman'],
         onPlay: [{ t: 'buffAllies', atk: 0, hp: 1 }],

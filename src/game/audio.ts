@@ -402,7 +402,7 @@ export const FX_SOUND: Record<string, string> = {
     fx_sang: 'coup_sanglant',
     fx_metal: 'coup_armure',
     fx_hache: 'hache_corps',
-    fx_masse: 'hit',
+    fx_masse: 'poing', // tout coup contondant (masse, marteau, grimoire, poing de pierre) sonne comme un coup de poing
     fx_lance: 'chair',
     fx_morsure: 'chair',
     fx_critique: 'coup_sanglant',

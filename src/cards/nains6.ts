@@ -47,13 +47,17 @@ export const NAINS6: Card[] = [
     s('feu_roulant', 'Feu roulant', 4, 'none', [{ t: 'hitAllEnemies', n: 2 }]),
     s('bouclier_runique', 'Bouclier runique', 1, 'ally', [{ t: 'armorTarget' }, { t: 'buffTarget', atk: 0, hp: 3 }]),
     s('tonnelet', 'Tonnelet de bière', 1, 'ally', [{ t: 'healTarget', n: 3 }, { t: 'buffTarget', atk: 1, hp: 0 }]),
-    s('carapace_clan', 'Carapace du clan', 3, 'none', [{ t: 'buffAllies', atk: 0, hp: 2 }]),
+    s('carapace_clan', 'Carapace du clan', 2, 'none', [{ t: 'buffAllies', atk: 0, hp: 1 }]),
     s('rune_tonnerre', 'Rune de tonnerre', 3, 'enemy', [{ t: 'hitTarget', n: 4 }, { t: 'sleepTarget' }]),
 
     // --- créatures ---
     c('apprenti_mineur', 'Apprenti mineur', 1, 1, 2, { tags: ['nain', 'mineur'], onDeath: [blessOwn({ armor: true })] }),
     c('porteur_enclume', 'Porteur d’enclume', 2, 1, 4, { tags: ['nain', 'forgeron'], kw: ['rempart'] }),
-    c('arbaletrier_barbu', 'Arbalétrier barbu', 2, 2, 2, { tags: ['nain', 'arbaletrier'], kw: ['perforant'] }),
+    c('arbaletrier_barbu', 'Arbalétrier barbu', 2, 1, 2, {
+        tags: ['nain', 'arbaletrier'],
+        kw: ['perforant'],
+        scaling: [{ stat: 'atk', amount: 1, when: { c: 'back' } }],
+    }),
     c('graveur_seuils', 'Graveur de seuils', 2, 1, 3, {
         tags: ['nain', 'runiste'],
         onPlay: [blessNear({ atk: 1, hp: 1 })],

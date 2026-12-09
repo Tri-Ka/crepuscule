@@ -84,7 +84,7 @@ export const REFONTE_DRAGONS: Record<string, Rework> = {
     dr_s_ruee_grotte: { onPlay: [blessAll({ atk: 1, raid: true })] },
     dr_s_eveil_wyrm: { cost: 5, onPlay: [{ t: 'buffAllies', atk: 2, hp: 2 }] },
     dr_s_magot_cache: { onPlay: [draw(2)] },
-    dr_s_inventaire: { cost: 3, onPlay: [draw(2)] },
+    dr_s_inventaire: { cost: 3, onPlay: [draw(1), blessAll({ hp: 1 })] },
     dr_s_eboulement_magot: { onPlay: [{ t: 'hitAllEnemies', n: 2 }, draw(1)] },
 
     // --- les légendaires de couvée : un seul grand corps au lieu d'une portée ---
@@ -102,13 +102,13 @@ export const REFONTE_DRAGONS: Record<string, Rework> = {
     dr_drakeau_solitaire: { hp: 4, scaling: [] },
     dr_jeune_drake: { hp: 3, scaling: [] },
     dr_wyverne_sauvage: { hp: 4, scaling: [] },
-    dr_dragon_ermite: { hp: 5, scaling: [] },
+    dr_dragon_ermite: { atk: 2, hp: 6, kw: ['rempart'], scaling: [] }, // « pas de visites » : il garde l'entrée
     dr_dragonne_farouche: { hp: 5, scaling: [] },
 
     // --- grands dragons : plus de masse ---
     dr_dragon_ancien: { atk: 8, hp: 9 },
     dr_grand_drake: { atk: 6, hp: 8 },
-    dr_dragon_rubis: { hp: 6 },
+    dr_dragon_rubis: { kw: ['armure'] }, // écailles-gemmes
     dr_drake_pourpre: { atk: 5 },
     dr_vieux_dragon: { atk: 7, hp: 8 },
     dr_dragon_aureole: { atk: 8, hp: 9 },

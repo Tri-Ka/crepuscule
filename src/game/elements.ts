@@ -3,7 +3,7 @@
 // mots-clés (Venin), tags (archer, canonnier, mage, dragon…), puis peuple par défaut.
 
 import { CARD_BY_ID } from '../cards/index.ts';
-import type { Card, Faction } from '../types.ts';
+import type { Card, Faction, Weapon } from '../types.ts';
 
 export type Elem =
     | 'feu'
@@ -63,6 +63,8 @@ export function elemOf(id: string): Elem {
 }
 
 function compute(c: Card): Elem {
+    // une arme tenue (même lancée à la main, ex. le grimoire de la bibliothécaire) : un coup physique, pas un sort
+    if (c.weapon) return 'physique';
     // le nom dit l'élément (le texte peut citer d'autres cartes : « invoque Feu follet ») ; le texte ne compte que pour
     // ses verbes d'effet (brûle, gèle, empoisonne)
     const words = `${c.name} ${(c.text ?? '').match(/brûl\S*|enflamm\S*|gèle\S*|congèle\S*|empoisonn\S*|burn\S*|freez\S*|poison\S*/gi)?.join(' ') ?? ''}`;
@@ -114,6 +116,16 @@ const W_LANCE = /lance|pique|javelot|trident|hallebarde|\bspear|\bpike|trident|h
 const BITE_TAGS = new Set(['croco', 'tortue', 'grenouille']);
 const CLAW_TAGS = new Set(['bete']);
 const SMASH_TAGS = new Set(['golem', 'brute']);
+/** Image d'impact de chaque arme d'illustration (le son suit l'image, voir FX_SOUND dans src/game/audio.ts). */
+const WEAPON_FX: Record<Weapon, string> = {
+    lame: 'fx_epee',
+    hache: 'fx_hache',
+    lance: 'fx_lance',
+    contondant: 'fx_masse',
+    mains: 'fx_poing',
+    crocs: 'fx_morsure',
+    griffes: 'fx_entaille',
+};
 /** Image d'impact d'un coup au corps à corps : `kind` = coup normal, fatal (sans Armure), sur une Armure, ou à mains nues. */
 export function meleeFx(id: string, kind: 'normal' | 'fatal' | 'armure' | 'poing'): string {
     if (kind === 'poing') return 'fx_poing';
@@ -122,7 +134,9 @@ export function meleeFx(id: string, kind: 'normal' | 'fatal' | 'armure' | 'poing
     const name = c?.name ?? '';
     const tags = c?.tags ?? [];
     let w = 'fx_epee';
-    if (W_MASSE.test(name) || tags.some((t) => SMASH_TAGS.has(t))) w = 'fx_masse';
+    if (c?.weapon)
+        w = WEAPON_FX[c.weapon]; // l'arme de l'illustration, si la carte la donne
+    else if (W_MASSE.test(name) || tags.some((t) => SMASH_TAGS.has(t))) w = 'fx_masse';
     else if (W_HACHE.test(name) || tags.includes('grunt')) w = 'fx_hache';
     else if (W_LANCE.test(name)) w = 'fx_lance';
     else if (tags.some((t) => BITE_TAGS.has(t))) w = 'fx_morsure';
@@ -130,6 +144,9 @@ export function meleeFx(id: string, kind: 'normal' | 'fatal' | 'armure' | 'poing
     if (kind === 'fatal') return w === 'fx_masse' ? 'fx_critique' : 'fx_sang';
     return w;
 }
+
+/** Coup contondant ou à mains nues (masse, marteau, golem, grimoire, poings…) : il sonne comme un coup de poing. */
+export const isBlunt = (id: string) => ['fx_masse', 'fx_poing'].includes(meleeFx(id, 'normal'));
 
 /** Poing qui frappe (coups à mains nues), selon qui cogne : pierre (golems, colosses), peau verte (orcs), gantelet (humains, nains),
  *  gant clouté (pirates), poing bandé (brutes, videurs), sinon poing nu. */

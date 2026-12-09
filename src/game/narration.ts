@@ -9,7 +9,7 @@
 import type * as Phaser from 'phaser';
 import { scheduleSync } from './account.ts';
 import { soundOn } from './audio.ts';
-import { narrationKey } from './narration-key.ts';
+import { narrationKey, sentences } from './narration-key.ts';
 import { LANG } from '../i18n.ts';
 
 const BASE = 'art/narration/';
@@ -67,6 +67,8 @@ function availableKeys(): Promise<Set<string>> {
 // ---------- lecture ----------
 
 let current: HTMLAudioElement | null = null;
+/** Passages de la lecture en cours (pour ne pas la recommencer s'ils sont redemandés). */
+let playing = '';
 /** Numéro de la lecture demandée : une demande plus récente annule les précédentes. */
 let ticket = 0;
 
@@ -108,7 +110,11 @@ export function stopNarration() {
  * @param texts Les textes exacts affichés (les passages sans enregistrement sont sautés).
  */
 export function narrate(scene: Phaser.Scene, texts: string[]) {
+    // mêmes passages déjà en cours (téléphone : l'image puis le texte d'une même étape) : la lecture continue
+    const wanted = texts.join('\n');
+    if (current && wanted === playing) return;
     stopNarration();
+    playing = wanted;
     if (!narratorOn() || !soundOn() || !texts.length) return;
 
     const mine = ticket;
@@ -117,9 +123,34 @@ export function narrate(scene: Phaser.Scene, texts: string[]) {
     });
 
     void availableKeys().then((keys) => {
-        const queue = texts.map(narrationKey).filter((k) => keys.has(k));
-        playQueue(queue, mine);
+        playQueue(
+            texts.flatMap((t) => recordingsOf(t, keys)),
+            mine,
+        );
     });
+}
+
+/**
+ * Enregistrements d'un passage : le passage entier s'il existe ; sinon un découpage en morceaux de phrases
+ * consécutives qui ont chacun le leur (textes variables : « …sont libres. » puis « Mais au loin, 7 fils… », ou une
+ * présentation fixe suivie d'une phrase qui dépend de la progression) ; sinon rien.
+ */
+function recordingsOf(text: string, keys: Set<string>): string[] {
+    const whole = narrationKey(text);
+    if (keys.has(whole)) return [whole];
+
+    // best[i] : découpage des i premières phrases en morceaux enregistrés (le moins de morceaux possible)
+    const parts = sentences(text),
+        best: (string[] | null)[] = [[], ...parts.map(() => null)];
+    for (let end = 1; end <= parts.length; end++)
+        for (let start = 0; start < end; start++) {
+            const key = narrationKey(parts.slice(start, end).join(' ')),
+                before = best[start];
+            if (before && keys.has(key) && (!best[end] || before.length + 1 < best[end]!.length))
+                best[end] = [...before, key];
+        }
+
+    return best[parts.length] ?? [];
 }
 
 /** Joue les enregistrements un à un, tant qu'aucune autre lecture n'a été demandée. */

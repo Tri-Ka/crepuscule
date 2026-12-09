@@ -12,7 +12,8 @@ import { sfx } from '../../audio.ts';
 import { state } from '../../state.ts';
 import { fit, FONT_BODY, H, LAND, OY, text, W, wait } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
-import { type Side, cid, BOARD_CW, HAND_CW, Y, slotX, rowY, BAR, RIGHT_X } from './shared.ts';
+import { type Side, cid, BOARD_CW, HAND_CW, Y, slotX, rowY, INFO } from './shared.ts';
+import { RATIO } from '../../card.ts';
 
 export const TUTO: {
     text: string;
@@ -254,9 +255,9 @@ export const TUTO: {
     {
         text: L(
             'Plus de cartes utiles ? Le Ravitaillement fait piocher 1 carte pour 2 Lueur, autant de fois que tu peux payer. ' +
-                (LAND ? 'Clique « Piocher », sous ta pioche.' : 'Touche ta pioche.'),
+                (LAND ? 'Clique sur ta pioche.' : 'Touche ta pioche.'),
             'Out of useful cards? Supply draws 1 card for 2 Glimmer, as often as you can pay. ' +
-                (LAND ? 'Click “Draw”, under your deck.' : 'Tap your deck.'),
+                (LAND ? 'Click your deck.' : 'Tap your deck.'),
         ),
         at: 'pioche',
         zones: ['pioche'],
@@ -308,7 +309,10 @@ export const tutorialMethods = {
         if (!w) return [];
         // carte en main : zone resserrée sur son centre, les cartes voisines se chevauchent sur les bords
         const inHand = !this.selHand && !!st.at?.startsWith('main:');
-        return [inHand ? { ...w, r: HAND_CW * 0.4 } : w];
+        if (!inHand) return [w];
+        // la main déborde sous l'écran : la zone est centrée sur la partie visible de la carte, pas sur son milieu
+        const top = w.y - (HAND_CW * RATIO) / 2;
+        return [{ x: w.x, y: Math.min(w.y, (top + H) / 2), r: HAND_CW * 0.4 }];
     },
 
     /** Calque invisible par-dessus le jeu : il avale tout appui hors des zones de l'étape (le tutoriel guide pas à pas). */
@@ -450,13 +454,14 @@ export const tutorialMethods = {
         if (st.enter) void this.refresh();
         const tgt = this.tutoTarget(st.at);
         // bulle : en bas si la cible est en haut, et inversement
-        // ordinateur : sur la barre adverse (colonne de gauche, sans intérêt pendant le tutoriel), jamais sur le plateau
-        // ni sur l'aperçu de carte à droite ; téléphone : en haut ou en bas
-        const bw = LAND ? BAR.w : 1000,
-            bh = LAND ? 280 : 250,
+        // ordinateur : en haut de la colonne de gauche (sur la défausse adverse, sans intérêt pendant le tutoriel),
+        // jamais sur le plateau ni sur l'aperçu de carte juste dessous ; téléphone : en haut ou en bas
+        const bw = LAND ? 540 : 1000,
+            bh = LAND ? 220 : 430,
             top = !tgt || tgt.y > H / 2;
-        const bx = LAND ? BAR.x : W / 2,
-            by = LAND ? Y.oppBar + 5 : top ? 330 + OY * 0.4 : H - 520 - OY;
+        const bx = LAND ? INFO.x : W / 2,
+            // ordinateur : entre l'en-tête (menu, numéro du tour) et l'aperçu de carte
+            by = LAND ? INFO.y - INFO.h / 2 - bh / 2 - 4 : top ? 150 + bh / 2 + OY * 0.4 : H - 360 - bh / 2 - OY;
         // étape facultative (« extra ») : elle garde le numéro de la précédente et ne compte pas dans le total
         const num = TUTO.slice(0, this.tutoStep + 1).filter((x) => !x.extra).length,
             tot = TUTO.filter((x) => !x.extra).length;
@@ -487,12 +492,13 @@ export const tutorialMethods = {
                 lineSpacing: 4,
             })
             .setOrigin(0, 0);
-        fit(tx, bw - 190, bh - (st.cont ? 154 : 80), LAND ? 25 : 32, 16);
+        // ordinateur : « Continuer » sur la ligne du titre, tout le reste de la bulle pour le texte
+        fit(tx, bw - 190, bh - (st.cont && !LAND ? 190 : 80), LAND ? 25 : 32, 16);
         box.add([bg, ring, av, n, tx]);
         if (st.cont) {
             // bouton plat, assorti au cadre doré de la bulle (le bouton principal se tasse à cette petite taille)
-            const BW = 230,
-                BH = 64;
+            const BW = LAND ? 190 : 340,
+                BH = LAND ? 50 : 100;
             const g = this.add.graphics();
             const draw = (hover: boolean) => {
                 g.clear();
@@ -512,13 +518,13 @@ export const tutorialMethods = {
                 .text(0, 0, L('Continuer ▸', 'Continue ▸'), {
                     fontFamily: FONT_BODY,
                     fontStyle: '900',
-                    fontSize: '30px',
+                    fontSize: LAND ? '24px' : '34px',
                     color: '#2a1a04',
                 })
                 .setOrigin(0.5);
-            fit(lbl, BW - 30, BH - 10, 30, 16);
+            fit(lbl, BW - 30, BH - 10, LAND ? 24 : 34, 16);
             const b = this.add
-                .container(bw / 2 - BW / 2 - 24, bh / 2 - BH / 2 - 20, [g, lbl])
+                .container(bw / 2 - BW / 2 - 24, LAND ? -bh / 2 + 34 : bh / 2 - BH / 2 - 20, [g, lbl])
                 .setSize(BW, BH)
                 .setInteractive({ useHandCursor: true });
             b.on('pointerover', () => {
@@ -677,7 +683,7 @@ export const tutorialMethods = {
         if (at.startsWith('carte:')) {
             if (!LAND) return this.tutoTarget(`main:${at.slice(6)}`);
             this.setInfo(at.slice(6));
-            return { x: RIGHT_X, y: 330, r: 0, rw: 330, rh: 470 };
+            return { x: INFO.x, y: INFO.y - 70, r: 0, rw: 330, rh: 470 };
         }
         if (at === 'lueur') {
             const m = this.bars[this.me]?.mana;
@@ -706,8 +712,6 @@ export const tutorialMethods = {
         }
         if (at === 'fin') return { x: this.btnEnd.x, y: this.btnEnd.y, r: 120 };
         if (at === 'pioche') {
-            // ordinateur : on pioche avec le bouton « Piocher » sous la pioche (cliquer la pioche montre ses cartes)
-            if (LAND && this.supplyBtn) return { x: this.supplyBtn.x, y: this.supplyBtn.y, r: 80 };
             const d = this.bars[this.me]?.deck;
             return d ? { x: d.x, y: d.y, r: 90 } : null;
         }

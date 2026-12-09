@@ -44,7 +44,7 @@ export const FEES3: Card[] = [
     s('ronde_amanites', 'Ronde d’amanites', 2, 'enemySlot', [trap({ sleep: true, poison: true })]),
     s('perles_rosee', 'Perles de rosée', 1, 'allySlot', [bless({ atk: 1, hp: 2 })]),
     s('pluie_pollen', 'Pluie de pollen', 2, 'none', [{ t: 'sleepEnemy' }, { t: 'draw', n: 1 }]),
-    s('berceuse_fees', 'Berceuse des fées', 4, 'none', [{ t: 'sleepAllEnemies' }]),
+    s('berceuse_fees', 'Berceuse des fées', 3, 'none', [{ t: 'sleepEnemy' }, { t: 'healHeart', n: 2 }]),
     s('piqure_guepe', 'Piqûre de guêpe', 1, 'enemy', [{ t: 'poisonTarget' }, { t: 'hitTarget', n: 1 }]),
     s('anneau_lune', 'Anneau de lune', 2, 'none', [blessAll({ atk: 1, hp: 1 })]),
     s('farce_lutin', 'Farce de lutin', 3, 'enemy', [{ t: 'bounceTarget' }]),
@@ -65,7 +65,7 @@ export const FEES3: Card[] = [
     c('korrigan_dolmen', 'Korrigan du dolmen', 3, 2, 4, { tags: ['korrigan'], onPlay: [blessNear({ armor: true })] }),
     c('fee_chardon', 'Fée du chardon', 3, 3, 2, { tags: ['fee'], onPlay: [{ t: 'poisonEnemy' }] }),
     c('bousier_blinde', 'Bousier blindé', 4, 3, 6, { tags: ['insecte'], kw: ['armure'] }),
-    c('capricorne_chenes', 'Capricorne des chênes', 4, 4, 4, { tags: ['insecte'], kw: ['perforant'] }),
+    c('capricorne_chenes', 'Capricorne des chênes', 4, 3, 5, { tags: ['insecte'], kw: ['rempart'] }),
     c('fee_aurore', 'Fée de l’aurore', 4, 3, 3, {
         tags: ['fee'],
         onPlay: [blessAll({ hp: 1 }), { t: 'healHeart', n: 2 }],

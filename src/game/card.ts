@@ -64,9 +64,48 @@ const medSpot = (_key: string, w: number, h: number) => ({
 });
 import { L } from '../i18n.ts';
 import { effectText, playParts, textLines, type TextLine } from '../cards/helpers.ts';
-import { fit, FONT, FONT_BODY, H as GH, RES, tween, W as GW } from './ui.ts';
+import { fitBox, rawText, FONT, FONT_BODY, H as GH, RES, tween, W as GW } from './ui.ts';
 
 export const RATIO = 4 / 3;
+
+/**
+ * Texture du fond opaque des cartes (rectangle arrondi sombre), dessinée une seule fois puis partagée.
+ * Proportions : 90 % de la largeur et 94 % de la hauteur d'une carte, coins de 6 % de la largeur.
+ */
+/** Texture du halo d'état (anneaux dorés concentriques), dessinée une seule fois ; rayon de référence 100 px. */
+function haloTex(scene: Phaser.Scene): string {
+    const key = 'halo_etat';
+    if (!scene.textures.exists(key)) {
+        const r = 100,
+            c = r * 1.05;
+        const g = scene.make.graphics({}, false);
+        for (const [k, a] of [
+            [1.05, 0.22],
+            [0.88, 0.35],
+            [0.72, 0.55],
+            [0.58, 0.8],
+        ] as const)
+            g.fillStyle(0xffc23a, a).fillCircle(c, c, r * k);
+        g.lineStyle(r * 0.097, 0xfff4c8, 1).strokeCircle(c, c, r * 0.62); // trait : 3,5 % de la carte
+        g.generateTexture(key, Math.ceil(c * 2), Math.ceil(c * 2));
+        g.destroy();
+    }
+    return key;
+}
+
+function cardBackingTex(scene: Phaser.Scene): string {
+    const key = 'fond_carte_opaque';
+    if (!scene.textures.exists(key)) {
+        const w = 300,
+            bw = w * 0.9,
+            bh = w * RATIO * 0.94;
+        const g = scene.make.graphics({}, false);
+        g.fillStyle(0x1a140f, 1).fillRoundedRect(0, 0, bw, bh, w * 0.06);
+        g.generateTexture(key, Math.ceil(bw), Math.ceil(bh));
+        g.destroy();
+    }
+    return key;
+}
 /** Cartes prismatiques : taille (largeur, hauteur, en multiples de la carte) et décalage vertical (fraction de la carte)
  *  de leur cadre de diamant, pour que ses bords tombent exactement là où tombent ceux du cadre d'or (mesuré sur
  *  art/ui/cadre_prisme_*.png : leurs marges transparentes sont plus larges). L'illustration couvre alors toute la carte. */
@@ -523,15 +562,13 @@ function pipIcon(scene: Phaser.Scene, p: Pip, s: number, disc: boolean) {
         // « +1 » en gros chiffres cerclés de noir, en bas à droite
         const fs = Math.max(6, Math.round(s * 0.46 * k));
         items.push(
-            scene.add
-                .text(r * 0.48, r * 0.42, p.n < 0 ? `−${-p.n}` : `+${p.n}`, {
-                    fontFamily: FONT,
-                    fontSize: `${fs}px`,
-                    color: p.n < 0 ? '#ff8a7a' : '#8dff9a',
-                    stroke: '#000000',
-                    strokeThickness: Math.max(2, Math.round(fs * 0.3)),
-                })
-                .setOrigin(0.5),
+            rawText(scene, r * 0.48, r * 0.42, p.n < 0 ? `−${-p.n}` : `+${p.n}`, {
+                fontFamily: FONT,
+                fontSize: `${fs}px`,
+                color: p.n < 0 ? '#ff8a7a' : '#8dff9a',
+                stroke: '#000000',
+                strokeThickness: Math.max(2, Math.round(fs * 0.3)),
+            }).setOrigin(0.5),
         );
     }
     if (p.death) items.push(icon('pip_crane', -r * 0.6, -r * 0.5, s * 0.55 * k)); // petit crâne accolé en haut à gauche : « à la mort »
@@ -711,7 +748,7 @@ export class CardView extends Phaser.GameObjects.Container {
     private zzz: Phaser.GameObjects.Image | null = null;
     /** petit « zzz » en coin : créature qui a déjà agi ce tour-ci (voir setSpent) */
     private spentTag: Phaser.GameObjects.Image | null = null;
-    private zzzHalo: Phaser.GameObjects.Graphics | null = null;
+    private zzzHalo: Phaser.GameObjects.Image | null = null;
     private costTxt?: Phaser.GameObjects.Text;
     /** icônes en relief (coût, type, ATQ, PV) : détachées de la carte quand on la fait pivoter */
     private pops: Phaser.GameObjects.GameObject[] = [];
@@ -891,6 +928,12 @@ export class CardView extends Phaser.GameObjects.Container {
                     });
             }
         }
+        if (!full) {
+            // fond opaque sous l'illustration et le cadre : certains cadres sont ajourés (tresses des Nains…) et
+            // laisseraient voir ce qu'il y a derrière la carte (plateau, autres cartes)
+            // une image partagée (et non un Graphics par carte, qui casse le regroupement du rendu et fait ramer)
+            parts.push(scene.add.image(0, 0, cardBackingTex(scene)).setDisplaySize(w * 0.9, this.cardH * 0.94));
+        }
         if (sky) parts.push(sky);
         parts.push(art, this.frame);
         if (full) {
@@ -918,21 +961,19 @@ export class CardView extends Phaser.GameObjects.Container {
             nameH = band ? (band.bottom - band.top) / 100 : this.compact ? 0.086 : 0.09;
         const nameW = w * (this.compact ? 0.5 : full ? 0.98 : 0.78),
             nameY = -hh + this.cardH * (nameTop + nameH / 2);
-        const name = scene.add
-            .text(0, nameY, c.name, {
-                fontFamily: `"${FACTION[c.faction].font}", ${FONT}`,
-                fontStyle: 'bold',
-                fontSize: '10px',
-                color: prism ? '#f2fbff' : gold ? '#fff3c0' : full ? '#ffd96a' : '#3a2410',
-                align: 'center',
-                ...(full
-                    ? { stroke: prism ? '#14204a' : '#2a1400', strokeThickness: Math.max(2, Math.round(w * 0.018)) }
-                    : {}),
-            })
-            .setOrigin(0.5); // nom dans la zone sculptée du cadre, comme sur les cartes standard
+        const name = rawText(scene, 0, nameY, c.name, {
+            fontFamily: `"${FACTION[c.faction].font}", ${FONT}`,
+            fontStyle: 'bold',
+            fontSize: '10px',
+            color: prism ? '#f2fbff' : gold ? '#fff3c0' : full ? '#ffd96a' : '#3a2410',
+            align: 'center',
+            ...(full
+                ? { stroke: prism ? '#14204a' : '#2a1400', strokeThickness: Math.max(2, Math.round(w * 0.018)) }
+                : {}),
+        }).setOrigin(0.5); // nom dans la zone sculptée du cadre, comme sur les cartes standard
         // correctifs par police : Kavoon déborde de sa largeur mesurée (lettres à crochets), Jolly Lodger est haute et étroite
         const tune = NAME_FIT[FACTION[c.faction].font] ?? { w: 1, h: 1 };
-        fit(
+        fitBox(
             name,
             nameW * 0.9 * tune.w,
             this.cardH * nameH * (full ? 0.85 : 1.12) * tune.h,
@@ -966,16 +1007,14 @@ export class CardView extends Phaser.GameObjects.Container {
             const kinds = c.kind === 'creature' ? c.tags.map((t) => TAG_FR[t] ?? t).join(' · ') : '';
             const kindH = kinds ? this.cardH * 0.042 : 0;
             if (kinds) {
-                const k = scene.add
-                    .text(0, -hh + top - this.cardH * 0.006 + kindH / 2, kinds, {
-                        fontFamily: FONT_BODY,
-                        fontSize: '10px',
-                        fontStyle: 'italic 800',
-                        color: full ? '#e8c88a' : '#7a5a30',
-                        align: 'center',
-                    })
-                    .setOrigin(0.5);
-                fit(k, w * 0.6, kindH * 1.1, Math.round(w * 0.06), 6);
+                const k = rawText(scene, 0, -hh + top - this.cardH * 0.006 + kindH / 2, kinds, {
+                    fontFamily: FONT_BODY,
+                    fontSize: '10px',
+                    fontStyle: 'italic 800',
+                    color: full ? '#e8c88a' : '#7a5a30',
+                    align: 'center',
+                }).setOrigin(0.5);
+                fitBox(k, w * 0.6, kindH * 1.1, Math.round(w * 0.06), 6);
                 parts.push(k);
             }
             // bonus / malus de Jour et de Nuit regroupés : une ligne « soleil » et une ligne « lune »
@@ -1006,14 +1045,12 @@ export class CardView extends Phaser.GameObjects.Container {
                 let x = 0;
                 c.keywords.forEach((k, i) => {
                     const ic = scene.add.image(x + is / 2, 0, `i_${k}`).setDisplaySize(is, is);
-                    const lb = scene.add
-                        .text(x + is + is * 0.12, 0, KW_NAME[k], {
-                            fontFamily: FONT,
-                            fontSize: `${fsz}px`,
-                            color: full ? '#ffe9a8' : '#5a3a14',
-                            ...(full ? { stroke: '#000', strokeThickness: Math.max(2, Math.round(fsz * 0.2)) } : {}),
-                        })
-                        .setOrigin(0, 0.5);
+                    const lb = rawText(scene, x + is + is * 0.12, 0, KW_NAME[k], {
+                        fontFamily: FONT,
+                        fontSize: `${fsz}px`,
+                        color: full ? '#ffe9a8' : '#5a3a14',
+                        ...(full ? { stroke: '#000', strokeThickness: Math.max(2, Math.round(fsz * 0.2)) } : {}),
+                    }).setOrigin(0, 0.5);
                     row.add([ic, lb]);
                     x += is + is * 0.12 + lb.width + (i < kwN - 1 ? gap : 0);
                 });
@@ -1118,10 +1155,11 @@ export class CardView extends Phaser.GameObjects.Container {
                     ),
                 ); // même police de base pour toutes les cartes
             } else if (c.kind === 'creature' && !kwN) {
-                const body = scene.add
-                    .text(0, -hh + bodyTop + bodyH / 2, L('Aucun effet.', 'No effect.'), { ...style, align: 'center' })
-                    .setOrigin(0.5);
-                fit(body, w * 0.72, bodyH, Math.round(w * 0.075), 6);
+                const body = rawText(scene, 0, -hh + bodyTop + bodyH / 2, L('Aucun effet.', 'No effect.'), {
+                    ...style,
+                    align: 'center',
+                }).setOrigin(0.5);
+                fitBox(body, w * 0.72, bodyH, Math.round(w * 0.075), 6);
                 parts.push(body);
             }
         }
@@ -1137,9 +1175,13 @@ export class CardView extends Phaser.GameObjects.Container {
             parts.push(
                 this.pop(scene.add.image(-hw + gs * 0.27, -hh + gs * 0.33, 'gemme_cout').setDisplaySize(gs, gs)),
             );
-            this.costTxt = scene.add
-                .text(-hw + gs * 0.27, -hh + gs * 0.335, String(c.cost), statStyle(Math.round(w * 0.15)))
-                .setOrigin(0.5);
+            this.costTxt = rawText(
+                scene,
+                -hw + gs * 0.27,
+                -hh + gs * 0.335,
+                String(c.cost),
+                statStyle(Math.round(w * 0.15)),
+            ).setOrigin(0.5);
             parts.push(this.pop(this.costTxt));
         }
 
@@ -1190,8 +1232,8 @@ export class CardView extends Phaser.GameObjects.Container {
                     scene.add.image(hw - bs * 0.26, by + bs * 0.06, 'badge_pv').setDisplaySize(bs * 0.98, bs * 0.9),
                 ),
             ); // un peu plus bas : la pointe du cœur alourdit le bas, sinon il paraît trop haut   // cœur, un peu plus large que haut
-            this.atkTxt = scene.add.text(-hw + bs * 0.26, by, String(c.atk), statStyle(fs)).setOrigin(0.5);
-            this.hpTxt = scene.add.text(hw - bs * 0.26, by + bs * 0.03, String(c.hp), statStyle(fs)).setOrigin(0.5);
+            this.atkTxt = rawText(scene, -hw + bs * 0.26, by, String(c.atk), statStyle(fs)).setOrigin(0.5);
+            this.hpTxt = rawText(scene, hw - bs * 0.26, by + bs * 0.03, String(c.hp), statStyle(fs)).setOrigin(0.5);
             parts.push(this.pop(this.atkTxt));
             // Armure : bouclier posé sur la goutte de PV (bien visible), masqué tant que la créature n'en a pas
             this.armorIcon = scene.add
@@ -1218,12 +1260,16 @@ export class CardView extends Phaser.GameObjects.Container {
                     const img = scene.add
                         .image(mx, my, e.when.c === 'day' ? 'i_jour' : 'i_nuit')
                         .setDisplaySize(ms, ms);
-                    const t = scene.add
-                        .text(mx + ms * 0.36, my + ms * 0.26, `${e.amount > 0 ? '+' : '−'}${Math.abs(e.amount)}`, {
+                    const t = rawText(
+                        scene,
+                        mx + ms * 0.36,
+                        my + ms * 0.26,
+                        `${e.amount > 0 ? '+' : '−'}${Math.abs(e.amount)}`,
+                        {
                             ...statStyle(Math.round(fs * 0.62)),
                             color: e.amount > 0 ? '#8dff9a' : '#ff8a7a',
-                        })
-                        .setOrigin(0.5);
+                        },
+                    ).setOrigin(0.5);
                     if (this.compact) t.setVisible(false);
                     parts.push(img, t);
                     this.cycleMarks.push({ img, txt: t, when: e.when.c as 'day' | 'night', s0: img.scaleX });
@@ -1317,12 +1363,12 @@ export class CardView extends Phaser.GameObjects.Container {
         style: Phaser.Types.GameObjects.Text.TextStyle,
     ) {
         const scene = this.scene;
-        const texts = rich.map((r) => scene.add.text(0, 0, r.str, style).setOrigin(0, 0.5));
+        const texts = rich.map((r) => rawText(scene, 0, 0, r.str, style).setOrigin(0, 0.5));
         // mot-clé en gras (« À l'entrée : ») : posé à part, sur une place laissée en tête de la 1re ligne du texte
         // (espaces demi-cadratin, que le retour à la ligne de Phaser ne coupe pas)
         const leads = rich.map((r) =>
             r.lead
-                ? scene.add.text(0, 0, r.lead, { ...style, fontFamily: FONT, fontStyle: 'normal' }).setOrigin(0, 0.5)
+                ? rawText(scene, 0, 0, r.lead, { ...style, fontFamily: FONT, fontStyle: 'normal' }).setOrigin(0, 0.5)
                 : null,
         );
         const room = (i: number, fs: number) => {
@@ -1462,15 +1508,13 @@ export class CardView extends Phaser.GameObjects.Container {
                     const bf = Math.max(7, Math.round(d * 0.74)),
                         neg = /^[−-]/.test(n);
                     out.push(
-                        this.scene.add
-                            .text(x + d * 0.55, y + d * 0.2, n.replace('-', '−'), {
-                                fontFamily: FONT,
-                                fontSize: `${bf}px`,
-                                color: neg ? '#ff8a7a' : '#8dff9a',
-                                stroke: '#000000',
-                                strokeThickness: Math.max(2, Math.round(bf * 0.3)),
-                            })
-                            .setOrigin(0.5),
+                        rawText(this.scene, x + d * 0.55, y + d * 0.2, n.replace('-', '−'), {
+                            fontFamily: FONT,
+                            fontSize: `${bf}px`,
+                            color: neg ? '#ff8a7a' : '#8dff9a',
+                            stroke: '#000000',
+                            strokeThickness: Math.max(2, Math.round(bf * 0.3)),
+                        }).setOrigin(0.5),
                     );
                 }
             }
@@ -1518,17 +1562,12 @@ export class CardView extends Phaser.GameObjects.Container {
     setSleeping(on: boolean, icon = 'i_sommeil') {
         if (on && !this.zzz) {
             // halo derrière l'icône d'état (allumé pour le Rempart : la créature est protégée, ça doit sauter aux yeux)
-            this.zzzHalo = this.scene.add.graphics({ x: 0, y: -this.cardH * 0.12 });
-            const r = this.cardW * 0.36;
-            for (const [k, a] of [
-                [1.05, 0.22],
-                [0.88, 0.35],
-                [0.72, 0.55],
-                [0.58, 0.8],
-            ] as const)
-                this.zzzHalo.fillStyle(0xffc23a, a).fillCircle(0, 0, r * k);
-            this.zzzHalo.lineStyle(this.cardW * 0.035, 0xfff4c8, 1).strokeCircle(0, 0, r * 0.62);
-            this.zzzHalo.setBlendMode('ADD');
+            // image partagée (un Graphics par carte casserait le regroupement du rendu)
+            const d = this.cardW * 0.36 * 2.1;
+            this.zzzHalo = this.scene.add
+                .image(0, -this.cardH * 0.12, haloTex(this.scene))
+                .setDisplaySize(d, d)
+                .setBlendMode('ADD');
             this.zzz = this.scene.add.image(0, -this.cardH * 0.12, icon);
             this.front.add([this.zzzHalo, this.zzz]);
             this.scene.tweens.add({
@@ -1541,7 +1580,7 @@ export class CardView extends Phaser.GameObjects.Container {
             }); // l'icône d'état reste pleinement visible : seule la carte est voilée
             this.scene.tweens.add({
                 targets: this.zzzHalo,
-                scale: 1.12,
+                scale: this.zzzHalo.scale * 1.12, // l'image est déjà mise à l'échelle de la carte
                 duration: 700,
                 yoyo: true,
                 repeat: -1,
@@ -1693,15 +1732,13 @@ export class CardView extends Phaser.GameObjects.Container {
                 .setDisplaySize(s * 2.2, s * 2.2)
                 .setAlpha(0.7);
             const ico = scene.add.image(0, 0, 'badge_poison').setDisplaySize(s, s);
-            const n = scene.add
-                .text(s * 0.3, s * 0.24, '', {
-                    fontFamily: FONT,
-                    fontSize: `${Math.round(s * 0.5)}px`,
-                    color: '#ffffff',
-                    stroke: '#0b2a05',
-                    strokeThickness: Math.max(4, Math.round(s * 0.11)),
-                })
-                .setOrigin(0.5);
+            const n = rawText(scene, s * 0.3, s * 0.24, '', {
+                fontFamily: FONT,
+                fontSize: `${Math.round(s * 0.5)}px`,
+                color: '#ffffff',
+                stroke: '#0b2a05',
+                strokeThickness: Math.max(4, Math.round(s * 0.11)),
+            }).setOrigin(0.5);
             this.poisonTag = scene.add.container(-cw / 2 + s * 0.42, -ch / 2 + s * 0.42, [glow, ico, n]); // coin haut gauche : libre sur les cartes du plateau
             this.front.add(this.poisonTag);
             scene.tweens.add({
@@ -2185,6 +2222,11 @@ export function showPreview(
         .setOrigin(0.5, 0)
         .setDepth(depth + 1)
         .setAlpha(0);
+    // carte + lignes d'info centrées ensemble dans la hauteur de l'écran (sans remonter au-dessus de la marge du haut)
+    const cardBox = cw * RATIO * 1.1,
+        top = Math.max(H * 0.04, (H - (cardBox + 36 + info.height)) / 2);
+    big.setY(top + cardBox / 2);
+    info.setY(top + cardBox / 2 + cw * RATIO * 0.55 + 36);
     scene.tweens.add({ targets: [dim, info], alpha: 1, duration: 140 });
     scene.tweens.add({
         targets: big,
@@ -2240,6 +2282,9 @@ export function tapOrHold(
         down = true;
         moved = false;
         start = { x: p.worldX, y: p.worldY };
+        // bataille à la souris : pas d'aperçu par appui long (le survol montre déjà la carte en grand) ; sinon un clic
+        // un peu appuyé ouvrait l'aperçu, et le relâchement ne faisait que le refermer (sort lancé au 2e clic seulement)
+        if (!p.wasTouch && !preview && scene.scene.key === 'play') return;
         timer = scene.time.delayedCall(holdMs, () => {
             if (down && !moved) close = preview ? preview() : showPreview(scene, id(), 1000, stats?.());
         });

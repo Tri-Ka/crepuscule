@@ -46,7 +46,7 @@ export const ORCS6: Card[] = [
     s('terre_brulee', 'Terre brûlée', 3, 'none', [trapAll({ dmg: 2 })]),
     s('sang_bouillant', 'Sang bouillant', 1, 'allySlot', [bless({ atk: 2 })]),
     s('ruee_sauvage', 'Ruée sauvage', 3, 'allySlot', [bless({ atk: 2, hp: 1, raid: true })]),
-    s('hache_lancee', 'Hache lancée', 2, 'enemy', [{ t: 'hitTarget', n: 3 }]),
+    s('hache_lancee', 'Hache lancée', 2, 'enemy', [{ t: 'hitTarget', n: 2 }, { t: 'hurtHeart', n: 1 }]),
     s('mise_a_sac', 'Mise à sac', 3, 'none', [{ t: 'draw', n: 2 }, { t: 'hurtHeart', n: 1 }]),
     s('rage_aveugle', 'Rage aveugle', 2, 'ally', [{ t: 'buffTarget', atk: 3, hp: 1 }]),
 

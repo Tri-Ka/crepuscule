@@ -44,7 +44,7 @@ export const DEMONS6: Card[] = [
     s('pacte_sang', 'Pacte de sang', 1, 'none', [{ t: 'draw', n: 1 }, { t: 'hurtHeart', n: 1 }]),
     s('braises_infernales', 'Braises infernales', 2, 'enemySlot', [trap({ dmg: 2, poison: true })]),
     s('porte_enfer', 'Porte de l’enfer', 3, 'allySlot', [bless({ atk: 3, hp: 2, raid: true })]),
-    s('grele_soufre', 'Grêle de soufre', 4, 'none', [{ t: 'hitAllEnemies', n: 2 }]),
+    s('grele_soufre', 'Grêle de soufre', 3, 'none', [{ t: 'hitAllEnemies', n: 1 }, { t: 'poisonEnemy' }]),
     s('chaines_infernales', 'Chaînes infernales', 2, 'enemy', [{ t: 'sleepTarget' }, { t: 'hitTarget', n: 2 }]),
     s('marque_bete', 'Marque de la bête', 2, 'ally', [{ t: 'buffTarget', atk: 2, hp: 2 }]),
     s('pentacle_brise', 'Pentacle brisé', 3, 'none', [trapAll({ atk: -1, hp: -1 })]),
@@ -54,7 +54,7 @@ export const DEMONS6: Card[] = [
     c('diablotin_chahuteur', 'Diablotin chahuteur', 1, 2, 1, { tags: ['diablotin'], onDeath: [{ t: 'hurtHeart', n: 1 }] }),
     c('diablotin_braises', 'Diablotin des braises', 1, 1, 1, { tags: ['diablotin'], kw: ['raid'] }),
     c('molosse_infernal', 'Molosse infernal', 2, 3, 2, { tags: ['demon', 'bete'], kw: ['raid'] }),
-    c('diablotin_scribe', 'Diablotin scribe', 2, 1, 2, { tags: ['diablotin'], onPlay: [{ t: 'draw', n: 1 }] }),
+    c('diablotin_scribe', 'Diablotin scribe', 2, 2, 1, { tags: ['diablotin'], onDeath: [{ t: 'discardEnemy', n: 1 }] }),
     c('diablotin_bombe', 'Diablotin à la bombe', 2, 2, 1, {
         tags: ['diablotin'],
         onDeath: [{ t: 'hitEnemy', n: 2 }],

@@ -40,7 +40,7 @@ export const PIOCHE2_ELFES = [
         kw: ['raid'],
         onDeath: [{ t: 'draw', n: 1 }],
     }),
-    c('sage_ecorce', 'Sage à l’écorce', 4, 2, 3, { tags: ['druide', 'sylvain'], onPlay: [{ t: 'draw', n: 2 }] }),
+    c('sage_ecorce', 'Sage à l’écorce', 4, 2, 4, { tags: ['druide', 'sylvain'], kw: ['rempart'], onPlay: [{ t: 'draw', n: 1 }] }),
     c('rodeur_sentiers', 'Rôdeur des sentiers oubliés', 4, 3, 3, {
         tags: ['rodeur'],
         kw: ['raid'],

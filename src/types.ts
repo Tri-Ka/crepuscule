@@ -104,6 +104,32 @@ export interface Grow {
 /** Cible d'un sort : aucune, une créature ennemie / alliée, ou un emplacement vide ennemi / allié (marques). */
 export type SpellTarget = 'none' | 'enemy' | 'ally' | 'enemySlot' | 'allySlot';
 
+/** Arme de mêlée tenue sur l'illustration : lame (épée, dague, faux…), hache, lance (pique, trident…), contondant
+ *  (masse, marteau, gourdin, bâton, grimoire, poêle…), mains nues, crocs, griffes. */
+export type Weapon = 'lame' | 'hache' | 'lance' | 'contondant' | 'mains' | 'crocs' | 'griffes';
+
+/** Ce qui figure sur l'illustration : genre ou espèce de chaque personnage (les cris, les voix et les effets peuvent en dépendre). */
+export type FigureKind =
+    | 'homme'
+    | 'femme'
+    | 'enfant'
+    | 'animal'
+    | 'oiseau'
+    | 'insecte'
+    | 'reptile'
+    | 'poisson'
+    | 'plante'
+    | 'monstre'
+    | 'mort' // squelette, fantôme, mort-vivant
+    | 'golem' // pierre, métal, élémentaire
+    | 'objet'; // machine, navire, objet animé
+
+/** Un groupe de personnages identiques sur l'illustration : « 3 femmes », « 1 homme ». */
+export interface Figure {
+    kind: FigureKind;
+    /** combien (1 par défaut) */ n?: number;
+}
+
 export interface Card {
     id: string;
     name: string;
@@ -127,6 +153,11 @@ export interface Card {
     grow: Grow[];
     /** Créature diurne / nocturne : dort (n'attaque pas) pendant le Jour ('day') ou la Nuit ('night'). */
     sleeps?: 'day' | 'night';
+    /** Ce que la créature tient sur son illustration pour frapper au corps à corps : choisit l'image et le son du coup
+     *  (contondant et mains nues sonnent comme un coup de poing). Sans lui, deviné d'après le nom et les tags. */
+    weapon?: Weapon;
+    /** Personnages de l'illustration, du principal au secondaire (ex. [{ kind: 'femme' }, { kind: 'homme', n: 2 }]). */
+    figures?: Figure[];
     /** Pour les sorts : type de cible attendu (une créature, ou un emplacement vide pour les marques). */
     target: SpellTarget;
     text: string;

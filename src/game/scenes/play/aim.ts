@@ -194,8 +194,13 @@ export const aimMethods = {
         return this.bars.some((b) => b.power.getBounds().contains(x, y));
     },
 
-    /** Pose d'une créature choisie en main : emplacement libre visé (la flèche s'y accroche). */
+    /** Pose d'une créature choisie en main, ou déplacement d'une créature : emplacement libre visé (la flèche s'y accroche). */
     placeTargetAt(this: PlayScene, x: number, y: number): { x: number; y: number; place: true } | null {
+        // créature choisie sur le plateau (glissée ou cliquée) et encore libre de bouger : un emplacement libre (bleu) est une cible
+        if (this.selMove !== null && !this.selHand) {
+            const f = this.freeSlotAt(x, y);
+            return f ? { x: slotX(f.slot), y: rowY(true, f.row), place: true } : null;
+        }
         if (!this.selHand || this.aimPlace) return null;
         const card = CARD_BY_ID[cid(this.selHand)];
         // sort de marque : l'emplacement vide visé (chez moi ou chez l'adversaire) est une cible, pas un « interdit »

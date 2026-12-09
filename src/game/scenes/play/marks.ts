@@ -17,10 +17,8 @@ const TRAP_TINT = 0xd0506e;
 const BLESS_TINT = 0xf2d36b;
 /** Hauteur d'un emplacement (proportions d'une carte). */
 const SLOT_H = (BOARD_CW * 4) / 3;
-/** Arrondi des coins du sol marqué, et couleur de sa fine bordure (piège / bénédiction). */
+/** Arrondi des coins du sol marqué. */
 const MARK_RADIUS = BOARD_CW * 0.09;
-const TRAP_EDGE = 0x8c2a3c;
-const BLESS_EDGE = 0xe0b54a;
 
 /** Sort qui vise un emplacement vide (marque) : 'enemySlot' ou 'allySlot', sinon null. */
 export const slotSpell = (c: Card | null | undefined): 'enemySlot' | 'allySlot' | null =>
@@ -117,10 +115,10 @@ export const marksMethods = {
         const img = this.textures.exists(key)
             ? this.add.image(x, y, roundedMarkTex(this, key))
             : this.add.image(x, y, 'emplacement').setTint(trap ? TRAP_TINT : BLESS_TINT);
-        img.setDisplaySize(BOARD_CW, SLOT_H).setDepth(D.slot + 1);
-        const edge = this.add.graphics().setDepth(D.slot + 2);
-        edge.lineStyle(3, trap ? TRAP_EDGE : BLESS_EDGE, 0.9);
-        edge.strokeRoundedRect(x - BOARD_CW / 2 + 1.5, y - SLOT_H / 2 + 1.5, BOARD_CW - 3, SLOT_H - 3, MARK_RADIUS);
+        // sans bordure, un peu transparent : le sol se fond dans le plateau
+        img.setDisplaySize(BOARD_CW, SLOT_H)
+            .setDepth(D.slot + 1)
+            .setAlpha(0.9);
         // petite icône dans le coin bas droit : précise l'effet sans cacher le motif
         const size = BOARD_CW * 0.26;
         const icon = this.add
@@ -128,7 +126,7 @@ export const marksMethods = {
             .setDepth(D.slot + 2);
         icon.setScale(size / Math.max(icon.width, icon.height));
         img.setInteractive({ useHandCursor: true }).on('pointerup', () => this.showMarkInfo(side, [m]));
-        this.markViews.push(img, edge, icon);
+        this.markViews.push(img, icon);
         if (fresh) {
             // marque toute neuve : son propre à sa nature (l'éclat lumineux est muet, sinon les deux sons se mêlent)
             sfx(markSound(m));

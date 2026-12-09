@@ -489,9 +489,9 @@ export const DRAGONS: Card[] = [
         'Kobold archiviste',
         'Archivist Kobold',
         2,
-        1,
         2,
-        { tags: KOB, onPlay: [draw(1)] },
+        1,
+        { tags: KOB, onDeath: [draw(1)] },
         "kobold perché sur une échelle devant une étagère de rouleaux couverts de poussière, qui en tire un si vite que des parchemins s'envolent.",
     ),
     c(

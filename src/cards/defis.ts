@@ -119,7 +119,11 @@ STORY_CARDS.push(
     }),
 );
 STORY_CARDS.push(
-    H.creature('gardien_sceaux', 'Le Gardien des sceaux', 6, 4, 7, { tags: ['golem'], kw: ['rempart', 'armure'] }),
+    H.creature('gardien_sceaux', 'Le Gardien des sceaux', 6, 4, 7, {
+        tags: ['golem'],
+        kw: ['rempart', 'armure'],
+        onPlay: [{ t: 'buffAllies', atk: 0, hp: 2 }],
+    }),
 );
 STORY_CARDS.push(
     DR.creature('zyrathiel_ancestral', 'Zyrathiel l’Ancestral', 6, 6, 6, {

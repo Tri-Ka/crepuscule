@@ -297,9 +297,9 @@ export const SAURIENS: Card[] = [
         'Glowing Newt',
         1,
         1,
-        2,
+        1,
         'R',
-        { tags: ['saurien'] },
+        { tags: ['saurien'], scaling: [{ stat: 'hp', amount: 1, when: { c: 'night' } }, { stat: 'atk', amount: 1, when: { c: 'night' } }] },
         'triton aux taches phosphorescentes qui brille dans la brume du marais comme une petite lanterne.',
     ),
     c(

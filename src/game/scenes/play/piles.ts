@@ -10,7 +10,7 @@ import { sfx } from '../../audio.ts';
 import { jitter } from '../../state.ts';
 import { button, modal, fit, H, LAND, ms, sparks, text, W } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
-import { type Side, PILE_CW, Y, DISCARD_X, pileDY, D } from './shared.ts';
+import { type Side, PILE_CW, discardAt, D } from './shared.ts';
 
 export const pilesMethods = {
     /** Reprise d'une partie : le tas de défausse montre les dernières cartes de `grave`. */
@@ -18,12 +18,12 @@ export const pilesMethods = {
         for (const side of [0, 1] as Side[]) {
             const grave = this.g.players[side].grave;
             if (!grave?.length || this.discard[side].length) continue;
-            const y = (side === this.me ? Y.meBar : Y.oppBar) + pileDY(side === this.me);
+            const at = discardAt(side === this.me);
             grave.slice(-6).forEach((id, k) => {
                 if (!CARD_BY_ID[id]) return;
                 const s = side * 5000 + k * 13;
                 const v = new CardView(this, id, PILE_CW, { still: true, noStats: true })
-                    .setPosition(DISCARD_X + jitter(s + 1) * 26, y + jitter(s + 2) * 18)
+                    .setPosition(at.x + jitter(s + 1) * 26, at.y + jitter(s + 2) * 18)
                     .setAngle(jitter(s + 3) * 60)
                     .setDepth(D.pile + k);
                 this.discard[side].push(v);

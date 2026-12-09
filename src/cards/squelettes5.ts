@@ -99,9 +99,9 @@ export const SQUELETTES5 = [
     }),
     c('poney', 'Poney squelette', 2, 3, 1, { tags: ['bete'], kw: ['raid'] }),
     c('veuve', 'Veuve joyeuse', 2, 2, 1, { tags: ['esprit'], onDeath: [{ t: 'healHeart', n: 1 }] }),
-    c('lanceur_cranes', 'Lanceur de crânes', 2, 2, 2, {
+    c('lanceur_cranes', 'Lanceur de crânes', 3, 1, 2, {
         tags: ['archer', 'squelette'],
-        onPlay: [{ t: 'hitEnemy', n: 1 }],
+        onPlay: [{ t: 'hitAllEnemies', n: 1 }],
     }),
     c('sarcophage', 'Sarcophage ambulant', 2, 0, 4, { tags: ['mortvivant'], kw: ['rempart'] }),
     s('farandole', 'Farandole macabre', 2, 'none', [

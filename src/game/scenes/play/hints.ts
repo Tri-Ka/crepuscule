@@ -65,7 +65,7 @@ export const hintsMethods = {
         if (!on) return;
         let size = HINT.size;
         this.hint.setFontSize(size).setText(str);
-        const fits = () => this.hint.height <= HINT.h - (LAND ? 12 : 2); // téléphone : 2 lignes au plus
+        const fits = () => this.hint.height <= HINT.h - (LAND ? 24 : 2); // téléphone : 2 lignes au plus
         while (!fits() && size > 18) this.hint.setFontSize(--size);
         // toujours trop long (journal du bot) : on coupe
         while (!fits() && str.length > 10) {
@@ -77,13 +77,13 @@ export const hintsMethods = {
     hintText(this: PlayScene): string {
         const g = this.g;
         if (g.winner !== null) return '';
-        if (g.active !== this.me) return LAND ? this.lastMsg || L("Tour de l'adversaire…", 'Opponent’s turn…') : '';
+        if (g.active !== this.me) return LAND ? this.lastMsg : ''; // ordinateur : le dernier coup adverse
         const me = g.players[this.me];
         if (this.mustDiscard()) {
             const n = me.discardDue ?? 1;
             return L(
-                `L’adversaire t’oblige à défausser ${n > 1 ? `${n} cartes` : 'une carte'} : touche celle que tu jettes, puis « Jeter ».`,
-                `Your opponent forces you to discard ${n > 1 ? `${n} cards` : 'a card'}: tap the one you throw away, then “Discard”.`,
+                `L’adversaire t’oblige à défausser ${n > 1 ? `${n} cartes` : 'une carte'} : touche celle que tu jettes, puis ta défausse (ou « Jeter »).`,
+                `Your opponent forces you to discard ${n > 1 ? `${n} cards` : 'a card'}: tap the one you throw away, then your discard pile (or “Discard”).`,
             );
         }
         if (this.aimPlace) {
@@ -238,15 +238,10 @@ export const hintsMethods = {
                 ? L('Elle a déjà agi ce tour-ci.', 'It has already acted this turn.')
                 : L('Elle ne peut plus agir ce tour-ci.', 'It can’t do anything else this turn.');
             const act = parts.join(' — ') || (isAsleep(g, sel) ? '' : why);
-            return [st.join(' · '), act].filter(Boolean).join(LAND ? '\n' : ' — ') || why;
+            return [st.join(' · '), act].filter(Boolean).join(' — ') || why;
         }
-        const ready = me.board.some((c) => isReady(g, c));
-        return LAND
-            ? L(
-                  `Lueur ${me.mana} · joue une carte${ready ? ', attaque avec une créature prête (halo vert)' : ''} ou finis ton tour.`,
-                  `Glimmer ${me.mana} · play a card${ready ? ', attack with a ready creature (green glow)' : ''} or end your turn.`,
-              )
-            : '';
+        // rien de sélectionné : pas de consigne, le halo vert montre déjà les créatures prêtes
+        return '';
     },
 
     /** Emplacements libres en surbrillance : dorés pour poser la créature choisie, bleus pour déplacer. */

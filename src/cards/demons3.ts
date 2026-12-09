@@ -44,7 +44,7 @@ export const DEMONS3 = [
     }),
     c('archiviste', 'Archiviste infernal', 4, 2, 3, {
         tags: ['demoniste'],
-        onPlay: [{ t: 'draw', n: 1 }],
+        onPlay: [{ t: 'returnFromGrave', n: 1 }],
         onDeath: [{ t: 'draw', n: 1 }],
     }),
     s('pluie_soufre', 'Pluie de soufre', 4, 'none', [{ t: 'poisonAllEnemies' }, { t: 'hurtHeart', n: 1 }]),
