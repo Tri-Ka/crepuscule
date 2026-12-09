@@ -68,7 +68,7 @@ export const ELFES7: Card[] = [
     s('pieges_lianes', 'Pièges de lianes', 3, 'none', [trapAll({ dmg: 2 })]),
     s('cor_sylvain', 'Appel du cor sylvain', 4, 'none', [{ t: 'summonFromDeck', n: 2 }]),
     s('rafale_canopee', 'Rafale de la canopée', 4, 'none', [{ t: 'bounceAllEnemies', maxCost: 2 }]),
-    s('fleche_elfique', 'Flèche elfique', 2, 'enemy', [{ t: 'hitTarget', n: 2 }, { t: 'draw', n: 1 }]),
+    s('fleche_elfique', 'Flèche elfique', 3, 'enemy', [{ t: 'hitTarget', n: 3 }, { t: 'draw', n: 1 }]),
     s('pain_route', 'Pain de route elfique', 2, 'none', [{ t: 'healHeart', n: 2 }, { t: 'draw', n: 1 }]),
     s('brume_elfique', 'Brume elfique', 1, 'ally', [{ t: 'armorTarget' }, { t: 'buffTarget', atk: 0, hp: 1 }]),
     s('tir_feuilles', 'Tir à travers les feuilles', 3, 'enemy', [{ t: 'killTargetIfHpLE', n: 4 }]),
