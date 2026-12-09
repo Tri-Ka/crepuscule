@@ -344,7 +344,7 @@ export const ART_PIRATES4: [string, string][] = [
     ['pi_s_grog_verdatre', 'Grog verdâtre : chope de grog qui fume vert sur une table de taverne, un gros bras ennemi tend la main vers elle, des pirates guettent derrière.'],
     ['pi_poisson_globe', 'Poisson-globe de cale : poisson-globe gonflé à bloc dans un seau d’eau de cale, piquants dressés, regard furieux.'],
     ['pi_s_citrons', 'Caisse de citrons : matelots édentés qui croquent des citrons à pleines dents autour d’une caisse éventrée, grimaces acides.'],
-    ['pi_chirurgien_bord', 'Chirurgien de bord : chirurgien à jambe de bois, scie dans une main, bouteille de rhum dans l’autre, un matelot terrifié allongé sur la table.'],
+    ['pi_chirurgien_bord', 'Chirurgien de bord : chirurgien à jambe de bois, foulard noué sur la tête et tablier de cuir taché, scie dans une main, bouteille de rhum dans l’autre, un matelot terrifié allongé sur la table.'],
     ['pi_s_pansement_rhum', 'Pansement au rhum : pirate qui verse du rhum sur son bras blessé en serrant les dents, la bouteille déjà à moitié vide.'],
     ['pi_s_cuirasse', 'Cuirasse de fer du capitaine : cuirasse de fer rivetée rouge et or posée sur un mannequin dans une cabine, un hublot rond au milieu de la poitrine brille d’une lumière bleue.'],
     ['pi_garde_cuirasse', 'Garde du coffre cuirassé : pirate massif en cuirasse cabossée assis sur un coffre au trésor, bras croisés, une hallebarde posée à côté, regard méfiant.'],

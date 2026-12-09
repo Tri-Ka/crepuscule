@@ -316,7 +316,7 @@ export const ART_DRAGONS4: [string, string][] = [
     ['dr_oeuf_double_jaune', 'Œuf à double jaune : gros œuf fêlé où deux petites têtes de dragonnets dépassent et se disputent la sortie.'],
     ['dr_kobold_collets', 'Kobold poseur de collets : kobold accroupi qui tend un collet de corde entre deux rochers, langue tirée de concentration.'],
     ['dr_vieille_dragonne', 'Vieille dragonne de guerre : immense dragonne noire aux ailes rouges, couverte de cicatrices, qui survole une cité en flammes, une petite silhouette aux cheveux d’argent sur son dos.'],
-    ['dr_kobold_fossoyeur', 'Kobold fossoyeur : kobold avec une pelle trop grande, qui creuse sous la pluie, une lanterne posée à côté de lui.'],
+    ['dr_kobold_fossoyeur', 'Kobold fossoyeur : kobold sous une cape de laine brune à capuche, avec une pelle trop grande, qui creuse sous la pluie, une lanterne posée à côté de lui.'],
     ['dr_wyrm_miasmes', 'Wyrm des miasmes : wyrm gris-vert enroulé dans un marais pourri, sa respiration fait monter des volutes de brume toxique.'],
     ['dr_mere_kobold', 'Mère kobold : kobold ronde en tablier qui porte deux bébés kobolds sous les bras, l’air épuisé et décidé.'],
     ['dr_kobold_cor', 'Kobold sonneur de cor : kobold debout sur un rempart qui souffle de toutes ses forces dans un grand cor fendu, joues gonflées.'],

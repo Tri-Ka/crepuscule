@@ -116,13 +116,13 @@ export const REF_DRAGONS: Record<string, Reference> = {
         art: 'Dragon à l’auréole : dragonne entourée d’une immense aura de feu en forme d’oiseau, les yeux brûlants, qui s’élève au-dessus d’un lac.',
     },
     dr_kobold_alchimiste: {
-        art: 'Kobold alchimiste : kobold casqué qui appuie sur un bouton de sa ceinture et rapetisse à la taille d’une fourmi, sur le dos de laquelle il saute.',
+        art: 'Kobold alchimiste : kobold casqué qui boit une potion fumante et rapetisse à la taille d’une fourmi, sur le dos de laquelle il saute.',
     },
     dr_dragon_collectionneur: {
         art: 'Dragon collectionneur : dragon excentrique au manteau de fourrure blanche, dans un musée plein de vitrines où sont enfermées des créatures étranges, il en admire une.',
     },
     dr_kobold_artificier: {
-        art: 'Kobold artificier : kobold minuscule et sûr de lui qui porte sur l’épaule un canon énorme bricolé, un dragonnet en bois qui pousse à côté de lui dans un pot.',
+        art: 'Kobold artificier : kobold minuscule et sûr de lui qui porte sur l’épaule une énorme arbalète bricolée, un dragonnet en bois qui pousse à côté de lui dans un pot.',
     },
     dr_drake_lave: {
         art: 'Drake de lave : drake dont la tête n’est plus qu’un crâne enflammé, qui file sur une route de nuit en laissant une traînée de feu, chaînes autour du cou.',
@@ -134,7 +134,7 @@ export const REF_DRAGONS: Record<string, Reference> = {
         art: 'Kobold ensorceleur : kobold en manteau rouge, des volutes de magie écarlate tourbillonnant autour de ses mains, les yeux brillants de rouge.',
     },
     dr_wyrm_origines: {
-        art: 'Le Wyrm des origines : wyrm cosmique au casque violet, si grand qu’il enroule une petite planète entre ses anneaux et s’apprête à la croquer.',
+        art: 'Le Wyrm des origines : wyrm cosmique au casque violet, si grand qu’il enroule une petite lune de pierre grise entre ses anneaux et s’apprête à la croquer.',
     },
     dr_kobold_demolisseur: {
         art: 'Kobold démolisseur : kobold énorme au casque rond qui traverse un mur de pierre en courant, rien ne peut l’arrêter, les débris volent.',

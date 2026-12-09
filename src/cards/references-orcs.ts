@@ -93,10 +93,10 @@ export const REF_ORCS: Record<string, Reference> = {
 
     // ----- Marvel -----
     o_golem_ferraille: {
-        art: 'Golem de ferraille : golem fait de plaques de ferraille rivetées, un disque lumineux bleu dans la poitrine, qui fait jaillir des rayons de ses paumes.',
+        art: 'Golem de ferraille : golem fait de plaques de ferraille rivetées, une rune bleue lumineuse dans la poitrine, qui fait jaillir des rayons de ses paumes.',
     },
     o_gazbag: {
-        art: 'Gazbag, le Grand Bricoleur : vieux gobelin génial en débardeur taché, au bouc soigné, qui fait tourner des schémas lumineux autour de lui dans son atelier.',
+        art: 'Gazbag, le Grand Bricoleur : vieux gobelin génial en tablier de cuir taché, au bouc soigné, qui fait tourner des schémas lumineux autour de lui dans son atelier.',
     },
     o_s_rage_aveugle: {
         art: 'Rage aveugle : orc dont la tunique se déchire pendant qu’il gonfle et devient deux fois plus grand et plus vert, les yeux qui virent au vert.',
@@ -122,19 +122,19 @@ export const REF_ORCS: Record<string, Reference> = {
         art: 'Troll de la fosse : énorme troll dans une fosse sous une trappe, qui tend la main vers un prisonnier qui vient d’y tomber, son gardien pleure à côté.',
     },
     o_chef_razzia: {
-        art: 'Chef de razzia : orc enveloppé de bandelettes et de chiffons, masque à lunettes, qui lève un bâton crochu en hurlant au sommet d’un rocher du désert.',
+        art: 'Chef de razzia : orc enveloppé de bandelettes et de chiffons, masque de cuir aux yeux de verre, qui lève un bâton crochu en hurlant au sommet d’un rocher du désert.',
     },
     o_parieur: {
-        art: 'Gobelin parieur : gobelin élégant à la cape doublée de bleu et à la moustache fine, qui mise son propre navire volant sur une partie de cartes.',
+        art: 'Gobelin parieur : gobelin élégant à la cape doublée de bleu et à la moustache fine, qui mise son propre navire sur une partie de cartes.',
     },
     o_gobelin_saboteur: {
         art: 'Gobelin saboteur : petits gobelins poilus dans une forêt de géants qui lâchent des troncs d’arbres sur les jambes d’une machine de guerre ennemie.',
     },
     o_s_quitte_double: {
-        art: 'Quitte ou double : gobelin pilote qui fonce dans un champ de rochers volants en criant qu’il ne veut pas connaître ses chances.',
+        art: 'Quitte ou double : gobelin aux commandes d’une barque volante enchantée qui fonce entre des rochers flottants en criant qu’il ne veut pas connaître ses chances.',
     },
     o_rouleau: {
-        art: 'Rouleau compresseur gobelin : immense forteresse rouillée sur chenilles qui roule dans le désert, de petits gobelins encapuchonnés aux yeux lumineux en sortent.',
+        art: 'Rouleau compresseur gobelin : immense forteresse de bois et de fer rouillé sur d’énormes roues qui roule dans le désert, de petits gobelins encapuchonnés aux yeux lumineux en sortent.',
     },
     o_s_ruee_sauvage: {
         art: 'Ruée sauvage : orcs sur des sangliers qui filent à toute allure entre les troncs d’une forêt de séquoias géants, dans une course poursuite.',

@@ -304,7 +304,7 @@ export const ART_ORCS7: [string, string][] = [
     ['o_gobelin_spores', 'Gobelin au sac de spores : gobelin qui serre contre lui un sac de champignons percé, un nuage de spores jaunes s’en échappe, il bâille.'],
     ['o_gobelin_vide_poches', 'Gobelin vide-poches : gobelin au foulard rouge, un petit singe sur l’épaule, qui file avec la bourse d’un ennemi en lui faisant une révérence.'],
     ['o_chef_tombe', 'Chef tombé au combat : vieux chef orc en robe sombre qui baisse son arme et sourit sereinement face à son ennemi, ses guerriers hurlent derrière lui.'],
-    ['o_porteur_corps', 'Porteur de corps : grand orc qui porte un camarade inconscient sur ses épaules à travers la fumée de la bataille.'],
+    ['o_porteur_corps', 'Porteur de corps : grand orc qui porte sur ses épaules, bien visible, un camarade orc inconscient aux bras ballants, à travers la fumée de la bataille.'],
     ['o_chaman_mourant', 'Vieux chaman mourant : vieux chaman orc allongé sous un arbre, qui souffle son dernier souffle, une fumée verte apaisante en sort.'],
     ['o_rebouteuse', 'Rebouteuse de la horde : orc matrone aux gros bras qui remet en place l’épaule d’un guerrier hurlant, d’un coup sec.'],
     ['o_gobelin_leve_tot', 'Gobelin lève-tôt : gobelin qui s’étire au lever du soleil en tapant sur une casserole pour réveiller tout le camp.'],
