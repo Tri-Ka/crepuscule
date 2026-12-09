@@ -8,6 +8,7 @@ import { writeSheets } from './planches.mjs';
 
 const { ART_HORIZON } = await import('../../src/cards/horizon.ts');
 const { ART_REFERENCES } = await import('../../src/cards/references.ts');
+const { ART_PUISSANCE } = await import('../../src/cards/art-puissance.ts');
 
 const [serie, ...ids] = process.argv.slice(2);
 if (!serie || !ids.length) {
@@ -15,8 +16,15 @@ if (!serie || !ids.length) {
     process.exit(1);
 }
 
-/** Toutes les descriptions connues, la plus récente l'emportant (une référence remplace l'illustration d'origine). */
-const descriptions = new Map([...Object.values(ART_HORIZON).flat(), ...ART_REFERENCES]);
+/**
+ * Toutes les descriptions connues, la plus récente l'emportant : une référence remplace l'illustration d'origine,
+ * et une description « puissance » (art-puissance.ts) remplace tout le reste.
+ */
+const descriptions = new Map([
+    ...Object.values(ART_HORIZON).flat(),
+    ...ART_REFERENCES,
+    ...Object.entries(ART_PUISSANCE),
+]);
 
 const art = ids.map((id) => {
     const texte = descriptions.get(id);
