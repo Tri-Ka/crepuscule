@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "dr_wyverne_guerre",
+    "dr_kobold_chef_guerre",
+    "dr_kobold_galerie",
+    "dr_kobold_cuisinier",
+    "dr_kobold_kamikaze",
+    "dr_ecuyer_dragon",
+    "dr_kobold_marchand",
+    "dr_kobold_infiltre",
+    "dr_kobold_dynamiteur"
+  ]
+}

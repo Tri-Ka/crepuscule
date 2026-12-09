@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_chasseur_vampires",
+    "h_escorte_prince",
+    "h_dame_tour_argent",
+    "h_guerisseuse_champs",
+    "h_capitaine_flotte_royale",
+    "h_fossoyeur_royaume",
+    "h_soeur_tombes",
+    "h_grand_inquisiteur",
+    "h_roi_revenu"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_chasseuse_primes",
+    "h_bleu",
+    "h_fou_roi",
+    "h_passeuse_nuit",
+    "h_grand_prevot",
+    "h_s_pilori",
+    "h_s_retraite",
+    "h_garde_royal",
+    "h_grand_maitre"
+  ]
+}

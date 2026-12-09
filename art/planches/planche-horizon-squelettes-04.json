@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_squelette_hallebardier",
+    "sq_chevalier_tombes",
+    "sq_goule_bondissante",
+    "sq_squelette_armure",
+    "sq_gardien_sarcophage",
+    "sq_vampire_assoiffe",
+    "sq_zombie_rampant",
+    "sq_lancier_spectral",
+    "sq_cerbere"
+  ]
+}

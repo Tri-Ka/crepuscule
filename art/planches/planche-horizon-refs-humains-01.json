@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_roi",
+    "h_s_charge_lances",
+    "h_sonneur_cor",
+    "h_archimage",
+    "h_s_herse",
+    "h_defenseur_hautemure",
+    "h_s_levee",
+    "h_cartographe",
+    "h_griffon_royal"
+  ]
+}

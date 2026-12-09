@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_espionne_demasquee",
+    "h_braconnier",
+    "h_catapulteur",
+    "h_chevalier_dore",
+    "h_duelliste_cour",
+    "h_estafette",
+    "h_garde_nuit_mur",
+    "h_archere_coeur_cible",
+    "h_apprenti_forgeron"
+  ]
+}

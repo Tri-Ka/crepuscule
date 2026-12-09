@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "dr_s_coup_aile",
+    "dr_s_renaissance_braises",
+    "dr_s_ossements_antre",
+    "dr_s_soin_couveuse",
+    "dr_s_oeil_dragon",
+    "dr_s_piece_ensorcelee",
+    "dr_wyverne_scorpion",
+    "dr_kobold_berceur",
+    "dr_kobold_racketteur"
+  ]
+}

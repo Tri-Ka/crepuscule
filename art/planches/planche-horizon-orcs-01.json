@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "o_s_marques_guerre",
+    "o_s_champignon_veneneux",
+    "o_s_coup_massue",
+    "o_s_ranconnage",
+    "o_s_horde_deferle",
+    "o_s_hurlement_terreur",
+    "o_s_recuperation_blesses",
+    "o_s_coup_hachoir",
+    "o_s_saignee"
+  ]
+}

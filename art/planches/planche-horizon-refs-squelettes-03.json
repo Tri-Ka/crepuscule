@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_oracle",
+    "sq_spectre_glace",
+    "sq_chevalier_tombe",
+    "sq_pretre_mort",
+    "sq_loup_fantome",
+    "sq_golem_chair",
+    "sq_ogre_mort",
+    "sq_dragon_os",
+    "sq_s_nuit_eternelle"
+  ]
+}

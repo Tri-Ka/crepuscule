@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "na_lanceur_nains",
+    "na_alchimiste_vert",
+    "na_sonneur_cor",
+    "na_forgeron_etoiles",
+    "na_automate_astro",
+    "na_tonnelier_campagne",
+    "na_medecin_clan",
+    "na_canonnier_rempart",
+    "na_mineur_nuits"
+  ]
+}

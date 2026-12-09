@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_s_pierre_trebuchet",
+    "h_s_carreau",
+    "h_s_coupe_empoisonnee",
+    "h_s_puits_empoisonne",
+    "h_s_dague_assassin",
+    "h_s_tisane_pavot",
+    "h_s_saisie_royale",
+    "h_s_chausse_trappes",
+    "h_s_renforts_capitale"
+  ]
+}

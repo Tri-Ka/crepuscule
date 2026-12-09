@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "sq_s_armee",
+    "sq_araignee_crypte",
+    "sq_chevalier_noir",
+    "sq_cavalerie",
+    "sq_corbeau",
+    "sq_necromant",
+    "sq_feu_fatuel",
+    "sq_archiliche",
+    "sq_gardien_portes"
+  ]
+}

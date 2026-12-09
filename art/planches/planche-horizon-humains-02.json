@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "h_s_deroute",
+    "h_s_miracle_cathedrale",
+    "h_s_bouclier_beni",
+    "h_archer_derniere_fleche",
+    "h_artificier_roi",
+    "h_porteur_poudre",
+    "h_martyr_ordre",
+    "h_medecin_peste",
+    "h_chantre"
+  ]
+}

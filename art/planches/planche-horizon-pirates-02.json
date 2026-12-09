@@ -1,0 +1,15 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "cards": [
+    "pi_chirurgien_bord",
+    "pi_s_pansement_rhum",
+    "pi_s_cuirasse",
+    "pi_garde_cuirasse",
+    "pi_mur_tonneaux",
+    "pi_matelot_ancre",
+    "pi_tortue_flanc",
+    "pi_s_serment_noyes",
+    "pi_roi_noyes"
+  ]
+}
