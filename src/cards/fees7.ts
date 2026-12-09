@@ -64,14 +64,14 @@ Object.assign(NAMES_EN, {
 export const FEES7: Card[] = [
     // ===== Sorts de la clairière =====
     s('fiole_etoile', 'Fiole d’étoile', 1, 'ally', [{ t: 'armorTarget' }]),
-    s('piqure_chardon', 'Piqûre de chardon', 3, 'enemy', [{ t: 'killTargetIfHpLE', n: 4 }]),
+    s('piqure_chardon', 'Piqûre de chardon', 3, 'enemy', [{ t: 'killTargetIfHpLE', n: 3 }]),
     s('epine_lancee', 'Épine lancée', 2, 'none', [{ t: 'hitEnemy', n: 2 }]),
-    s('nuage_sureau', 'Nuage de sureau', 3, 'none', [{ t: 'poisonAllEnemies' }]),
+    s('nuage_sureau', 'Nuage de sureau', 4, 'none', [{ t: 'poisonAllEnemies' }]),
     s('portail_etincelles', 'Portail d’étincelles', 4, 'none', [{ t: 'summonFromDeck', n: 2 }]),
     s('lumineux', 'Lumineux nous sommes', 3, 'none', [{ t: 'reviveFromGrave', n: 1 }]),
     s('larme_sirene', 'Larme de sirène', 1, 'none', [{ t: 'returnFromGrave', n: 1 }]),
     s('coupe_nectar', 'Coupe de nectar', 3, 'none', [{ t: 'healHeart', n: 3 }, { t: 'draw', n: 1 }]),
-    s('poudre_eternuement', 'Poudre à éternuer', 1, 'none', [{ t: 'bounceEnemy' }]),
+    s('poudre_eternuement', 'Poudre à éternuer', 2, 'none', [{ t: 'bounceEnemy' }]),
     s('bouclier_petales', 'Bouclier de pétales', 1, 'ally', [{ t: 'buffTarget', atk: 0, hp: 2 }]),
 
     // ===== Elles servent la clairière jusqu'au bout =====
@@ -109,20 +109,20 @@ export const FEES7: Card[] = [
         weapon: 'mains',
         figures: [{ kind: 'femme' }],
     }),
-    c('bouton_rose', 'Bouton de rose', 2, 1, 3, {
+    c('bouton_rose', 'Bouton de rose', 2, 1, 2, {
         tags: ['fee'],
         onDeath: [{ t: 'returnFromGrave', n: 1 }],
         figures: [{ kind: 'plante' }],
     }),
 
     // ===== Ce qu'elles font en arrivant =====
-    c('guepe_heroine', 'La Guêpe', 3, 2, 2, {
+    c('guepe_heroine', 'La Guêpe', 3, 1, 2, {
         tags: ['insecte'],
         onPlay: [{ t: 'hurtHeart', n: 2 }],
         weapon: 'mains',
         figures: [{ kind: 'femme' }],
     }),
-    c('joueuse_flute', 'Joueuse de flûte', 4, 3, 3, {
+    c('joueuse_flute', 'Joueuse de flûte', 4, 2, 3, {
         tags: ['fee'],
         onPlay: [{ t: 'summonFromDeck', n: 1 }],
         weapon: 'mains',
@@ -158,7 +158,7 @@ export const FEES7: Card[] = [
         weapon: 'mains',
         figures: [{ kind: 'femme' }],
     }),
-    c('fee_vigie', 'Fée vigie', 2, 2, 1, {
+    c('fee_vigie', 'Fée vigie', 3, 1, 2, {
         tags: ['fee'],
         onPlay: [{ t: 'hitEnemy', n: 1 }],
         weapon: 'lance',
@@ -178,7 +178,7 @@ export const FEES7: Card[] = [
         weapon: 'mains',
         figures: [{ kind: 'femme' }],
     }),
-    c('fee_nacre', 'Fée cuirassée de nacre', 3, 2, 4, {
+    c('fee_nacre', 'Fée cuirassée de nacre', 3, 2, 3, {
         tags: ['fee'],
         kw: ['armure'],
         weapon: 'lance',
@@ -237,7 +237,7 @@ export const FEES7: Card[] = [
         weapon: 'contondant',
         figures: [{ kind: 'animal' }],
     }),
-    c('ourse_fees', 'Grande ourse des fées', 6, 6, 8, {
+    c('ourse_fees', 'Grande ourse des fées', 6, 5, 7, {
         tags: ['fee'],
         kw: ['rempart'],
         weapon: 'griffes',
@@ -245,16 +245,16 @@ export const FEES7: Card[] = [
     }),
 
     // ===== Les grands de la clairière =====
-    c('reine_ete', 'La Reine des fées d’été', 7, 5, 6, {
+    c('reine_ete', 'La Reine des fées d’été', 7, 4, 5, {
         tags: ['fee'],
         onPlay: [
             { t: 'buffAllies', atk: 1, hp: 1 },
-            invoque('luciole', 2),
+            invoque('luciole'),
         ],
         weapon: 'mains',
         figures: [{ kind: 'femme' }],
     }),
-    c('roi_hiver', 'Le Roi de l’hiver', 7, 6, 6, {
+    c('roi_hiver', 'Le Roi de l’hiver', 7, 5, 5, {
         tags: ['fee'],
         onPlay: [{ t: 'sleepAllEnemies' }],
         weapon: 'lance',
@@ -324,6 +324,6 @@ export const ART_FEES7: [string, string][] = [
     ['fe_herisson_fees', 'Hérisson des fées : hérisson rond aux piquants ornés de fleurs, une petite fée dort contre lui.'],
     ['fe_cerf_fleuri', 'Cerf aux bois fleuris : cerf élégant dont les bois sont couverts de fleurs et de papillons, dans une clairière.'],
     ['fe_ourse_fees', 'Grande ourse des fées : ourse immense au pelage étoilé qui se dresse devant un cercle de champignons pour le protéger.'],
-    ['fe_reine_ete', 'La Reine des fées d’été : reine fée couronnée de fleurs de soleil, sur un trône de tournesol, entourée de lucioles et de fées qui dansent.'],
+    ['fe_reine_ete', 'La Reine des fées d’été : reine fée couronnée de fleurs de soleil, sur un trône de tournesol, entourée d’une luciole et de fées qui dansent.'],
     ['fe_roi_hiver', 'Le Roi de l’hiver : roi fée pâle à la couronne de glace et à la lance de givre, son souffle endort sous la neige toute une armée ennemie.'],
 ];

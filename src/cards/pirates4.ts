@@ -94,7 +94,7 @@ export const PIRATES4: Card[] = [
         weapon: 'contondant',
         figures: [{ kind: 'homme' }, { kind: 'homme', n: 3 }],
     }),
-    s('grog_verdatre', 'Grog verdâtre', 2, 'none', [{ t: 'poisonEnemy' }, { t: 'draw', n: 1 }]),
+    s('grog_verdatre', 'Grog verdâtre', 1, 'none', [{ t: 'poisonEnemy' }, { t: 'draw', n: 1 }]),
     c('poisson_globe', 'Poisson-globe de cale', 2, 1, 3, {
         tags: ['bete'],
         onDeath: [{ t: 'poisonEnemy' }],
@@ -103,11 +103,11 @@ export const PIRATES4: Card[] = [
     }),
 
     // ===== Soins =====
-    s('citrons', 'Caisse de citrons', 2, 'none', [
+    s('citrons', 'Caisse de citrons', 1, 'none', [
         { t: 'healHeart', n: 2 },
         { t: 'draw', n: 1 },
     ]),
-    c('chirurgien_bord', 'Chirurgien de bord', 3, 2, 4, {
+    c('chirurgien_bord', 'Chirurgien de bord', 3, 3, 4, {
         tags: ['pirate'],
         onPlay: [{ t: 'healHeart', n: 2 }],
         weapon: 'lame',
@@ -149,13 +149,13 @@ export const PIRATES4: Card[] = [
 
     // ===== L'équipage maudit revient des profondeurs =====
     s('serment_noyes', 'Serment des noyés', 5, 'none', [{ t: 'reviveFromGrave', n: 2 }]),
-    c('roi_noyes', 'Le Roi des noyés', 6, 4, 4, {
+    c('roi_noyes', 'Le Roi des noyés', 5, 4, 4, {
         tags: ['pirate', 'fantome', 'capitaine'],
         onPlay: [{ t: 'reviveFromGrave', n: 2 }],
         weapon: 'lame',
         figures: [{ kind: 'mort' }, { kind: 'mort', n: 6 }],
     }),
-    c('repecheur', 'Repêcheur de noyés', 3, 2, 3, {
+    c('repecheur', 'Repêcheur de noyés', 3, 3, 3, {
         tags: ['pirate'],
         onPlay: [{ t: 'returnFromGrave', n: 1 }],
         weapon: 'mains',
@@ -169,13 +169,13 @@ export const PIRATES4: Card[] = [
     }),
 
     // ===== Ce qu'on laisse en tombant =====
-    c('loup_jambe_bois', 'Vieux loup de mer à la jambe de bois', 3, 3, 4, {
+    c('loup_jambe_bois', 'Vieux loup de mer à la jambe de bois', 3, 4, 4, {
         tags: ['pirate'],
         onDeath: [blessOwn({ atk: 1, hp: 1, raid: true })],
         weapon: 'lame',
         figures: [{ kind: 'homme' }],
     }),
-    c('contremaitre_mousses', 'Contremaître des mousses', 3, 2, 3, {
+    c('contremaitre_mousses', 'Contremaître des mousses', 3, 3, 3, {
         tags: ['pirate'],
         onDeath: [mousses(2)],
         weapon: 'contondant',
@@ -187,13 +187,13 @@ export const PIRATES4: Card[] = [
         weapon: 'mains',
         figures: [{ kind: 'homme' }],
     }),
-    c('sirene_dernier_chant', 'Sirène au dernier chant', 3, 3, 4, {
+    c('sirene_dernier_chant', 'Sirène au dernier chant', 3, 3, 5, {
         tags: ['sirene'],
         onDeath: [{ t: 'sleepEnemy' }],
         weapon: 'mains',
         figures: [{ kind: 'femme' }, { kind: 'homme', n: 2 }],
     }),
-    c('capitaine_tombe', 'Capitaine tombé au champ d’honneur', 5, 5, 5, {
+    c('capitaine_tombe', 'Capitaine tombé au champ d’honneur', 5, 6, 6, {
         tags: ['pirate', 'capitaine'],
         onDeath: [blessAll({ atk: 1, hp: 1 })],
         weapon: 'lame',
@@ -213,7 +213,7 @@ export const PIRATES4: Card[] = [
         figures: [{ kind: 'enfant' }],
     }),
     s('branle_bas', 'Branle-bas de combat !', 4, 'none', [{ t: 'summonFromDeck', n: 2 }]),
-    c('gardien_fanal', 'Gardien du fanal', 5, 4, 4, {
+    c('gardien_fanal', 'Gardien du fanal', 5, 5, 5, {
         tags: ['pirate', 'vigie'],
         onPlay: [{ t: 'summonFromDeck', n: 1 }],
         weapon: 'contondant',
@@ -273,11 +273,11 @@ export const PIRATES4: Card[] = [
         onPlay: [mousses(1)],
         figures: [{ kind: 'objet' }],
     }),
-    s('boussole_maudite', 'Boussole maudite', 3, 'none', [
+    s('boussole_maudite', 'Boussole maudite', 2, 'none', [
         { t: 'draw', n: 2 },
         { t: 'hurtHeart', n: 1 },
     ]),
-    c('cartographe_monde', 'Cartographe du bout du monde', 6, 4, 6, {
+    c('cartographe_monde', 'Cartographe du bout du monde', 5, 4, 5, {
         tags: ['pirate'],
         onPlay: [{ t: 'draw', n: 3 }],
         weapon: 'mains',
