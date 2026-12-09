@@ -123,7 +123,7 @@ export const REF_FEES: Record<string, Reference> = {
         art: 'Fée des cartes : fée élégante en grande cape doublée de soie qui joue aux cartes contre un contrebandier dans une taverne, sourire charmeur.',
     },
     fe_coccinelle_geante: {
-        art: 'Coccinelle géante : coccinelle ronde et cabossée, rafistolée de partout, qui file entre des rochers volants avec deux lutins aux commandes.',
+        art: 'Coccinelle géante : coccinelle ronde et cabossée (ses lutins passagers sont tête nue ou en bonnet de feutre, sans aucune lunette), rafistolée de partout, qui file entre des rochers volants avec deux lutins aux commandes.',
     },
     fe_luciole_ancienne: {
         art: 'Luciole ancienne : vieille luciole ermite en robe de bure brune, au fond d’une hutte du désert, qui tend une vieille épée à un jeune lutin.',
