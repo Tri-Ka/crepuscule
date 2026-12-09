@@ -33,6 +33,7 @@ srv.stderr.on('data', (d) => {
 });
 
 const MASK = new Set([
+    'updatedAt',
     'token',
     'code',
     'at',
@@ -96,6 +97,13 @@ async function call(name, method, route, body, token, lang = 'fr') {
     }
     steps.push({ name, status: r.status, body: shape(data) });
     return { status: r.status, data };
+}
+
+/** Route dont le contenu change chaque jour : on ne garde que le statut et les clés de premier niveau. */
+async function keysOnly(name, route, token) {
+    const r = await fetch(`${BASE}/api/${route}`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await r.json().catch(() => ({}));
+    steps.push({ name, status: r.status, keys: Object.keys(data).sort() });
 }
 
 /**
@@ -378,6 +386,20 @@ async function run() {
     await call('admin challenges', 'GET', 'admin/challenges', undefined, ta);
     await call('admin gems sans save', 'POST', 'admin/gems', { pseudo: 'Bob', gems: 10 }, ta);
     await call('admin gems', 'POST', 'admin/gems', { pseudo: 'Alice', gems: 999 }, ta);
+    // statistiques : les jours changent d'une exécution à l'autre, seules les rubriques de la réponse comptent
+    await keysOnly('admin overview', 'admin/overview?days=7', ta);
+    await keysOnly('admin balance', 'admin/balance?days=30', ta);
+    await keysOnly('admin economy', 'admin/economy?days=30', ta);
+    await keysOnly('admin card-stats', 'admin/card-stats', ta);
+    // cartes modifiées depuis l'admin
+    await call('admin carte effet inconnu', 'POST', 'admin/card', { id: 'h_chevalier', override: { onPlay: [{ t: 'zut' }] } }, ta);
+    await call('admin carte inconnue', 'POST', 'admin/card', { id: 'zut', override: {} }, ta);
+    await call('admin carte', 'POST', 'admin/card', { id: 'h_chevalier', override: { atk: 5, keywords: ['raid'] } }, ta);
+    await call('cartes publiques', 'GET', 'cards');
+    await call('admin carte origine', 'POST', 'admin/card', { id: 'h_chevalier', override: {} }, ta);
+    await call('admin illustration invalide', 'POST', 'admin/card-art', { id: 'h_chevalier', large: 'abc', small: 'abc' }, ta);
+    await call('admin donner cartes', 'POST', 'admin/give', { pseudo: 'Alice', card: 'h_chevalier', count: 2 }, ta);
+    await call('admin donner zéro', 'POST', 'admin/give', { pseudo: 'Alice', card: 'h_chevalier', count: 0 }, ta);
     await call('admin role soi', 'POST', 'admin/role', { pseudo: 'Alice', role: 'joueur' }, ta);
     await call('admin ban', 'POST', 'admin/ban', { pseudo: 'Bob', banned: true, reason: 'test' }, ta);
     await call('Bob banni', 'GET', 'ver', undefined, tb);

@@ -299,7 +299,7 @@ function playText(effects: Effect[]): string {
  *  précédée de son icône. `kind` dit de quel effet il s'agit (bonus de stat, de Jour / Nuit, sommeil, croissance,
  *  à l'entrée, à la mort, effet de sort). */
 export interface TextLine {
-    kind: 'stat' | 'cycle' | 'sleeps' | 'grow' | 'play' | 'death' | 'spell';
+    kind: 'stat' | 'cycle' | 'sleeps' | 'grow' | 'play' | 'death' | 'spell' | 'note';
     text: string;
     stat?: 'atk' | 'hp';
     when?: 'day' | 'night';
@@ -309,7 +309,17 @@ export interface TextLine {
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Lignes de règle d'une carte, hors mots-clés (affichés à part, en icônes). */
-export const textLines = (c: Omit<Card, 'text'>): TextLine[] => rawLines(c).map((l) => ({ ...l, text: cap(l.text) }));
+export const textLines = (c: Omit<Card, 'text'>): TextLine[] =>
+    c.customText ? noteLines(c.customText) : rawLines(c).map((l) => ({ ...l, text: cap(l.text) }));
+
+/** Texte écrit à la main dans l'espace admin : une ligne de règle par ligne du texte, sans icône. */
+function noteLines(text: string): TextLine[] {
+    return text
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => ({ kind: 'note' as const, text: line }));
+}
 
 function rawLines(c: Omit<Card, 'text'>): TextLine[] {
     const out: TextLine[] = [];

@@ -47,9 +47,10 @@ export function send(res, status, body) {
  * Échoue avec BODY_TOO_LARGE ou BODY_INVALID.
  *
  * @param {import('node:http').IncomingMessage} req
+ * @param {number} [maxBytes]  taille maximale (par défaut : celle d'une sauvegarde)
  * @returns {Promise<object>}
  */
-export function readBody(req) {
+export function readBody(req, maxBytes = MAX_BODY_BYTES) {
     return new Promise((resolve, reject) => {
         const chunks = [];
         let size = 0;
@@ -57,7 +58,7 @@ export function readBody(req) {
         req.on('data', (chunk) => {
             size += chunk.length;
 
-            if (size > MAX_BODY_BYTES) {
+            if (size > maxBytes) {
                 reject(new Error(BODY_TOO_LARGE));
                 req.destroy();
             } else {

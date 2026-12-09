@@ -198,15 +198,12 @@ console.log(`dist/index.html : ${(game.length / 1024).toFixed(0)} Ko (Phaser)`);
 // ----- espace admin (page HTML classique, réservée aux comptes admin ; voir src/admin/) -----
 const admin = `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0d14"><title>Crépuscule · Admin</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0e15"><title>Crépuscule · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="art/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="art/favicon-512.png"><link rel="apple-touch-icon" href="art/favicon-180.png">
 <style>@font-face{font-family:'Lilita One';src:url(art/fonts/lilita-one.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
 ${readFileSync('src/admin/style.css', 'utf8')}</style></head>
-<body><header><span class="logo">Crépuscule<small>admin</small></span>
-<nav><a href="#" data-vue="accueil">Tableau de bord</a><a href="#joueurs" data-vue="joueurs">Joueurs</a><a href="#campagne" data-vue="campagne">Campagne</a><a href="#histoires" data-vue="histoires">Histoires</a><a href="#defis" data-vue="defis">Défis</a><a href="#journal" data-vue="journal">Journal</a></nav>
-<a class="jeu" href="./">← Retour au jeu</a></header>
-<main id="vue"></main><script>${await bundle('src/admin/main.ts')}</script></body></html>`;
+<body><main id="vue"></main><script>${await bundle('src/admin/main.ts')}</script></body></html>`;
 writeFileSync('dist/admin.html', admin);
 console.log(`dist/admin.html : ${(admin.length / 1024).toFixed(0)} Ko (admin)`);
 

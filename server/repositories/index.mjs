@@ -16,6 +16,7 @@ import { JsonRoomRepo } from './json/room-repo.mjs';
 import { createEventRepo } from './json/event-repo.mjs';
 import { createSaveHistoryRepo } from './json/save-history-repo.mjs';
 import { createFlagRepo } from './json/flag-repo.mjs';
+import { createCardRepo } from './json/card-repo.mjs';
 
 /**
  * Comptes des joueurs.
@@ -72,6 +73,16 @@ import { createFlagRepo } from './json/flag-repo.mjs';
  */
 
 /**
+ * Cartes modifiées dans l'espace admin (modifications et illustrations envoyées).
+ *
+ * @typedef {object} CardRepo
+ * @property {() => Promise<Record<string, object>>} loadOverrides       Toutes les modifications (id → modification).
+ * @property {(overrides: Record<string, object>) => Promise<void>} saveOverrides  Remplace toutes les modifications.
+ * @property {(id: string, images: { large: Buffer, small: Buffer }) => Promise<void>} saveArt  Illustration WebP.
+ * @property {(id: string) => Promise<void>} deleteArt                   Retire l'illustration envoyée.
+ */
+
+/**
  * @typedef {import('../domain/types.mjs').User} User
  * @typedef {import('../domain/types.mjs').Room} Room
  *
@@ -81,6 +92,7 @@ import { createFlagRepo } from './json/flag-repo.mjs';
  * @property {EventRepo} events
  * @property {SaveHistoryRepo} saveHistory
  * @property {FlagRepo} flags
+ * @property {CardRepo} cards
  */
 
 /**
@@ -101,5 +113,6 @@ export function createRepos(kind, dataDir) {
         events: createEventRepo(dataDir),
         saveHistory: createSaveHistoryRepo(dataDir),
         flags: createFlagRepo(dataDir),
+        cards: createCardRepo(dataDir),
     };
 }

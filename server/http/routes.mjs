@@ -10,7 +10,7 @@ import { AuthController } from '../controllers/auth-controller.mjs';
 import { EconomyController } from '../controllers/economy-controller.mjs';
 import { FriendsController } from '../controllers/friends-controller.mjs';
 import { RoomsController } from '../controllers/rooms-controller.mjs';
-import { send } from './respond.mjs';
+import { send, sendResult } from './respond.mjs';
 
 /**
  * @typedef {object} Route
@@ -36,7 +36,7 @@ export function buildRoutes(services) {
     const admin = new AdminController(services);
 
     const routes = [
-        ...publicRoutes(auth),
+        ...publicRoutes(auth, services),
         ...accountRoutes(account),
         ...economyRoutes(economy),
         ...friendRoutes(friends),
@@ -61,11 +61,13 @@ function route(method, path, access, handle, { limited = false } = {}) {
     return { method, path, access, handle, limited };
 }
 
-function publicRoutes(auth) {
+function publicRoutes(auth, services) {
     const limited = { limited: true };
 
     return [
         route('*', 'ping', 'public', async (req, res) => send(res, 200, { ok: true })),
+        // cartes modifiées dans l'espace admin, chargées par le jeu au lancement
+        route('GET', 'cards', 'public', async (req, res) => sendResult(req, res, services.cards.publicOverrides(), {})),
         route('POST', 'register', 'public', auth.register, limited),
         route('POST', 'login', 'public', auth.login, limited),
         route('POST', 'guest', 'public', auth.guest, limited),
@@ -149,6 +151,15 @@ function adminRoutes(admin) {
         route('POST', 'admin/password', 'admin', admin.resetPassword),
         route('POST', 'admin/gems', 'admin', admin.setGems),
         route('POST', 'admin/delete', 'admin', admin.deleteAccount),
+        route('POST', 'admin/give', 'admin', admin.giveCards),
+        route('GET', 'admin/overview', 'admin', admin.overview),
+        route('GET', 'admin/balance', 'admin', admin.balance),
+        route('GET', 'admin/economy', 'admin', admin.economy),
+        route('GET', 'admin/cards', 'admin', admin.cardOverrides),
+        route('GET', 'admin/card-stats', 'admin', admin.cardStats),
+        route('POST', 'admin/card', 'admin', admin.updateCard),
+        route('POST', 'admin/card-art', 'admin', admin.uploadCardArt),
+        route('POST', 'admin/card-art-reset', 'admin', admin.resetCardArt),
     ];
 }
 

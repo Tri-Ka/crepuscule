@@ -161,6 +161,8 @@ export interface Card {
     /** Pour les sorts : type de cible attendu (une créature, ou un emplacement vide pour les marques). */
     target: SpellTarget;
     text: string;
+    /** Texte de règle écrit à la main dans l'espace admin : remplace les lignes calculées d'après les effets. */
+    customText?: string;
 }
 
 export interface Creature {

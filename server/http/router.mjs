@@ -9,7 +9,7 @@ import { SESSION_EXPIRED, TOO_MANY_TRIES, UNKNOWN } from '../controllers/message
 import { noteTimezone } from '../domain/timezone.mjs';
 
 /** /api/<nom>, /api/room/<nom>, /api/admin/<nom>, /api/shop/<nom> (barre finale et paramètres permis). */
-const API_PATH = /\/api\/(?:(admin|room|shop)\/)?([a-z]+)\/?(\?.*)?$/;
+const API_PATH = /\/api\/(?:(admin|room|shop)\/)?([a-z-]+)\/?(\?.*)?$/;
 
 /**
  * Crée le gestionnaire de toutes les requêtes HTTP.

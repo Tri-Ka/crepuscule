@@ -662,6 +662,8 @@ export class RoomService {
             ...(room.bot.start.challenge ? { challenge: room.bot.start.challenge } : {}),
             ...(room.reward ? { gems: room.reward.gems } : {}),
             ...(room.trophies ? { trophies: room.trophies[player.pseudo].delta } : {}),
+            // cartes du deck joué : bilans par carte de l'espace admin (taux de victoire)
+            ...(Array.isArray(player.deck) && player.deck.length ? { deck: player.deck } : {}),
         });
     }
 
@@ -760,6 +762,7 @@ export class RoomService {
                 oppHero: opponent.hero,
                 turns: Math.ceil(room.g.turn / 2),
                 reason: room.g.endReason ?? '',
+                ...(Array.isArray(player.deck) && player.deck.length ? { deck: player.deck } : {}),
             });
         });
     }

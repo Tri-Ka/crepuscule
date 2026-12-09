@@ -6,6 +6,7 @@
 
 import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
+import { cardOverridesState } from '../../src/cards/overrides.ts';
 
 /** Au-delà, le coup est abandonné et l'ordinateur finit son tour. */
 const THINK_MS = 10_000;
@@ -29,7 +30,7 @@ const THREADS = Math.max(1, Math.min(Number(process.env.BOT_THREADS) || 2, Math.
 
 export class BotBrain {
     /** @type {Slot[]} */
-    #slots = Array.from({ length: THREADS }, () => ({ worker: null, job: null }));
+    #slots = Array.from({ length: THREADS }, () => ({ worker: null, job: null, cardsVersion: -1 }));
 
     /** Coups en attente d'un fil libre. @type {Job[]} */
     #queue = [];
@@ -65,8 +66,24 @@ export class BotBrain {
             }
 
             slot.job = this.#queue.shift();
-            this.#workerOf(slot).postMessage({ job: slot.job.id, g: slot.job.g });
+            this.#workerOf(slot).postMessage(this.#messageFor(slot));
         }
+    }
+
+    /**
+     * Coup à calculer, avec les cartes modifiées dans l'admin si ce fil ne les a pas encore reçues
+     * (le fil les applique avant de réfléchir : il joue avec les mêmes cartes que le serveur).
+     */
+    #messageFor(slot) {
+        const message = { job: slot.job.id, g: slot.job.g };
+        const cards = cardOverridesState();
+
+        if (slot.cardsVersion !== cards.version) {
+            message.cards = cards.overrides;
+            slot.cardsVersion = cards.version;
+        }
+
+        return message;
     }
 
     /** Fil de calcul de cette place, démarré à la première demande et relancé s'il s'arrête. */
@@ -76,6 +93,7 @@ export class BotBrain {
         }
 
         const worker = new Worker(new URL('../workers/bot-worker.mjs', import.meta.url));
+        slot.cardsVersion = -1; // fil neuf : il n'a encore reçu aucune modification de carte
 
         worker.on('message', ({ job, action, error }) => {
             if (slot.job?.id === job) {

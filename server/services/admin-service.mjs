@@ -2,6 +2,7 @@
 // mot de passe, gemmes, suppression). Chaque action est notée dans le journal avec le nom de l'admin.
 // Un admin ne peut ni se retirer le rôle, ni se suspendre, ni se supprimer (pour ne pas se fermer la porte).
 
+import { CARD_BY_ID } from '../../src/cards/index.ts';
 import { isValidPassword, setPassword } from '../domain/password.mjs';
 import { samePseudo } from '../domain/pseudo.mjs';
 import { fail, ok } from '../domain/result.mjs';
@@ -13,6 +14,7 @@ import { clip, toInteger } from '../domain/text.mjs';
 /** @typedef {import('../domain/types.mjs').ServiceResult} ServiceResult */
 
 const MAX_GEMS = 99_999_999;
+const MAX_CARD_CHANGE = 99;
 const STATS_DAYS = 14;
 const EVENTS_PAGE_MAX = 100;
 
@@ -23,13 +25,15 @@ export class AdminService {
      * @param {import('./profile-service.mjs').ProfileService} deps.profiles
      * @param {import('./stats-service.mjs').StatsService} deps.stats
      * @param {import('./save-service.mjs').SaveService} deps.saves
+     * @param {import('./analytics-service.mjs').AnalyticsService} deps.analytics
      */
-    constructor({ repos, profiles, stats, saves }) {
+    constructor({ repos, profiles, stats, saves, analytics }) {
         this.users = repos.users;
         this.events = repos.events;
         this.profiles = profiles;
         this.stats = stats;
         this.saves = saves;
+        this.analytics = analytics;
     }
 
     // ---------- consultation ----------
@@ -84,6 +88,21 @@ export class AdminService {
             admins: users.filter((user) => user.role === 'admin').length,
             banned: users.filter((user) => user.banned).length,
         });
+    }
+
+    /** Vue d'ensemble d'une période (graphiques du tableau de bord). */
+    async overview(days) {
+        return ok(await this.analytics.overview(days));
+    }
+
+    /** Équilibrage des peuples sur une période. */
+    async balance(days) {
+        return ok(await this.analytics.balance(days));
+    }
+
+    /** Économie sur une période. */
+    async economy(days) {
+        return ok(await this.analytics.economy(days));
     }
 
     async campaign() {
@@ -215,6 +234,36 @@ export class AdminService {
         }
 
         return this.#done(admin, user, 'gemmes', { before: change.before, after: amount });
+    }
+
+    /**
+     * Donne (ou retire) des exemplaires d'une carte. Les sessions du joueur sont fermées : il recharge sa sauvegarde.
+     *
+     * @param {Session} admin
+     * @param {User} user
+     * @param {{ card?: unknown, count?: unknown }} input
+     */
+    async changeCards(admin, user, { card, count }) {
+        const cardId = String(card ?? '');
+        const delta = toInteger(count);
+
+        if (!CARD_BY_ID[cardId]) {
+            return fail('card_missing');
+        }
+        if (delta === null || delta === 0 || Math.abs(delta) > MAX_CARD_CHANGE) {
+            return fail('count_invalid');
+        }
+
+        const change = this.saves.changeCards(user, cardId, delta);
+        if (!change) {
+            return fail('no_save');
+        }
+
+        if (!isSelf(admin, user)) {
+            closeSessions(user);
+        }
+
+        return this.#done(admin, user, delta > 0 ? 'cartes données' : 'cartes retirées', { card: cardId, ...change });
     }
 
     /**

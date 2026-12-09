@@ -521,6 +521,11 @@ Object.assign(R, RARITY_HORIZON);
 Object.assign(R, RARITY_DEFIS);
 
 export const rarityOf = (id: string): Rarity => R[id] ?? 'commune';
+
+/** Change la rareté d'une carte (modifications faites dans l'espace admin : src/cards/overrides.ts). */
+export function setRarity(id: string, rarity: Rarity): void {
+    R[id] = rarity;
+}
 export const RARITY_NAME: Record<Rarity, string> = {
     commune: L('Classique', 'Classic'),
     rare: 'Rare',

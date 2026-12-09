@@ -3,7 +3,9 @@
 
 import { AccountService } from './account-service.mjs';
 import { AdminService } from './admin-service.mjs';
+import { AnalyticsService } from './analytics-service.mjs';
 import { AuthService } from './auth-service.mjs';
+import { CardService } from './card-service.mjs';
 import { EconomyService } from './economy-service.mjs';
 import { FriendService } from './friend-service.mjs';
 import { GameEventService } from './game-event-service.mjs';
@@ -41,9 +43,11 @@ export function createServices(repos, { maxSessions }) {
     keepRoomsTidy(rooms);
     const friends = new FriendService({ repos, presence, invitations, rooms });
 
-    const admin = new AdminService({ repos, profiles, stats, saves });
+    const analytics = new AnalyticsService({ repos });
+    const admin = new AdminService({ repos, profiles, stats, saves, analytics });
+    const cards = new CardService({ repos });
 
-    return { auth, account, saves, economy, ranking, stats, profiles, gameEvents, rooms, friends, admin };
+    return { auth, account, saves, economy, ranking, stats, profiles, gameEvents, rooms, friends, admin, cards };
 }
 
 /** Ménage des salons finis ou abandonnés : au démarrage, puis toutes les heures. */
