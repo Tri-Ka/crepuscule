@@ -4,7 +4,7 @@
 import * as Phaser from 'phaser';
 import { CARD_BY_ID } from '../../../cards/index.ts';
 import { CONFIG } from '../../../config.ts';
-import { heroOf, pushTarget, pushVOk } from '../../../engine.ts';
+import { heroOf, pushTarget, slotFree } from '../../../engine.ts';
 import { L } from '../../../i18n.ts';
 import { CardView } from '../../card.ts';
 import { sfx } from '../../audio.ts';
@@ -69,10 +69,9 @@ export const aimMethods = {
     aimShift(this: PlayScene, c: { row: 0 | 1; slot: number }): { row: 0 | 1; slot: number } | null {
         const a = this.aimPlace;
         if (!a?.push || c.row !== a.row || c.slot !== a.slot) return null;
-        const id = cid(a.key);
-        if (a.push === 'v')
-            return pushVOk(this.g, this.me, a.row, a.slot, id) ? { row: (1 - a.row) as 0 | 1, slot: a.slot } : null;
-        const to = pushTarget(this.g, this.me, a.row, a.slot, a.push, id);
+        const me = this.g.players[this.me];
+        if (a.push === 'v') return slotFree(me, 1 - a.row, a.slot) ? { row: (1 - a.row) as 0 | 1, slot: a.slot } : null;
+        const to = pushTarget(me, a.row, a.slot, a.push);
         return to === null ? null : { row: a.row, slot: to };
     },
 
@@ -207,7 +206,7 @@ export const aimMethods = {
             return m ? { x: slotX(m.slot, mine), y: rowY(mine, m.row), place: true } : null;
         }
         if (card.kind !== 'creature') return null;
-        const f = this.spotAt(x, y, cid(this.selHand));
+        const f = this.spotAt(x, y);
         return f ? { x: slotX(f.slot), y: rowY(true, f.row), place: true } : null;
     },
 
@@ -233,7 +232,7 @@ export const aimMethods = {
             !!hv &&
             !hv.meta.dragging;
         if (placing) {
-            this.previewPush(this.spotAt(this.aimPtr.x, this.aimPtr.y, cid(this.selHand!)));
+            this.previewPush(this.spotAt(this.aimPtr.x, this.aimPtr.y));
             this.aimPushing = true;
         } else if (this.aimPushing) {
             this.aimPushing = false;

@@ -489,55 +489,13 @@ function sortBoard(p: Player) {
 export const slotFree = (p: Player, row: number, slot: number) =>
     slot >= 0 && slot < CONFIG.ROW_SIZE && !p.board.some((c) => c.row === row && c.slot === slot);
 
-/** Poser `newId` sur l'emplacement occupé (row, slot) en poussant la créature en place vers `to` : permis seulement
- *  vers un terrain vierge (libre et sans marque) et si aucune créature alliée n'en meurt (une Phalange blessée qui perd
- *  son PV de 1re ligne, un voisin qui perd un bonus de voisinage…). La pose ne doit jamais tuer ses propres créatures. */
-export function pushSafe(
-    g: GameState,
-    side: Side,
-    row: number,
-    slot: number,
-    to: { row: number; slot: number },
-    newId?: string,
-): boolean {
-    const p = g.players[side];
-    if (!slotFree(p, to.row, to.slot) || (p.marks ?? []).some((m) => m.row === to.row && m.slot === to.slot))
-        return false;
-    const occ = p.board.find((x) => x.row === row && x.slot === slot);
-    if (!occ) return false;
-    const [r0, s0] = [occ.row, occ.slot];
-    occ.row = to.row as 0 | 1;
-    occ.slot = to.slot;
-    const ghost = newId ? makeCreature(g, newId, row as 0 | 1, slot) : null;
-    if (ghost) {
-        g.nextUid--; // simple essai : l'identifiant n'est pas consommé
-        p.board.push(ghost);
-    }
-    const ok = p.board.every((c) => c === ghost || c.damage < statsOf(g, side, c).hp);
-    if (ghost) p.board.splice(p.board.indexOf(ghost), 1);
-    occ.row = r0;
-    occ.slot = s0;
-    return ok;
-}
-
 /** Poser sur un emplacement occupé : où la créature déjà là peut-elle glisser (même ligne, côté `prefer` d'abord) ?
- *  Renvoie l'emplacement voisin où la poussée est permise (voir pushSafe), ou null. */
-export function pushTarget(
-    g: GameState,
-    side: Side,
-    row: number,
-    slot: number,
-    prefer: -1 | 1,
-    newId?: string,
-): number | null {
-    if (slotFree(g.players[side], row, slot)) return null;
-    for (const d of [prefer, -prefer]) if (pushSafe(g, side, row, slot, { row, slot: slot + d }, newId)) return slot + d;
+ *  Renvoie l'emplacement libre voisin, ou null. */
+export function pushTarget(p: Player, row: number, slot: number, prefer: -1 | 1): number | null {
+    if (slotFree(p, row, slot)) return null;
+    for (const d of [prefer, -prefer]) if (slotFree(p, row, slot + d)) return slot + d;
     return null;
 }
-
-/** Poussée vers l'autre ligne (même colonne) permise ? */
-export const pushVOk = (g: GameState, side: Side, row: number, slot: number, newId?: string) =>
-    !slotFree(g.players[side], row, slot) && pushSafe(g, side, row, slot, { row: 1 - row, slot }, newId);
 
 /** Emplacements libres. */
 export function freeSlots(p: Player): { row: 0 | 1; slot: number }[] {
@@ -1144,15 +1102,7 @@ export function isLegalAction(g: GameState, action: unknown): boolean {
                     Number.isInteger(a.slot) &&
                     a.slot! >= 0 &&
                     a.slot! < CONFIG.ROW_SIZE;
-                // emplacement occupé : la poussée demandée doit être permise (terrain vierge, sans tuer d'allié)
-                const id = me.hand[a.handIdx];
-                const pushOk =
-                    slotOk &&
-                    (slotFree(me, a.row!, a.slot!)
-                        ? a.push === undefined || a.push === -1 || a.push === 1 || a.push === 'v'
-                        : a.push === 'v'
-                          ? pushVOk(g, g.active, a.row!, a.slot!, id)
-                          : (a.push === -1 || a.push === 1) && pushTarget(g, g.active, a.row!, a.slot!, a.push, id) !== null);
+                const pushOk = a.push === undefined || a.push === -1 || a.push === 1 || a.push === 'v';
                 const aimOk = a.target === undefined || aimTargets(g, g.active).includes(a.target.idx);
                 return slotOk && pushOk && aimOk && (!forms[0].target || a.target !== undefined);
             }
@@ -1293,13 +1243,13 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
             slot = action.slot ?? 0;
         // emplacement occupé : la créature déjà là glisse sur l'emplacement voisin libre (côté `push` d'abord)
         // poussée vers le haut / le bas : la créature en place passe sur l'autre ligne, même colonne (si c'est libre)
-        if (action.push === 'v' && pushVOk(g, side, row, slot, id)) {
+        if (action.push === 'v' && !slotFree(me, row, slot) && slotFree(me, 1 - row, slot)) {
             const occ = me.board.find((x) => x.row === row && x.slot === slot)!;
             occ.row = (1 - row) as 0 | 1;
             log(L(`  ${card(occ.cardId).name} change de ligne`, `  ${card(occ.cardId).name} switches rows`));
             landOn(g, side, occ);
         }
-        const to = action.push && action.push !== 'v' ? pushTarget(g, side, row, slot, action.push, id) : null;
+        const to = action.push && action.push !== 'v' ? pushTarget(me, row, slot, action.push) : null;
         if (to !== null) {
             const occ = me.board.find((x) => x.row === row && x.slot === slot)!;
             occ.slot = to;
