@@ -32,6 +32,9 @@ du jeu. Ne jamais copier un personnage trait pour trait, ni un costume, un logo 
 Univers strictement heroic fantasy médiéval : aucun anachronisme (pas de chapeau moderne, fedora, lunettes de soleil,
 électricité, moteur, laser, arme à feu moderne, robot, vêtement contemporain). Une référence moderne se transpose en
 équivalent médiéval-fantastique (magie, runes, mécanique de bois, de cuivre et de vapeur pour les Nains seulement).
+Tout voyageur, marchand, paysan ou passant porte une tenue médiévale : cape à capuche ou chaperon, tunique, braies,
+bâton de marche, besace ou baluchon de toile ; jamais de sac à dos, de chapeau de randonneur, de chapeau mou ni de
+vêtement moderne.
 `;
 
 /**

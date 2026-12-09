@@ -312,7 +312,7 @@ export const ART_DRAGONS4: [string, string][] = [
     ['dr_s_piece_ensorcelee', 'Pièce d’or ensorcelée : un kobold tient une pièce d’or gravée d’une tête de mort, sous le rayon de lune sa main devient squelette, il regarde, horrifié.'],
     ['dr_wyverne_scorpion', 'Wyverne-scorpion : wyverne au dard de scorpion recourbé au bout de la queue, perchée sur un rocher, dard levé et brillant de venin.'],
     ['dr_kobold_berceur', 'Kobold berceur : petit kobold en bonnet de nuit qui joue de la flûte, assis sur une pile de pièces, yeux mi-clos.'],
-    ['dr_kobold_racketteur', 'Kobold racketteur : kobold baraqué à gros gourdin qui tend la main paume ouverte vers un voyageur ennemi apeuré.'],
+    ['dr_kobold_racketteur', 'Kobold racketteur : kobold baraqué à gros gourdin qui tend la main paume ouverte vers un marchand médiéval apeuré, en tunique et chaperon de laine, une besace de cuir à l’épaule.'],
     ['dr_oeuf_double_jaune', 'Œuf à double jaune : gros œuf fêlé où deux petites têtes de dragonnets dépassent et se disputent la sortie.'],
     ['dr_kobold_collets', 'Kobold poseur de collets : kobold accroupi qui tend un collet de corde entre deux rochers, langue tirée de concentration.'],
     ['dr_vieille_dragonne', 'Vieille dragonne de guerre : immense dragonne noire aux ailes rouges, couverte de cicatrices, qui survole une cité en flammes, une petite silhouette aux cheveux d’argent sur son dos.'],
