@@ -311,12 +311,23 @@ export const tutorialMethods = {
         // seul l'endroit montré par le repère doré répond (les boutons système du haut sont ajoutés par tutoZones)
         const w = this.tutoWhere();
         if (!w) return [];
-        // carte en main : zone resserrée sur son centre, les cartes voisines se chevauchent sur les bords
-        const inHand = !this.selHand && !!st.at?.startsWith('main:');
-        if (!inHand) return [w];
-        // la main déborde sous l'écran : la zone est centrée sur la partie visible de la carte, pas sur son milieu
-        const top = w.y - (HAND_CW * RATIO) / 2;
-        return [{ x: w.x, y: Math.min(w.y, (top + H) / 2), r: HAND_CW * 0.4 }];
+        // carte en main : tout le cercle répond (l'appui hors de la carte la choisit, voir tutoHandTap)
+        return [w];
+    },
+
+    /**
+     * Carte de la main montrée par l'étape en cours, si l'appui en (x, y) tombe dans son cercle mais pas sur la carte
+     * elle-même (la carte soulevée au survol laisse le bas du cercle vide) : c'est au calque de la choisir.
+     */
+    tutoHandMiss(this: PlayScene, x: number, y: number): string | null {
+        const st = TUTO[this.tutoStep];
+        if (!st?.at?.startsWith('main:') || st.cont || this.selHand || this.aimPlace || this.g.active !== this.me) return null;
+        const w = this.tutoWhere();
+        if (!w || (x - w.x) ** 2 + (y - w.y) ** 2 > w.r * w.r) return null;
+        const key = [...this.hand.keys()].find((k) => cid(k) === st.at!.slice(5));
+        const card = key ? this.hand.get(key) : undefined;
+        if (!key || !card || card.getBounds().contains(x, y)) return null; // sur la carte : elle répond seule
+        return key;
     },
 
     /** Calque invisible par-dessus le jeu : il avale tout appui hors des zones de l'étape (le tutoriel guide pas à pas). */
@@ -326,10 +337,22 @@ export const tutorialMethods = {
         z.setInteractive(new Phaser.Geom.Rectangle(0, 0, W, H), (_area: unknown, x: number, y: number) => {
             const ok = this.tutoZones();
             if (ok === null) return false; // jeu libre : le calque laisse tout passer
+            if (this.tutoHandMiss(x, y)) return true; // cercle d'une carte en main, à côté de la carte : le calque la choisit
             return !ok.some((c) => (x - c.x) ** 2 + (y - c.y) ** 2 <= c.r * c.r); // dans une zone : on laisse passer
         });
-        z.on('pointerdown', () => {
-            if (this.tutoZones() !== null && !this.busy && this.g.active === this.me) sfx('nope');
+        z.on('pointerdown', (p: Phaser.Input.Pointer) => {
+            if (this.busy || this.g.active !== this.me) return;
+            const key = this.tutoHandMiss(p.worldX, p.worldY);
+            if (key && costOf(this.g, cid(key)) <= this.g.players[this.me].mana) {
+                // comme un appui sur la carte : elle est choisie, prête à poser
+                this.selAtt = null;
+                this.selMove = null;
+                this.selHand = key;
+                sfx('card');
+                void this.refresh();
+                return;
+            }
+            if (this.tutoZones() !== null) sfx('nope');
         });
     },
 
@@ -673,7 +696,10 @@ export const tutorialMethods = {
         if (at.startsWith('main:')) {
             const id = at.slice(5);
             const k = [...this.hand.keys()].find((x) => cid(x) === id);
-            return cv(k ? this.hand.get(k) : undefined);
+            const v = k ? this.hand.get(k) : undefined;
+            // place au repos de la carte (pas sa hauteur soulevée au survol) : le cercle dessiné et la zone qui répond
+            // restent au même endroit, que la carte soit soulevée ou non
+            return v ? { x: (v.meta.hx as number | undefined) ?? v.x, y: (v.meta.hy as number | undefined) ?? v.y, r: Math.max(80, BOARD_CW * 0.75) } : null;
         }
         if (at === 'coeurAdv') {
             const h = this.bars[1 - this.me]?.heartIcon;

@@ -1040,6 +1040,7 @@ export interface PlayScene {
     // ./play/tutorial.ts
     tutoZones: (typeof tutorialMethods)['tutoZones'];
     tutoZonesStep: (typeof tutorialMethods)['tutoZonesStep'];
+    tutoHandMiss: (typeof tutorialMethods)['tutoHandMiss'];
     tutoBlocker: (typeof tutorialMethods)['tutoBlocker'];
     startTuto: (typeof tutorialMethods)['startTuto'];
     tutoOpp: (typeof tutorialMethods)['tutoOpp'];
