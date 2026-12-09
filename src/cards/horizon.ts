@@ -5,11 +5,13 @@
 import type { Card, Faction } from '../types.ts';
 import { PIRATES4, RARITY_PIRATES4, ART_PIRATES4 } from './pirates4.ts';
 import { SAURIENS4, RARITY_SAURIENS4, ART_SAURIENS4 } from './sauriens4.ts';
+import { DRAGONS4, RARITY_DRAGONS4, ART_DRAGONS4 } from './dragons4.ts';
 
 /** Cartes de l'extension, par peuple (un peuple pas encore complété n'a pas d'entrée). */
 export const HORIZON: Partial<Record<Faction, Card[]>> = {
     pirates: PIRATES4,
     sauriens: SAURIENS4,
+    dragons: DRAGONS4,
 };
 
 /** Toutes les cartes de l'extension. */
@@ -19,10 +21,12 @@ export const HORIZON_CARDS: Card[] = Object.values(HORIZON).flat();
 export const RARITY_HORIZON: Record<string, 'rare' | 'legendaire'> = {
     ...RARITY_PIRATES4,
     ...RARITY_SAURIENS4,
+    ...RARITY_DRAGONS4,
 };
 
 /** Description de l'illustration de chaque carte, par peuple. */
 export const ART_HORIZON: Partial<Record<Faction, [string, string][]>> = {
     pirates: ART_PIRATES4,
     sauriens: ART_SAURIENS4,
+    dragons: ART_DRAGONS4,
 };
