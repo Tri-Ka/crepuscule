@@ -83,7 +83,7 @@ export const ORCS2 = [
     c('berserker_ancien', 'Berserker ancien', 5, 5, 4, {
         tags: ['brute'],
         kw: ['raid'],
-        scaling: [atk(1, { c: 'heartLE', n: 4 })],
+        scaling: [atk(1, { c: 'heartLE', n: 6 })],
     }),
     c('tyran', 'Tyran gobelin', 5, 3, 4, {
         tags: ['gobelin'],

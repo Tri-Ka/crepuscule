@@ -109,7 +109,7 @@ export const NAINS5 = [
     c('gardien_carre', 'Gardien du dernier carré', 3, 1, 4, {
         tags: ['nain'],
         kw: ['rempart'],
-        scaling: [hp(1, { c: 'heartLE', n: 5 })],
+        scaling: [hp(1, { c: 'heartLE', n: 7 })],
     }),
     c('pleureuse', 'Pleureur du clan', 3, 2, 3, { tags: ['nain'], onPlay: [{ t: 'returnFromGrave', n: 1 }] }),
     c('automate_garde', 'Automate de garde', 3, 2, 4, { tags: ['golem'], kw: ['rempart'] }),
@@ -142,7 +142,7 @@ export const NAINS5 = [
     c('veteran_carre', 'Vétéran du dernier carré', 4, 3, 4, {
         tags: ['nain'],
         kw: ['rempart'],
-        scaling: [atk(1, { c: 'heartLE', n: 5 })],
+        scaling: [atk(1, { c: 'heartLE', n: 7 })],
     }),
     c('inventeuse', 'Inventeur farfelu', 4, 2, 3, {
         tags: ['artilleur'],
@@ -166,7 +166,7 @@ export const NAINS5 = [
     c('tueuse_dragons', 'Tueur de dragons', 5, 5, 4, {
         tags: ['nain'],
         kw: ['perforant'],
-        scaling: [atk(1, { c: 'heartLE', n: 5 })],
+        scaling: [atk(1, { c: 'heartLE', n: 7 })],
     }),
     c('hargrim', 'Hargrim, Gardien des Rancunes', 5, 4, 4, {
         tags: ['nain'],
@@ -210,7 +210,7 @@ export const NAINS5 = [
     c('ulfgar', 'Ulfgar le Dernier Debout', 6, 5, 5, {
         tags: ['nain'],
         kw: ['rempart'],
-        scaling: [atk(1, { c: 'heartLE', n: 5 }), hp(1, { c: 'heartLE', n: 5 })],
+        scaling: [atk(1, { c: 'heartLE', n: 7 }), hp(1, { c: 'heartLE', n: 7 })],
     }),
     // la chaudière s'éteint la nuit : le colosse dort, mais de jour il écrase tout
     c('colosse_vapeur', 'Colosse à vapeur', 6, 7, 9, { tags: ['golem'], kw: ['armure'], sleeps: 'night' }),

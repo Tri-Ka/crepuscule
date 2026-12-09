@@ -78,7 +78,7 @@ export const ORCS4 = [
     c('enragee_borgne', 'Enragée borgne', 2, 2, 1, {
         tags: ['grunt'],
         kw: ['raid'],
-        scaling: [atk(1, { c: 'heartLE', n: 3 })],
+        scaling: [atk(1, { c: 'heartLE', n: 5 })],
     }),
     c('molosse', 'Molosse à collier de crânes', 2, 2, 1, {
         tags: ['bete'],
@@ -122,7 +122,7 @@ export const ORCS4 = [
     // ----- 4 -----
     // l'ogre prend une grande inspiration et souffle l'ennemi le plus costaud hors du plateau
     c('ogre_souffleur', 'Ogre souffleur', 4, 3, 3, { tags: ['brute'], onPlay: [{ t: 'bounceEnemy' }] }),
-    c('brute_tatouee', 'Brute tatouée', 4, 4, 4, { tags: ['brute'], scaling: [atk(1, { c: 'heartLE', n: 5 })] }),
+    c('brute_tatouee', 'Brute tatouée', 4, 4, 4, { tags: ['brute'], scaling: [atk(1, { c: 'heartLE', n: 7 })] }),
     c('chevaucheuse', 'Chevaucheuse de warg', 4, 4, 3, { tags: ['bete'], kw: ['raid'] }),
     c('lanceur_rochers', 'Lanceur de rochers', 4, 3, 3, {
         tags: ['brute', 'lanceur'],

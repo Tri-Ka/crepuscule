@@ -20,7 +20,7 @@ export const DEMONS2 = [
         onPlay: [{ t: 'summon', id: sid('diablotin'), n: 1 }],
     }),
     c('lezard', 'Lézard de lave', 2, 2, 3, { tags: ['bete'] }),
-    c('enrage', 'Enragé des abîmes', 2, 2, 2, { tags: ['demon'], scaling: [atk(1, { c: 'heartLE', n: 4 })] }),
+    c('enrage', 'Enragé des abîmes', 2, 2, 2, { tags: ['demon'], scaling: [atk(1, { c: 'heartLE', n: 6 })] }),
     c('harpie', 'Harpie', 2, 2, 2, { tags: ['demon'], kw: ['raid'] }),
     c('gardienne', 'Gardienne du seuil', 2, 0, 4, { tags: ['demon'], kw: ['rempart'] }),
     s('soufre', 'Nuage de soufre', 2, 'none', [{ t: 'hitAllEnemies', n: 1 }]),
@@ -54,7 +54,7 @@ export const DEMONS2 = [
     c('faucheur', 'Faucheur infernal', 4, 3, 4, {
         tags: ['demon'],
         kw: ['perforant'],
-        scaling: [atk(1, { c: 'heartLE', n: 6 })],
+        scaling: [atk(1, { c: 'heartLE', n: 8 })],
     }),
     c('geolier', 'Démon geôlier', 4, 2, 6, { tags: ['demon'], kw: ['rempart'] }),
     c('prince_diablotin', 'Prince diablotin', 4, 2, 2, {

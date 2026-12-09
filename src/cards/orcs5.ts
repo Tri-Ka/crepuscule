@@ -73,7 +73,7 @@ export const ORCS5 = [
     }),
     c('gladiateur_novice', 'Gladiateur en culottes courtes', 1, 1, 1, {
         tags: ['grunt'],
-        scaling: [atk(1, { c: 'heartLE', n: 4 })],
+        scaling: [atk(1, { c: 'heartLE', n: 6 })],
     }),
     c('cochon_bat', 'Cochon de bât', 1, 0, 2, { tags: ['bete'], onDeath: [{ t: 'draw', n: 1 }] }),
     c('casserole', 'Gobelin en casserole', 1, 1, 1, { tags: ['gobelin'], kw: ['armure'] }),

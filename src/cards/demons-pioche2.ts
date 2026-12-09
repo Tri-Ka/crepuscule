@@ -61,7 +61,7 @@ export const PIOCHE2_DEMONS = [
     }),
     c('bourreau_infernal', 'Bourreau infernal', 4, 4, 4, {
         tags: ['demon'],
-        scaling: [{ stat: 'atk', amount: 1, when: { c: 'heartLE', n: 10 } }],
+        scaling: [{ stat: 'atk', amount: 1, when: { c: 'heartLE', n: 12 } }],
     }),
     c('incendiaire_fou', 'Incendiaire fou', 3, 3, 2, {
         tags: ['diablotin'],

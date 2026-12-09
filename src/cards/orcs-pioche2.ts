@@ -63,7 +63,7 @@ export const PIOCHE2_ORCS = [
     }),
     c('berserker_couture', 'Berserker couturé', 4, 5, 3, {
         tags: ['brute'],
-        scaling: [{ stat: 'atk', amount: 1, when: { c: 'heartLE', n: 10 } }],
+        scaling: [{ stat: 'atk', amount: 1, when: { c: 'heartLE', n: 12 } }],
     }),
     c('cavalier_phacochere', 'Cavalier phacochère', 3, 3, 2, { tags: ['grunt', 'bete'], kw: ['raid'] }),
     c('massacreur_crepuscule', 'Massacreur du crépuscule', 5, 5, 5, {

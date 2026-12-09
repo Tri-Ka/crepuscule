@@ -8,8 +8,8 @@ const env = (name: string, def: number) => {
 };
 
 export const CONFIG = {
-    HEART: env('HEART', 10), // PV du Cœur : chaque coup qui l'atteint en retire 1, quelle que soit l'attaque
-    MAX_MANA: env('MAX_MANA', 6), // Lueur maximum, +1 par tour (nommée « mana » dans le code)
+    HEART: env('HEART', 12), // PV du Cœur : chaque coup qui l'atteint en retire 1, quelle que soit l'attaque
+    MAX_MANA: env('MAX_MANA', 7), // Lueur maximum, +1 par tour (nommée « mana » dans le code)
     ROW_SIZE: env('ROW', 3), // emplacements par ligne (2 lignes : 1re ligne devant, 2e derrière)
     get BOARD_SIZE() {
         return 2 * this.ROW_SIZE;

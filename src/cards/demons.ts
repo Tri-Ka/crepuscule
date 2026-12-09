@@ -22,7 +22,7 @@ export const DEMONS = [
     s('brasier', 'Brasier', 1, 'enemy', [{ t: 'hitTarget', n: 2 }]),
 
     // ----- 2 -----
-    c('demon_mineur', 'Démon mineur', 2, 2, 3, { tags: ['demon'], scaling: [atk(1, { c: 'heartLE', n: 6 })] }),
+    c('demon_mineur', 'Démon mineur', 2, 2, 3, { tags: ['demon'], scaling: [atk(1, { c: 'heartLE', n: 8 })] }),
     c('demoniste_novice', 'Démoniste novice', 2, 1, 2, { tags: ['demoniste'], onPlay: [{ t: 'hitEnemy', n: 1 }] }),
     c('invocatrice', 'Invocatrice', 2, 1, 1, {
         tags: ['demoniste'],
@@ -52,7 +52,7 @@ export const DEMONS = [
     c('chevaucheur', 'Chevaucheur infernal', 3, 3, 2, {
         tags: ['demon'],
         kw: ['raid'],
-        scaling: [atk(1, { c: 'heartLE', n: 4 })],
+        scaling: [atk(1, { c: 'heartLE', n: 6 })],
     }),
     s('pluie_feu', 'Pluie de feu', 3, 'none', [
         { t: 'hitAllEnemies', n: 1 },
@@ -101,7 +101,7 @@ export const DEMONS = [
     c('seigneur_abimes', 'Le Seigneur des abîmes', 6, 6, 6, {
         tags: ['demon'],
         kw: ['perforant'],
-        scaling: [atk(1, { c: 'heartLE', n: 4 })],
+        scaling: [atk(1, { c: 'heartLE', n: 6 })],
     }),
     c('titan_lave', 'Titan de lave', 6, 5, 7, {
         tags: ['demon'],

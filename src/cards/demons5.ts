@@ -67,7 +67,7 @@ export const DEMONS5 = [
     // ----- 1 -----
     // le tamponneur meurt en tamponnant « REFUSÉ » sur une carte adverse
     c('tamponneur', 'Diablotin tamponneur', 1, 0, 1, { tags: ['diablotin'], onDeath: [{ t: 'discardEnemy', n: 1 }] }),
-    c('damne', 'Petit damné', 1, 1, 2, { tags: ['demon'], scaling: [atk(1, { c: 'heartLE', n: 6 })] }),
+    c('damne', 'Petit damné', 1, 1, 2, { tags: ['demon'], scaling: [atk(1, { c: 'heartLE', n: 8 })] }),
     c('ver_braise', 'Ver de braise', 1, 1, 1, { tags: ['bete'], grow: [grow('hp', 1, 'night')] }),
     c('stagiaire', 'Démoniste stagiaire', 1, 1, 1, { tags: ['demoniste'], scaling: [atk(1, { c: 'back' })] }),
     // un coup de suie dans les yeux : l'ennemi ciblé pique du nez
@@ -82,7 +82,7 @@ export const DEMONS5 = [
     c('guichetier', 'Guichetier des enfers', 2, 1, 3, { tags: ['demon'], kw: ['rempart'] }),
     c('huissier', 'Huissier infernal', 2, 1, 2, { tags: ['demon'], onPlay: [{ t: 'discardEnemy', n: 1 }] }),
     c('feu_joie', 'Diablotin feu-de-joie', 2, 1, 1, { tags: ['diablotin'], onDeath: [{ t: 'hurtHeart', n: 1 }] }),
-    c('masochiste', 'Démon masochiste', 2, 2, 2, { tags: ['demon'], scaling: [atk(1, { c: 'heartLE', n: 5 })] }),
+    c('masochiste', 'Démon masochiste', 2, 2, 2, { tags: ['demon'], scaling: [atk(1, { c: 'heartLE', n: 7 })] }),
     c('chaton', 'Chaton des enfers', 2, 2, 2, { tags: ['bete'], scaling: [atk(1, { c: 'night' })] }),
     c('comptable', 'Comptable des enfers', 2, 1, 2, { tags: ['demoniste'], onDeath: [{ t: 'draw', n: 1 }] }),
     c('tisonnier', 'Diablotin tisonnier', 2, 2, 2, { tags: ['diablotin'], onPlay: [{ t: 'hitEnemy', n: 1 }] }),
@@ -93,7 +93,7 @@ export const DEMONS5 = [
 
     // ----- 3 -----
     c('greffier', 'Greffier des enfers', 3, 2, 3, { tags: ['demoniste'], onPlay: [{ t: 'discardEnemy', n: 1 }] }),
-    c('flagellant', 'Damné flagellant', 3, 2, 3, { tags: ['demon'], scaling: [atk(2, { c: 'heartLE', n: 5 })] }),
+    c('flagellant', 'Damné flagellant', 3, 2, 3, { tags: ['demon'], scaling: [atk(2, { c: 'heartLE', n: 7 })] }),
     c('meche_courte', 'Diablotin à mèche courte', 3, 3, 3, { tags: ['diablotin'], onDeath: [{ t: 'hitEnemy', n: 2 }] }),
     c('salamandre', 'Salamandre de minuit', 3, 2, 2, {
         tags: ['bete'],
@@ -116,7 +116,7 @@ export const DEMONS5 = [
     c('martyr', 'Martyr ardent', 4, 3, 3, {
         tags: ['demon'],
         kw: ['rempart'],
-        scaling: [atk(1, { c: 'heartLE', n: 5 })],
+        scaling: [atk(1, { c: 'heartLE', n: 7 })],
     }),
     c('rotisseur', 'Rôtisseur des enfers', 4, 4, 4, { tags: ['demon'], onDeath: [{ t: 'hitAllEnemies', n: 1 }] }),
     c('chimere', 'Chimère de cendre', 4, 5, 6, { tags: ['bete'], grow: [grow('atk', 1, 'night')], sleeps: 'day' }),
@@ -142,7 +142,7 @@ export const DEMONS5 = [
     c('forcene', 'Forcené des abîmes', 5, 5, 4, {
         tags: ['demon'],
         kw: ['raid'],
-        scaling: [atk(1, { c: 'heartLE', n: 5 })],
+        scaling: [atk(1, { c: 'heartLE', n: 7 })],
     }),
     c('hydre', 'Hydre de magma', 5, 4, 6, { tags: ['bete'], kw: ['rempart'] }),
     c('maitre_artificier', 'Maître artificier', 5, 2, 4, {
@@ -191,7 +191,7 @@ export const DEMONS5 = [
     c('moloch', 'Moloch, le Brasier affamé', 6, 6, 5, {
         tags: ['demon'],
         kw: ['perforant'],
-        scaling: [atk(2, { c: 'heartLE', n: 6 })],
+        scaling: [atk(2, { c: 'heartLE', n: 8 })],
     }),
     // le Grand Directeur licencie : l'adversaire jette deux cartes de sa main
     c('satanas', 'Satanas, le Grand Directeur', 6, 5, 5, {

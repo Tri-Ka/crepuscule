@@ -29,7 +29,7 @@ export const ORCS = [
         scaling: [atk(1, { c: 'night' }), atk(1, { c: 'allyTag', tag: 'bete' })],
         onDeath: [{ t: 'draw', n: 1 }],
     }),
-    c('enrage', 'Enragé', 2, 2, 2, { tags: ['grunt'], scaling: [atk(2, { c: 'heartLE', n: 2 })] }),
+    c('enrage', 'Enragé', 2, 2, 2, { tags: ['grunt'], scaling: [atk(2, { c: 'heartLE', n: 4 })] }),
     c('empoisonneur', 'Gobelin empoisonneur', 2, 1, 1, { tags: ['gobelin'], kw: ['venin'] }),
     c('chaman', 'Chaman du clan', 2, 1, 1, {
         tags: ['chaman'],
@@ -74,7 +74,7 @@ export const ORCS = [
     c('berserker', 'Berserker', 3, 2, 2, {
         tags: ['grunt'],
         kw: ['perforant'],
-        scaling: [atk(1, { c: 'front' }), atk(1, { c: 'night' }), atk(2, { c: 'heartLE', n: 2 })],
+        scaling: [atk(1, { c: 'front' }), atk(1, { c: 'night' }), atk(2, { c: 'heartLE', n: 4 })],
     }),
     c('ecraseur', 'Écraseur', 3, 3, 3, {
         tags: ['brute'],

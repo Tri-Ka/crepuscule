@@ -12,6 +12,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ALL_CARDS } from '../src/cards/index.ts';
+import { CONFIG } from '../src/config.ts';
 import type { Card } from '../src/types.ts';
 import { calerBareme } from './bareme.ts';
 
@@ -75,6 +76,25 @@ function lireSimulations(chemins: string[]): Map<string, [number, number]> {
         }
     }
     return total;
+}
+
+/**
+ * Taux de victoire de chaque peuple, additionné sur plusieurs fichiers de simulation.
+ *
+ * @param {string[]} chemins
+ * @returns {Map<string, number>}
+ */
+function tauxPeuples(chemins: string[]): Map<string, number> {
+    const total = new Map<string, [number, number]>();
+
+    for (const chemin of chemins) {
+        const { fac } = JSON.parse(readFileSync(chemin, 'utf8'));
+        for (const [f, [g, p]] of Object.entries(fac as Record<string, [number, number]>)) {
+            const t = total.get(f) ?? [0, 0];
+            total.set(f, [t[0] + g, t[1] + p]);
+        }
+    }
+    return new Map([...total].map(([f, [g, p]]) => [f, p / g]));
 }
 
 /**
@@ -154,6 +174,17 @@ function ajusterStats(c: Card, points: number): { atk: number; pv: number } {
 }
 
 /**
+ * La carte blesse-t-elle des créatures ennemies (à l'arrivée, en sort ou à la mort) ?
+ *
+ * @param {Card} c
+ * @returns {boolean}
+ */
+function infligeDegats(c: Card): boolean {
+    const degats = new Set(['hitEnemy', 'hitAllEnemies', 'hitTarget']);
+    return [...c.onPlay, ...c.onDeath].some((e) => degats.has(e.t));
+}
+
+/**
  * Décide le changement d'une carte à partir de son écart corrigé.
  *
  * @param {Card} c
@@ -181,12 +212,17 @@ function decider(c: Card, ecart: number, accord: boolean, palier7: boolean): Cha
 
     // Écart énorme : le calcul ne suffit plus (effet mal estimé, synergie…), on décide à la main.
     if (Math.abs(ecart) > SEUIL_A_LA_MAIN) {
+        // Exception décidée le 2026-12-09 : les petites cartes qui infligent des dégâts en arrivant (ou en mourant)
+        // gagnent bien plus que leur coût dans tous les peuples. Elles prennent un cran de coût.
+        if (ecart > 0 && infligeDegats(c)) {
+            return { ...base, apres: { ...avant, cout: Math.min(Math.max(6, c.cost), c.cost + 1) }, raison: 'coût +' };
+        }
         return { ...base, apres: { ...avant }, raison: 'à revoir' };
     }
 
     // Gros écart (ou sort, qui n'a pas de stats) : on change le coût, d'un cran au plus.
     if (Math.abs(ecart) >= SEUIL_COUT || !creature) {
-        const cout = Math.min(6, Math.max(1, c.cost + Math.sign(ecart)));
+        const cout = Math.min(Math.max(6, c.cost), Math.max(1, c.cost + Math.sign(ecart)));
         if (cout === c.cost) return null;
         return { ...base, apres: { cout, atk: c.atk, pv: c.hp }, raison: ecart > 0 ? 'coût +' : 'coût −' };
     }
@@ -197,6 +233,50 @@ function decider(c: Card, ecart: number, accord: boolean, palier7: boolean): Cha
     const stats = ajusterStats(c, points);
     if (stats.atk === c.atk && stats.pv === c.hp) return null;
     return { ...base, apres: { cout: c.cost, ...stats }, raison: ecart > 0 ? 'stats −' : 'stats +' };
+}
+
+/**
+ * Empreinte des règles d'une carte avec un coût et des stats donnés (mêmes champs que server/test/card-twins.mjs).
+ *
+ * @param {Card} c
+ * @param {number} cout
+ * @param {number} atk
+ * @param {number} pv
+ * @returns {string}
+ */
+function empreinte(c: Card, cout: number, atk: number, pv: number): string {
+    return JSON.stringify([
+        c.faction, c.kind, cout, atk, pv, c.keywords, c.scaling, c.onPlay, c.onDeath, c.grow, c.sleeps ?? null, c.target,
+    ]);
+}
+
+/**
+ * Garde un changement seulement s'il ne crée pas de jumelle. Sinon, essaie de répartir autrement les mêmes points
+ * entre ATQ et PV ; si rien ne marche, la carte reste telle quelle. Met à jour les empreintes prises.
+ *
+ * @param {Card} c
+ * @param {Changement} ch
+ * @param {Map<string, number>} prises empreinte → nombre de cartes
+ * @returns {Changement | null}
+ */
+function sansJumelle(c: Card, ch: Changement, prises: Map<string, number>): Changement | null {
+    if (ch.raison === 'à revoir') return ch;
+
+    const total = ch.apres.atk + ch.apres.pv;
+    const essais = [ch.apres, { ...ch.apres, atk: ch.apres.atk + 1, pv: ch.apres.pv - 1 }, { ...ch.apres, atk: ch.apres.atk - 1, pv: ch.apres.pv + 1 }];
+    const ancienne = empreinte(c, c.cost, c.atk, c.hp);
+
+    // Un sort n'a pas de stats à répartir : seul le changement de coût est essayé.
+    for (const e of c.kind === 'spell' ? [ch.apres] : essais) {
+        if (c.kind === 'creature' && (e.pv < 1 || e.atk < 0 || e.atk + e.pv !== total)) continue;
+        if (c.atk > 0 && e.atk < 1) continue;
+        const k = empreinte(c, e.cout, e.atk, e.pv);
+        if (prises.get(k)) continue;
+        prises.set(ancienne, (prises.get(ancienne) ?? 1) - 1);
+        prises.set(k, 1);
+        return { ...ch, apres: e };
+    }
+    return null;
 }
 
 /**
@@ -238,21 +318,38 @@ function main() {
         ecarts.set(c.id, { ecart, accord: Math.sign(uS) === Math.sign(uB) });
     }
 
+    // Peuple trop fort ou trop faible : toutes ses cartes glissent un peu dans le même sens. L'écart du peuple est
+    // réparti sur un tiers de deck (≈ les cartes qu'on joue vraiment dans une partie), pour que les cartes proches
+    // d'un seuil basculent. Mesuré : réparti sur le deck entier, c'était trop faible pour ramener un peuple à 50 %.
+    const peuples = tauxPeuples(chemins);
+    for (const c of cartes) {
+        const wr = peuples.get(c.faction);
+        const e = ecarts.get(c.id)!;
+        if (wr !== undefined && pente > 0) e.ecart += (wr - 0.5) / ((CONFIG.DECK_SIZE / 3) * pente);
+    }
+
     // Palier 7 : dans chaque peuple, les légendaires à 6 qui valent le plus.
     const palier7 = new Set<string>();
     for (const [peuple, n] of Object.entries(PALIER_7)) {
+        const dejaA7 = cartes.filter((c) => c.faction === peuple && c.cost === 7).length;
         cartes
             .filter((c) => c.faction === peuple && c.cost === 6 && c.rarity === 'legendaire')
             .sort((a, b) => ecarts.get(b.id)!.ecart - ecarts.get(a.id)!.ecart)
-            .slice(0, n)
+            .slice(0, Math.max(0, n - dejaA7))
             .forEach((c) => palier7.add(c.id));
     }
+
+    // Empreintes de règles déjà prises : une retouche ne doit pas créer de cartes jumelles (test card-twins).
+    const prises = new Map<string, number>();
+    for (const c of cartes) prises.set(empreinte(c, c.cost, c.atk, c.hp), (prises.get(empreinte(c, c.cost, c.atk, c.hp)) ?? 0) + 1);
 
     const changements: Changement[] = [];
     for (const c of cartes) {
         const { ecart, accord } = ecarts.get(c.id)!;
         const ch = decider(c, ecart, accord, palier7.has(c.id));
-        if (ch) changements.push(ch);
+        if (!ch) continue;
+        const libre = sansJumelle(c, ch, prises);
+        if (libre) changements.push(libre);
     }
 
     const dossier = fileURLToPath(new URL('../propositions/refonte-7/', import.meta.url));

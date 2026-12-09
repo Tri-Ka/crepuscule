@@ -35,7 +35,7 @@ export const NAINS2 = [
     ]),
 
     // ----- 3 -----
-    c('veteran', 'Vétéran têtu', 3, 3, 4, { tags: ['nain'], scaling: [atk(1, { c: 'heartLE', n: 4 })] }),
+    c('veteran', 'Vétéran têtu', 3, 3, 4, { tags: ['nain'], scaling: [atk(1, { c: 'heartLE', n: 6 })] }),
     c('garde_fer', 'Garde de fer', 3, 2, 2, { tags: ['nain'], kw: ['armure', 'rempart'] }),
     c('arbaletrier_repetition', 'Arbalète à répétition', 3, 2, 2, {
         tags: ['arbaletrier'],

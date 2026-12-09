@@ -69,7 +69,7 @@ export const ORCS6: Card[] = [
         tags: ['gobelin'],
         onDeath: [{ t: 'hitAllEnemies', n: 1 }],
     }),
-    c('veteran_balafre', 'Vétéran balafré', 3, 3, 4, { tags: ['grunt'], scaling: [atk(2, { c: 'heartLE', n: 5 })] }),
+    c('veteran_balafre', 'Vétéran balafré', 3, 3, 4, { tags: ['grunt'], scaling: [atk(2, { c: 'heartLE', n: 7 })] }),
     c('loup_meute_grise', 'Loup de la meute grise', 3, 3, 3, {
         tags: ['bete'],
         scaling: [atk(1, { c: 'adjTag', tag: 'bete' })],
