@@ -46,7 +46,7 @@ export const REF_PIRATES: Record<string, Reference> = {
         art: 'Sirène des abysses : sirène pâle aux longs cheveux noirs et à la queue gris argenté, qui ouvre grand la bouche sur des crocs acérés bien visibles, sous l’eau sombre, un marin ennemi se débat.',
     },
     pi_galion_maudit: {
-        art: 'Le Galion maudit : galion couvert de coquillages et d’algues qui jaillit des profondeurs à la verticale, l’eau ruisselle de ses canons.',
+        art: 'Le Galion maudit : galion couvert de coquillages et d’algues qui crève la surface de la mer et surgit à l’air libre sous un ciel d’orage, la proue dressée vers le ciel ; au-dessus des vagues, des trombes d’eau retombent de ses sabords et de ses voiles déchirées dans la mer. La ligne de flottaison est bien visible : le navire est hors de l’eau, pas dessous.',
     },
     pi_crabe_ponton: {
         art: 'Crabe du ponton : une armée de petits crabes blancs qui portent un navire entier sur leur dos à travers une dune de sable.',
