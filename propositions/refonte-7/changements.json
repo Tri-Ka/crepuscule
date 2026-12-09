@@ -1,0 +1,9344 @@
+[
+  {
+    "id": "o_gobelin_poseur_pieges",
+    "nom": "Gobelin poseur de pièges",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -1.3085943139049547,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_tailleur_dalles",
+    "nom": "Tailleur de dalles",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.018638702059428,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_bibliothecaire_foire",
+    "nom": "Bibliothécaire de la foire",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 1,
+      "pv": 4
+    },
+    "ecart": -0.9934558585889346,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_s_inventaire_royal",
+    "nom": "Inventaire royal",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.581951347668458,
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "h_aumonier_campagne",
+    "nom": "Aumônier de campagne",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": -1.1453190517754566,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_chevalier_sans_terre",
+    "nom": "Chevalier sans terre",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.1687195039292486,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_grand_bibliothecaire",
+    "nom": "Grand bibliothécaire",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 2,
+      "pv": 5
+    },
+    "ecart": -1.5170974506310835,
+    "apres": {
+      "cout": 5,
+      "atk": 2,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "h_ermengarde_archives",
+    "nom": "Ermengarde, Reine des archives",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": 0.7667752633753221,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "o_lanceur_haches_noires",
+    "nom": "Lanceur de haches noires",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 2.3301189568675427,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "o_berserker_couture",
+    "nom": "Berserker couturé",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 3
+    },
+    "ecart": -1.2558977164153093,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_massacreur_crepuscule",
+    "nom": "Massacreur du crépuscule",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -1.524398043203815,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "o_pisteur_ravins",
+    "nom": "Pisteur des ravins",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.2372694129751198,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sq_archiviste_femur",
+    "nom": "Archiviste du fémur",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": -0.9873146885355224,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_gardien_ossuaire",
+    "nom": "Gardien du grand ossuaire",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.5524658913136842,
+    "apres": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "sq_rat_cimetiere",
+    "nom": "Rat du cimetière",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.0165308401715623,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sq_archer_os_creux",
+    "nom": "Archer aux os creux",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 2.126257243111771,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sq_colosse_ossements",
+    "nom": "Colosse d’ossements",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -1.3523509649549723,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_corbeau_funeraire",
+    "nom": "Corbeau funéraire",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": -0.917234522153842,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_rodeur_sentiers",
+    "nom": "Rôdeur des sentiers oubliés",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -0.995472273101943,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_ancien_chene_creux",
+    "nom": "Ancien du chêne creux",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.079428661458234,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_sentinelle_canopee",
+    "nom": "Sentinelle de la canopée",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.769881485053013,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "el_ithiel_arbre_memoire",
+    "nom": "Ithiel, Gardienne de l’Arbre-mémoire",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": 0.34432210539276703,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "na_prospecteur_barbu",
+    "nom": "Prospecteur barbu",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -0.9070524052050265,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_ancien_clan",
+    "nom": "Ancien du clan",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 2,
+      "pv": 5
+    },
+    "ecart": -1.1154165746905091,
+    "apres": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_artilleur_poudre_noire",
+    "nom": "Artilleur à la poudre noire",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.2684480152353694,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_arbaletrier_tunnels",
+    "nom": "Arbalétrier des tunnels",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.1992944995229293,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_s_triple_formulaire",
+    "nom": "Triple formulaire",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.5935344598131507,
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "de_grimoire_vivant",
+    "nom": "Grimoire vivant",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.251869477135906,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_seigneur_pactes",
+    "nom": "Seigneur des pactes",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.0373252767979615,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_archidemon_savoir",
+    "nom": "Archidémon du savoir interdit",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.0440284859464493,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_cracheur_braises",
+    "nom": "Cracheur de braises",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.2781251301835743,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_bourreau_infernal",
+    "nom": "Bourreau infernal",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -0.9465089564954935,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_incendiaire_fou",
+    "nom": "Incendiaire fou",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.3722309602092844,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_colosse_lave",
+    "nom": "Colosse de lave",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -1.2833482230924205,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_chien_enfers_affame",
+    "nom": "Chien des enfers affamé",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.1673306724840704,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_scribe_damne",
+    "nom": "Scribe damné",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -0.9117974896796239,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_lutin_bibliothecaire",
+    "nom": "Lutin bibliothécaire",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.004997576159065,
+    "apres": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_melisande_songes",
+    "nom": "Mélisande, Tisseuse de songes",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 1.6638175559676243,
+    "apres": {
+      "cout": 7,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sa_crocodile_glouton",
+    "nom": "Crocodile glouton",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -0.9296277072948713,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_pretre_soleil_levant",
+    "nom": "Prêtre du soleil levant",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 2,
+      "pv": 4
+    },
+    "ecart": -1.1149354316545037,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_gardien_pyramide",
+    "nom": "Gardien de la pyramide",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.2548875079656792,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_dresseur_caimans",
+    "nom": "Dresseur de caïmans",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.4473255706325103,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_crocodile_eaux_noires",
+    "nom": "Crocodile des eaux noires",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 7,
+      "pv": 6
+    },
+    "ecart": -1.301231516008634,
+    "apres": {
+      "cout": 5,
+      "atk": 7,
+      "pv": 8
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_s_brume_putride",
+    "nom": "Brume du marais putride",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.6195418227157599,
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "pi_capitaine_cartes_tresor",
+    "nom": "Capitaine aux cartes au trésor",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.0579271684864306,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "pi_canonnier_borgne",
+    "nom": "Canonnier borgne",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.5611118714958003,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_rat_soute",
+    "nom": "Rat de soute",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.467807371641502,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_vieux_dragon_sage",
+    "nom": "Vieux dragon sage",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": -1.1317309204267851,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_dragon_solitaire_cretes",
+    "nom": "Dragon solitaire des crêtes",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.682544861134573,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "dr_dragonniere_veterane",
+    "nom": "Dragonnière vétérane",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -0.9159145853270686,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_kobold_guetteur",
+    "nom": "Kobold guetteur",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.4567821888615593,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_novice",
+    "nom": "Novice de l'ordre",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 0.9781360037214868,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_archer_novice",
+    "nom": "Archer novice",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.7516616847273956,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "h_garde",
+    "nom": "Garde de la cité",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 0.9621868412320361,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_archer",
+    "nom": "Archer de la tour",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.85236410694842,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "h_clerc",
+    "nom": "Clerc de guerre",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.2185332546372412,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_chevalier",
+    "nom": "Chevalier",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.0588534630362716,
+    "apres": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_paladin",
+    "nom": "Paladin",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.0926821450263153,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_roi",
+    "nom": "Le Roi",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.0596291444183301,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_archipretre",
+    "nom": "Archiprêtre",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.2628088798987531,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_eclaireur",
+    "nom": "Éclaireur",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.951641967070266,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "h_sentinelle",
+    "nom": "Sentinelle",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.4836569443582903,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_apprentie",
+    "nom": "Apprentie mage",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.5387756588964732,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "h_page",
+    "nom": "Page du roi",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.5746072109447429,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "h_s_fleches",
+    "nom": "Volée de flèches",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 2.2094610245552952,
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "h_moine",
+    "nom": "Moine guerrier",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": -1.2169129639872727,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_bastion",
+    "nom": "Bastion vivant",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 7
+    },
+    "ecart": 1.1966260842260175,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_sainte",
+    "nom": "Sainte guerrière",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -1.0903390896578138,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_reine",
+    "nom": "La Reine",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": 0.26441834880048687,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "h_mage_supreme",
+    "nom": "Mage suprême",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -0.032332793255825304,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "o_grouillot",
+    "nom": "Grouillot",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.5217933269389576,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "o_petard",
+    "nom": "Pétard gobelin",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.589876487960047,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "o_pillard",
+    "nom": "Pillard",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.1448855193460319,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "o_chaman",
+    "nom": "Chaman du clan",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.5405279626656012,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "o_lanceur",
+    "nom": "Lanceur de javelots",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 3.0513164747638166,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "o_boucher",
+    "nom": "Boucher",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.380303988024575,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_troll",
+    "nom": "Troll des cavernes",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -1.304950216359023,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_devoreur",
+    "nom": "Dévoreur d'âmes",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.4661685688442494,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_frondeur",
+    "nom": "Frondeur gobelin",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 3.1995740592003914,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "o_porte_crane",
+    "nom": "Porte-crâne",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0.951442197489252,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "o_chaman_sang",
+    "nom": "Chaman de sang",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.6403539546122006,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "o_brute_cuirassee",
+    "nom": "Brute cuirassée",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 4
+    },
+    "ecart": 1.2445064504313126,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "o_alpha",
+    "nom": "Alpha de la meute",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 1.1664138758550353,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "o_tyran",
+    "nom": "Tyran gobelin",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -0.9316053384330385,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_wyrm",
+    "nom": "Wyrm des cendres",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -1.038217991170841,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_dragon_noir",
+    "nom": "Dragon noir",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 5
+    },
+    "ecart": 0.2622201412831961,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "o_grand_mere_os",
+    "nom": "Grand-mère Os",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.2311280932947284,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_titan",
+    "nom": "Titan de fer",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 9
+    },
+    "ecart": 0.34389389085925576,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 9
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sq_apprenti",
+    "nom": "Apprenti nécromant",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.677656508296938,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "sq_banshee",
+    "nom": "Banshee",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": -1.1274181503849803,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_maitre_chauves",
+    "nom": "Maîtresse des nuées",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.3676858587710206,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sq_ombre",
+    "nom": "Ombre rampante",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -0.9882435613940052,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_liche",
+    "nom": "Mortifer, la Liche",
+    "peuple": "squelettes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 0.6742348274069779,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sq_titan_os",
+    "nom": "Titan des ossuaires",
+    "peuple": "squelettes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 7
+    },
+    "ecart": 1.288643282804003,
+    "apres": {
+      "cout": 7,
+      "atk": 4,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sq_main",
+    "nom": "Main rampante",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0.9881065663309306,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sq_garde_crypte",
+    "nom": "Garde de la crypte",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.1529101059844211,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sq_vampire_noble",
+    "nom": "Vampire noble",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": -0.9196768491832811,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_pretre_mort",
+    "nom": "Prêtre des morts",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.7714773664730152,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sq_archiliche",
+    "nom": "Archiliche",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 1.5717095364073561,
+    "apres": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sq_wyrm_spectral",
+    "nom": "Wyrm spectral",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": -1.6157752954292415,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 4
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "el_eclaireuse",
+    "nom": "Éclaireuse elfe",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.5603115120765862,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "el_fauconniere",
+    "nom": "Fauconnière",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.682188019930148,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "el_sentinelle",
+    "nom": "Sentinelle des cimes",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -0.951135397037026,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_gardien_lune",
+    "nom": "Gardienne de la lune",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -1.4378684174363765,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_cavaliere_aigle",
+    "nom": "Cavalière à l’aigle",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 3
+    },
+    "ecart": -0.9487165177502026,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_coeur_foret",
+    "nom": "Cœur de la forêt",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 8
+    },
+    "ecart": 0.6215178267888539,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "el_frondeuse",
+    "nom": "Frondeuse elfe",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.4641538338732274,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "el_racine",
+    "nom": "Racine griffue",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.3928066878225547,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "el_dryade",
+    "nom": "Dryade",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 1.507784088750629,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "el_gardienne",
+    "nom": "Gardienne des clairières",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 1.4581213887142168,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "el_maitre_bete",
+    "nom": "Maître des bêtes",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.0248535383914061,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "el_lame_vent",
+    "nom": "Lame du vent",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": -0.922336529478533,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_archere_montee",
+    "nom": "Archère montée",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.074485087174768,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_arbaletrier_novice",
+    "nom": "Arbalétrier novice",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.6719816035546367,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "na_apprenti_forge",
+    "nom": "Apprenti forgeron",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 0.9380826312745959,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_thane",
+    "nom": "Thane de fer",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -0.9942775265082785,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_sapeur",
+    "nom": "Sapeur",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.9647592124192923,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "na_arbaletriere",
+    "nom": "Arbalétrier de garnison",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.9552548644812973,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "na_s_poudre",
+    "nom": "Baril de poudre",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 2.119269268448767,
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "na_runiste_feu",
+    "nom": "Runiste du feu",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 2.7064510333142766,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "na_ours",
+    "nom": "Ours cuirassé",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": -0.9124836481473847,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_mineur_chef",
+    "nom": "Contremaître",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.4883159242406834,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_maitre_brasseur",
+    "nom": "Maître brasseur",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.3062797051198578,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_durgan",
+    "nom": "Durgan, le Haut-Roi",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": -1.2836958856280165,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_cultiste",
+    "nom": "Cultiste",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.5619455333788936,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "de_larve",
+    "nom": "Larve de feu",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.639531192130155,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "de_pyromane",
+    "nom": "Pyromane",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.0750513130094852,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_seigneur_diablotin",
+    "nom": "Seigneur diablotin",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.0351346716484389,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_demon_aile",
+    "nom": "Démon ailé",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": -1.0076750892951616,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_archidemoniste",
+    "nom": "Archidémoniste",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.126886445252735,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_titan_lave",
+    "nom": "Titan de lave",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 0.33807585563542697,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "de_dragon_infernal",
+    "nom": "Dragon infernal",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": 0.6293780037035366,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "de_acolyte",
+    "nom": "Acolyte du chaos",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 3.587962783499027,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "de_brute",
+    "nom": "Brute infernale",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 1.3235761102854362,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_s_soufre",
+    "nom": "Nuage de soufre",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 1.994140780561415,
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "de_diablotin_geant",
+    "nom": "Diablotin géant",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": -0.965286983784896,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_prince_diablotin",
+    "nom": "Prince diablotin",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -0.9923310704189502,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_wyrm_feu",
+    "nom": "Wyrm de feu",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -1.1848743020244,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_garde_beffroi",
+    "nom": "Garde du beffroi",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": -1.308051808960696,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_chevalier_errant",
+    "nom": "Chevalier errant",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -1.5262928929954898,
+    "apres": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "h_marechal",
+    "nom": "Maréchal",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -2.0960058790221052,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "h_chevalier_solaire",
+    "nom": "Le Chevalier solaire",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": -0.9023036484111564,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_assommeur",
+    "nom": "Gobelin assommeur",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.0098886476802245,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "o_chamane_miasmes",
+    "nom": "Chamane des miasmes",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -0.9420332704229937,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_ogre_marais",
+    "nom": "Ogre des marais",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.1758939830009068,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_zogga",
+    "nom": "Zogga la Vipère",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -1.2306748449314524,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_grul",
+    "nom": "Grul, l'Ogre-lune",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 7
+    },
+    "ecart": -1.4860335030423322,
+    "apres": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 8
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_revenant",
+    "nom": "Revenant",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -1.0536472967689627,
+    "apres": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_ogre_mort",
+    "nom": "Ogre mort-vivant",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.3113500115978836,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_ossiane",
+    "nom": "Ossiane, Fossoyeuse",
+    "peuple": "squelettes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -0.9699459209980966,
+    "apres": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_dragon_peste",
+    "nom": "Dragon pestilentiel",
+    "peuple": "squelettes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.2216976337326027,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_veneur",
+    "nom": "Veneur de la nuit",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.120861467841577,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_grand_duc",
+    "nom": "Grand-duc des songes",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -1.1447654216324183,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_chene_centenaire",
+    "nom": "Chêne centenaire",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.47996193834742,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_s_pollen",
+    "nom": "Pollen toxique",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.6765832054652128,
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "el_lunaria",
+    "nom": "Lunaria, Chasseresse",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -1.401661149198361,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_geologue",
+    "nom": "Géologue",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -1.0702807453387864,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_forgeron_midi",
+    "nom": "Forgeron de midi",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.0305900873150289,
+    "apres": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_tireuse_vitriol",
+    "nom": "Tireur au vitriol",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -0.9492975100513256,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_taupe",
+    "nom": "Taupe mécanique",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.067628029389625,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_haut_fourneau",
+    "nom": "Haut-fourneau",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.0182063197624687,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_brasseuse_oubli",
+    "nom": "Brasseur de l’oubli",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -0.9536988139404633,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_grimbald",
+    "nom": "Grimbald l’Enclume",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.2740201465773957,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_incube",
+    "nom": "Incube des songes",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.145166341601224,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_demon_sulfureux",
+    "nom": "Démon sulfureux",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -0.9685609111640351,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_pestilentiel",
+    "nom": "Démon pestilentiel",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -0.9696563890778408,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_seigneur_minuit",
+    "nom": "Seigneur de minuit",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": -0.9660295078272726,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_wyverne_soufre",
+    "nom": "Wyverne de soufre",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -1.628018156128341,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "h_bibliothecaire",
+    "nom": "Bibliothécaire de combat",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 2.320344486884494,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "h_colombophile",
+    "nom": "Colombophile",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 2
+    },
+    "ecart": -1.0946704003229841,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_chasseuse_primes",
+    "nom": "Chasseuse de primes",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.070637646914154,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_pretresse_aurore",
+    "nom": "Prêtresse de l'aurore",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -1.392875385900606,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_bleu",
+    "nom": "Bleu de la caserne",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": -1.3337454380707674,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_s_triage",
+    "nom": "Tri des blessés",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.525226126612039,
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "h_aumonier",
+    "nom": "Aumônier des armées",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.1606903329753167,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_grande_archere",
+    "nom": "Ysolde l'Œil-de-faucon",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 1.9752011646113428,
+    "apres": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "h_odon",
+    "nom": "Odon, archimage de la Tour",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 1.2499889050897743,
+    "apres": {
+      "cout": 5,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_prieure",
+    "nom": "Prieure des miracles",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -0.9325228720524613,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_cracheur",
+    "nom": "Cracheur de glaires",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.0737509691922282,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "o_totem_crane",
+    "nom": "Petit totem de crâne",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 3
+    },
+    "ecart": 2.6374732823071287,
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 3
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "o_crapaudiere",
+    "nom": "Éleveuse de crapauds",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -1.4035208618464836,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_egorgeur",
+    "nom": "Égorgeur des marais",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.013309790254478,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_chandelle",
+    "nom": "Novice à la chandelle",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.570567290722843,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sq_gargouille",
+    "nom": "Gargouille du caveau",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 0.9021452199737668,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sq_accordeoniste",
+    "nom": "Squelette accordéoniste",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -0.9025992399488767,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_velvetine",
+    "nom": "Velvetine, duchesse vampire",
+    "peuple": "squelettes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.153751259028792,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_ecureuil",
+    "nom": "Écureuil lance-glands",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 2.0200497074750055,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "el_novice_lune",
+    "nom": "Novice de la lune",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.7736757570523491,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "el_archer_perche",
+    "nom": "Archer perché",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 2.3453369036657445,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "el_archere_brumes",
+    "nom": "Archère des brumes",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.0345619662384753,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "el_blaireau",
+    "nom": "Blaireau grincheux",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -0.9008632785338218,
+    "apres": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_fee_lanterne",
+    "nom": "Fée lanterne",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": -1.002160135993203,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_tireuse_minuit",
+    "nom": "Tireuse de minuit",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": -1.0391375926555346,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_astromancienne",
+    "nom": "Astromancienne",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.2214905774383726,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_tigre",
+    "nom": "Tigre blanc des neiges",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": -0.9004145792371078,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_pucelin",
+    "nom": "Pucelin, roi des farfadets",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -0.9439284998930785,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_thalanor",
+    "nom": "Thalanor, Arc-de-Lune",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": 0.3032022121513292,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "el_solenne",
+    "nom": "Solenne, Druidesse d’or",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 0.4451689737100928,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "na_tireur_dimanche",
+    "nom": "Tireur du dimanche",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.2377346695315996,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_artificiere",
+    "nom": "Artificier du souffle",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.7486360805630776,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "na_canon_vapeur",
+    "nom": "Canon à vapeur",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.2116929352176722,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_s_futaille",
+    "nom": "Futaille de réserve",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -2.0998754978363827,
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "na_tavernier",
+    "nom": "Tavernier de minuit",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.4686197970935824,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_golem_charbon",
+    "nom": "Golem à charbon",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.4142351184058155,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_forteresse",
+    "nom": "La Forteresse ambulante",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 7
+    },
+    "ecart": 0.4589909855262285,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "de_paillasson",
+    "nom": "Paillasson des enfers",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 2
+    },
+    "ecart": 1.0008724743855728,
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_cracheuse",
+    "nom": "Cracheuse d’étincelles",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.6573239326055258,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "de_jongleur",
+    "nom": "Diablotin jongleur",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.0944023582376512,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_soufflet",
+    "nom": "Diablotin à soufflet",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 3.279308489056307,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "de_croque_mort",
+    "nom": "Croque-mort infernal",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.42232073354458,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_s_marche",
+    "nom": "Marché conclu",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.8112866952861368,
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "de_grand_cornu",
+    "nom": "Le Grand Cornu",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "ecart": -0.906899871703157,
+    "apres": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_leviathan",
+    "nom": "Le Léviathan de lave",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "ecart": 0.8385248217423219,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "de_lucifuge",
+    "nom": "Lucifuge, l’Étoile déchue",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "ecart": 0.6795191597719663,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "h_aldric",
+    "nom": "Aldric, le Haut-Paladin",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": 0.36361933132512614,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "na_ignar",
+    "nom": "Ignar, la Forge vivante",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 0.6348061556519944,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sq_pharaon",
+    "nom": "Le Pharaon d’or",
+    "peuple": "squelettes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": 1.4061502894060514,
+    "apres": {
+      "cout": 7,
+      "atk": 4,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "na_roi_tresors",
+    "nom": "Le Roi des trésors",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": 0.4302699109345731,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "h_alexis",
+    "nom": "Alexis le Grand",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 6
+    },
+    "ecart": -1.4890001645500857,
+    "apres": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 8
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_luciole_lanterne",
+    "nom": "Luciole-lanterne",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.8437157120989645,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "fe_lutin_farceur",
+    "nom": "Lutin farceur",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.2948590944630336,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "fe_feu_follet",
+    "nom": "Feu follet",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.7561200639809524,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "fe_fee_mares",
+    "nom": "Fée des mares",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.9933229566534119,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "fe_fee_rosee",
+    "nom": "Fée de la rosée",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.1921214617195997,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "fe_korrigan",
+    "nom": "Korrigan",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 0.9744557000365636,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "fe_lutin_cordonnier",
+    "nom": "Lutin cordonnier",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.5578437019223517,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "fe_korrigan_forge",
+    "nom": "Korrigan forgeron",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": -0.9846811966888631,
+    "apres": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_spore_enchantee",
+    "nom": "Spore enchantée",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": -1.0308130387060508,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_libellule",
+    "nom": "Libellule frondeuse",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": -1.336191531940444,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_fee_sylve",
+    "nom": "Fée de la sylve",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": -1.095425737285333,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_pixie_ivre",
+    "nom": "Pixie ivre",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 2
+    },
+    "ecart": -1.6667131044252406,
+    "apres": {
+      "cout": 2,
+      "atk": 4,
+      "pv": 2
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_feu_follet_joyeux",
+    "nom": "Feu follet joyeux",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": -1.1309491626405082,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_s_poudre_dormir",
+    "nom": "Poudre de sommeil",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.756992660657425,
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_papillon_hypnotique",
+    "nom": "Papillon hypnotique",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.1820258147786566,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_reine_champignons",
+    "nom": "Reine des champignons",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 5
+    },
+    "ecart": -0.9575591762361857,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_korrigan_ancien",
+    "nom": "Korrigan ancien",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -1.7904467038233096,
+    "apres": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_lutin_marchand",
+    "nom": "Marchand de rêves",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -0.9464530324684085,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_libellule_geante",
+    "nom": "Libellule géante",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 3
+    },
+    "ecart": -1.2695869513716358,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_vieux_lutin_sage",
+    "nom": "Vieux lutin sage",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.0601576957123375,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_chat_rieur",
+    "nom": "Le Chat rieur",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.0497458871515688,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_licorne",
+    "nom": "Licorne des clairières",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": -1.0581050370924017,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_sorcier_lutin",
+    "nom": "Sorcier lutin",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.651719903834107,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_fee_cauchemar",
+    "nom": "Fée des cauchemars",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.0604837073471785,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_champion_champignon",
+    "nom": "Champion champignon",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": -1.7275858238583008,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 6
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_roi_voleurs",
+    "nom": "Roi des chapardeurs",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -0.9800414429630222,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_chef_bande",
+    "nom": "Chef de bande",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.0520507070684275,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_dame_blanche",
+    "nom": "Dame blanche",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 7,
+      "pv": 5
+    },
+    "ecart": -1.8992555456224827,
+    "apres": {
+      "cout": 4,
+      "atk": 7,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_loup_lune",
+    "nom": "Le Loup de lune",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": -1.2416113426018704,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_geant_collines",
+    "nom": "Géant des collines",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": -1.0022936361720756,
+    "apres": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_grand_papillon",
+    "nom": "Le Grand Papillon",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.7246590122207865,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_dame_lac",
+    "nom": "La Dame du lac",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": 1.935673990170634,
+    "apres": {
+      "cout": 7,
+      "atk": 4,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "fe_dame_saisons",
+    "nom": "Dame des saisons",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 0.698311839265997,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "fe_dragon_lucioles",
+    "nom": "Dragon des lucioles",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": 0.7251572578839023,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sa_iguanon",
+    "nom": "Iguanon somnolent",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": 1.4154620852339836,
+    "apres": {
+      "cout": 1,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_petit_cracheur",
+    "nom": "Petit cracheur",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.4302253555912152,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_lezard_frileux",
+    "nom": "Lézard frileux",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 1.2379302334274858,
+    "apres": {
+      "cout": 1,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_tortue_cuirassee",
+    "nom": "Tortue cuirassée",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 5
+    },
+    "ecart": 1.6836754646510161,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 5
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sa_cameleon_embusque",
+    "nom": "Caméléon embusqué",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 1.4678916643062285,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_chaman_boue",
+    "nom": "Chaman de la boue",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 1.9109553816086764,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sa_apothicaire_vases",
+    "nom": "Apothicaire des vases",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.0503715066387822,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_lezard_sieste",
+    "nom": "Lézard de sieste",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 1.1275061136693156,
+    "apres": {
+      "cout": 2,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_sorcier_gris",
+    "nom": "Sorcier gris",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 1.8497221948908062,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sa_s_cataplasme",
+    "nom": "Cataplasme de vase",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.5087733886065209,
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "sa_cameleon_assassin",
+    "nom": "Caméléon assassin",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 0.9130414711553025,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_chaman_pluie",
+    "nom": "Chaman de la pluie",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 5
+    },
+    "ecart": 1.5017209760975994,
+    "apres": {
+      "cout": 4,
+      "atk": 1,
+      "pv": 5
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sa_s_bain_boue",
+    "nom": "Bain de boue",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.730428346982823,
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "sa_chaman_marais",
+    "nom": "Chaman du marais",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": 0.9424367697542236,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_apothicaire_maitre",
+    "nom": "Apothicaire en chef",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": 1.4866530220362695,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_vieux_sage",
+    "nom": "Vieux sage saurien",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 6
+    },
+    "ecart": 1.7775551726618195,
+    "apres": {
+      "cout": 5,
+      "atk": 2,
+      "pv": 6
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sa_s_brume_epaisse",
+    "nom": "Brume épaisse",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -2.3370953253035838,
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "sa_lezard_aube",
+    "nom": "Lézard de l'aube",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": -1.4297754473129296,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_mamie_croco",
+    "nom": "Mamie croco",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 7
+    },
+    "ecart": 2.065706629835471,
+    "apres": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 7
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sa_chamane_ancien",
+    "nom": "Chamane ancestral",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 1.4917465067422295,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sa_grande_tortue",
+    "nom": "Anaya, la Grande Tortue",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 10
+    },
+    "ecart": 1.8179708859486676,
+    "apres": {
+      "cout": 7,
+      "atk": 4,
+      "pv": 10
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sa_chamane_soleil",
+    "nom": "Kuxa, Chamane du Soleil",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 2.9681720338030244,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sa_basilic_dore",
+    "nom": "Le Basilic doré",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 7
+    },
+    "ecart": 1.4507875418760976,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sa_hydre_brume",
+    "nom": "L'Hydre de brume",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 8
+    },
+    "ecart": 2.8794929028465277,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sa_reine_mue",
+    "nom": "Ixara, Reine de la Mue",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 8
+    },
+    "ecart": 3.1421206460151585,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sa_s_eveil_marais",
+    "nom": "Éveil du marais",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 1.45427802782198,
+    "apres": {
+      "cout": 7,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "pi_vigie_novice",
+    "nom": "Vigie novice",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.596838113276414,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_mousquetaire_recrue",
+    "nom": "Mousquetaire de fortune",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.8115604635728022,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_baril_rhum",
+    "nom": "Baril de rhum",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.0787288873471041,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_ecumeur",
+    "nom": "Écumeur des mers",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 1.7147658131045405,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_canonnier_bord",
+    "nom": "Canonnier de bord",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 2.6652508993137576,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "pi_mousquetaire_pont",
+    "nom": "Mousquetaire du pont",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 2.0366577388624623,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_abordeur",
+    "nom": "Abordeur",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.6013043628362127,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_singe_acrobate",
+    "nom": "Singe acrobate",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.0556111172584697,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_tireur_mat",
+    "nom": "Tireur du mât",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 4
+    },
+    "ecart": 1.9023961573700372,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 4
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_forban",
+    "nom": "Forban",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.2206061761833598,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_cracheur_feu",
+    "nom": "Cracheur de feu",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 0.9103623056578388,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_matelot_spectral",
+    "nom": "Matelot spectral",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.3530339015604427,
+    "apres": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "pi_pirate_equipage",
+    "nom": "Matelot de l'équipage",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -0.9013495673551167,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "pi_canonnier_cale",
+    "nom": "Canonnier de la grand-cale",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 1.7414605293184355,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_maitre_canonnier",
+    "nom": "Maître canonnier",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 0.909496906474187,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_galion_fantome",
+    "nom": "Capitaine fantôme",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 6,
+      "pv": 7
+    },
+    "ecart": -1.0528907343153042,
+    "apres": {
+      "cout": 4,
+      "atk": 7,
+      "pv": 8
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "pi_rhumier",
+    "nom": "Rhumier fou",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 0.9647537428788211,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_canonnier_geant",
+    "nom": "Canonnier géant",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": 1.7661271008691422,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_mousquetaire_legende",
+    "nom": "Mousquetaire légendaire",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 5
+    },
+    "ecart": 1.2798755407285929,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_equipage_fantome",
+    "nom": "Équipage fantôme",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 7
+    },
+    "ecart": -1.6365198281296043,
+    "apres": {
+      "cout": 4,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "pi_canonnier_roi",
+    "nom": "Roi des canonniers",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 7
+    },
+    "ecart": 1.3481211800972017,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "pi_sirene_royale",
+    "nom": "Sirène royale",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 7
+    },
+    "ecart": 1.567089344211424,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "pi_galion_maudit",
+    "nom": "Le Galion maudit",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 9
+    },
+    "ecart": -2.4132979973621445,
+    "apres": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 9
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "pi_perroquet_geant",
+    "nom": "Perroquet géant",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 7
+    },
+    "ecart": 1.7300595458131298,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_kobold",
+    "nom": "Kobold serviteur",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.0429494769864711,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragonnier_novice",
+    "nom": "Dragonnier novice",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.8894536590552207,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "dr_kobold_veilleur",
+    "nom": "Kobold veilleur",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 3
+    },
+    "ecart": 1.47819320579787,
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_kobold_eclaireur",
+    "nom": "Kobold éclaireur",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.0973458752699048,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_kobold_solitaire",
+    "nom": "Kobold solitaire",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.1794913251789712,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_kobold_bouclier",
+    "nom": "Kobold à bouclier",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 1.0246546977938606,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragonnier_apprenti",
+    "nom": "Dragonnier apprenti",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 2.185947581459059,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_oeuf_dragon",
+    "nom": "Œuf de dragon",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 4
+    },
+    "ecart": -1.2153081042755667,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_drakeau_solitaire",
+    "nom": "Drakeau solitaire",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 4
+    },
+    "ecart": 0.9419557870957193,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragonnier_affut",
+    "nom": "Dragonnier à l'affût",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.2516321709336622,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_pipo",
+    "nom": "Pipo le Malin",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.5298852329292778,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_s_rugissement",
+    "nom": "Rugissement",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 2.0793968257981827,
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_dragonnier",
+    "nom": "Dragonnier",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 1.3496251794872145,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragonnier_veteran",
+    "nom": "Dragonnier vétéran",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 4
+    },
+    "ecart": 1.5052146977935887,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 4
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_drake_solitaire",
+    "nom": "Drake solitaire",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.1458611922492894,
+    "apres": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_wyverne_neiges",
+    "nom": "Wyverne des neiges",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": -1.2521297592668958,
+    "apres": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_drake_etincelles",
+    "nom": "Drake d'étincelles",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.5310382526799984,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_coffre_piege",
+    "nom": "Coffre piégé",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 5
+    },
+    "ecart": 0.9986662799286257,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragonnier_chevaucheur",
+    "nom": "Chevaucheur de braise",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 1.2465069684910086,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_drake_alpha",
+    "nom": "Drake alpha",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.1799401306847295,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_kobold_roi_mine",
+    "nom": "Roi de la mine",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.0871400002517682,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_ysmene",
+    "nom": "Ysmène, Chevaucheuse de braise",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 1.1401655811327263,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_drake_incandescent",
+    "nom": "Drake incandescent",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 1.3676480708891037,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_kobold_chef_guerre",
+    "nom": "Kobold chef de guerre",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 4
+    },
+    "ecart": -1.171732159376238,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_s_tempete_flammes",
+    "nom": "Tempête de flammes",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 1.6176419958381028,
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_s_ruee_grotte",
+    "nom": "Ruée dans la grotte",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.5231063625157018,
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "dr_wyverne_reine",
+    "nom": "Wyverne reine",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "ecart": 1.0688192763211006,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragon_nuit",
+    "nom": "Dragon de la nuit",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 9,
+      "pv": 7
+    },
+    "ecart": -1.4615910802564325,
+    "apres": {
+      "cout": 5,
+      "atk": 9,
+      "pv": 9
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_dragon_soleil",
+    "nom": "Dragon du soleil",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 9,
+      "pv": 7
+    },
+    "ecart": -1.2340950777759108,
+    "apres": {
+      "cout": 5,
+      "atk": 9,
+      "pv": 9
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_chevaucheur_dragon",
+    "nom": "Chevaucheur de dragon",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 1.7693999136552856,
+    "apres": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_drake_colossal",
+    "nom": "Drake colossal",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 9
+    },
+    "ecart": 1.171856495160148,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 7
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragon_foudre",
+    "nom": "Dragon de foudre",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 7
+    },
+    "ecart": 1.2775203764017637,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_maitre_dragonniers",
+    "nom": "Maître des dragonniers",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": 1.58707727654656,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_roi_kobolds",
+    "nom": "Roi des kobolds",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": -1.1090550954079081,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_dragon_gardien",
+    "nom": "Dragon gardien",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 8
+    },
+    "ecart": 0.9970407197505318,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragon_noir_ancestral",
+    "nom": "Dragon noir ancestral",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 8
+    },
+    "ecart": 2.044711626716446,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_reine_dragons",
+    "nom": "Reine des dragons",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 8
+    },
+    "ecart": 1.244414287143814,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_drake_lave",
+    "nom": "Drake de lave",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 8
+    },
+    "ecart": 1.0072954280892512,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragon_tempete",
+    "nom": "Dragon de tempête",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 6,
+      "atk": 9,
+      "pv": 8
+    },
+    "ecart": -1.9188397955905285,
+    "apres": {
+      "cout": 5,
+      "atk": 9,
+      "pv": 8
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "dr_dragon_tresor_antique",
+    "nom": "Dragon du trésor antique",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 8
+    },
+    "ecart": 0.652345907720494,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 9
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_dragon_primordial",
+    "nom": "Dragon primordial",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 9
+    },
+    "ecart": 0.40101157714961116,
+    "apres": {
+      "cout": 7,
+      "atk": 9,
+      "pv": 10
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_seigneur_kobold",
+    "nom": "Seigneur kobold",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": -1.3107518319744014,
+    "apres": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_s_apocalypse",
+    "nom": "Apocalypse de flammes",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 1.851142654463564,
+    "apres": {
+      "cout": 7,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "h_s_croc_en_jambe",
+    "nom": "Croc-en-jambe",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 1.5156486067088113,
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "h_s_tocsin",
+    "nom": "Tocsin",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 2.241569611477341,
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "h_cracheur_feu",
+    "nom": "Souffleur de flammes",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 2.8067431384027075,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "h_hercule",
+    "nom": "Hercule de foire",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.301409495772432,
+    "apres": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_jongleur",
+    "nom": "Jongleur de couteaux",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 2.700964245692171,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "h_charpentier",
+    "nom": "Charpentier d'échafaudage",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -1.0898419602213318,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_pelerine",
+    "nom": "Pèlerine fourbue",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.1002953475699062,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_pancrace",
+    "nom": "Maître Pancrace, le Charlatan",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -0.9672816084581141,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_dompteuse",
+    "nom": "Dompteuse de la ménagerie",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -0.9938688144652605,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_eveque",
+    "nom": "Évêque bâtisseur",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.1534091509506437,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_s_procession",
+    "nom": "Grande procession",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.6746952799895436,
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "h_anselme",
+    "nom": "Anselme, bâtisseur de cathédrales",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": -0.9492058074595625,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_gaspard",
+    "nom": "Gaspard, le Guet-de-minuit",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 7
+    },
+    "ecart": -1.9692746100327312,
+    "apres": {
+      "cout": 5,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "o_meche_courte",
+    "nom": "Gobelin à la mèche courte",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.638617301437072,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "o_casserole",
+    "nom": "Gobelin en casserole",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.60051877966207,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "o_catapulte_poche",
+    "nom": "Catapulteur de poche",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 2.1729161471190013,
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "o_chameau",
+    "nom": "Chameau grincheux",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.8557050860617499,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "o_porte_enclume",
+    "nom": "Porte-enclume",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 4
+    },
+    "ecart": 1.4128039023395085,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "o_crieur_arene",
+    "nom": "Crieur de l'arène",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.2211393694610344,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_catapulte",
+    "nom": "Catapulte gobeline",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 1.3571981506492379,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "o_mammouth_caparacon",
+    "nom": "Mammouth caparaçonné",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": -1.2738200431290734,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_chaman_tonnerre",
+    "nom": "Chaman du tonnerre",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": 1.4612049389606003,
+    "apres": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "o_s_revanche",
+    "nom": "Revanche !",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.513686762304899,
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "o_golem_ferraille",
+    "nom": "Golem de ferraille",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 8
+    },
+    "ecart": -1.659441584824903,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 8
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "sq_poisson_os",
+    "nom": "Poisson squelette",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.5613284450195857,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sq_pinata",
+    "nom": "Piñata squelette",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -0.9656921444824678,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_huissier",
+    "nom": "Huissier de l’au-delà",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 0.9390317237255815,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sq_loup_garou",
+    "nom": "Loup-garou zombie",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 7,
+      "pv": 7
+    },
+    "ecart": -1.696254685747877,
+    "apres": {
+      "cout": 4,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "sq_meme",
+    "nom": "Mémé fantôme",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.2068540220360373,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_sepulcre",
+    "nom": "Sépulcre, le Grand Comptable",
+    "peuple": "squelettes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 0.6488484964194513,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "el_veilleuse_tertres",
+    "nom": "Veilleuse des tertres",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.0021689822889157,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "el_tronc_creux",
+    "nom": "Tronc creux",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": -1.0771318447154556,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_licorneau",
+    "nom": "Licorneau",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.0971645833178147,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_noisette",
+    "nom": "Noisette, cheffe des écureuils",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 1.6108057995738025,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "el_siffleuse",
+    "nom": "Siffleuse de meute",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": -1.2567001975131686,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_jaguar",
+    "nom": "Jaguar de minuit",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 2
+    },
+    "ecart": -1.222191256363903,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_gardien_tumulus",
+    "nom": "Gardien du tumulus",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -0.9056628208777779,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_laie",
+    "nom": "Laie furibonde",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -0.9320739049028385,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_cerf_brumes",
+    "nom": "Cerf des brumes",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.2964934113176363,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_treant_champi",
+    "nom": "Tréant champignonneux",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.7825314456464116,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "el_papy_grizzly",
+    "nom": "Papy Grizzly",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "ecart": -1.6539174000318544,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "el_fenrel",
+    "nom": "Fenrel, le Loup-fantôme",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -1.2378496467989002,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_gyro_jouet",
+    "nom": "Gyro-jouet",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.315120362662612,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "na_veuve",
+    "nom": "Vengeur endeuillé",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0.9471310380351465,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_pilote_essai",
+    "nom": "Pilote d’essai",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.2275850288220265,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_chauffeuse",
+    "nom": "Chauffeur de chaudière",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": -0.9395208326279537,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_ermite",
+    "nom": "Ermite des cimes",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": -1.1572035018373708,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_preteur",
+    "nom": "Prêteur sur gages",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -0.982873230189678,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_usurier",
+    "nom": "Usurier sans cœur",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.4689313323382407,
+    "apres": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_orsolde",
+    "nom": "Sire Orsold, banquier du roi",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": -1.1755241848840121,
+    "apres": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "na_aeronef",
+    "nom": "L’Aéronef du clan",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": 0.7678090989524798,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "na_colosse_vapeur",
+    "nom": "Colosse à vapeur",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 9
+    },
+    "ecart": -1.2896274465000792,
+    "apres": {
+      "cout": 6,
+      "atk": 9,
+      "pv": 9
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_tamponneur",
+    "nom": "Diablotin tamponneur",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "ecart": -1.103406013845986,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_damne",
+    "nom": "Petit damné",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.1180116081675249,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_stagiaire",
+    "nom": "Démoniste stagiaire",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.5266543715846201,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "de_guichetier",
+    "nom": "Guichetier des enfers",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 1.0582993062603074,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_tisonnier",
+    "nom": "Diablotin tisonnier",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.56845672950617,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "de_flagellant",
+    "nom": "Damné flagellant",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.1818022324253685,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_receveur",
+    "nom": "Receveur des âmes",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -1.0468762094314155,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_s_feu_artifice",
+    "nom": "Feu d'artifice",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 1.514668314681428,
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "de_martyr",
+    "nom": "Martyr ardent",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.2344752421404186,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_chimere",
+    "nom": "Chimère de cendre",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": -1.2534465222990288,
+    "apres": {
+      "cout": 4,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_contremaitre",
+    "nom": "Contremaître des forges",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.2078726714081514,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "de_mangeur",
+    "nom": "Mangeur de contrats",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": -1.5287352587176681,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "de_abaddon",
+    "nom": "Abaddon, Maître des feux d'artifice",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 0.33468617771574966,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "fe_fee_berceuse",
+    "nom": "Fée berceuse",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 1.7798396079494192,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "fe_frelon",
+    "nom": "Frelon grognon",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -0.9623372893667703,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_parasol",
+    "nom": "Champignon-parasol",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -0.9440310515484294,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_cartomancienne",
+    "nom": "Korrigane cartomancienne",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -1.0130726479953438,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_escarbot",
+    "nom": "Escarbot-forteresse",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 6
+    },
+    "ecart": -1.119377809300294,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_geant_champignonnier",
+    "nom": "Géant champignonnier",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -1.5054917949835689,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_korrigan_tumulus",
+    "nom": "Korrigan des tumulus",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 7,
+      "pv": 7
+    },
+    "ecart": -1.9950792636682666,
+    "apres": {
+      "cout": 4,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_geant_ronfleur",
+    "nom": "Géant ronfleur",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 8
+    },
+    "ecart": -1.9165317676365252,
+    "apres": {
+      "cout": 5,
+      "atk": 8,
+      "pv": 8
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "sa_sarbacanier",
+    "nom": "Petit sarbacanier",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 2.773394823482898,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "sa_bebe_tortue",
+    "nom": "Bébé tortue",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 2
+    },
+    "ecart": 0.9085878625635774,
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_cameleon_farceur",
+    "nom": "Caméléon farceur",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.5526031635593829,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sa_vipere_cils",
+    "nom": "Vipère à cils",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -1.0567722644984632,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_cracheur_deux_gosiers",
+    "nom": "Cracheur à deux gosiers",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 1.1043455463667753,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_lezard_lanterne",
+    "nom": "Lézard-lanterne",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -0.9333767197704358,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_zazou",
+    "nom": "Zazou, le Caméléon fantôme",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 0.9327760337830848,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_cracheur_pluie",
+    "nom": "Cracheur en pluie",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "ecart": 1.9834309640118803,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sa_megadile",
+    "nom": "Mégadile",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 6,
+      "atk": 11,
+      "pv": 10
+    },
+    "ecart": -1.53419288482203,
+    "apres": {
+      "cout": 5,
+      "atk": 11,
+      "pv": 10
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "sa_ombok",
+    "nom": "Ombok, le Dieu-Crocodile",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 9,
+      "pv": 9
+    },
+    "ecart": 1.6061316119166003,
+    "apres": {
+      "cout": 7,
+      "atk": 9,
+      "pv": 9
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "pi_passeur_rhum",
+    "nom": "Passeur de rhum",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 0.938780706532945,
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_requin_apprivoise",
+    "nom": "Requin apprivoisé",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.0585708350725596,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_mousquetaire_borgne",
+    "nom": "Mousquetaire borgne",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.7002364912954242,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_sirene_lagons",
+    "nom": "Sirène des lagons",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.6625312007528714,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_videur",
+    "nom": "Videur de la taverne",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.5343642794805514,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_canonniere_minuit",
+    "nom": "Canonnière du clair de lune",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": 1.8645350973079333,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 4
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "pi_murene",
+    "nom": "Murène des récifs",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": 1.2056793972465936,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_bombardier_baie",
+    "nom": "Bombardier de la baie",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": 2.293242570005393,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "raison": "à revoir"
+  },
+  {
+    "id": "pi_coffre_mort",
+    "nom": "Coffre du mort",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 6
+    },
+    "ecart": -1.1693415857137208,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "pi_grand_mere_kraken",
+    "nom": "Grand-Mère Kraken",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 8
+    },
+    "ecart": 1.0796173910110238,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_wyverne_sauvage",
+    "nom": "Wyverne sauvage",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 4
+    },
+    "ecart": 1.2718859925263817,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragonnier_lancier",
+    "nom": "Dragonnier lancier",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 1.3672650672871793,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragon_ermite",
+    "nom": "Dragon ermite",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 6
+    },
+    "ecart": 1.4951880624174825,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 4
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_zigouille",
+    "nom": "Zigouille, prince des cambrioleurs",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 1.3388404986716322,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_s_souffle_foudre",
+    "nom": "Souffle de foudre",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 2.144832885341948,
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_wyverne_couveuse",
+    "nom": "Wyverne couveuse",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -0.9936612354169367,
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_cheffe_escadrille",
+    "nom": "Cheffe d'escadrille",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.4484430212398063,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_selene",
+    "nom": "Sélène, Lance-Comète",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": 1.6124915179773822,
+    "apres": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "dr_grand_mere_coquille",
+    "nom": "Grand-mère Coquille",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 9
+    },
+    "ecart": 0.8675949519762033,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 9
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_tricephale",
+    "nom": "Tricéphale, le Dragon aux trois souffles",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 8
+    },
+    "ecart": 1.845707127559501,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "h_arbaletrier_ronde",
+    "nom": "Arbalétrier du chemin de ronde",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 1.0136855888022545,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_chevalier_veilleur",
+    "nom": "Chevalier veilleur",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 6
+    },
+    "ecart": 1.2148217182106469,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_commandeur_garnison",
+    "nom": "Commandeur de la garnison",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 6
+    },
+    "ecart": -1.2066578212960544,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "h_gauvard",
+    "nom": "Sire Gauvard, Lion du royaume",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "ecart": 1.0369449617617346,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_iseult",
+    "nom": "Dame Iseult, Gardienne des marches",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 1.0447169283463258,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "h_roi_eudes",
+    "nom": "Roi Eudes le Juste",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 8
+    },
+    "ecart": 1.5740575510082915,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "o_s_ruee_sauvage",
+    "nom": "Ruée sauvage",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": -1.592539008905014,
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "o_loup_affame",
+    "nom": "Loup affamé",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.3335269234676845,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "o_lanceur_haches",
+    "nom": "Lanceur de haches",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.5537604265118616,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "o_gobelin_petardier",
+    "nom": "Gobelin pétardier",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": -0.9067897162218133,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_chef_raid",
+    "nom": "Chef de raid",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": -0.922965680825591,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "o_grande_defense",
+    "nom": "Grande-Défense, mammouth ancestral",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 8
+    },
+    "ecart": 1.3663905648570271,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "o_grukmar",
+    "nom": "Grukmar Fend-Crânes",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 6
+    },
+    "ecart": 1.199291051747144,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sq_gardien_crypte",
+    "nom": "Gardien de crypte",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 6
+    },
+    "ecart": 0.9725426439813843,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sq_liche_marais",
+    "nom": "Liche des marais",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 1.829150559016557,
+    "apres": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sq_wyrm_ossuaire",
+    "nom": "Wyrm d’ossuaire",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 7
+    },
+    "ecart": -0.9085013003534996,
+    "apres": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 8
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sq_morvaine",
+    "nom": "Morvaine, Reine des fosses",
+    "peuple": "squelettes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 2.427996138010727,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "sq_ossanor",
+    "nom": "Ossanor, Colosse des catacombes",
+    "peuple": "squelettes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 9
+    },
+    "ecart": 0.7622509258874243,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 9
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "el_faon_clairieres",
+    "nom": "Faon des clairières",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.3525130324363568,
+    "apres": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "el_eclaireuse_cimes",
+    "nom": "Éclaireuse des cimes",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.2983298039330349,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "el_rodeur_collets",
+    "nom": "Rôdeur aux collets",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -0.9811635756333184,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "el_eldrion",
+    "nom": "Eldrion, Arc des étoiles",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "ecart": 1.9769326214072875,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "el_grand_cerf",
+    "nom": "Le Grand Cerf d’Yr",
+    "peuple": "elfes",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 8
+    },
+    "ecart": 1.5435293346886205,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "na_porteur_enclume",
+    "nom": "Porteur d’enclume",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 4
+    },
+    "ecart": 0.9287326674007197,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_arbaletrier_barbu",
+    "nom": "Arbalétrier barbu",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.071003316790095,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_graveur_seuils",
+    "nom": "Graveur de seuils",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "ecart": 0.9754430918706958,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_brasseur_clan",
+    "nom": "Brasseur du clan",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 4
+    },
+    "ecart": 1.0135136942969327,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_canonnier_barbe_grise",
+    "nom": "Canonnier à barbe grise",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 0.9091314750838808,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_thorgrim",
+    "nom": "Thorgrim Cœur-d’Enclume",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 1.0090104787401994,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "na_colosse_grimmhald",
+    "nom": "Le Colosse de Grimmhald",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 10
+    },
+    "ecart": 2.4992134962582133,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 10
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "na_baldrek",
+    "nom": "Baldrek le Canonnier",
+    "peuple": "nains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 2.16301090932844,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "de_diablotin_chahuteur",
+    "nom": "Diablotin chahuteur",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 1.5312568976557626,
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "de_molosse_infernal",
+    "nom": "Molosse infernal",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 1.1495036902408269,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_demon_enchaine",
+    "nom": "Démon enchaîné",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 8,
+      "pv": 7
+    },
+    "ecart": -2.032956910317081,
+    "apres": {
+      "cout": 4,
+      "atk": 8,
+      "pv": 7
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "de_vespera",
+    "nom": "Vespera, Maîtresse des chaînes",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": 1.3106801684495164,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_grizzik",
+    "nom": "Grizzik, le Diablotin-Roi",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 1.401057012235532,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "de_malcharn",
+    "nom": "Malcharn, Bouche de l’abîme",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 8
+    },
+    "ecart": 2.649083130952303,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "fe_coccinelle_geante",
+    "nom": "Coccinelle géante",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 1.6365512033991358,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "fe_farfadet_semeur",
+    "nom": "Farfadet semeur",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": -1.2183887854176443,
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "fe_sphinx_nuit",
+    "nom": "Sphinx de la nuit",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 3
+    },
+    "ecart": -1.70653323389886,
+    "apres": {
+      "cout": 2,
+      "atk": 4,
+      "pv": 3
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "fe_geant_mousse",
+    "nom": "Géant de mousse",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 1.4836215413453808,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "fe_vieux_chene_reve",
+    "nom": "Le Vieux Chêne-qui-rêve",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 10
+    },
+    "ecart": 1.7816343552711795,
+    "apres": {
+      "cout": 7,
+      "atk": 5,
+      "pv": 10
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "fe_mordrac",
+    "nom": "Mordrac, Roi des guêpes",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 1.0825843528570909,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_lezard_sentinelle",
+    "nom": "Lézard sentinelle",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": -1.2170553277287295,
+    "apres": {
+      "cout": 2,
+      "atk": 4,
+      "pv": 4
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_jeune_cracheur",
+    "nom": "Jeune cracheur",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 1.097674689881252,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_tortue_epines",
+    "nom": "Tortue à carapace d’épines",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 7
+    },
+    "ecart": 1.1602654478334697,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_dresseur_crocos",
+    "nom": "Dresseur de crocos",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.1234729382777757,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "sa_xoth",
+    "nom": "Xoth, Seigneur des sables",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 8
+    },
+    "ecart": 1.2212517916698074,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_grand_mere_ecaille",
+    "nom": "Grand-Mère Écaille, Doyenne du marais",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 6
+    },
+    "ecart": 0.9593587891536133,
+    "apres": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 4
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "sa_ssyrak",
+    "nom": "Ssyrak, Croc-de-Venin",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
+    },
+    "ecart": 1.6887411199006026,
+    "apres": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 5
+    },
+    "raison": "coût +"
+  },
+  {
+    "id": "sa_crocodile_roi",
+    "nom": "Le Crocodile-Roi",
+    "peuple": "sauriens",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 9,
+      "pv": 9
+    },
+    "ecart": -0.9791934728400085,
+    "apres": {
+      "cout": 6,
+      "atk": 10,
+      "pv": 10
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "pi_pieuvre_cale",
+    "nom": "Pieuvre de cale",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 1.3880584960527693,
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "pi_noye_gouffre",
+    "nom": "Noyé du gouffre",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 3
+    },
+    "ecart": -1.5412002390415416,
+    "apres": {
+      "cout": 2,
+      "atk": 5,
+      "pv": 3
+    },
+    "raison": "coût −"
+  },
+  {
+    "id": "pi_maitre_armes",
+    "nom": "Maître d’armes du bord",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "ecart": -1.247595866044213,
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "pi_leviathan_brumes",
+    "nom": "Le Léviathan des brumes",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 9
+    },
+    "ecart": 2.5065098910966177,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 9
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_gardienne_antre",
+    "nom": "Gardienne de l’antre",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 4
+    },
+    "ecart": 1.2272251581695162,
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragon_couvant",
+    "nom": "Dragon couvant",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 7
+    },
+    "ecart": 1.2701066279617619,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_wyverne_falaises",
+    "nom": "Wyverne des falaises",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": 1.0664690417567837,
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 4
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_wyrm_antre",
+    "nom": "Wyrm de l’antre",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 7,
+      "pv": 7
+    },
+    "ecart": 0.9324819538064645,
+    "apres": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_dragonne_ambre",
+    "nom": "Dragonne d’ambre",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 7
+    },
+    "ecart": 1.0618007190205498,
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 5
+    },
+    "raison": "stats −"
+  },
+  {
+    "id": "dr_vieux_wyrm_dormeur",
+    "nom": "Vieux wyrm dormeur",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 9,
+      "pv": 9
+    },
+    "ecart": -1.108300073766314,
+    "apres": {
+      "cout": 5,
+      "atk": 10,
+      "pv": 10
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_morgrath",
+    "nom": "Morgrath, Fléau des failles",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 8
+    },
+    "ecart": 2.2768883496788233,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_vaelgor",
+    "nom": "Vaëlgor, le Dernier Ancien",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 9
+    },
+    "ecart": 2.1603588124145388,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 9
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "pi_capitaine_fantome",
+    "nom": "Le Capitaine fantôme",
+    "peuple": "pirates",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": -0.9393467033110907,
+    "apres": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "raison": "stats +"
+  },
+  {
+    "id": "dr_wyrm_origines",
+    "nom": "Le Wyrm des origines",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 8
+    },
+    "ecart": 0.7154833582856099,
+    "apres": {
+      "cout": 7,
+      "atk": 8,
+      "pv": 9
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "o_etendard_cendres",
+    "nom": "Le Khan couronné",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 5
+    },
+    "ecart": 0.1863211078611151,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "h_gardien_sceaux",
+    "nom": "Le Gardien des sceaux",
+    "peuple": "humains",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 4,
+      "pv": 7
+    },
+    "ecart": 0.5305320275731686,
+    "apres": {
+      "cout": 7,
+      "atk": 6,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_zyrathiel_ancestral",
+    "nom": "Zyrathiel l’Ancestral",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 7
+    },
+    "ecart": 1.0593898436338467,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 8
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "de_rejeton_abimes",
+    "nom": "Le Rejeton des abîmes",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
+    "ecart": 0.3884752878461324,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 7
+    },
+    "raison": "palier 7"
+  },
+  {
+    "id": "dr_premiere_eclosion",
+    "nom": "La Première éclosion",
+    "peuple": "dragons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 6
+    },
+    "ecart": 1.101955855214869,
+    "apres": {
+      "cout": 7,
+      "atk": 7,
+      "pv": 6
+    },
+    "raison": "palier 7"
+  }
+]
