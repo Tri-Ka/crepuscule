@@ -1102,8 +1102,7 @@ export function isLegalAction(g: GameState, action: unknown): boolean {
                     Number.isInteger(a.slot) &&
                     a.slot! >= 0 &&
                     a.slot! < CONFIG.ROW_SIZE;
-                // emplacement libre uniquement : poser par-dessus une créature n'est pas permis
-                const pushOk = a.push === undefined && slotOk && slotFree(me, a.row!, a.slot!);
+                const pushOk = a.push === undefined || a.push === -1 || a.push === 1 || a.push === 'v';
                 const aimOk = a.target === undefined || aimTargets(g, g.active).includes(a.target.idx);
                 return slotOk && pushOk && aimOk && (!forms[0].target || a.target !== undefined);
             }
@@ -1240,10 +1239,28 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
     me.played++;
     log(L(`J${side + 1} joue ${c.name} (${c.cost} Lueur)`, `J${side + 1} plays ${c.name} (${c.cost} Glimmer)`));
     if (c.kind === 'creature') {
-        const row = action.row ?? 0,
+        let row = action.row ?? 0,
             slot = action.slot ?? 0;
-        // on ne pose que sur un emplacement libre : jamais par-dessus une créature (elle serait poussée, voire tuée)
-        if (!slotFree(me, row, slot)) throw new Error('coup refusé : emplacement occupé');
+        // emplacement occupé : la créature déjà là glisse sur l'emplacement voisin libre (côté `push` d'abord)
+        // poussée vers le haut / le bas : la créature en place passe sur l'autre ligne, même colonne (si c'est libre)
+        if (action.push === 'v' && !slotFree(me, row, slot) && slotFree(me, 1 - row, slot)) {
+            const occ = me.board.find((x) => x.row === row && x.slot === slot)!;
+            occ.row = (1 - row) as 0 | 1;
+            log(L(`  ${card(occ.cardId).name} change de ligne`, `  ${card(occ.cardId).name} switches rows`));
+            landOn(g, side, occ);
+        }
+        const to = action.push && action.push !== 'v' ? pushTarget(me, row, slot, action.push) : null;
+        if (to !== null) {
+            const occ = me.board.find((x) => x.row === row && x.slot === slot)!;
+            occ.slot = to;
+            log(L(`  ${card(occ.cardId).name} se décale`, `  ${card(occ.cardId).name} shifts over`));
+            landOn(g, side, occ);
+        } else if (!slotFree(me, row, slot)) {
+            const f = freeSlots(me)[0];
+            if (!f) throw new Error('plateau plein');
+            row = f.row;
+            slot = f.slot;
+        }
         const nc = makeCreature(g, id, row, slot);
         if (countsDead(id)) nc.deadBase = me.deadMarks?.[id]?.splice(copy, 1)[0] ?? me.dead;
         const wi = me.wounds?.findIndex((w) => w.id === id) ?? -1;

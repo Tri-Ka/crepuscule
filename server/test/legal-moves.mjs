@@ -1,7 +1,7 @@
 // Test du contrôle des coups en ligne (isLegalAction, src/engine.ts) :
 //   1. aucun vrai coup n'est refusé : des parties entières entre IA, chaque coup passe le contrôle avant d'être joué ;
 //   2. les coups tricheurs sont refusés : attaquer deux fois, frapper le Cœur malgré un Rempart, jouer une carte trop
-//      chère ou absente, viser une case hors du plateau, poser une créature sur une case occupée.
+//      chère ou absente, viser une case hors du plateau.
 //   node server/test/legal-moves.mjs   → code de sortie 1 si une vérification échoue
 
 import { greedyAgent, lookaheadAgent, makeStrategist, PLAN, randomAgent } from '../../src/agents.ts';
@@ -176,25 +176,7 @@ const markNoSlot = findCheat((game) => {
     return spell ? { type: 'play', handIdx: spell.handIdx } : null;
 });
 
-/** Créature posée par-dessus une de ses créatures (avec ou sans poussée) : seul un emplacement libre est permis. */
-function creatureOnOccupied(push) {
-    return findCheat((game) => {
-        const me = game.players[game.active];
-        const handIdx = me.hand.findIndex(
-            (id) => cardOf(id).kind === 'creature' && costOf(game, id) <= me.mana && !me.recalled.includes(id),
-        );
-        const occupied = me.board[0];
-
-        return handIdx >= 0 && occupied
-            ? { type: 'play', handIdx, row: occupied.row, slot: occupied.slot, ...(push ? { push } : {}) }
-            : null;
-    });
-}
-
 const cheats = [
-    ['créature sur un emplacement occupé', creatureOnOccupied()],
-    ['créature poussant une alliée sur l\'autre ligne', creatureOnOccupied('v')],
-    ['créature poussant une alliée de côté', creatureOnOccupied(1)],
     ['attaquer deux fois', doubleAttack],
     ['marque sur un emplacement occupé', markOnOccupied],
     ['marque hors du plateau', markOffBoard],

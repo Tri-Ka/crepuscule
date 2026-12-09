@@ -57,7 +57,7 @@ BOARD=3 HEART=25 node src/simulate.ts   # surcharger les réglages (voir src/con
 ### Emplacements marqués (pièges et bénédictions)
 Certaines cartes posent une **marque** sur un emplacement **vide** : chez l'adversaire, c'est un **piège** (dégâts,
 malus, poison, sommeil) ; chez soi, une **bénédiction** (bonus d'ATQ / PV, Armure, Raid). La prochaine créature qui
-arrive sur cet emplacement (pose, invocation, déplacement) en subit l'effet, puis la marque disparaît.
+arrive sur cet emplacement (pose, invocation, déplacement, poussée) en subit l'effet, puis la marque disparaît.
 Un emplacement ne porte qu'une marque : une nouvelle marque remplace l'ancienne. Les marques restent visibles
 des deux joueurs : sol dessiné propre à chaque effet (piège ou bénédiction) et son icône ; toucher l'emplacement dit ce qui
 l'attend. Effets : `markEnemySlot` / `markAllySlot` (sort à cible `enemySlot` / `allySlot`), `markEnemySlots` /
