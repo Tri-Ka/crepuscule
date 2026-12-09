@@ -2,6 +2,7 @@
 // Une scène invisible et permanente (« artloader ») télécharge d'abord les images demandées par l'écran (cartes
 // affichées), puis, en tâche de fond, toutes les autres (la faction du joueur d'abord).
 // Version artifact (CREP_BUNDLE) : les images arrivent groupées par faction dans le préchargement, rien à faire ici.
+import { customArtPath } from '../cards/overrides.ts';
 import { hasArt } from './art-missing.ts';
 import * as Phaser from 'phaser';
 import { LIGHT } from './ui.ts';
@@ -59,7 +60,12 @@ function pump() {
     inflight = take;
     const v = (globalThis as { CREP_V?: string }).CREP_V;
     // téléphone, tablette : illustrations réduites (dist/art/m/, 512 px), bien plus légères en mémoire graphique
-    for (const id of take) if (hasArt(id)) s.load.image(id, `${LIGHT ? 'm/' : ''}${id}.webp${v ? `?v=${v}` : ''}`);
+    for (const id of take) {
+        // illustration remplacée dans l'espace admin : servie depuis art/custom/ (src/cards/overrides.ts)
+        const custom = customArtPath(id, LIGHT);
+        if (custom) s.load.image(id, custom);
+        else if (hasArt(id)) s.load.image(id, `${LIGHT ? 'm/' : ''}${id}.webp${v ? `?v=${v}` : ''}`);
+    }
     s.load.start();
 }
 

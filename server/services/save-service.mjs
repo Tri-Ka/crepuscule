@@ -105,4 +105,36 @@ export class SaveService {
 
         return { before };
     }
+
+    /**
+     * Ajoute (ou retire, si `delta` est négatif) des exemplaires d'une carte à un compte (admin). La version
+     * augmente : un jeu ouvert sur l'ancienne recharge. L'appelant enregistre le compte.
+     *
+     * @param {User} user
+     * @param {string} cardId
+     * @param {number} delta
+     * @returns {{ before: number, after: number }|null} null si le compte n'a pas encore de sauvegarde.
+     */
+    changeCards(user, cardId, delta) {
+        const wallet = readWallet(user.save);
+        if (!wallet) {
+            return null;
+        }
+
+        const before = Number(wallet.owned[cardId]) || 0;
+        const after = Math.max(0, before + delta);
+
+        if (after > 0) {
+            wallet.owned[cardId] = after;
+        } else {
+            delete wallet.owned[cardId];
+        }
+
+        void this.history.keep(user); // copie figée dès cet appel, écrite en arrière-plan
+        writeWallet(user, wallet);
+        user.save[SAVE_KEYS.stamp] = String(Date.now());
+        user.saveVer = (user.saveVer ?? 0) + 1;
+
+        return { before, after };
+    }
 }

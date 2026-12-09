@@ -14,6 +14,13 @@ initMail(DATA);
 const repos = createRepos(STORE, DATA);
 const services = createServices(repos, { maxSessions: MAX_SESSIONS });
 
+// cartes modifiées dans l'espace admin : appliquées avant la première partie
+try {
+    await services.cards.load();
+} catch (error) {
+    console.error('cartes modifiées :', error?.message ?? error);
+}
+
 try {
     await services.ranking.migrateOnce();
     await services.economy.migrateOnce();

@@ -4,11 +4,17 @@
 import { parentPort } from 'node:worker_threads';
 import { strategistAgent } from '../../src/agents.ts';
 import { mulberry32 } from '../../src/engine.ts';
+import { applyCardOverrides } from '../../src/cards/overrides.ts';
 
 const rng = mulberry32((Math.random() * 2 ** 32) >>> 0);
 
-parentPort.on('message', ({ job, g }) => {
+parentPort.on('message', ({ job, g, cards }) => {
     try {
+        // cartes modifiées dans l'espace admin, envoyées quand elles ont changé depuis le dernier coup
+        if (cards) {
+            applyCardOverrides(cards);
+        }
+
         parentPort.postMessage({ job, action: strategistAgent(g, rng) });
     } catch (error) {
         parentPort.postMessage({ job, error: String(error?.message ?? error) });

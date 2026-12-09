@@ -1375,6 +1375,38 @@
     {
      "at": "<…>",
      "code": "<…>",
+     "deck": [
+      "o_s_butin",
+      "o_petard",
+      "o_s_butin",
+      "o_pillard",
+      "o_chef",
+      "o_aboyeur",
+      "o_s_hache",
+      "o_troll",
+      "o_s_hache",
+      "o_charognard",
+      "o_enrage",
+      "o_cavalier",
+      "o_cavalier",
+      "o_aboyeur",
+      "o_loup",
+      "o_lanceur",
+      "o_brute",
+      "o_grouillot",
+      "o_gobelin",
+      "o_chaman",
+      "o_gobelin",
+      "o_lanceur",
+      "o_petard",
+      "o_ogre",
+      "o_hurleur",
+      "o_loup",
+      "o_troll",
+      "o_ogre",
+      "o_charognard",
+      "o_jeune_brute"
+     ],
      "faction": "orcs",
      "hero": "o_grok",
      "mode": "en ligne",
@@ -1390,6 +1422,38 @@
     {
      "at": "<…>",
      "code": "<…>",
+     "deck": [
+      "h_chevalier",
+      "h_capitaine",
+      "h_ecuyer",
+      "h_vieux_soldat",
+      "h_fermier",
+      "h_garde_royal",
+      "h_infirmier",
+      "h_infirmier",
+      "h_cavalier",
+      "h_garde_royal",
+      "h_s_depeche",
+      "h_eclaireur",
+      "h_novice",
+      "h_archer_novice",
+      "h_eclaireur",
+      "h_s_soin",
+      "h_fantassin",
+      "h_s_depeche",
+      "h_phalange",
+      "h_archer_novice",
+      "h_vieux_soldat",
+      "h_garde",
+      "h_milicien",
+      "h_clerc",
+      "h_capitaine",
+      "h_fantassin",
+      "h_clerc",
+      "h_novice",
+      "h_fermier",
+      "h_paladin"
+     ],
      "faction": "humains",
      "hero": "h_aube",
      "mode": "en ligne",
@@ -1501,6 +1565,149 @@
     "trophies": 0,
     "wins": 0
    }
+  }
+ },
+ {
+  "name": "admin overview",
+  "status": 200,
+  "keys": [
+   "accounts",
+   "admins",
+   "banned",
+   "days",
+   "factions",
+   "heatmap",
+   "modes",
+   "previous",
+   "retention",
+   "series",
+   "totals"
+  ]
+ },
+ {
+  "name": "admin balance",
+  "status": 200,
+  "keys": [
+   "days",
+   "factions",
+   "heroes",
+   "matchups",
+   "reasons",
+   "turns"
+  ]
+ },
+ {
+  "name": "admin economy",
+  "status": 200,
+  "keys": [
+   "circulation",
+   "collections",
+   "days",
+   "distribution",
+   "flows",
+   "packs",
+   "sources",
+   "spenders",
+   "wallets"
+  ]
+ },
+ {
+  "name": "admin card-stats",
+  "status": 200,
+  "keys": [
+   "cards",
+   "players"
+  ]
+ },
+ {
+  "name": "admin carte effet inconnu",
+  "status": 400,
+  "body": {
+   "error": "Effet inconnu ou incomplet : {\"t\":\"zut\"}."
+  }
+ },
+ {
+  "name": "admin carte inconnue",
+  "status": 404,
+  "body": {
+   "error": "Carte inconnue."
+  }
+ },
+ {
+  "name": "admin carte",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "override": {
+    "atk": 5,
+    "by": "Alice",
+    "keywords": [
+     "raid"
+    ],
+    "updatedAt": "<…>"
+   }
+  }
+ },
+ {
+  "name": "cartes publiques",
+  "status": 200,
+  "body": {
+   "overrides": {
+    "h_chevalier": {
+     "atk": 5,
+     "keywords": [
+      "raid"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "admin carte origine",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "override": null
+  }
+ },
+ {
+  "name": "admin illustration invalide",
+  "status": 400,
+  "body": {
+   "error": "Image invalide : WebP de 3 Mo au plus attendu."
+  }
+ },
+ {
+  "name": "admin donner cartes",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "user": {
+    "banned": null,
+    "cards": "<…>",
+    "created": "<…>",
+    "distinct": "<…>",
+    "email": "alice2@test.fr",
+    "emailOk": false,
+    "games": 0,
+    "gems": 999,
+    "lastIp": "<…>",
+    "lastSeen": "<…>",
+    "pseudo": "Alice",
+    "role": "admin",
+    "savedAt": "<…>",
+    "secret": true,
+    "sessions": 1,
+    "trophies": 0,
+    "wins": 0
+   }
+  }
+ },
+ {
+  "name": "admin donner zéro",
+  "status": 400,
+  "body": {
+   "error": "Nombre d’exemplaires invalide (de −99 à 99, sans zéro)."
   }
  },
  {
@@ -1740,6 +1947,9 @@
    "invite",
    "game",
    "game",
+   "admin",
+   "admin",
+   "admin",
    "admin",
    "admin",
    "admin",

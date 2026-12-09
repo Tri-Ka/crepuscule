@@ -17,6 +17,7 @@ import { SoundsScene } from './scenes/Sounds.ts';
 import { H, LAND, RES, W } from './ui.ts';
 import { reloadSoundPref, revealSound, sfx, unlockAudio } from './audio.ts';
 import { initAccount, reloadAfterSave } from './account.ts';
+import { loadCardOverrides } from './card-overrides.ts';
 import { CardView, showPreview } from './card.ts';
 import { ALL_CARDS } from '../cards/index.ts';
 import { startFriends } from './friends.ts';
@@ -38,7 +39,8 @@ const refit = () => {
 
 // Connexion au compte (version en ligne) avant de lancer le jeu ; sans serveur, le jeu reste local.
 async function start() {
-    await initAccount();
+    // cartes modifiées dans l'espace admin, en même temps que la connexion au compte
+    await Promise.all([initAccount(), loadCardOverrides()]);
     reloadCollection();
     reloadStats();
     reloadSoundPref();

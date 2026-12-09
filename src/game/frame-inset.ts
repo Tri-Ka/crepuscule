@@ -135,3 +135,12 @@ export const FRAME_BODY: Record<string, [number, number]> = {
     cadre_sq_sort_leg: [0.008, 0.005],
     cadre_sq_sort_rare: [0, 0.007],
 };
+
+// Tous les cadres à la dimension des cadres elfes : le corps d'un cadre (côtés, hors coins saillants) est parfois en
+// retrait du bord de son image (tresses des Nains, drapés des Squelettes…) ; on l'affiche agrandi d'autant, pour que
+// son corps tombe là où tombe celui du cadre elfe équivalent. Les coins débordent un peu de la carte.
+export const frameScale = (key: string): [number, number] => {
+    const [bx, by] = FRAME_BODY[key] ?? [0, 0],
+        [ex, ey] = FRAME_BODY[key.replace(/^cadre_[a-z]+_/, 'cadre_el_')] ?? [0, 0];
+    return [(1 - 2 * ex) / (1 - 2 * bx), (1 - 2 * ey) / (1 - 2 * by)];
+};

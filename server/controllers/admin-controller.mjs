@@ -1,7 +1,9 @@
 // Routes de l'espace admin (/api/admin/…, rôle « admin » requis). Messages en français seulement.
 //   GET  users | user?pseudo= | events?type=&pseudo=&offset=&limit= | stats | campaign | stories | challenges
+//        | overview?days= | balance?days= | economy?days= | cards | card-stats
 //   POST role {pseudo, role} | ban {pseudo, banned, reason?} | kick {pseudo} | password {pseudo, mdp}
-//        | gems {pseudo, gems} | delete {pseudo}
+//        | gems {pseudo, gems} | give {pseudo, card, count} | delete {pseudo}
+//        | card {id, override} | card-art {id, large, small} | card-art-reset {id}
 
 import { readBody, send, sendResult } from '../http/respond.mjs';
 
@@ -13,17 +15,25 @@ const MESSAGES = {
     password_invalid: { status: 400, fr: 'Mot de passe : au moins 6 caractères.' },
     gems_invalid: { status: 400, fr: 'Nombre de gemmes invalide (de 0 à 99 999 999, chiffres seulement).' },
     no_save: { status: 409, fr: 'Ce compte n’a pas encore de sauvegarde.' },
+    card_missing: { status: 404, fr: 'Carte inconnue.' },
+    card_invalid: { status: 400, fr: ({ reason }) => reason },
+    count_invalid: { status: 400, fr: 'Nombre d’exemplaires invalide (de −99 à 99, sans zéro).' },
+    art_invalid: { status: 400, fr: 'Image invalide : WebP de 3 Mo au plus attendu.' },
     unknown: { status: 404, fr: 'Inconnu.' },
 };
 
 const EVENT_FILTERS = ['type', 'pseudo', 'offset', 'limit'];
 
+/** Illustration envoyée : deux WebP en base64 (grande et réduite). */
+const ART_BODY_BYTES = 8 * 1024 * 1024;
+
 export class AdminController {
     /**
      * @param {import('../services/index.mjs').Services} services
      */
-    constructor({ admin }) {
+    constructor({ admin, cards }) {
         this.admin = admin;
+        this.cards = cards;
     }
 
     // ---------- consultation ----------
@@ -57,6 +67,40 @@ export class AdminController {
         sendResult(req, res, await this.admin.challenges(), MESSAGES);
     };
 
+    overview = async (req, res, { url }) => {
+        sendResult(req, res, await this.admin.overview(url.searchParams.get('days')), MESSAGES);
+    };
+
+    balance = async (req, res, { url }) => {
+        sendResult(req, res, await this.admin.balance(url.searchParams.get('days')), MESSAGES);
+    };
+
+    economy = async (req, res, { url }) => {
+        sendResult(req, res, await this.admin.economy(url.searchParams.get('days')), MESSAGES);
+    };
+
+    // ---------- cartes ----------
+
+    cardOverrides = async (req, res) => {
+        sendResult(req, res, this.cards.adminOverrides(), MESSAGES);
+    };
+
+    cardStats = async (req, res) => {
+        sendResult(req, res, await this.cards.stats(), MESSAGES);
+    };
+
+    updateCard = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.update(session, await readBody(req)), MESSAGES);
+    };
+
+    uploadCardArt = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.uploadArt(session, await readBody(req, ART_BODY_BYTES)), MESSAGES);
+    };
+
+    resetCardArt = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.resetArt(session, await readBody(req)), MESSAGES);
+    };
+
     // ---------- actions sur un compte ----------
 
     setRole = this.#onAccount((admin, user, body) => this.admin.setRole(admin, user, body));
@@ -68,6 +112,8 @@ export class AdminController {
     resetPassword = this.#onAccount((admin, user, body) => this.admin.resetPassword(admin, user, body));
 
     setGems = this.#onAccount((admin, user, body) => this.admin.setGems(admin, user, body));
+
+    giveCards = this.#onAccount((admin, user, body) => this.admin.changeCards(admin, user, body));
 
     deleteAccount = this.#onAccount((admin, user) => this.admin.deleteAccount(admin, user));
 

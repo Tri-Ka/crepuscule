@@ -31,7 +31,7 @@ repository ; un service ne voit jamais `req`/`res` ; seul `repositories/` import
 | Dossier | Contenu |
 | --- | --- |
 | `domain/` | `types.mjs` (forme de User, Room, Session, ServiceResult), `password`, `email` (codes à 6 chiffres), `session` (jetons), `friends`, `trophies` (barème), `room` (deck valide, vue d'un salon), `save` (clés de la sauvegarde du jeu), `text` (nettoyage des entrées), `result` (`ok()` / `fail()`) |
-| `services/` | une classe par sujet : `AuthService` (connexion, récupération), `AccountService` (e-mail, mot de passe, question secrète), `SaveService`, `GameEventService` (événements déclarés par le jeu), `RankingService` (trophées, classement), `StatsService` (bilans tirés du journal), `ProfileService`, `FriendService`, `RoomService` (parties en ligne), `AdminService` ; `presence.mjs` (présence et invitations en mémoire), `mailer.mjs` ; `index.mjs` les assemble |
+| `services/` | une classe par sujet : `AuthService` (connexion, récupération), `AccountService` (e-mail, mot de passe, question secrète), `SaveService`, `GameEventService` (événements déclarés par le jeu), `RankingService` (trophées, classement), `StatsService` (bilans tirés du journal), `ProfileService`, `FriendService`, `RoomService` (parties en ligne), `AdminService`, `AnalyticsService` (graphiques de l'admin : activité, équilibrage, économie), `CardService` (cartes modifiées depuis l'admin) ; `presence.mjs` (présence et invitations en mémoire), `mailer.mjs` ; `index.mjs` les assemble |
 | `controllers/` | une classe par espace : `AuthController`, `AccountController`, `FriendsController`, `RoomsController`, `AdminController` ; chacun a sa table de messages d'erreur |
 | `repositories/` | `index.mjs` (contrats et choix du stockage), `json/` (implémentation fichiers) |
 
@@ -52,7 +52,7 @@ ne vivent donc que dans les contrôleurs, les règles ne vivent que dans les ser
 ## Brancher une base de données
 
 1. Écrire `repositories/sql/` avec les mêmes méthodes que les contrats documentés en tête de
-   `repositories/index.mjs` (`UserRepo`, `RoomRepo`, `EventRepo`, `SaveHistoryRepo`, `FlagRepo`).
+   `repositories/index.mjs` (`UserRepo`, `RoomRepo`, `EventRepo`, `SaveHistoryRepo`, `FlagRepo`, `CardRepo`).
 2. L'ajouter dans `createRepos()`.
 3. Lancer avec `STORE=sql`.
 
@@ -117,3 +117,11 @@ Mise en forme : `npm run format` (Prettier, 4 espaces, 120 colonnes).
   remplacer par un vrai modèle (collection, decks, progression) avant de brancher une base.
 - **`users.list()` relit tous les comptes** (classement toutes les 30 s, admin, premiers index) et les bilans
   relisent tout le journal : à remplacer par des requêtes indexées avec une base.
+
+## Cartes modifiées depuis l'admin
+
+- Les changements (nom, peuple, valeurs, effets, texte, métadonnées) vivent dans `DATA_DIR/cards/overrides.json`,
+  les illustrations envoyées dans `DATA_DIR/cards/art/` (servies sous `/art/custom/`).
+- `src/cards/overrides.ts` vérifie et applique ces changements par-dessus les cartes du code ; le serveur les
+  applique au démarrage, les fils de l'ordinateur les reçoivent avec leur coup, le jeu les charge par `GET api/cards`.
+- Remettre une carte à son origine = enregistrer un changement vide : rien n'est jamais écrit dans `src/`.

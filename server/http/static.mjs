@@ -4,7 +4,11 @@
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { DIST } from '../config.mjs';
+import { DATA, DIST } from '../config.mjs';
+
+/** Illustrations de cartes envoyées depuis l'espace admin (adresse art/custom/…), rangées avec les données. */
+const CUSTOM_ART = path.join(DATA, 'cards', 'art');
+const CUSTOM_ART_URL = '/art/custom/';
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -68,7 +72,7 @@ export function serveStatic(req, res, urlPath) {
 }
 
 /**
- * Fichier demandé dans dist/, ou null s'il n'existe pas ou sort de dist/.
+ * Fichier demandé dans dist/ (ou parmi les illustrations envoyées depuis l'admin), ou null s'il n'existe pas.
  * Les adresses courtes (/regles, /admin) mènent à la page .html du même nom.
  *
  * @param {string} urlPath
@@ -77,6 +81,10 @@ export function serveStatic(req, res, urlPath) {
 function resolveFile(urlPath) {
     let relative = decodeURIComponent(urlPath.split('?')[0]);
 
+    if (relative.startsWith(CUSTOM_ART_URL)) {
+        return fileInside(CUSTOM_ART, relative.slice(CUSTOM_ART_URL.length));
+    }
+
     if (relative === '/' || relative === '') {
         relative = '/index.html';
     }
@@ -84,8 +92,19 @@ function resolveFile(urlPath) {
         relative = `${relative}.html`;
     }
 
-    const file = path.normalize(path.join(DIST, relative));
-    const isServable = file.startsWith(DIST) && existsSync(file) && statSync(file).isFile();
+    return fileInside(DIST, relative);
+}
+
+/**
+ * Fichier `relative` du dossier `root`, ou null s'il n'existe pas ou sort du dossier.
+ *
+ * @param {string} root
+ * @param {string} relative
+ * @returns {string|null}
+ */
+function fileInside(root, relative) {
+    const file = path.normalize(path.join(root, relative));
+    const isServable = file.startsWith(root + path.sep) && existsSync(file) && statSync(file).isFile();
 
     return isServable ? file : null;
 }

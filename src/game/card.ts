@@ -4,21 +4,15 @@ import * as Phaser from 'phaser';
 import { RANGED_TAGS } from '../engine.ts';
 import { needArt } from './art-loader.ts';
 import { CARD_BY_ID } from '../cards/index.ts';
+import { artCrop, cropRect } from '../cards/overrides.ts';
 import { RARITY_GEM } from '../cards/rarity.ts';
 import { FULL_ART, FULL_GOLD, FULL_PRISM } from '../cards/legendes.ts';
 import { FACTION } from '../factions.ts';
 import type { Card, Effect, Faction } from '../types.ts';
 import { FRAMES } from '../web/frames.ts';
-import { FRAME_BODY, FRAME_INSET } from './frame-inset.ts';
+import { FRAME_INSET, frameScale } from './frame-inset.ts';
+export { frameScale };
 
-// Tous les cadres à la dimension des cadres elfes : le corps d'un cadre (côtés, hors coins saillants) est parfois en
-// retrait du bord de son image (tresses des Nains, drapés des Squelettes…) ; on l'affiche agrandi d'autant, pour que
-// son corps tombe là où tombe celui du cadre elfe équivalent. Les coins débordent un peu de la carte.
-export const frameScale = (key: string): [number, number] => {
-    const [bx, by] = FRAME_BODY[key] ?? [0, 0],
-        [ex, ey] = FRAME_BODY[key.replace(/^cadre_[a-z]+_/, 'cadre_el_')] ?? [0, 0];
-    return [(1 - 2 * ex) / (1 - 2 * bx), (1 - 2 * ey) / (1 - 2 * by)];
-};
 // bandeau de nom des cadres de plateau (% du cadre ; parchemin clair mesuré au centre) : il n'est pas à la même
 // hauteur selon la faction (plus bas chez les Squelettes)
 export const PLATE_NAME: Record<string, [number, number]> = {
@@ -598,6 +592,8 @@ function groupCycle(lines: TextLine[]): TextLine[] {
 function lineIcon(l: TextLine): Pip | null {
     const dn = l.when === 'day' ? 'i_jour' : 'i_nuit';
     switch (l.kind) {
+        case 'note':
+            return null; // texte écrit à la main dans l'espace admin
         case 'stat':
             return null; // bonus de stat : l'icône ATQ / PV est déjà dans le texte
         case 'cycle':
@@ -821,17 +817,10 @@ export class CardView extends Phaser.GameObjects.Container {
             const tex = scene.textures.get(c.id);
             const src = tex.getSourceImage() as { width: number; height: number };
             if (!tex.has(fname)) {
-                const sc = Math.max(ww / src.width, wh / src.height);
-                const cw = Math.min(src.width, ww / sc),
-                    ch = Math.min(src.height, wh / sc);
-                tex.add(
-                    fname,
-                    0,
-                    Math.round((src.width - cw) / 2),
-                    Math.round((src.height - ch) * (full ? 0 : dy ? 0.15 : 0.3)),
-                    Math.round(cw),
-                    Math.round(ch),
-                );
+                // cadrage choisi dans l'admin, sinon : centré en largeur, ancré haut selon le cadre
+                const crop = artCrop(c.id) ?? { x: 0.5, y: full ? 0 : dy ? 0.15 : 0.3, zoom: 1 };
+                const r = cropRect(src.width, src.height, ww / wh, crop);
+                tex.add(fname, 0, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height));
             }
             art.setTexture(c.id, fname).setDisplaySize(ww, wh);
             if (sky) {
