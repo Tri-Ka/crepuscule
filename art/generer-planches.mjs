@@ -19,6 +19,9 @@ import { fileURLToPath } from 'node:url';
 /** Durée maximale d'une génération (une planche prend d'ordinaire 3 à 8 minutes). */
 const TIMEOUT_S = 900;
 
+/** Nombre d'essais quand Codex ne respecte pas la grille demandée (ex. 4 rangées au lieu de 3). */
+const ESSAIS_GRILLE = 2;
+
 const args = process.argv.slice(2);
 const iPar = args.indexOf('--parallele');
 const parallel = iPar >= 0 ? Number(args[iPar + 1]) || 3 : 3;
@@ -53,16 +56,58 @@ function run(command, log) {
     });
 }
 
-/** Génère une planche avec Codex (prompt envoyé sur l'entrée standard), puis la découpe. */
+/**
+ * Compte les bandes noires internes d'une planche, pour vérifier qu'elle a bien la grille du manifeste.
+ * @returns {Promise<{ cols: number, rows: number }>} colonnes et rangées détectées
+ */
+async function detectGrid(file) {
+    const sharp = (await import('sharp')).default;
+    const size = 400;
+    const { data } = await sharp(file).greyscale().resize(size, size, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+
+    /** Nombre de bandes presque entièrement noires, sur les lignes (rows) ou les colonnes. */
+    const countBands = (alongRows) => {
+        let bands = 0;
+        let inBand = false;
+        for (let i = 8; i < size - 8; i++) {
+            let dark = 0;
+            for (let j = 0; j < size; j++) {
+                const value = alongRows ? data[i * size + j] : data[j * size + i];
+                if (value < 30) dark++;
+            }
+            const isBand = dark / size > 0.85;
+            if (isBand && !inBand) bands++;
+            inBand = isBand;
+        }
+        return bands;
+    };
+
+    return { rows: countBands(true) + 1, cols: countBands(false) + 1 };
+}
+
+/** Génère une planche avec Codex (prompt envoyé sur l'entrée standard), vérifie sa grille, puis la découpe. */
 async function makeSheet(tag) {
     fs.mkdirSync('art/planches/logs', { recursive: true });
     const log = fs.createWriteStream(`art/planches/logs/${tag}.log`);
-    if (redo) fs.rmSync(`art/planches/${tag}.png`, { force: true });
+    const image = `art/planches/${tag}.png`;
+    const expected = JSON.parse(fs.readFileSync(`art/planches/${tag}.json`, 'utf8'));
     const codex =
         `source ~/.nvm/nvm.sh >/dev/null 2>&1; timeout ${TIMEOUT_S} codex exec --skip-git-repo-check ` +
         `-s workspace-write -C "${process.cwd()}" - < "art/prompts/${tag}.txt"`;
-    await run(codex, log);
-    if (!fs.existsSync(`art/planches/${tag}.png`)) {
+
+    for (let essai = 1; essai <= ESSAIS_GRILLE; essai++) {
+        if (redo || essai > 1) fs.rmSync(image, { force: true });
+        await run(codex, log);
+        if (!fs.existsSync(image)) break;
+        const grid = await detectGrid(image);
+        if (grid.cols === expected.cols && grid.rows === expected.rows) break;
+        log.write(`\nGrille ${grid.cols}×${grid.rows} au lieu de ${expected.cols}×${expected.rows} (essai ${essai})\n`);
+        if (essai === ESSAIS_GRILLE) {
+            log.end();
+            return `GRILLE KO ${tag} (${grid.cols}×${grid.rows}, non découpée)`;
+        }
+    }
+    if (!fs.existsSync(image)) {
         log.end();
         return `ÉCHEC ${tag} (aucune image, voir art/planches/logs/${tag}.log)`;
     }
