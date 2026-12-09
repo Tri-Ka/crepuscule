@@ -83,7 +83,7 @@ export const DEMONS4 = [
         grow: [{ stat: 'atk', amount: 1, when: 'night' }],
     }),
     c('bouc', 'Bouc émissaire', 2, 0, 2, { tags: ['bete'], kw: ['rempart'], onDeath: [{ t: 'draw', n: 1 }] }),
-    c('soufflet', 'Diablotin à soufflet', 2, 1, 2, { tags: ['diablotin'], onPlay: [{ t: 'hitAllEnemies', n: 1 }] }),
+    c('soufflet', 'Diablotin à soufflet', 2, 0, 1, { tags: ['diablotin'], onPlay: [{ t: 'hitAllEnemies', n: 1 }] }),
     c('chauffard', 'Diablotin chauffard', 2, 2, 1, {
         tags: ['diablotin'],
         kw: ['raid'],
