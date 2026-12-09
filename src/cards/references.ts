@@ -5,6 +5,7 @@ import { NAMES_EN } from './names-en.ts';
 import { REF_PIRATES } from './references-pirates.ts';
 import { REF_SAURIENS } from './references-sauriens.ts';
 import { REF_DRAGONS } from './references-dragons.ts';
+import { REF_HUMAINS } from './references-humains.ts';
 
 /** Une carte rhabillée pour porter une référence. */
 export interface Reference {
@@ -21,6 +22,7 @@ export const REFERENCES: Record<string, Reference> = {
     ...REF_PIRATES,
     ...REF_SAURIENS,
     ...REF_DRAGONS,
+    ...REF_HUMAINS,
 };
 
 /**
