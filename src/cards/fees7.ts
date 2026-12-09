@@ -296,7 +296,7 @@ export const ART_FEES7: [string, string][] = [
     ['fe_s_coupe_nectar', 'Coupe de nectar : fée qui boit une coupe de nectar doré dans une fleur, ses ailes brillent de nouveau.'],
     ['fe_s_poudre_eternuement', 'Poudre à éternuer : lutin farceur qui souffle une poudre rose au nez d’un ennemi, l’ennemi éternue si fort qu’il s’envole.'],
     ['fe_s_bouclier_petales', 'Bouclier de pétales : des pétales de rose se collent en bouclier autour d’un lutin, une flèche rebondit dessus.'],
-    ['fe_ortie_vivante', 'Ortie vivante : ortie avec des yeux et une bouche boudeuse, qui pique les jambes d’un ennemi en tombant.'],
+    ['fe_ortie_vivante', 'Ortie vivante : tige d’ortie dressée aux feuilles simples en forme de cœur allongé, opposées deux à deux, bord dentelé et couvertes de petits poils blancs (surtout pas de feuilles palmées en éventail), avec des yeux et une bouche boudeuse, qui pique les jambes d’un ennemi en tombant.'],
     ['fe_lutin_cabanes', 'Lutin des cabanes perchées : petit lutin poilu à capuche dans un village de cabanes perchées, qui coupe une corde, des troncs balancent vers les ennemis.'],
     ['fe_rose_fane', 'Rose qui fane : grande rose qui perd ses pétales, chaque pétale qui tombe fait pousser une fleur aux pieds de ses alliés.'],
     ['fe_enfant_foret', 'Enfant de la forêt : tout petit être de la forêt à la peau d’écorce et aux yeux verts, une dague de pierre noire et brillante à la main, sous un arbre blanc.'],
