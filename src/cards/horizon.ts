@@ -12,6 +12,7 @@ import { SQUELETTES7, RARITY_SQUELETTES7, ART_SQUELETTES7 } from './squelettes7.
 import { ELFES7, RARITY_ELFES7, ART_ELFES7 } from './elfes7.ts';
 import { NAINS7, RARITY_NAINS7, ART_NAINS7 } from './nains7.ts';
 import { DEMONS7, RARITY_DEMONS7, ART_DEMONS7 } from './demons7.ts';
+import { FEES7, RARITY_FEES7, ART_FEES7 } from './fees7.ts';
 
 /** Cartes de l'extension, par peuple (un peuple pas encore complété n'a pas d'entrée). */
 export const HORIZON: Partial<Record<Faction, Card[]>> = {
@@ -21,6 +22,7 @@ export const HORIZON: Partial<Record<Faction, Card[]>> = {
     elfes: ELFES7,
     nains: NAINS7,
     demons: DEMONS7,
+    fees: FEES7,
     pirates: PIRATES4,
     sauriens: SAURIENS4,
     dragons: DRAGONS4,
@@ -37,6 +39,7 @@ export const RARITY_HORIZON: Record<string, 'rare' | 'legendaire'> = {
     ...RARITY_ELFES7,
     ...RARITY_NAINS7,
     ...RARITY_DEMONS7,
+    ...RARITY_FEES7,
     ...RARITY_PIRATES4,
     ...RARITY_SAURIENS4,
     ...RARITY_DRAGONS4,
@@ -50,6 +53,7 @@ export const ART_HORIZON: Partial<Record<Faction, [string, string][]>> = {
     elfes: ART_ELFES7,
     nains: ART_NAINS7,
     demons: ART_DEMONS7,
+    fees: ART_FEES7,
     pirates: ART_PIRATES4,
     sauriens: ART_SAURIENS4,
     dragons: ART_DRAGONS4,
