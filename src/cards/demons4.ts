@@ -73,7 +73,7 @@ export const DEMONS4 = [
   c('jongleur', 'Diablotin jongleur', 2, 2, 1, { tags: ['diablotin'], onPlay: [{ t: 'hitEnemy', n: 1 }], onDeath: [{ t: 'hitEnemy', n: 1 }] }),
   c('insomniaque', 'Démoniste insomniaque', 2, 1, 2, { tags: ['demoniste'], grow: [{ stat: 'atk', amount: 1, when: 'night' }] }),
   c('bouc', 'Bouc émissaire', 2, 0, 2, { tags: ['bete'], kw: ['rempart'], onDeath: [{ t: 'draw', n: 1 }] }),
-  c('soufflet', 'Diablotin à soufflet', 2, 1, 2, { tags: ['diablotin'], onPlay: [{ t: 'hitAllEnemies', n: 1 }] }),
+  c('soufflet', 'Diablotin à soufflet', 2, 0, 1, { tags: ['diablotin'], onPlay: [{ t: 'hitAllEnemies', n: 1 }] }),
   c('chauffard', 'Diablotin chauffard', 2, 2, 1, { tags: ['diablotin'], kw: ['raid'], onDeath: [{ t: 'hitEnemy', n: 1 }] }),
   s('fourche', 'Coup de fourche', 2, 'enemy', [{ t: 'hitTarget', n: 2 }, { t: 'weakenTarget', atk: 1 }]),
   s('chatouilles', 'Chatouilles infernales', 2, 'enemy', [{ t: 'sleepTarget' }, { t: 'hurtHeart', n: 1 }]),
