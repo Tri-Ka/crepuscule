@@ -74,6 +74,18 @@ function roundedMarkTex(scene: PlayScene, key: string): string {
     return out;
 }
 
+/** Son joué quand la marque apparaît : poison, sommeil, malédiction (malus), autre piège, épée (Armure / ATQ), PV ou bénédiction (Raid). */
+function markSound(m: SlotMark): string {
+    if (!isTrap(m)) {
+        if (m.armor || (m.atk ?? 0) > 0) return 'marque_epee'; // Armure, ATQ : épée tirée du fourreau
+        return (m.hp ?? 0) > 0 ? 'marque_pv' : 'marque_benediction'; // PV seuls, sinon Raid
+    }
+    if (m.poison) return 'marque_poison';
+    if (m.sleep && !m.dmg) return 'marque_sommeil';
+    if (!m.dmg && !m.sleep && ((m.atk ?? 0) < 0 || (m.hp ?? 0) < 0)) return 'marque_malediction'; // malus pur
+    return 'marque_piege';
+}
+
 export const marksMethods = {
     /** Dessine les marques des deux plateaux (refaites à chaque refresh) et fait éclater celles qui viennent de servir. */
     drawMarks(this: PlayScene) {
@@ -117,7 +129,11 @@ export const marksMethods = {
         icon.setScale(size / Math.max(icon.width, icon.height));
         img.setInteractive({ useHandCursor: true }).on('pointerup', () => this.showMarkInfo(side, [m]));
         this.markViews.push(img, edge, icon);
-        if (fresh) fx(this, trap ? 'fx_ombre' : 'fx_lumiere', x, y, BOARD_CW * 1.2);
+        if (fresh) {
+            // marque toute neuve : son propre à sa nature (l'éclat lumineux est muet, sinon les deux sons se mêlent)
+            sfx(markSound(m));
+            fx(this, trap ? 'fx_ombre' : 'fx_lumiere', x, y, BOARD_CW * 1.2, 0, false);
+        }
     },
 
     /** Toucher un emplacement marqué : la consigne dit ce qui attend la prochaine créature posée là. */

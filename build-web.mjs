@@ -234,6 +234,11 @@ if (!existsSync(SRC)) {
     for (const f of ['mail-banniere.jpg', 'mail-emblemes.png']) copyFileSync(`${SRC}/${f}`, `${DST}/${f}`); // images des e-mails (server/mail.mjs)
     // outil local : avis sur les sons (http://localhost:8761/avis-sons) ; jamais mis en ligne (exclu dans deploy.sh)
     if (existsSync('outils/avis-sons.html')) copyFileSync('outils/avis-sons.html', 'dist/avis-sons.html');
+    // sons proposés à l'essai (outils/essais-sons/), écoutés dans la même page ; jamais mis en ligne non plus
+    if (existsSync('outils/essais-sons')) {
+        mkdirSync('dist/essais-sons', { recursive: true });
+        for (const f of readdirSync('outils/essais-sons')) copyFileSync(`outils/essais-sons/${f}`, `dist/essais-sons/${f}`);
+    }
     console.log(`dist/art : ${n} images, ${(total / 1024).toFixed(0)} Ko`);
     // illustrations des cartes pour téléphone (dist/art/m/) : 512 px de large au lieu de 560 à 900 — jusqu’à 3 fois moins de
     // mémoire graphique (le jeu en charge des centaines). Gardées en cache dans art/web-m/ (refaites si la source change).

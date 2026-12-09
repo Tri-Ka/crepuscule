@@ -87,6 +87,13 @@ const GROUPS = [
     ['arcane_lancer', 'Sort arcanique : lancer'], ['arcane_1', 'Sort arcanique : impact (1)'], ['arcane_2', 'Sort arcanique : impact (2)'],
     ['sacre_lancer', 'Sort sacré : lancer'], ['sacre_1', 'Sort sacré : impact (1)'], ['sacre_2', 'Sort sacré : impact (2)'],
     ['ombre_lancer', 'Sort d\'ombre : lancer'], ['ombre_1', 'Sort d\'ombre : impact'], ['nature_lancer', 'Sort de nature : lancer'], ['nature_1', 'Sort de nature : impact']]],
+  ['Emplacements marqués', 'Joués quand un sort marque un emplacement vide.', [
+    ['marque_piege', 'Piège posé sur un emplacement'], ['marque_poison_1', 'Piège de poison posé (1)'], ['marque_poison_2', 'Piège de poison posé (2)'], ['marque_malediction', 'Malédiction posée (malus ATQ / PV)'], ['marque_sommeil', 'Piège de sommeil posé'], ['marque_epee_1', 'Bénédiction d\'Armure / ATQ : épée tirée (1)'], ['marque_epee_2', 'Bénédiction d\'Armure / ATQ : épée tirée (2)'], ['marque_epee_3', 'Bénédiction d\'Armure / ATQ : épée tirée (3)'], ['marque_pv', 'Bénédiction de PV'], ['marque_benediction', 'Bénédiction de Raid']]],
+  ['Propositions à l\'essai : emplacements marqués', 'Sons libres (CC0) pas encore dans le jeu. Un 👍 = je le branche à la place (dis-moi pour quelle marque dans le commentaire).', [
+    ['essai:clank1', 'Piège : clank métallique (Mechanical Sounds, OpenGameArt)'], ['essai:lightclunk1', 'Piège : petit clunk (1)'], ['essai:lightclunk2', 'Piège : petit clunk (2)'],
+    ['essai:mechanical1', 'Piège : mécanisme (1)'], ['essai:mechanical2', 'Piège : mécanisme (2)'], ['essai:rattle1', 'Piège : cliquetis'],
+    ['essai:squeakyclick1', 'Piège : déclic grinçant (1)'], ['essai:squeakyclick2', 'Piège : déclic grinçant (2)'],
+    ['essai:health_restore', 'Bénédiction : soin à la harpe (Magic Words + Healing, OpenGameArt)']]],
   ['Événements de partie', '', [
     ['evt_brouillard', 'Brouillard'], ['evt_cieux', 'Pluie de flèches'], ['evt_brulee', 'Terre brûlée'], ['evt_aube', 'Aube'], ['evt_marche', 'Marché noir'],
     ['evt_convoi', 'Convoi'], ['evt_charge', 'Charge'], ['evt_eclipse', 'Éclipse']]],
@@ -141,7 +148,7 @@ for (const [title, note, items] of GROUPS) {
       const btn = e.currentTarget;
       if (playing === btn) { audio.pause(); btn.textContent = '▶'; btn.classList.remove('on'); playing = null; return; }
       if (audio) { audio.pause(); if (playing) { playing.textContent = '▶'; playing.classList.remove('on'); } }
-      audio = new Audio(`art/son/${name}.mp3`); playing = btn; btn.textContent = '■'; btn.classList.add('on');
+      audio = new Audio(name.startsWith('essai:') ? `essais-sons/${name.slice(6)}.mp3` : `art/son/${name}.mp3`); playing = btn; btn.textContent = '■'; btn.classList.add('on');
       audio.onended = () => { btn.textContent = '▶'; btn.classList.remove('on'); if (playing === btn) playing = null; };
       audio.play().catch(() => { btn.textContent = '✕'; });
     };

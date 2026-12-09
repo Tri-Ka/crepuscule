@@ -102,6 +102,16 @@ const NAMES = [
     'death2',
     'death3',
     'thud',
+    'marque_piege', // piège posé sur un emplacement
+    'marque_benediction', // bénédiction posée sur un emplacement
+    'marque_poison_1', // piège de poison posé (deux prises)
+    'marque_poison_2',
+    'marque_malediction', // malus (−ATQ / −PV) posé
+    'marque_epee_1', // bénédiction d'Armure ou d'ATQ : épée tirée du fourreau (trois prises)
+    'marque_epee_2',
+    'marque_epee_3',
+    'marque_pv', // bénédiction de PV seuls posée
+    'marque_sommeil', // piège de sommeil posé
     'canon',
     'poing',
     'medaille',
@@ -214,6 +224,14 @@ const VARIANTS: Record<string, string[]> = {
     n5: ['chime'],
     n6: ['chime'],
     halo: ['bless'],
+    // emplacement marqué, à la pose (enregistrements, voir art/son/CREDITS.md)
+    marque_piege: ['marque_piege'],
+    marque_benediction: ['marque_benediction'],
+    marque_poison: ['marque_poison_1', 'marque_poison_2'],
+    marque_malediction: ['marque_malediction'],
+    marque_epee: ['marque_epee_1', 'marque_epee_2', 'marque_epee_3'],
+    marque_pv: ['marque_pv'],
+    marque_sommeil: ['marque_sommeil'],
     eclat: ['magic'],
     hover: ['tic'],
     hover_carte: ['draw'],
