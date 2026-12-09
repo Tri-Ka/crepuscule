@@ -131,10 +131,10 @@ export const REF_SAURIENS: Record<string, Reference> = {
         art: 'Hydre du marais : un guerrier ennemi vient de trancher une tête de l’hydre, deux nouvelles têtes poussent déjà à la place, elles ricanent.',
     },
     sa_lezard_cuirasse: {
-        art: 'Lézard cuirassé : lézard dans une armure rivetée rouge et or, un cercle lumineux bleu sur la poitrine, les paumes levées qui brillent.',
+        art: 'Lézard cuirassé : lézard dans une armure rivetée rouge et or, une rune bleue lumineuse sur la poitrine, les paumes levées qui brillent.',
     },
     sa_varan_lutteur: {
-        art: 'Varan lutteur : varan énorme à la peau de rocher orange, en simple short bleu, qui fait craquer ses jointures en souriant avant la bagarre.',
+        art: 'Varan lutteur : varan énorme à la peau de rocher orange, en simple pagne bleu, qui fait craquer ses jointures en souriant avant la bagarre.',
     },
 
     // ----- Game of Thrones -----
