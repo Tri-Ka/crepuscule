@@ -274,7 +274,7 @@ export const ART_SAURIENS4: [string, string][] = [
     ['sa_patriarche_crocos', 'Patriarche des crocos : vieux crocodile énorme aux dents ébréchées allongé sur une berge, entouré de jeunes crocodiles qui l’écoutent.'],
     ['sa_tortue_memoire', 'Tortue-mémoire : très vieille tortue immense couverte de mousse et de jeunes arbres, aux yeux lents et sages, qui parle très lentement à deux petits lézards impatients.'],
     ['sa_cracheur_portee', 'Cracheur à longue portée : homme-lézard maigre qui crache un long jet de venin par-dessus un mur de pierre, en visant de loin.'],
-    ['sa_serpent_hypnotique', 'Grand serpent hypnotique : serpent géant dressé, yeux en spirales colorées, deux soldats ennemis le fixent, bouche ouverte, complètement hypnotisés.'],
+    ['sa_serpent_hypnotique', 'Grand serpent hypnotique : serpent géant dressé, yeux en spirales colorées, deux soldats humains à peau claire, en casque de fer et cotte de mailles, le fixent, bouche ouverte, complètement hypnotisés.'],
     ['sa_hurleur_mangroves', 'Hurleur des mangroves : homme-lézard accroupi sur une racine de palétuvier qui hurle, crête dressée, oiseaux qui s’envolent paniqués.'],
     ['sa_sonneur_conque', 'Sonneur de conque : homme-lézard qui souffle dans une grande conque au bord du lac, des silhouettes de guerriers sauriens émergent de l’eau.'],
     ['sa_tortue_tsunami', 'Tortue-tsunami : tortue colossale qui sort de la mer en soulevant une vague géante, de petits bateaux ennemis glissent sur sa carapace.'],
