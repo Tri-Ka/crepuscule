@@ -317,7 +317,7 @@ export const ART_NAINS7: [string, string][] = [
     ['na_porteur_reliques', 'Gardien des reliques du clan : nain qui porte sur son dos un coffre de reliques plus grand que lui, un vieux casque dépasse.'],
     ['na_lanceur_nains', 'Lanceur de nains : grand guerrier qui lance un nain furieux par-dessus une muraille, le nain crie « personne ne lance un nain ! ».'],
     ['na_alchimiste_vert', 'Alchimiste au feu vert : nain alchimiste aux sourcils roussis qui verse une jarre de feu vert liquide dans une galerie, flammes vertes.'],
-    ['na_sonneur_cor', 'Sonneur de cor du clan : nain aux joues rouges toutes gonflées par l’effort (rien dans la bouche que l’embouchure du cor) qui sonne un cor en corne de bélier.'],
+    ['na_sonneur_cor', 'Sonneur de cor du clan : nain vu de trois quarts qui porte à ses lèvres un long cor en corne de bélier et souffle de toutes ses forces, sourcils froncés, la barbe soulevée par le souffle ; l’embouchure du cor cache sa bouche, aucune boule ni bulle devant son visage.'],
     ['na_forgeron_etoiles', 'Le Forgeron des étoiles : nain gigantesque aux mains brûlées qui forge une hache dans le cœur d’une étoile mourante, au-dessus d’un anneau de métal.'],
     ['na_automate_astro', 'Automate à dôme : petit automate nain trapu au dôme de cuivre bleu et blanc, sur trois roulettes, qui siffle et fait tourner sa tête.'],
     ['na_tonnelier_campagne', 'Tonnelier de campagne : nain qui pose deux tonnelets au milieu du champ de bataille et s’assoit dessus, satisfait.'],
