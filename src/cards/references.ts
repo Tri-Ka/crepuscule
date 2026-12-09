@@ -11,6 +11,7 @@ import { REF_SQUELETTES } from './references-squelettes.ts';
 import { REF_ELFES } from './references-elfes.ts';
 import { REF_NAINS } from './references-nains.ts';
 import { REF_DEMONS } from './references-demons.ts';
+import { REF_FEES } from './references-fees.ts';
 
 /** Une carte rhabillée pour porter une référence. */
 export interface Reference {
@@ -33,6 +34,7 @@ export const REFERENCES: Record<string, Reference> = {
     ...REF_ELFES,
     ...REF_NAINS,
     ...REF_DEMONS,
+    ...REF_FEES,
 };
 
 /**
