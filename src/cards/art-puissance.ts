@@ -42,7 +42,7 @@ export const ART_PUISSANCE: Record<string, string> = {
     el_ancien_chene_creux:
         'Ancien du chêne creux : immense chêne vivant au tronc creux qui s’arrache du sol et marche, racines en griffes, yeux ambrés qui brûlent au fond de l’écorce ; des archers elfes postés dans ses branches ; il lève un bras-branche massif pour barrer la route.',
     el_reine_elfe:
-        'Ilyra, reine des elfes : plan en pied, légère contre-plongée ; reine elfe adulte ASSISE sur un haut trône de racines vivantes, sceptre de bois posé en travers des genoux, menton appuyé sur le poing, regard froid et calculateur ; devant le trône, ses archers elfes décochent une volée de flèches lumineuses vers l’ennemi.',
+        'Ilyra, reine des elfes : reine elfe trapue à grosse tête, dans le même style cartoon que les autres cartes, ASSISE sur un trône de racines vivantes, sceptre posé en travers des genoux, menton sur le poing, regard froid et sourcils froncés ; devant le trône, deux petits archers elfes décochent des flèches lumineuses vers l’ennemi.',
     el_dragon_vert:
         'Dragon des fées : grand dragon vert élancé et adulte, ailes irisées de papillon, qui fond en piqué au-dessus de la forêt, gueule ouverte et griffes en avant ; des cavaliers elfes en armure galopent derrière lui.',
     el_arbre_monde:
@@ -54,7 +54,7 @@ export const ART_PUISSANCE: Record<string, string> = {
     el_berger_arbres:
         'Le Berger des arbres : ent immense et sévère à la barbe de mousse, qui marche à la guerre à la tête d’une forêt en mouvement, deux jeunes sylvains à ses côtés ; il écrase une palissade ennemie sous son pied ; regard grave.',
     el_dame_lumiere:
-        'La Dame de lumière : vue DE PROFIL ; dame elfe adulte en armure blanche montée sur un grand cerf blanc lancé au galop, la fiole de lumière accrochée au cou du cerf diffuse un halo aveuglant qui fait fondre une armée d’ombres devant eux ; ses deux mains tiennent une longue lance couchée ; regard implacable.',
+        'La Dame de lumière : elfe trapue à grosse tête en armure blanche, dans le même style cartoon que les autres cartes, à cheval sur un grand cerf blanc au galop vu de côté, lance couchée ; une fiole de lumière pendue au cou du cerf fait fondre des ombres grimaçantes devant eux ; regard implacable.',
     el_arbre_ancien:
         'L’Arbre-Ancien : arbre-druide gigantesque au visage sévère et à la barbe de mousse, qui étend ses branches comme un rempart au-dessus de guerriers elfes blessés et les baigne de lumière ; des racines jaillissent du sol vers l’ennemi.',
     el_trait_astre:
@@ -86,7 +86,7 @@ export const ART_PUISSANCE: Record<string, string> = {
     fe_marchand_sable:
         'Le Marchand de sable : grande silhouette encapuchonnée dont on ne voit que deux yeux d’or, qui marche entre les tentes d’un camp ennemi et souffle un sable doré ; les sentinelles en armure s’effondrent endormies ; inquiétant.',
     fe_dame_saisons:
-        'Dame des saisons : PLAN TRÈS LARGE vu de loin ; une fée adulte, petite dans l’image, flotte au cœur d’une gigantesque tornade qui mêle fleurs, rayons de soleil, feuilles mortes et flocons, bras croisés, cheveux fouettés par le vent ; la tornade arrache les tentes et les bannières d’un camp ennemi en contrebas.',
+        'Dame des saisons : fée rondouillarde à grosse tête, dans le même style cartoon que les autres cartes, en pied au centre d’une tornade de fleurs, feuilles mortes et flocons qui la soulève, bras croisés, yeux ouverts et air sévère ; la tornade emporte les tentes et bannières d’un petit camp ennemi en bas de l’image.',
     fe_dragon_lucioles:
         'Dragon des lucioles : grand dragon féerique au corps translucide rempli de lucioles, ailes de libellule, qui déploie ses ailes au-dessus d’une forêt de nuit en libérant un essaim de lucioles ; gueule ouverte, yeux dorés ; aucune fée humanoïde.',
     fe_selena:
@@ -100,7 +100,7 @@ export const ART_PUISSANCE: Record<string, string> = {
 
     // ----- Sauriens -----
     sa_tzalmeq_glyphes:
-        'Tzalmeq, Gardien des glyphes : VU DE DOS, de trois quarts, au sommet d’un temple-pyramide ; vieux chaman saurien massif à coiffe de plumes, assis en tailleur, les mains posées sur les genoux ; autour de lui des glyphes dorés gravitent comme un bouclier et brisent net les flèches ennemies qui pleuvent sur lui ; il tourne la tête par-dessus l’épaule, œil brillant et sûr de lui.',
+        'Tzalmeq, Gardien des glyphes : vieux chaman saurien trapu à grosse tête et coiffe de plumes, dans le même style cartoon que les autres cartes, assis en tailleur au sommet d’un temple, yeux ouverts brillants ; des glyphes dorés tournent autour de lui comme un bouclier et brisent net les flèches ennemies qui pleuvent.',
     sa_mamie_croco:
         'Mamie croco : vieille crocodile énorme et redoutable, châle de dentelle sur les épaules, qui surgit du marais gueule grande ouverte et YEUX FURIEUX, prête à broyer un chevalier ennemi qui recule ; un crocodileau à l’abri derrière sa queue.',
     sa_hydre_venimeuse:
