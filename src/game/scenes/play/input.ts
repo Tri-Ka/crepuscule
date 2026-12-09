@@ -85,7 +85,7 @@ export const inputMethods = {
                 this.discardHover(this.overDiscard(x, y));
                 return;
             }
-            if (CARD_BY_ID[cid(key())].kind === 'creature') this.previewPush(this.spotAt(x, y));
+            if (CARD_BY_ID[cid(key())].kind === 'creature') this.previewPush(this.spotAt(x, y, cid(key())));
         });
         v.on('dragend', (p: Phaser.Input.Pointer) => {
             if (!v.meta.dragging) return;
@@ -111,7 +111,7 @@ export const inputMethods = {
             const c = CARD_BY_ID[cid(key())];
             const spot =
                 c.kind === 'creature'
-                    ? (this.spotAt(p.worldX, p.worldY) ?? this.nearestFree(p.worldX, p.worldY))
+                    ? (this.spotAt(p.worldX, p.worldY, c.id) ?? this.nearestFree(p.worldX, p.worldY))
                     : null;
             this.previewPush(null);
             const markSpot = slotSpell(c) ? this.markSpotAt(c, p.worldX, p.worldY) : null;

@@ -201,4 +201,44 @@ check('refus : carte absente', !isLegalAction(game, absent), 'refusé');
 check('refus : case hors du plateau', !isLegalAction(game, offBoard), 'refusé');
 check('refus : coup inconnu', !isLegalAction(game, unknown) && !isLegalAction(game, null), 'refusé');
 
+// Poussée : elle ne doit jamais tuer la créature poussée, ni la jeter sur une marque (terrain vierge uniquement).
+// Phalange blessée (+1 PV en 1re ligne) : la pousser en 2e ligne la tuerait.
+function phalangeGame() {
+    const { game: g } = startGame(11);
+    const me = g.players[g.active];
+    me.board = [
+        {
+            uid: 900,
+            cardId: 'h_phalange',
+            damage: 4,
+            buffAtk: 0,
+            buffHp: 0,
+            armor: false,
+            summonedTurn: -1,
+            attacked: false,
+            row: 0,
+            slot: 0,
+            movedTurn: -1,
+        },
+    ];
+    delete me.marks;
+    me.hand = ['h_champion'];
+    me.recalled = [];
+    me.mana = me.maxMana = 10;
+    return g;
+}
+const onPhalange = (push) => ({ type: 'play', handIdx: 0, row: 0, slot: 0, push });
+check('refus : poussée qui tue (Phalange en 2e ligne)', !isLegalAction(phalangeGame(), onPhalange('v')), 'refusé');
+check('poussée de côté sans danger acceptée', isLegalAction(phalangeGame(), onPhalange(1)), 'acceptée');
+{
+    const g = phalangeGame();
+    g.players[g.active].marks = [{ row: 0, slot: 1, dmg: 1, by: 1 - g.active, src: 'h_phalange' }];
+    check('refus : poussée sur un emplacement marqué', !isLegalAction(g, onPhalange(1)), 'refusé');
+}
+{
+    const g = phalangeGame();
+    g.players[g.active].board[0].damage = 0;
+    check("poussée sur l'autre ligne sans danger acceptée", isLegalAction(g, onPhalange('v')), 'acceptée');
+}
+
 process.exit(failures ? 1 : 0);

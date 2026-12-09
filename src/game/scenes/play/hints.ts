@@ -19,7 +19,7 @@ import {
     isReady,
     heroOf,
     pushTarget,
-    slotFree,
+    pushVOk,
 } from '../../../engine.ts';
 import { L } from '../../../i18n.ts';
 import { sfx } from '../../audio.ts';
@@ -281,9 +281,10 @@ export const hintsMethods = {
         // pose au toucher sur une créature : elle glisse vers le côté opposé à celui touché (si la place est libre)
         if (placing)
             for (const occ of g.players[this.me].board) {
+                const id = this.selHand ? cid(this.selHand) : undefined;
                 if (
-                    pushTarget(g.players[this.me], occ.row, occ.slot, 1) === null &&
-                    !slotFree(g.players[this.me], 1 - occ.row, occ.slot)
+                    pushTarget(g, this.me, occ.row, occ.slot, 1, id) === null &&
+                    !pushVOk(g, this.me, occ.row, occ.slot, id)
                 )
                     continue;
                 const r = this.add
@@ -292,7 +293,7 @@ export const hintsMethods = {
                     .setDepth(D.board + 5)
                     .setInteractive({ useHandCursor: true });
                 r.on('pointerup', (p: Phaser.Input.Pointer) => {
-                    const spot = this.spotAt(p.worldX, p.worldY);
+                    const spot = this.selHand ? this.spotAt(p.worldX, p.worldY, cid(this.selHand)) : null;
                     if (spot && this.selHand)
                         this.playCard(this.selHand, { row: spot.row, slot: spot.slot, push: spot.push });
                 });
@@ -301,8 +302,13 @@ export const hintsMethods = {
     },
 
     /** Emplacement visé par un point (glisser-déposer ou toucher) : libre, ou occupé si la créature en place peut glisser
-     *  sur un emplacement voisin libre. Viser la moitié droite d'une créature la pousse à gauche, et inversement. */
-    spotAt(this: PlayScene, x: number, y: number): { row: 0 | 1; slot: number; push?: -1 | 1 | 'v' } | null {
+     *  sur un emplacement voisin vierge sans en mourir (voir pushSafe). Viser la moitié droite d'une créature la pousse à gauche, et inversement. */
+    spotAt(
+        this: PlayScene,
+        x: number,
+        y: number,
+        cardId?: string,
+    ): { row: 0 | 1; slot: number; push?: -1 | 1 | 'v' } | null {
         const me = this.g.players[this.me];
         let best: { row: 0 | 1; slot: number } | null = null,
             bd = Infinity;
@@ -322,8 +328,8 @@ export const hintsMethods = {
             dy = (y - rowY(true, best.row)) / ((BOARD_CW * 2) / 3);
         const otherY = rowY(true, 1 - best.row),
             away = Math.sign(rowY(true, best.row) - otherY); // côté opposé à l'autre ligne
-        const vOk = slotFree(me, 1 - best.row, best.slot);
-        const to = pushTarget(me, best.row, best.slot, x > slotX(best.slot) ? -1 : 1);
+        const vOk = pushVOk(this.g, this.me, best.row, best.slot, cardId);
+        const to = pushTarget(this.g, this.me, best.row, best.slot, x > slotX(best.slot) ? -1 : 1, cardId);
         const wantV = Math.abs(dy) > Math.abs(dx) && Math.sign(dy) === away;
         if (vOk && (wantV || to === null)) return { ...best, push: 'v' };
         return to === null ? null : { ...best, push: to < best.slot ? -1 : 1 };
