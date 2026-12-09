@@ -105,7 +105,7 @@ export const REF_DEMONS: Record<string, Reference> = {
         art: 'Garde infernal : gardes démons en longue robe rouge et heaume lisse rouge, pique à la main, alignés en silence de chaque côté d’un trône noir.',
     },
     de_gueule: {
-        art: 'Gueule de l’enfer : immense bouche dentue au fond d’un trou dans le sable du désert, un tentacule en sort, des démons y jettent un prisonnier depuis une barge.',
+        art: 'Gueule de l’enfer : immense bouche dentue au fond d’un trou dans le sable du désert, un tentacule en sort, au bord du trou, sur le sable, des démons poussent un prisonnier ligoté du bout de leurs piques (aucun ballon, aucune nacelle ni engin volant).',
     },
     de_brute: {
         art: 'Brute infernale : garde démon à tête de cochon, bedonnant, hache de guerre à la main, qui monte la garde en grognant devant une porte.',
