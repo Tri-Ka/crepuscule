@@ -44,7 +44,15 @@ export function similarArt(id, exclude) {
  */
 export const UNIVERS = `Univers (impératif) : « Crépuscule » est un monde d'heroic fantasy médiévale, entre le Moyen Âge et les contes. Technologie : épées, haches, arcs, arbalètes, catapultes, magie, runes et potions ; les Nains seuls ont des machines de cuivre, de bois et de vapeur, et les Pirates des pistolets et canons à poudre d'époque. Tenues : armures, cottes de mailles, tuniques, capes à capuche, chaperons, robes, tricornes pour les pirates ; tout voyageur, marchand, paysan ou passant porte une cape ou un chaperon, une tunique et une besace de toile ou de cuir. Interdit : tout objet ou vêtement moderne (chapeau mou ou de randonneur, sac à dos, lunettes de soleil, casquette, costume-cravate, tee-shirt, montre, électricité, ampoule, moteur, laser, écran, robot, voiture, arme à feu moderne). Une référence à une œuvre moderne se transpose toujours en équivalent médiéval-fantastique.`;
 
-export const STYLE = `Style commun à toutes les cases (original, à ne pas copier d'un jeu existant) : cartoon comique et attachant de jeu mobile casual. Personnages trapus aux proportions exagérées (grosse tête, petit corps), formes rondes et simples, contours sombres épais et propres, aplats de couleurs vives avec un ombrage doux, expressions très marquées et un peu ridicules, petit gag visuel par case. Rendu net, lisible en très petit format. Fond simple uni ou dégradé léger aux couleurs du crépuscule (violet et ambre), sujet centré en buste ou en pied. Humains : petits soldats médiévaux bonhommes, couleurs bleu nuit, acier et or. Orcs : peau gris-vert, petites défenses, plus balourds que méchants, cuir brun et os. Squelettes : os blanc cassé, robes et lueurs violettes, rouille, plutôt rigolos que terrifiants. Elfes : élancés, longues oreilles, tons vert forêt, argent et or, ambiance de sous-bois et de lune. Nains : très trapus, barbes énormes souvent tressées, casques ronds et armures rivetées, tons acier, cuivre, or et rouge brique, ambiance de forge et de mine. Fées : petites fées et lutins rondouillards aux ailes translucides, tons rose, lilas, turquoise et or pâle, poussière scintillante, champignons et fleurs géantes, clairière au clair de lune, espiègles. Sauriens : hommes-lézards trapus à grosse tête, écailles vert vif, turquoise et jaune, crêtes colorées, parures de plumes et d'os, marais ensoleillé avec nénuphars et roseaux, langues qui dépassent et yeux globuleux. Pirates : pirates bonhommes à grosse tête, tricornes, bandeaux, jambes de bois, barbes tressées, rayures bleu et blanc, rouge vif, bois et or des trésors, ponts de navire et voiles. Dragons : dragons cartoon trapus et ronds à grosse tête, écailles rouge rubis, or, bronze ou vert émeraude, petites ailes, fumée aux naseaux ; kobolds minuscules à museau de lézard et casque trop grand ; montagnes volcaniques et grottes à trésors. Pour une carte de sort, illustrer l'effet en action avec un petit personnage de la faction.`;
+/**
+ * Format des illustrations de cartes : 3:2 (300 × 200), plus large que haut, comme la fenêtre des cartes en main, en collection et
+ * en boutique (le jeu n'y coupe presque rien). Sur le plateau, la fenêtre est plus haute que large : le jeu montre alors
+ * le milieu de l'image, zoomé (recadrage « cover », src/cards/overrides.ts → cropRect). D'où la consigne : l'essentiel
+ * au centre, les côtés pour le décor. Formulé simplement, sans vocabulaire de cinéma (qui fait dériver vers l'anime).
+ */
+export const CADRAGE_CARTE = `Placement (impératif) : chaque case est une scène complète au format 3:2 (comme 300 × 200), plus large que haute, qui remplit toute la case. Rien d'important n'est coupé par le bord de la case (têtes, coiffes, cornes, armes, mains, objets clés). Le personnage principal et l'action sont au CENTRE de la case : sur le plateau de jeu, seule la moitié du milieu en largeur reste visible ; les côtés gauche et droit portent le décor et les éléments secondaires.`;
+
+export const STYLE = `Style commun à toutes les cases (original, à ne pas copier d'un jeu existant) : cartoon comique et attachant de jeu mobile casual. Personnages trapus aux proportions exagérées (grosse tête, petit corps), formes rondes et simples, contours sombres épais et propres, aplats de couleurs vives avec un ombrage doux, expressions très marquées et un peu ridicules, petit gag visuel par case. Rendu net, lisible en très petit format. Fond simple uni ou dégradé léger aux couleurs du crépuscule (violet et ambre), sujet centré. ${CADRAGE_CARTE} Humains : petits soldats médiévaux bonhommes, couleurs bleu nuit, acier et or. Orcs : peau gris-vert, petites défenses, plus balourds que méchants, cuir brun et os. Squelettes : os blanc cassé, robes et lueurs violettes, rouille, plutôt rigolos que terrifiants. Elfes : élancés, longues oreilles, tons vert forêt, argent et or, ambiance de sous-bois et de lune. Nains : très trapus, barbes énormes souvent tressées, casques ronds et armures rivetées, tons acier, cuivre, or et rouge brique, ambiance de forge et de mine. Fées : petites fées et lutins rondouillards aux ailes translucides, tons rose, lilas, turquoise et or pâle, poussière scintillante, champignons et fleurs géantes, clairière au clair de lune, espiègles. Sauriens : hommes-lézards trapus à grosse tête, écailles vert vif, turquoise et jaune, crêtes colorées, parures de plumes et d'os, marais ensoleillé avec nénuphars et roseaux, langues qui dépassent et yeux globuleux. Pirates : pirates bonhommes à grosse tête, tricornes, bandeaux, jambes de bois, barbes tressées, rayures bleu et blanc, rouge vif, bois et or des trésors, ponts de navire et voiles. Dragons : dragons cartoon trapus et ronds à grosse tête, écailles rouge rubis, or, bronze ou vert émeraude, petites ailes, fumée aux naseaux ; kobolds minuscules à museau de lézard et casque trop grand ; montagnes volcaniques et grottes à trésors. Pour une carte de sort, illustrer l'effet en action avec un petit personnage de la faction.`;
 
 /** Deux illustrations existantes par faction, que le générateur ouvre pour imiter le rendu (copie de cartes-pioche2.mjs). */
 export const REF = {
@@ -84,13 +92,14 @@ export function cardsPrompt(tag, cols, rows, cards) {
         ? `\nCartes existantes proches (ouvre-les aussi : même peuple et même type de personnage, la case n° indiquée doit leur ressembler par le trait, les couleurs et les proportions) : ${near.map(([n, f]) => `case ${n} → ${f}`).join(', ')}.`
         : '';
     const list = cards.map(([, desc], i) => `${i + 1}. ${desc}`).join('\n');
-    const shape =
-        cols === rows
-            ? 'PNG carré, la plus grande résolution carrée disponible'
-            : 'PNG paysage, la plus grande résolution disponible';
+    const shape = 'PNG paysage 1536 × 1024 (format 3:2)';
+    const empty =
+        cards.length < cols * rows
+            ? ` Les ${cols * rows - cards.length} dernières cases (après la n° ${cards.length}) ne contiennent qu'un simple fond en dégradé violet et ambre, sans personnage.`
+            : '';
     return `Génère UNE SEULE image avec ton outil de génération d'images : une planche d'illustrations pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/${tag}.png (${shape}). Ne crée ni ne modifie aucun autre fichier.
 
-Mise en page (impératif) : grille stricte de ${cols} colonnes × ${rows} rangées, ${cols * rows} cases carrées de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque illustration reste entièrement dans sa case, rien ne déborde sur les bandes. Aucun texte, aucun numéro, aucun cadre de carte, aucun logo.
+Mise en page (impératif) : sur l'image paysage, grille stricte de ${cols} colonnes × ${rows} rangées, soit ${cols * rows} cases PAYSAGE au format 3:2 (plus larges que hautes, comme 300 × 200), toutes de même taille, séparées par des bandes NOIR PUR (#000000) bien droites et d'épaisseur uniforme, avec la même bande noire sur le pourtour. Chaque illustration remplit sa case de bord à bord sans déborder sur les bandes.${empty} Aucun texte, aucun numéro, aucun cadre de carte, aucun logo.
 
 ${UNIVERS}
 
@@ -103,8 +112,12 @@ ${list}
 `;
 }
 
+/** Grille d'une planche : 3 colonnes × 3 rangées sur une image paysage 1536 × 1024 donnent des cases au format 3:2. */
+const SHEET_COLS = 3;
+const SHEET_ROWS = 3;
+
 /**
- * Écrit les planches 3 × 3 d'une liste de cartes (la dernière plus petite) : art/planches/<prefix>-NN.json
+ * Écrit les planches 3 × 3 d’une liste de cartes (cases en trop laissées vides) : art/planches/<prefix>-NN.json
  * (manifeste lu par slice-art.mjs) et art/prompts/<prefix>-NN.txt (prompt à donner au générateur).
  * @param {string} prefix nom commun des planches
  * @param {[string, string][]} art [id, description]
@@ -112,14 +125,15 @@ ${list}
  */
 export function writeSheets(prefix, art) {
     const tags = [];
-    for (let i = 0, n = 1; i < art.length; i += 9, n++) {
-        const cards = art.slice(i, i + 9);
-        const cols = Math.min(3, cards.length);
-        const rows = Math.ceil(cards.length / 3);
+    for (let i = 0, n = 1; i < art.length; i += SHEET_COLS * SHEET_ROWS, n++) {
+        const cards = art.slice(i, i + SHEET_COLS * SHEET_ROWS);
+        // toujours la grille entière : 3 × 3 cases 3:2 sur une image paysage 3:2 (les cases en trop restent vides)
+        const cols = SHEET_COLS;
+        const rows = SHEET_ROWS;
         const tag = `${prefix}-${String(n).padStart(2, '0')}`;
         fs.writeFileSync(
             `art/planches/${tag}.json`,
-            JSON.stringify({ cols, rows, cards: cards.map(([id]) => id) }, null, 2) + '\n',
+            JSON.stringify({ cols, rows, square: false, cards: cards.map(([id]) => id) }, null, 2) + '\n',
         );
         fs.writeFileSync(`art/prompts/${tag}.txt`, cardsPrompt(tag, cols, rows, cards));
         tags.push(tag);

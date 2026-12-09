@@ -351,7 +351,7 @@ export const ART_PIRATES4: [string, string][] = [
     ['pi_mur_tonneaux', 'Mur de tonneaux : pile de tonneaux cerclés de fer empilés en barricade sur le pont, des balles plantées dedans, une tête de mort peinte sur celui du milieu.'],
     ['pi_matelot_ancre', 'Matelot à l’ancre : colosse tatoué qui porte une énorme ancre sur l’épaule et la plante sur le pont devant lui comme un bouclier.'],
     ['pi_tortue_flanc', 'Tortue de flanc : deux tortues de mer géantes attachées ensemble par des cordes comme un radeau, un pirate ébouriffé debout dessus qui garde l’équilibre.'],
-    ['pi_s_serment_noyes', 'Serment des noyés : sous la pleine lune, l’équipage d’un navire devient squelette là où la lumière le touche, le capitaine lève sa lanterne en criant le serment.'],
+    ['pi_s_serment_noyes', 'Serment des noyés : sous la pleine lune, l’équipage d’un navire devient squelette là où la lumière le touche ; au centre, le capitaine reste un pirate humain bien vivant (visage de chair, barbe, aucun os visible), il lève sa lanterne en criant le serment.'],
     ['pi_roi_noyes', 'Le Roi des noyés : roi spectral à couronne de corail brisée, à la tête d’une armée de marins fantômes verts qui sortent d’une grotte marine, regard implacable.'],
     ['pi_repecheur', 'Repêcheur de noyés : pêcheur maigre et voûté accroupi au bord de l’eau, yeux énormes, il tire un filet où pend un pirate trempé mais vivant.'],
     ['pi_aumonier_bord', 'Aumônier de bord : aumônier pirate en soutane rapiécée, chapelet de doublons autour du cou, il bénit un mousse allongé sur le pont.'],
