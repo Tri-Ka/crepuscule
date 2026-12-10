@@ -68,6 +68,7 @@ import { loadLazy } from '../lazy-art.ts';
 import { STORY_KEYS } from './Boot.ts';
 import { isStoryArt, storyArtFile } from '../../campaign-defs.ts';
 import { FACTION, FACTIONS } from '../../factions.ts';
+import { emblemKey } from '../../visuals.ts';
 import { HERO_BY_ID, PLAYABLE_HEROES_OF } from '../../heroes.ts';
 import { CARD_BY_ID } from '../../cards/index.ts';
 import { heroCarousel } from './Heroes.ts';
@@ -81,6 +82,7 @@ import {
     cover,
     dragScroll,
     fit,
+    fitLine,
     FONT,
     FONT_BODY,
     H,
@@ -123,6 +125,8 @@ type ShelfBook = {
     img: string;
     fy: number;
     emblems: string[];
+    /** Emblème montré en grand à la place de l'illustration (livres des peuples), sur un halo de sa `glow` (couleur). */
+    emblem?: { key: string; glow: string };
     /** Progression en %. */
     pct: number;
     done: boolean;
@@ -416,6 +420,27 @@ export class CampaignScene extends Phaser.Scene {
         this.shelf(L('Choisis ta campagne', 'Pick your campaign'), entries, () => this.scene.start('modes'));
     }
 
+    /**
+     * Emblème en grand dans le cadre d'un livre : fond de nuit, halo doux de la couleur du peuple, emblème centré.
+     *
+     * @param key    image de l'emblème
+     * @param glow   couleur du halo (« #rrggbb »)
+     */
+    private emblemCover(key: string, glow: string, x: number, y: number, w: number, h: number) {
+        const side = Math.min(w, h);
+        const bg = this.add.rectangle(x, y, w, h, 0x17111f);
+        const halo = this.add
+            .image(x, y, 'spark')
+            .setTint(Phaser.Display.Color.HexStringToColor(glow).color)
+            .setBlendMode('ADD')
+            .setAlpha(0.5)
+            .setDisplaySize(side * 1.05, side * 1.05);
+        const emblem = this.add.image(x, y, key);
+        emblem.setScale((side * 0.8) / Math.max(emblem.width, emblem.height));
+
+        return [bg, halo, emblem];
+    }
+
     /** Campagnes de faction : un livre par peuple (grisé « Bientôt » tant qu'il n'a pas d'histoire). */
     private factionsView() {
         const entries = FACTIONS.map((fi): ShelfBook => {
@@ -423,9 +448,11 @@ export class CampaignScene extends Phaser.Scene {
                 { won, total } = storiesProgress(stories);
             return {
                 title: fi.name,
-                img: [`faction_${fi.id}`, 'mode_campagne'].find((k) => this.textures.exists(k)) ?? 'mode_campagne',
+                img: 'mode_campagne',
                 fy: 0.3,
-                emblems: [`i_embleme_${fi.id}`],
+                // l'emblème du peuple remplace l'illustration ; plus de petit emblème en bas du livre
+                emblem: { key: emblemKey(fi.id), glow: fi.color },
+                emblems: [],
                 pct: total ? Math.floor((100 * won) / total) : 0,
                 done: total > 0 && won === total,
                 go: () => this.scene.restart({ storyShelf: fi.id }),
@@ -565,16 +592,16 @@ export class CampaignScene extends Phaser.Scene {
             // livre grisé (« Bientôt ») : textures grises calculées une fois (voir grey)
             const img = e.soon ? this.grey(e.img) : e.img,
                 bookKey = e.soon ? this.grey('livre_ferme', 1000) : 'livre_ferme';
-            items.push(
-                this.coverIn(
-                    img,
-                    rx(FRAME.x + FRAME.w / 2),
-                    ry(FRAME.y + FRAME.h / 2),
-                    FRAME.w * bw + 4,
-                    FRAME.h * bh + 4,
-                    e.fy,
-                ),
-            );
+            // contenu du cadre : l'illustration, ou l'emblème sur son halo
+            const art = (pad: number): Phaser.GameObjects.GameObject[] => {
+                const cx = rx(FRAME.x + FRAME.w / 2),
+                    cy = ry(FRAME.y + FRAME.h / 2),
+                    fw = FRAME.w * bw + pad,
+                    fh = FRAME.h * bh + pad;
+                if (!e.emblem) return [this.coverIn(img, cx, cy, fw, fh, e.fy)];
+                return this.emblemCover(e.soon ? this.grey(e.emblem.key) : e.emblem.key, e.emblem.glow, cx, cy, fw, fh);
+            };
+            items.push(...art(4));
             items.push(
                 this.textures.exists('livre_ferme')
                     ? this.add.image(0, 0, bookKey).setDisplaySize(bw, bh)
@@ -582,16 +609,7 @@ export class CampaignScene extends Phaser.Scene {
             );
             if (this.textures.exists('livre_ferme')) {
                 // le cadre de la texture a un fond sombre opaque : on remet l'image par-dessus, à l'intérieur exact du cadre
-                items.push(
-                    this.coverIn(
-                        img,
-                        rx(FRAME.x + FRAME.w / 2),
-                        ry(FRAME.y + FRAME.h / 2),
-                        FRAME.w * bw,
-                        FRAME.h * bh,
-                        e.fy,
-                    ),
-                );
+                items.push(...art(0));
             }
             const t = text(this, rx(PLATE.x + PLATE.w / 2), ry(PLATE.y + PLATE.h / 2), e.title, 44, '#3a2412', {
                 strokeThickness: 0,
@@ -1763,6 +1781,23 @@ export class CampaignScene extends Phaser.Scene {
         return round;
     }
 
+    /**
+     * Ruban de parchemin (ruban_nom, étiré par le milieu : les bouts enroulés gardent leur forme) centré en (0, y), assez
+     * large pour le titre `label` sur une ligne (taille `size`, réduite au besoin) : au moins `minW`, une fois et demie au plus.
+     */
+    private stepRibbon(y: number, rh: number, label: Phaser.GameObjects.Text, size: number, minW: number) {
+        const src = this.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
+        const k = rh / src.height,
+            end = src.width * 0.3 * k,
+            maxW = minW * 1.5;
+        fitLine(label, maxW - end * 1.6, size, 14);
+        const rw = Phaser.Math.Clamp(label.displayWidth + end * 1.7, minW, maxW);
+
+        return this.add
+            .nineslice(0, y, 'ruban_nom', undefined, rw / k, src.height, src.width * 0.3, src.width * 0.3, 0, 0)
+            .setScale(k);
+    }
+
     private storyStep(story: FactionStory, i: number, x: number, y: number, isNext: boolean, ps: number, ph: number) {
         const c = story.chapters[i],
             open = storyOpen(story, i),
@@ -1792,26 +1827,29 @@ export class CampaignScene extends Phaser.Scene {
         const medal = this.medallion(c.foe, ps, !open);
         const por = medal[0] as Phaser.GameObjects.Shape | Phaser.GameObjects.Image;
         items.push(...medal);
-        const pw = LAND ? 300 : 360,
-            py = ps / 2 + ph / 2 - 6;
-        const plate = this.add.rectangle(0, py, pw, ph, 0x0b0d14, 0.82).setStrokeStyle(3, 0xb98a4a);
+        // ruban de parchemin sous le médaillon : numéro de l'étape, puis son titre (encre brune, dorée une fois gagnée)
+        const rh = LAND ? 112 : 132,
+            py = ps / 2 + rh / 2 - 14;
+        const plain = { strokeThickness: 0 };
         const num = text(
             this,
             0,
-            py - ph / 2 + (LAND ? 24 : 28),
+            py - rh * 0.22,
             L(`Étape ${i + 1}`, `Step ${i + 1}`),
-            LAND ? 22 : 26,
-            '#d8cfbd',
+            LAND ? 20 : 24,
+            '#6b4a2a',
+            plain,
         );
         const nm = text(
             this,
             0,
-            py + ph / 2 - (LAND ? 30 : 34),
+            py + rh * 0.04,
             open ? c.title : '???',
-            LAND ? 28 : 34,
-            won ? '#f0c24b' : '#ffffff',
+            LAND ? 28 : 32,
+            won ? '#8a5200' : '#3a2412',
+            plain,
         );
-        fit(nm, pw - 24, 44, LAND ? 28 : 34, 14);
+        const plate = this.stepRibbon(py, rh, nm, LAND ? 28 : 32, LAND ? 300 : 360);
         items.push(plate, num, nm);
         if (!open) items.push(this.add.image(0, 0, 'i_verrou').setDisplaySize(ps * 0.48, ps * 0.48));
         else if (won)
