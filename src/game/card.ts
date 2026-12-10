@@ -19,10 +19,31 @@ export { PLATE_NAME };
 const plateName = (key: string) => {
     const b = PLATE_NAME[key];
     if (!b) return undefined;
-    const sy = frameScale(key)[1],
+    const [sx, sy] = frameScale(key),
+        X = (p: number) => 50 + (p - 50) * sx,
         Y = (p: number) => 50 + (p - 50) * sy;
-    return { top: Y(b[0]), bottom: Y(b[1]) };
+    // bords gauche / droit réglés dans l'admin (sinon : largeur habituelle, centrée)
+    const sides = frameLayoutState()[key]?.name;
+    return {
+        top: Y(b[0]),
+        bottom: Y(b[1]),
+        ...(sides?.left !== undefined && sides.right !== undefined
+            ? { left: X(sides.left), right: X(sides.right) }
+            : {}),
+    };
 };
+
+/**
+ * Centre (décalage depuis le milieu de la carte) et largeur d'une bande réglée en largeur dans l'admin, en pixels ;
+ * null quand la bande n'a pas de bords gauche / droit (le jeu garde alors sa largeur habituelle, centrée).
+ *
+ * @param band  bande en % de la carte
+ * @param w     largeur de la carte
+ */
+const bandSpan = (band: { left?: number; right?: number } | undefined, w: number) =>
+    band?.left !== undefined && band.right !== undefined
+        ? { x: (w * ((band.left + band.right) / 2 - 50)) / 100, w: (w * (band.right - band.left)) / 100 }
+        : null;
 // mesures du cadre (fenêtre, encart, bandeau de nom ; en % du cadre) ramenées en % de la carte
 const FR_CACHE: Record<string, (typeof FRAMES)[string]> = {};
 let frCacheVersion = -1;
@@ -37,7 +58,11 @@ const FR = (key: string): (typeof FRAMES)[string] | undefined => {
     const [sx, sy] = frameScale(key),
         X = (p: number) => 50 + (p - 50) * sx,
         Y = (p: number) => 50 + (p - 50) * sy;
-    const v = (a: { top: number; bottom: number }) => ({ top: Y(a.top), bottom: Y(a.bottom) });
+    const v = (a: { top: number; bottom: number; left?: number; right?: number }) => ({
+        top: Y(a.top),
+        bottom: Y(a.bottom),
+        ...(a.left !== undefined && a.right !== undefined ? { left: X(a.left), right: X(a.right) } : {}),
+    });
     return (FR_CACHE[key] = {
         ...f,
         win: f.win && { left: X(f.win.left), top: Y(f.win.top), width: f.win.width * sx, height: f.win.height * sy },
@@ -943,9 +968,11 @@ export class CardView extends Phaser.GameObjects.Container {
         const band = full ? { top: 54, bottom: 64 } : !this.compact ? FR(frameKey)?.text?.name : plateName(frameKey);
         const nameTop = band ? band.top / 100 : this.compact ? 0.843 : 0.558,
             nameH = band ? (band.bottom - band.top) / 100 : this.compact ? 0.086 : 0.09;
-        const nameW = w * (this.compact ? 0.5 : full ? 0.98 : 0.78),
+        // bandeau réglé en largeur dans l'admin : sa largeur et son centre ; sinon largeur habituelle, centrée
+        const nameSpan = full ? null : bandSpan(band, w);
+        const nameW = nameSpan?.w ?? w * (this.compact ? 0.5 : full ? 0.98 : 0.78),
             nameY = -hh + this.cardH * (nameTop + nameH / 2);
-        const name = rawText(scene, 0, nameY, c.name, {
+        const name = rawText(scene, nameSpan?.x ?? 0, nameY, c.name, {
             fontFamily: `"${FACTION[c.faction].font}", ${FONT}`,
             fontStyle: 'bold',
             fontSize: '10px',
@@ -988,6 +1015,13 @@ export class CardView extends Phaser.GameObjects.Container {
                           bottom: rar === 'legendaire' ? 83 : rar === 'rare' ? 84 : 86,
                       }
                     : box0;
+            // encart réglé en largeur dans l'admin : texte centré sur lui, à sa largeur
+            const textSpan = full ? null : bandSpan(box, w);
+            const shift = <T extends Phaser.GameObjects.GameObject>(objs: T[]): T[] => {
+                // tous les objets posés ici (textes, icônes, conteneurs) ont une position x
+                if (textSpan) for (const o of objs) (o as unknown as { x: number }).x += textSpan.x;
+                return objs;
+            };
             const top = (this.cardH * (box.top + 1.8)) / 100,
                 bottom = (this.cardH * (box.bottom - 1.2)) / 100; // marge basse : le texte ne touche pas le bord du parchemin
             const kinds = c.kind === 'creature' ? c.tags.map((t) => TAG_FR[t] ?? t).join(' · ') : '';
@@ -1000,8 +1034,8 @@ export class CardView extends Phaser.GameObjects.Container {
                     color: full ? '#e8c88a' : '#7a5a30',
                     align: 'center',
                 }).setOrigin(0.5);
-                fitBox(k, w * 0.6, kindH * 1.1, Math.round(w * 0.06), 6);
-                parts.push(k);
+                fitBox(k, textSpan ? textSpan.w * 0.8 : w * 0.6, kindH * 1.1, Math.round(w * 0.06), 6);
+                parts.push(...shift([k]));
             }
             // bonus / malus de Jour et de Nuit regroupés : une ligne « soleil » et une ligne « lune »
             // (« +1 ATQ de jour », « −1 PV de jour » → « [soleil] [épée]+1 [cœur]−1 de jour »)
@@ -1128,16 +1162,20 @@ export class CardView extends Phaser.GameObjects.Container {
                 // largeur du parchemin ≈ celle de la fenêtre d'illustration (cadres squelettes plus étroits : drapés sur les côtés)
                 const winW = full ? w : (w * (FR(frameKey)?.win?.width ?? 84)) / 100;
                 parts.push(
-                    ...this.ruleLines(
-                        rows,
-                        -hh + bodyTop,
-                        bodyH,
-                        Math.min(
-                            w * (narrow ? 0.66 : bad ? 0.66 : 0.78),
-                            winW * (/^cadre_sq_/.test(frameKey) ? 0.92 : 1.02),
+                    ...shift(
+                        this.ruleLines(
+                            rows,
+                            -hh + bodyTop,
+                            bodyH,
+                            textSpan
+                                ? textSpan.w * 0.94
+                                : Math.min(
+                                      w * (narrow ? 0.66 : bad ? 0.66 : 0.78),
+                                      winW * (/^cadre_sq_/.test(frameKey) ? 0.92 : 1.02),
+                                  ),
+                            Math.round(w * 0.068),
+                            style,
                         ),
-                        Math.round(w * 0.068),
-                        style,
                     ),
                 ); // même police de base pour toutes les cartes
             } else if (c.kind === 'creature' && !kwN) {
@@ -1145,8 +1183,8 @@ export class CardView extends Phaser.GameObjects.Container {
                     ...style,
                     align: 'center',
                 }).setOrigin(0.5);
-                fitBox(body, w * 0.72, bodyH, Math.round(w * 0.075), 6);
-                parts.push(body);
+                fitBox(body, textSpan ? textSpan.w * 0.92 : w * 0.72, bodyH, Math.round(w * 0.075), 6);
+                parts.push(...shift([body]));
             }
         }
 

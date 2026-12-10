@@ -1,0 +1,16 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 1536 × 1024 : des cadres de carte à jouer du jeu de cartes original « Crépuscule », REDESSINÉS au bon format. Enregistre-la exactement à art/planches/cadres-norme-fe.png. Ne crée ni ne modifie aucun autre fichier, n'utilise pas rm.
+
+Mise en page (impératif) : grille stricte de 4 colonnes × 2 rangées, 8 cases de même taille (384 × 512 chacune, format portrait 3:4), séparées par des bandes NOIR PUR (#000000) droites et fines, même bande noire sur le pourtour. Le fond de chaque case est un aplat uni MAGENTA PUR (#FF00FF). Ordre de lecture : de gauche à droite, rangée du haut puis rangée du bas. Les cases sans cadre restent entièrement magenta.
+
+LA RÈGLE DE FORMAT, la plus importante : dans chaque case, le CORPS du cadre (le rectangle de la carte elle-même : ses bords extérieurs en bois, pierre, métal…, SANS compter les ornements qui dépassent) est un rectangle portrait de proportion EXACTE 3:4 (hauteur = 1,333 × largeur), CENTRÉ, qui occupe 84 % de la largeur et 84 % de la hauteur de la case. Il reste ainsi une MARGE magenta de 8 % de chaque côté : elle est réservée aux ornements qui dépassent (cimier, crâne, plumes, cornes, ailes, gemmes…). Les ornements peuvent déborder dans cette marge, mais JAMAIS toucher le bord de la case. Les côtés du cadre sont droits et pleins sur toute leur hauteur (pas de côté en retrait). Tous les cadres de la planche ont EXACTEMENT la même taille de corps.
+
+Chaque cadre REPRODUIT FIDÈLEMENT le cadre existant dont le fichier est donné (ouvre-le) : mêmes matériaux, couleurs, motifs, ornements, même style cartoon à contours noirs épais, même niveau de détail ; c'est le même cadre, seulement redessiné à ces proportions (ne pas l'étirer : redessiner). Garde sa géométrie intérieure : fenêtre d'illustration en haut (forme identique au modèle), bandeau de nom vierge, encart de texte vierge (sauf pour le cadre du plateau). La FENÊTRE d'illustration est un aplat MAGENTA PUR, comme le fond. Aucune teinte rose ou magenta dans les cadres eux-mêmes. Aucun texte, aucune lettre, aucun médaillon rond vide.
+
+Cases :
+1. cadre de CRÉATURE classique : modèle art/ui/cadre_fe_creature.png
+2. cadre de SORT classique : modèle art/ui/cadre_fe_sort.png
+3. cadre de SORT rare : modèle art/ui/cadre_fe_sort_rare.png
+4. cadre de SORT légendaire : modèle art/ui/cadre_fe_sort_leg.png
+5. cadre COMPACT du plateau (fenêtre sur presque toute la carte, fin bandeau de nom en bas, aucun encart de texte) : modèle art/ui/cadre_fe_plateau.png
+
+Vérifie ensuite ta planche (proportion 3:4 de chaque corps, marge libre autour, fidélité au modèle) et régénère-la si un cadre est raté. À la fin, indique le chemin, les dimensions et ce que tu as refait.

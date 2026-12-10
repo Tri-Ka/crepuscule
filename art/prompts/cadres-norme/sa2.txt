@@ -1,0 +1,28 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 1536 × 1024 : des cadres de carte à jouer du jeu de cartes original « Crépuscule », REDESSINÉS au bon format. Enregistre-la exactement à art/planches/cadres-norme-sa2.png. Ne crée ni ne modifie aucun autre fichier, n'utilise pas rm.
+
+Mise en page (impératif) : grille stricte de 4 colonnes × 2 rangées, 8 cases de même taille (384 × 512 chacune, format portrait 3:4), séparées par des bandes NOIR PUR (#000000) droites et fines, même bande noire sur le pourtour. Le fond de chaque case est un aplat uni MAGENTA PUR (#FF00FF). Ordre de lecture : de gauche à droite, rangée du haut puis rangée du bas. Les cases sans cadre restent entièrement magenta.
+
+LA RÈGLE DE FORMAT, la plus importante : dans chaque case, le CORPS du cadre (le rectangle de la carte elle-même : ses bords extérieurs en bois, pierre, métal…, SANS compter les ornements qui dépassent) est un rectangle portrait de proportion EXACTE 3:4 (hauteur = 1,333 × largeur), CENTRÉ, qui occupe 84 % de la largeur et 84 % de la hauteur de la case. Il reste ainsi une MARGE magenta de 8 % de chaque côté : elle est réservée aux ornements qui dépassent (cimier, crâne, plumes, cornes, ailes, gemmes…). Les ornements peuvent déborder dans cette marge, mais JAMAIS toucher le bord de la case. Les côtés du cadre sont droits et pleins sur toute leur hauteur (pas de côté en retrait). Tous les cadres de la planche ont EXACTEMENT la même taille de corps.
+
+Faction des SAURIENS : bois sombre de mangrove aux racines noueuses, lianes, os et dents pointues, écailles vertes, pierre de temple de jungle moussue, plumes colorées. Pars des cadres existants pour la forme générale et les matériaux (ouvre art/ui/cadre_sa_creature.png et art/ui/cadre_sa_sort.png), même style cartoon à contours noirs épais, même niveau de détail.
+
+LA RARETÉ DOIT SE VOIR D'UN COUP D'ŒIL, comme dans les autres peuples du jeu (ouvre art/ui/cadre_h_creature.png, cadre_h_creature_rare.png, cadre_h_creature_leg.png) :
+- CLASSIQUE : sobre. Bois de mangrove brun, lianes, quelques dents, un peu de mousse. AUCUNE gemme, AUCUN métal brillant, pas de plumes (ou une seule petite).
+- RARE : ARGENT et BLEU. Garnitures d'ARGENT poli aux coins et sur les côtés, PIERRES BLEU SAPHIR / TURQUOISE bien visibles (en haut au centre, en bas au centre, aux coins), quelques plumes bleues. Pas de vert jade (il se confond avec les lianes), pas d'or.
+- LÉGENDAIRE : OR. Cadre largement recouvert d'OR ancien (écailles dorées, bandes d'or), grand crâne de saurien DORÉ au sommet, grosses plumes rouges, jaunes et bleues, rubis ou ambre. Le plus riche et le plus éclatant des trois.
+
+La FENÊTRE d'illustration est un aplat MAGENTA PUR, comme le fond. Aucune teinte rose ou magenta dans les cadres eux-mêmes. Aucun texte, aucune lettre, aucun médaillon rond vide.
+
+Géométrie : cadres de CRÉATURE = fenêtre d'illustration à coins arrondis en haut (environ 55 % de la hauteur du corps), bandeau de nom vierge juste dessous, grand encart de texte vierge en bas. Cadres de SORT = même chose mais fenêtre en ARCHE arrondie en haut. Cadre du PLATEAU = fenêtre sur presque toute la carte, fin bandeau de nom en parchemin en bas, aucun encart de texte, bois de mangrove sobre.
+
+Cases :
+1. créature CLASSIQUE
+2. créature RARE
+3. créature LÉGENDAIRE
+4. cadre du PLATEAU
+5. sort CLASSIQUE
+6. sort RARE
+7. sort LÉGENDAIRE
+(8e case : magenta, vide)
+
+Vérifie ensuite ta planche (proportion 3:4 de chaque corps, marge libre autour, fidélité au modèle) et régénère-la si un cadre est raté. À la fin, indique le chemin, les dimensions et ce que tu as refait.

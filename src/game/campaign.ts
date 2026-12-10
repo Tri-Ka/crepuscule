@@ -420,6 +420,29 @@ function victoryLine(winner: string, loser: string): string {
     return L(fill(fr), fill(en));
 }
 
+/**
+ * Page du conteur montrée juste avant la partie, après le duel d'ouverture : l'illustration du combat (toutes les
+ * campagnes). Rien quand l'étape n'a pas d'illustration de combat.
+ *
+ * @param img     illustration du combat (réglée dans l'admin)
+ * @param myHero  héros du joueur
+ * @param boss    héros adverse
+ */
+export function battleOpening(img: string | undefined, myHero: string, boss: string): Line[] {
+    if (!img) return [];
+    const me = HERO_BY_ID[myHero]?.name ?? '',
+        foe = HERO_BY_ID[boss]?.name ?? '';
+
+    return [
+        {
+            who: NARRATOR,
+            img,
+            title: L('Le combat', 'The battle'),
+            text: L(`${me} affronte ${foe}.`, `${me} faces ${foe}.`),
+        },
+    ];
+}
+
 /** Ligne de narration « X a vaincu Y » (au hasard), entre l'échange du combat et le dernier mot du vaincu. */
 export function wonLine(myHero: string, boss: string): Line {
     return {

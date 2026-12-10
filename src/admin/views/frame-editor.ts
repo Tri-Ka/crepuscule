@@ -8,6 +8,7 @@ import { rarityOf } from '../../cards/rarity.ts';
 import { FACTION } from '../../factions.ts';
 import { customFontName, factionDataOf } from '../../faction-data.ts';
 import {
+    BAND_SIDES,
     frameKeysOf,
     frameLayoutOf,
     frameLayoutState,
@@ -121,12 +122,19 @@ function update(): void {
 
 // ---------- scène : image du cadre et zones ----------
 
-/** Rectangle d'une zone, en % du cadre (les bandes prennent la largeur où le jeu écrit : 11 % à 89 %). */
+/** Bords gauche et droit d'une bande (réglés, sinon la largeur où le jeu écrit d'habitude : 11 % à 89 %). */
+const sidesOf = (band: FrameBand): { left: number; right: number } => ({
+    left: band.left ?? BAND_SIDES.left,
+    right: band.right ?? BAND_SIDES.right,
+});
+
+/** Rectangle d'une zone, en % du cadre. */
 function rectOf(zone: Zone): { left: number; top: number; width: number; height: number } {
     const l = layout();
     if (zone === 'win') return l.win;
     const band = (zone === 'name' ? l.name : l.text)!;
-    return { left: 11, top: band.top, width: 78, height: band.bottom - band.top };
+    const { left, right } = sidesOf(band);
+    return { left, top: band.top, width: right - left, height: band.bottom - band.top };
 }
 
 function scene(): string {
@@ -142,7 +150,7 @@ function scene(): string {
     const boxes = zones()
         .map((zone) => {
             const r = rectOf(zone);
-            const grips = zone === 'win' ? ['n', 's', 'e', 'w'] : ['n', 's'];
+            const grips = ['n', 's', 'e', 'w'];
             return `<div class="zone zone-${zone}" data-zone="${zone}" style="left:${r.left}%;top:${r.top}%;width:${r.width}%;height:${r.height}%">
                 <em>${ZONE_LABELS[zone]}</em>${sample[zone]}
                 ${grips.map((g) => `<i class="poignee ${g}" data-grip="${g}"></i>`).join('')}
@@ -233,6 +241,7 @@ function drag(zone: Zone, grip: Grip, from: FrameLayout, dx: number, dy: number)
     }
 
     const band: FrameBand = { ...(zone === 'name' ? from.name : from.text!) };
+    const sides = sidesOf(band);
     if (grip === 'move') {
         const h = band.bottom - band.top;
         band.top = clamp(band.top + dy, 0, 100 - h);
@@ -240,7 +249,20 @@ function drag(zone: Zone, grip: Grip, from: FrameLayout, dx: number, dy: number)
     }
     if (grip === 'n') band.top = clamp(band.top + dy, 0, band.bottom - 2);
     if (grip === 's') band.bottom = clamp(band.bottom + dy, band.top + 2, 100);
-    const out = { top: round(band.top), bottom: round(band.bottom) };
+    // bords gauche / droit : tirer l'un les règle tous les deux (la bande n'est plus centrée d'office)
+    if (grip === 'w') sides.left = clamp(sides.left + dx, 0, sides.right - 10);
+    if (grip === 'e') sides.right = clamp(sides.right + dx, sides.left + 10, 100);
+    if (grip === 'move' && band.left !== undefined) {
+        const wd = sides.right - sides.left;
+        sides.left = clamp(sides.left + dx, 0, 100 - wd);
+        sides.right = sides.left + wd;
+    }
+    const widened = grip === 'w' || grip === 'e' || band.left !== undefined;
+    const out: FrameBand = {
+        top: round(band.top),
+        bottom: round(band.bottom),
+        ...(widened ? { left: round(sides.left), right: round(sides.right) } : {}),
+    };
     if (zone === 'name') l.name = out;
     else l.text = out;
 }
@@ -351,16 +373,20 @@ function num(path: string, label: string, value: number): string {
 function fields(): string {
     const l = layout();
     const saved = Boolean(frameLayoutState()[current]);
-    const text = l.text
-        ? `<fieldset><legend>Texte</legend>${num('text.top', 'Haut', l.text.top)}${num('text.bottom', 'Bas', l.text.bottom)}</fieldset>`
-        : '';
+    // une bande : haut, bas, puis gauche et droite (montrés à la largeur habituelle tant qu'ils ne sont pas réglés)
+    const bandFields = (zone: 'name' | 'text', band: FrameBand) => {
+        const { left, right } = sidesOf(band);
+        return `${num(`${zone}.top`, 'Haut', band.top)}${num(`${zone}.bottom`, 'Bas', band.bottom)}
+            ${num(`${zone}.left`, 'Gauche', left)}${num(`${zone}.right`, 'Droite', right)}`;
+    };
+    const text = l.text ? `<fieldset><legend>Texte</legend>${bandFields('text', l.text)}</fieldset>` : '';
 
     return `<div class="cadre-valeurs">
             <fieldset><legend>Illustration</legend>
                 ${num('win.left', 'Gauche', l.win.left)}${num('win.top', 'Haut', l.win.top)}
                 ${num('win.width', 'Largeur', l.win.width)}${num('win.height', 'Hauteur', l.win.height)}
             </fieldset>
-            <fieldset><legend>Nom</legend>${num('name.top', 'Haut', l.name.top)}${num('name.bottom', 'Bas', l.name.bottom)}</fieldset>
+            <fieldset><legend>Nom</legend>${bandFields('name', l.name)}</fieldset>
             ${text}
         </div>
         <p class="doux petit">En % de l’image du cadre. ${saved ? 'Réglé dans l’admin.' : 'Mesure du jeu.'}${
@@ -383,6 +409,12 @@ function bindFields(): void {
             const value = round(clamp(Number(input.value) || 0, 0, 100));
             const l = layout() as unknown as Record<string, Record<string, number>>;
             l[zone][key] = value;
+            // une bande dont on règle un bord reçoit les deux (l'autre à sa valeur habituelle)
+            if (zone !== 'win' && (key === 'left' || key === 'right')) {
+                const sides = sidesOf(l[zone] as unknown as FrameBand);
+                l[zone].left = round(Math.min(sides.left, sides.right - 10));
+                l[zone].right = round(Math.max(sides.right, l[zone].left + 10));
+            }
             update();
         }),
     );

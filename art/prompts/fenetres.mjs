@@ -129,5 +129,5 @@ for (const [id, v] of Object.entries(out)) if (!v.win) {
 }
 fs.writeFileSync('src/web/frames.ts',
   `// Généré par art/prompts/fenetres.mjs : fenêtre d'illustration de chaque cadre, en % du cadre.\n` +
-  `export const FRAMES: Record<string, { win: { left: number; top: number; width: number; height: number } | null; socket?: { x: number; y: number; d: number } | null; text?: { top: number; bottom: number; name?: { top: number; bottom: number } } | null; ratio: number }> = ${JSON.stringify(Object.fromEntries(Object.entries(out).map(([k, v]) => [k, { win: v.win, socket: v.socket, text: v.text, ratio: v.ratio }])), null, 2)};\n`);
+  `export const FRAMES: Record<string, { win: { left: number; top: number; width: number; height: number } | null; socket?: { x: number; y: number; d: number } | null; text?: ({ top: number; bottom: number; left?: number; right?: number } & { name?: { top: number; bottom: number; left?: number; right?: number } }) | null; ratio: number }> = ${JSON.stringify(Object.fromEntries(Object.entries(out).map(([k, v]) => [k, { win: v.win, socket: v.socket, text: v.text, ratio: v.ratio }])), null, 2)};\n`);
 console.log('src/web/frames.ts écrit');

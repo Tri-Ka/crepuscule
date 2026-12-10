@@ -16,11 +16,19 @@ export interface FrameRect {
     height: number;
 }
 
-/** Bande horizontale (nom, texte). */
+/**
+ * Bande horizontale (nom, texte). Gauche et droite sont facultatifs : absents, le jeu prend sa largeur habituelle,
+ * centrée sur la carte.
+ */
 export interface FrameBand {
     top: number;
     bottom: number;
+    left?: number;
+    right?: number;
 }
+
+/** Bords gauche et droit d'une bande, tels que l'éditeur les montre quand ils ne sont pas réglés (% du cadre). */
+export const BAND_SIDES = { left: 11, right: 89 };
 
 /** Emplacements d'un cadre. */
 export interface FrameLayout {
@@ -35,20 +43,20 @@ export interface FrameLayout {
 export type FrameLayouts = Record<string, FrameLayout>;
 
 /**
- * Bandeau du nom des cadres de plateau (% du cadre ; parchemin clair mesuré au centre) : il n'est pas à la même
- * hauteur selon le peuple (plus bas chez les Squelettes).
+ * Bandeau du nom des cadres de plateau (% du cadre ; parchemin clair mesuré au centre, cadres à la norme du
+ * 2026-12-10) : il n'est pas à la même hauteur selon le peuple.
  */
 export const PLATE_NAME: Record<string, [number, number]> = {
-    cadre_h_plateau: [85.2, 93.3],
-    cadre_o_plateau: [86.7, 93.1],
-    cadre_sq_plateau: [89.6, 95.5],
-    cadre_el_plateau: [85.4, 92.1],
-    cadre_na_plateau: [86.2, 92.2],
-    cadre_de_plateau: [84.3, 90.4],
-    cadre_fe_plateau: [82.4, 88.7],
-    cadre_sa_plateau: [80.2, 87.4],
-    cadre_pi_plateau: [84.6, 91.4],
-    cadre_dr_plateau: [83, 89.3],
+    cadre_h_plateau: [80.6, 87.7],
+    cadre_o_plateau: [82.0, 87.4],
+    cadre_sq_plateau: [83.4, 88.8],
+    cadre_el_plateau: [78.2, 84.6],
+    cadre_na_plateau: [80.4, 85.6],
+    cadre_de_plateau: [79.2, 84.7],
+    cadre_fe_plateau: [77.0, 82.2],
+    cadre_sa_plateau: [82.8, 89.0],
+    cadre_pi_plateau: [79.0, 84.5],
+    cadre_dr_plateau: [78.4, 83.8],
 };
 
 /** Valeurs prises par le jeu quand un cadre n'a aucune mesure (cadre d'un peuple créé, jamais réglé). */
@@ -159,9 +167,7 @@ export function applyFrameLayouts(layouts: FrameLayouts | null | undefined): voi
             ...before,
             ratio: before?.ratio ?? (plate ? PLATE_RATIO : CARD_RATIO),
             win: { ...layout.win },
-            text: plate
-                ? (before?.text ?? null)
-                : { top: layout.text!.top, bottom: layout.text!.bottom, name: { ...layout.name } },
+            text: plate ? (before?.text ?? null) : { ...layout.text!, name: { ...layout.name } },
         };
         if (plate) PLATE_NAME[key] = [layout.name.top, layout.name.bottom];
     }
@@ -181,11 +187,16 @@ function percent(value: unknown, label: string): number {
     return Math.round(n * 10) / 10;
 }
 
-/** Bande lue : haut avant bas, et pas plus fine que 2 %. */
+/** Bande lue : haut avant bas, pas plus fine que 2 % ; gauche et droite (facultatifs, ensemble) d'au moins 10 %. */
 function band(value: unknown, label: string): FrameBand {
     const raw = (value ?? {}) as Record<string, unknown>;
-    const out = { top: percent(raw.top, `${label} (haut)`), bottom: percent(raw.bottom, `${label} (bas)`) };
+    const out: FrameBand = { top: percent(raw.top, `${label} (haut)`), bottom: percent(raw.bottom, `${label} (bas)`) };
     if (out.bottom - out.top < 2) throw new Error(`${label} : le bas doit être sous le haut.`);
+    if (raw.left !== undefined || raw.right !== undefined) {
+        out.left = percent(raw.left, `${label} (gauche)`);
+        out.right = percent(raw.right, `${label} (droite)`);
+        if (out.right - out.left < 10) throw new Error(`${label} : la droite doit être à droite de la gauche.`);
+    }
     return out;
 }
 

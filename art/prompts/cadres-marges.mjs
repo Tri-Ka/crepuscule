@@ -1,4 +1,4 @@
-// Retrait de chaque cadre (art/web/cadre_*.webp) par rapport au bord de son image → src/game/frame-inset.ts.
+// Retrait de chaque cadre (art/web/cadre_*.webp) par rapport au bord de son image → src/game/frame-inset-data.ts (src/game/frame-inset.ts s'en sert).
 // Certains cadres (Squelettes, Nains…) ont des côtés en retrait (drapés, tresses) : la tranche 3D de la carte
 // (vue détaillée inclinable) est dessinée à l'intérieur de ce retrait pour ne pas dépasser autour du cadre.
 // Usage (depuis jeu-cartes/) : node art/prompts/cadres-marges.mjs   — à relancer si un cadre change.
@@ -30,5 +30,5 @@ for (const f of fs.readdirSync('art/web').filter((f) => /^cadre_(h|o|sq|el|na|de
   const bx = med(L), by = med(T);
   if (bx || by) body[f.replace('.webp', '')] = [k(bx, W), k(by, H)];
 }
-fs.writeFileSync('src/game/frame-inset.ts', `// Généré par art/prompts/cadres-marges.mjs : retrait des côtés de chaque cadre [horizontal, vertical], en fraction de l'image.\nexport const FRAME_INSET: Record<string, [number, number]> = ${JSON.stringify(out)};\n// retrait médian des côtés (corps du cadre, hors coins saillants) [horizontal, vertical], en fraction de l'image.\nexport const FRAME_BODY: Record<string, [number, number]> = ${JSON.stringify(body)};\n`);
+fs.writeFileSync('src/game/frame-inset-data.ts', `// Généré par art/prompts/cadres-marges.mjs : retrait des côtés de chaque cadre [horizontal, vertical], en fraction de l'image.\nexport const FRAME_INSET: Record<string, [number, number]> = ${JSON.stringify(out)};\n// retrait médian des côtés (corps du cadre, hors coins saillants) [horizontal, vertical], en fraction de l'image.\nexport const FRAME_BODY: Record<string, [number, number]> = ${JSON.stringify(body)};\n`);
 for (const [k, v] of Object.entries(out)) console.log(k.padEnd(26), v.map((x) => (x * 100).toFixed(1) + '%').join(' '));

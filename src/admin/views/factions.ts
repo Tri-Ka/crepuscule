@@ -26,7 +26,7 @@ import type { Faction } from '../../types.ts';
 import { emblemKey, factionVisuals } from '../../visuals.ts';
 import { frameKeysOf } from '../../frame-data.ts';
 import { api } from '../core/api.ts';
-import { loadOverrides, visualUrl } from '../core/card-data.ts';
+import { emblemUrl, loadOverrides, visualUrl } from '../core/card-data.ts';
 import { $, $$, esc, modal, toast, view } from '../core/dom.ts';
 import { pageHeader, panel, setActive } from '../core/layout.ts';
 import { bindFramesPanel, framesPanel } from './frame-editor.ts';
@@ -209,10 +209,11 @@ function publicationPanel(d: FactionData): string {
     </div>`;
 }
 
-/** Nom du peuple dans sa police et sa couleur, avec son halo. */
+/** Emblème du peuple sur son halo, son nom (police et couleur du peuple) sur le ruban de parchemin du jeu, l'accroche. */
 function preview(d: FactionData): string {
     return `<div class="apercu-peuple" id="apercu" style="--halo:${esc(d.glow)}">
-        <span style="font-family:'${esc(fontOf(d))}';color:${esc(d.color)}">${esc(d.name.fr)}</span>
+        <img class="apercu-embleme" src="${esc(emblemUrl(editing))}" alt="" onerror="this.hidden=true">
+        <div class="apercu-ruban"><span style="font-family:'${esc(fontOf(d))}';color:${esc(d.color)}">${esc(d.name.fr)}</span></div>
         <small>${esc(d.tagline.fr)}</small>
     </div>`;
 }

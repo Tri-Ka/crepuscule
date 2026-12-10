@@ -1,145 +1,25 @@
-// Généré par art/prompts/cadres-marges.mjs : retrait des côtés de chaque cadre [horizontal, vertical], en fraction de l'image.
-export const FRAME_INSET: Record<string, [number, number]> = {
-    cadre_de_creature: [0.017, 0.022],
-    cadre_de_creature_leg: [0.006, 0.02],
-    cadre_de_creature_rare: [0.019, 0.022],
-    cadre_de_plateau: [0.014, 0.013],
-    cadre_de_sort: [0.003, 0.007],
-    cadre_de_sort_rare: [0, 0.004],
-    cadre_dr_creature: [0.044, 0.018],
-    cadre_dr_creature_leg: [0.047, 0.023],
-    cadre_dr_creature_rare: [0.05, 0.019],
-    cadre_dr_plateau: [0.019, 0.027],
-    cadre_dr_sort: [0.036, 0.018],
-    cadre_dr_sort_leg: [0.05, 0.028],
-    cadre_dr_sort_rare: [0.031, 0.024],
-    cadre_el_creature: [0, 0.008],
-    cadre_el_creature_leg: [0.003, 0.008],
-    cadre_el_creature_rare: [0.003, 0.008],
-    cadre_el_plateau: [0.003, 0],
-    cadre_fe_creature: [0.014, 0],
-    cadre_fe_creature_leg: [0.058, 0.013],
-    cadre_fe_creature_rare: [0.022, 0.01],
-    cadre_fe_plateau: [0.022, 0.012],
-    cadre_fe_sort: [0.056, 0.017],
-    cadre_fe_sort_leg: [0.053, 0.016],
-    cadre_fe_sort_rare: [0.044, 0.019],
-    cadre_h_creature: [0.019, 0.035],
-    cadre_h_creature_leg: [0.017, 0.035],
-    cadre_h_creature_rare: [0.022, 0.035],
-    cadre_h_plateau: [0, 0.004],
-    cadre_h_sort: [0, 0.018],
-    cadre_h_sort_leg: [0.003, 0.021],
-    cadre_h_sort_rare: [0.008, 0.023],
-    cadre_na_creature: [0.039, 0.037],
-    cadre_na_creature_leg: [0.036, 0.041],
-    cadre_na_creature_rare: [0.039, 0.045],
-    cadre_na_plateau: [0.011, 0.007],
-    cadre_na_sort: [0.031, 0.022],
-    cadre_na_sort_leg: [0.028, 0.019],
-    cadre_na_sort_rare: [0.028, 0.022],
-    cadre_o_creature: [0.022, 0.034],
-    cadre_o_creature_leg: [0.022, 0.037],
-    cadre_o_creature_rare: [0.025, 0.036],
-    cadre_o_plateau: [0.006, 0.006],
-    cadre_o_sort: [0.014, 0.012],
-    cadre_o_sort_leg: [0.006, 0.011],
-    cadre_o_sort_rare: [0.022, 0.014],
-    cadre_pi_creature: [0.022, 0.006],
-    cadre_pi_creature_leg: [0.019, 0.032],
-    cadre_pi_creature_rare: [0.022, 0.006],
-    cadre_pi_plateau: [0.028, 0.009],
-    cadre_pi_sort: [0.019, 0.02],
-    cadre_pi_sort_leg: [0.028, 0.024],
-    cadre_pi_sort_rare: [0.019, 0.022],
-    cadre_sa_creature: [0.053, 0.01],
-    cadre_sa_creature_leg: [0.103, 0.012],
-    cadre_sa_creature_rare: [0.081, 0.011],
-    cadre_sa_plateau: [0.036, 0.023],
-    cadre_sa_sort: [0.05, 0.021],
-    cadre_sa_sort_leg: [0.083, 0.025],
-    cadre_sa_sort_rare: [0.044, 0.019],
-    cadre_sq_creature: [0.036, 0.035],
-    cadre_sq_creature_leg: [0.039, 0.041],
-    cadre_sq_creature_rare: [0.039, 0.037],
-    cadre_sq_plateau: [0.011, 0.004],
-    cadre_sq_sort: [0.017, 0.011],
-    cadre_sq_sort_leg: [0.017, 0.011],
-    cadre_sq_sort_rare: [0.014, 0.009],
-};
-// retrait médian des côtés (corps du cadre, hors coins saillants) [horizontal, vertical], en fraction de l'image.
-export const FRAME_BODY: Record<string, [number, number]> = {
-    cadre_de_creature: [0, 0.02],
-    cadre_de_creature_leg: [0, 0.02],
-    cadre_de_creature_rare: [0, 0.02],
-    cadre_de_plateau: [0.011, 0.013],
-    cadre_de_sort: [0, 0.004],
-    cadre_de_sort_rare: [0, 0.002],
-    cadre_dr_creature: [0.036, 0.016],
-    cadre_dr_creature_leg: [0.039, 0.019],
-    cadre_dr_creature_rare: [0.042, 0.017],
-    cadre_dr_plateau: [0.014, 0.025],
-    cadre_dr_sort: [0.022, 0.014],
-    cadre_dr_sort_leg: [0.033, 0.017],
-    cadre_dr_sort_rare: [0.022, 0.022],
-    cadre_el_creature: [0, 0.008],
-    cadre_el_creature_leg: [0, 0.008],
-    cadre_el_creature_rare: [0, 0.008],
-    cadre_el_plateau: [0.003, 0],
-    cadre_fe_creature: [0.014, 0],
-    cadre_fe_creature_leg: [0.025, 0.013],
-    cadre_fe_creature_rare: [0.022, 0.01],
-    cadre_fe_plateau: [0.019, 0.012],
-    cadre_fe_sort: [0.031, 0.017],
-    cadre_fe_sort_leg: [0.019, 0.014],
-    cadre_fe_sort_rare: [0.019, 0.019],
-    cadre_h_creature: [0.022, 0.053],
-    cadre_h_creature_leg: [0.017, 0.045],
-    cadre_h_creature_rare: [0.022, 0.045],
-    cadre_h_plateau: [0, 0.002],
-    cadre_h_sort: [0, 0.018],
-    cadre_h_sort_leg: [0, 0.014],
-    cadre_h_sort_rare: [0.008, 0.028],
-    cadre_na_creature: [0.028, 0.035],
-    cadre_na_creature_leg: [0.022, 0.035],
-    cadre_na_creature_rare: [0.025, 0.033],
-    cadre_na_plateau: [0.011, 0.007],
-    cadre_na_sort: [0.022, 0.019],
-    cadre_na_sort_leg: [0.019, 0.019],
-    cadre_na_sort_rare: [0.025, 0.019],
-    cadre_o_creature: [0.019, 0.051],
-    cadre_o_creature_leg: [0.019, 0.037],
-    cadre_o_creature_rare: [0.022, 0.054],
-    cadre_o_sort: [0.011, 0.032],
-    cadre_o_sort_leg: [0, 0.018],
-    cadre_o_sort_rare: [0.017, 0.033],
-    cadre_pi_creature: [0.019, 0.006],
-    cadre_pi_creature_leg: [0.017, 0.032],
-    cadre_pi_creature_rare: [0.019, 0.006],
-    cadre_pi_plateau: [0.022, 0.008],
-    cadre_pi_sort: [0.019, 0.018],
-    cadre_pi_sort_leg: [0.025, 0.024],
-    cadre_pi_sort_rare: [0.017, 0.02],
-    cadre_sa_creature: [0.039, 0.01],
-    cadre_sa_creature_leg: [0.081, 0.012],
-    cadre_sa_creature_rare: [0.058, 0.011],
-    cadre_sa_plateau: [0.033, 0.017],
-    cadre_sa_sort: [0.036, 0.017],
-    cadre_sa_sort_leg: [0.061, 0.016],
-    cadre_sa_sort_rare: [0.028, 0.017],
-    cadre_sq_creature: [0.028, 0.035],
-    cadre_sq_creature_leg: [0.028, 0.041],
-    cadre_sq_creature_rare: [0.028, 0.037],
-    cadre_sq_plateau: [0.008, 0],
-    cadre_sq_sort: [0.006, 0.007],
-    cadre_sq_sort_leg: [0.008, 0.005],
-    cadre_sq_sort_rare: [0, 0.007],
-};
+// Retraits des cadres et échelle d'affichage des cadres. Les mesures viennent de frame-inset-data.ts, généré par
+// art/prompts/cadres-marges.mjs.
+import { FRAME_BODY, FRAME_INSET } from './frame-inset-data.ts';
 
-// Tous les cadres à la dimension des cadres elfes : le corps d'un cadre (côtés, hors coins saillants) est parfois en
-// retrait du bord de son image (tresses des Nains, drapés des Squelettes…) ; on l'affiche agrandi d'autant, pour que
-// son corps tombe là où tombe celui du cadre elfe équivalent. Les coins débordent un peu de la carte.
+export { FRAME_BODY, FRAME_INSET };
+
+/**
+ * Marge des cadres à la norme (art/prompts/cadres-norme/normaliser.mjs) : image 3:4 dont le corps occupe les 84 % du
+ * centre, une marge de 8 % de chaque côté restant aux ornements qui dépassent (cimiers, plumes, cornes…).
+ */
+export const FRAME_MARGIN = 0.08;
+
+/** Cadres des peuples du jeu, tous à la norme. */
+const NORMALIZED = /^cadre_(h|o|sq|el|na|de|fe|sa|pi|dr)_(creature|sort|plateau)(_rare|_leg)?$/;
+
+// Cadres à la norme : agrandis pour que leur corps couvre exactement la carte, les ornements débordant autour.
+// Autres cadres (peuples créés dans l'admin) : à la dimension des cadres elfes, d'après le retrait de leur corps.
 export const frameScale = (key: string): [number, number] => {
+    if (NORMALIZED.test(key)) {
+        const k = 1 / (1 - 2 * FRAME_MARGIN);
+        return [k, k];
+    }
     const [bx, by] = FRAME_BODY[key] ?? [0, 0],
         [ex, ey] = FRAME_BODY[key.replace(/^cadre_[a-z]+_/, 'cadre_el_')] ?? [0, 0];
     return [(1 - 2 * ex) / (1 - 2 * bx), (1 - 2 * ey) / (1 - 2 * by)];

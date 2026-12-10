@@ -28,7 +28,15 @@ import { clearGame, loadGame, saveGame, type OnlineInfo } from '../session.ts';
 import { type PackKind } from '../collection.ts';
 import { CHALLENGE_BY_ID } from '../../challenges.ts';
 import { type ChallengeReward } from '../challenges.ts';
-import { contextLines, duelLines, foeOf, introLines, markSeen as markStory, wasSeen } from '../campaign.ts';
+import {
+    battleOpening,
+    contextLines,
+    duelLines,
+    foeOf,
+    introLines,
+    markSeen as markStory,
+    wasSeen,
+} from '../campaign.ts';
 import { dialogue } from '../dialogue.ts';
 import { gainedSince, snapshot as badgeSnapshot } from '../achievements.ts';
 import { bump } from '../quests.ts';
@@ -703,6 +711,7 @@ export class PlayScene extends Phaser.Scene {
                             : l,
                     ),
                     ...duelLines(story.foe, story.taunt, state.hero),
+                    ...battleOpening(story.battleImg, state.hero, story.foe),
                 ],
                 done,
             );
@@ -711,7 +720,16 @@ export class PlayScene extends Phaser.Scene {
         if (foe) {
             const first = !wasSeen(`ctx_${foe.id}`, foe.camp);
             if (first) markStory(`ctx_${foe.id}`, foe.camp);
-            dialogue(this, [...(first ? contextLines(foe.id) : []), ...introLines(foe.id, state.hero)], done);
+            // le contexte (1re fois), le duel d'ouverture, puis l'illustration du combat
+            dialogue(
+                this,
+                [
+                    ...(first ? contextLines(foe.id) : []),
+                    ...introLines(foe.id, state.hero),
+                    ...battleOpening(foe.chapter.battleImg, state.hero, foe.hero),
+                ],
+                done,
+            );
             return;
         }
         const lines = this.barkLines('start'); // combat standard : court échange
