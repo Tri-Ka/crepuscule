@@ -203,9 +203,9 @@ function publicationPanel(d: FactionData): string {
 
     return `<div class="publication">
         <p><span class="badge ${status.className}">${status.label}</span> ${help}</p>
+        <div class="boutons">${buttons.join('')}</div>
         ${missing}
         ${advice}
-        <div class="boutons">${buttons.join('')}</div>
     </div>`;
 }
 

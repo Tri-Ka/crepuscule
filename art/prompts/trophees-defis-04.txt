@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images, dans le style exact des trophées déjà dessinés pour le jeu (ouvre art/planches/trophees-01.png et art/planches/trophees-04.png pour les regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/trophees-defis-04.png (PNG paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 75 % de la hauteur de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants (même rendu que les trophées de référence). Univers heroic fantasy médiéval, sans aucun anachronisme.
+
+Ce sont des TROPHÉES DE DÉFI, un par défi réussi. Chaque trophée : une statuette ou une coupe posée sur un socle de bois sombre cerclé de métal, avec une petite plaque vierge (sans inscription) ; le haut du trophée représente en sculpture le motif du défi indiqué. Le métal dit la difficulté : bronze pour un défi normal, argent pour un moyen, or pour un difficile (les trophées d'or sont un peu plus grands et plus ornés). Les socles ont tous la même hauteur de base, pour être alignés sur une étagère. Chaque trophée doit être immédiatement reconnaissable et différent des autres.
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. Défi « Lutins farceurs » (peuple : fees) : un bonnet de lutin à grelot posé sur un champignon, avec une petite boîte à surprise. Métal principal : bronze cuivré (défi normal) ; touche de couleur du peuple : turquoise et lilas.
+2. Défi « Le petit peuple » (peuple : fees) : un gros champignon tacheté sur lequel est posé un papillon aux ailes déployées. Métal principal : argent poli (défi moyen) ; touche de couleur du peuple : turquoise et lilas.
+3. Défi « La cour des fées » (peuple : fees) : une couronne de fée en pétales et rosée, au-dessus de deux ailes de libellule. Métal principal : or massif étincelant (défi difficile) ; touche de couleur du peuple : turquoise et lilas.
+4. Défi « La mare » (peuple : sauriens) : une grenouille joufflue assise sur une carapace de tortue, au milieu de nénuphars. Métal principal : bronze cuivré (défi normal) ; touche de couleur du peuple : vert marais et ocre.
+5. Défi « Crachats et sortilèges » (peuple : sauriens) : un bâton de chaman du marais orné d’un crâne de lézard et d’une bulle d’acide. Métal principal : argent poli (défi moyen) ; touche de couleur du peuple : vert marais et ocre.
+6. Défi « Les dents de la vase » (peuple : sauriens) : une énorme mâchoire de crocodile grande ouverte, dents bien visibles. Métal principal : or massif étincelant (défi difficile) ; touche de couleur du peuple : vert marais et ocre.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -71,7 +71,11 @@ a:hover {
 }
 
 code {
-    font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+    font:
+        12px ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
     color: var(--doux);
     background: var(--panneau-2);
     padding: 1px 6px;
@@ -129,7 +133,9 @@ code {
 }
 
 .marque span {
-    font: 400 20px 'Lilita One', var(--police);
+    font:
+        400 20px 'Lilita One',
+        var(--police);
     color: var(--or);
     line-height: 1.1;
 }
@@ -1561,7 +1567,11 @@ b.neuf {
 }
 
 .json-champ textarea {
-    font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font:
+        12.5px/1.5 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
 }
 
 .json-champ textarea.invalide {
@@ -1604,7 +1614,9 @@ b.neuf {
     border-radius: 16px;
     overflow: hidden;
     background: #10141d;
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 .apercu.rar-rare {
@@ -1613,7 +1625,9 @@ b.neuf {
 
 .apercu.rar-legendaire {
     border-color: #e29a2c;
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(226, 154, 44, 0.25);
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.45),
+        0 0 24px rgba(226, 154, 44, 0.25);
 }
 
 .ap-image {
@@ -1745,7 +1759,9 @@ b.neuf {
     border: 1px solid color-mix(in oklab, var(--f) 60%, #000);
     border-radius: 8px;
     text-align: center;
-    font: 400 16px 'Lilita One', var(--police);
+    font:
+        400 16px 'Lilita One',
+        var(--police);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1901,7 +1917,9 @@ b.neuf {
     color: #c8f5ca;
     font-weight: 700;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-    transition: opacity 0.4s, transform 0.4s;
+    transition:
+        opacity 0.4s,
+        transform 0.4s;
 }
 
 .toast.erreur {
@@ -2134,7 +2152,9 @@ b.neuf {
     border: 1px solid var(--ligne-forte);
     border-radius: 10px;
     background: var(--panneau-2);
-    box-shadow: var(--ombre), 0 12px 30px rgba(0, 0, 0, 0.5);
+    box-shadow:
+        var(--ombre),
+        0 12px 30px rgba(0, 0, 0, 0.5);
 }
 
 .combo-liste li {
@@ -2773,9 +2793,39 @@ tr.cliquable {
     text-decoration: none;
 }
 
-.tuile-heros:hover {
-    border-color: var(--or-fonce);
-    transform: translateY(-2px);
+/* survol : comme les tuiles de peuple — la tuile se soulève, halo doré, portrait qui grossit, aucun soulignement */
+.tuile-heros {
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        border-color 0.18s ease,
+        background 0.18s ease;
+}
+
+.tuile-heros:hover,
+.tuile-heros:focus-visible {
+    border-color: color-mix(in srgb, var(--or-fonce) 70%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--or-fonce) 12%, var(--panneau-2)), var(--panneau-2));
+    box-shadow:
+        0 10px 24px -12px color-mix(in srgb, var(--or-fonce) 70%, transparent),
+        0 0 0 1px color-mix(in srgb, var(--or-fonce) 25%, transparent);
+    transform: translateY(-3px);
+    outline: none;
+}
+
+.tuile-heros,
+.tuile-heros:hover,
+.tuile-heros *,
+.tuile-heros:hover * {
+    text-decoration: none;
+}
+
+.tuile-heros img {
+    transition: transform 0.18s ease;
+}
+
+.tuile-heros:hover img {
+    transform: scale(1.06);
 }
 
 .tuile-heros img {
@@ -2894,9 +2944,42 @@ tr.cliquable {
     text-decoration: none;
 }
 
-.tuile-peuple:hover {
-    border-color: var(--peuple, var(--or-fonce));
-    transform: translateY(-2px);
+/* survol : la tuile se soulève doucement, halo et liseré à la couleur du peuple, sans soulignement */
+.tuile-peuple {
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        border-color 0.18s ease,
+        background 0.18s ease;
+}
+
+.tuile-peuple:hover,
+.tuile-peuple:focus-visible {
+    border-color: color-mix(in srgb, var(--peuple, var(--or-fonce)) 70%, transparent);
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--peuple, var(--or-fonce)) 12%, var(--panneau-2)),
+        var(--panneau-2)
+    );
+    box-shadow:
+        0 10px 24px -12px color-mix(in srgb, var(--peuple, var(--or-fonce)) 70%, transparent),
+        0 0 0 1px color-mix(in srgb, var(--peuple, var(--or-fonce)) 25%, transparent);
+    transform: translateY(-3px);
+    text-decoration: none;
+    outline: none;
+}
+
+.tuile-peuple:hover *,
+.tuile-peuple:focus-visible * {
+    text-decoration: none;
+}
+
+.tuile-peuple img {
+    transition: transform 0.18s ease;
+}
+
+.tuile-peuple:hover img {
+    transform: scale(1.06);
 }
 
 .tuile-peuple img {
@@ -2921,7 +3004,8 @@ tr.cliquable {
     gap: 6px;
     padding: 24px 12px;
     border-radius: 10px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--halo) 35%, transparent), transparent 70%), var(--panneau);
+    background:
+        radial-gradient(circle, color-mix(in srgb, var(--halo) 35%, transparent), transparent 70%), var(--panneau);
     text-align: center;
 }
 
@@ -3533,4 +3617,16 @@ tr.cliquable {
 
 .visuel.absent figcaption > b {
     color: var(--rouge);
+}
+
+/* défis : ligne « Nouveau défi » au bas de chaque peuple */
+.ajout-defi .btn {
+    margin-left: 6px;
+}
+
+/* trophée d'un défi : vignette carrée, image entière sur fond transparent */
+.visuel.trophee .visuel-image img {
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
 }

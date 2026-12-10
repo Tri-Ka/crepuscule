@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images, dans le style exact des trophées déjà dessinés pour le jeu (ouvre art/planches/trophees-01.png et art/planches/trophees-04.png pour les regarder) : une planche pour le jeu de cartes original « Crépuscule ». Enregistre-la exactement à art/planches/trophees-defis-01.png (PNG paysage 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, 6 cases de même taille, séparées par une bande NOIR PUR (#000000) bien droite, avec la même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé, sans ombre portée, sans décor. Un seul sujet par case, centré, occupant environ 75 % de la hauteur de la case, entièrement à l'intérieur avec de la marge. N'utilise aucune teinte rose ou magenta dans les sujets. Aucun texte, aucune lettre, aucun chiffre.
+
+Style : cartoon comique de jeu mobile casual, contours sombres épais, aplats vifs, ombrage doux, reflets brillants (même rendu que les trophées de référence). Univers heroic fantasy médiéval, sans aucun anachronisme.
+
+Ce sont des TROPHÉES DE DÉFI, un par défi réussi. Chaque trophée : une statuette ou une coupe posée sur un socle de bois sombre cerclé de métal, avec une petite plaque vierge (sans inscription) ; le haut du trophée représente en sculpture le motif du défi indiqué. Le métal dit la difficulté : bronze pour un défi normal, argent pour un moyen, or pour un difficile (les trophées d'or sont un peu plus grands et plus ornés). Les socles ont tous la même hauteur de base, pour être alignés sur une étagère. Chaque trophée doit être immédiatement reconnaissable et différent des autres.
+
+Dans l'ordre, de gauche à droite puis de haut en bas :
+1. Défi « La milice du village » (peuple : humains) : une fourche de paysan croisée avec une pique, devant une petite botte de foin. Métal principal : bronze cuivré (défi normal) ; touche de couleur du peuple : bleu roi et or.
+2. Défi « Chevalerie » (peuple : humains) : un heaume de chevalier à plumet, posé sur un écu frappé d’un soleil. Métal principal : argent poli (défi moyen) ; touche de couleur du peuple : bleu roi et or.
+3. Défi « Pluie de flèches » (peuple : humains) : un grand arc tendu et une gerbe de flèches qui jaillissent vers le ciel. Métal principal : or massif étincelant (défi difficile) ; touche de couleur du peuple : bleu roi et or.
+4. Défi « Ruée gobeline » (peuple : orcs) : une pile de trois petits casques gobelins cabossés, empilés n’importe comment. Métal principal : bronze cuivré (défi normal) ; touche de couleur du peuple : vert olive et rouille.
+5. Défi « Les dompteurs » (peuple : orcs) : une tête de loup de guerre grognante avec un collier à pointes. Métal principal : argent poli (défi moyen) ; touche de couleur du peuple : vert olive et rouille.
+6. Défi « Gros bras » (peuple : orcs) : un énorme poing d’orc fermé, brassard à pointes, qui frappe une enclume. Métal principal : or massif étincelant (défi difficile) ; touche de couleur du peuple : vert olive et rouille.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -27,6 +27,8 @@ export interface ChallengeDef {
     tags: string[];
     /** sans aucun sort */
     noSpells?: boolean;
+    /** défi à gagner avant de pouvoir jouer celui-ci (réglable dans l'admin) ; absent : ouvert d'emblée */
+    after?: string;
     /** héros adverse (campagne) : son deck de campagne est repris tel quel */
     foe: string;
 }

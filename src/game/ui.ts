@@ -1200,6 +1200,8 @@ export const shake = (s: Scene, strength = 0.004) => {
 
 /** Défilement au doigt / à la souris avec inertie (lancer) et molette.
  *  `axis` : 'x' ou 'y' ; `min` : position minimale (≤ 0), la maximale est 0 ; `apply(v)` : place le contenu.
+ *  `zone` (coordonnées écran) : le geste ne compte que s'il commence dans cette zone — indispensable quand une même
+ *  scène a deux listes qui défilent (sinon les deux bougent ensemble).
  *  Renvoie `moved()` : vrai si le dernier geste était un glisser (pour ne pas le prendre pour un toucher), et `set(v)`. */
 export function dragScroll(
     s: Scene,
@@ -1207,7 +1209,14 @@ export function dragScroll(
     min: number,
     apply: (v: number) => void,
     enabled: () => boolean = () => true,
+    zone?: { x: number; y: number; w: number; h: number },
 ) {
+    const inZone = (p: Phaser.Input.Pointer) => {
+        if (!zone) return true;
+        const x = p.x / RES,
+            y = p.y / RES;
+        return x >= zone.x && x <= zone.x + zone.w && y >= zone.y && y <= zone.y + zone.h;
+    };
     let pos = 0,
         vel = 0,
         last: number | null = null,
@@ -1221,7 +1230,7 @@ export function dragScroll(
     };
     const coord = (p: Phaser.Input.Pointer) => (axis === 'x' ? p.x : p.y) / RES;
     const down = (p: Phaser.Input.Pointer) => {
-        if (!enabled()) return;
+        if (!enabled() || !inZone(p)) return;
         held = true;
         last = coord(p);
         lastT = p.time;
@@ -1245,8 +1254,8 @@ export function dragScroll(
     };
     // molette : on vise une position, rejointe en douceur (pas de saut brusque)
     let target: number | null = null;
-    const wheel = (_p: unknown, _o: unknown, dx: number, dy: number) => {
-        if (!enabled()) return;
+    const wheel = (p: Phaser.Input.Pointer, _o: unknown, dx: number, dy: number) => {
+        if (!enabled() || !inZone(p)) return;
         vel = 0;
         target = clamp((target ?? pos) - (axis === 'x' ? dx || dy : dy) * 1.2);
     };

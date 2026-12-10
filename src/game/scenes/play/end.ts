@@ -603,7 +603,9 @@ export const endMethods = {
                 .setDisplaySize(560, 560)
                 .setAlpha(0);
             // campagne : le trophée du héros battu (art/web/tr_<héros>.webp) à la place de la coupe
-            const storyTrophy = storyChapter(this.start.campaign)?.trophy;
+            // défi : le trophée réglé dans l'admin (chargé par l'écran des défis)
+            const storyTrophy =
+                storyChapter(this.start.campaign)?.trophy ?? (this.start.challenge ? this.chReward?.trophy : null);
             const trophy =
                 storyTrophy && this.textures.exists(storyTrophy)
                     ? storyTrophy

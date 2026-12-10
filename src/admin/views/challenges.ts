@@ -1,19 +1,23 @@
 // Défis : bilan de chaque défi (comparé au taux visé) et éditeur pour les modifier, les créer ou les désactiver.
 //
-// Un défi occupe une place « peuple × difficulté » (normal, moyen, dur) : la liste montre les 3 places de chaque peuple,
-// remplies ou libres. L'éditeur règle les textes, l'adversaire, le héros et le deck imposés au joueur, la difficulté
+// Chaque peuple a ses défis du jeu (un par difficulté : normal, moyen, dur) et autant de défis créés qu'on veut, de
+// n'importe quelle difficulté (identifiant « <peuple>_<difficulté>_<n> »). L'éditeur règle les textes, l'adversaire, le héros et le deck imposés au joueur, la difficulté
 // (Cœur et Lueur de l'adversaire) et, pour un défi dur, la carte et le titre gagnés.
 
 import { CARDS_OF } from '../../cards/index.ts';
+import { DEFIS } from '../../cards/defis.ts';
 import { maxCopies } from '../../cards/rarity.ts';
 import {
     challengeDataOf,
     challengeDataState,
-    challengeId,
     isCodeChallenge,
+    newChallengeId,
+    parseChallengeId,
     type ChallengeData,
 } from '../../challenge-data.ts';
 import { CONFIG } from '../../config.ts';
+import { challengeTrophyKey } from '../../visuals.ts';
+import { bindVisualSlots, visualSlot } from './visuals.ts';
 import { ALL_FACTION_IDS } from '../../factions.ts';
 import { HERO_BY_ID, HEROES, HIDDEN_HEROES } from '../../heroes.ts';
 import type { Faction } from '../../types.ts';
@@ -29,9 +33,27 @@ const TARGET = [0.65, 0.45, 0.3];
 
 // ---------- liste ----------
 
-/** Fiche d'une place : défi du code, défi modifié ou créé, ou null si la place est libre. */
-function slotData(id: string): ChallengeData | null {
-    return challengeDataState()[id] || isCodeChallenge(id) ? challengeDataOf(id) : null;
+/** Identifiants de tous les défis connus : ceux du jeu et ceux enregistrés dans l'admin. */
+function knownIds(): string[] {
+    const ids = new Set([...ORIGINAL_IDS(), ...Object.keys(challengeDataState())]);
+    return [...ids].filter((id) => parseChallengeId(id));
+}
+
+/** Défis du jeu (d'origine), d'après la liste des places de base qu'ils occupent. */
+const ORIGINAL_IDS = (): string[] =>
+    ALL_FACTION_IDS.flatMap((f) => [0, 1, 2].map((d) => `${f}_${d}`)).filter(isCodeChallenge);
+
+/** Fiches des défis d'un peuple, rangées par difficulté puis par identifiant. */
+function factionChallenges(faction: Faction): ChallengeData[] {
+    return knownIds()
+        .map(challengeDataOf)
+        .filter((d) => d.faction === faction)
+        .sort((a, b) => a.diff - b.diff || a.id.localeCompare(b.id, 'fr', { numeric: true }));
+}
+
+/** Bouton « ＋ Nouveau défi » d'un peuple : ouvre une fiche neuve, au premier numéro libre. */
+function addButton(faction: Faction): string {
+    return `<a class="btn petit" href="#defi/${newChallengeId(faction, new Set(knownIds()))}">＋ Nouveau défi</a>`;
 }
 
 /** Affiche toutes les places de défi, peuple par peuple, avec leur bilan. */
@@ -42,36 +64,34 @@ export async function challenges(): Promise<void> {
     const byChallenge: Record<string, Json> = Object.fromEntries((list as Json[]).map((c) => [c.id, c]));
     const entries: Json[] = [];
 
-    const rows = ALL_FACTION_IDS.flatMap((faction) =>
-        [0, 1, 2].map((diff) => {
-            const id = challengeId(faction, diff);
-            const d = slotData(id);
-            const first = diff === 0 ? factionTag(faction) : '';
-            const separe = diff === 0 ? ' class="separe"' : '';
-
-            if (!d) {
-                return `<tr${separe}><td>${first}</td><td colspan="5" class="doux">Place libre · ${esc(DIFFICULTY[diff])}</td>
-                    <td colspan="7"><a class="btn petit" href="#defi/${id}">＋ Créer ce défi</a></td></tr>`;
-            }
-
-            const entry = byChallenge[id] ?? EMPTY;
+    const rows = ALL_FACTION_IDS.flatMap((faction) => {
+        const list = factionChallenges(faction);
+        const lines = list.map((d, i) => {
+            const first = i === 0 ? factionTag(faction) : '';
+            const separe = i === 0 ? ' class="separe"' : '';
+            const entry = byChallenge[d.id] ?? EMPTY;
             entries.push(entry);
             const state = d.disabled
                 ? '<span class="badge alerte">Désactivé</span>'
-                : challengeDataState()[id]
+                : challengeDataState()[d.id]
                   ? `<span class="badge modif">${d.created ? 'Créé' : 'Modifié'}</span>`
                   : '';
 
             return `<tr${separe}><td>${first}</td>
-                <td><a href="#defi/${id}"><b>${esc(d.title.fr)}</b></a> ${state}</td>
-                <td>${esc(DIFFICULTY[diff])}</td><td>${esc(heroName(d.hero))}</td><td>${esc(heroName(d.foe))}</td>
+                <td><a href="#defi/${d.id}"><b>${esc(d.title.fr)}</b></a> ${state}</td>
+                <td>${esc(DIFFICULTY[d.diff])}</td><td>${esc(heroName(d.hero))}</td><td>${esc(heroName(d.foe))}</td>
                 <td>${esc(d.heart)}${d.mana ? ` · ${d.mana > 0 ? '+' : ''}${d.mana} Lueur` : ''}</td>
-                ${tallyCells(entry, TARGET[diff], true)}</tr>`;
-        }),
-    ).join('');
+                ${tallyCells(entry, TARGET[d.diff], true)}</tr>`;
+        });
+        // dernière ligne du peuple : ajouter un défi (seule ligne s'il n'en a encore aucun)
+        const separe = list.length ? '' : ' class="separe"';
+        lines.push(`<tr${separe}><td>${list.length ? '' : factionTag(faction)}</td>
+            <td colspan="12" class="ajout-defi">${addButton(faction)}</td></tr>`);
+        return lines;
+    }).join('');
 
     view().innerHTML = `
-        ${pageHeader('Défis', 'Trois places par peuple : normal, moyen (ouvert une fois le normal gagné), dur (une fois le moyen gagné). Cible du réglage : 65 %, 45 % et 30 % de victoires (repère sur chaque barre). Clique un défi pour le modifier.')}
+        ${pageHeader('Défis', 'Autant de défis que tu veux par peuple. Chacun peut demander d’en avoir gagné un autre avant (réglage « Se débloque après ») ; sans condition, il est ouvert tout de suite. Cible du réglage : 65 %, 45 % et 30 % de victoires (repère sur chaque barre). Clique un défi pour le modifier.')}
         ${panel(
             'Tous les défis',
             table(
@@ -87,11 +107,11 @@ export async function challenges(): Promise<void> {
 let editing = '';
 let draft: ChallengeData | null = null;
 
-/** Ouvre l'éditeur d'un défi (place « peuple_difficulté »). */
+/** Ouvre l'éditeur d'un défi (« peuple_difficulté[_n] »), existant ou nouveau. */
 export async function challengeEditor(id: string): Promise<void> {
     await loadOverrides();
-    const cut = id.lastIndexOf('_');
-    if (!ALL_FACTION_IDS.includes(id.slice(0, cut) as Faction) || !['0', '1', '2'].includes(id.slice(cut + 1))) {
+    const place = parseChallengeId(id);
+    if (!place || !ALL_FACTION_IDS.includes(place.faction)) {
         view().innerHTML = '<p class="vide">Défi inconnu.</p>';
         return;
     }
@@ -122,7 +142,7 @@ function draw(): void {
         ${pageHeader(title, `${esc(factionName(d.faction))} · ${esc(DIFFICULTY[d.diff])} · <code>${esc(editing)}</code>`, actions)}
         ${panel('Présentation', presentationFields(d))}
         ${panel('Adversaire et difficulté', foeFields(d))}
-        ${d.diff === 2 ? panel('Récompense du défi dur', rewardFields(d), { help: 'Donnée à la 1re victoire, avec les gemmes.' }) : ''}
+        ${panel('Récompense de la 1re victoire', rewardFields(d), { help: 'Préremplie selon la difficulté (normal : gemmes ; moyen : + un pack ; dur : + la carte exclusive et un titre), avec un trophée pour chaque défi ; tout se change.' })}
         ${panel('Deck imposé au joueur', deckFields(d), { help: `Exactement ${CONFIG.DECK_SIZE} cartes du peuple ; le joueur ne peut pas le changer.` })}`;
 
     bind();
@@ -160,11 +180,40 @@ function presentationFields(d: ChallengeData): string {
         ${field('Titre (anglais)', input('title.en', d.title.en, 60, d.title.fr))}
         ${field('Ambiance (français)', `<textarea data-d="desc.fr" maxlength="200" rows="2">${esc(d.desc.fr)}</textarea>`, 'Une phrase : le thème du deck.')}
         ${field('Ambiance (anglais)', `<textarea data-d="desc.en" maxlength="200" rows="2" placeholder="${esc(d.desc.fr)}">${esc(d.desc.en)}</textarea>`)}
+        ${field(
+            'Difficulté',
+            select(
+                'diff',
+                DIFFICULTY.map((label, i): [string, string] => [String(i), label]),
+                String(d.diff),
+            ),
+            'Affichée au joueur (étoiles), et repère des bilans. La récompense se règle plus bas.',
+        )}
+        ${field('Se débloque après avoir gagné', select('after', unlockOptions(d), d.after ?? ''), 'Sans condition, le défi est ouvert tout de suite.', true)}
         <div class="ligne-bascules">
             ${toggle('disabled', 'Actif', 'Désactivé : absent du jeu pour les joueurs, et le défi suivant s’ouvre sans lui. Rien n’est effacé.', true)}
             ${toggle('noSpells', 'Sans sorts', 'Indication du thème : le deck ne contient aucun sort.')}
         </div>
     </div>`;
+}
+
+/** Choix du défi à gagner avant celui-ci : règle par défaut, puis tous les autres défis (ceux du peuple d'abord). */
+function unlockOptions(d: ChallengeData): [string, string][] {
+    const others = knownIds()
+        .filter((id) => id !== editing)
+        .map(challengeDataOf)
+        .sort(
+            (a, b) =>
+                Number(b.faction === d.faction) - Number(a.faction === d.faction) ||
+                a.id.localeCompare(b.id, 'fr', { numeric: true }),
+        );
+    return [
+        ['', 'Rien : débloqué d’emblée'],
+        ...others.map((o): [string, string] => [
+            o.id,
+            `${factionName(o.faction)} · ${DIFFICULTY[o.diff]} · ${o.title.fr}`,
+        ]),
+    ];
 }
 
 /** Héros d'un peuple (jouables et cachés), ou de tous les peuples. */
@@ -183,21 +232,38 @@ function foeFields(d: ChallengeData): string {
     </div>`;
 }
 
+/** Récompense de la 1re victoire : gemmes, pack, carte et titre de profil (chacun peut être « rien »). */
 function rewardFields(d: ChallengeData): string {
-    const cards = CARDS_OF[d.faction] ?? [];
+    const r = d.reward!;
+    const exclusive = DEFIS.filter((c) => c.faction === d.faction);
+    const cards = [...exclusive, ...(CARDS_OF[d.faction] ?? []).filter((c) => !exclusive.includes(c))];
+    const packs = ALL_FACTION_IDS.map((f): [string, string] => [f, `Pack ${factionName(f)}`]);
+
     return `<div class="formulaire">
+        ${field('Gemmes', `<input type="number" data-d="reward.gems" data-nombre min="0" max="5000" value="${r.gems}">`, 'Données à la 1re victoire (0 : aucune).')}
+        ${field('Pack offert', select('reward.pack', [['', 'Aucun'], ...packs], r.pack))}
         ${field(
             'Carte gagnée',
             select(
-                'rewardCard',
-                [['', 'Carte exclusive du peuple (par défaut)'], ...cards.map((c): [string, string] => [c.id, c.name])],
-                d.rewardCard ?? '',
+                'reward.card',
+                [
+                    ['', 'Aucune'],
+                    ...cards.map((c): [string, string] => [
+                        c.id,
+                        `${c.name}${exclusive.includes(c) ? ' (exclusive)' : ''}`,
+                    ]),
+                ],
+                r.card,
             ),
-            'Une carte introuvable en pack, de préférence.',
+            'Une carte introuvable en pack, de préférence (les exclusives du peuple en tête).',
             true,
         )}
-        ${field('Titre de profil (français)', input('rewardTitle.fr', d.rewardTitle?.fr ?? '', 40, 'Titre du peuple par défaut'))}
-        ${field('Titre de profil (anglais)', input('rewardTitle.en', d.rewardTitle?.en ?? '', 40, d.rewardTitle?.fr ?? ''))}
+        ${field('Titre de profil (français)', input('reward.title.fr', r.title.fr, 40, 'Aucun titre'))}
+        ${field('Titre de profil (anglais)', input('reward.title.en', r.title.en, 40, r.title.fr))}
+        <label class="champ interrupteur"><span>Donne un trophée</span>
+            <span class="bascule"><input type="checkbox" id="trophee" ${r.trophy ? 'checked' : ''}><i></i></span>
+            <small>Image montrée en grand à la victoire, comme le trophée d’une étape de campagne.</small></label>
+        ${r.trophy ? `<div class="champ"><span>Image du trophée</span>${visualSlot(challengeTrophyKey(editing), 'Trophée', isCodeChallenge(editing))}</div>` : ''}
     </div>`;
 }
 
@@ -295,12 +361,21 @@ function bind(): void {
             setPath(el.dataset.d!, el.hasAttribute('data-nombre') ? Number(el.value) : el.value),
         ),
     );
+    $<HTMLSelectElement>('[data-d="diff"]').addEventListener('change', (event) => {
+        draft!.diff = Number((event.target as HTMLSelectElement).value) as ChallengeData['diff'];
+    });
     $$<HTMLInputElement>('[data-bascule]').forEach((box) =>
         box.addEventListener('change', () =>
             setPath(box.dataset.bascule!, box.hasAttribute('data-inverse') ? !box.checked : box.checked),
         ),
     );
     $$<HTMLButtonElement>('[data-act]').forEach((b) => b.addEventListener('click', () => void act(b.dataset.act!)));
+    // trophée : l'interrupteur montre ou cache l'envoi de son image (gérée comme les autres visuels du jeu)
+    $<HTMLInputElement>('#trophee').addEventListener('change', (event) => {
+        draft!.reward!.trophy = (event.target as HTMLInputElement).checked;
+        draw();
+    });
+    bindVisualSlots(async () => draw());
 
     let timer = 0;
     $<HTMLInputElement>('#deck-recherche').addEventListener('input', (event) => {

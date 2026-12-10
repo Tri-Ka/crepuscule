@@ -8,6 +8,7 @@
 // (GET api/cards), avant que Phaser ne démarre.
 
 import { CARD_BY_ID } from './cards/index.ts';
+import { DEFIS } from './cards/defis.ts';
 import { CHALLENGE_DECKS } from './challenge-decks.ts';
 import { CHALLENGES, CHALLENGE_BY_ID, MIN_HEART, type ChallengeDef, type Diff } from './challenges.ts';
 import { FACTION } from './factions.ts';
@@ -15,6 +16,7 @@ import { HERO_BY_ID } from './heroes.ts';
 import { L, pairOf } from './i18n.ts';
 import type { Faction } from './types.ts';
 import { CONFIG } from './config.ts';
+import { challengeTrophyKey } from './visuals.ts';
 
 /** Texte bilingue d'une fiche. */
 export interface ChallengeTxt {
@@ -40,7 +42,11 @@ export interface ChallengeData {
     mana: number;
     /** Pas de sorts dans le thème (indication affichée). */
     noSpells?: boolean;
-    /** Défi dur : carte exclusive donnée à la 1re victoire, et titre de profil. */
+    /** identifiant du défi qu'il faut avoir gagné pour débloquer celui-ci (vide : ouvert d'emblée) */
+    after?: string;
+    /** Récompense de la 1re victoire (absente : celle de la difficulté, voir defaultReward). */
+    reward?: ChallengeRewardData;
+    /** Anciennes fiches (avant les récompenses réglables) : carte et titre d'un défi dur. Lus, plus écrits. */
     rewardCard?: string;
     rewardTitle?: ChallengeTxt;
     /** Désactivé : absent du jeu pour les joueurs. */
@@ -53,7 +59,79 @@ export interface ChallengeData {
 
 export type ChallengeDatas = Record<string, ChallengeData>;
 
+/** Récompense réglée dans l'admin ; chaîne vide = rien de ce genre. */
+export interface ChallengeRewardData {
+    /** Gemmes données. */
+    gems: number;
+    /** Peuple du pack offert, ou ''. */
+    pack: string;
+    /** Carte donnée, ou ''. */
+    card: string;
+    /** Titre de profil gagné ({ fr: '' } : aucun). */
+    title: ChallengeTxt;
+    /** Trophée donné (image tr_defi_<id>, envoyée dans l'éditeur du défi). */
+    trophy?: boolean;
+}
+
+/** Récompense telle que le jeu la donne. */
+export interface ChallengeReward {
+    gems: number;
+    pack: Faction | null;
+    card: string | null;
+    title: string | null;
+    /** clé de l'image du trophée, ou null (absent : récompense sans trophée, ex. chapitre d'histoire) */
+    trophy?: string | null;
+}
+
+/** Gemmes de la 1re victoire selon la difficulté (règle d'origine). */
+export const CH_GEMS = [100, 150, 250];
+
+/** Titres de profil d'origine, un par peuple (défi dur). */
+const TITLES: Partial<Record<Faction, ChallengeTxt>> = {
+    humains: { fr: 'Maître des archers', en: 'Master of Archers' },
+    orcs: { fr: 'Gros bras', en: 'Big Arms' },
+    squelettes: { fr: 'Grand nécromancien', en: 'Grand Necromancer' },
+    elfes: { fr: 'Druide du conseil', en: 'Council Druid' },
+    nains: { fr: 'Forgeron des runes', en: 'Runesmith' },
+    demons: { fr: 'Seigneur des abîmes', en: 'Lord of the Abyss' },
+    fees: { fr: 'Favori de la cour', en: 'Darling of the Court' },
+    sauriens: { fr: 'Dompteur de crocos', en: 'Croc Tamer' },
+    pirates: { fr: 'Capitaine fantôme', en: 'Ghost Captain' },
+    dragons: { fr: 'Ami des dragons', en: 'Dragon Friend' },
+};
+/** Titre de profil d'origine d'un peuple (traduit), ou ''. */
+export const titleOf = (f: Faction): string => {
+    const t = TITLES[f];
+    return t ? L(t.fr, t.en) : '';
+};
+
+/** Carte exclusive d'un peuple (src/cards/defis.ts). */
+export const exclusiveOf = (f: Faction): string | null => DEFIS.find((c) => c.faction === f)?.id ?? null;
+
+/**
+ * Récompense d'origine d'un défi, selon sa difficulté : normal → gemmes ; moyen → gemmes + un pack du peuple ;
+ * dur → gemmes + la carte exclusive du peuple + son titre de profil ; tous → un trophée. Les anciennes fiches (rewardCard,
+ * rewardTitle) priment pour le défi dur.
+ */
+export function defaultReward(faction: Faction, diff: number, legacy?: ChallengeData): ChallengeRewardData {
+    const hard = diff === 2;
+    return {
+        gems: CH_GEMS[diff] ?? 0,
+        pack: diff === 1 ? faction : '',
+        card: hard ? (legacy?.rewardCard ?? exclusiveOf(faction) ?? '') : '',
+        title: hard ? (legacy?.rewardTitle ?? TITLES[faction] ?? { fr: '', en: '' }) : { fr: '', en: '' },
+        // chaque défi donne un trophée (image du jeu art/web/tr_defi_<id>.webp, ou envoyée depuis l'admin)
+        trophy: true,
+    };
+}
+
 type Setup = (typeof CHALLENGE_DECKS)[string];
+
+/**
+ * Progression des défis du jeu, rendue explicite : le moyen se débloque après le normal du peuple, le dur après le
+ * moyen. Un défi sans condition est ouvert d'emblée ; tout se change dans l'admin.
+ */
+for (const c of CHALLENGES) if (c.diff > 0 && c.after === undefined) c.after = `${c.faction}_${c.diff - 1}`;
 
 /** Défis du code et leurs decks, tels qu'au chargement. */
 const ORIGINAL_DEFS = new Map<string, ChallengeDef>(CHALLENGES.map((c) => [c.id, { ...c }]));
@@ -63,9 +141,21 @@ const ORIGINAL_SETUPS = new Map<string, Setup>(
 /** Objets des défis du code, dans leur ordre (gardés : le jeu les lit partout, même après un retrait). */
 const CODE_DEFS = new Map<string, ChallengeDef>(CHALLENGES.map((c) => [c.id, c]));
 
-/** Récompenses du défi dur choisies dans l'admin (sinon : celles du code, par peuple). */
-const REWARD_CARD = new Map<string, string>();
-const REWARD_TITLE = new Map<string, string>();
+/** Récompenses réglées dans l'admin (sinon : celle de la difficulté). */
+const REWARDS = new Map<string, ChallengeRewardData>();
+
+/** Ce que rapporte la 1re victoire d'un défi : réglage de l'admin, sinon règle de la difficulté. */
+export function challengeRewardOf(c: ChallengeDef): ChallengeReward {
+    const r = REWARDS.get(c.id) ?? defaultReward(c.faction, c.diff);
+    const title = r.title.fr ? L(r.title.fr, r.title.en || r.title.fr) : '';
+    return {
+        gems: r.gems,
+        pack: r.pack && FACTION[r.pack as Faction] ? (r.pack as Faction) : null,
+        card: r.card && CARD_BY_ID[r.card] ? r.card : null,
+        title: title || null,
+        trophy: r.trophy ? challengeTrophyKey(c.id) : null,
+    };
+}
 
 let state: ChallengeDatas = {};
 let version = 0;
@@ -74,13 +164,28 @@ let version = 0;
 export const challengeDataState = (): ChallengeDatas => state;
 export const challengeDataVersion = (): number => version;
 
-/** Carte exclusive choisie dans l'admin pour un défi dur (undefined : celle du code). */
-export const rewardCardOf = (id: string): string | undefined => REWARD_CARD.get(id);
-/** Titre de profil choisi dans l'admin pour un défi dur (undefined : celui du code). */
-export const rewardTitleOf = (id: string): string | undefined => REWARD_TITLE.get(id);
-
 /** Identifiant d'un défi d'après sa place. */
 export const challengeId = (faction: string, diff: number): string => `${faction}_${diff}`;
+
+/**
+ * Peuple d'un défi d'après son identifiant : « <peuple>_<0|1|2> » (défis du jeu) ou « <peuple>_c<n> » (défis créés
+ * dans l'admin). La difficulté n'en fait pas partie : c'est un simple réglage de la fiche. null : identifiant mal formé.
+ */
+export function parseChallengeId(id: string): { faction: Faction } | null {
+    const m = /^([a-z]+)_(?:[012]|c[1-9][0-9]{0,3})$/.exec(id);
+    return m ? { faction: m[1] as Faction } : null;
+}
+
+/**
+ * Identifiant libre pour un nouveau défi d'un peuple : « <peuple>_c<n> », premier numéro libre.
+ *
+ * @param taken  identifiants déjà pris (défis du jeu et fiches enregistrées)
+ */
+export function newChallengeId(faction: string, taken: Set<string>): string {
+    let n = 1;
+    while (taken.has(`${faction}_c${n}`)) n++;
+    return `${faction}_c${n}`;
+}
 
 /** Défi du code (et non créé dans l'admin). */
 export const isCodeChallenge = (id: string): boolean => ORIGINAL_DEFS.has(id);
@@ -88,10 +193,14 @@ export const isCodeChallenge = (id: string): boolean => ORIGINAL_DEFS.has(id);
 /**
  * Fiche d'un défi tel qu'il est maintenant (pour l'éditer), ou une fiche neuve pour une place libre.
  *
- * @param id  « <peuple>_<difficulté> »
+ * @param id  « <peuple>_<difficulté>[_<n>] »
  */
 export function challengeDataOf(id: string): ChallengeData {
-    if (state[id]) return structuredClone(state[id]);
+    if (state[id]) {
+        const d = structuredClone(state[id]);
+        d.reward ??= defaultReward(d.faction, d.diff, d);
+        return d;
+    }
     const def = ORIGINAL_DEFS.get(id);
     const setup = ORIGINAL_SETUPS.get(id);
     if (def) {
@@ -107,13 +216,16 @@ export function challengeDataOf(id: string): ChallengeData {
             heart: Math.max(setup?.heart ?? 0, MIN_HEART[def.diff]),
             mana: setup?.mana ?? 0,
             noSpells: def.noSpells,
+            after: def.after ?? '',
+            reward: defaultReward(def.faction, def.diff),
         };
     }
-    const [faction, diff] = [id.slice(0, id.lastIndexOf('_')), Number(id.slice(id.lastIndexOf('_') + 1))];
+    const faction = parseChallengeId(id)?.faction ?? ('humains' as Faction);
+    const diff: Diff = 0;
     return {
         id,
-        faction: faction as Faction,
-        diff: diff as Diff,
+        faction,
+        diff,
         title: { fr: 'Nouveau défi', en: '' },
         desc: { fr: 'Une phrase d’ambiance.', en: '' },
         foe: '',
@@ -121,6 +233,8 @@ export function challengeDataOf(id: string): ChallengeData {
         cards: [],
         heart: MIN_HEART[diff] ?? 6,
         mana: 0,
+        // défi neuf : pas de trophée tant que son image n'est pas envoyée (interrupteur dans l'éditeur)
+        reward: { ...defaultReward(faction, diff), trophy: false },
         created: true,
     };
 }
@@ -144,8 +258,7 @@ export function applyChallengeData(datas: ChallengeDatas | null | undefined): vo
         const setup = ORIGINAL_SETUPS.get(id);
         if (setup) CHALLENGE_DECKS[id] = structuredClone(setup);
     }
-    REWARD_CARD.clear();
-    REWARD_TITLE.clear();
+    REWARDS.clear();
 
     for (const d of Object.values(datas ?? {})) {
         if (!d || !FACTION[d.faction]) continue;
@@ -154,7 +267,15 @@ export function applyChallengeData(datas: ChallengeDatas | null | undefined): vo
             def = { id: d.id, faction: d.faction, diff: d.diff, title: '', desc: '', tags: [], foe: d.foe };
             insertInOrder(def);
         }
-        Object.assign(def, { title: tr(d.title), desc: tr(d.desc), foe: d.foe, noSpells: d.noSpells || undefined });
+        Object.assign(def, {
+            diff: d.diff,
+            title: tr(d.title),
+            desc: tr(d.desc),
+            foe: d.foe,
+            noSpells: d.noSpells || undefined,
+            // fiche enregistrée avant l'option : la condition du jeu reste
+            after: 'after' in d ? d.after || undefined : def.after,
+        });
         CHALLENGE_DECKS[d.id] = {
             hero: d.hero,
             cards: [...d.cards],
@@ -162,8 +283,7 @@ export function applyChallengeData(datas: ChallengeDatas | null | undefined): vo
             mana: d.mana,
             win: ORIGINAL_SETUPS.get(d.id)?.win ?? 0,
         };
-        if (d.rewardCard) REWARD_CARD.set(d.id, d.rewardCard);
-        if (d.rewardTitle?.fr) REWARD_TITLE.set(d.id, tr(d.rewardTitle));
+        REWARDS.set(d.id, d.reward ?? defaultReward(d.faction, d.diff, d));
         // désactivé : plus dans la liste ni retrouvable, comme s'il n'existait pas
         if (d.disabled) {
             CHALLENGES.splice(CHALLENGES.indexOf(def), 1);
@@ -185,6 +305,22 @@ function insertInOrder(def: ChallengeDef): void {
 }
 
 // ---------- vérification d'une fiche envoyée par l'admin ----------
+
+/** Récompense envoyée par l'admin : gemmes bornées, pack d'un peuple connu, carte connue, titre court. */
+function checkReward(value: unknown): ChallengeRewardData {
+    const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+    const pack = String(raw.pack ?? '');
+    if (pack && !FACTION[pack as Faction]) throw new Error('Pack offert : peuple inconnu.');
+    const card = String(raw.card ?? '');
+    if (card && !CARD_BY_ID[card]) throw new Error('Carte de récompense inconnue.');
+    return {
+        gems: int(raw.gems ?? 0, 'Gemmes', 0, 5000),
+        pack,
+        card,
+        title: txt(raw.title, 'Titre de profil', 40, false),
+        ...(raw.trophy === true ? { trophy: true } : {}),
+    };
+}
 
 export type ChallengeCheck = { ok: true; challenge: ChallengeData } | { ok: false; error: string };
 
@@ -208,16 +344,16 @@ function int(value: unknown, label: string, min: number, max: number): number {
 /**
  * Vérifie et nettoie une fiche de défi envoyée par l'admin.
  *
- * @param id     « <peuple>_<difficulté> » (place du défi)
+ * @param id     « <peuple>_<difficulté>[_<n>] » (place du défi)
  * @param input  fiche brute (JSON)
  */
 export function checkChallengeData(id: string, input: unknown): ChallengeCheck {
     try {
         const raw = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
-        const cut = id.lastIndexOf('_');
-        const faction = id.slice(0, cut) as Faction;
-        const diff = Number(id.slice(cut + 1));
-        if (!FACTION[faction] || ![0, 1, 2].includes(diff)) throw new Error('Place de défi inconnue.');
+        const place = parseChallengeId(id);
+        if (!place || !FACTION[place.faction]) throw new Error('Place de défi inconnue.');
+        const { faction } = place;
+        const diff = int(raw.diff, 'Difficulté', 0, 2) as Diff;
 
         const foe = String(raw.foe ?? '');
         if (!HERO_BY_ID[foe]) throw new Error('Choisis le héros adverse.');
@@ -243,17 +379,14 @@ export function checkChallengeData(id: string, input: unknown): ChallengeCheck {
             mana: int(raw.mana, 'Lueur de l’adversaire', -5, 5),
         };
         if (raw.noSpells === true) challenge.noSpells = true;
+        // toujours écrit, même vide : « aucune condition » remplace celle d'un défi du jeu
+        const after = String(raw.after ?? '');
+        if (after && (after === id || !parseChallengeId(after)))
+            throw new Error('Défi à gagner avant : choix invalide.');
+        challenge.after = after;
         if (raw.disabled === true) challenge.disabled = true;
         if (!isCodeChallenge(id)) challenge.created = true;
-        if (diff === 2) {
-            const card = String(raw.rewardCard ?? '');
-            if (card) {
-                if (!CARD_BY_ID[card]) throw new Error('Carte de récompense inconnue.');
-                challenge.rewardCard = card;
-            }
-            const title = txt(raw.rewardTitle, 'Titre de profil', 40, false);
-            if (title.fr) challenge.rewardTitle = title;
-        }
+        challenge.reward = checkReward(raw.reward);
 
         return { ok: true, challenge };
     } catch (e) {

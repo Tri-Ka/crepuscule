@@ -16,7 +16,9 @@ import { HERO_BY_ID } from '../../heroes.ts';
 import { CARDS_OF, CARD_BY_ID } from '../../cards/index.ts';
 import { rarityRank, rarityLabel } from '../../cards/rarity.ts';
 import { CardView, showPreview } from '../card.ts';
-import { myTitles, setTitle, titleText } from '../challenges.ts';
+import { myTitles, rewardOf, setTitle, titleText } from '../challenges.ts';
+import { CHALLENGES } from '../../challenges.ts';
+import { visualFile } from '../../visuals.ts';
 import { owned } from '../collection.ts';
 import { FACTION_IDS } from '../../factions.ts';
 import { openProfile } from '../profile.ts';
@@ -63,6 +65,14 @@ import {
 const TIER_NAME = () => [L('À gagner', 'Locked'), L('Bronze', 'Bronze'), L('Argent', 'Silver'), L('Or', 'Gold')];
 const TIER_COLOR = ['#8a8478', '#e09a5c', '#d8e0ea', '#ffd45a'];
 
+/** Défis qui donnent un trophée : identifiant, titre et clé de l'image (dans l'ordre de la liste des défis). */
+function challengeTrophies(): { id: string; title: string; key: string }[] {
+    return CHALLENGES.flatMap((c) => {
+        const key = rewardOf(c).trophy;
+        return key ? [{ id: c.id, title: c.title, key }] : [];
+    });
+}
+
 export class ProfileScene extends Phaser.Scene {
     constructor() {
         super('profil');
@@ -87,8 +97,11 @@ export class ProfileScene extends Phaser.Scene {
     }
 
     preload() {
-        loadLazy(this, ['fond_profil']);
-    } // téléphone : chargé ici seulement
+        loadLazy(this, ['fond_profil']); // téléphone : chargé ici seulement
+        // trophées des défis, envoyés depuis l'admin (art/custom/ui/tr_defi_<id>.webp)
+        for (const c of challengeTrophies())
+            if (!this.textures.exists(c.key)) this.load.image(c.key, `art/${visualFile(c.key)}`);
+    }
 
     create() {
         this.cameras.main.fadeIn(220, 5, 6, 10);
@@ -467,7 +480,8 @@ export class ProfileScene extends Phaser.Scene {
         if (
             this.other &&
             ![...allFoes(), ...allBosses()].some((f) => this.src.beaten(f.id)) &&
-            !allStories().some((s) => s.chapters.some((c) => this.src.story(c.id)))
+            !allStories().some((s) => s.chapters.some((c) => this.src.story(c.id))) &&
+            !challengeTrophies().some((c) => this.src.challenge(c.id))
         )
             return y0; // autre joueur sans trophée
         const tt = text(this, x0 + 10, y + 34, L('Salle des trophées', 'Trophy hall'), 46, '#f0c24b', {
@@ -563,7 +577,61 @@ export class ProfileScene extends Phaser.Scene {
             });
             y += rows * ROW + 20;
         }
-        return y + 10;
+        return this.challengeShelf(into, x0, y, bw, COLS, cell, TH, ROW) + 10;
+    }
+
+    /**
+     * Étagère des défis : un trophée par défi qui en donne un (réglé dans l'admin). Pas encore gagné : sa silhouette ;
+     * profil d'un autre joueur : ses trophées seulement. Renvoie le bas de l'étagère.
+     */
+    private challengeShelf(
+        into: Phaser.GameObjects.Container,
+        x0: number,
+        y: number,
+        bw: number,
+        COLS: number,
+        cell: number,
+        TH: number,
+        ROW: number,
+    ): number {
+        const won = (id: string) => this.src.challenge(id);
+        const all = challengeTrophies();
+        const shown = this.other ? all.filter((c) => won(c.id)) : all;
+        if (!shown.length) return y;
+        this.trophyCount += shown.length;
+        const got = all.filter((c) => won(c.id)).length;
+        const heading = text(
+            this,
+            x0 + 14,
+            y + 20,
+            `${L('Défis', 'Challenges')} · ${got}${this.other ? '' : `/${all.length}`}`,
+            32,
+            '#d8b0ff',
+            { fontFamily: FONT, stroke: '#000', strokeThickness: 5 },
+        ).setOrigin(0, 0.5);
+        into.add(heading);
+        y += 50;
+        const rows = Math.ceil(shown.length / COLS);
+        for (let r = 0; r < rows; r++) {
+            const sy = y + r * ROW + TH + 6;
+            const g = this.add.graphics();
+            g.fillStyle(0x2a1a0c, 0.95)
+                .fillRoundedRect(x0 + 6, sy, bw - 12, 18, 6)
+                .fillStyle(0x6b4a26, 1)
+                .fillRect(x0 + 6, sy, bw - 12, 5);
+            into.add(g);
+        }
+        shown.forEach((c, j) => {
+            const cx = x0 + cell / 2 + (j % COLS) * cell,
+                by = y + Math.floor(j / COLS) * ROW + TH + 6;
+            const im = this.add.image(cx, by, this.textures.exists(c.key) ? c.key : 'tr_cache').setOrigin(0.5, 1);
+            im.setScale(Math.min((TH * 0.95) / im.height, (cell * 0.9) / im.width));
+            if (!won(c.id)) im.setTint(0x141018).setAlpha(0.55);
+            const name = text(this, cx, by + 40, c.title, 24, won(c.id) ? '#f3ead8' : '#8a8070');
+            fit(name, cell - 10, 32, 24, 12);
+            into.add([im, name]);
+        });
+        return y + rows * ROW + 20;
     }
 
     /** Un trophée posé sur l'étagère (bas du socle en by). */

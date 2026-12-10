@@ -164,7 +164,7 @@ function previewUrl(key: string): string {
 }
 
 /** Visuels montrés en entier dans leur cadre (logo, icônes) au lieu d'être recadrés au centre. */
-const isContained = (key: string): boolean => ['icone', 'logo', 'icone_site'].includes(visualKindOf(key)!);
+const isContained = (key: string): boolean => ['icone', 'logo', 'icone_site', 'trophee'].includes(visualKindOf(key)!);
 
 /**
  * État et boutons d'un visuel, sans son image (« D’origine · 360 × 494 », « Remplacer… », « Origine »).

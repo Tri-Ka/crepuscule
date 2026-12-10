@@ -37,6 +37,8 @@ export const VISUAL_KINDS = {
     fond_l: { label: 'Fond (ordinateur)', width: 1920, height: 1080 },
     chargement: { label: 'Écran de chargement (téléphone)', width: 1080, height: 1920 },
     connexion: { label: 'Page de connexion', width: 1672, height: 941 },
+    // récompenses
+    trophee: { label: 'Trophée (PNG transparent)', width: 512, height: 512 },
 } satisfies Record<string, VisualKind>;
 
 /** Image d'un peuple créé dans l'admin. */
@@ -83,12 +85,16 @@ export function visualKindOf(key: string): keyof typeof VISUAL_KINDS | undefined
     if (VISUAL_KEYS[key]) return VISUAL_KEYS[key];
     if (/^heros_[a-z][a-z0-9_]*$/.test(key)) return 'portrait';
     if (/^avatar_[a-z][a-z0-9_]*$/.test(key)) return 'avatar';
+    if (/^tr_defi_[a-z0-9_]+$/.test(key)) return 'trophee';
     const duel = duelKind(key);
     if (duel) return duel;
     // images propres à un peuple (cadres, carte du choix, paquet…), pour tous les peuples
     for (const f of FACTIONS) for (const v of factionVisuals(f.id, f.prefix)) if (v.key === key) return v.kind;
     return undefined;
 }
+
+/** Clé de l'image du trophée gagné par un défi (envoyée depuis l'admin, art/custom/ui/<clé>.webp). */
+export const challengeTrophyKey = (id: string): string => `tr_defi_${id}`;
 
 /** Clé d'image du jeu (art/<clé>.webp) de l'emblème d'un peuple. */
 export const emblemKey = (faction: string): string => `i_embleme_${faction}`;
