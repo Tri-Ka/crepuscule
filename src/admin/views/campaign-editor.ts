@@ -258,11 +258,9 @@ function newChapter(def: CampaignDef): ChapterDef {
         after: [blankLine()],
         reward: { gems: 50 },
     };
-    // grandes campagnes : duel d'ouverture, indice, paquets du royaume
-    if (isGrand(def)) {
-        chapter.taunt = { open: txt(), back: txt() };
-        chapter.reward = { packs: 1 };
-    }
+    // toutes les campagnes : duel d'ouverture ; les étapes d'un royaume offrent d'emblée un paquet de son peuple
+    chapter.taunt = { open: txt(), back: txt() };
+    if (isGrand(def)) chapter.reward = { packs: 1 };
     return chapter;
 }
 
@@ -297,6 +295,20 @@ function newCampaign(): CampaignDef {
     return def;
 }
 
+/**
+ * Récompenses au réglage commun : l'ancien « pack » (un paquet du peuple) devient « packs: 1 », pour que toutes les
+ * campagnes se règlent avec le même champ (nombre de paquets, mystère ou non).
+ */
+function packsCounted(def: CampaignDef): CampaignDef {
+    for (const step of stepsOf(def)) {
+        if (step.reward.pack) {
+            step.reward.packs ??= 1;
+            delete step.reward.pack;
+        }
+    }
+    return def;
+}
+
 /** Page d'édition d'une campagne (identifiant vide : nouvelle campagne). */
 export async function campaignEditor(id: string): Promise<void> {
     await loadList();
@@ -307,7 +319,7 @@ export async function campaignEditor(id: string): Promise<void> {
         return;
     }
 
-    draft = structuredClone(source);
+    draft = packsCounted(structuredClone(source));
     dirty = creating;
     section = 'general';
     setActive('editeur', [['Campagnes', '#editeur'], [draft.title.fr]]);
@@ -759,12 +771,6 @@ function linesEditor(path: string, lines: LineDef[], addLabel: string, titles = 
     return `${items}<button class="btn petit" data-act="ajouter-ligne" data-path="${path}">+ ${esc(addLabel)}</button>`;
 }
 
-/** Une réplique seule (victoire, défaite). */
-function singleLine(path: string, line: LineDef, label: string): string {
-    return `<div class="replique"><div class="replique-tete"><b>${esc(label)}</b>${heroSelect(`${path}.who`, line.who, true)}</div>
-        <div class="replique-corps">${bilingual(`${path}.text`, line.text, '', 2, true)}</div></div>`;
-}
-
 /** Une étape, en onglets. `p` : son chemin (« chapters.2 », « parts.0.chapters.1 », « finale.0 »). */
 function chapterPanel(c: ChapterDef, p: string): string {
     const { list: parent, n } = stepPlace(p);
@@ -791,13 +797,13 @@ function chapterPanel(c: ChapterDef, p: string): string {
             <div class="champ large"><span class="doux petit">Le joueur, pour cette étape (malus ou bonus ; vide : normal)</span></div>
             ${input(`${p}.playerHeart`, c.playerHeart, `Cœur du joueur (vide : ${CONFIG.HEART})`, 'type="number" min="1" max="99" data-num')}
             ${input(`${p}.playerMana`, c.playerMana, 'Lueur max du joueur en plus (négatif : malus)', 'type="number" min="-5" max="10" data-num')}
-            ${
-                // l'illustration du combat : page des répliques dans le livre (grandes campagnes)
+            <div class="champ large"><span>${
+                // l'illustration du combat : en tête des répliques du combat dans le livre (toutes les campagnes)
                 grand
-                    ? `<div class="champ large"><span>Illustration du combat (répliques dans le livre ; vide : celle du récit d'avant)</span>${imageSlot(`${p}.battleImg`, c.battleImg)}</div>`
-                    : ''
-            }
-            ${grand ? bilingual(`${p}.note`, c.note, 'Note de difficulté (fiche du boss, après le Cœur et la Lueur ; ex. « deck d’élite »)', 1) : ''}
+                    ? 'Illustration du combat (répliques dans le livre ; vide : celle du récit d’avant)'
+                    : 'Illustration du combat (en tête des répliques dans le livre ; vide : pas d’image)'
+            }</span>${imageSlot(`${p}.battleImg`, c.battleImg)}</div>
+            ${bilingual(`${p}.note`, c.note, 'Note de difficulté (fiche du boss, après le Cœur et la Lueur ; ex. « deck d’élite »)', 1)}
             <div class="champ large"><span>Deck du boss (${list!.deckSize} cartes ; vide : deck habituel de ${esc(boss?.name ?? '?')})</span>
                 ${c.deck?.length ? `${deckCards(c.deck, `${p}.deck`)}<input data-add="${p}.deck" data-ac="card" placeholder="Ajouter une carte : nom ou identifiant…">` : deckCards(foeDeck(c.foe, c.heart !== undefined))}
                 <small class="deck-info">${deckInfo}</small>
@@ -808,30 +814,18 @@ function chapterPanel(c: ChapterDef, p: string): string {
             </div>
         </div>`,
         avant: () => `${linesEditor(`${p}.before`, c.before, grand ? 'Ajouter un paragraphe' : 'Ajouter une réplique')}
-            ${grand ? tauntFields(c, p) : ''}`,
-        fin: () => `${
-            grand
-                ? `
-            ${endDuel(c, p, true)}${endDuel(c, p, false)}`
-                : `${singleLine(`${p}.win`, c.win, 'Si le joueur gagne')}
-            ${singleLine(`${p}.lose`, c.lose, 'Si le joueur perd')}`
-        }
+            ${tauntFields(c, p)}`,
+        fin: () => `${endDuel(c, p, true)}${endDuel(c, p, false)}
             <h3 class="sous-titre">Récit après la victoire</h3>
             ${linesEditor(`${p}.after`, c.after, 'Ajouter un paragraphe')}`,
         recompense: () => `<div class="formulaire trois">
             ${input(`${p}.reward.gems`, c.reward.gems, 'Gemmes', 'type="number" min="0" data-num')}
             ${cardField(`${p}.reward.card`, c.reward.card, 'Carte offerte')}
-            ${
-                grand
-                    ? `${input(`${p}.reward.packs`, c.reward.packs, 'Paquets', 'type="number" min="0" max="10" data-num')}
-            <div class="champ"><span>Sorte de paquets</span><div class="cases">
-                <label class="case"><input type="checkbox" data-p="${p}.reward.mystery" ${c.reward.mystery ? 'checked' : ''}> Mystère (sinon ceux du peuple du royaume)</label>
-            </div></div>`
-                    : `<div class="champ"><span>Autres</span><div class="cases">
-                <label class="case"><input type="checkbox" data-p="${p}.reward.pack" ${c.reward.pack ? 'checked' : ''} ${draft!.faction ? '' : 'disabled'}> Paquet du peuple</label>
+            ${input(`${p}.reward.packs`, c.reward.packs, 'Paquets', 'type="number" min="0" max="10" data-num')}
+            <div class="champ"><span>Sorte de paquets, titre</span><div class="cases">
+                <label class="case"><input type="checkbox" data-p="${p}.reward.mystery" ${c.reward.mystery ? 'checked' : ''}> Mystère (sinon ceux du peuple ${grand ? 'du royaume' : 'de la campagne'})</label>
                 <label class="case"><input type="checkbox" data-p="${p}.reward.title" ${c.reward.title ? 'checked' : ''}> Titre de la campagne</label>
-            </div></div>`
-            }
+            </div></div>
             <div class="champ"><span>Trophée (image montrée à la victoire)</span>${imageSlot(`${p}.trophy`, c.trophy, 'Trophée', true)}</div>
             ${rewardHeroes(c, p)}
         </div>`,
@@ -927,7 +921,7 @@ function peopleReply(
 }
 
 /**
- * Duel d'ouverture (grandes campagnes), en aperçu de dialogue : pique du boss, réponse du héros du joueur (selon son
+ * Duel d'ouverture (toutes les campagnes), en aperçu de dialogue : pique du boss, réponse du héros du joueur (selon son
  * peuple ; vide, il ne répond pas), riposte.
  */
 function tauntFields(c: ChapterDef, p: string): string {
@@ -942,7 +936,7 @@ function tauntFields(c: ChapterDef, p: string): string {
 }
 
 /**
- * Duel de fin (grandes campagnes) : le dernier mot du boss, puis la réponse du héros du joueur selon son peuple
+ * Duel de fin (toutes les campagnes) : le dernier mot du boss, puis la réponse du héros du joueur selon son peuple
  * (vide : une réplique au hasard de son peuple, src/game/victory-replies.ts).
  *
  * @param won  duel de victoire (sinon de défaite)

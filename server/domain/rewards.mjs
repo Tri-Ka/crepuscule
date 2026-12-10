@@ -75,7 +75,7 @@ function storyClaim(chapter) {
     const reward = chapterReward(chapter);
 
     return reward
-        ? { key: `story:${chapter}`, gems: reward.gems, packs: reward.pack ? [reward.pack] : [], card: reward.card }
+        ? { key: `story:${chapter}`, gems: reward.gems, packs: reward.packs, card: reward.card }
         : null;
 }
 

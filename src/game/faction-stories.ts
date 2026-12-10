@@ -8,7 +8,18 @@ import { L, LANG, pairOf } from '../i18n.ts';
 import { narrationKey } from './narration-key.ts';
 import type { Faction } from '../types.ts';
 import { CODE_GRAND, NARRATOR, isBeaten, setGrandCampaigns, type Line } from './campaign.ts';
-import { setStoryArt, stepsOf, type CampaignDef, type LineDef, type Txt } from '../campaign-defs.ts';
+import {
+    setStoryArt,
+    stepsOf,
+    type CampaignDef,
+    type ChapterDef,
+    type LineDef,
+    type RewardDef,
+    type TauntDef,
+    type Txt,
+} from '../campaign-defs.ts';
+import { MYSTERY } from '../economy.ts';
+import type { PackKind } from './collection.ts';
 import { HIDDEN_HEROES } from '../heroes.ts';
 import { isCodeHero } from '../hero-data.ts';
 import { CODE_CAMPAIGNS } from '../campagnes/index.ts';
@@ -30,10 +41,20 @@ export interface StoryChapter {
     win: Line;
     lose: Line;
     scene?: Line;
-    reward: { gems?: number; pack?: boolean; card?: string; title?: boolean };
+    /** récompense de la 1re victoire : mêmes réglages que les étapes des campagnes à royaumes */
+    reward: RewardDef;
     trophy: string;
     /** illustration de l'étape (campagnes de l'admin) ; sinon hist_<histoire>_ch<n> */
     img?: string;
+    /** illustration du combat, en tête des répliques dans le livre une fois l'étape gagnée */
+    battleImg?: string;
+    /** note de difficulté (fiche du boss) */
+    note?: Txt;
+    /** duel d'ouverture : pique du boss, réponse du héros du joueur selon son peuple, riposte */
+    taunt?: TauntDef;
+    /** réponses du héros du joueur au dernier mot du boss, selon son peuple (absentes : au hasard) */
+    winReplies?: ChapterDef['winReplies'];
+    loseReplies?: ChapterDef['loseReplies'];
     /** deck du boss imposé depuis l'admin */
     deck?: string[];
     /** place sur la carte de la campagne (0 à 1) */
@@ -106,7 +127,7 @@ export function storyArtKeys(story: FactionStory): string[] {
             `couv_hist_${story.id}`,
             ...legacy.map((k) => `hist_${story.id}_${k}`),
             ...lines.map((l) => l?.img),
-            ...story.chapters.flatMap((c) => [c.img, c.trophy]),
+            ...story.chapters.flatMap((c) => [c.img, c.battleImg, c.trophy]),
             story.map,
         ]),
     ].filter((k): k is string => !!k);
@@ -156,14 +177,17 @@ export const storyOpenBy = (story: FactionStory, i: number, won: (id: string) =>
  *  Partagée avec le serveur, qui la recalcule lui-même. */
 export function chapterReward(
     id: string,
-): { gems: number; pack: Faction | null; card: string | null; title: string | null } | null {
+): { gems: number; packs: PackKind[]; card: string | null; title: string | null } | null {
     const story = storyForChapter(id);
     const chapter = story?.chapters.find((c) => c.id === id);
     if (!story || !chapter) return null;
     const reward = chapter.reward;
+    // paquets : « packs » (nombre) ou l'ancien « pack » (un seul) ; mystère, ou ceux du peuple de l'histoire
+    // (une histoire générale n'a pas de peuple : ses paquets sont mystère)
+    const kind: PackKind = reward.mystery || story.general ? MYSTERY : story.faction;
     return {
         gems: reward.gems ?? 0,
-        pack: reward.pack && !story.general ? story.faction : null,
+        packs: Array.from({ length: reward.packs ?? (reward.pack ? 1 : 0) }, () => kind),
         card: reward.card ?? null,
         title: reward.title ? story.titleReward : null,
     };
@@ -306,6 +330,11 @@ export function storyFromDef(def: CampaignDef): FactionStory {
                 playerMana: c.playerMana,
                 deck: c.deck,
                 img: c.img,
+                battleImg: c.battleImg,
+                note: c.note,
+                taunt: c.taunt,
+                winReplies: c.winReplies,
+                loseReplies: c.loseReplies,
                 pos: c.pos,
                 before: c.before.map(lineOf),
                 win: lineOf(c.win),

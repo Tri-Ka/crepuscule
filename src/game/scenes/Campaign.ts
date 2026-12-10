@@ -23,6 +23,7 @@ import {
     storyOpen,
     storyWon,
     type FactionStory,
+    type StoryChapter,
 } from '../faction-stories.ts';
 import { FACTION_IDS } from '../../factions.ts';
 import {
@@ -47,6 +48,10 @@ import {
     isUnlocked,
     levelName,
     levelText,
+    duelLines,
+    heroEndReply,
+    stepLevelText,
+    wonLine,
     markSeen,
     revealOf,
     tr,
@@ -96,6 +101,9 @@ import {
     text,
     W,
 } from '../ui.ts';
+
+/** Part de la page que l'illustration du combat peut prendre en tête des répliques (livre d'une histoire). */
+const BATTLE_PIC = 0.36;
 
 /** Récompense déjà obtenue : en niveaux de gris (filtre WebGL ; à défaut, teinte grise). */
 function greyed(im: Phaser.GameObjects.Image) {
@@ -727,10 +735,14 @@ export class CampaignScene extends Phaser.Scene {
                 if (storyWon(c.id))
                     dlg.set(
                         i,
-                        this.paginate(c.before.map((l) => this.said(f, l)).join('\n\n'), B.w - 20, [
-                            B.h - 130,
-                            B.h - 30,
-                        ]),
+                        // le récit d'avant la bataille, puis le duel d'ouverture (comme les campagnes à royaumes)
+                        this.paginate(
+                            [...c.before, ...duelLines(c.foe, c.taunt, state.hero)]
+                                .map((l) => this.said(f, l))
+                                .join('\n\n'),
+                            B.w - 20,
+                            [B.h - 130 - this.battlePicSpace(c, B), B.h - 30],
+                        ),
                     );
             });
         }
@@ -956,13 +968,15 @@ export class CampaignScene extends Phaser.Scene {
                     fit(nm, B.w - 20, LAND ? 40 : 52, LAND ? 32 : 42, 16);
                     R0.push(nm);
                     y += nm.displayHeight + 2;
-                    // rôle sous le nom : « Adversaire », ou « Boss final » et ses bonus (Cœur, Lueur max)
-                    const role = boss
-                        ? L(
-                              `Boss final · ❤ Cœur ${c.heart}${c.mana ? ` · ✦ Lueur max +${c.mana}` : ''}`,
-                              `Final boss · ❤ Heart ${c.heart}${c.mana ? ` · ✦ Max Glimmer +${c.mana}` : ''}`,
-                          )
-                        : L('Adversaire', 'Opponent');
+                    // rôle sous le nom : « Adversaire » ou « Boss final », puis la difficulté réglée dans l'admin
+                    // (Cœur, Lueur max, note), comme la fiche d'un boss des campagnes à royaumes
+                    const tuned = boss || c.mana || c.playerHeart || c.playerMana || c.note?.fr || c.note?.en;
+                    const role = [
+                        boss ? L('Boss final', 'Final boss') : L('Adversaire', 'Opponent'),
+                        tuned ? stepLevelText(c) : '',
+                    ]
+                        .filter(Boolean)
+                        .join(' · ');
                     const rl = ink(cx, y, role, LAND ? 20 : 24, boss ? RED : INK2).setOrigin(0.5, 0);
                     fit(rl, B.w - 20, 32, LAND ? 20 : 24, 12);
                     R0.push(rl);
@@ -980,7 +994,16 @@ export class CampaignScene extends Phaser.Scene {
                             key: 'gemme_verte',
                             label: L(`${c.reward.gems} gemmes`, `${c.reward.gems} gems`),
                         });
-                    if (c.reward.pack) rewards.push({ key: `pack_${f}`, label: L('Pack', 'Pack') });
+                    {
+                        // paquets : nombre réglé (ou l'ancien « pack »), du peuple ou mystère
+                        const n = c.reward.packs ?? (c.reward.pack ? 1 : 0);
+                        const kind = c.reward.mystery || story.general ? 'mystere' : f;
+                        if (n)
+                            rewards.push({
+                                key: `pack_${kind}`,
+                                label: n > 1 ? L(`${n} packs`, `${n} packs`) : L('Pack', 'Pack'),
+                            });
+                    }
                     if (c.reward.card)
                         rewards.push({ key: c.reward.card, label: L('Carte exclusive', 'Exclusive card') });
                     if (c.trophy) rewards.push({ key: c.trophy, label: L('Trophée', 'Trophy') });
@@ -1222,14 +1245,24 @@ export class CampaignScene extends Phaser.Scene {
                 fit(tt, r.w - 10, 60, 46, 18);
                 out.push(tt);
                 out.push(rule(r.x + r.w * 0.1, r.y + 100, r.w * 0.8));
-                out.push(prose(r.x + 10, r.y + 122, dlg[0], storySize(), r.w - 20));
+                // l'illustration du combat (réglée dans l'admin), entre le titre et les répliques
+                const key = this.battlePic(c);
+                const ph = key ? picture(key, { ...r, y: r.y + 114 }, r.h * BATTLE_PIC) : null;
+                if (ph) out.push(...ph.objs);
+                out.push(prose(r.x + 10, r.y + 122 + (ph ? ph.h + 14 : 0), dlg[0], storySize(), r.w - 20));
             } else if (n < dlg.length) out.push(prose(r.x + 10, r.y + 20, dlg[n], storySize(), r.w - 20));
             else if (n === dlg.length) {
                 // l'illustration de la victoire ; sans scène propre (dernier chapitre), pas d'image : jamais celle du chapitre en double
                 const scene = c.scene,
                     key = [scene?.img, `hist_${story.id}_scene${i + 1}`].find((k) => k && this.textures.exists(k));
                 // l'image prend ce que le texte lui laisse (entre 25 et 45 % de la page) : le récit garde toujours sa taille
-                const txt = [this.said(f, c.win), ...(scene ? [scene.text] : [])].join('\n\n');
+                // qui a gagné, le dernier mot du vaincu, la réponse du héros, puis la suite du récit
+                const txt = [
+                    wonLine(state.hero, c.foe).text,
+                    this.said(f, c.win),
+                    this.said(f, heroEndReply(c, state.hero, true)),
+                    ...(scene ? [scene.text] : []),
+                ].join('\n\n');
                 const probe = prose(0, 0, txt, storySize(), r.w),
                     th = probe.displayHeight;
                 probe.destroy();
@@ -1242,6 +1275,21 @@ export class CampaignScene extends Phaser.Scene {
         };
         slot(2 * part, A, L0);
         slot(2 * part + 1, B, R0);
+    }
+
+    /** Illustration du combat d'un chapitre, si elle est réglée et chargée. */
+    private battlePic(c: StoryChapter): string | null {
+        return c.battleImg && this.textures.exists(c.battleImg) ? c.battleImg : null;
+    }
+
+    /**
+     * Hauteur prise par l'illustration du combat sur la 1re page des répliques (même calcul que picture() du livre,
+     * plus l'air sous l'image) : 0 sans illustration.
+     */
+    private battlePicSpace(c: StoryChapter, r: { w: number; h: number }): number {
+        if (!this.battlePic(c)) return 0;
+        const ih = LAND ? Math.min(r.w / 1.5, r.h * BATTLE_PIC) : r.w / 1.5 + 24;
+        return ih + 14;
     }
 
     /** Filet discret autour d'une image posée dans une fenêtre (pas de cadre de bois dans le cadre de la fenêtre). */

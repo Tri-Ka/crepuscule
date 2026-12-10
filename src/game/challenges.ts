@@ -6,6 +6,7 @@
 
 import { L } from '../i18n.ts';
 import { allStories, storyWon } from './faction-stories.ts';
+import { CAMPS, allBosses, allFoes, isBeaten, tr, type Foe } from './campaign.ts';
 import { DEFIS } from '../cards/defis.ts';
 import { CHALLENGES, CHALLENGE_BY_ID, MIN_HEART, type ChallengeDef } from '../challenges.ts';
 import { CHALLENGE_DECKS } from '../challenge-decks.ts';
@@ -56,28 +57,35 @@ export { exclusiveOf, titleOf };
 
 /** Titre de profil donné par un défi (réglé dans l'admin ; d'origine : celui du peuple, au défi dur), ou ''. */
 const challengeTitle = (c: ChallengeDef): string => rewardOf(c).title ?? '';
-/** Titres gagnés (défis remportés qui donnent un titre), en id de défi. */
+/** Étapes des campagnes à royaumes qui donnent le titre de leur campagne (comme les chapitres d'histoire). */
+const titleSteps = (): Foe[] => [...allFoes(), ...allBosses()].filter((f) => f.chapter.reward.title);
+/** Titres gagnés (défis, chapitres et étapes remportés qui donnent un titre), en identifiant. */
 export const myTitles = () => [
     ...CHALLENGES.filter((c) => challengeTitle(c) && isWon(c.id)).map((c) => c.id),
     ...allStories().flatMap((s) => s.chapters.filter((c) => c.reward.title && storyWon(c.id)).map((c) => c.id)),
+    ...titleSteps()
+        .filter((f) => isBeaten(f.id))
+        .map((f) => f.id),
 ];
 /** Titre choisi (id d'un défi dur gagné), ou null. */
 /**
- * Ce titre de profil a-t-il été gagné ? (défi difficile, ou chapitre d'histoire qui donne un titre)
+ * Ce titre de profil a-t-il été gagné ? (défi, chapitre d'histoire ou étape de campagne à royaumes qui donne un titre)
  * Pur : le jeu passe ses propres victoires, le serveur celles qu'il a notées.
  */
 export function titleEarnedBy(
     id: string,
     challengeWon: (id: string) => boolean,
     chapterWon: (id: string) => boolean,
+    stepWon: (id: string) => boolean = () => false,
 ): boolean {
     if (CHALLENGE_BY_ID[id]) return !!challengeTitle(CHALLENGE_BY_ID[id]) && challengeWon(id);
+    if (titleSteps().some((f) => f.id === id)) return stepWon(id);
     return allStories().some((s) => s.chapters.some((c) => c.id === id && c.reward.title)) && chapterWon(id);
 }
 export function myTitle(): string | null {
     try {
         const t = localStorage.getItem(TITLE_KEY);
-        return t && titleEarnedBy(t, isWon, storyWon) ? t : null;
+        return t && titleEarnedBy(t, isWon, storyWon, isBeaten) ? t : null;
     } catch {
         return null;
     }
@@ -92,9 +100,15 @@ export function setTitle(id: string | null) {
     scheduleSync();
 }
 /** Texte d'un titre (id de défi dur), ou '' si inconnu. */
-export const titleText = (id: string | null | undefined) =>
-    allStories().find((s) => s.chapters.some((c) => c.id === id && c.reward.title))?.titleReward ??
-    (id && CHALLENGE_BY_ID[id] ? challengeTitle(CHALLENGE_BY_ID[id]) : '');
+export function titleText(id: string | null | undefined): string {
+    const step = titleSteps().find((f) => f.id === id);
+    if (step) return tr(CAMPS[step.camp]?.def.titleReward);
+
+    return (
+        allStories().find((s) => s.chapters.some((c) => c.id === id && c.reward.title))?.titleReward ??
+        (id && CHALLENGE_BY_ID[id] ? challengeTitle(CHALLENGE_BY_ID[id]) : '')
+    );
+}
 
 export type { ChallengeReward };
 /** Ce que rapporte la 1re victoire d'un défi (réglé dans l'admin, sinon selon sa difficulté). */

@@ -36,6 +36,7 @@ import {
     isBeaten,
     isFinale,
     endReply,
+    heroEndReply,
     winAgainst,
     type Line,
 } from '../../campaign.ts';
@@ -78,14 +79,14 @@ export const endMethods = {
             const story = storyChapter(this.start.campaign);
             const sr = story ? winStory(story.id) : null;
             if (sr) {
-                this.chReward = sr;
+                this.chReward = { gems: sr.gems, pack: null, card: sr.card, title: sr.title };
                 claim = { kind: 'story', chapter: story!.id };
-                packs = sr.pack ? [sr.pack] : [];
+                packs = sr.packs;
                 card = sr.card;
-                if (sr.pack || sr.card)
+                if (sr.packs.length || sr.card)
                     this.campReward = {
-                        faction: storyForChapter(story!.id)!.faction,
-                        n: sr.pack ? 1 : 0,
+                        faction: sr.packs[0] ?? storyForChapter(story!.id)!.faction,
+                        n: sr.packs.length,
                         legendary: sr.card,
                     };
             }
@@ -192,8 +193,10 @@ export const endMethods = {
                 this.endTalk = 1;
                 const won = g.winner === this.me;
                 const unlocks = won && firstWin ? heroesOfferedBy(stepKey) : [];
-                // grande campagne : le héros du joueur répond au dernier mot du boss (victoire ou défaite)
-                const reply = story ? null : endReply(this.start.campaign, state.hero, won);
+                // toutes les campagnes : le héros du joueur répond au dernier mot du boss (victoire ou défaite)
+                const reply = story
+                    ? heroEndReply(story, state.hero, won)
+                    : endReply(this.start.campaign, state.hero, won);
                 const lines: Line[] = [
                     last,
                     ...(reply ? [reply] : []),

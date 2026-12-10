@@ -28,7 +28,7 @@ import { clearGame, loadGame, saveGame, type OnlineInfo } from '../session.ts';
 import { type PackKind } from '../collection.ts';
 import { CHALLENGE_BY_ID } from '../../challenges.ts';
 import { type ChallengeReward } from '../challenges.ts';
-import { contextLines, foeOf, introLines, markSeen as markStory, wasSeen } from '../campaign.ts';
+import { contextLines, duelLines, foeOf, introLines, markSeen as markStory, wasSeen } from '../campaign.ts';
 import { dialogue } from '../dialogue.ts';
 import { gainedSince, snapshot as badgeSnapshot } from '../achievements.ts';
 import { bump } from '../quests.ts';
@@ -693,13 +693,17 @@ export class PlayScene extends Phaser.Scene {
         const story = storyChapter(this.start.campaign);
         const foe = this.start.campaign && !story ? foeOf(this.start.campaign) : null;
         if (story) {
+            // le récit d'avant la bataille, puis le duel d'ouverture s'il est écrit (comme dans les campagnes à royaumes)
             dialogue(
                 this,
-                story.before.map((l) =>
-                    l.who === 'h_brandon' && storyForChapter(story.id)?.faction === 'humains'
-                        ? { ...l, who: state.hero, me: true }
-                        : l,
-                ),
+                [
+                    ...story.before.map((l) =>
+                        l.who === 'h_brandon' && storyForChapter(story.id)?.faction === 'humains'
+                            ? { ...l, who: state.hero, me: true }
+                            : l,
+                    ),
+                    ...duelLines(story.foe, story.taunt, state.hero),
+                ],
                 done,
             );
             return;

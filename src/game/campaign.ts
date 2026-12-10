@@ -23,7 +23,7 @@ import { STORY_BOSS_DECKS } from '../story-boss-decks.ts';
 import { BOSS_DECK } from '../campaign-boss.ts';
 import { BOSS_DECK2 } from '../campaign-boss2.ts';
 import { MYSTERY } from '../economy.ts';
-import type { CampaignDef, ChapterDef, LineDef, PartDef, Txt } from '../campaign-defs.ts';
+import type { CampaignDef, ChapterDef, LineDef, PartDef, TauntDef, Txt } from '../campaign-defs.ts';
 import crepuscule from '../campagnes/crepuscule.ts';
 import eclats from '../campagnes/eclats.ts';
 import { L } from '../i18n.ts';
@@ -320,8 +320,13 @@ export const LEVEL_NAME = [
 export const levelName = (foe: Foe): string => LEVEL_NAME[foe.part ? Math.min(foe.level, 2) : 3];
 
 /** Difficulté d'une étape : Cœur et Lueur max du boss (d'après ses réglages), puis la note de l'étape (« deck d'élite »). */
-export const levelText = (foe: Foe): string => {
-    const { heart, mana, note, playerHeart, playerMana } = foe.chapter;
+export const levelText = (foe: Foe): string => stepLevelText(foe.chapter);
+
+/** Difficulté d'une étape, d'après ses réglages (toutes les campagnes, à royaumes ou à étapes). */
+export const stepLevelText = (
+    step: Pick<ChapterDef, 'heart' | 'mana' | 'note' | 'playerHeart' | 'playerMana'>,
+): string => {
+    const { heart, mana, note, playerHeart, playerMana } = step;
     return [
         L(`Cœur ${heart ?? CONFIG.HEART}`, `Heart ${heart ?? CONFIG.HEART}`),
         mana ? L(`Lueur max ${CONFIG.MAX_MANA + mana}`, `max Glimmer ${CONFIG.MAX_MANA + mana}`) : '',
@@ -338,12 +343,27 @@ export const levelText = (foe: Foe): string => {
 /** Dialogue du début de combat : pique du boss, réponse du héros du joueur (selon son peuple), riposte. */
 export function introLines(id: string, myHero: string): Line[] {
     const f = foeOf(id);
-    const taunt = f?.chapter.taunt;
-    if (!f || !taunt) return [{ who: f?.hero ?? id, text: L('En garde !', 'En garde!') }];
+    const duel = f ? duelLines(f.hero, f.chapter.taunt, myHero) : [];
+
+    return duel.length ? duel : [{ who: f?.hero ?? id, text: L('En garde !', 'En garde!') }];
+}
+
+/**
+ * Duel d'ouverture d'une étape (toutes les campagnes) : pique du boss, réponse du héros du joueur selon son peuple,
+ * riposte. Les textes laissés vides sont sautés ; rien d'écrit : aucune ligne.
+ *
+ * @param boss    héros adverse
+ * @param taunt   duel réglé dans l'admin
+ * @param myHero  héros du joueur
+ */
+export function duelLines(boss: string, taunt: TauntDef | undefined, myHero: string): Line[] {
+    if (!taunt) return [];
+    const written = (t: Txt | undefined): t is Txt => !!t && !!(t.fr || t.en);
     const mine = taunt.replies?.[HERO_BY_ID[myHero]?.faction ?? 'humains'];
-    const out: Line[] = [{ who: f.hero, text: tr(taunt.open) }];
-    if (mine && (mine.fr || mine.en)) out.push({ who: myHero, me: true, text: tr(mine) });
-    out.push({ who: f.hero, text: tr(taunt.back) });
+    const out: Line[] = [];
+    if (written(taunt.open)) out.push({ who: boss, text: tr(taunt.open) });
+    if (written(mine)) out.push({ who: myHero, me: true, text: tr(mine) });
+    if (written(taunt.back)) out.push({ who: boss, text: tr(taunt.back) });
 
     return out;
 }
@@ -358,9 +378,21 @@ export function introLines(id: string, myHero: string): Line[] {
  */
 export function endReply(id: string, myHero: string, won: boolean): Line | null {
     const f = foeOf(id);
-    if (!f) return null;
+
+    return f ? heroEndReply(f.chapter, myHero, won) : null;
+}
+
+/**
+ * Réponse du héros du joueur au dernier mot du boss (toutes les campagnes) : celle écrite pour son peuple dans l'étape,
+ * sinon une réplique au hasard de la réserve de son peuple.
+ *
+ * @param step    réglages de l'étape (réponses par peuple)
+ * @param myHero  héros du joueur
+ * @param won     le joueur a gagné
+ */
+export function heroEndReply(step: Pick<ChapterDef, 'winReplies' | 'loseReplies'>, myHero: string, won: boolean): Line {
     const people = HERO_BY_ID[myHero]?.faction ?? 'humains';
-    const own = (won ? f.chapter.winReplies : f.chapter.loseReplies)?.[people];
+    const own = (won ? step.winReplies : step.loseReplies)?.[people];
     if (own && (own.fr || own.en)) return { who: myHero, me: true, text: tr(own) };
     const pool = won ? HERO_WIN_REPLIES : HERO_LOSE_REPLIES;
     const [fr, en] = pick(pool[people] ?? pool.autre);
@@ -388,6 +420,15 @@ function victoryLine(winner: string, loser: string): string {
     return L(fill(fr), fill(en));
 }
 
+/** Ligne de narration « X a vaincu Y » (au hasard), entre l'échange du combat et le dernier mot du vaincu. */
+export function wonLine(myHero: string, boss: string): Line {
+    return {
+        who: NARRATOR,
+        aside: true,
+        text: victoryLine(HERO_BY_ID[myHero]?.name ?? '', HERO_BY_ID[boss]?.name ?? ''),
+    };
+}
+
 /**
  * Le combat d'une étape gagnée, pour le relire : l'échange du début (pique du boss, réponse du héros, riposte),
  * une ligne de narration (« X a vaincu Y. »), le mot de défaite du boss et la réponse du héros.
@@ -396,11 +437,9 @@ function victoryLine(winner: string, loser: string): string {
  * @param myHero  héros du joueur (sa réponse dépend de son peuple)
  */
 export function battleLines(id: string, myHero: string): Line[] {
-    const end = endLine(id, true),
-        me = HERO_BY_ID[myHero]?.name ?? '',
-        foe = HERO_BY_ID[foeOf(id)?.hero ?? '']?.name ?? '';
+    const end = endLine(id, true);
     // entre l'échange et le mot du vaincu : qui a gagné
-    const won: Line = { who: NARRATOR, aside: true, text: victoryLine(me, foe) };
+    const won = wonLine(myHero, foeOf(id)?.hero ?? '');
 
     const reply = endReply(id, myHero, true);
     // l'illustration du combat, posée sur la 1re réplique : la page du livre la reprend (sinon, celle du récit d'avant)

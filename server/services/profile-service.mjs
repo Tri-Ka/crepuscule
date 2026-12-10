@@ -53,7 +53,7 @@ export class ProfileService {
             beaten: claimed(claims, 'campaign'),
             owned: walletOf(user).owned,
             showcase: readSaveText(save, SAVE_KEYS.showcase, 80),
-            title: title && titleEarnedBy(title, wonBy(claims, 'challenge'), wonBy(claims, 'story')) ? title : null,
+            title: title && titleEarnedBy(title, wonBy(claims, 'challenge'), wonBy(claims, 'story'), wonBy(claims, 'campaign')) ? title : null,
             challenges: claimed(claims, 'challenge'),
             stories: claimed(claims, 'story'),
         });

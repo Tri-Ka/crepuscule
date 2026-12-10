@@ -222,7 +222,7 @@ function readChapter(value, n, label = 'Étape') {
     const posTall = readPos(value.posTall, where);
     if (posTall) chapter.posTall = posTall;
 
-    // grandes campagnes : difficulté affichée, pique et riposte du boss, indice laissé à sa défaite
+    // toutes les campagnes : difficulté affichée, pique et riposte du boss
     if (value.note && (value.note.fr || value.note.en)) chapter.note = readTxt(value.note, `${where}, difficulté`);
     if (value.taunt && typeof value.taunt === 'object') {
         chapter.taunt = {
