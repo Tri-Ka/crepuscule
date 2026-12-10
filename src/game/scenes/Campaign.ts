@@ -1731,6 +1731,38 @@ export class CampaignScene extends Phaser.Scene {
     }
 
     /** Une étape sur la carte d'une campagne : médaillon du boss, plaque (numéro et titre), état. */
+    /**
+     * Médaillon rond d'un boss sur une carte : son avatar s'il est déjà rond, sinon l'image (avatar de secours carré ou
+     * portrait) découpée en cercle et cerclée. `hidden` : boss pas encore révélé, médaillon sombre et vide.
+     */
+    private medallion(hero: string, size: number, hidden: boolean): Phaser.GameObjects.GameObject[] {
+        const ring = () => this.add.circle(0, 0, size * 0.47).setStrokeStyle(size * 0.05, 0xb98a4a);
+        if (hidden) return [this.add.circle(0, 0, size * 0.47, 0x1a1826, 0.95), ring()];
+        const key = this.textures.exists(`avatar_${hero}`) ? `avatar_${hero}` : `heros_${hero}`;
+        // un avatar rond a ses coins transparents
+        if (this.textures.getPixelAlpha(2, 2, key) === 0) return [this.add.image(0, 0, key).setDisplaySize(size, size)];
+
+        return [this.add.image(0, 0, this.roundTexture(key)).setDisplaySize(size * 0.94, size * 0.94), ring()];
+    }
+
+    /** Version ronde d'une image (découpe en cercle, centrée sur le haut du portrait), créée une fois puis réutilisée. */
+    private roundTexture(key: string): string {
+        const round = `rond_${key}`;
+        if (this.textures.exists(round) || !this.textures.exists(key)) return this.textures.exists(round) ? round : key;
+        const src = this.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+        const side = Math.min(src.width, src.height);
+        const canvas = this.textures.createCanvas(round, side, side)!;
+        const ctx = canvas.getContext();
+        ctx.beginPath();
+        ctx.arc(side / 2, side / 2, side / 2, 0, Math.PI * 2);
+        ctx.clip();
+        // portrait plus haut que large : on garde le haut (le visage)
+        ctx.drawImage(src, (src.width - side) / 2, 0, side, side, 0, 0, side, side);
+        canvas.refresh();
+
+        return round;
+    }
+
     private storyStep(story: FactionStory, i: number, x: number, y: number, isNext: boolean, ps: number, ph: number) {
         const c = story.chapters[i],
             open = storyOpen(story, i),
@@ -1756,11 +1788,10 @@ export class CampaignScene extends Phaser.Scene {
             });
             items.push(ring);
         }
-        const por = this.add
-            .image(0, 0, this.textures.exists(`avatar_${c.foe}`) ? `avatar_${c.foe}` : `heros_${c.foe}`)
-            .setDisplaySize(ps, ps);
-        if (!open) por.setTint(0x55556a);
-        items.push(por);
+        // étape pas encore ouverte : le boss reste caché (médaillon vide sous le verrou)
+        const medal = this.medallion(c.foe, ps, !open);
+        const por = medal[0] as Phaser.GameObjects.Shape | Phaser.GameObjects.Image;
+        items.push(...medal);
         const pw = LAND ? 300 : 360,
             py = ps / 2 + ph / 2 - 6;
         const plate = this.add.rectangle(0, py, pw, ph, 0x0b0d14, 0.82).setStrokeStyle(3, 0xb98a4a);
@@ -1895,11 +1926,10 @@ export class CampaignScene extends Phaser.Scene {
             });
             items.push(ring);
         }
-        const por = this.add
-            .image(0, 0, this.textures.exists(`avatar_${foe.hero}`) ? `avatar_${foe.hero}` : `heros_${foe.hero}`)
-            .setDisplaySize(ps, ps);
+        const medal = this.medallion(foe.hero, ps, false);
+        const por = medal[0] as Phaser.GameObjects.Image;
         if (!open) por.setTint(0x55556a);
-        items.push(por);
+        items.push(...medal);
         // plaque sombre sous le médaillon : nom, étoiles, difficulté
         const pw = LAND ? 300 : 360,
             py = ps / 2 + ph / 2 - 6;
