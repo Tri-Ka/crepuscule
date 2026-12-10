@@ -1,0 +1,610 @@
+{
+  "id": "grande_horde",
+  "version": 1,
+  "faction": "humains",
+  "title": {
+    "fr": "La Grande Horde",
+    "en": "The Great Horde"
+  },
+  "pitch": {
+    "fr": "Arrêtez la Grande Horde de Gorvakh et découvrez ce qui l’appelle vers le Gouffre Rouge.",
+    "en": "Stop Gorvakh’s Great Horde and find out what is calling it to the Red Chasm."
+  },
+  "titleReward": {
+    "fr": "Lumière de la Marche",
+    "en": "Light of the March"
+  },
+  "map": "carte_hist_grande_horde",
+  "cover": "couv_hist_grande_horde",
+  "heroes": [
+    "h_aube"
+  ],
+  "intro": [
+    {
+      "who": "narrateur",
+      "text": {
+        "fr": "Depuis cent ans, les clans orcs se battaient entre eux, et la Marche de Brunval dormait tranquille. Puis un chef est descendu des Monts Gris : Gorvakh Mâche-Couronne. Il a vaincu chaque chef de clan en duel, puis il a croqué sa couronne d’os devant toute la tribu. Il garde les éclats dans une bourse, à sa ceinture. Elle commence à être lourde.",
+        "en": "For a hundred years, the orc clans fought among themselves, and the March of Brunval slept soundly. Then a chief came down from the Grey Mountains: Gorvakh Crown-Chewer. He beat every clan chief in a duel, then bit through their bone crowns in front of the whole tribe. He keeps the shards in a pouch at his belt. It is getting heavy."
+      },
+      "img": "hist_grande_horde_intro1"
+    },
+    {
+      "who": "narrateur",
+      "text": {
+        "fr": "Aujourd’hui, la Grande Horde a franchi les cols. Les villages de la Marche brûlent les uns après les autres. L’armée du roi est à trois semaines de marche. Entre la Horde et le royaume, il ne reste que Fort-Clairon, sa petite garnison et sa prêtresse de guerre : Dame Aube.",
+        "en": "Today, the Great Horde has crossed the passes. The villages of the March burn one after another. The king’s army is three weeks’ march away. Between the Horde and the kingdom stand only Fort-Clairon, its small garrison and its war priestess: Lady Dawn."
+      },
+      "img": "hist_grande_horde_intro2"
+    },
+    {
+      "who": "narrateur",
+      "text": {
+        "fr": "Les éclaireurs rapportent une chose étrange : la Horde ne pille rien. Elle brûle, elle tue, puis repart vers le sud, droit vers le Gouffre Rouge, comme si quelqu’un l’y appelait. Aube rassemble cent cavaliers. Elle ne peut pas gagner cette guerre. Elle peut au moins comprendre où elle mène.",
+        "en": "Scouts report something strange: the Horde loots nothing. It burns, it kills, then moves on south, straight toward the Red Chasm, as if someone were calling it there. Dawn gathers a hundred riders. She cannot win this war. She can at least learn where it leads."
+      },
+      "img": "hist_grande_horde_intro3"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "grande_horde_1",
+      "title": {
+        "fr": "Le gué des Corbeaux",
+        "en": "Crow’s Ford"
+      },
+      "pitch": {
+        "fr": "Reprenez le gué que les gobelins de Zog ont piégé.",
+        "en": "Retake the ford Zog’s goblins have trapped."
+      },
+      "tale": {
+        "fr": "Le seul pont sur la Brune s’est effondré cette nuit, « tout seul », d’après les gobelins hilares sur l’autre rive. Il reste le gué des Corbeaux, hérissé de pieux, de filets et de machines grinçantes. Au milieu, perché sur une catapulte rafistolée, Zog le Bricoleur agite un drapeau : un œil rouge en flammes.",
+        "en": "The only bridge over the Brune collapsed last night, “all by itself”, according to the cackling goblins on the far bank. All that remains is Crow’s Ford, bristling with stakes, nets and creaking machines. In the middle, perched on a patched-up catapult, Zog the Tinkerer waves a flag: a burning red eye."
+      },
+      "img": "hist_grande_horde_ch1",
+      "foe": "o_zog",
+      "before": [
+        {
+          "who": "o_zog",
+          "text": {
+            "fr": "Halte ! Péage du gué : une jambe par personne. Les chevaux paient double, ils en ont quatre.",
+            "en": "Halt! Ford toll: one leg per person. Horses pay double, they have four."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Ce drapeau. L’œil qui brûle. Ce n’est pas un emblème orc.",
+            "en": "That flag. The burning eye. That is no orc emblem."
+          }
+        },
+        {
+          "who": "o_zog",
+          "text": {
+            "fr": "C’est le nouveau. Le chef l’a ramené du sud. Il dit que l’œil voit tout, alors on se tient bien.",
+            "en": "It’s the new one. The boss brought it back from the south. He says the eye sees everything, so we behave."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Alors qu’il regarde bien. Nous passons.",
+            "en": "Then let it watch closely. We are crossing."
+          }
+        },
+        {
+          "who": "o_zog",
+          "text": {
+            "fr": "Ah ! Enfin un client qui refuse de payer. J’adore ceux-là. Feu !",
+            "en": "Ha! Finally a customer who won’t pay. I love those. Fire!"
+          }
+        }
+      ],
+      "win": {
+        "who": "o_zog",
+        "text": {
+          "fr": "Ma catapulte… Trois semaines de travail ! Bon, deux jours. Mais quand même !",
+          "en": "My catapult… Three weeks of work! Well, two days. But still!"
+        }
+      },
+      "lose": {
+        "who": "o_zog",
+        "text": {
+          "fr": "Le péage est payé. Reviens quand ta jambe aura repoussé.",
+          "en": "Toll paid. Come back when your leg grows back."
+        }
+      },
+      "after": [
+        {
+          "who": "narrateur",
+          "text": {
+            "fr": "Les gobelins détalent dans les roseaux en emportant ce qu’ils peuvent de leurs machines. Dans la boue du gué, Aube ramasse le drapeau. L’œil n’est pas peint : il est brûlé dans la toile, et la toile est encore tiède. Pourtant, aucun feu ne l’a touchée depuis des jours.",
+            "en": "The goblins scatter into the reeds, carrying off what they can of their machines. In the mud of the ford, Dawn picks up the flag. The eye is not painted: it is burned into the cloth, and the cloth is still warm. Yet no fire has touched it for days."
+          },
+          "img": "hist_grande_horde_scene1"
+        }
+      ],
+      "reward": {
+        "gems": 100
+      },
+      "trophy": "hist_grande_horde_tr1",
+      "pos": {
+        "x": 0.21,
+        "y": 0.56
+      }
+    },
+    {
+      "id": "grande_horde_2",
+      "title": {
+        "fr": "Les puits empoisonnés",
+        "en": "The Poisoned Wells"
+      },
+      "pitch": {
+        "fr": "Arrêtez Mère Vipère avant qu’elle n’empoisonne toute la vallée.",
+        "en": "Stop Mother Viper before she poisons the whole valley."
+      },
+      "tale": {
+        "fr": "Dans la vallée de Saulnes, les bêtes meurent près des puits. Les paysans ont fui, mais pas tous. Au-dessus du dernier puits encore sain, Mère Vipère verse une fiole verte en chantonnant. Ses serpents s’enroulent autour de la margelle. Elle a vu Aube arriver de loin, et elle n’a pas pressé le geste.",
+        "en": "In the valley of Saulnes, the animals are dying by the wells. The peasants have fled, but not all of them. Above the last clean well, Mother Viper pours out a green vial, humming. Her snakes coil around the rim. She saw Dawn coming from afar, and she did not hurry."
+      },
+      "img": "hist_grande_horde_ch2",
+      "foe": "o_vipere",
+      "before": [
+        {
+          "who": "o_vipere",
+          "text": {
+            "fr": "Une prêtresse. Tu viens bénir l’eau ? Trop tard, ma belle : je l’ai déjà bénie à ma façon.",
+            "en": "A priestess. Come to bless the water? Too late, dear: I already blessed it my way."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Des enfants boivent à ce puits.",
+            "en": "Children drink from this well."
+          }
+        },
+        {
+          "who": "o_vipere",
+          "text": {
+            "fr": "Plus maintenant. Le chef veut une vallée vide derrière lui. Rien ne doit revenir le prendre à revers.",
+            "en": "Not anymore. The boss wants an empty valley behind him. Nothing must come back to take him from behind."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Ou bien il veut des morts. Beaucoup de morts, peu importe où ils tombent.",
+            "en": "Or else he wants the dead. Many dead, wherever they fall."
+          }
+        },
+        {
+          "who": "o_vipere",
+          "text": {
+            "fr": "Tu poses de bonnes questions. Dommage : je n’aime pas les bonnes questions.",
+            "en": "You ask good questions. A pity: I don’t like good questions."
+          }
+        }
+      ],
+      "win": {
+        "who": "o_vipere",
+        "text": {
+          "fr": "Les esprits ne me répondent plus, prêtresse. Depuis l’idole, c’est le feu qui parle à leur place.",
+          "en": "The spirits no longer answer me, priestess. Since the idol came, the fire speaks in their place."
+        }
+      },
+      "lose": {
+        "who": "o_vipere",
+        "text": {
+          "fr": "Bois un peu, ça te calmera. Pour toujours.",
+          "en": "Drink a little, it will calm you. Forever."
+        }
+      },
+      "after": [
+        {
+          "who": "narrateur",
+          "text": {
+            "fr": "Vipère disparaît dans les hautes herbes, ses serpents à sa suite. Aube fait boucher le puits empoisonné et garder le dernier puits sain jour et nuit. Les paysans reviennent un à un. Un vieux berger raconte ce qu’il a vu passer : des chariots, vers le sud, chargés d’orcs morts. Les orcs n’enterrent pas leurs morts sur le chemin. Ceux-là, ils les emportent.",
+            "en": "Viper vanishes into the tall grass, her snakes behind her. Dawn has the poisoned well sealed and the last clean one guarded day and night. The peasants come back one by one. An old shepherd tells what he saw go by: carts heading south, loaded with dead orcs. Orcs do not bury their dead along the way. These, they carry off."
+          },
+          "img": "hist_grande_horde_scene2"
+        }
+      ],
+      "reward": {
+        "pack": true
+      },
+      "trophy": "hist_grande_horde_tr2",
+      "pos": {
+        "x": 0.36,
+        "y": 0.37
+      }
+    },
+    {
+      "id": "grande_horde_3",
+      "title": {
+        "fr": "Le champion de la Horde",
+        "en": "The Horde’s Champion"
+      },
+      "pitch": {
+        "fr": "Affrontez Grok le Furieux, qui garde le camp de la Grande Horde.",
+        "en": "Face Grok the Furious, who guards the Great Horde’s camp."
+      },
+      "tale": {
+        "fr": "Le camp de la Grande Horde couvre toute la plaine de Varre. Aube s’y glisse de nuit, cachée sous une cape en peau de chèvre. Elle ne va pas loin : devant la tente du chef, assis sur un tonneau, Grok le Furieux l’attendait. Il n’a même pas donné l’alerte. Il a l’air de s’ennuyer terriblement.",
+        "en": "The Great Horde’s camp covers the whole plain of Varre. Dawn slips in by night, hidden under a goatskin cloak. She does not get far: in front of the chief’s tent, sitting on a barrel, Grok the Furious was waiting for her. He has not even raised the alarm. He looks terribly bored."
+      },
+      "img": "hist_grande_horde_ch3",
+      "foe": "o_grok",
+      "before": [
+        {
+          "who": "o_grok",
+          "text": {
+            "fr": "Une humaine dans une peau de chèvre. Tu sens encore le savon, prêtresse.",
+            "en": "A human in a goatskin. You still smell of soap, priestess."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Tu n’appelles pas tes guerriers ?",
+            "en": "You are not calling your warriors?"
+          }
+        },
+        {
+          "who": "o_grok",
+          "text": {
+            "fr": "Avant, le chef de guerre, c’était moi. Maintenant, je garde une tente. J’ai besoin d’un vrai combat.",
+            "en": "I used to be the warchief. Now I guard a tent. I need a real fight."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Ton chef mène ton peuple à la mort, Grok. Tu le vois aussi bien que moi.",
+            "en": "Your chief is leading your people to their death, Grok. You see it as well as I do."
+          }
+        },
+        {
+          "who": "o_grok",
+          "text": {
+            "fr": "Ce que je vois, c’est toi. Et ma hache. Le reste, on en parlera après.",
+            "en": "What I see is you. And my axe. The rest, we talk about after."
+          }
+        }
+      ],
+      "win": {
+        "who": "o_grok",
+        "text": {
+          "fr": "Bien frappé. Va voir sous la tente. Ce qu’il y a dedans, je ne veux plus le regarder.",
+          "en": "Good hit. Go look inside the tent. What is in there, I don’t want to look at anymore."
+        }
+      },
+      "lose": {
+        "who": "o_grok",
+        "text": {
+          "fr": "Trop tôt. Reviens quand tu frapperas comme un orc.",
+          "en": "Too soon. Come back when you hit like an orc."
+        }
+      },
+      "after": [
+        {
+          "who": "narrateur",
+          "text": {
+            "fr": "Sous la tente, il n’y a ni trésor ni trône. Seulement une idole de pierre noire, haute comme un homme, avec un œil unique creusé dans la poitrine. L’œil brûle sans bois et sans huile. Quand Aube s’approche, une voix lui parle, douce et affamée : « Encore. Encore un peu. » Elle recule. Dehors, Grok a disparu.",
+            "en": "Inside the tent there is neither treasure nor throne. Only an idol of black stone, as tall as a man, with a single eye carved into its chest. The eye burns without wood or oil. When Dawn comes close, a voice speaks to her, soft and hungry: “More. A little more.” She backs away. Outside, Grok is gone."
+          },
+          "img": "hist_grande_horde_scene3"
+        }
+      ],
+      "reward": {
+        "gems": 150
+      },
+      "trophy": "hist_grande_horde_tr3",
+      "pos": {
+        "x": 0.52,
+        "y": 0.61
+      },
+      "heart": 14
+    },
+    {
+      "id": "grande_horde_4",
+      "title": {
+        "fr": "Les esprits enchaînés",
+        "en": "The Chained Spirits"
+      },
+      "pitch": {
+        "fr": "Faites parler la Chamane des cendres, qui garde les morts de la Horde.",
+        "en": "Make the Ash Shaman talk, keeper of the Horde’s dead."
+      },
+      "tale": {
+        "fr": "Les chariots de morts mènent à un cercle de pierres levées, au bord des terres brûlées. Des centaines d’orcs y sont étendus en rangs. Au centre, la Chamane des cendres tourne autour d’un feu vert. Elle ne chante pas pour les morts : elle les compte. Et chaque fois qu’elle termine un compte, quelque chose gronde sous la terre, satisfait.",
+        "en": "The carts of dead lead to a circle of standing stones at the edge of the burnt lands. Hundreds of orcs lie there in rows. In the center, the Ash Shaman circles a green fire. She is not singing for the dead: she is counting them. And each time she finishes a count, something rumbles beneath the earth, satisfied."
+      },
+      "img": "hist_grande_horde_ch4",
+      "foe": "o_chamane_cendres",
+      "before": [
+        {
+          "who": "o_chamane_cendres",
+          "text": {
+            "fr": "N’avance pas, prêtresse. Ici, chaque pas réveille quelque chose.",
+            "en": "Don’t come closer, priestess. Here, every step wakes something."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Pourquoi amener les morts jusqu’ici ?",
+            "en": "Why bring the dead all the way here?"
+          }
+        },
+        {
+          "who": "o_chamane_cendres",
+          "text": {
+            "fr": "Parce que j’ai libéré nos esprits, une fois. Le feu les a repris. S’il n’a pas son compte de morts, il les dévore.",
+            "en": "Because I freed our spirits, once. The fire took them back. If it does not get its count of dead, it devours them."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Alors aide-moi à l’éteindre.",
+            "en": "Then help me put it out."
+          }
+        },
+        {
+          "who": "o_chamane_cendres",
+          "text": {
+            "fr": "Pas avant de savoir si ta lumière vaut mieux que son feu. Montre-la-moi.",
+            "en": "Not before I know whether your light is worth more than its fire. Show me."
+          }
+        }
+      ],
+      "win": {
+        "who": "o_chamane_cendres",
+        "text": {
+          "fr": "Ta lumière brûle aussi. Mais elle ne dévore pas. Le Gouffre Rouge, prêtresse. Tout finit là-bas.",
+          "en": "Your light burns too. But it does not devour. The Red Chasm, priestess. Everything ends there."
+        }
+      },
+      "lose": {
+        "who": "o_chamane_cendres",
+        "text": {
+          "fr": "Une lumière bien faible. Le feu ne te remarquera même pas.",
+          "en": "A feeble light. The fire will not even notice you."
+        }
+      },
+      "after": [
+        {
+          "who": "narrateur",
+          "text": {
+            "fr": "La Chamane éteint le feu vert d’un geste et s’assied, épuisée. Il y a un an, raconte-t-elle, Gorvakh est descendu seul au fond du Gouffre Rouge. Il en est remonté avec l’idole, et une voix dans la tête qui lui promettait toutes les couronnes du monde. Depuis, chaque bataille nourrit ce qui dort au fond. Les orcs morts, les humains morts : le feu ne fait pas la différence.",
+            "en": "The Shaman puts out the green fire with one gesture and sits down, exhausted. A year ago, she says, Gorvakh went down alone to the bottom of the Red Chasm. He came back up with the idol, and a voice in his head promising him every crown in the world. Since then, every battle feeds what sleeps down there. Dead orcs, dead humans: the fire makes no difference."
+          },
+          "img": "hist_grande_horde_scene4"
+        }
+      ],
+      "reward": {
+        "gems": 100,
+        "pack": true
+      },
+      "trophy": "hist_grande_horde_tr4",
+      "pos": {
+        "x": 0.68,
+        "y": 0.31
+      },
+      "heart": 15
+    },
+    {
+      "id": "grande_horde_5",
+      "title": {
+        "fr": "Mâche-Couronne",
+        "en": "Crown-Chewer"
+      },
+      "pitch": {
+        "fr": "Affrontez Gorvakh au bord du Gouffre Rouge, la veille de la grande bataille.",
+        "en": "Face Gorvakh at the edge of the Red Chasm, on the eve of the great battle."
+      },
+      "tale": {
+        "fr": "La Grande Horde est massée au bord du Gouffre Rouge, face à l’armée du roi enfin arrivée. Demain, les deux armées se jetteront l’une sur l’autre, et le gouffre aura son festin. Cette nuit, Aube monte seule jusqu’au rocher où se tient Gorvakh. Il fait sauter dans sa main sa bourse de couronnes brisées, sans la quitter des yeux.",
+        "en": "The Great Horde is massed at the edge of the Red Chasm, facing the king’s army, which has finally arrived. Tomorrow, the two armies will hurl themselves at each other, and the chasm will have its feast. Tonight, Dawn climbs alone to the rock where Gorvakh stands. He tosses his pouch of broken crowns in his hand, never taking his eyes off her."
+      },
+      "img": "hist_grande_horde_ch5",
+      "foe": "o_gorvakh",
+      "before": [
+        {
+          "who": "o_gorvakh",
+          "text": {
+            "fr": "La prêtresse qui a battu Zog, Vipère, Grok et la Chamane. Il ne me reste plus beaucoup de chefs.",
+            "en": "The priestess who beat Zog, Viper, Grok and the Shaman. I don’t have many chiefs left."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Ils sont vivants. Je ne peux pas en dire autant de ceux que tu envoies au gouffre.",
+            "en": "They are alive. I cannot say the same of those you send to the chasm."
+          }
+        },
+        {
+          "who": "o_gorvakh",
+          "text": {
+            "fr": "Le feu m’a promis toutes les couronnes. Celle de ton roi d’abord. J’en ai déjà croqué douze.",
+            "en": "The fire promised me every crown. Your king’s first. I have already chewed twelve."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Et à ton peuple, qu’a-t-il promis ?",
+            "en": "And what did it promise your people?"
+          }
+        },
+        {
+          "who": "o_gorvakh",
+          "text": {
+            "fr": "… Il ne parle jamais de mon peuple. Assez ! Une couronne de prêtresse, ça doit croquer aussi.",
+            "en": "… It never speaks of my people. Enough! A priestess’s crown must crunch too."
+          }
+        }
+      ],
+      "win": {
+        "who": "o_gorvakh",
+        "text": {
+          "fr": "Douze couronnes… et pas une seule qui m’ait fait roi.",
+          "en": "Twelve crowns… and not a single one made me king."
+        }
+      },
+      "lose": {
+        "who": "o_gorvakh",
+        "text": {
+          "fr": "Demain, le gouffre mangera. Et moi, je mangerai la couronne de ton roi.",
+          "en": "Tomorrow, the chasm will eat. And I will eat your king’s crown."
+        }
+      },
+      "after": [
+        {
+          "who": "narrateur",
+          "text": {
+            "fr": "Gorvakh tombe à genoux. Sa bourse s’ouvre, et les éclats de couronnes roulent jusqu’au bord du gouffre. Alors le gouffre rit. L’œil de l’idole s’ouvre en grand, et une voix énorme monte des profondeurs : « Merci pour le festin, petit roi. Je n’ai plus besoin de toi. »",
+            "en": "Gorvakh falls to his knees. His pouch spills open, and the crown shards roll to the edge of the chasm. Then the chasm laughs. The idol’s eye opens wide, and an enormous voice rises from the depths: “Thank you for the feast, little king. I no longer need you.”"
+          },
+          "img": "hist_grande_horde_scene5"
+        },
+        {
+          "who": "narrateur",
+          "text": {
+            "fr": "La roche se fend. Gorvakh se relève, regarde la prêtresse, puis sa Horde, puis le gouffre. Il crache dedans. « Tous les orcs avec moi. On a été bêtes assez longtemps. »",
+            "en": "The rock splits. Gorvakh gets up, looks at the priestess, then at his Horde, then at the chasm. He spits into it. “All orcs with me. We’ve been fools long enough.”"
+          }
+        }
+      ],
+      "reward": {
+        "gems": 150,
+        "card": "o_gorvakh_mache_couronne",
+        "heroes": [
+          "o_gorvakh"
+        ]
+      },
+      "trophy": "hist_grande_horde_tr5",
+      "pos": {
+        "x": 0.83,
+        "y": 0.42
+      },
+      "note": {
+        "fr": "Chef de la Grande Horde : Cœur renforcé, une Lueur de plus.",
+        "en": "Lord of the Great Horde: reinforced Heart, one extra Glow."
+      },
+      "heart": 16,
+      "mana": 1
+    },
+    {
+      "id": "grande_horde_6",
+      "title": {
+        "fr": "Belkhor l’Insatiable",
+        "en": "Belkhor the Insatiable"
+      },
+      "pitch": {
+        "fr": "Renvoyez Belkhor au fond du Gouffre Rouge, la Grande Horde à vos côtés.",
+        "en": "Drive Belkhor back into the Red Chasm, with the Great Horde at your side."
+      },
+      "tale": {
+        "fr": "À l’aube, quelque chose sort du Gouffre Rouge. Belkhor est si grand que ses cornes cachent le soleil levant. Sa gueule s’ouvre au milieu de son ventre, et elle a faim de tout : des orcs, des hommes, du ciel même. L’armée du roi recule. Mais la Grande Horde avance, Gorvakh en tête, et se range derrière la prêtresse.",
+        "en": "At dawn, something climbs out of the Red Chasm. Belkhor is so huge that his horns hide the rising sun. His maw opens in the middle of his belly, and it hungers for everything: orcs, men, the very sky. The king’s army falls back. But the Great Horde marches forward, Gorvakh at its head, and forms up behind the priestess."
+      },
+      "img": "hist_grande_horde_ch6",
+      "foe": "de_belkhor",
+      "before": [
+        {
+          "who": "de_belkhor",
+          "text": {
+            "fr": "Une prêtresse. Un roi déchu. Et une horde de nourriture qui a oublié sa place.",
+            "en": "A priestess. A fallen king. And a horde of food that forgot its place."
+          }
+        },
+        {
+          "who": "o_gorvakh",
+          "text": {
+            "fr": "J’ai croqué douze couronnes. La tienne aura un goût de soufre. Tant pis.",
+            "en": "I have chewed twelve crowns. Yours will taste of brimstone. Too bad."
+          }
+        },
+        {
+          "who": "h_aube",
+          "text": {
+            "fr": "Tu t’es nourri de nos guerres, Belkhor. Aujourd’hui, nous nous battons du même côté.",
+            "en": "You fed on our wars, Belkhor. Today, we fight on the same side."
+          }
+        },
+        {
+          "who": "de_belkhor",
+          "text": {
+            "fr": "Du même côté ? Parfait. Une seule bouchée suffira.",
+            "en": "On the same side? Perfect. A single bite will do."
+          }
+        }
+      ],
+      "win": {
+        "who": "de_belkhor",
+        "text": {
+          "fr": "Encore… J’avais encore faim…",
+          "en": "More… I was still hungry…"
+        }
+      },
+      "lose": {
+        "who": "de_belkhor",
+        "text": {
+          "fr": "Hommes ou orcs, c’est le même goût. Merci pour le festin.",
+          "en": "Men or orcs, same taste. Thank you for the feast."
+        }
+      },
+      "after": [
+        {
+          "who": "narrateur",
+          "text": {
+            "fr": "Belkhor bascule dans le gouffre en hurlant. Aube lève les mains, et sa lumière referme la roche sur lui, couche après couche, jusqu’à ce qu’il ne reste qu’une cicatrice rouge dans la plaine. Au bord, l’idole se fend en deux. Les esprits orcs s’en échappent comme des étincelles et filent vers le nord, chez eux.",
+            "en": "Belkhor topples into the chasm, howling. Dawn raises her hands, and her light closes the rock over him, layer after layer, until nothing remains but a red scar across the plain. At the edge, the idol splits in two. The orc spirits escape from it like sparks and fly north, home."
+          },
+          "img": "hist_grande_horde_scene6"
+        }
+      ],
+      "reward": {
+        "gems": 200,
+        "card": "de_belkhor_l_insatiable",
+        "title": true,
+        "heroes": [
+          "de_belkhor"
+        ]
+      },
+      "trophy": "hist_grande_horde_tr6",
+      "pos": {
+        "x": 0.8,
+        "y": 0.68
+      },
+      "note": {
+        "fr": "Le démon du Gouffre : Cœur énorme, deux Lueurs de plus.",
+        "en": "The demon of the Chasm: huge Heart, two extra Glows."
+      },
+      "heart": 18,
+      "mana": 2
+    }
+  ],
+  "epilogue": [
+    {
+      "who": "narrateur",
+      "text": {
+        "fr": "La Grande Horde repart vers les Monts Gris, sans butin et sans couronne. Cette fois, elle ramène ses morts, pour les brûler chez elle comme il se doit. Gorvakh marche en dernier. Avant de partir, il tend à Aube un éclat de couronne : « Le seul que je n’ai pas croqué. C’était celle de ma mère. »",
+        "en": "The Great Horde heads back to the Grey Mountains, with no plunder and no crown. This time, it carries its dead home, to burn them properly. Gorvakh walks last. Before leaving, he hands Dawn a crown shard: “The only one I didn’t chew. It was my mother’s.”"
+      },
+      "img": "hist_grande_horde_epilogue1"
+    },
+    {
+      "who": "narrateur",
+      "text": {
+        "fr": "Le roi offre à Aube un titre, une terre et une statue. Elle n’accepte que de faire reconstruire le pont sur la Brune. Les gobelins de Zog proposent leurs services. Elle refuse poliment. Le pont tient toujours.",
+        "en": "The king offers Dawn a title, land and a statue. She accepts only to have the bridge over the Brune rebuilt. Zog’s goblins offer their services. She politely declines. The bridge still stands."
+      },
+      "img": "hist_grande_horde_epilogue2"
+    }
+  ],
+  "art": {},
+  "hidden": true
+}

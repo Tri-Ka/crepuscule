@@ -486,11 +486,28 @@ export const tutorialMethods = {
         // ordinateur : en haut de la colonne de gauche (sur la défausse adverse, sans intérêt pendant le tutoriel),
         // jamais sur le plateau ni sur l'aperçu de carte juste dessous ; téléphone : en haut ou en bas
         const bw = LAND ? 540 : 1000,
-            bh = LAND ? 220 : 430,
+            maxH = LAND ? 220 : 430,
             top = !tgt || tgt.y > H / 2;
+        // texte d'abord : la bulle prend sa hauteur (place du titre au-dessus, du bouton « Continuer » dessous
+        // sur téléphone), sans dépasser maxH ni descendre sous la taille du portrait de la guide
+        const below = st.cont && !LAND ? 130 : 24;
+        const tx = this.add
+            .text(0, 0, st.text, {
+                fontFamily: FONT_BODY,
+                fontStyle: '800',
+                fontSize: LAND ? '25px' : '32px',
+                color: '#f3ead8',
+                wordWrap: { width: bw - 190 },
+                lineSpacing: 4,
+            })
+            .setOrigin(0, 0);
+        fit(tx, bw - 190, maxH - 60 - below, LAND ? 25 : 32, 16);
+        const bh = Math.min(maxH, Math.max(LAND ? 150 : 170, Math.ceil(60 + tx.height + below)));
+        tx.setPosition(-bw / 2 + 160, -bh / 2 + 60);
         const bx = LAND ? INFO.x : W / 2,
-            // ordinateur : entre l'en-tête (menu, numéro du tour) et l'aperçu de carte
-            by = LAND ? INFO.y - INFO.h / 2 - bh / 2 - 4 : top ? 150 + bh / 2 + OY * 0.4 : H - 360 - bh / 2 - OY;
+            // ordinateur : entre l'en-tête (menu, numéro du tour) et l'aperçu de carte ; téléphone : en haut ou en bas
+            ys = LAND ? [INFO.y - INFO.h / 2 - bh / 2 - 4] : [150 + bh / 2 + OY * 0.4, H - 360 - bh / 2 - OY],
+            by = ys[!LAND && !top ? 1 : 0];
         // étape facultative (« extra ») : elle garde le numéro de la précédente et ne compte pas dans le total
         const num = TUTO.slice(0, this.tutoStep + 1).filter((x) => !x.extra).length,
             tot = TUTO.filter((x) => !x.extra).length;
@@ -511,18 +528,6 @@ export const tutorialMethods = {
             24,
             '#f0c24b',
         ).setOrigin(0, 0.5);
-        const tx = this.add
-            .text(-bw / 2 + 160, -bh / 2 + 60, st.text, {
-                fontFamily: FONT_BODY,
-                fontStyle: '800',
-                fontSize: LAND ? '25px' : '32px',
-                color: '#f3ead8',
-                wordWrap: { width: bw - 190 },
-                lineSpacing: 4,
-            })
-            .setOrigin(0, 0);
-        // ordinateur : « Continuer » sur la ligne du titre, tout le reste de la bulle pour le texte
-        fit(tx, bw - 190, bh - (st.cont && !LAND ? 190 : 80), LAND ? 25 : 32, 16);
         box.add([bg, ring, av, n, tx]);
         if (st.cont) {
             // bouton plat, assorti au cadre doré de la bulle (le bouton principal se tasse à cette petite taille)
@@ -570,6 +575,8 @@ export const tutorialMethods = {
             });
             box.add(b);
         }
+        // téléphone : les deux places possibles (haut, bas), pour que tutoPoint l'écarte du repère doré
+        box.setData('ys', ys).setData('h', bh).setData('y', by);
         box.setAlpha(0);
         this.tweens.add({ targets: box, alpha: 1, y: { from: by + 20, to: by }, duration: 250, ease: 'Cubic.out' });
         this.tutoUi.push(box);
@@ -650,7 +657,8 @@ export const tutorialMethods = {
     /** Place (ou déplace) le repère doré sur `tutoWhere()`. */
     tutoPoint(this: PlayScene) {
         if (!this.tuto) return;
-        const w = this.tutoWhere();
+        // pas de bulle affichée (tour adverse, étape suivante en attente) : pas de repère non plus
+        const w = this.tutoUi.length ? this.tutoWhere() : null;
         const key = w ? `${Math.round(w.x)},${Math.round(w.y)},${Math.round(w.r)},${Math.round(w.rw ?? 0)}` : '';
         if (this.tutoPtr && this.tutoPtr.at === key) return;
         if (this.tutoPtr) {
@@ -681,6 +689,24 @@ export const tutorialMethods = {
         });
         this.tweens.add({ targets: arrow, y: arrow.y - 18, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         this.tutoPtr = { ring, arrow, at: key };
+        this.tutoDodge(w.y - top - 80, w.y + top * 1.12);
+    },
+
+    /**
+     * Téléphone : si la bulle cache le repère doré (de haut1 à bas1, flèche comprise), elle glisse à l'autre place
+     * (haut ou bas de l'écran), celle qui le recouvre le moins.
+     */
+    tutoDodge(this: PlayScene, top1: number, bot1: number) {
+        const box = this.tutoUi[0] as Phaser.GameObjects.Container | undefined;
+        const ys = box?.getData('ys') as number[] | undefined;
+        if (!box || !ys || ys.length < 2) return;
+        const h = box.getData('h') as number;
+        const overlap = (y: number) => Math.max(0, Math.min(bot1, y + h / 2) - Math.max(top1, y - h / 2));
+        const best = ys.reduce((a, b) => (overlap(b) < overlap(a) ? b : a));
+        if (overlap(best) >= overlap(box.getData('y') as number)) return;
+        box.setData('y', best);
+        this.tweens.killTweensOf(box);
+        this.tweens.add({ targets: box, y: best, alpha: 1, duration: 250, ease: 'Cubic.out' });
     },
 
     /** Position de ce que la guide montre. */

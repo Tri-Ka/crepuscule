@@ -2,6 +2,8 @@
 // (le choix actuel en surbrillance), comme un menu déroulant ; dès qu'on tape, elle est filtrée sur le libellé,
 // l'identifiant et le détail. Flèches haut / bas pour choisir, Entrée ou clic pour valider,
 // Échap pour fermer la liste. La valeur du champ reste libre : on peut aussi taper un identifiant exact.
+// Les suggestions sont chargées une seule fois (en mémoire) ; la liste n'en dessine qu'une tranche
+// et ajoute les suivantes quand on approche du bas en la faisant défiler.
 
 import { esc } from './dom.ts';
 
@@ -16,8 +18,8 @@ export interface Suggestion {
     image?: string;
 }
 
-/** Nombre de suggestions montrées à la fois. */
-const MAX_SHOWN = 12;
+/** Nombre de lignes dessinées à la fois (les suivantes viennent au défilement). */
+const PAGE = 40;
 
 /** Texte sans accents ni majuscules, pour comparer « pelerin » et « Pèlerin ». */
 const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -31,7 +33,7 @@ const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 function matching(all: Suggestion[], typed: string): Suggestion[] {
     const query = fold(typed.trim());
     if (!query) {
-        return all.slice(0, MAX_SHOWN);
+        return all;
     }
 
     const scored: [number, Suggestion][] = [];
@@ -44,10 +46,7 @@ function matching(all: Suggestion[], typed: string): Suggestion[] {
         }
     }
 
-    return scored
-        .sort((a, b) => a[0] - b[0])
-        .slice(0, MAX_SHOWN)
-        .map(([, item]) => item);
+    return scored.sort((a, b) => a[0] - b[0]).map(([, item]) => item);
 }
 
 /** Une ligne de la liste. */
@@ -69,6 +68,8 @@ function itemHtml(item: Suggestion, index: number, active: boolean): string {
 export function autocomplete(input: HTMLInputElement, source: () => Suggestion[] | Promise<Suggestion[]>): void {
     let all: Suggestion[] | null = null;
     let shown: Suggestion[] = [];
+    /** Nombre de lignes de `shown` déjà dessinées dans la liste. */
+    let rendered = 0;
     let active = -1;
     /** Le joueur a tapé depuis l'ouverture : la liste est filtrée ; sinon elle montre tout. */
     let typed = false;
@@ -99,15 +100,39 @@ export function autocomplete(input: HTMLInputElement, source: () => Suggestion[]
         if (!typed) {
             // le choix actuel en tête de liste et en surbrillance
             const current = all.find((item) => item.value === input.value.trim());
-            if (current) shown = [current, ...shown.filter((item) => item !== current)].slice(0, MAX_SHOWN);
+            if (current) shown = [current, ...shown.filter((item) => item !== current)];
             active = current ? 0 : -1;
         }
         active = Math.min(active, shown.length - 1);
-        menu.innerHTML = shown.length
-            ? shown.map((item, i) => itemHtml(item, i, i === active)).join('')
-            : '<li class="vide">Aucun résultat</li>';
+        rendered = 0;
+        menu.innerHTML = shown.length ? '' : '<li class="vide">Aucun résultat</li>';
+        menu.scrollTop = 0;
+        renderUpTo(PAGE);
         place();
         menu.hidden = false;
+    };
+
+    /** Dessine les lignes suivantes jusqu'à `count` (sans redessiner celles déjà là). */
+    const renderUpTo = (count: number) => {
+        const end = Math.min(shown.length, count);
+        if (end <= rendered) return;
+        const html = shown
+            .slice(rendered, end)
+            .map((item, k) => itemHtml(item, rendered + k, rendered + k === active))
+            .join('');
+        menu.insertAdjacentHTML('beforeend', html);
+        rendered = end;
+    };
+
+    /** Flèches du clavier : déplace la surbrillance et garde la ligne choisie visible. */
+    const highlight = (index: number) => {
+        menu.querySelector('li.actif')?.classList.remove('actif');
+        active = index;
+        if (index < 0) return;
+        renderUpTo(Math.max(rendered, index + 1 + PAGE));
+        const line = menu.querySelector(`li[data-i="${index}"]`);
+        line?.classList.add('actif');
+        line?.scrollIntoView({ block: 'nearest' });
     };
 
     /** Pose la liste sous le champ, en position fixe : elle déborde des fenêtres modales au lieu d'y être coupée. */
@@ -147,9 +172,23 @@ export function autocomplete(input: HTMLInputElement, source: () => Suggestion[]
     });
     input.addEventListener('blur', close);
     // la liste est fixe à l'écran : on la ferme si la page ou la fenêtre défile sous elle
-    window.addEventListener('scroll', () => !menu.hidden && close(), true);
+    // (mais pas quand c'est la liste elle-même qu'on fait défiler)
+    window.addEventListener(
+        'scroll',
+        (event) => {
+            if (!menu.hidden && event.target !== menu) close();
+        },
+        true,
+    );
 
     // mousedown (et non click) : choisir avant que le champ perde le focus
+    // près du bas de la liste : la tranche suivante
+    menu.addEventListener('scroll', () => {
+        if (menu.scrollTop + menu.clientHeight > menu.scrollHeight - 200) {
+            renderUpTo(rendered + PAGE);
+        }
+    });
+
     menu.addEventListener('mousedown', (event) => {
         event.preventDefault();
         const item = (event.target as HTMLElement).closest<HTMLElement>('li[data-i]');
@@ -169,8 +208,7 @@ export function autocomplete(input: HTMLInputElement, source: () => Suggestion[]
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             const step = event.key === 'ArrowDown' ? 1 : -1;
-            active = shown.length ? (active + step + shown.length) % shown.length : -1;
-            void draw();
+            highlight(shown.length ? (active + step + shown.length) % shown.length : -1);
         } else if (event.key === 'Enter' && active >= 0 && shown[active]) {
             // valide la suggestion au lieu d'envoyer le formulaire
             event.preventDefault();

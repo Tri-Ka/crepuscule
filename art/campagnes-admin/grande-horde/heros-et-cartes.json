@@ -1,0 +1,126 @@
+{
+  "heroes": [
+    {
+      "id": "o_gorvakh",
+      "faction": "orcs",
+      "name": {
+        "fr": "Gorvakh Mâche-Couronne",
+        "en": "Gorvakh Crown-Chewer"
+      },
+      "title": {
+        "fr": "Seigneur de la Grande Horde",
+        "en": "Lord of the Great Horde"
+      },
+      "locked": true,
+      "power": {
+        "name": {
+          "fr": "Cri de la Horde",
+          "en": "Horde Cry"
+        },
+        "text": {
+          "fr": "+1 ATQ à toutes les créatures alliées",
+          "en": "+1 ATK to all allied creatures"
+        },
+        "cost": 3,
+        "target": "none",
+        "effects": [
+          {
+            "t": "buffAllies",
+            "atk": 1,
+            "hp": 0
+          }
+        ],
+        "fx": "rage"
+      }
+    },
+    {
+      "id": "de_belkhor",
+      "faction": "demons",
+      "name": {
+        "fr": "Belkhor l’Insatiable",
+        "en": "Belkhor the Insatiable"
+      },
+      "title": {
+        "fr": "Gueule des abîmes",
+        "en": "Maw of the Abyss"
+      },
+      "locked": true,
+      "power": {
+        "name": {
+          "fr": "Festin",
+          "en": "Feast"
+        },
+        "text": {
+          "fr": "2 dégâts à une créature ennemie et +1 PV au Cœur",
+          "en": "2 damage to an enemy creature and +1 HP to your Heart"
+        },
+        "cost": 4,
+        "target": "enemy",
+        "effects": [
+          {
+            "t": "hitTarget",
+            "n": 2
+          },
+          {
+            "t": "healHeart",
+            "n": 1
+          }
+        ],
+        "fx": "curse"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "ref": "CARTE_GORVAKH",
+      "faction": "orcs",
+      "name": "Gorvakh Mâche-Couronne",
+      "nameEn": "Gorvakh Crown-Chewer",
+      "rarity": "legendaire",
+      "exclusive": true,
+      "cost": 7,
+      "atk": 7,
+      "hp": 7,
+      "keywords": [
+        "raid"
+      ],
+      "tags": [
+        "brute"
+      ],
+      "weapon": "hache",
+      "onPlay": [
+        {
+          "t": "buffAllies",
+          "atk": 1,
+          "hp": 0
+        }
+      ]
+    },
+    {
+      "ref": "CARTE_BELKHOR",
+      "faction": "demons",
+      "name": "Belkhor l’Insatiable",
+      "nameEn": "Belkhor the Insatiable",
+      "rarity": "legendaire",
+      "exclusive": true,
+      "cost": 7,
+      "atk": 7,
+      "hp": 7,
+      "keywords": [],
+      "tags": [
+        "demon"
+      ],
+      "weapon": "griffes",
+      "onPlay": [
+        {
+          "t": "hitAllEnemies",
+          "n": 1
+        },
+        {
+          "t": "hurtHeart",
+          "n": 1
+        }
+      ]
+    }
+  ]
+}

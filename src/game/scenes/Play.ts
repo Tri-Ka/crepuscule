@@ -1118,6 +1118,7 @@ export interface PlayScene {
     tutoShow: (typeof tutorialMethods)['tutoShow'];
     tutoWhere: (typeof tutorialMethods)['tutoWhere'];
     tutoPoint: (typeof tutorialMethods)['tutoPoint'];
+    tutoDodge: (typeof tutorialMethods)['tutoDodge'];
     tutoTarget: (typeof tutorialMethods)['tutoTarget'];
     // ./play/online.ts
     startOnline: (typeof onlineMethods)['startOnline'];
