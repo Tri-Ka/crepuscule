@@ -120,6 +120,12 @@ async function buildSource(tag, ids) {
         .toFile(`art/planches/${tag}-source.png`);
 }
 
+/**
+ * Exception pour les cartes dont les figurants ont l'air de sortir du sol (option --jambes) : leurs corps s'arrêtent
+ * déjà dans l'original, la marge seule ne suffit pas, Codex a le droit de redessiner le bas du carré.
+ */
+const FIX_LEGS = ", SAUF le bas : là, redessine le bas des personnages qui ont l'air enfoncés dans le sol, dans un tas ou dans un plancher (soldats, squelettes, figurants…) pour qu'on voie leurs jambes et leurs pieds posés sur le sol ; au besoin, remonte un peu le sol. Ne touche ni à leurs visages ni au haut de l'image";
+
 /** Consigne donnée à Codex. */
 function prompt(tag) {
     return `Retouche d'image (pas une nouvelle illustration). L'image jointe art/planches/${tag}-source.png est une planche de 9 cases séparées par des bandes noires. Dans chaque case, le CARRÉ du milieu est une illustration terminée d'un jeu de cartes (style cartoon, contours sombres épais) ; tout autour de ce carré (à gauche, à droite, au-dessus et au-dessous), une marge MAGENTA (#FF00FF) est vide.
@@ -127,7 +133,7 @@ function prompt(tag) {
 Ta tâche : produire la même planche où chaque marge magenta est remplie en PROLONGEANT la scène de son carré dans toutes les directions : continuer le fond, le ciel, le sol, le décor, et ce que le bord du carré coupe (une tête, des cornes, un bras, une aile, une queue, un objet, une foule…), dans exactement le même style, les mêmes couleurs et la même lumière. Quand le bord du carré coupe un personnage, surtout en bas, COMPLÈTE son corps dans la marge : jambes, pieds et bas du vêtement entiers, posés SUR le sol ; un personnage ne doit jamais avoir l'air enfoncé dans le sol, dans un mur ou dans une foule, ni coupé net au niveau de la taille. Au-dessus, mets un espace calme et neutre (ciel, voûte, fond simple) ; au-dessous, un sol simple et dégagé : ces deux bandes doivent rester sobres, sans nouvel élément important, car l'affichage du jeu peut les rogner. N'ajoute aucun nouveau personnage important ni aucun texte.
 
 Impératif :
-- ne zoome pas, ne recadre pas, ne redessine pas le carré du milieu : il doit rester identique, à la même place et à la même taille (ne le grossis pas pour remplir la case) ;
+- ne zoome pas, ne recadre pas, ne redessine pas le carré du milieu : il doit rester identique, à la même place et à la même taille (ne le grossis pas pour remplir la case)${fixLegs ? FIX_LEGS : ''} ;
 - garde exactement la même grille, les mêmes bandes noires et la même position de chaque case ;
 - il ne doit rester AUCUN pixel magenta, ni aucune démarcation visible autour du carré : le ciel, les couleurs et la lumière se prolongent sans ligne, sans cadre et sans changement de teinte ;
 - les cases sans carré (fond uni sombre) restent telles quelles.
@@ -267,6 +273,7 @@ const option = (name, fallback) => {
 const parallel = Number(option('--parallele', 3));
 const gravity = option('--gravite', null);
 const assembleOnly = args.includes('--seulement-decouper') && args.splice(args.indexOf('--seulement-decouper'), 1);
+const fixLegs = args.includes('--jambes') && args.splice(args.indexOf('--jambes'), 1);
 const prepareOnly = args.includes('--seulement-preparer') && args.splice(args.indexOf('--seulement-preparer'), 1);
 const prefix = args.shift();
 let ids = args;
