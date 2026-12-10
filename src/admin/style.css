@@ -396,6 +396,9 @@ textarea {
     padding: 9px 11px;
     resize: vertical;
     line-height: 1.45;
+    /* à la hauteur du texte (Chrome, Edge ; ailleurs : core/autosize.ts), jamais moins de deux lignes */
+    field-sizing: content;
+    min-height: calc(2 * 1.45em + 20px);
 }
 
 input:focus,

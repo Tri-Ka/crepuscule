@@ -12,6 +12,7 @@ import { ApiError, currentPseudo } from './core/api.ts';
 import { loadLabels, loadOverrides } from './core/card-data.ts';
 import { esc, view } from './core/dom.ts';
 import { mountShell } from './core/layout.ts';
+import { autosizeTextareas } from './core/autosize.ts';
 import { balance } from './views/balance.ts';
 import { heroEditor, heroes } from './views/heroes.ts';
 import { factionEditor, factions } from './views/factions.ts';
@@ -101,6 +102,7 @@ function showError(error: ApiError): void {
 /** Démarrage : coquille, cartes modifiées, première page. */
 async function start(): Promise<void> {
     mountShell(await currentPseudo());
+    autosizeTextareas();
 
     try {
         await Promise.all([loadOverrides(), loadLabels()]);
