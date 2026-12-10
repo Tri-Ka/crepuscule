@@ -210,12 +210,28 @@ const MARK_FIELDS: { key: keyof SlotMark; label: string; kind: 'num' | 'bool' }[
 
 /**
  * Cible imposée par une liste d'effets : la créature visée par l'un d'eux, sinon aucune.
- * Renvoie null si deux effets visent des camps différents (impossible : une seule cible par pouvoir).
+ * Renvoie null si deux effets visent des camps différents (une carte n'a qu'une cible ; un pouvoir, lui, passe en
+ * « une cible par effet » : voir `powerTargetOf`).
  */
 export function targetOf(effects: Effect[]): EffectTarget | null {
     const targets = new Set(effects.map((e) => EFFECTS[e.t]?.target ?? 'none').filter((t) => t !== 'none'));
     if (targets.size > 1) return null;
     return ([...targets][0] as EffectTarget | undefined) ?? 'none';
+}
+
+/** Nombre d'effets d'une liste qui visent une créature. */
+export function aimedCount(effects: Effect[]): number {
+    return effects.filter((e) => (EFFECTS[e.t]?.target ?? 'none') !== 'none').length;
+}
+
+/**
+ * Cible d'un pouvoir de héros : aucune, une seule (partagée par ses effets), ou `each` (une par effet visé).
+ * `each` est imposé quand les effets visent des camps différents ; sinon il n'est pris que si `perEffect` le demande.
+ */
+export function powerTargetOf(effects: Effect[], perEffect: boolean): EffectTarget | 'each' {
+    const one = targetOf(effects);
+    if (one === null) return 'each';
+    return perEffect && one !== 'none' && aimedCount(effects) >= 2 ? 'each' : one;
 }
 
 /** Phrase calculée par le jeu pour un effet (ou « ? » si elle échoue). */

@@ -7,6 +7,7 @@ import { strategistAgent } from '../../../agents.ts';
 import { CARD_BY_ID } from '../../../cards/index.ts';
 import { CONFIG } from '../../../config.ts';
 import {
+    powerAims,
     applyAction,
     piercePath,
     currentEvent,
@@ -105,7 +106,7 @@ export const actionsMethods = {
             return;
         }
         if (action.type === 'power') {
-            await this.performPower(action.idx, isBot);
+            await this.performPower(action, isBot);
             return;
         }
         // rappel (le sien ou celui de l'adversaire) : la créature retourne dans la main de son camp, pas à la défausse
@@ -319,20 +320,21 @@ export const actionsMethods = {
     },
 
     /** Pouvoir du héros : l'avatar s'anime, puis l'effet propre au pouvoir (orbe, carreau, poison, renfort). */
-    async performPower(this: PlayScene, idx: number | undefined, isBot: boolean) {
+    async performPower(this: PlayScene, action: { type: 'power'; idx?: number; aims?: number[] }, isBot: boolean) {
         const g = this.g,
             side = g.active,
             p = g.players[side];
         const pw = heroOf(p).power;
-        const c =
-            pw.target === 'none'
-                ? undefined
-                : g.players[pw.target === 'ally' ? side : ((1 - side) as Side)].board[idx ?? -1];
+        // créature vers laquelle part l'effet : la cible, ou la 1re cible choisie d'un pouvoir à plusieurs cibles
+        const aimed = powerAims(pw)
+            .map((s, i) => ({ s, i: pw.target === 'each' ? (action.aims?.[i] ?? -1) : (action.idx ?? -1) }))
+            .find((a) => a.i >= 0);
+        const c = aimed ? g.players[aimed.s === 'ally' ? side : ((1 - side) as Side)].board[aimed.i] : undefined;
         const v = c ? this.creatures.get(c.uid) : undefined;
         const before = new Set(g.players[side].board.map((x) => x.uid));
         const finish = async () => {
-            this.powerFxUid = pw.target === 'ally' && c ? c.uid : -1;
-            const msg = this.step({ type: 'power', idx });
+            this.powerFxUid = aimed?.s === 'ally' && c ? c.uid : -1;
+            const msg = this.step({ ...action });
             this.lastMsg = isBot ? msg || this.lastMsg : '';
             await this.refresh();
             this.powerFxUid = -1;

@@ -12,8 +12,11 @@ export interface HeroPower {
     name: string;
     text: string;
     cost: number;
-    /** Cible du pouvoir : un allié, une créature ennemie, ou aucune. */
-    target: 'ally' | 'enemy' | 'none';
+    /**
+     * Cible du pouvoir : un allié, une créature ennemie, aucune, ou `each` : une cible choisie pour chaque effet
+     * « … visée » (dans l'ordre des effets ; chacun vise un allié ou un ennemi selon son type).
+     */
+    target: 'ally' | 'enemy' | 'none' | 'each';
     effects: Effect[];
     /** Effet visuel joué par l'interface. */
     fx: 'bless' | 'rage' | 'summon' | 'shot' | 'curse';

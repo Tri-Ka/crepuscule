@@ -7,7 +7,7 @@
 import { storyForChapter, storyChapter } from '../faction-stories.ts';
 import * as Phaser from 'phaser';
 import { CONFIG } from '../../config.ts';
-import { isDay, isReady, legalActions, mulligan, setLogger } from '../../engine.ts';
+import { heroOf, isDay, isReady, legalActions, mulligan, powerAims, setLogger } from '../../engine.ts';
 import { L } from '../../i18n.ts';
 import type { Faction, GameState } from '../../types.ts';
 import { CardView } from '../card.ts';
@@ -70,6 +70,8 @@ export class PlayScene extends Phaser.Scene {
     serverReward: ServerReward | null = null;
     pushPreview: { uid: number; x: number; y: number; dir: -1 | 1 | 'v' } | null = null; // glisser-déposer : créature décalée en aperçu
     selPower = false; // pouvoir de faction armé : toucher un allié pour l'appliquer
+    /** Pouvoir à une cible par effet : cibles déjà choisies (-1 pour un camp vide, sauté). */
+    powerPicks: number[] = [];
     powerFxUid = -1; // créature qui vient de recevoir le pouvoir (pas d'effet de renfort générique)     // uid de la créature à déplacer ou rappeler (placement)
     recalling = new Set<number>(); // créatures rappelées (par l'un ou l'autre) : elles rejoignent la main de leur camp
     busy = false;
@@ -535,6 +537,22 @@ export class PlayScene extends Phaser.Scene {
         if (LAND) this.buildInfoPanel();
 
         this.startGame();
+    }
+
+    /** Pouvoir armé : saute les cibles dont le camp est vide (elles valent -1). */
+    fillPowerPicks() {
+        const aims = powerAims(heroOf(this.g.players[this.me]).power);
+        while (this.powerPicks.length < aims.length) {
+            const s = aims[this.powerPicks.length];
+            if (this.g.players[s === 'ally' ? this.me : 1 - this.me].board.length) break;
+            this.powerPicks.push(-1);
+        }
+    }
+
+    /** Camp de la prochaine créature à toucher pour le pouvoir armé (null : plus rien à viser). */
+    powerSide(): 'ally' | 'enemy' | null {
+        if (!this.selPower) return null;
+        return powerAims(heroOf(this.g.players[this.me]).power)[this.powerPicks.length] ?? null;
     }
 
     /** Place de la pastille « À toi » : juste au-dessus du bouton de fin de tour. */

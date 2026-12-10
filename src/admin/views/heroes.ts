@@ -13,13 +13,18 @@ import { api } from '../core/api.ts';
 import { loadOverrides, setVisuals, visualUrl } from '../core/card-data.ts';
 import { $, $$, esc, factionName, modal, toast, view } from '../core/dom.ts';
 import { pageHeader, panel, setActive } from '../core/layout.ts';
-import { bindEffectsEditor, effectsEditor, targetOf } from '../core/effects-editor.ts';
+import { aimedCount, bindEffectsEditor, effectsEditor, powerTargetOf, targetOf } from '../core/effects-editor.ts';
 import { fitImage } from './visuals.ts';
 import { BARKS } from '../../game/hero-barks.ts';
 import { bindTextItems, loadTexts, textItem } from '../core/text-patches.ts';
 
 /** Noms des cibles et des effets visuels du pouvoir. */
-const TARGET_NAMES: Record<string, string> = { ally: 'Un allié', enemy: 'Une créature ennemie', none: 'Aucune' };
+const TARGET_NAMES: Record<string, string> = {
+    ally: 'Un allié',
+    enemy: 'Une créature ennemie',
+    none: 'Aucune',
+    each: 'Une créature par effet visé, choisie l’une après l’autre',
+};
 const FX_NAMES: Record<string, string> = {
     bless: 'Bénédiction (lumière)',
     rage: 'Rage (rouge)',
@@ -259,7 +264,8 @@ function powerFields(d: HeroData): string {
         ${field('Texte (français)', input('power.text.fr', p.text.fr, 160), '', true)}
         ${field('Texte (anglais)', input('power.text.en', p.text.en, 160, p.text.fr), '', true)}
         ${field('Coût (Lueur)', `<input type="number" data-h="power.cost" min="0" max="10" value="${p.cost}">`)}
-        ${field('Cible', '<input id="heros-cible" disabled>', 'Déduite des effets : la créature que vise un effet « … visée ».')}
+        ${field('Cible', '<input id="heros-cible" disabled>', 'Déduite des effets : la créature que vise un effet « … visée ». Des effets visant un allié et un ennemi : le joueur choisit une cible pour chacun.')}
+        <div class="champ large" id="heros-chaque-ligne"><label class="case"><input type="checkbox" id="heros-chaque"${p.target === 'each' ? ' checked' : ''}> Une cible différente pour chaque effet visé</label></div>
         ${field(
             'Effet visuel',
             select(
@@ -280,6 +286,7 @@ function bind(): void {
         draft!.locked = (event.target as HTMLSelectElement).value === 'verrou';
     });
     bindEffectsEditor($('#heros-effets'), draft!.power.effects, showTarget);
+    $<HTMLInputElement>('#heros-chaque').addEventListener('change', showTarget);
     $$<HTMLButtonElement>('[data-act]').forEach((b) => b.addEventListener('click', () => void act(b.dataset.act!)));
 }
 
@@ -294,11 +301,13 @@ function setPath(path: string, el: HTMLInputElement): void {
 
 /** Cible du pouvoir, déduite de ses effets (affichée sous le coût). */
 function showTarget(): void {
-    const target = targetOf(draft!.power.effects);
-    if (target) draft!.power.target = target;
-    $<HTMLInputElement>('#heros-cible').value = target
-        ? TARGET_NAMES[target]
-        : 'Impossible : un allié ET un ennemi visés';
+    const effects = draft!.power.effects;
+    const box = $<HTMLInputElement>('#heros-chaque');
+    const target = powerTargetOf(effects, box.checked);
+    draft!.power.target = target;
+    $<HTMLInputElement>('#heros-cible').value = TARGET_NAMES[target];
+    // la case n'a de sens que pour plusieurs effets visant le même camp (camps mélangés : une cible par effet, d'office)
+    $('#heros-chaque-ligne').hidden = !(targetOf(effects) && aimedCount(effects) >= 2);
 }
 
 // ---------- actions ----------
@@ -322,8 +331,6 @@ async function act(action: string): Promise<void> {
 async function save(): Promise<void> {
     const d = draft!;
     if (!d.power.effects.length) return toast('Le pouvoir doit avoir au moins un effet.', 'erreur');
-    if (!targetOf(d.power.effects))
-        return toast('Le pouvoir ne peut viser qu’une seule créature : un allié OU un ennemi.', 'erreur');
     const id = editing || d.id.trim();
     try {
         await api('hero', { id, hero: { ...d, id } });

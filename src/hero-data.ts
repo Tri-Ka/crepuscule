@@ -44,7 +44,7 @@ export interface HeroData {
 
 export type HeroDatas = Record<string, HeroData>;
 
-export const HERO_TARGETS: HeroPower['target'][] = ['ally', 'enemy', 'none'];
+export const HERO_TARGETS: HeroPower['target'][] = ['ally', 'enemy', 'none', 'each'];
 export const HERO_FX: HeroPower['fx'][] = ['bless', 'rage', 'summon', 'shot', 'curse'];
 
 /** Héros du code, tels qu'au chargement (pour rendre un héros d'origine quand sa fiche est retirée). */

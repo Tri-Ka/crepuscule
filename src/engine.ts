@@ -12,7 +12,7 @@ import { CONFIG } from './config.ts';
 import { CARD_BY_ID, guardOf } from './cards/index.ts';
 import type { Action, Card, Creature, Effect, Faction, GameState, PlacedMark, Player, SlotMark } from './types.ts';
 
-import { HERO_BY_ID, HEROES_OF } from './heroes.ts';
+import { HERO_BY_ID, HEROES_OF, type HeroPower } from './heroes.ts';
 import { L } from './i18n.ts';
 import { isTrap, markText } from './marks.ts';
 
@@ -591,6 +591,35 @@ export const TARGETED = new Set([
     'sleepTarget',
     'bounceTarget',
 ]);
+/** Effets ciblés qui visent un allié (les autres effets ciblés visent une créature ennemie). */
+export const ALLY_TARGETED = new Set(['buffTarget', 'healTarget', 'armorTarget']);
+
+/**
+ * Camps des cibles à choisir pour un pouvoir, dans l'ordre : aucune, une seule (partagée par tous ses effets),
+ * ou une par effet « … visée » pour un pouvoir `each`.
+ */
+export function powerAims(pw: { target: string; effects: Effect[] }): ('ally' | 'enemy')[] {
+    if (pw.target === 'none') return [];
+    if (pw.target !== 'each') return [pw.target as 'ally' | 'enemy'];
+    return pw.effects.filter((e) => TARGETED.has(e.t)).map((e) => (ALLY_TARGETED.has(e.t) ? 'ally' : 'enemy'));
+}
+
+/**
+ * Toutes les façons de viser d'un pouvoir `each` : une créature par effet visé (-1 quand son camp est vide).
+ * Bornée pour l'ordinateur ; vide si aucune créature n'est visable.
+ */
+export function powerAimChoices(g: GameState, side: Side, pw: { target: string; effects: Effect[] }): number[][] {
+    const boards = powerAims(pw).map((s) => g.players[s === 'ally' ? side : other(side)].board.length);
+    if (!boards.some((n) => n > 0)) return [];
+    let out: number[][] = [[]];
+    for (const n of boards) {
+        const next: number[][] = [];
+        for (const pre of out) for (let i = 0; i < Math.max(1, n); i++) next.push([...pre, n ? i : -1]);
+        out = next.slice(0, 200);
+    }
+    return out;
+}
+
 /** Sort à deux effets ciblés : le joueur choisit une cible pour chacun. */
 export const twoTargets = (c: Card) =>
     c.kind !== 'creature' && c.target !== 'none' && c.onPlay.filter((e) => TARGETED.has(e.t)).length >= 2;
@@ -1053,7 +1082,9 @@ export function legalActions(g: GameState, withRepositioning = true): Action[] {
     {
         const pw = heroOf(me).power;
         if (!me.powered && me.mana >= pw.cost) {
-            if (pw.target === 'ally') me.board.forEach((_, idx) => out.push({ type: 'power', idx }));
+            if (pw.target === 'each')
+                for (const aims of powerAimChoices(g, g.active, pw)) out.push({ type: 'power', aims });
+            else if (pw.target === 'ally') me.board.forEach((_, idx) => out.push({ type: 'power', idx }));
             else if (pw.target === 'enemy') foe.board.forEach((_, idx) => out.push({ type: 'power', idx }));
             else if (!pw.effects.some((e) => e.t === 'summon') || freeSlots(me).length) out.push({ type: 'power' });
         }
@@ -1381,6 +1412,10 @@ export function applyAction(g: GameState, action: Action) {
             const side = g.active,
                 p = g.players[side];
             const pw = heroOf(p).power;
+            if (pw.target === 'each') {
+                runPowerEach(g, side, pw, action.aims ?? []);
+                break;
+            }
             const target =
                 pw.target === 'none'
                     ? undefined
@@ -1403,6 +1438,25 @@ export function applyAction(g: GameState, action: Action) {
             break;
     }
     syncDeadMarks(g);
+}
+
+/**
+ * Pouvoir `each` : chaque effet « … visée » frappe sa propre cible (fixées toutes avant les effets) ; les autres
+ * effets s'appliquent normalement. Refusé si une cible manque dans un camp qui a des créatures.
+ */
+function runPowerEach(g: GameState, side: Side, pw: HeroPower, aims: number[]) {
+    const p = g.players[side];
+    const sides = powerAims(pw);
+    const targets = sides.map((s, i) => g.players[s === 'ally' ? side : other(side)].board[aims[i] ?? -1]);
+    const ok = sides.every((s, i) => targets[i] || !g.players[s === 'ally' ? side : other(side)].board.length);
+    if (p.powered || p.mana < pw.cost || !ok || !targets.some(Boolean)) return;
+    p.mana -= pw.cost;
+    p.powered = true;
+    const names = [...new Set(targets.filter(Boolean).map((t) => card(t!.cardId).name))];
+    log(`J${side + 1}${L(' : ', ': ')}${pw.name}${names.length ? `${L(' sur ', ' on ')}${names.join(', ')}` : ''}`);
+    let n = 0;
+    for (const e of pw.effects) runEffect(g, side, e, { target: TARGETED.has(e.t) ? targets[n++] : undefined });
+    cleanup(g);
 }
 
 export function boardPower(g: GameState, side: Side): number {

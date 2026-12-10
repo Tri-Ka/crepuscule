@@ -6,6 +6,7 @@ import { CARD_BY_ID } from '../../../cards/index.ts';
 import { CONFIG } from '../../../config.ts';
 import { effectText } from '../../../cards/helpers.ts';
 import {
+    powerAims,
     canMove as canMoveC,
     twoTargets,
     TARGETED,
@@ -42,10 +43,8 @@ export const hintsMethods = {
             if (c.kind === 'spell' && (c.target === 'enemy' || c.target === 'ally'))
                 g.players[c.target === 'enemy' ? opp : this.me].board.forEach((cr) => out.creatures.add(cr.uid));
         }
-        if (this.selPower)
-            g.players[heroOf(g.players[this.me]).power.target === 'enemy' ? opp : this.me].board.forEach((cr) =>
-                out.creatures.add(cr.uid),
-            );
+        const pSide = this.powerSide();
+        if (pSide) g.players[pSide === 'enemy' ? opp : this.me].board.forEach((cr) => out.creatures.add(cr.uid));
         if (this.selAtt !== null) {
             const att = g.players[this.me].board.find((c) => c.uid === this.selAtt);
             for (const t of attackTargets(g, att)) {
@@ -134,6 +133,18 @@ export const hintsMethods = {
         }
         if (this.selPower) {
             const pw = heroOf(me).power;
+            if (pw.target === 'each') {
+                // une cible par effet : on annonce l'effet de l'étape en cours
+                const n = this.powerPicks.length,
+                    aims = powerAims(pw),
+                    e = pw.effects.filter((x) => TARGETED.has(x.t))[n],
+                    ally = aims[n] === 'ally';
+                const what = e ? effectText(e) : pw.text;
+                return L(
+                    `${pw.name} (${n + 1}/${aims.length}) : touche ${ally ? 'un allié' : 'une créature ennemie'} — ${what}`,
+                    `${pw.name} (${n + 1}/${aims.length}): tap ${ally ? 'an ally' : 'an enemy creature'} — ${what}`,
+                );
+            }
             return L(
                 `${pw.name} : touche ${pw.target === 'ally' ? 'un allié' : 'une créature ennemie'} (${pw.text})`,
                 `${pw.name}: tap ${pw.target === 'ally' ? 'an ally' : 'an enemy creature'} (${pw.text})`,

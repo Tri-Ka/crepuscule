@@ -263,7 +263,7 @@ export type Action =
     | { type: 'move'; idx: number; row: 0 | 1; slot: number } // déplacer une créature vers un emplacement libre (gratuit, 1×/tour)
     | { type: 'recall'; idx: number } // rappeler une créature en main (1 Lueur)
     | { type: 'supply' }
-    | { type: 'power'; idx?: number } // pouvoir du héros (1×/tour) ; idx : allié ou ennemi ciblé                                                     // Ravitaillement : payer de la Lueur pour piocher 1 (1×/tour)
+    | { type: 'power'; idx?: number; aims?: number[] } // pouvoir du héros (1×/tour) ; idx : allié ou ennemi ciblé ; aims : une cible par effet visé (pouvoir `each`, -1 si son camp est vide)                                                     // Ravitaillement : payer de la Lueur pour piocher 1 (1×/tour)
     | { type: 'attack'; attacker: number; target: number | 'heart' }
     | { type: 'discard'; handIdx: number } // défausse imposée : la carte choisie
     | { type: 'endTurn' };

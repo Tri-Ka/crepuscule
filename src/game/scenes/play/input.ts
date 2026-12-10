@@ -5,6 +5,7 @@ import * as Phaser from 'phaser';
 import { CARD_BY_ID } from '../../../cards/index.ts';
 import { CONFIG } from '../../../config.ts';
 import {
+    powerAims,
     canMove as canMoveC,
     twoTargets,
     isAimed,
@@ -192,7 +193,18 @@ export const inputMethods = {
             return;
         }
         if (this.selPower) {
-            if (t.creatures.has(uid)) this.run({ type: 'power', idx });
+            const pw = heroOf(g.players[this.me]).power;
+            if (t.creatures.has(uid) && pw.target === 'each') {
+                // une cible par effet : on la note, puis la suivante ; la dernière lance le pouvoir
+                this.powerPicks.push(idx);
+                this.fillPowerPicks();
+                if (this.powerPicks.length >= powerAims(pw).length)
+                    this.run({ type: 'power', aims: [...this.powerPicks] });
+                else {
+                    sfx('click');
+                    void this.refresh();
+                }
+            } else if (t.creatures.has(uid)) this.run({ type: 'power', idx });
             else {
                 this.selPower = false;
                 void this.refresh();
@@ -252,6 +264,8 @@ export const inputMethods = {
             return;
         }
         this.selPower = !this.selPower;
+        this.powerPicks = [];
+        if (this.selPower) this.fillPowerPicks();
         sfx(this.selPower ? 'chime' : 'click');
         this.selHand = null;
         this.selAtt = null;
