@@ -504,12 +504,14 @@ export const endMethods = {
                   180,
                   by,
                   320,
-                  L('Histoire', 'Story'),
+                  !won && storyForChapter(this.start.campaign)?.map ? L('Carte', 'Map') : L('Histoire', 'Story'),
                   () =>
                       this.scene.start('campagne', {
                           stories: true,
                           storyList: true,
                           storyId: storyForChapter(this.start.campaign)?.id,
+                          // défaite : retour à la carte de la campagne (s'il y en a une), sans rouvrir le livre
+                          storyMap: !won && !!storyForChapter(this.start.campaign)?.map,
                           // victoire : le livre s'ouvre sur la suite du récit de ce chapitre (« Après la bataille »)
                           afterChapter: won
                               ? storyForChapter(this.start.campaign)?.chapters.findIndex(
