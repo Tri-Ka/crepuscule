@@ -324,7 +324,7 @@ export const ART_NAINS7: [string, string][] = [
     ['na_medecin_clan', 'Rebouteux du clan : nain barbu en tablier de cuir (aucune croix sur ses vêtements) qui remet une épaule en place d’un coup sec, le patient pousse un cri.'],
     ['na_canonnier_rempart', 'Canonnier de rempart : nain derrière un petit canon sur un créneau, qui allume la mèche avec sa pipe.'],
     ['na_mineur_nuits', 'Mineur des nuits noires : nain mineur aux yeux qui brillent dans le noir total d’une galerie, pioche sur l’épaule.'],
-    ['na_chauve_souris', 'Chauve-souris apprivoisée : chauve-souris dodue pendue la tête en bas à une poutre de mine, un petit casque de nain sur la tête.'],
+    ['na_chauve_souris', 'Chauve-souris apprivoisée : chauve-souris dodue pendue la tête en bas par les pattes à une poutre de mine, un petit casque de nain coincé sur la tête qui pend vers le sol. TOUT son corps est à l’envers, visage compris : ses oreilles et son casque pointent vers le BAS, sa bouche est AU-DESSUS de ses yeux, comme une vraie chauve-souris suspendue.'],
     ['na_gardien_seuils', 'Gardien des seuils de fer : nain énorme planté devant une porte de fer, bouclier en avant, qui ne bougera pas.'],
     ['na_hachier', 'Hachier à deux mains : nain qui brandit une hache plus grande que lui et fend un bouclier en deux.'],
     ['na_chevaucheur_chevre', 'Chevaucheur de chèvre fougueux : nain sur une chèvre de montagne qui bondit de rocher en rocher, hache levée.'],
