@@ -5,7 +5,6 @@
 // En ligne, c'est le serveur qui applique ces règles (le jeu ne fait qu'afficher) ; hors ligne (artifact, fichier
 // local), le jeu les applique lui-même dans src/game/collection.ts.
 
-import { EXCLUSIVE } from './cards/defis.ts';
 import { CARD_BY_ID, CARDS_OF } from './cards/index.ts';
 import { editionOf, maxCopies, rarityOf, rarityRank, type Edition } from './cards/rarity.ts';
 import { FACTION_IDS } from './factions.ts';
@@ -92,11 +91,11 @@ function pickByOdds<T>(odds: [T, number][], rng: () => number): T {
     return odds[0][0];
 }
 
-/** Cartes qu'un pack peut donner (hors cartes de base et cartes exclusives des défis). */
+/** Cartes qu'un pack peut donner (hors cartes de base et cartes exclusives). */
 function packPool(kind: PackKind) {
     const cards = kind === MYSTERY ? FACTION_IDS.flatMap((f) => CARDS_OF[f]) : CARDS_OF[kind];
 
-    return cards.filter((card) => !card.basic && !EXCLUSIVE.has(card.id));
+    return cards.filter((card) => !card.basic && !card.exclusive);
 }
 
 /** Tire une carte d'une rareté donnée (légendaire : l'édition est tirée aussi). */
@@ -153,9 +152,9 @@ export const sellableCount = (id: string, owned: Owned) =>
 
 // ---------- cartes offertes ----------
 
-/** Légendaires qu'une récompense peut offrir pour un peuple (hors cartes de base et exclusives des défis). */
+/** Légendaires qu'une récompense peut offrir pour un peuple (hors cartes de base et exclusives). */
 export const giftableLegendaries = (faction: Faction) =>
-    CARDS_OF[faction].filter((card) => !card.basic && !EXCLUSIVE.has(card.id) && rarityOf(card.id) === 'legendaire');
+    CARDS_OF[faction].filter((card) => !card.basic && !card.exclusive && rarityOf(card.id) === 'legendaire');
 
 /** Légendaire offerte : de préférence une pas encore possédée. */
 export function pickLegendary(faction: Faction, owned: Owned, rng: () => number = Math.random): string | null {

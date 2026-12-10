@@ -230,7 +230,8 @@ STORY_CARDS.push(
 );
 for (const c of STORY_CARDS)
     if (['sq_tombe_royale', 'sa_colere_tzalok', 'na_forge_eternelle'].includes(c.id)) c.collectible = false;
-export const EXCLUSIVE = new Set([...DEFIS, ...STORY_CARDS].map((c) => c.id));
+// cartes des défis et des campagnes du code : exclusives d'origine (réglable carte par carte dans l'admin)
+for (const c of [...DEFIS, ...STORY_CARDS]) c.exclusive = true;
 export const RARITY_DEFIS = {
     ...Object.fromEntries(
         [

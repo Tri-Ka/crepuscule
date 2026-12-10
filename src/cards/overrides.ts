@@ -52,6 +52,8 @@ export interface CardOverride {
     created?: boolean;
     /** Carte de base : offerte en 2 exemplaires à chaque joueur. */
     basic?: boolean;
+    /** Carte exclusive : jamais en pack ni en légendaire offerte (seulement en récompense de campagne ou de défi). */
+    exclusive?: boolean;
     /** Carte désactivée : absente du jeu pour les joueurs (rien n'est effacé, elle revient si on la réactive). */
     disabled?: boolean;
     /** Dernière modification : date ISO et pseudo de l'admin. */
@@ -108,6 +110,7 @@ const PLAIN_FIELDS = [
     'figures',
     'target',
     'basic',
+    'exclusive',
 ] as const;
 
 // ---------- état ----------
@@ -499,6 +502,9 @@ function readChoices(raw: Record<string, unknown>, out: CardOverride): void {
     }
     if (typeof raw.basic === 'boolean') {
         out.basic = raw.basic;
+    }
+    if (typeof raw.exclusive === 'boolean') {
+        out.exclusive = raw.exclusive;
     }
     if (raw.disabled === true) {
         out.disabled = true;

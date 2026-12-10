@@ -118,6 +118,7 @@ function originalDraft(id: string): Draft {
         edition,
         collectible: card.collectible,
         basic: card.basic ?? false,
+        exclusive: card.exclusive ?? false,
         disabled: false,
         cost: card.cost,
         atk: card.atk,
@@ -265,7 +266,7 @@ function readRarity(value: string): void {
 }
 
 /** Interrupteur oui / non d'un champ du brouillon. */
-function toggle(name: 'collectible' | 'basic' | 'disabled', label: string, help: string, inverted = false): string {
+function toggle(name: 'collectible' | 'basic' | 'exclusive' | 'disabled', label: string, help: string, inverted = false): string {
     const on = inverted ? !draft[name] : draft[name];
     return `<label class="champ interrupteur"><span>${esc(label)}</span>
         <span class="bascule"><input type="checkbox" data-bascule="${name}" ${inverted ? 'data-inverse' : ''} ${on ? 'checked' : ''}><i></i></span>
@@ -323,6 +324,7 @@ function identityFields(): string {
         ${toggle('disabled', 'Active', 'Désactivée : absente du jeu pour les joueurs (collection, packs, decks), sans rien effacer.', true)}
         ${toggle('collectible', 'Jouable en deck', 'Sinon : carte invoquée, hors des decks.')}
         ${toggle('basic', 'Carte de base', 'Offerte en 2 exemplaires à tous ; sinon à gagner (packs, récompenses).')}
+        ${toggle('exclusive', 'Exclusive', 'Jamais en pack ni en légendaire offerte : se gagne seulement en récompense (campagne, défi).')}
         </div>
     </div>`;
 }

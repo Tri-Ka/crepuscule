@@ -165,6 +165,8 @@ export interface Card {
     customText?: string;
     /** Désactivée dans l'espace admin : hors des decks, des packs et de la collection, comme si elle n'existait pas. */
     disabled?: boolean;
+    /** Exclusive : jamais en pack ni en légendaire offerte ; se gagne seulement en récompense (campagne, défi). */
+    exclusive?: boolean;
 }
 
 export interface Creature {

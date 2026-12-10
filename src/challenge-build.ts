@@ -13,7 +13,6 @@ import { CONFIG } from './config.ts';
 import { applyAction, autoMulligan, mulberry32, newGame, shuffle, type Rng } from './engine.ts';
 import { CARD_BY_ID, CARDS_OF } from './cards/index.ts';
 import { maxCopies } from './cards/rarity.ts';
-import { EXCLUSIVE } from './cards/defis.ts';
 import { HEROES_OF } from './heroes.ts';
 import { CAMPAIGN_DECKS } from './campaign-decks.ts';
 import { CHALLENGES, MIN_HEART, type ChallengeDef } from './challenges.ts';
@@ -40,7 +39,7 @@ const STEPS = (d: number) =>
 export function themePool(c: ChallengeDef): Record<string, number> {
     const out: Record<string, number> = {};
     for (const x of CARDS_OF[c.faction]) {
-        if (!x.collectible || EXCLUSIVE.has(x.id)) continue;
+        if (!x.collectible || x.exclusive) continue;
         const ok = x.kind === 'spell' ? !c.noSpells : x.tags.some((t) => c.tags.includes(t));
         if (ok) out[x.id] = Math.min(maxCopies(x.id), 2);
     }

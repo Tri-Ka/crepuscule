@@ -16,7 +16,6 @@ import { CONFIG } from './config.ts';
 import { applyAction, autoMulligan, mulberry32, newGame, shuffle, type Rng } from './engine.ts';
 import { CARD_BY_ID, CARDS_OF } from './cards/index.ts';
 import { maxCopies } from './cards/rarity.ts';
-import { EXCLUSIVE } from './cards/defis.ts';
 import { randomDeck } from './sim.ts';
 import { HEROES_OF } from './heroes.ts';
 import { CAMPAIGN_DECKS } from './campaign-decks.ts';
@@ -80,7 +79,7 @@ function rate(cards: string[], job: Job, games: number, rng: Rng, heart = 15, ma
 function build(job: Job, index: number, iterations: number, games: number) {
     const rng = mulberry32(6751 + index * 101);
     const pool = [...CARDS_OF[job.faction], ...(job.extra ? CARDS_OF[job.extra] : [])].filter(
-        (c) => c.collectible && !EXCLUSIVE.has(c.id),
+        (c) => c.collectible && !c.exclusive,
     );
     const copies = pool.flatMap((c) => Array(Math.min(2, maxCopies(c.id))).fill(c.id) as string[]);
     const valid = (cards: string[]) =>
