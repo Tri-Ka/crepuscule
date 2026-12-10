@@ -21,9 +21,10 @@ export const VISUAL_KINDS = {
     portrait: { label: 'Portrait de héros', width: 384, height: 384 },
     avatar: { label: 'Avatar de héros', width: 320, height: 320 },
     // images d'un peuple créé dans l'admin (mêmes tailles que celles des peuples du jeu)
-    cadre_creature: { label: 'Cadre de créature', width: 360, height: 494 },
-    cadre_sort: { label: 'Cadre de sort', width: 360, height: 431 },
-    cadre_plateau: { label: 'Cadre sur le plateau', width: 360, height: 483 },
+    // cadres à la norme 3:4 : corps de la carte sur les 84 % du centre, marge de 8 % pour les ornements
+    cadre_creature: { label: 'Cadre de créature', width: 360, height: 480 },
+    cadre_sort: { label: 'Cadre de sort', width: 360, height: 480 },
+    cadre_plateau: { label: 'Cadre sur le plateau', width: 360, height: 480 },
     cadre_prisme: { label: 'Cadre prismatique', width: 720, height: 981 },
     cadre_heros: { label: 'Cadre du héros', width: 640, height: 689 },
     carte_peuple: { label: 'Carte du choix du peuple', width: 1080, height: 1620 },

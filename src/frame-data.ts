@@ -71,8 +71,8 @@ const DEFAULT_PLATE: FrameLayout = {
 };
 
 /** Ratio largeur / hauteur des cadres (image de 360 px de large). */
-const CARD_RATIO = 360 / 494;
-const PLATE_RATIO = 360 / 483;
+const CARD_RATIO = 3 / 4; // cadres à la norme (360 × 480)
+const PLATE_RATIO = 3 / 4;
 
 /** Cadres d'un peuple, dans l'ordre de l'éditeur. */
 export function frameKeysOf(prefix: string): { key: string; label: string }[] {
