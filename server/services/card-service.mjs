@@ -12,7 +12,12 @@ import { applyHeroData, checkHeroData, heroDataState, isCodeHero } from '../../s
 import { applyFactionData, checkFactionData, factionDataState, publishProblems } from '../../src/faction-data.ts';
 import { HERO_BY_ID } from '../../src/heroes.ts';
 import { FACTION, FACTIONS } from '../../src/factions.ts';
-import { applyChallengeData, challengeDataState, checkChallengeData } from '../../src/challenge-data.ts';
+import {
+    applyChallengeData,
+    challengeDataState,
+    checkChallengeData,
+    parseChallengeId,
+} from '../../src/challenge-data.ts';
 import { applyFrameLayouts, checkFrameLayout, frameKeysOf, frameLayoutState } from '../../src/frame-data.ts';
 import { heroSources } from '../../src/game/faction-stories.ts';
 import { fail, ok } from '../domain/result.mjs';
@@ -108,10 +113,17 @@ function decodeFont(value) {
     return null;
 }
 
-/** Visuel remplaçable : liste fixe, ou portrait/avatar d'un héros qui existe. */
+/**
+ * Visuel remplaçable : liste fixe, portrait/avatar d'un héros qui existe, ou trophée d'un défi bien nommé d'un
+ * peuple qui existe (le défi peut ne pas être encore enregistré : l'admin envoie l'image en le créant).
+ */
 function knownVisual(key) {
     const kind = visualKindOf(key);
     if (kind === 'portrait' || kind === 'avatar') return Boolean(HERO_BY_ID[key.slice(key.indexOf('_') + 1)]);
+    if (kind === 'trophee') {
+        const place = parseChallengeId(key.slice('tr_defi_'.length));
+        return Boolean(place && FACTION[place.faction]);
+    }
     return Boolean(kind);
 }
 

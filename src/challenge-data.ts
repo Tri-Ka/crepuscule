@@ -342,6 +342,23 @@ function int(value: unknown, label: string, min: number, max: number): number {
 }
 
 /**
+ * La condition « gagner `after` avant » ferait-elle une boucle ? On remonte la chaîne des défis à gagner avant
+ * (défis tels qu'ils sont appliqués) : si elle revient au défi `id`, aucun des défis de la boucle ne s'ouvrirait jamais.
+ *
+ * @param id     défi qu'on enregistre
+ * @param after  défi à gagner avant lui
+ */
+function afterLoops(id: string, after: string): boolean {
+    const seen = new Set<string>();
+    for (let cur = after; cur; cur = CHALLENGE_BY_ID[cur]?.after ?? '') {
+        if (cur === id) return true;
+        if (seen.has(cur)) return false; // boucle déjà existante qui ne passe pas par ce défi
+        seen.add(cur);
+    }
+    return false;
+}
+
+/**
  * Vérifie et nettoie une fiche de défi envoyée par l'admin.
  *
  * @param id     « <peuple>_<difficulté>[_<n>] » (place du défi)
@@ -383,6 +400,7 @@ export function checkChallengeData(id: string, input: unknown): ChallengeCheck {
         const after = String(raw.after ?? '');
         if (after && (after === id || !parseChallengeId(after)))
             throw new Error('Défi à gagner avant : choix invalide.');
+        if (afterLoops(id, after)) throw new Error('Défi à gagner avant : ce défi dépend déjà de celui-ci (boucle).');
         challenge.after = after;
         if (raw.disabled === true) challenge.disabled = true;
         if (!isCodeChallenge(id)) challenge.created = true;

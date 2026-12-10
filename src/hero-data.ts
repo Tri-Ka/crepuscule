@@ -12,6 +12,7 @@ import type { Effect, Faction } from './types.ts';
 import { ALL_FACTION_IDS } from './factions.ts';
 import { L, pairOf } from './i18n.ts';
 import { HERO_BY_ID, HEROES, HIDDEN_HEROES, type Hero, type HeroPower } from './heroes.ts';
+import { ALLY_TARGETED, TARGETED } from './engine.ts';
 
 /** Texte bilingue d'une fiche. */
 export interface HeroTxt {
@@ -178,6 +179,7 @@ export function checkHeroData(id: string, input: unknown): HeroCheck {
             for (const v of Object.values(e))
                 if (typeof v === 'number' && !Number.isFinite(v)) throw new Error('Effet : nombre invalide.');
         }
+        checkPowerTarget(target, effects as Effect[]);
 
         const hero: HeroData = {
             id,
@@ -200,6 +202,21 @@ export function checkHeroData(id: string, input: unknown): HeroCheck {
     } catch (e) {
         return { ok: false, error: (e as Error).message };
     }
+}
+
+/**
+ * La cible du pouvoir doit aller avec ses effets « … visée » : aucun pour `none`, tous du même camp pour
+ * `ally`/`enemy`, au moins deux pour `each` (une cible par effet). Sinon le jeu ne saurait pas quoi faire viser.
+ */
+function checkPowerTarget(target: HeroPower['target'], effects: Effect[]): void {
+    const sides = effects.filter((e) => TARGETED.has(e.t)).map((e) => (ALLY_TARGETED.has(e.t) ? 'ally' : 'enemy'));
+    const ok =
+        target === 'none'
+            ? !sides.length
+            : target === 'each'
+              ? sides.length >= 2
+              : sides.length > 0 && sides.every((s) => s === target);
+    if (!ok) throw new Error('Cible du pouvoir : elle ne correspond pas à ses effets visés.');
 }
 
 /** Un objet simple, sinon une erreur qui nomme le champ. */

@@ -14,6 +14,8 @@ import {
     isReady,
     heroOf,
     legalActions,
+    freeSlots,
+    placesCreature,
     statsOf,
     supplyCost,
 } from '../../../engine.ts';
@@ -516,8 +518,10 @@ export const renderMethods = {
         this.btnCancel.setVisible(
             myTurn && (this.selHand !== null || this.selAtt !== null || this.selMove !== null || this.selPower),
         );
+        // sort sans cible : bouton « Lancer », sauf s'il invoque et qu'il reste une place (on touche alors l'emplacement)
+        const placing = !!sel && placesCreature(sel.onPlay) && freeSlots(g.players[this.me]).length > 0;
         this.btnCast.setVisible(
-            myTurn && !!sel && sel.kind === 'spell' && sel.target === 'none' && !this.mustDiscard(),
+            myTurn && !!sel && sel.kind === 'spell' && sel.target === 'none' && !placing && !this.mustDiscard(),
         );
         this.btnDiscard.setVisible(myTurn && !!this.selHand && this.mustDiscard());
         this.discardWarning(myTurn && this.mustDiscard(), g.players[this.me].discardDue ?? 1);

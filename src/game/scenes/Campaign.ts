@@ -31,8 +31,10 @@ import {
     CAMPS,
     campaignReward,
     campOf,
+    battleLines,
     chapterLines,
     contextLines,
+    epilogueOf,
     grandArtKeys,
     grandIds,
     introOf,
@@ -254,9 +256,12 @@ export class CampaignScene extends Phaser.Scene {
             nTot = C.foes.length;
         const HB = header(this, { title: `${tr(C.def.title)} · ${nb}/${nTot}` });
         // revoir les récits déjà racontés (prologue, puis le rebondissement)
+        // puis chaque étape finale gagnée (récit, combat) et l'épilogue une fois le boss final vaincu
         this.storyButton(() =>
             this.intro(() => {
-                if (bossOpen) this.tell(revealOf(camp));
+                if (!bossOpen) return;
+                const finale = C.finale.filter((o) => isBeaten(o.id)).flatMap((o) => this.foeStory(o.id));
+                this.tell([...revealOf(camp), ...finale, ...(bossDown ? epilogueOf(camp) : [])]);
             }),
         );
         // champion : médaille dans l'en-tête une fois le boss final vaincu
@@ -1611,11 +1616,12 @@ export class CampaignScene extends Phaser.Scene {
         // boss suivant à battre : anneau qui pulse
         const next = foes.find((o) => isUnlocked(o.id) && !isBeaten(o.id));
         foes.forEach((o, i) => this.lair(o, pts[i].x, pts[i].y, o === next, ps, ph).setDepth(2));
-        // parchemin : rejouer toute l'histoire du royaume (arrivée, puis pour chaque boss vaincu : sa scène et son chapitre)
+        // parchemin : rejouer toute l'histoire du royaume (arrivée, puis pour chaque boss vaincu : le récit d'avant,
+        // les répliques du combat, puis la suite)
         this.storyButton(() =>
             this.tell([
                 ...arrivalLines(camp, partId),
-                ...foes.filter((o) => isBeaten(o.id)).flatMap((o) => [...contextLines(o.id), ...chapterLines(o.id)]),
+                ...foes.filter((o) => isBeaten(o.id)).flatMap((o) => this.foeStory(o.id)),
             ]),
         );
         // à l'arrivée : l'histoire du royaume (1re visite), puis la suite pour chaque boss vaincu depuis la dernière visite
@@ -1748,6 +1754,11 @@ export class CampaignScene extends Phaser.Scene {
             });
         }
         return box;
+    }
+
+    /** Histoire d'une étape gagnée, à relire : le récit d'avant, les répliques du combat, puis la suite du royaume. */
+    private foeStory(id: string): Line[] {
+        return [...contextLines(id), ...battleLines(id, state.hero), ...chapterLines(id)];
     }
 
     /** Parchemin dans l'en-tête, à droite du retour : revoir les récits déjà racontés. */

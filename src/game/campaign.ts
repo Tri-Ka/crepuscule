@@ -355,6 +355,19 @@ export function endLine(id: string, playerWon: boolean): Line | null {
     return { who: l.who || f.hero, text: tr(l.text) };
 }
 
+/**
+ * Le combat d'une étape gagnée, pour le relire : l'échange du début (pique du boss, réponse du héros, riposte)
+ * puis son mot de défaite.
+ *
+ * @param id      étape
+ * @param myHero  héros du joueur (sa réponse dépend de son peuple)
+ */
+export function battleLines(id: string, myHero: string): Line[] {
+    const end = endLine(id, true);
+
+    return [...introLines(id, myHero), ...(end ? [end] : [])];
+}
+
 /** Page illustrée du prologue (1re ouverture de la campagne, puis bouton « Histoire »). */
 export interface Page {
     img: string;

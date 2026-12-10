@@ -604,9 +604,13 @@ export function powerAims(pw: { target: string; effects: Effect[] }): ('ally' | 
     return pw.effects.filter((e) => TARGETED.has(e.t)).map((e) => (ALLY_TARGETED.has(e.t) ? 'ally' : 'enemy'));
 }
 
+/** Nombre maximal de façons de viser listées pour un pouvoir `each` (l'ordinateur n'en essaie pas davantage). */
+const MAX_AIM_CHOICES = 40;
+
 /**
- * Toutes les façons de viser d'un pouvoir `each` : une créature par effet visé (-1 quand son camp est vide).
- * Bornée pour l'ordinateur ; vide si aucune créature n'est visable.
+ * Façons de viser d'un pouvoir `each` : une créature par effet visé (-1 quand son camp est vide).
+ * Bornée à MAX_AIM_CHOICES pour l'ordinateur (le serveur vérifie les choix du joueur avec powerAimsValid) ;
+ * vide si aucune créature n'est visable.
  */
 export function powerAimChoices(g: GameState, side: Side, pw: { target: string; effects: Effect[] }): number[][] {
     const boards = powerAims(pw).map((s) => g.players[s === 'ally' ? side : other(side)].board.length);
@@ -615,9 +619,32 @@ export function powerAimChoices(g: GameState, side: Side, pw: { target: string; 
     for (const n of boards) {
         const next: number[][] = [];
         for (const pre of out) for (let i = 0; i < Math.max(1, n); i++) next.push([...pre, n ? i : -1]);
-        out = next.slice(0, 200);
+        out = next.slice(0, MAX_AIM_CHOICES);
     }
     return out;
+}
+
+/**
+ * Les cibles choisies pour un pouvoir `each` sont-elles valables ? Une par effet visé : une créature du bon camp,
+ * ou -1 quand ce camp n'a aucune créature ; au moins une créature visée.
+ */
+export function powerAimsValid(
+    g: GameState,
+    side: Side,
+    pw: { target: string; effects: Effect[] },
+    aims: unknown,
+): boolean {
+    const sides = powerAims(pw);
+    if (!Array.isArray(aims) || aims.length !== sides.length) return false;
+    let any = false;
+    const ok = sides.every((s, i) => {
+        const n = g.players[s === 'ally' ? side : other(side)].board.length;
+        const v = aims[i];
+        if (!n) return v === -1;
+        any = true;
+        return Number.isInteger(v) && v >= 0 && v < n;
+    });
+    return ok && any;
 }
 
 /** Effets qui posent des créatures sur le plateau : sur un sort ou un pouvoir sans cible, le joueur choisit l'emplacement. */
@@ -1149,7 +1176,17 @@ export function isLegalAction(g: GameState, action: unknown): boolean {
                 const aimOk = a.target === undefined || aimTargets(g, g.active).includes(a.target.idx);
                 return slotOk && pushOk && aimOk && (!forms[0].target || a.target !== undefined);
             }
-            if (c.target === 'none') return a.target === undefined;
+            if (c.target === 'none') {
+                if (a.target !== undefined) return false;
+                if (a.row === undefined && a.slot === undefined) return true;
+                // sort qui invoque : l'emplacement choisi doit être libre chez le joueur
+                return (
+                    placesCreature(c.onPlay) &&
+                    (a.row === 0 || a.row === 1) &&
+                    Number.isInteger(a.slot) &&
+                    slotFree(me, a.row, a.slot!)
+                );
+            }
             if (c.target === 'enemySlot' || c.target === 'allySlot')
                 return (
                     a.target === undefined &&
@@ -1163,6 +1200,19 @@ export function isLegalAction(g: GameState, action: unknown): boolean {
                 inBoard(board, a.target.idx) &&
                 (a.target.idx2 === undefined || inBoard(board, a.target.idx2))
             );
+        }
+        case 'power': {
+            const pw = heroOf(me).power;
+            // pouvoir à plusieurs cibles : trop de combinaisons pour les lister, on vérifie chaque cible
+            if (pw.target === 'each')
+                return (
+                    legal.some((x) => x.type === 'power') &&
+                    a.idx === undefined &&
+                    a.row === undefined &&
+                    powerAimsValid(g, g.active, pw, a.aims)
+                );
+            const key = actionKey(a);
+            return legal.some((x) => actionKey(x) === key);
         }
         default: {
             const key = actionKey(a);

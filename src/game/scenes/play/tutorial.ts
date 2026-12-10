@@ -153,12 +153,13 @@ export const TUTO: {
         ),
         at: 'portrait',
         zones: ['portrait', 'mesMeleeLibres'],
-        allow: (a, g, me) =>
-            a.type === 'power' &&
-            a.idx !== undefined &&
-            !!g.players[me].board[a.idx] &&
-            !g.players[me].board[a.idx].attacked &&
-            !isRanged(g.players[me].board[a.idx]),
+        allow: (a, g, me) => {
+            if (a.type !== 'power') return false;
+            // pouvoir modifié dans l'admin (plus une cible alliée) : tout lancer convient, sinon le tutoriel bloquerait
+            if (HERO_BY_ID.h_aube.power.target !== 'ally') return true;
+            const guard = a.idx === undefined ? undefined : g.players[me].board[a.idx];
+            return !!guard && !guard.attacked && !isRanged(guard);
+        },
     },
     {
         text: L(
