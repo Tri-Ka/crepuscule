@@ -3,7 +3,7 @@
 // (récompense de l'étape, dans l'éditeur de campagnes). Les joueurs voient les changements à leur prochain chargement.
 
 import { applyCampaigns, heroSources } from '../../game/faction-stories.ts';
-import type { CampaignDef } from '../../campaign-defs.ts';
+import { stepsOf, type CampaignDef } from '../../campaign-defs.ts';
 import { FACTION, ALL_FACTION_IDS } from '../../factions.ts';
 import { HERO_FX, heroDataOf, heroDataState, isCodeHero, type HeroData } from '../../hero-data.ts';
 import { HERO_BY_ID, HEROES, HIDDEN_HEROES, heroArtFile, type Hero } from '../../heroes.ts';
@@ -35,6 +35,8 @@ const FX_NAMES: Record<string, string> = {
 
 /** Fiche en cours d'édition, et le héros édité (vide : nouveau héros). */
 let draft: HeroData | null = null;
+/** Campagnes en brouillon (cachées aux joueurs) : leurs étapes ne débloquent rien en jeu tant qu'elles le restent. */
+let drafts: CampaignDef[] = [];
 let editing = '';
 
 // ---------- données ----------
@@ -46,6 +48,7 @@ async function load(): Promise<void> {
         api<{ custom: Record<string, CampaignDef> }>('campaigns'),
     ]);
     applyCampaigns(Object.values(campaigns.custom));
+    drafts = Object.values(campaigns.custom).filter((def) => def.hidden);
 }
 
 /** Tous les héros jouables, dans l'ordre du jeu. */
@@ -59,11 +62,27 @@ function portraitUrl(hero: Hero): string {
     return visualUrl(`i_embleme_${hero.faction}`);
 }
 
-/** Phrase « débloqué par … » d'un héros verrouillé. */
+/** Étapes des campagnes en brouillon qui offrent ce héros (titre de l'étape, titre de la campagne). */
+const draftSources = (hero: Hero) =>
+    drafts.flatMap((def) =>
+        stepsOf(def)
+            .filter((step) => step.reward.heroes?.includes(hero.id))
+            .map((step) => ({ step: step.title, campaign: def.title })),
+    );
+
+/** Phrase « débloqué par … » d'un héros verrouillé (les étapes en brouillon sont signalées comme telles). */
 function unlockText(hero: Hero): string {
     const sources = heroSources(hero);
-    if (!sources.length) return '<span class="badge alerte">aucune étape ne le débloque</span>';
-    return sources.map((s) => `${esc(s.step.fr)} <span class="doux">(${esc(s.campaign.fr)})</span>`).join(', ');
+    if (sources.length)
+        return sources.map((s) => `${esc(s.step.fr)} <span class="doux">(${esc(s.campaign.fr)})</span>`).join(', ');
+
+    const waiting = draftSources(hero);
+    if (waiting.length)
+        return waiting
+            .map((s) => `${esc(s.step.fr)} <span class="doux">(${esc(s.campaign.fr)}, brouillon)</span>`)
+            .join(', ');
+
+    return '<span class="badge alerte">aucune étape ne le débloque</span>';
 }
 
 // ---------- liste ----------

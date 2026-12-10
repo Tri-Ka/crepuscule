@@ -4,7 +4,8 @@ import { ALL_CARDS } from '../../cards/index.ts';
 import { FACTION, ALL_FACTION_IDS } from '../../factions.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
 import type { Suggestion } from './autocomplete.ts';
-import { artUrl, emblemUrl } from './card-data.ts';
+import { artUrl, emblemUrl, visualUrl } from './card-data.ts';
+import { visualsState } from '../../visuals.ts';
 import { factionName } from './dom.ts';
 
 /** Valeur du narrateur dans les répliques. */
@@ -27,8 +28,9 @@ export function cardSuggestions(all = false): Suggestion[] {
     }));
 }
 
-/** Portrait d'un héros (médaillon du jeu). */
-export const heroImage = (id: string): string => `art/heros_${id}.webp`;
+/** Portrait d'un héros : celui envoyé depuis l'admin s'il existe (héros créés dans l'admin), sinon celui du jeu. */
+export const heroImage = (id: string): string =>
+    visualsState()[`heros_${id}`] ? visualUrl(`heros_${id}`) : `art/heros_${id}.webp`;
 
 /**
  * Héros de tous les peuples, avec leur portrait.

@@ -2264,6 +2264,16 @@ b.neuf {
     color: #f39a6b;
 }
 
+/* pastille d'une tuile de héros : le texte peut passer sur deux lignes sans sortir de son cadre */
+.heros-etat .badge {
+    height: auto;
+    min-height: 20px;
+    padding: 2px 8px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+}
+
 @media (max-width: 760px) {
     .texte-langues {
         grid-template-columns: 1fr;
