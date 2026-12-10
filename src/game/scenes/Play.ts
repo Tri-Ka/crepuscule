@@ -7,7 +7,17 @@
 import { storyForChapter, storyChapter } from '../faction-stories.ts';
 import * as Phaser from 'phaser';
 import { CONFIG } from '../../config.ts';
-import { heroOf, isDay, isReady, legalActions, mulligan, powerAims, setLogger } from '../../engine.ts';
+import {
+    freeSlots,
+    heroOf,
+    isDay,
+    isReady,
+    legalActions,
+    mulligan,
+    placesCreature,
+    powerAims,
+    setLogger,
+} from '../../engine.ts';
 import { L } from '../../i18n.ts';
 import type { Faction, GameState } from '../../types.ts';
 import { CardView } from '../card.ts';
@@ -547,6 +557,12 @@ export class PlayScene extends Phaser.Scene {
             if (this.g.players[s === 'ally' ? this.me : 1 - this.me].board.length) break;
             this.powerPicks.push(-1);
         }
+    }
+
+    /** Pouvoir sans cible qui invoque, avec de la place : le joueur choisit l'emplacement de la créature. */
+    powerPlaces(): boolean {
+        const pw = heroOf(this.g.players[this.me]).power;
+        return pw.target === 'none' && placesCreature(pw.effects) && freeSlots(this.g.players[this.me]).length > 0;
     }
 
     /** Camp de la prochaine créature à toucher pour le pouvoir armé (null : plus rien à viser). */
@@ -1215,6 +1231,7 @@ export interface PlayScene {
     showMarkInfo: (typeof marksMethods)['showMarkInfo'];
     burstMarks: (typeof marksMethods)['burstMarks'];
     drawMarkTargets: (typeof marksMethods)['drawMarkTargets'];
+    drawSlotPicks: (typeof marksMethods)['drawSlotPicks'];
     markSpotAt: (typeof marksMethods)['markSpotAt'];
 }
 

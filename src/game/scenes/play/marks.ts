@@ -3,7 +3,7 @@
 // Méthodes de PlayScene (this : la scène), recopiées sur son prototype dans Play.ts.
 
 import { CARD_BY_ID } from '../../../cards/index.ts';
-import { freeSlots } from '../../../engine.ts';
+import { freeSlots, placesCreature } from '../../../engine.ts';
 import { isTrap, markText } from '../../../marks.ts';
 import type { Card, PlacedMark, SlotMark } from '../../../types.ts';
 import { L } from '../../../i18n.ts';
@@ -18,9 +18,15 @@ const BLESS_TINT = 0xf2d36b;
 /** Hauteur d'un emplacement (proportions d'une carte). */
 const SLOT_H = (BOARD_CW * 4) / 3;
 
-/** Sort qui vise un emplacement vide (marque) : 'enemySlot' ou 'allySlot', sinon null. */
-export const slotSpell = (c: Card | null | undefined): 'enemySlot' | 'allySlot' | null =>
-    c && c.kind === 'spell' && (c.target === 'enemySlot' || c.target === 'allySlot') ? c.target : null;
+/**
+ * Sort qui vise un emplacement vide : 'enemySlot' ou 'allySlot' (marque), 'allySlot' aussi pour un sort sans cible qui
+ * invoque (la créature va sur l'emplacement choisi) ; sinon null.
+ */
+export const slotSpell = (c: Card | null | undefined): 'enemySlot' | 'allySlot' | null => {
+    if (!c || c.kind !== 'spell') return null;
+    if (c.target === 'enemySlot' || c.target === 'allySlot') return c.target;
+    return c.target === 'none' && placesCreature(c.onPlay) ? 'allySlot' : null;
+};
 
 /**
  * Motif d'une marque (art/ui/emplacement_*.png) : petits objets détourés sur fond transparent, éparpillés sur tout
@@ -142,7 +148,13 @@ export const marksMethods = {
     drawMarkTargets(this: PlayScene, c: Card) {
         const kind = slotSpell(c);
         if (!kind) return;
-        const mine = kind === 'allySlot';
+        this.drawSlotPicks(kind === 'allySlot', (f) => {
+            if (this.selHand) this.playCard(this.selHand, { row: f.row, slot: f.slot });
+        });
+    },
+
+    /** Emplacements vides d'un camp en surbrillance touchable ; `pick` reçoit celui qui est touché. */
+    drawSlotPicks(this: PlayScene, mine: boolean, pick: (f: { row: 0 | 1; slot: number }) => void) {
         const color = mine ? 0xf0c24b : 0xc0587a;
         for (const f of freeSlots(this.g.players[mine ? this.me : 1 - this.me])) {
             const r = this.add
@@ -153,9 +165,7 @@ export const marksMethods = {
             this.tweens.add({ targets: r, alpha: 0.5, duration: 600, yoyo: true, repeat: -1 });
             r.on('pointerover', () => r.setFillStyle(color, 0.45));
             r.on('pointerout', () => r.setFillStyle(color, 0.22));
-            r.on('pointerup', () => {
-                if (this.selHand) this.playCard(this.selHand, { row: f.row, slot: f.slot });
-            });
+            r.on('pointerup', () => pick(f));
             this.inserts.push(r);
         }
     },

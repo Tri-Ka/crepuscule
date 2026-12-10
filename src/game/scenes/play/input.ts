@@ -256,7 +256,7 @@ export const inputMethods = {
             });
             return;
         }
-        if (heroOf(this.g.players[this.me]).power.target === 'none') {
+        if (heroOf(this.g.players[this.me]).power.target === 'none' && !this.powerPlaces()) {
             this.selHand = null;
             this.selAtt = null;
             this.selMove = null;

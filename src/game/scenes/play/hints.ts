@@ -99,12 +99,12 @@ export const hintsMethods = {
                     `Emplacement : en 2e ligne, elle est protégée par la créature devant elle${isRangedId(c.id) ? ' (et tire quand même)' : ' (et n’attaque que si la case devant est libre)'}`,
                     `Pick a slot: in the back row, it’s shielded by the creature in front${isRangedId(c.id) ? ' (and still shoots)' : ' (and only attacks if the slot in front is free)'}`,
                 );
-            if (c.target === 'none')
+            if (c.target === 'none' && !slotSpell(c))
                 return L(
                     'Touche « Lancer » ou glisse le sort vers le plateau.',
                     'Tap “Cast” or drag the spell onto the board.',
                 );
-            if (c.target === 'enemySlot' || c.target === 'allySlot')
+            if (slotSpell(c))
                 return L(
                     `${c.name} : ${c.onPlay.map(effectText).join(', ')}. Touche ${c.target === 'enemySlot' ? 'un emplacement vide adverse' : 'un de tes emplacements vides'} en surbrillance, ou glisses-y le sort.`,
                     `${c.name}: ${c.onPlay.map(effectText).join(', ')}. Tap ${c.target === 'enemySlot' ? 'an empty enemy slot' : 'one of your empty slots'} that is highlighted, or drag the spell onto it.`,
@@ -145,6 +145,11 @@ export const hintsMethods = {
                     `${pw.name} (${n + 1}/${aims.length}): tap ${ally ? 'an ally' : 'an enemy creature'} — ${what}`,
                 );
             }
+            if (this.powerPlaces())
+                return L(
+                    `${pw.name} : touche l'emplacement vide où poser la créature.`,
+                    `${pw.name}: tap the empty slot where the creature goes.`,
+                );
             return L(
                 `${pw.name} : touche ${pw.target === 'ally' ? 'un allié' : 'une créature ennemie'} (${pw.text})`,
                 `${pw.name}: tap ${pw.target === 'ally' ? 'an ally' : 'an enemy creature'} (${pw.text})`,
@@ -262,7 +267,10 @@ export const hintsMethods = {
         const g = this.g;
         if (g.active !== this.me || g.winner !== null) return;
         const c = this.selHand ? CARD_BY_ID[cid(this.selHand)] : null;
-        if (c && slotSpell(c)) return this.drawMarkTargets(c); // sort de marque : emplacements vides visés
+        if (c && slotSpell(c)) return this.drawMarkTargets(c); // sort de marque ou d'invocation : emplacements vides visés
+        // pouvoir qui invoque, armé : le joueur touche l'emplacement de la créature
+        if (this.selPower && this.powerPlaces())
+            return this.drawSlotPicks(true, (f) => this.run({ type: 'power', row: f.row, slot: f.slot }));
         const placing = !!c && c.kind === 'creature';
         const mv = this.selMove !== null ? g.players[this.me].board.find((c) => c.uid === this.selMove) : undefined;
         const moving = !!mv && canMoveC(g, mv);

@@ -620,6 +620,11 @@ export function powerAimChoices(g: GameState, side: Side, pw: { target: string; 
     return out;
 }
 
+/** Effets qui posent des créatures sur le plateau : sur un sort ou un pouvoir sans cible, le joueur choisit l'emplacement. */
+export const PLACING = new Set(['summon', 'summonFromDeck', 'reviveFromGrave']);
+/** Vrai si l'un des effets pose une créature (la 1re va sur l'emplacement choisi, les suivantes à côté). */
+export const placesCreature = (effects: Effect[]) => effects.some((e) => PLACING.has(e.t));
+
 /** Sort à deux effets ciblés : le joueur choisit une cible pour chacun. */
 export const twoTargets = (c: Card) =>
     c.kind !== 'creature' && c.target !== 'none' && c.onPlay.filter((e) => TARGETED.has(e.t)).length >= 2;
@@ -658,7 +663,7 @@ export function syncDeadMarks(g: GameState) {
 }
 
 /** Invoque à côté de la source : emplacement libre le plus proche dans sa ligne, sinon dans l'autre ligne. */
-function summonNear(g: GameState, side: Side, cardId: string, near?: Creature): boolean {
+function summonNear(g: GameState, side: Side, cardId: string, near?: { row: number; slot: number }): boolean {
     const p = g.players[side];
     const free = freeSlots(p);
     if (!free.length) return false;
@@ -806,7 +811,7 @@ function runEffect(g: GameState, side: Side, e: Effect, ctx: Ctx = {}) {
             if (ctx.target) ctx.target.armor = true;
             break;
         case 'summon':
-            for (let k = 0; k < e.n; k++) if (!summonNear(g, side, e.id, ctx.self)) break;
+            for (let k = 0; k < e.n; k++) if (!summonNear(g, side, e.id, ctx.spot ?? ctx.self)) break;
             break;
         case 'poisonEnemy': {
             const t = aimOf(g, foeSide, ctx);
@@ -869,7 +874,7 @@ function runEffect(g: GameState, side: Side, e: Effect, ctx: Ctx = {}) {
                 const i = lastDeadCreature(me);
                 if (i < 0 || me.board.length >= CONFIG.BOARD_SIZE) break;
                 const [id] = me.grave.splice(i, 1);
-                summonNear(g, side, id, ctx.self);
+                summonNear(g, side, id, ctx.spot ?? ctx.self);
             }
             break;
         case 'markEnemySlot':
@@ -900,7 +905,7 @@ function runEffect(g: GameState, side: Side, e: Effect, ctx: Ctx = {}) {
                 if (card(me.deck[i]).kind !== 'creature') continue;
                 if (me.board.length >= CONFIG.BOARD_SIZE) break;
                 const [id] = me.deck.splice(i, 1);
-                summonNear(g, side, id, ctx.self);
+                summonNear(g, side, id, ctx.spot ?? ctx.self);
                 done++;
             }
             break;
@@ -1069,7 +1074,10 @@ export function legalActions(g: GameState, withRepositioning = true): Action[] {
                 for (const target of aims)
                     out.push({ type: 'play', handIdx, row: f.row, slot: f.slot, ...(target ? { target } : {}) });
         } else if (c.target === 'none') {
-            out.push({ type: 'play', handIdx });
+            // sort qui invoque : un coup par emplacement libre (sinon, lancé sans emplacement)
+            const free = placesCreature(c.onPlay) ? freeSlots(me) : [];
+            if (free.length) for (const f of free) out.push({ type: 'play', handIdx, row: f.row, slot: f.slot });
+            else out.push({ type: 'play', handIdx });
         } else if (c.target === 'enemySlot' || c.target === 'allySlot') {
             for (const f of freeSlots(c.target === 'enemySlot' ? foe : me))
                 out.push({ type: 'play', handIdx, row: f.row, slot: f.slot });
@@ -1086,7 +1094,9 @@ export function legalActions(g: GameState, withRepositioning = true): Action[] {
                 for (const aims of powerAimChoices(g, g.active, pw)) out.push({ type: 'power', aims });
             else if (pw.target === 'ally') me.board.forEach((_, idx) => out.push({ type: 'power', idx }));
             else if (pw.target === 'enemy') foe.board.forEach((_, idx) => out.push({ type: 'power', idx }));
-            else if (!pw.effects.some((e) => e.t === 'summon') || freeSlots(me).length) out.push({ type: 'power' });
+            else if (placesCreature(pw.effects) && freeSlots(me).length)
+                for (const f of freeSlots(me)) out.push({ type: 'power', row: f.row, slot: f.slot });
+            else if (!pw.effects.some((e) => e.t === 'summon')) out.push({ type: 'power' });
         }
     }
     me.board.forEach((c, attacker) => {
@@ -1319,6 +1329,8 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
         (me.grave ??= []).push(id);
     } else {
         const b = (c.target === 'enemy' ? foe : me).board;
+        // sort qui invoque : emplacement choisi pour la 1re créature posée
+        const spot = action.row !== undefined ? { row: action.row as 0 | 1, slot: action.slot ?? 0 } : undefined;
         const target = action.target ? b[action.target.idx] : undefined;
         // deux effets ciblés : le joueur peut choisir une 2e cible pour le 2e (sinon, la même) ; cibles fixées avant les effets
         const target2 = action.target?.idx2 !== undefined ? (b[action.target.idx2] ?? target) : target;
@@ -1327,6 +1339,7 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
             runEffect(g, side, e, {
                 target: TARGETED.has(e.t) && nT++ >= 1 ? target2 : target,
                 source: c.id,
+                spot,
             });
         (me.grave ??= []).push(id);
     }
@@ -1426,7 +1439,9 @@ export function applyAction(g: GameState, action: Action) {
             log(
                 `J${side + 1}${L(' : ', ': ')}${pw.name}${target ? `${L(' sur ', ' on ')}${card(target.cardId).name}` : ''}`,
             );
-            for (const e of pw.effects) runEffect(g, side, e, { target });
+            // pouvoir qui invoque : emplacement choisi pour la 1re créature posée
+            const spot = action.row !== undefined ? { row: action.row as 0 | 1, slot: action.slot ?? 0 } : undefined;
+            for (const e of pw.effects) runEffect(g, side, e, { target, spot });
             cleanup(g);
             break;
         }
