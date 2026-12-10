@@ -12,6 +12,7 @@ import type { Card, Effect, Faction } from '../types.ts';
 import { FRAMES } from '../web/frames.ts';
 import { frameLayoutState, frameLayoutVersion, PLATE_NAME } from '../frame-data.ts';
 import { FRAME_INSET, frameScale } from './frame-inset.ts';
+import { bakedImage, bakedTex, type BakeDraw } from './baked.ts';
 export { frameScale };
 
 // bandeau de nom des cadres de plateau : mesures du code, réglables dans l'admin (src/frame-data.ts)
@@ -120,6 +121,29 @@ function cardBackingTex(scene: Phaser.Scene): string {
     }
     return key;
 }
+/** Largeur de carte de référence des textures cuites à la taille d'une carte (halo d'état) : assez grande pour rester
+ *  nette sur une carte agrandie, l'image est ensuite mise à l'échelle de la carte. */
+const GLOW_REF = 360;
+
+/**
+ * Texture du halo d'état d'une carte (jouable, prête à attaquer…) : trois traits blancs superposés autour d'une
+ * carte de largeur GLOW_REF, du plus large et pâle au plus fin et vif. Blanche pour être teintée à la demande.
+ */
+function glowTex(scene: Phaser.Scene): string {
+    const cw = GLOW_REF,
+        ch = cw * RATIO,
+        pad = cw * 0.08; // demi-épaisseur du trait le plus large (débord hors de la carte)
+    return bakedTex(scene, 'halo_carte', cw + pad * 2, ch + pad * 2, (g, cx, cy) => {
+        const r = cw * 0.07;
+        for (const [k, a] of [
+            [0.14, 0.22],
+            [0.08, 0.45],
+            [0.03, 0.95],
+        ] as const)
+            g.lineStyle(cw * k, 0xffffff, a).strokeRoundedRect(cx - cw / 2, cy - ch / 2, cw, ch, r);
+    });
+}
+
 /** Cartes prismatiques : taille (largeur, hauteur, en multiples de la carte) et décalage vertical (fraction de la carte)
  *  de leur cadre de diamant, pour que ses bords tombent exactement là où tombent ceux du cadre d'or (mesuré sur
  *  art/ui/cadre_prisme_*.png : leurs marges transparentes sont plus larges). L'illustration couvre alors toute la carte. */
@@ -552,6 +576,70 @@ export function pipsOf(c: Card): Pip[] {
 }
 
 /** Icône d'effet (pastille) : icône principale + surcharge ; `disc` : sur un disque sombre cerclé (plateau). */
+/** Diamètre de référence des pastilles cuites (mots-clés, effets) : l'image est ensuite mise à l'échelle. */
+const DISC_REF = 96;
+
+/** Dessin d'une pastille ronde : proportions exprimées en fraction du diamètre. */
+interface DiscStyle {
+    fill: number; // couleur du fond
+    fillA: number; // opacité du fond
+    ring: number; // couleur du cercle
+    ringW: number; // épaisseur du cercle
+    ringR: number; // rayon du cercle
+    shadowA: number; // opacité de l'ombre portée
+    shadowX: number; // décalage horizontal de l'ombre
+    shadowY: number; // décalage vertical de l'ombre
+    shadowR: number; // rayon de l'ombre
+}
+
+/** Pastille d'un mot-clé (colonne en haut à droite des cartes) : cerclée d'or vif pour le Rempart. */
+const KEYWORD_DISC = (rempart: boolean): DiscStyle => ({
+    fill: 0x141a26,
+    fillA: 0.95,
+    ring: rempart ? 0xffd25a : 0xb98a4a,
+    ringW: 0.08,
+    ringR: 0.48,
+    shadowA: 0.45,
+    shadowX: 0.04,
+    shadowY: 0.06,
+    shadowR: 0.52,
+});
+
+/** Pastille d'effet des cartes du plateau : cerclée d'or, ou de violet pour un effet à la mort. */
+const PIP_DISC = (death: boolean): DiscStyle => ({
+    fill: death ? 0x22142e : 0x1a140c,
+    fillA: 0.92,
+    ring: death ? 0xb98cff : 0xe2b964,
+    ringW: 0.09,
+    ringR: 0.475,
+    shadowA: 0.35,
+    shadowX: 0,
+    shadowY: 0.06,
+    shadowR: 0.52,
+});
+
+/**
+ * Pastille ronde sombre cerclée de couleur, avec son ombre portée, en image cuite une fois par style
+ * (une par icône sur chaque carte du plateau : en Graphics, elles faisaient ramer les téléphones).
+ *
+ * @param scene scène où ajouter l'image
+ * @param x position horizontale du centre
+ * @param y position verticale du centre
+ * @param s diamètre affiché de la pastille
+ * @param st dessin de la pastille
+ */
+function discImage(scene: Phaser.Scene, x: number, y: number, s: number, st: DiscStyle) {
+    const d = DISC_REF,
+        size = d * 1.3; // place pour l'ombre décalée
+    const key = `pastille_${Object.values(st).join('_')}`;
+    const draw: BakeDraw = (g, cx, cy) => {
+        g.fillStyle(0x000000, st.shadowA).fillCircle(cx + d * st.shadowX, cy + d * st.shadowY, d * st.shadowR);
+        g.fillStyle(st.fill, st.fillA).fillCircle(cx, cy, d * 0.5);
+        g.lineStyle(d * st.ringW, st.ring, 1).strokeCircle(cx, cy, d * st.ringR);
+    };
+    return bakedImage(scene, x, y, key, size, size, draw, s / d);
+}
+
 function pipIcon(scene: Phaser.Scene, p: Pip, s: number, disc: boolean) {
     ensurePipTex(scene);
     const r = s / 2,
@@ -560,13 +648,7 @@ function pipIcon(scene: Phaser.Scene, p: Pip, s: number, disc: boolean) {
         const im = scene.add.image(x, y, k);
         return im.setScale(d / Math.max(im.width, im.height));
     };
-    if (disc) {
-        const g = scene.add.graphics();
-        g.fillStyle(0x000000, 0.35).fillCircle(0, r * 0.12, r * 1.04);
-        g.fillStyle(p.death ? 0x22142e : 0x1a140c, 0.92).fillCircle(0, 0, r);
-        g.lineStyle(Math.max(1.2, s * 0.09), p.death ? 0xb98cff : 0xe2b964, 1).strokeCircle(0, 0, r * 0.95);
-        items.push(g);
-    }
+    if (disc) items.push(discImage(scene, 0, 0, s, PIP_DISC(!!p.death)));
     const k = disc ? 0.82 : 1;
     items.push(icon(p.icon, 0, 0, s * k));
     if (p.over === 'i_sommeil')
@@ -756,7 +838,7 @@ export class CardView extends Phaser.GameObjects.Container {
     private armorIcon?: Phaser.GameObjects.Image;
     private statParts: Phaser.GameObjects.Components.Visible[] = [];
     private kwBox: Phaser.GameObjects.Container;
-    private halo: Phaser.GameObjects.Graphics | null = null;
+    private halo: Phaser.GameObjects.Image | null = null;
     private veil: Phaser.GameObjects.Image | null = null;
     /** Illustration (assombrie par teinte quand la carte est voilée). */
     private art: Phaser.GameObjects.Image | null = null;
@@ -1802,12 +1884,7 @@ export class CardView extends Phaser.GameObjects.Container {
             sc = this.scene;
         icons.forEach((k, i) => {
             const y = i * s * 1.12,
-                g = sc.add.graphics({ x: 0, y });
-            g.fillStyle(0x000000, 0.45).fillCircle(s * 0.04, s * 0.06, s * 0.52);
-            g.fillStyle(0x141a26, 0.95)
-                .fillCircle(0, 0, s * 0.5)
-                .lineStyle(Math.max(1.5, s * 0.08), k === 'rempart' ? 0xffd25a : 0xb98a4a, 1)
-                .strokeCircle(0, 0, s * 0.48);
+                g = discImage(sc, 0, y, s, KEYWORD_DISC(k === 'rempart'));
             if (k === 'rempart') {
                 const glow = sc.add
                     .image(0, y, 'spark')
@@ -2069,7 +2146,14 @@ export class CardView extends Phaser.GameObjects.Container {
         return this;
     }
 
-    /** Lueur d'état autour de la carte (null : aucune). `pulse` : respiration lente. Halo dessiné : peu coûteux. */
+    /**
+     * Lueur d'état autour de la carte (null : aucune). `pulse` : respiration lente.
+     * Image d'un halo blanc cuit une seule fois (voir glowTex), teintée de la couleur voulue : un Graphics par carte,
+     * retracé à chaque image, faisait ramer et chauffer les téléphones dès que beaucoup de cartes étaient jouables.
+     *
+     * @param color couleur du halo, ou null pour l'éteindre
+     * @param pulse true : le halo respire doucement
+     */
     setGlow(color: number | null, pulse = false) {
         this.glowTween?.remove();
         this.glowTween = null;
@@ -2078,35 +2162,13 @@ export class CardView extends Phaser.GameObjects.Container {
             return this;
         }
         if (!this.halo) {
-            this.halo = this.scene.add.graphics();
+            this.halo = this.scene.add.image(0, 0, glowTex(this.scene)).setScale(this.cardW / GLOW_REF);
             this.addAt(this.halo, 0);
         }
-        const g = this.halo.clear().setVisible(true).setAlpha(1);
-        const r = this.cardW * 0.07;
-        g.lineStyle(this.cardW * 0.14, color, 0.22).strokeRoundedRect(
-            -this.cardW / 2,
-            -this.cardH / 2,
-            this.cardW,
-            this.cardH,
-            r,
-        );
-        g.lineStyle(this.cardW * 0.08, color, 0.45).strokeRoundedRect(
-            -this.cardW / 2,
-            -this.cardH / 2,
-            this.cardW,
-            this.cardH,
-            r,
-        );
-        g.lineStyle(this.cardW * 0.03, color, 0.95).strokeRoundedRect(
-            -this.cardW / 2,
-            -this.cardH / 2,
-            this.cardW,
-            this.cardH,
-            r,
-        );
+        const halo = this.halo.setTint(color).setVisible(true).setAlpha(1);
         if (pulse)
             this.glowTween = this.scene.tweens.add({
-                targets: g,
+                targets: halo,
                 alpha: 0.35,
                 duration: 750,
                 yoyo: true,

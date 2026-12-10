@@ -25,6 +25,7 @@ import {
     W,
 } from '../../ui.ts';
 import { PlayScene } from '../Play.ts';
+import { bakedImage } from '../../baked.ts';
 import { type Side, BOARD_CW, SHOW_CW, SLOT_STEP, CX, Y, slotX, rowY, RIGHT_X, D } from './shared.ts';
 
 export const dayNightMethods = {
@@ -56,22 +57,22 @@ export const dayNightMethods = {
             });
             return h;
         });
-        this.skyRays = this.add.graphics().setBlendMode('ADD');
-        for (let k = 0; k < 10; k++) {
-            const a = (k / 10) * Math.PI * 2,
-                r = S * 1.05,
-                sp = 0.13;
-            this.skyRays
-                .fillStyle(0xfff0c0, 0.16)
-                .fillTriangle(
-                    0,
-                    0,
-                    Math.cos(a - sp) * r,
-                    Math.sin(a - sp) * r,
-                    Math.cos(a + sp) * r,
-                    Math.sin(a + sp) * r,
+        // rayons dessinés une fois en texture (un Graphics est retracé à chaque image, voir baked.ts)
+        const rr = S * 1.05;
+        this.skyRays = bakedImage(this, 0, 0, `rayons_soleil_${Math.round(S)}`, rr * 2 + 4, rr * 2 + 4, (g, cx, cy) => {
+            for (let k = 0; k < 10; k++) {
+                const a = (k / 10) * Math.PI * 2,
+                    sp = 0.13;
+                g.fillStyle(0xfff0c0, 0.16).fillTriangle(
+                    cx,
+                    cy,
+                    cx + Math.cos(a - sp) * rr,
+                    cy + Math.sin(a - sp) * rr,
+                    cx + Math.cos(a + sp) * rr,
+                    cy + Math.sin(a + sp) * rr,
                 );
-        }
+            }
+        }).setBlendMode('ADD');
         this.tweens.add({ targets: this.skyRays, angle: 360, duration: 24000, repeat: -1 });
         this.sky.addAt([...this.skyHalos, this.skyRays], 0);
         // nuages de nuit, devant la lune, qui dérivent doucement (cachés le jour)

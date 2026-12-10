@@ -75,6 +75,7 @@ import { effectsMethods } from './play/effects.ts';
 import { pilesMethods } from './play/piles.ts';
 import { endMethods } from './play/end.ts';
 import { marksMethods } from './play/marks.ts';
+import { bakedImage } from '../baked.ts';
 
 export class PlayScene extends Phaser.Scene {
     g!: GameState;
@@ -133,13 +134,13 @@ export class PlayScene extends Phaser.Scene {
     skyAstre: Phaser.GameObjects.Image | null = null;
     skyGlow!: Phaser.GameObjects.Image;
     skyHalos: Phaser.GameObjects.Image[] = [];
-    skyRays!: Phaser.GameObjects.Graphics;
+    skyRays!: Phaser.GameObjects.Image;
     skyWord!: Phaser.GameObjects.Text;
     skyClouds: Phaser.GameObjects.Image[] = [];
     skyIdle: Phaser.Tweens.Tween | null = null;
     statusPill!: ReturnType<typeof pill>;
     hint!: Phaser.GameObjects.Text;
-    hintBg!: Phaser.GameObjects.Graphics;
+    hintBg!: Phaser.GameObjects.Image;
     bars: {
         hearts: Phaser.GameObjects.Image[];
         heartIcon: Phaser.GameObjects.Container;
@@ -461,14 +462,23 @@ export class PlayScene extends Phaser.Scene {
         // séparation des deux camps : un fin trait doré
         this.campLine();
         // bandeau de consigne (voir HINT), seulement quand il y a quelque chose à dire
-        this.hintBg = this.add.graphics().setDepth(D.bar - 1);
-        const hx = HINT.x - HINT.w / 2,
-            hy = HINT.y - HINT.h / 2;
-        // ordinateur : texte seul, sans cadre ; téléphone : bandeau sombre bordé d'or
-        if (!LAND) {
-            this.hintBg.fillStyle(0x0b0d14, 0.82).fillRoundedRect(hx, hy, HINT.w, HINT.h, 16);
-            this.hintBg.lineStyle(3, 0xf0c24b, 0.55).strokeRoundedRect(hx, hy, HINT.w, HINT.h, 16);
-        }
+        // ordinateur : texte seul, sans cadre ; téléphone : bandeau sombre bordé d'or (dessiné une fois en texture)
+        this.hintBg = bakedImage(
+            this,
+            HINT.x,
+            HINT.y,
+            `bandeau_consigne_${HINT.w}x${HINT.h}`,
+            HINT.w + 4,
+            HINT.h + 4,
+            (g, cx, cy) => {
+                const hx = cx - HINT.w / 2,
+                    hy = cy - HINT.h / 2;
+                g.fillStyle(0x0b0d14, 0.82).fillRoundedRect(hx, hy, HINT.w, HINT.h, 16);
+                g.lineStyle(3, 0xf0c24b, 0.55).strokeRoundedRect(hx, hy, HINT.w, HINT.h, 16);
+            },
+        )
+            .setDepth(D.bar - 1)
+            .setAlpha(LAND ? 0 : 1);
         this.hint = text(this, HINT.x, HINT.y, '', HINT.size, '#f0c24b', {
             align: 'center',
             wordWrap: { width: HINT.w - 36 },
@@ -605,14 +615,16 @@ export class PlayScene extends Phaser.Scene {
      * @param depth profondeur d'affichage
      */
     goldLine(y: number, half: number, depth: number) {
-        const g = this.add.graphics().setDepth(depth);
+        // dessiné une fois en texture (un Graphics est retracé à chaque image, voir baked.ts)
         const steps = 24;
-        for (let i = 0; i < steps; i++) {
-            const t = Math.abs(i + 0.5 - steps / 2) / (steps / 2); // 0 au centre, 1 aux bouts
-            g.lineStyle(3, 0xf0c24b, 0.55 * (1 - t));
-            const x0 = CX - half + (i * 2 * half) / steps;
-            g.lineBetween(x0, y, x0 + (2 * half) / steps, y);
-        }
+        bakedImage(this, CX, y, `trait_dore_${half}`, half * 2, 6, (g, cx, cy) => {
+            for (let i = 0; i < steps; i++) {
+                const t = Math.abs(i + 0.5 - steps / 2) / (steps / 2); // 0 au centre, 1 aux bouts
+                g.lineStyle(3, 0xf0c24b, 0.55 * (1 - t));
+                const x0 = cx - half + (i * 2 * half) / steps;
+                g.lineBetween(x0, cy, x0 + (2 * half) / steps, cy);
+            }
+        }).setDepth(depth);
     }
 
     /** Défi : la faction du deck imposé sert de décor et de cadres le temps de la partie (le deck du joueur n'est pas touché). */
