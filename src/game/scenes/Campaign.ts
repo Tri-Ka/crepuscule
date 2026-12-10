@@ -35,6 +35,7 @@ import {
     chapterLines,
     contextLines,
     epilogueOf,
+    foeTitle,
     grandArtKeys,
     grandIds,
     introOf,
@@ -261,7 +262,7 @@ export class CampaignScene extends Phaser.Scene {
             this.intro(() => {
                 if (!bossOpen) return;
                 const finale = C.finale.filter((o) => isBeaten(o.id)).flatMap((o) => this.foeStory(o.id));
-                this.tell([...revealOf(camp), ...finale, ...(bossDown ? epilogueOf(camp) : [])]);
+                this.tell(this.written([...revealOf(camp), ...finale, ...(bossDown ? epilogueOf(camp) : [])]));
             }),
         );
         // champion : médaille dans l'en-tête une fois le boss final vaincu
@@ -1149,7 +1150,7 @@ export class CampaignScene extends Phaser.Scene {
 
     /** Réplique telle qu'écrite dans le livre ; le héros générique de l'histoire humaine prend le nom du héros joué. */
     private said(f: Faction, l: Line) {
-        if (l.who === NARRATOR) return l.text;
+        if (l.who === NARRATOR || l.aside) return l.text;
         const who =
             (l.who === 'h_brandon' && f === 'humains'
                 ? HERO_BY_ID[state.hero]?.name
@@ -1619,10 +1620,12 @@ export class CampaignScene extends Phaser.Scene {
         // parchemin : rejouer toute l'histoire du royaume (arrivée, puis pour chaque boss vaincu : le récit d'avant,
         // les répliques du combat, puis la suite)
         this.storyButton(() =>
-            this.tell([
-                ...arrivalLines(camp, partId),
-                ...foes.filter((o) => isBeaten(o.id)).flatMap((o) => this.foeStory(o.id)),
-            ]),
+            this.tell(
+                this.written([
+                    ...arrivalLines(camp, partId),
+                    ...foes.filter((o) => isBeaten(o.id)).flatMap((o) => this.foeStory(o.id)),
+                ]),
+            ),
         );
         // à l'arrivée : l'histoire du royaume (1re visite), puis la suite pour chaque boss vaincu depuis la dernière visite
         const story = wasSeen(`k_${partId}`, camp) ? [] : arrivalLines(camp, partId);
@@ -1758,7 +1761,43 @@ export class CampaignScene extends Phaser.Scene {
 
     /** Histoire d'une étape gagnée, à relire : le récit d'avant, les répliques du combat, puis la suite du royaume. */
     private foeStory(id: string): Line[] {
-        return [...contextLines(id), ...battleLines(id, state.hero), ...chapterLines(id)];
+        const title = foeTitle(id);
+        // les répliques prennent le titre de l'étape quand elles seront écrites dans le livre (voir written)
+        return [...contextLines(id), ...battleLines(id, state.hero), ...chapterLines(id)].map((l) =>
+            l.who === NARRATOR && !l.aside ? l : { ...l, title },
+        );
+    }
+
+    /**
+     * Récit à relire, tout écrit dans le livre : chaque suite de répliques de personnages devient une page du
+     * chroniqueur (« Nom : « … » », 6 répliques au plus par page : tout un combat tient en face de son illustration) au lieu de bulles ; une narration glissée
+     * entre les répliques (`aside`) reste sur leur page.
+     */
+    private written(lines: Line[]): Line[] {
+        const f = HERO_BY_ID[state.hero]?.faction ?? 'humains';
+        const out: Line[] = [];
+        let run: Line[] = [];
+        const flush = () => {
+            for (let k = 0; k < run.length; k += 6) {
+                const page = run.slice(k, k + 6);
+                out.push({
+                    who: NARRATOR,
+                    title: page[0].title,
+                    img: page.find((l) => l.img)?.img,
+                    text: page.map((l) => this.said(f, l)).join('\n\n'),
+                });
+            }
+            run = [];
+        };
+        for (const l of lines) {
+            if (l.who !== NARRATOR || l.aside) run.push(l);
+            else {
+                flush();
+                out.push(l);
+            }
+        }
+        flush();
+        return out;
     }
 
     /** Parchemin dans l'en-tête, à droite du retour : revoir les récits déjà racontés. */

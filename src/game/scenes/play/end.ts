@@ -35,6 +35,7 @@ import {
     foeOf,
     isBeaten,
     isFinale,
+    endReply,
     winAgainst,
     type Line,
 } from '../../campaign.ts';
@@ -191,8 +192,11 @@ export const endMethods = {
                 this.endTalk = 1;
                 const won = g.winner === this.me;
                 const unlocks = won && firstWin ? heroesOfferedBy(stepKey) : [];
+                // grande campagne : le héros du joueur répond au dernier mot du boss (victoire ou défaite)
+                const reply = story ? null : endReply(this.start.campaign, state.hero, won);
                 const lines: Line[] = [
                     last,
+                    ...(reply ? [reply] : []),
                     ...(isFinale(this.start.campaign) && won ? epilogueOf(campOf(this.start.campaign)) : []),
                     ...unlocks.map((h) => ({
                         who: NARRATOR,

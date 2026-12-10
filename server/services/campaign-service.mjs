@@ -141,6 +141,8 @@ function readChapter(value, n, label = 'Étape') {
 
     const img = readImg(value.img, where);
     if (img) chapter.img = img;
+    const battleImg = readImg(value.battleImg, `${where}, illustration du combat`);
+    if (battleImg) chapter.battleImg = battleImg;
 
     if (value.heart !== undefined && value.heart !== null && value.heart !== '') {
         check(
@@ -231,6 +233,11 @@ function readChapter(value, n, label = 'Étape') {
         const replies = readByFaction(value.taunt.replies, `${where}, réponse`);
         if (replies) chapter.taunt.replies = replies;
     }
+    // réponses du joueur au dernier mot du boss, après une victoire ou une défaite (vides : au hasard de son peuple)
+    const winReplies = readByFaction(value.winReplies, `${where}, réponse après la victoire`);
+    if (winReplies) chapter.winReplies = winReplies;
+    const loseReplies = readByFaction(value.loseReplies, `${where}, réponse après la défaite`);
+    if (loseReplies) chapter.loseReplies = loseReplies;
 
     return chapter;
 }

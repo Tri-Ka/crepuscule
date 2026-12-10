@@ -17,6 +17,7 @@
 import type { Faction } from '../types.ts';
 import { FACTION } from '../factions.ts';
 import { HERO_BY_ID, type Hero } from '../heroes.ts';
+import { HERO_LOSE_REPLIES, HERO_WIN_REPLIES, VICTORY_LINES } from './victory-replies.ts';
 import { CAMPAIGN_DECKS } from '../campaign-decks.ts';
 import { STORY_BOSS_DECKS } from '../story-boss-decks.ts';
 import { BOSS_DECK } from '../campaign-boss.ts';
@@ -281,6 +282,7 @@ export interface Line {
     text: string;
     me?: boolean;
     /** illustration au-dessus de la bulle */ img?: string;
+    /** courte narration glissée entre les répliques, écrite sans nom ni guillemets dans le livre */ aside?: boolean;
     /** chroniqueur : titre de la page du livre (royaume, héros, « Épilogue »…) ; sans titre, « ✦ ✦ ✦ » */ title?: string;
 }
 
@@ -346,6 +348,26 @@ export function introLines(id: string, myHero: string): Line[] {
     return out;
 }
 
+/**
+ * Réponse du héros du joueur au dernier mot du boss, après une victoire ou une défaite : celle écrite dans l'admin
+ * pour son peuple, sinon une réplique au hasard de la réserve de son peuple (src/game/victory-replies.ts).
+ *
+ * @param id      étape
+ * @param myHero  héros du joueur
+ * @param won     le joueur a gagné
+ */
+export function endReply(id: string, myHero: string, won: boolean): Line | null {
+    const f = foeOf(id);
+    if (!f) return null;
+    const people = HERO_BY_ID[myHero]?.faction ?? 'humains';
+    const own = (won ? f.chapter.winReplies : f.chapter.loseReplies)?.[people];
+    if (own && (own.fr || own.en)) return { who: myHero, me: true, text: tr(own) };
+    const pool = won ? HERO_WIN_REPLIES : HERO_LOSE_REPLIES;
+    const [fr, en] = pick(pool[people] ?? pool.autre);
+
+    return { who: myHero, me: true, text: L(fr, en) };
+}
+
 /** Mot de fin du boss : vaincu (le joueur gagne) ou vainqueur. */
 export function endLine(id: string, playerWon: boolean): Line | null {
     const f = foeOf(id);
@@ -355,17 +377,37 @@ export function endLine(id: string, playerWon: boolean): Line | null {
     return { who: l.who || f.hero, text: tr(l.text) };
 }
 
+/** Un élément au hasard d'une liste. */
+const pick = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+
+/** Une ligne de victoire au hasard, avec les noms du vainqueur et du perdant. */
+function victoryLine(winner: string, loser: string): string {
+    const [fr, en] = pick(VICTORY_LINES);
+    const fill = (t: string) => t.replaceAll('{v}', winner).replaceAll('{p}', loser);
+
+    return L(fill(fr), fill(en));
+}
+
 /**
- * Le combat d'une étape gagnée, pour le relire : l'échange du début (pique du boss, réponse du héros, riposte)
- * puis son mot de défaite.
+ * Le combat d'une étape gagnée, pour le relire : l'échange du début (pique du boss, réponse du héros, riposte),
+ * une ligne de narration (« X a vaincu Y. »), le mot de défaite du boss et la réponse du héros.
  *
  * @param id      étape
  * @param myHero  héros du joueur (sa réponse dépend de son peuple)
  */
 export function battleLines(id: string, myHero: string): Line[] {
-    const end = endLine(id, true);
+    const end = endLine(id, true),
+        me = HERO_BY_ID[myHero]?.name ?? '',
+        foe = HERO_BY_ID[foeOf(id)?.hero ?? '']?.name ?? '';
+    // entre l'échange et le mot du vaincu : qui a gagné
+    const won: Line = { who: NARRATOR, aside: true, text: victoryLine(me, foe) };
 
-    return [...introLines(id, myHero), ...(end ? [end] : [])];
+    const reply = endReply(id, myHero, true);
+    // l'illustration du combat, posée sur la 1re réplique : la page du livre la reprend (sinon, celle du récit d'avant)
+    const img = foeOf(id)?.chapter.battleImg;
+    const intro = introLines(id, myHero).map((l, i) => (i === 0 && img ? { ...l, img } : l));
+
+    return [...intro, won, ...(end ? [end] : []), ...(reply ? [reply] : [])];
 }
 
 /** Page illustrée du prologue (1re ouverture de la campagne, puis bouton « Histoire »). */
@@ -388,6 +430,13 @@ export const arrivalLines = (c: CampId, part: string): Line[] => {
 
 /** Nom d'un boss (titre des pages qui le racontent). */
 const foeName = (f: Foe) => tr(f.chapter.title) || HERO_BY_ID[f.hero]?.name || f.hero;
+
+/** Titre des pages qui racontent une étape (nom du chapitre, sinon du boss). */
+export const foeTitle = (id: string): string => {
+    const f = foeOf(id);
+
+    return f ? foeName(f) : '';
+};
 
 /** Récit avant le 1er combat d'une étape (avec sa scène illustrée). */
 export const contextLines = (id: string): Line[] => {
@@ -448,7 +497,7 @@ export function grandArtKeys(c: CampId): string[] {
         def.cover,
         ...CAMPS[c].parts.map((p) => p.map),
         ...lines.map((l) => l?.img),
-        ...steps.flatMap((s) => [s.img, s.trophy]),
+        ...steps.flatMap((s) => [s.img, s.battleImg, s.trophy]),
     ];
 
     return [...new Set(keys.filter((k): k is string => !!k))];

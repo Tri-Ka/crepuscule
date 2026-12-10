@@ -2351,6 +2351,12 @@ tr.cliquable {
     border: 1px solid var(--ligne);
 }
 
+/* trophée détouré : montré en entier, dans un carré */
+.image-case.entiere img {
+    max-width: 200px;
+    aspect-ratio: 1;
+    object-fit: contain;
+}
 .image-case img.absente {
     opacity: 0.25;
 }

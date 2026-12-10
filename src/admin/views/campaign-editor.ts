@@ -67,10 +67,11 @@ let dirty = false;
 let section = 'general';
 
 /** Onglets d'une étape. */
+// dans l'ordre du récit : l'étape, ce qui précède le combat, le combat (boss), sa fin, la récompense
 const STEP_TABS = [
     { id: 'etape', label: 'Étape' },
-    { id: 'boss', label: 'Boss' },
     { id: 'avant', label: 'Avant la bataille' },
+    { id: 'boss', label: 'Boss' },
     { id: 'fin', label: 'Fin du combat' },
     { id: 'recompense', label: 'Récompense' },
 ] as const;
@@ -103,21 +104,25 @@ function stepPlace(path: string): { list: string; n: number } {
  */
 function rewardHeroes(c: ChapterDef, p: string): string {
     const chosen = new Set(c.reward.heroes ?? []);
-    const locked = [...HIDDEN_HEROES].sort(
-        (a, b) => Number(b.faction === draft!.faction) - Number(a.faction === draft!.faction),
-    );
-    const boxes = locked
+    // héros verrouillés pas encore choisis, groupés par peuple (celui de la campagne d'abord)
+    const byPeople = new Map<string, typeof HIDDEN_HEROES>();
+    for (const h of HIDDEN_HEROES)
+        if (!chosen.has(h.id)) byPeople.set(h.faction, [...(byPeople.get(h.faction) ?? []), h]);
+    const groups = [...byPeople.entries()]
+        .sort(([a], [b]) => Number(b === draft!.faction) - Number(a === draft!.faction))
         .map(
-            (
-                h,
-            ) => `<label class="case"><input type="checkbox" data-act="heros-recompense" data-path="${p}" data-id="${esc(h.id)}" ${chosen.has(h.id) ? 'checked' : ''}>
-                ${esc(h.name)} <small class="doux">${esc(factionName(h.faction))}</small></label>`,
+            ([f, heroes]) =>
+                `<optgroup label="${esc(factionName(f as Faction))}">${heroes.map((h) => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('')}</optgroup>`,
         )
         .join('');
+    const add = groups
+        ? `<select data-add="${p}.reward.heroes" data-ac="hero"><option value="">Ajouter un héros verrouillé…</option>${groups}</select>`
+        : '';
 
     return `<div class="champ large"><span>Héros débloqués (1re victoire)</span>
-        <div class="cases">${boxes || '<p class="doux">Aucun héros verrouillé.</p>'}</div>
-        <small>Seuls les héros verrouillés apparaissent ici. Les verrouiller ou en créer : <a href="#heros">page Héros</a>.</small></div>`;
+        ${idChips(`${p}.reward.heroes`, c.reward.heroes, 'hero', 'Aucun héros débloqué.')}
+        ${add}
+        <small>Seuls les héros verrouillés sont proposés. Les verrouiller ou en créer : <a href="#heros">page Héros</a>.</small></div>`;
 }
 
 /** Nom lisible d'une étape : « Étape 2 », « Humains · étape 1 », « Étape finale 1 ». */
@@ -518,6 +523,12 @@ function cardField(path: string, value: string | undefined, label: string): stri
  * @param empty   texte quand la liste est vide
  */
 function idList(path: string, ids: string[] | undefined, kind: 'hero' | 'card', empty: string): string {
+    return `${idChips(path, ids, kind, empty)}
+        <input data-add="${path}" data-ac="${kind}" placeholder="Ajouter : nom ou identifiant…">`;
+}
+
+/** Pastilles d'une liste d'identifiants (image, nom, nombre, ✕ pour retirer) ; voir idList. */
+function idChips(path: string, ids: string[] | undefined, kind: 'hero' | 'card', empty: string): string {
     const counts = new Map<string, number>();
     for (const id of ids ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
 
@@ -533,13 +544,13 @@ function idList(path: string, ids: string[] | undefined, kind: 'hero' | 'card', 
         })
         .join('');
 
-    return `<div class="liste-ids">${chips || `<span class="doux petit">${esc(empty)}</span>`}</div>
-        <input data-add="${path}" data-ac="${kind}" placeholder="Ajouter : nom ou identifiant…">`;
+    return `<div class="liste-ids">${chips || `<span class="doux petit">${esc(empty)}</span>`}</div>`;
 }
 
 /** Vignette d'image avec ses boutons « Image » et « Retirer ». */
-function imageSlot(path: string, key: string | undefined, label = 'Image'): string {
-    return `<div class="image-case">
+function imageSlot(path: string, key: string | undefined, label = 'Image', whole = false): string {
+    // whole : image montrée en entier (trophée détouré), sinon recadrée en 3:2 comme une illustration
+    return `<div class="image-case ${whole ? 'entiere' : ''}">
         ${key ? `<img src="${imageUrl(key)}" alt="" onerror="this.classList.add('absente')">` : '<div class="image-vide">Sans image</div>'}
         <div class="boutons">
             <button class="btn petit" data-act="image" data-path="${path}">${esc(label)}</button>
@@ -780,6 +791,12 @@ function chapterPanel(c: ChapterDef, p: string): string {
             <div class="champ large"><span class="doux petit">Le joueur, pour cette étape (malus ou bonus ; vide : normal)</span></div>
             ${input(`${p}.playerHeart`, c.playerHeart, `Cœur du joueur (vide : ${CONFIG.HEART})`, 'type="number" min="1" max="99" data-num')}
             ${input(`${p}.playerMana`, c.playerMana, 'Lueur max du joueur en plus (négatif : malus)', 'type="number" min="-5" max="10" data-num')}
+            ${
+                // l'illustration du combat : page des répliques dans le livre (grandes campagnes)
+                grand
+                    ? `<div class="champ large"><span>Illustration du combat (répliques dans le livre ; vide : celle du récit d'avant)</span>${imageSlot(`${p}.battleImg`, c.battleImg)}</div>`
+                    : ''
+            }
             ${grand ? bilingual(`${p}.note`, c.note, 'Note de difficulté (fiche du boss, après le Cœur et la Lueur ; ex. « deck d’élite »)', 1) : ''}
             <div class="champ large"><span>Deck du boss (${list!.deckSize} cartes ; vide : deck habituel de ${esc(boss?.name ?? '?')})</span>
                 ${c.deck?.length ? `${deckCards(c.deck, `${p}.deck`)}<input data-add="${p}.deck" data-ac="card" placeholder="Ajouter une carte : nom ou identifiant…">` : deckCards(foeDeck(c.foe, c.heart !== undefined))}
@@ -792,9 +809,14 @@ function chapterPanel(c: ChapterDef, p: string): string {
         </div>`,
         avant: () => `${linesEditor(`${p}.before`, c.before, grand ? 'Ajouter un paragraphe' : 'Ajouter une réplique')}
             ${grand ? tauntFields(c, p) : ''}`,
-        fin: () => `${singleLine(`${p}.win`, c.win, 'Si le joueur gagne')}
-            ${singleLine(`${p}.lose`, c.lose, 'Si le joueur perd')}
-            <h3 class="sous-titre">Après la bataille (victoire)</h3>
+        fin: () => `${
+            grand
+                ? `
+            ${endDuel(c, p, true)}${endDuel(c, p, false)}`
+                : `${singleLine(`${p}.win`, c.win, 'Si le joueur gagne')}
+            ${singleLine(`${p}.lose`, c.lose, 'Si le joueur perd')}`
+        }
+            <h3 class="sous-titre">Récit après la victoire</h3>
             ${linesEditor(`${p}.after`, c.after, 'Ajouter un paragraphe')}`,
         recompense: () => `<div class="formulaire trois">
             ${input(`${p}.reward.gems`, c.reward.gems, 'Gemmes', 'type="number" min="0" data-num')}
@@ -810,7 +832,7 @@ function chapterPanel(c: ChapterDef, p: string): string {
                 <label class="case"><input type="checkbox" data-p="${p}.reward.title" ${c.reward.title ? 'checked' : ''}> Titre de la campagne</label>
             </div></div>`
             }
-            <div class="champ"><span>Trophée (image montrée à la victoire)</span>${imageSlot(`${p}.trophy`, c.trophy, 'Trophée')}</div>
+            <div class="champ"><span>Trophée (image montrée à la victoire)</span>${imageSlot(`${p}.trophy`, c.trophy, 'Trophée', true)}</div>
             ${rewardHeroes(c, p)}
         </div>`,
     };
@@ -850,46 +872,96 @@ function duelBubble(side: 'boss' | 'joueur', portrait: string, name: string, fie
     </div>`;
 }
 
+/** Peuple dont on édite la réponse (choisi par les emblèmes, gardé d'une étape et d'un duel à l'autre). */
+function duelPeopleOf(): Faction {
+    const peoples = playablePeoples(draft!);
+    return duelPeople && peoples.includes(duelPeople) ? duelPeople : peoples[0];
+}
+
 /**
- * Duel d'ouverture (grandes campagnes), en aperçu de dialogue : pique du boss, réponse du héros du joueur, riposte.
- * La réponse s'écrit peuple par peuple (emblèmes au-dessus, un repère sur ceux déjà écrits) ; vide, le héros ne
- * répond pas.
+ * Zone de texte d'une réplique dans la langue éditée, avec son son.
+ *
+ * @param placeholder  pour une réponse par peuple : ce qui se passe quand elle reste vide (la case vidée est alors
+ *                     retirée de la table, voir pruneTxt) ; absent : réplique ordinaire
+ */
+function duelArea(path: string, value: Txt | undefined, placeholder?: string): string {
+    const ph = placeholder ?? (lang === 'fr' ? 'Texte en français' : 'Texte en anglais');
+    return `<textarea data-p="${path}.${lang}" ${placeholder ? 'data-txt' : ''} rows="2" placeholder="${esc(ph)}">${esc(value?.[lang] ?? '')}</textarea>
+        ${soundBar(`${path}.${lang}`)}`;
+}
+
+/**
+ * Réponse du héros du joueur, écrite peuple par peuple : les emblèmes (un repère sur ceux déjà écrits), puis la bulle
+ * du peuple choisi.
+ *
+ * @param table        réponses déjà écrites, par peuple
+ * @param path         chemin de la table (« parts.0.chapters.1.taunt.replies »…)
+ * @param label        nom de la réplique dans la bulle (« réponse », « après la victoire »…)
+ * @param placeholder  ce qui se passe quand la case reste vide
+ */
+function peopleReply(
+    table: Partial<Record<Faction, Txt>> | undefined,
+    path: string,
+    label: string,
+    placeholder: string,
+): string {
+    const peoples = playablePeoples(draft!);
+    const people = duelPeopleOf();
+    const hero = PLAYABLE_HEROES_OF(people)[0];
+    const chips = peoples
+        .map((f) => {
+            const done = written(table?.[f]);
+            return `<button type="button" class="duel-peuple ${f === people ? 'actif' : ''} ${done ? 'ecrite' : ''}"
+                data-act="duel-peuple" data-s="${f}" title="${esc(FACTION[f].name)}${done ? ' : réponse écrite' : ' : pas encore écrite'}">
+                <img src="${emblem(f)}" alt="">
+            </button>`;
+        })
+        .join('');
+    const count = peoples.filter((f) => written(table?.[f])).length;
+
+    return `<div class="duel-peuples">
+            <span class="doux petit">Le héros du joueur répond selon son peuple · ${count}/${peoples.length} écrites</span>
+            <div>${chips}</div>
+        </div>
+        ${duelBubble('joueur', heroImage(hero?.id ?? ''), `${FACTION[people].name} (${hero?.name ?? ''}) · ${label}`, duelArea(`${path}.${people}`, table?.[people], placeholder))}`;
+}
+
+/**
+ * Duel d'ouverture (grandes campagnes), en aperçu de dialogue : pique du boss, réponse du héros du joueur (selon son
+ * peuple ; vide, il ne répond pas), riposte.
  */
 function tauntFields(c: ChapterDef, p: string): string {
-    const def = draft!;
-    const peoples = playablePeoples(def);
-    const people = duelPeople && peoples.includes(duelPeople) ? duelPeople : peoples[0];
     const boss = HERO_BY_ID[c.foe];
-    const hero = PLAYABLE_HEROES_OF(people)[0];
-
-    const own = c.taunt?.replies?.[people];
-    const reply = `<textarea data-p="${p}.taunt.replies.${people}.${lang}" data-txt rows="2" placeholder="Vide : le héros ne répond pas">${esc(own?.[lang] ?? '')}</textarea>
-        ${soundBar(`${p}.taunt.replies.${people}.${lang}`)}`;
-
-    const chips = peoples
-        .map(
-            (
-                f,
-            ) => `<button type="button" class="duel-peuple ${f === people ? 'actif' : ''} ${written(c.taunt?.replies?.[f]) ? 'ecrite' : ''}"
-                data-act="duel-peuple" data-s="${f}" title="${esc(FACTION[f].name)}${written(c.taunt?.replies?.[f]) ? ' : réponse écrite' : ' : pas encore écrite'}">
-                <img src="${emblem(f)}" alt="">
-            </button>`,
-        )
-        .join('');
-    const count = peoples.filter((f) => written(c.taunt?.replies?.[f])).length;
-    const area = (path: string, value: Txt | undefined) =>
-        `<textarea data-p="${path}.${lang}" rows="2" placeholder="${lang === 'fr' ? 'Texte en français' : 'Texte en anglais'}">${esc(value?.[lang] ?? '')}</textarea>
-        ${soundBar(`${path}.${lang}`)}`;
 
     return `<h3 class="sous-titre">Duel d'ouverture</h3>
         <div class="duel">
-            ${duelBubble('boss', heroImage(c.foe), `${boss?.name ?? c.foe} · pique`, area(`${p}.taunt.open`, c.taunt?.open))}
-            <div class="duel-peuples">
-                <span class="doux petit">Le héros du joueur répond selon son peuple · ${count}/${peoples.length} écrites</span>
-                <div>${chips}</div>
-            </div>
-            ${duelBubble('joueur', heroImage(hero?.id ?? ''), `${FACTION[people].name} (${hero?.name ?? ''}) · réponse`, reply)}
-            ${duelBubble('boss', heroImage(c.foe), `${boss?.name ?? c.foe} · riposte`, area(`${p}.taunt.back`, c.taunt?.back))}
+            ${duelBubble('boss', heroImage(c.foe), `${boss?.name ?? c.foe} · pique`, duelArea(`${p}.taunt.open`, c.taunt?.open))}
+            ${peopleReply(c.taunt?.replies, `${p}.taunt.replies`, 'réponse', 'Vide : le héros ne répond pas')}
+            ${duelBubble('boss', heroImage(c.foe), `${boss?.name ?? c.foe} · riposte`, duelArea(`${p}.taunt.back`, c.taunt?.back))}
+        </div>`;
+}
+
+/**
+ * Duel de fin (grandes campagnes) : le dernier mot du boss, puis la réponse du héros du joueur selon son peuple
+ * (vide : une réplique au hasard de son peuple, src/game/victory-replies.ts).
+ *
+ * @param won  duel de victoire (sinon de défaite)
+ */
+function endDuel(c: ChapterDef, p: string, won: boolean): string {
+    const line = won ? c.win : c.lose;
+    const key = won ? 'win' : 'lose';
+    const who = line.who || c.foe;
+    const name = HERO_BY_ID[who]?.name ?? who;
+
+    return `<h3 class="sous-titre">${won ? 'Duel de victoire (le joueur gagne)' : 'Duel de défaite (le joueur perd)'}</h3>
+        <div class="duel">
+            ${duelBubble('boss', heroImage(who), `${name} · dernier mot`, duelArea(`${p}.${key}.text`, line.text))}
+            ${peopleReply(
+                won ? c.winReplies : c.loseReplies,
+                `${p}.${won ? 'winReplies' : 'loseReplies'}`,
+                won ? 'après sa victoire' : 'après sa défaite',
+                `Vide : une réplique de ${won ? 'victoire' : 'défaite'} du peuple, au hasard`,
+            )}
         </div>`;
 }
 
@@ -1034,7 +1106,9 @@ function onField(event: Event): void {
     const el = event.target as HTMLInputElement;
     // liste d'identifiants : on ajoute ce qui est choisi dans les suggestions (évènement envoyé par autocomplete.ts)
     if (el.dataset?.add !== undefined) {
-        if (event.type === 'input' && !event.isTrusted) onAdd(el);
+        // liste déroulante (héros débloqués) : l'élément choisi s'ajoute tout de suite
+        if ((event.type === 'input' && !event.isTrusted) || (event.type === 'change' && el.tagName === 'SELECT'))
+            onAdd(el);
         return;
     }
     const path = el.dataset?.p;
@@ -1171,16 +1245,6 @@ async function onAction(button: HTMLButtonElement): Promise<void> {
             stepTab = button.dataset.s as StepTab;
             draw();
             return;
-        case 'heros-recompense': {
-            // coche / décoche un héros débloqué par la 1re victoire de l'étape
-            const reward = (getAt(path) as ChapterDef).reward;
-            const heroes = new Set(reward.heroes ?? []);
-            if (heroes.has(button.dataset.id!)) heroes.delete(button.dataset.id!);
-            else heroes.add(button.dataset.id!);
-            if (heroes.size) reward.heroes = [...heroes];
-            else delete reward.heroes;
-            break;
-        }
         case 'retirer-id': {
             const items = ((getAt(path) as string[] | undefined) ?? []).slice();
             const at = items.lastIndexOf(button.dataset.id!);

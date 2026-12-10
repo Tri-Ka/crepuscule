@@ -72,6 +72,8 @@ export interface ChapterDef {
     tale: Txt;
     /** illustration de l'étape */
     img?: string;
+    /** grandes campagnes : illustration de la page des répliques du combat dans le livre (absent : celle du récit d'avant) */
+    battleImg?: string;
     /** boss : héros adverse */
     foe: string;
     /** Cœur du boss (PV) ; absent : Cœur normal */
@@ -90,6 +92,10 @@ export interface ChapterDef {
     win: LineDef;
     /** derniers mots quand le joueur perd */
     lose: LineDef;
+    /** grandes campagnes : réponse du héros du joueur au dernier mot du boss vaincu, selon son peuple (absent : au hasard) */
+    winReplies?: Partial<Record<Faction, Txt>>;
+    /** grandes campagnes : réponse du héros du joueur au dernier mot du boss vainqueur, selon son peuple (absent : au hasard) */
+    loseReplies?: Partial<Record<Faction, Txt>>;
     /** récit après la bataille (gagnée) */
     after: LineDef[];
     reward: RewardDef;
