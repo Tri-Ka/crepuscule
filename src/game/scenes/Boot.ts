@@ -13,6 +13,7 @@ import { FACTIONS } from '../../factions.ts';
 import { L } from '../../i18n.ts';
 import { fit, H, LAND, RES, W, text } from '../ui.ts';
 import { audioReady, sfx, soundMode, unlockAudio } from '../audio.ts';
+import { visualFile } from '../../visuals.ts';
 
 export const ICONS = [
     ...FACTIONS.map((f) => `embleme_${f.id}`),
@@ -671,7 +672,8 @@ export class Preload extends Phaser.Scene {
                 this.load.json(`bundle_${f.id}`, `cartes-${f.id}.json`);
             }
         } // sinon : illustrations des cartes chargées à la demande, puis en fond (src/game/art-loader.ts)
-        for (const k of ICONS) this.load.image(`i_${k}`, `i_${k}.webp`);
+        // emblèmes et dos de carte : version envoyée depuis l'admin s'il y en a une (src/visuals.ts)
+        for (const k of ICONS) this.load.image(`i_${k}`, visualFile(`i_${k}`));
         // émotes des parties en ligne : 8 par faction
         const EMOTES = FACTIONS.map((f) => f.id).flatMap((f) =>
             ['salut', 'bravo', 'merci', 'oups', 'rire', 'grr', 'attends', 'hein'].map((e) => `emote_${f}_${e}`),
@@ -685,7 +687,7 @@ export class Preload extends Phaser.Scene {
         // téléphone : les images propres à un écran (royaume, pages de faction, émotes…) sont chargées par cet écran (lazy-art.ts)
         for (const k of all)
             if (k !== 'logo' && (BUNDLE || !STORY.test(k)) && !skipL(k) && !skipP(k) && !(LAZY_ON && LAZY.test(k)))
-                this.load.image(k, `${k}.webp`);
+                this.load.image(k, visualFile(k));
         if (!LAZY_ON) for (const f of FACTIONS) this.load.image(`faction_${f.id}`, `faction_${f.id}.webp`);
         // Utilise le portrait de Varn dès qu'il existe, sinon celui de Brandon.
         this.load.on('loaderror', (file: { key: string; url: string }) => {

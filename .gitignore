@@ -13,3 +13,6 @@ android/cle/
 android/projet/
 android/*.apk
 android/*.apk.idsig
+
+# Planches de travail de art/elargir-3-2.mjs (≈ 5 Mo chacune, reproductibles) : pas dans git
+art/planches/elargir-*

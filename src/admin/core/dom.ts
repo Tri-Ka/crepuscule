@@ -7,7 +7,7 @@ import { FACTION } from '../../factions.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
 import type { Faction, Rarity } from '../../types.ts';
 import { autocomplete, type Suggestion } from './autocomplete.ts';
-import { artUrl } from './card-data.ts';
+import { artUrl, emblemUrl } from './card-data.ts';
 
 // ---------- HTML ----------
 
@@ -99,7 +99,9 @@ export const factionName = (id?: string): string => FACTION[id as Faction]?.name
 
 /** Pastille de peuple (couleur du peuple + nom). */
 export const factionTag = (id?: string): string =>
-    `<span class="faction" style="--f:${esc(FACTION[id as Faction]?.color ?? '#888')}">${esc(factionName(id))}</span>`;
+    FACTION[id as Faction]
+        ? `<span class="faction"><img class="embleme" alt="" src="${esc(emblemUrl(id!))}">${esc(factionName(id))}</span>`
+        : `<span class="faction sans-embleme">${esc(factionName(id))}</span>`;
 
 /** Nom d'un héros. */
 export const heroName = (id?: string): string => HERO_BY_ID[id ?? '']?.name ?? id ?? '—';

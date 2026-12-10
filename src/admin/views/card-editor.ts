@@ -25,7 +25,7 @@ import { RARITY_NAME } from '../../cards/rarity.ts';
 import { FACTION_IDS } from '../../factions.ts';
 import type { Card, Effect } from '../../types.ts';
 import { api } from '../core/api.ts';
-import { artUrl, cardStats, knownLabels, labelsOf, neighbours, NO_STATS, overrideOf, saveLabels, setOverride } from '../core/card-data.ts';
+import { artUrl, cardStats, emblemUrl, knownLabels, labelsOf, neighbours, NO_STATS, overrideOf, saveLabels, setOverride } from '../core/card-data.ts';
 import { artWindow, cardPreview, KEYWORD_NAMES, placeArt, prepareArt } from '../core/card-preview.ts';
 import { $, $$, busy, esc, factionName, fullDate, modal, num, pct, playerLink, toast, view } from '../core/dom.ts';
 import { panel, setActive } from '../core/layout.ts';
@@ -174,7 +174,7 @@ function layout(card: Card): string {
     return `
         <div class="entete">
             <div>
-                <h1>${esc(card.name)}</h1>
+                <h1 class="titre-embleme"><img id="embleme-titre" alt="" src="${esc(emblemUrl(draft.faction))}">${esc(card.name)}</h1>
                 <p class="sous-titre"><code>${esc(card.id)}</code> · ${meta} <span id="etat" class="badge modif" hidden>non enregistrée</span></p>
             </div>
             <div class="entete-actions">
@@ -536,6 +536,10 @@ function refreshPreview(): void {
     const { ratio } = artWindow(card, draft.rarity);
     const src = pendingArt?.large ?? artUrl(cardId, false);
     const host = $('#apercu');
+    const emblem = document.querySelector<HTMLImageElement>('#embleme-titre');
+    if (emblem && !emblem.src.endsWith(emblemUrl(draft.faction))) {
+        emblem.src = emblemUrl(draft.faction); // le peuple a changé dans le brouillon
+    }
 
     if (artMode === 'entiere') {
         showWholeArt(host, src, ratio);

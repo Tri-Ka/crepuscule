@@ -766,12 +766,116 @@ b.bas {
     white-space: nowrap;
 }
 
-.faction::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--f);
+.faction .embleme {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+/* ---------- emblème du peuple devant le nom d'une carte ---------- */
+
+.titre-embleme {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.titre-embleme img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+/* ---------- visuels du jeu (emblèmes, dos de carte) ---------- */
+
+.grille-visuels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+}
+
+.tuile-visuel {
+    padding: 14px;
+    border: 1px solid var(--ligne);
+    border-radius: 12px;
+    background: var(--panneau-2);
+}
+
+.tuile-visuel h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+}
+
+.visuels-paire {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.visuel {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    text-align: center;
+}
+
+.visuel-image {
+    display: grid;
+    place-items: center;
+    background: #0b0e14;
+    border-radius: 10px;
+    padding: 8px;
+}
+
+.visuel.embleme .visuel-image img {
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+}
+
+.visuel.dos .visuel-image img {
+    width: 110px;
+    aspect-ratio: 360 / 509;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.visuel figcaption {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+}
+
+.visuel .boutons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.visuel-comparaison {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.visuel-comparaison figure {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    font-size: 12px;
+    color: var(--doux);
+}
+
+.visuel-comparaison img {
+    max-width: 150px;
+    max-height: 200px;
+    object-fit: contain;
+    background: #0b0e14;
+    border-radius: 8px;
 }
 
 .rar {

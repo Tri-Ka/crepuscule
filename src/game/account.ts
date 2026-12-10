@@ -1,6 +1,7 @@
 import { L, LANG, LANGS, setLang, type Lang } from '../i18n.ts';
 import { flagSvg } from './flags.ts';
 import { domCss, shield } from './ui-dom.ts';
+import { visualFile } from '../visuals.ts';
 // Comptes joueurs (version en ligne, servie par server/index.mjs) : connexion (pseudo ou e-mail + mot de passe), inscription
 // (pseudo, e-mail confirmé par un code à 6 chiffres, mot de passe), mot de passe oublié (code par e-mail ou question secrète),
 // sauvegarde synchronisée avec le serveur. Sans serveur (artifact claude.ai, fichier local) : tout reste local.
@@ -587,7 +588,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
         const wrap = document.createElement('div');
         wrap.id = 'compte';
         shield(wrap);
-        const emb = (f: string) => `<img src="art/i_embleme_${f}.webp" alt="">`;
+        const emb = (f: string) => `<img src="art/${visualFile(`i_embleme_${f}`)}" alt="">`;
         wrap.innerHTML = `<div class="bienvenue">
       <img class="logo" src="art/logo.webp" alt="Crépuscule">
       <h1>${L('Des peuples en guerre. Un duel. Un Cœur à abattre.', 'Peoples at war. One duel. One Heart to bring down.')}</h1>

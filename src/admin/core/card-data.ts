@@ -2,6 +2,7 @@
 // telles que les joueurs les voient) et bilans par carte, gardés en mémoire quelques minutes.
 
 import { applyCardOverrides, type CardOverride, type CardOverrides } from '../../cards/overrides.ts';
+import { applyVisuals, emblemKey, visualFile } from '../../visuals.ts';
 import { api, type Json } from './api.ts';
 
 export interface CardStats {
@@ -21,9 +22,20 @@ let stats: { at: number; cards: Record<string, CardStats>; players: number } | n
 
 /** Charge les modifications du serveur et les applique aux cartes de cette page. */
 export async function loadOverrides(): Promise<void> {
-    overrides = (await api('cards')).overrides ?? {};
+    const data = await api('cards');
+    overrides = data.overrides ?? {};
     applyCardOverrides(overrides);
+    applyVisuals(data.visuals);
 }
+
+/** Visuels du jeu remplacés (après un envoi ou un retour à l'origine). */
+export const setVisuals = (visuals: Record<string, string>): void => applyVisuals(visuals);
+
+/** Adresse d'un visuel du jeu (remplacé ou d'origine), relative à la page. */
+export const visualUrl = (key: string): string => `art/${visualFile(key)}`;
+
+/** Adresse de l'emblème d'un peuple. */
+export const emblemUrl = (faction: string): string => visualUrl(emblemKey(faction));
 
 /** Modification enregistrée d'une carte (ou undefined). */
 export const overrideOf = (id: string): CardOverride | undefined => overrides[id];

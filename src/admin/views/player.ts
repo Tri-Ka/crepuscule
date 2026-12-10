@@ -87,6 +87,7 @@ function identity(user: Json): string {
         <div class="entete-actions">
             <button class="btn" data-a="gems">Gemmes</button>
             <button class="btn" data-a="give">Donner des cartes</button>
+            <button class="btn" data-a="take">Retirer des cartes</button>
             <details class="menu-actions">
                 <summary class="btn">Plus ▾</summary>
                 <div>
@@ -175,7 +176,7 @@ function bindTabs(user: Json, totals: Json): void {
 /** Contenu d'un onglet. */
 function renderTab(tab: string, host: HTMLElement, user: Json, totals: Json): void {
     if (tab === 'collection') {
-        return collectionTab(host, user);
+        return collectionTab(host, user, totals);
     }
     if (tab === 'decks') {
         return decksTab(host, user);
@@ -194,8 +195,13 @@ function renderTab(tab: string, host: HTMLElement, user: Json, totals: Json): vo
     });
 }
 
-/** Collection : cartes possédées, filtrables par peuple. */
-function collectionTab(host: HTMLElement, user: Json): void {
+/**
+ * Collection : cartes possédées, filtrables par peuple, avec pour chacune les parties où elle était dans son deck et
+ * le nombre de fois où il l'a posée (créature sur le plateau ou sort lancé), d'après le journal.
+ */
+function collectionTab(host: HTMLElement, user: Json, totals: Json): void {
+    const usageOf = (totals.cards ?? {}) as Record<string, { games: number; played: number }>;
+    const usage = (id: string) => usageOf[id] ?? { games: 0, played: 0 };
     const owned = Object.entries(user.owned as Record<string, number>).filter(([id, n]) => CARD_BY_ID[id] && n > 0);
     if (!owned.length) {
         host.innerHTML = '<p class="vide">Pas encore de sauvegarde.</p>';
@@ -205,7 +211,8 @@ function collectionTab(host: HTMLElement, user: Json): void {
     const factions = [...new Set(owned.map(([id]) => CARD_BY_ID[id].faction))];
     host.innerHTML = `<div class="filtres"><select id="c-peuple"><option value="">Tous les peuples</option>${factions
         .map((f) => `<option value="${f}">${esc(factionName(f))}</option>`)
-        .join('')}</select></div><div id="c-liste"></div>`;
+        .join('')}</select></div><div id="c-liste"></div>
+        <p class="doux petit">Parties : avec la carte dans son deck (relevé depuis la mise en ligne de la nouvelle admin). Posée : créature placée sur le plateau ou sort lancé (relevé depuis cette mise à jour).</p>`;
 
     const table = dataTable($('#c-liste', host), {
         rows: () => owned.filter(([id]) => !$<HTMLSelectElement>('#c-peuple').value || CARD_BY_ID[id].faction === $<HTMLSelectElement>('#c-peuple').value),
@@ -220,10 +227,30 @@ function collectionTab(host: HTMLElement, user: Json): void {
             { key: 'faction', label: 'Peuple', cell: ([id]) => factionTag(CARD_BY_ID[id].faction), sort: ([id]) => CARD_BY_ID[id].faction },
             { key: 'rarity', label: 'Rareté', cell: ([id]) => rarityTag(rarityOf(id)), sort: ([id]) => rarityOf(id) },
             { key: 'n', label: 'Exemplaires', cell: ([, n]) => num(n), sort: ([, n]) => n, align: 'droite' },
+            { key: 'games', label: 'Parties', cell: ([id]) => num(usage(id).games), sort: ([id]) => usage(id).games, align: 'droite' },
+            { key: 'played', label: 'Posée', cell: ([id]) => num(usage(id).played), sort: ([id]) => usage(id).played, align: 'droite' },
+            {
+                key: 'retirer',
+                label: '',
+                cell: ([id]) => `<button class="btn petit" data-retirer="${esc(id)}">Retirer</button>`,
+                width: '90px',
+            },
         ],
     });
 
     $('#c-peuple', host).addEventListener('change', () => table.refresh());
+    // bouton « Retirer » d'une ligne : capturé avant le clic de la ligne (qui ouvre la fiche de la carte)
+    $('#c-liste', host).addEventListener(
+        'click',
+        (event) => {
+            const button = (event.target as HTMLElement).closest<HTMLElement>('[data-retirer]');
+            if (button) {
+                event.stopPropagation();
+                takeCards(user.pseudo, user.owned, button.dataset.retirer);
+            }
+        },
+        true,
+    );
 }
 
 /** Decks enregistrés, un par peuple. */
@@ -298,6 +325,7 @@ function openAction(action: string, user: Json): void {
                 onSubmit: (v) => run('gems', { pseudo, gems: Number(v.gems) }, 'Solde changé.'),
             }),
         give: () => giveCards(pseudo),
+        take: () => takeCards(pseudo, user.owned),
         delete: () =>
             modal({
                 title: 'Supprimer le compte',
@@ -338,30 +366,71 @@ function reactivate(pseudo: string): void {
 }
 
 /**
- * Donner (ou retirer) des exemplaires d'une carte à un joueur.
+ * Donner des exemplaires d'une carte à un joueur.
  *
- * @param pseudo
- * @param card  carte proposée d'office (depuis la fiche d'une carte)
+ * @param pseudo  joueur (vide : à choisir dans la fenêtre)
+ * @param card    carte proposée d'office (depuis la fiche d'une carte)
  */
 export function giveCards(pseudo: string, card = ''): void {
     modal({
         title: 'Donner des cartes',
-        intro: 'Un nombre négatif retire des exemplaires. Ses sessions seront fermées pour qu’il recharge sa sauvegarde.',
+        intro: 'Ses sessions seront fermées pour qu’il recharge sa sauvegarde.',
         fields: [
             ...(pseudo ? [] : [{ name: 'pseudo', label: 'Joueur', placeholder: 'Pseudo…', suggest: playerSuggestions }]),
             { name: 'card', label: 'Carte', value: card, placeholder: 'Nom ou identifiant…', suggest: cardSuggestions },
             { name: 'count', label: 'Exemplaires', type: 'number', value: '1' },
         ],
         confirm: 'Donner',
-        onSubmit: async (v) => {
-            const target = pseudo || v.pseudo;
-            await api('give', { pseudo: target, card: v.card.trim(), count: Number(v.count) });
-            toast(`${v.count} × ${CARD_BY_ID[v.card.trim()]?.name ?? v.card} → ${target}`);
-            if (pseudo) {
-                await player(pseudo);
+        onSubmit: (v) => changeCards(pseudo || v.pseudo, v.card, Number(v.count), pseudo !== ''),
+    });
+}
+
+/**
+ * Retirer des exemplaires d'une carte à un joueur (jamais en dessous de zéro).
+ *
+ * @param pseudo
+ * @param owned  collection du joueur (carte → exemplaires), pour proposer ses cartes et dire combien il en a
+ * @param card   carte proposée d'office (ligne de sa collection)
+ */
+export function takeCards(pseudo: string, owned: Record<string, number> = {}, card = ''): void {
+    const has = (id: string) => Number(owned[id]) || 0;
+    const mine = async (): Promise<Suggestion[]> =>
+        (await cardSuggestions()).filter((s) => has(s.value) > 0).map((s) => ({ ...s, hint: `${has(s.value)} ex. · ${s.hint}` }));
+
+    modal({
+        title: 'Retirer des cartes',
+        intro: card
+            ? `${esc(pseudo)} possède <b>${num(has(card))}</b> × ${esc(CARD_BY_ID[card]?.name ?? card)}. Ses sessions seront fermées pour qu’il recharge sa sauvegarde.`
+            : 'Ses sessions seront fermées pour qu’il recharge sa sauvegarde.',
+        fields: [
+            { name: 'card', label: 'Carte', value: card, placeholder: 'Une de ses cartes…', suggest: mine },
+            { name: 'count', label: 'Exemplaires à retirer', type: 'number', value: card ? String(has(card)) : '1' },
+        ],
+        confirm: 'Retirer',
+        danger: true,
+        onSubmit: (v) => {
+            const id = v.card.trim();
+            if (!has(id)) {
+                throw new Error('Il ne possède pas cette carte.');
             }
+            return changeCards(pseudo, id, -Math.min(Number(v.count), has(id)), true);
         },
     });
+}
+
+/** Envoie le changement (positif : don, négatif : retrait), l'annonce et recharge la fiche si on y est. */
+async function changeCards(pseudo: string, card: string, delta: number, reload: boolean): Promise<void> {
+    const id = card.trim();
+    if (!Number.isInteger(delta) || delta === 0) {
+        throw new Error('Nombre d’exemplaires invalide.');
+    }
+
+    await api('give', { pseudo, card: id, count: delta });
+    const name = CARD_BY_ID[id]?.name ?? id;
+    toast(delta > 0 ? `${delta} × ${name} donné(s) à ${pseudo}` : `${-delta} × ${name} retiré(s) à ${pseudo}`);
+    if (reload) {
+        await player(pseudo);
+    }
 }
 
 /** Pseudos des joueurs, proposés dans le champ « Joueur ». */

@@ -19,6 +19,7 @@ import { campaign, challenges, stories } from './views/content.ts';
 import { dashboard } from './views/dashboard.ts';
 import { economy } from './views/economy.ts';
 import { journal } from './views/journal.ts';
+import { visuals } from './views/visuals.ts';
 import { player } from './views/player.ts';
 import { players } from './views/players.ts';
 
@@ -32,6 +33,7 @@ const PAGES: Record<string, () => Promise<void>> = {
     campagne: campaign,
     histoires: stories,
     defis: challenges,
+    visuels: visuals,
     journal,
 };
 
