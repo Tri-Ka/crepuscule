@@ -215,12 +215,17 @@ export function visualsState(): Record<string, string> {
 }
 
 /**
- * Fichier d'une image du jeu, relatif au dossier art/ : la version envoyée depuis l'admin si elle existe.
+ * Fichier d'une image du jeu, relatif au dossier art/ : la version envoyée depuis l'admin si elle existe, sinon
+ * l'image d'origine marquée de la version du site (les images sont gardées une semaine en cache : sans ce repère, une
+ * image d'origine changée par une mise à jour resterait l'ancienne).
  *
  * @param key  clé de l'image (ex. dos_orcs)
  */
 export function visualFile(key: string): string {
     const stamp = current[key];
+    const site = (globalThis as { CREP_V?: string }).CREP_V;
 
-    return stamp ? `custom/ui/${key}.webp?v=${encodeURIComponent(stamp)}` : `${key}.webp`;
+    return stamp
+        ? `custom/ui/${key}.webp?v=${encodeURIComponent(stamp)}`
+        : `${key}.webp${site ? `?v=${encodeURIComponent(site)}` : ''}`;
 }
