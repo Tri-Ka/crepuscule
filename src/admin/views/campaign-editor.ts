@@ -420,8 +420,8 @@ function sectionBody(def: CampaignDef): string {
 
     switch (section) {
         case 'carte':
-            return panel('Carte de la campagne', mapPanel('map', def.map, def.chapters, 'chapters'), {
-                help: "Une image (paysage) où tu places chaque étape : glisse les pastilles numérotées. Dans le jeu, la campagne s'ouvre sur cette carte.",
+            return panel('Carte de la campagne', storyMaps(def), {
+                help: "Une image où tu places chaque étape : glisse les pastilles numérotées. Dans le jeu, la campagne s'ouvre sur cette carte. Le téléphone tenu droit a ses propres places (et, si tu veux, sa propre image).",
             });
         case 'prologue':
             return panel('Prologue', linesEditor('intro', def.intro, 'Ajouter un paragraphe', true), {
@@ -480,6 +480,19 @@ function partMaps(part: PartDef, p: number): string {
         ${mapPanel(`parts.${p}.map`, part.map ? `${part.map}_l` : undefined, part.chapters, list, 'pos', false)}
         <p class="doux petit">En hauteur (téléphone tenu droit) :</p>
         ${mapPanel(`parts.${p}.map`, part.map, part.chapters, list, 'posTall')}`;
+}
+
+/**
+ * Cartes d'une campagne à étapes : la carte paysage (ordinateur, téléphone couché) et, pour le téléphone tenu droit,
+ * ses propres places (posTall) sur sa propre image si elle existe, sinon sur la carte paysage recadrée au centre.
+ */
+function storyMaps(def: CampaignDef): string {
+    return `<p class="doux petit">Paysage (ordinateur, téléphone couché) :</p>
+        ${mapPanel('map', def.map, def.chapters, 'chapters')}
+        <p class="doux petit">En hauteur (téléphone tenu droit)${
+            def.mapTall ? '' : ' : sans image à part, la carte paysage recadrée ; seule la bande claire est visible'
+        } :</p>
+        ${mapPanel('mapTall', def.mapTall ?? def.map, def.chapters, 'chapters', 'posTall', true, !def.mapTall)}`;
 }
 
 // ---------- morceaux de formulaire ----------
@@ -612,6 +625,7 @@ function structureFields(def: CampaignDef): string {
  * @param list       chemin de ces étapes (« chapters », « parts.0.chapters »)
  * @param field      place réglée : pos, ou posTall (carte en hauteur)
  * @param buttons    boutons pour changer l'image
+ * @param phone      carte paysage vue sur un téléphone tenu droit : seule une bande au centre est visible
  */
 function mapPanel(
     path: string,
@@ -620,6 +634,7 @@ function mapPanel(
     list: string,
     field: 'pos' | 'posTall' = 'pos',
     buttons = true,
+    phone = false,
 ): string {
     const pins = chapters
         .map((c, n) => {
@@ -630,14 +645,17 @@ function mapPanel(
         .join('');
     const current = getAt(path) as string | undefined;
 
-    return `<div class="carte-campagne ${key ? '' : 'sans-image'}">
+    const tall = field === 'posTall' && !phone && !!key;
+
+    return `<div class="carte-campagne ${key ? '' : 'sans-image'} ${tall ? 'en-hauteur' : ''}">
         ${key ? `<img src="${imageUrl(key)}" alt="">` : '<div class="image-vide">Pas encore de carte : envoie une image</div>'}
+        ${phone && key ? '<div class="bande-telephone"></div>' : ''}
         ${pins}
     </div>
     ${
         buttons
             ? `<div class="boutons">
-        <button class="btn petit" data-act="image" data-path="${path}">${current ? "Changer l'image" : 'Envoyer une image'}</button>
+        <button class="btn petit" data-act="image" data-path="${path}">${current ? "Changer l'image" : path === 'mapTall' ? 'Envoyer une image en hauteur' : 'Envoyer une image'}</button>
         ${current ? `<button class="btn petit fantome" data-act="sans-image" data-path="${path}">Retirer la carte</button>` : ''}
     </div>`
             : ''
@@ -1334,6 +1352,7 @@ function keyFor(path: string): string {
     const id = draft!.id;
     if (path === 'cover') return `couv_hist_${id}`;
     if (path === 'map') return `carte_hist_${id}`;
+    if (path === 'mapTall') return `carte_hist_${id}_h`;
     if (/^parts\.\d+\.map$/.test(path)) return `hist_${id}_carte_${Math.random().toString(36).slice(2, 6)}`;
     return `hist_${id}_${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -1443,7 +1462,31 @@ async function shrinkImage(file: File, maxWidth: number): Promise<string> {
 function bindPins(): void {
     view()
         .querySelectorAll<HTMLElement>('.carte-campagne')
-        .forEach((map) => bindMapPins(map));
+        .forEach((map) => {
+            bindMapPins(map);
+            bindPhoneBand(map);
+        });
+}
+
+/** Proportions d'un téléphone tenu droit (largeur / hauteur de l'écran du jeu). */
+const PHONE_RATIO = 1080 / 2100;
+
+/**
+ * Bande claire d'une carte paysage vue sur un téléphone tenu droit : le jeu recadre l'image pour couvrir l'écran, seule
+ * une bande au centre reste visible (sa largeur dépend des proportions de l'image).
+ */
+function bindPhoneBand(map: HTMLElement): void {
+    const band = map.querySelector<HTMLElement>('.bande-telephone');
+    const img = map.querySelector<HTMLImageElement>('img');
+    if (!band || !img) return;
+
+    const fit = () => {
+        if (!img.naturalWidth) return;
+        const share = Math.min(1, PHONE_RATIO / (img.naturalWidth / img.naturalHeight));
+        band.style.width = `${share * 100}%`;
+    };
+    if (img.complete) fit();
+    else img.addEventListener('load', fit, { once: true });
 }
 
 /** Pastilles d'une carte : on les glisse pour placer les étapes. */

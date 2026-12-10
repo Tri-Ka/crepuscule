@@ -328,6 +328,8 @@ function readCampaign(value) {
     };
     const map = readImg(value.map, 'Carte');
     if (map) def.map = map;
+    const mapTall = readImg(value.mapTall, 'Carte en hauteur');
+    if (mapTall) def.mapTall = mapTall;
     // toute campagne publiée se joue sur une carte : la sienne, ou celle de chacun de ses royaumes (brouillon : pas encore)
     if (value.hidden !== true) {
         if (grand) {
@@ -411,7 +413,8 @@ function readVoices(value, id) {
 }
 
 /** Une image appartient à sa campagne : couverture, carte, ou hist_<id>_… */
-const artOf = (id, key) => key === `couv_hist_${id}` || key === `carte_hist_${id}` || key.startsWith(`hist_${id}_`);
+const artOf = (id, key) =>
+    key === `couv_hist_${id}` || key === `carte_hist_${id}` || key === `carte_hist_${id}_h` || key.startsWith(`hist_${id}_`);
 
 export class CampaignService {
     /**

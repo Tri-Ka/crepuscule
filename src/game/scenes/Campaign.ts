@@ -1688,11 +1688,12 @@ export class CampaignScene extends Phaser.Scene {
     /**
      * Carte d'une campagne (réglée dans l'admin) : l'image, et chaque étape posée à sa place (portrait du boss, numéro et
      * titre, verrou ou sceau de victoire). Toucher une étape ouverte ouvre le livre à cette étape ; le parchemin ouvre
-     * le livre au prologue.
+     * le livre au prologue. Téléphone tenu droit : la carte en hauteur et ses places, si elles sont réglées.
      */
     private storyMapView() {
         const story = STORIES[this.storyId];
-        const img = cover(this, story.map!);
+        const tall = !LAND && !!story.mapTall && this.textures.exists(story.mapTall);
+        const img = cover(this, tall ? story.mapTall! : story.map!);
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.12).setDepth(-9);
         roundButton(this, 80, HEAD_Y, '←', () =>
             this.scene.restart(story.general ? { pick: true } : { storyShelf: story.faction }),
@@ -1707,7 +1708,8 @@ export class CampaignScene extends Phaser.Scene {
             ph = LAND ? 92 : 112;
         const next = story.chapters.findIndex((c, i) => storyOpen(story, i) && !storyWon(c.id));
         story.chapters.forEach((c, i) => {
-            const pos = c.pos ?? { x: 0.1 + (0.8 * i) / Math.max(1, story.chapters.length - 1), y: 0.5 };
+            const placed = LAND ? c.pos : (c.posTall ?? c.pos);
+            const pos = placed ?? { x: 0.1 + (0.8 * i) / Math.max(1, story.chapters.length - 1), y: 0.5 };
             const x = Phaser.Math.Clamp(
                 img.x + (pos.x - 0.5) * img.displayWidth,
                 LAND ? 170 : 190,

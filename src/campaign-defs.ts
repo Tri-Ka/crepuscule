@@ -103,7 +103,7 @@ export interface ChapterDef {
     trophy?: string;
     /** place sur la carte de la campagne (0 à 1, depuis le coin haut gauche) */
     pos?: { x: number; y: number };
-    /** place sur la carte en hauteur (téléphone tenu droit, quand la carte a une version paysage à part) */
+    /** place sur la carte en hauteur (téléphone tenu droit) ; absente : celle de la carte paysage */
     posTall?: { x: number; y: number };
     /** difficulté en quelques mots (fiche du boss) */
     note?: Txt;
@@ -145,6 +145,8 @@ export interface CampaignDef {
     titleReward: Txt;
     /** carte de la campagne (image où les étapes sont posées) */
     map?: string;
+    /** carte en hauteur (téléphone tenu droit) ; absente : la carte paysage, recadrée au centre */
+    mapTall?: string;
     /** héros jouables (sinon tous ceux du peuple, ou tous pour une campagne générale) */
     heroes?: string[];
     /** héros cachés débloqués en finissant la campagne */

@@ -59,6 +59,8 @@ export interface StoryChapter {
     deck?: string[];
     /** place sur la carte de la campagne (0 à 1) */
     pos?: { x: number; y: number };
+    /** place sur la carte en hauteur (téléphone tenu droit) ; absente : `pos` */
+    posTall?: { x: number; y: number };
 }
 export interface FactionStory {
     /**
@@ -84,6 +86,8 @@ export interface FactionStory {
     heroes?: string[];
     /** carte de la campagne (clé d'image) où les étapes sont posées */
     map?: string;
+    /** carte en hauteur (téléphone tenu droit) ; absente : `map`, recadrée au centre */
+    mapTall?: string;
 }
 /** Toutes les campagnes jouables, par identifiant : les données de src/campagnes/, puis les retouches et créations de l'admin. */
 export const STORIES: Record<string, FactionStory> = {};
@@ -129,6 +133,7 @@ export function storyArtKeys(story: FactionStory): string[] {
             ...lines.map((l) => l?.img),
             ...story.chapters.flatMap((c) => [c.img, c.battleImg, c.trophy]),
             story.map,
+            story.mapTall,
         ]),
     ].filter((k): k is string => !!k);
 }
@@ -310,6 +315,7 @@ export function storyFromDef(def: CampaignDef): FactionStory {
         general: !def.faction,
         heroes: def.heroes,
         map: def.map,
+        mapTall: def.mapTall,
         unlocks: def.unlocks,
         title: tr(def.title),
         pitch: tr(def.pitch),
@@ -336,6 +342,7 @@ export function storyFromDef(def: CampaignDef): FactionStory {
                 winReplies: c.winReplies,
                 loseReplies: c.loseReplies,
                 pos: c.pos,
+                posTall: c.posTall,
                 before: c.before.map(lineOf),
                 win: lineOf(c.win),
                 lose: lineOf(c.lose),
