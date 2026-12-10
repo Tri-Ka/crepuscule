@@ -321,7 +321,8 @@ export const tutorialMethods = {
      */
     tutoHandMiss(this: PlayScene, x: number, y: number): string | null {
         const st = TUTO[this.tutoStep];
-        if (!st?.at?.startsWith('main:') || st.cont || this.selHand || this.aimPlace || this.g.active !== this.me) return null;
+        if (!st?.at?.startsWith('main:') || st.cont || this.selHand || this.aimPlace || this.g.active !== this.me)
+            return null;
         const w = this.tutoWhere();
         if (!w || (x - w.x) ** 2 + (y - w.y) ** 2 > w.r * w.r) return null;
         const key = [...this.hand.keys()].find((k) => cid(k) === st.at!.slice(5));
@@ -699,7 +700,13 @@ export const tutorialMethods = {
             const v = k ? this.hand.get(k) : undefined;
             // place au repos de la carte (pas sa hauteur soulevée au survol) : le cercle dessiné et la zone qui répond
             // restent au même endroit, que la carte soit soulevée ou non
-            return v ? { x: (v.meta.hx as number | undefined) ?? v.x, y: (v.meta.hy as number | undefined) ?? v.y, r: Math.max(80, BOARD_CW * 0.75) } : null;
+            return v
+                ? {
+                      x: (v.meta.hx as number | undefined) ?? v.x,
+                      y: (v.meta.hy as number | undefined) ?? v.y,
+                      r: Math.max(80, BOARD_CW * 0.75),
+                  }
+                : null;
         }
         if (at === 'coeurAdv') {
             const h = this.bars[1 - this.me]?.heartIcon;

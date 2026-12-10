@@ -21,6 +21,14 @@ try {
     console.error('cartes modifiées :', error?.message ?? error);
 }
 
+// textes corrigés dans l'espace admin : versions du code mises à jour, corrections publiées pour le jeu
+try {
+    await services.texts.load();
+    await services.campaigns.load();
+} catch (error) {
+    console.error('textes corrigés :', error?.message ?? error);
+}
+
 try {
     await services.ranking.migrateOnce();
     await services.economy.migrateOnce();

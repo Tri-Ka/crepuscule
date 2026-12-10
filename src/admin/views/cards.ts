@@ -3,10 +3,22 @@
 
 import { ALL_CARDS } from '../../cards/index.ts';
 import { RARITY_NAME, rarityOf } from '../../cards/rarity.ts';
-import { FACTION_IDS } from '../../factions.ts';
+import { ALL_FACTION_IDS } from '../../factions.ts';
 import type { Card } from '../../types.ts';
-import { allOverrides, artUrl, cardStats, knownLabels, labelsOf, NO_STATS, overrideOf, setBrowseOrder, type CardStats } from '../core/card-data.ts';
-import { $, $$, esc, factionName, factionTag, num, rarityTag, view } from '../core/dom.ts';
+import {
+    allOverrides,
+    artUrl,
+    cardStats,
+    knownLabels,
+    loadOverrides,
+    labelsOf,
+    NO_STATS,
+    overrideOf,
+    setBrowseOrder,
+    type CardStats,
+} from '../core/card-data.ts';
+import { api } from '../core/api.ts';
+import { $, $$, esc, factionName, factionTag, modal, num, rarityTag, toast, view } from '../core/dom.ts';
 import { kpis, pageHeader, panel, setActive } from '../core/layout.ts';
 import { dataTable } from '../core/table.ts';
 import { rateCell } from './balance.ts';
@@ -40,7 +52,8 @@ export async function cards(): Promise<void> {
             `<div class="segment" id="affichage">
                 <button data-l="liste" class="${state.layout === 'liste' ? 'actif' : ''}">Liste</button>
                 <button data-l="grille" class="${state.layout === 'grille' ? 'actif' : ''}">Grille</button>
-            </div>`,
+            </div>
+            <button class="btn primaire" id="nouvelle-carte">＋ Nouvelle carte</button>`,
         )}
         ${kpis([
             { label: 'Cartes', value: ALL_CARDS.length, hint: `${num(collectible)} jouables en deck` },
@@ -52,7 +65,36 @@ export async function cards(): Promise<void> {
 
     const draw = () => drawCatalogue(stats);
     bindFilters(draw);
+    $('#nouvelle-carte').addEventListener('click', newCard);
     draw();
+}
+
+/**
+ * Crée une carte (créature 1/1 à 1 de mana) dans le peuple choisi et ouvre son éditeur pour tout régler.
+ * Le peuple proposé d'abord est celui du filtre en cours.
+ */
+function newCard(): void {
+    modal({
+        title: 'Nouvelle carte',
+        intro: 'La carte naît en créature 1/1 à 1 de mana : son éditeur s’ouvre ensuite pour tout régler (type, valeurs, effets, illustration).',
+        fields: [
+            {
+                name: 'peuple',
+                label: 'Peuple',
+                type: 'select',
+                value: state.faction || ALL_FACTION_IDS[0],
+                options: ALL_FACTION_IDS.map((f) => ({ value: f, label: factionName(f) })),
+            },
+            { name: 'name', label: 'Nom (français)', placeholder: 'Soldat de plomb' },
+        ],
+        confirm: 'Créer',
+        onSubmit: async ({ peuple, name }) => {
+            const result = await api('card-create', { faction: peuple, name });
+            await loadOverrides();
+            toast('Carte créée.');
+            location.hash = `#carte/${result.id}`;
+        },
+    });
 }
 
 /** Barre de filtres. */
@@ -62,7 +104,7 @@ function filtersHtml(): string {
 
     return `<div class="filtres">
         <input id="f-q" type="search" placeholder="Nom, identifiant ou étiquette…" value="${esc(state.query)}" autocomplete="off">
-        <select id="f-faction">${option('', 'Tous les peuples', state.faction)}${FACTION_IDS.map((f) => option(f, factionName(f), state.faction)).join('')}</select>
+        <select id="f-faction">${option('', 'Tous les peuples', state.faction)}${ALL_FACTION_IDS.map((f) => option(f, factionName(f), state.faction)).join('')}</select>
         <select id="f-rarity">${option('', 'Toutes les raretés', state.rarity)}${Object.entries(RARITY_NAME)
             .map(([k, v]) => option(k, v, state.rarity))
             .join('')}</select>
@@ -72,6 +114,8 @@ function filtersHtml(): string {
             ${option('jouables', 'Jouables en deck', state.status)}
             ${option('toutes', 'Toutes (invoquées comprises)', state.status)}
             ${option('modifiees', 'Modifiées', state.status)}
+            ${option('creees', 'Créées dans l’admin', state.status)}
+            ${option('desactivees', 'Désactivées', state.status)}
             ${option('illustrations', 'Illustration remplacée', state.status)}
             ${option('jamais', 'Jamais possédées', state.status)}
         </select>
@@ -113,6 +157,8 @@ function filtered(stats: Record<string, CardStats>): Card[] {
         jouables: (c) => c.collectible,
         toutes: () => true,
         modifiees: (c) => Boolean(overrideOf(c.id)),
+        creees: (c) => Boolean(overrideOf(c.id)?.created),
+        desactivees: (c) => Boolean(c.disabled),
         illustrations: (c) => Boolean(overrideOf(c.id)?.art),
         jamais: (c) => c.collectible && !stats[c.id]?.owners,
     };
@@ -161,21 +207,56 @@ function drawCatalogue(stats: Record<string, CardStats>): void {
         onRows: (rows) => setBrowseOrder(rows.map((c) => c.id)),
         empty: 'Aucune carte ne correspond.',
         columns: [
-            { key: 'img', label: '', cell: (c) => `<img class="vignette" loading="lazy" alt="" src="${esc(artUrl(c.id))}" onerror="this.style.visibility='hidden'">`, width: '44px' },
+            {
+                key: 'img',
+                label: '',
+                cell: (c) =>
+                    `<img class="vignette" loading="lazy" alt="" src="${esc(artUrl(c.id))}" onerror="this.style.visibility='hidden'">`,
+                width: '44px',
+            },
             {
                 key: 'name',
                 label: 'Carte',
-                cell: (c) => `<b>${esc(c.name)}</b>${overrideOf(c.id) ? ' <span class="badge modif">modifiée</span>' : ''}${labelChips(c.id)}<br><small class="doux">${esc(c.id)}</small>`,
+                cell: (c) =>
+                    `<b>${esc(c.name)}</b>${overrideOf(c.id) ? ' <span class="badge modif">modifiée</span>' : ''}${labelChips(c.id)}<br><small class="doux">${esc(c.id)}</small>`,
                 sort: (c) => c.name,
             },
-            { key: 'faction', label: 'Peuple', cell: (c) => factionTag(c.faction), sort: (c) => factionName(c.faction) },
-            { key: 'rarity', label: 'Rareté', cell: (c) => rarityTag(rarityOf(c.id)), sort: (c) => ['commune', 'rare', 'legendaire'].indexOf(rarityOf(c.id)) },
+            {
+                key: 'faction',
+                label: 'Peuple',
+                cell: (c) => factionTag(c.faction),
+                sort: (c) => factionName(c.faction),
+            },
+            {
+                key: 'rarity',
+                label: 'Rareté',
+                cell: (c) => rarityTag(rarityOf(c.id)),
+                sort: (c) => ['commune', 'rare', 'legendaire'].indexOf(rarityOf(c.id)),
+            },
             { key: 'cost', label: 'Coût', cell: (c) => num(c.cost), sort: (c) => c.cost, align: 'droite' },
-            { key: 'stats', label: 'ATQ / PV', cell: (c) => (c.kind === 'creature' ? `${c.atk} / ${c.hp}` : '<span class="doux">sort</span>'), sort: (c) => c.atk + c.hp, align: 'droite' },
-            { key: 'owners', label: 'Joueurs', cell: (c) => num(s(c).owners), sort: (c) => s(c).owners, align: 'droite' },
+            {
+                key: 'stats',
+                label: 'ATQ / PV',
+                cell: (c) => (c.kind === 'creature' ? `${c.atk} / ${c.hp}` : '<span class="doux">sort</span>'),
+                sort: (c) => c.atk + c.hp,
+                align: 'droite',
+            },
+            {
+                key: 'owners',
+                label: 'Joueurs',
+                cell: (c) => num(s(c).owners),
+                sort: (c) => s(c).owners,
+                align: 'droite',
+            },
             { key: 'decks', label: 'Decks', cell: (c) => num(s(c).decks), sort: (c) => s(c).decks, align: 'droite' },
             { key: 'games', label: 'Parties', cell: (c) => num(s(c).games), sort: (c) => s(c).games, align: 'droite' },
-            { key: 'rate', label: '% vict.', cell: (c) => rateCell(s(c).wins, s(c).games), sort: (c) => (s(c).games ? s(c).wins / s(c).games : -1), align: 'droite' },
+            {
+                key: 'rate',
+                label: '% vict.',
+                cell: (c) => rateCell(s(c).wins, s(c).games),
+                sort: (c) => (s(c).games ? s(c).wins / s(c).games : -1),
+                align: 'droite',
+            },
         ],
     });
 }
@@ -203,7 +284,9 @@ function drawGrid(host: HTMLElement, list: Card[], open: (card: Card) => void): 
               ${shown < list.length ? `<div class="pages"><button class="btn" id="plus">Afficher plus (${num(list.length - shown)} restantes)</button></div>` : ''}`
             : '<p class="vide">Aucune carte ne correspond.</p>';
 
-        $$<HTMLButtonElement>('.tuile-carte', host).forEach((tile) => tile.addEventListener('click', () => open(list[Number(tile.dataset.i)])));
+        $$<HTMLButtonElement>('.tuile-carte', host).forEach((tile) =>
+            tile.addEventListener('click', () => open(list[Number(tile.dataset.i)])),
+        );
         $('#plus', host)?.addEventListener('click', () => {
             shown += GRID_PAGE;
             draw();

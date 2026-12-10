@@ -6,7 +6,7 @@ import { barChart, diverging, heatmap, hBars, rateBars } from '../core/charts.ts
 import { $, esc, factionName, factionTag, heroName, num, pct, view } from '../core/dom.ts';
 import { bindPeriod, pageHeader, panel, period, periodPicker, setActive } from '../core/layout.ts';
 import { dataTable } from '../core/table.ts';
-import { FACTION_IDS } from '../../factions.ts';
+import { ALL_FACTION_IDS } from '../../factions.ts';
 
 type Tally = { games: number; wins: number };
 
@@ -43,7 +43,11 @@ export async function balance(): Promise<void> {
 /** Taux de victoire de chaque peuple, toutes parties puis en ligne. */
 function drawRates(factions: Record<string, Record<string, Tally>>): void {
     const rows = (mode: string) =>
-        FACTION_IDS.map((f) => ({ label: factionTag(f), wins: factions[f]?.[mode]?.wins ?? 0, games: factions[f]?.[mode]?.games ?? 0 }))
+        ALL_FACTION_IDS.map((f) => ({
+            label: factionTag(f),
+            wins: factions[f]?.[mode]?.wins ?? 0,
+            games: factions[f]?.[mode]?.games ?? 0,
+        }))
             .filter((row) => row.games > 0)
             .sort((a, b) => b.wins / b.games - a.wins / a.games);
 
@@ -53,17 +57,19 @@ function drawRates(factions: Record<string, Record<string, Tally>>): void {
 
 /** Matrice peuple × peuple adverse, colorée selon le taux de victoire. */
 function drawMatrix(matchups: Record<string, Record<string, Tally>>): void {
-    const factions = FACTION_IDS.filter((f) => matchups[f] || Object.values(matchups).some((m) => m[f]));
+    const factions = ALL_FACTION_IDS.filter((f) => matchups[f] || Object.values(matchups).some((m) => m[f]));
     if (!factions.length) {
         $('#t-matrice').innerHTML = '<p class="vide">Pas encore de parties sur cette période.</p>';
         return;
     }
 
     const cell = (r: number, c: number): Tally | undefined => matchups[factions[r]]?.[factions[c]];
-    const values = factions.map((_, r) => factions.map((_, c) => {
-        const t = cell(r, c);
-        return t?.games ? t.wins / t.games : null;
-    }));
+    const values = factions.map((_, r) =>
+        factions.map((_, c) => {
+            const t = cell(r, c);
+            return t?.games ? t.wins / t.games : null;
+        }),
+    );
 
     heatmap($('#t-matrice'), {
         rows: factions.map((f) => esc(factionName(f))),
@@ -82,7 +88,9 @@ function drawMatrix(matchups: Record<string, Record<string, Tally>>): void {
 
 /** Répartition des parties par nombre de tours. */
 function drawTurns(turns: Record<string, number>): void {
-    const keys = Object.keys(turns).map(Number).sort((a, b) => a - b);
+    const keys = Object.keys(turns)
+        .map(Number)
+        .sort((a, b) => a - b);
     if (!keys.length) {
         $('#t-tours').innerHTML = '<p class="vide">Pas encore de parties.</p>';
         return;
@@ -106,13 +114,22 @@ function drawReasons(reasons: Record<string, number>): void {
         $('#t-fins'),
         Object.entries(reasons)
             .sort((a, b) => b[1] - a[1])
-            .map(([reason, count]) => ({ label: esc(reason), value: count, note: `${num(count)} · ${pct(count, total)}` })),
+            .map(([reason, count]) => ({
+                label: esc(reason),
+                value: count,
+                note: `${num(count)} · ${pct(count, total)}`,
+            })),
     );
 }
 
 /** Tableau des héros : parties, victoires, taux. */
 function drawHeroes(heroes: Record<string, Json>): void {
-    const rows = Object.entries(heroes).map(([id, h]) => ({ id, faction: h.faction, games: h.all.games, wins: h.all.wins }));
+    const rows = Object.entries(heroes).map(([id, h]) => ({
+        id,
+        faction: h.faction,
+        games: h.all.games,
+        wins: h.all.wins,
+    }));
 
     dataTable($('#t-heros'), {
         rows: () => rows,
@@ -120,7 +137,12 @@ function drawHeroes(heroes: Record<string, Json>): void {
         sort: { key: 'games', dir: -1 },
         columns: [
             { key: 'hero', label: 'Héros', cell: (r) => `<b>${esc(heroName(r.id))}</b>`, sort: (r) => heroName(r.id) },
-            { key: 'faction', label: 'Peuple', cell: (r) => factionTag(r.faction), sort: (r) => factionName(r.faction) },
+            {
+                key: 'faction',
+                label: 'Peuple',
+                cell: (r) => factionTag(r.faction),
+                sort: (r) => factionName(r.faction),
+            },
             { key: 'games', label: 'Parties', cell: (r) => num(r.games), sort: (r) => r.games, align: 'droite' },
             { key: 'wins', label: 'Victoires', cell: (r) => num(r.wins), sort: (r) => r.wins, align: 'droite' },
             {

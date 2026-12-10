@@ -3,6 +3,7 @@
 import * as Phaser from 'phaser';
 import type { Faction } from '../../types.ts';
 import { pickFaction, state } from '../state.ts';
+import { foeOf } from '../campaign.ts';
 import { FACTION, FACTIONS } from '../../factions.ts';
 import { loadLazy } from '../lazy-art.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
@@ -80,16 +81,18 @@ export class FactionScene extends Phaser.Scene {
         roundButton(this, 80, HEAD_Y, '←', () =>
             this.scene.start(
                 this.next === 'deck' ? 'menu' : state.mode === 'campagne' && state.campaign ? 'campagne' : 'modes',
-                state.mode === 'campagne' &&
-                    HERO_BY_ID[state.campaign] &&
-                    state.campaign !== 'x_eclipse' &&
-                    state.campaign !== 'x_reflet'
-                    ? { faction: HERO_BY_ID[state.campaign].faction }
-                    : {},
+                (() => {
+                    // retour à la carte du royaume de l'étape choisie
+                    const step = state.mode === 'campagne' ? foeOf(state.campaign) : null;
+                    return step?.part ? { camp: step.camp, part: step.part } : {};
+                })(),
             ),
         ).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
-        const foe = state.mode === 'campagne' && state.campaign ? HERO_BY_ID[state.campaign] : null;
+        const foe =
+            state.mode === 'campagne' && state.campaign
+                ? HERO_BY_ID[foeOf(state.campaign)?.hero ?? state.campaign]
+                : null;
         const HB = header(this, {
             title:
                 this.next === 'deck'

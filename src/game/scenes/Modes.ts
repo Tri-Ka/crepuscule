@@ -3,7 +3,7 @@ import * as Phaser from 'phaser';
 import { sfx } from '../audio.ts';
 import { account } from '../account.ts';
 import { state } from '../state.ts';
-import { beatenCount, bossOf, FOES, FOES2, isBeaten } from '../campaign.ts';
+import { allBosses, allFoes, isBeaten } from '../campaign.ts';
 import { allStories, storyWon } from '../faction-stories.ts';
 import { wonCount } from '../challenges.ts';
 import { CHALLENGES } from '../../challenges.ts';
@@ -66,12 +66,10 @@ export class ModeScene extends Phaser.Scene {
                 ),
                 extra: (() => {
                     const chapters = allStories().flatMap((s) => s.chapters);
+                    const steps = [...allFoes(), ...allBosses()];
                     const won =
-                            chapters.filter((c) => storyWon(c.id)).length +
-                            beatenCount(1) +
-                            beatenCount(2) +
-                            [1, 2].filter((c) => isBeaten(bossOf(c as 1 | 2).id)).length,
-                        tot = FOES.length + FOES2.length + 2 + chapters.length,
+                            chapters.filter((c) => storyWon(c.id)).length + steps.filter((f) => isBeaten(f.id)).length,
+                        tot = steps.length + chapters.length,
                         pc = Math.floor((100 * won) / tot);
                     return L(`Progression : ${pc} %`, `Progress: ${pc}%`);
                 })(),

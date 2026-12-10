@@ -136,10 +136,7 @@ export class AnalyticsService {
         const spenders = {};
         const sources = { parties: 0, quêtes: 0, reventes: 0 };
 
-        await this.events.scan(
-            (event) => countEconomy(event, { flows, packs, spenders, sources }),
-            { since },
-        );
+        await this.events.scan((event) => countEconomy(event, { flows, packs, spenders, sources }), { since });
 
         const wallets = (await this.users.list()).map((user) => readWallet(user.save)).filter(Boolean);
 
@@ -433,7 +430,10 @@ function parisTime(iso) {
 
 /** Les `period` derniers jours (heure de Paris), du plus ancien à aujourd'hui. */
 function dayKeys(period, now) {
-    return Array.from({ length: period }, (_, i) => parisTime(new Date(now - (period - 1 - i) * DAY_MS).toISOString()).day);
+    return Array.from(
+        { length: period },
+        (_, i) => parisTime(new Date(now - (period - 1 - i) * DAY_MS).toISOString()).day,
+    );
 }
 
 /** Jour décalé de `n` jours (AAAA-MM-JJ). */

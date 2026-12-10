@@ -1,11 +1,10 @@
 // Fin de partie : récompenses (demandées au serveur en ligne), écran de fin, journal de la partie.
 // Méthodes de PlayScene (this : la scène), recopiées sur son prototype dans Play.ts.
 
-import { storyForChapter, storyChapter, storyWon, winStory } from '../../faction-stories.ts';
+import { heroesOfferedBy, storyForChapter, storyChapter, storyWon, winStory } from '../../faction-stories.ts';
 import * as Phaser from 'phaser';
 import { CONFIG } from '../../../config.ts';
 import { heroOf } from '../../../engine.ts';
-import { PLAYABLE_HEROES_OF } from '../../../heroes.ts';
 import { L, EN } from '../../../i18n.ts';
 import { CardView, RATIO, showPreview } from '../../card.ts';
 import { music, sfx } from '../../audio.ts';
@@ -28,7 +27,17 @@ import {
 import { CHALLENGE_BY_ID } from '../../../challenges.ts';
 import { openBattleLog } from '../../battle-log.ts';
 import { winChallenge } from '../../challenges.ts';
-import { NARRATOR, campOf, endLine, epilogueOf, foeOf, isBossId, winAgainst, type Line } from '../../campaign.ts';
+import {
+    NARRATOR,
+    campOf,
+    endLine,
+    epilogueOf,
+    foeOf,
+    isBeaten,
+    isFinale,
+    winAgainst,
+    type Line,
+} from '../../campaign.ts';
 import { dialogue } from '../../dialogue.ts';
 import { resultOf } from '../../stats-core.ts';
 import { recordGame } from '../../stats.ts';
@@ -62,7 +71,8 @@ export const endMethods = {
         // récompense de la 1re victoire (histoire, campagne, défi) : notée ici, encaissée par claimEndReward
         let claim: RewardClaim | null = null,
             packs: PackKind[] = [],
-            card: string | null = null;
+            card: string | null = null,
+            campGems = 0; // gemmes de la 1re victoire d'une étape de campagne (réglées dans l'étape)
         if (won && this.start.campaign) {
             const story = storyChapter(this.start.campaign);
             const sr = story ? winStory(story.id) : null;
@@ -81,9 +91,10 @@ export const endMethods = {
             const r = story ? null : winAgainst(this.start.campaign);
             if (r) {
                 claim = { kind: 'campaign', hero: this.start.campaign };
+                campGems = r.gems ?? WIN_GEMS;
                 packs = r.packs;
                 card = r.card;
-                this.campReward = { faction: r.packs[0], n: r.packs.length, legendary: r.card };
+                this.campReward = { faction: r.packs[0] ?? r.faction, n: r.packs.length, legendary: r.card };
             }
         }
         if (won && this.start.challenge) {
@@ -106,9 +117,7 @@ export const endMethods = {
             : this.start.challenge || storyChapter(this.start.campaign)
               ? (this.chReward?.gems ?? 0)
               : this.start.campaign
-                ? this.campReward
-                    ? WIN_GEMS
-                    : 0
+                ? campGems
                 : won
                   ? BOT_WIN_GEMS
                   : LOSS_GEMS; // LOSS_GEMS = 0 : perdre ou capituler ne rapporte rien
@@ -169,7 +178,9 @@ export const endMethods = {
         if (this.start.campaign && !this.vsHuman() && this.endTalk !== 2) {
             if (this.endTalk === 1) return;
             const story = storyChapter(this.start.campaign);
-            const firstWin = !!story && !storyWon(story.id);
+            // clé de récompense de l'étape : sert à savoir quels héros sa 1re victoire débloque
+            const stepKey = `${story ? 'story' : 'campaign'}:${this.start.campaign}`;
+            const firstWin = story ? !storyWon(story.id) : !isBeaten(this.start.campaign);
             this.settle(); // le chapitre est gagné tout de suite, même si on quitte pendant le récit
             const last = story
                 ? g.winner === this.me
@@ -179,13 +190,10 @@ export const endMethods = {
             if (last) {
                 this.endTalk = 1;
                 const won = g.winner === this.me;
-                const unlocks =
-                    story && won && firstWin && storyForChapter(story.id)?.chapters.at(-1)?.id === story.id
-                        ? PLAYABLE_HEROES_OF(storyForChapter(story.id)!.faction).filter((h) => h.hidden)
-                        : [];
+                const unlocks = won && firstWin ? heroesOfferedBy(stepKey) : [];
                 const lines: Line[] = [
                     last,
-                    ...(isBossId(this.start.campaign) && won ? epilogueOf(campOf(this.start.campaign)) : []),
+                    ...(isFinale(this.start.campaign) && won ? epilogueOf(campOf(this.start.campaign)) : []),
                     ...unlocks.map((h) => ({
                         who: NARRATOR,
                         img: 'fond_menu',
@@ -524,9 +532,7 @@ export const endMethods = {
                       () =>
                           this.scene.start(
                               'campagne',
-                              camp.level === 3
-                                  ? { camp: campOf(camp.hero) }
-                                  : { camp: campOf(camp.hero), faction: camp.faction },
+                              camp.part ? { camp: camp.camp, part: camp.part } : { camp: camp.camp },
                           ),
                       won,
                   )
@@ -601,8 +607,8 @@ export const endMethods = {
             const trophy =
                 storyTrophy && this.textures.exists(storyTrophy)
                     ? storyTrophy
-                    : camp && this.textures.exists(`tr_${camp.hero}`)
-                      ? `tr_${camp.hero}`
+                    : camp?.chapter.trophy && this.textures.exists(camp.chapter.trophy)
+                      ? camp.chapter.trophy
                       : null;
             const cup = this.add.image(0, -1200, trophy ?? 'fin_coupe');
             if (trophy) cup.setScale(340 / cup.height);

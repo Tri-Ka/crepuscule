@@ -2,11 +2,30 @@
 import * as Phaser from 'phaser';
 import { cycleSound, FX_SOUND, sfx, soundMode, type SoundMode } from './audio.ts';
 import { openGlossary } from './glossary.ts';
+import { openSettings } from './settings.ts';
+import { account } from './account.ts';
+import { accountBar, walletBar } from './account-bar.ts';
 import { L, LANG, LANGS, setLang, type Lang } from '../i18n.ts';
 import { flagKey } from './flags.ts';
 
-const vw = typeof window === 'undefined' ? 1080 : Math.max(1, window.innerWidth);
-const vh = typeof window === 'undefined' ? 1920 : Math.max(1, window.innerHeight);
+/** Clé du réglage « Plein écran » (fenêtre Réglages). */
+export const FULLSCREEN_KEY = 'crepuscule.pleinecran';
+/** Le joueur a choisi le plein écran (et le navigateur le permet) : la mise en page est faite pour l'écran entier. */
+export const WANTS_FULLSCREEN = (() => {
+    try {
+        return (
+            typeof document !== 'undefined' &&
+            document.fullscreenEnabled &&
+            localStorage.getItem(FULLSCREEN_KEY) === '1'
+        );
+    } catch {
+        return false;
+    }
+})();
+// taille de la surface d'affichage, lue une fois au chargement : la fenêtre, ou l'écran entier si le plein écran est choisi
+// (la page n'y est pas encore : elle y passe au premier toucher, voir main.ts)
+const vw = typeof window === 'undefined' ? 1080 : Math.max(1, WANTS_FULLSCREEN ? screen.width : window.innerWidth);
+const vh = typeof window === 'undefined' ? 1920 : Math.max(1, WANTS_FULLSCREEN ? screen.height : window.innerHeight);
 /** Écran large (ordinateur, tablette couchée) : mise en page paysage 1920×1080 au lieu du portrait 1080×1920.
  *  Choisie au chargement ; recharger la page après avoir beaucoup changé la forme de la fenêtre. */
 export const LAND = vw / vh > 1.15;
@@ -27,6 +46,8 @@ export const RES =
         : Math.max(1, Math.min(2, Math.round(Math.min(vw / W, vh / H) * (window.devicePixelRatio || 1) * 4) / 4));
 export const OY = LAND ? 0 : Math.round((H - 1920) / 2);
 export const OX = LAND ? Math.round((W - 1920) / 2) : Math.round((W - 1080) / 2);
+/** Proportions de l'image des gemmes (hauteur / largeur : 214 / 256) : ne jamais l'afficher en carré, elle serait étirée. */
+export const GEM_RATIO = 214 / 256;
 /** Polices (art/fonts, Google Fonts) : Lilita One pour titres, noms, chiffres et boutons ; Nunito pour les textes longs. */
 export const FONT = '"Lilita One", "Trebuchet MS", system-ui, sans-serif';
 export const FONT_BODY = '"Nunito", "Trebuchet MS", system-ui, sans-serif';
@@ -537,6 +558,26 @@ function arrowIcon(s: Scene, d: number) {
     return im.setScale((d * 0.62) / im.width);
 }
 
+/**
+ * Logo du jeu en petit dans le bandeau, à partir de `x` (bord gauche), centré en `y` : toucher = retour à l'accueil
+ * (comme le logo d'un site). Au survol il grossit un peu. Renvoie son bord droit.
+ */
+export function homeLogo(s: Scene, x: number, y: number, sc = 1, depth = 45): number {
+    const logo = s.add.image(0, y, 'logo').setDepth(depth);
+    logo.setScale((78 * sc) / logo.height);
+    logo.setX(x + logo.displayWidth / 2);
+    const base = logo.scale;
+    logo.setInteractive({ useHandCursor: true })
+        .on('pointerover', () => s.tweens.add({ targets: logo, scale: base * 1.06, duration: 120 }))
+        .on('pointerout', () => s.tweens.add({ targets: logo, scale: base, duration: 120 }))
+        .on('pointerup', () => {
+            sfx('click');
+            s.cameras.main.fadeOut(220, 5, 6, 10);
+            s.time.delayedCall(230, () => s.scene.start('menu'));
+        });
+    return x + logo.displayWidth;
+}
+
 export function roundButton(s: Scene, x: number, y: number, label: string, onClick: () => void, d = 118) {
     const bg = s.add.image(0, 0, 'bouton_rond').setDisplaySize(d, d);
     const glow = s.add.image(0, 0, 'bouton_rond').setDisplaySize(d, d).setBlendMode('ADD').setAlpha(0);
@@ -600,6 +641,18 @@ export function optionsButtons(
 ) {
     const sc = opt.scale ?? 1,
         depth = opt.depth ?? 45;
+    s.data.remove(HEAD_LEFT); // posé plus bas seulement si la bourse occupe la gauche de l'en-tête
+    // ordinateur, connecté, hors partie : même barre du compte que l'accueil (pseudo ▾ + amis) ; réglages et lexique
+    // sont dans le menu du compte
+    if (LAND && !opt.menu && s.scene.key !== 'play' && account.online && account.pseudo) {
+        accountBar(s, x, y, sc, depth);
+        // à gauche, après le bouton retour (posé en x = 80 sur ces écrans) : logo (raccourci vers l'accueil), puis gemmes et trophées
+        const logoRight = homeLogo(s, 80 + 76 * sc, y - 9 * sc, sc, depth); // le logo sert de raccourci vers l'accueil
+        const walletRight = walletBar(s, logoRight + 24 * sc, y, sc, depth);
+        // bord droit de ce qui occupe la gauche de l'en-tête : un bouton ajouté ensuite (parchemin…) se pose après
+        s.data.set(HEAD_LEFT, walletRight);
+        return;
+    }
     if (LAND && !opt.menu) {
         soundButton(s, x, y).setScale(sc).setDepth(depth);
         helpButton(s, x - (opt.gap ?? 130) * sc, y)
@@ -615,44 +668,43 @@ export function optionsButtons(
             m = null;
             return;
         }
-        m = dropMenu(
-            s,
-            x,
-            y,
-            sc,
-            depth,
-            [
-                ...(opt.rows ?? []),
-                { icon: '?', label: L('Lexique', 'Glossary'), fn: () => openGlossary() },
-                {
-                    icon: SOUND_ICON[soundMode()],
-                    label: SOUND_LABEL[soundMode()],
-                    fn: () => {
-                        cycleSound();
-                    },
-                    dim: soundMode() === 'off',
-                },
-                // langue : pas en pleine partie sur ordinateur (le changement recharge la page)
-                ...(LAND && s.scene.key === 'play'
-                    ? []
-                    : [
-                          {
-                              flag: LANG,
-                              label: `${LANGS.find((l) => l.id === LANG)!.name}  ▸`,
-                              fn: () => {
-                                  m = langMenu(s, x, y, sc, depth, btn);
-                              },
-                          },
-                      ]),
-            ],
-            btn,
-        );
+        m = dropMenu(s, x, y, sc, depth, [...(opt.rows ?? []), ...settingsRows(s)], btn);
     };
     const btn = roundButton(s, x, y, '☰', open).setScale(sc).setDepth(depth);
     s.events.once('shutdown', () => m?.close());
 }
 
-export type MenuRow = { icon?: string; flag?: Lang; label: string; fn: () => void; dim?: boolean; on?: boolean };
+/** Rangées communes aux menus déroulants : fenêtre Réglages (langue, musique, bruitages, conteur…) et lexique. */
+export function settingsRows(s: Scene): MenuRow[] {
+    return [
+        { img: 'i_reglages', label: L('Réglages', 'Settings'), fn: () => openSettings(s) },
+        { img: 'i_parchemin', label: L('Lexique', 'Glossary'), fn: () => openGlossary() },
+    ];
+}
+
+export type MenuRow = {
+    icon?: string;
+    flag?: Lang;
+    /** Image du jeu (clé de texture) à la place de l'icône ronde. */
+    img?: string;
+    label: string;
+    /** Petite ligne sous le libellé (état, rappel). */
+    sub?: string;
+    fn: () => void;
+    dim?: boolean;
+    on?: boolean;
+    /** Pastille rouge à droite (nombre de demandes…). */
+    badge?: number;
+    /** Rangée mise en avant en orange (action conseillée : garder sa progression, confirmer son e-mail). */
+    warn?: boolean;
+    /** Action à part (déconnexion) : texte rouge pâle. */
+    danger?: boolean;
+    /** Trait de séparation au-dessus de la rangée (groupe suivant). */
+    sep?: boolean;
+};
+
+/** En-tête facultatif du menu déroulant : image (blason du rang), titre (pseudo) et ligne dessous. */
+export type MenuHead = { img?: string; title: string; sub?: string };
 
 /** Petit menu déroulant sous un bouton rond (en x, y) : une rangée par choix, icône ronde à gauche.
  *  Toucher un choix le referme puis lance son action ; toucher ailleurs le referme. `close()` renvoie true s'il était ouvert.
@@ -665,6 +717,8 @@ export function dropMenu(
     _depth: number,
     rows: MenuRow[],
     owner?: Phaser.GameObjects.GameObject,
+    head?: MenuHead,
+    width = 400,
 ) {
     let menu: HTMLDivElement | null = null;
     // toucher le bouton qui a ouvert le menu : c'est lui qui le referme (sinon il le rouvrirait aussitôt)
@@ -691,7 +745,7 @@ export function dropMenu(
         menu = null;
         return was;
     };
-    const PW = 400,
+    const PW = width,
         RH = 96;
     // le menu suit le canevas (taille et position à l'écran) : mesures du jeu × échelle d'affichage
     const place = () => {
@@ -729,13 +783,40 @@ export function dropMenu(
 .drop-menu .r.dim .ic{opacity:.5}
 .drop-menu .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #000}
 .drop-menu .ck{flex:none;width:50px;font-size:40px;color:#f0c24b}
+/* glyphe posé au centre du disque de bois (l'image a son ombre en bas : le disque est un peu plus haut) */
+.drop-menu .ic .g{display:block;line-height:1;transform:translateY(-3px);text-shadow:none}
+/* même liseré sombre autour de toutes les icônes (lettre, dessin ou image) */
+.drop-menu .ic .g{filter:drop-shadow(2px 0 0 #1a120a) drop-shadow(-2px 0 0 #1a120a) drop-shadow(0 2px 0 #1a120a) drop-shadow(0 -2px 0 #1a120a)}
+/* image illustrée (buste, cadenas, roue…) posée seule, sans disque ni contour ajouté */
+.drop-menu .ic .pic{display:block;width:62px;height:62px;background:center/contain no-repeat}
+.drop-menu .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.drop-menu .tx .t{flex:none}
+.drop-menu .sub{font-size:22px;color:#9a927f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Nunito,system-ui;font-weight:800}
+.drop-menu .bd{flex:none;min-width:44px;height:44px;margin-right:18px;padding:0 10px;box-sizing:border-box;border-radius:22px;background:#e0303a;border:3px solid #fff;color:#fff;font-size:26px;display:grid;place-items:center}
+.drop-menu .r.warn{background:rgba(255,179,107,.12);color:#ffb36b} .drop-menu .r.warn .sub{color:#e9c9a4}
+.drop-menu .r.danger{color:#ff9a8f}
+.drop-menu .r.sep{margin-top:14px} .drop-menu .r.sep::before{content:'';position:absolute;left:10px;right:10px;top:-8px;height:3px;background:#5a4426}
+.drop-menu .hd{display:flex;align-items:center;gap:18px;margin:0 10px 10px;padding:6px 18px 18px;border-bottom:3px solid #5a4426}
+.drop-menu .hd .em{flex:none;width:92px;height:92px;background:center/contain no-repeat}
+.drop-menu .hd .tt{font-size:42px;color:#f0c24b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #000}
+.drop-menu .hd .sub{font-size:24px}
 </style>` +
+        (head
+            ? `<div class="hd">${head.img ? `<span class="em" style="background-image:url(${img(head.img)})"></span>` : ''}<div class="tx"><span class="tt">${esc(head.title)}</span>${head.sub ? `<span class="sub">${esc(head.sub)}</span>` : ''}</div></div>`
+            : '') +
         rows
-            .map(
-                (r, i) => `<div class="r${r.on ? ' on' : ''}${r.dim ? ' dim' : ''}" data-i="${i}">
-  <span class="ic${r.flag ? ' flag' : ''}" style="background-image:url(${r.flag ? img(flagKey(s, r.flag)) : img('bouton_rond')})">${r.flag ? '' : esc(r.icon ?? '')}</span>
-  <span class="t">${esc(r.label)}</span>${r.on ? '<span class="ck">✓</span>' : ''}</div>`,
-            )
+            .map((r, i) => {
+                const cls = ['r', r.on && 'on', r.dim && 'dim', r.warn && 'warn', r.danger && 'danger', r.sep && 'sep']
+                    .filter(Boolean)
+                    .join(' ');
+                const ic = r.img
+                    ? `<span class="ic"><span class="pic" style="background-image:url(${img(r.img)})"></span></span>`
+                    : `<span class="ic${r.flag ? ' flag' : ''}" style="background-image:url(${r.flag ? img(flagKey(s, r.flag)) : img('bouton_rond')})">${r.flag ? '' : `<span class="g">${esc(r.icon ?? '')}</span>`}</span>`;
+                const label = r.sub
+                    ? `<span class="tx"><span class="t">${esc(r.label)}</span><span class="sub">${esc(r.sub)}</span></span>`
+                    : `<span class="t">${esc(r.label)}</span>`;
+                return `<div class="${cls}" data-i="${i}">${ic}${label}${r.badge ? `<span class="bd">${r.badge}</span>` : ''}${r.on ? '<span class="ck">✓</span>' : ''}</div>`;
+            })
             .join('');
     menu.querySelectorAll<HTMLElement>('.r').forEach((el) =>
         el.addEventListener('click', () => {
@@ -825,10 +906,11 @@ export function langButton(s: Scene, x: number, y: number, sc = 1) {
 }
 
 /** Réglage du son : icône et libellé (menu téléphone). */
-const SOUND_ICON: Record<SoundMode, string> = { on: '♪', sfx: '♪', off: '✕' };
+const SOUND_ICON: Record<SoundMode, string> = { on: '♪', sfx: '♪', music: '♪', off: '✕' };
 const SOUND_LABEL: Record<SoundMode, string> = {
     on: L('Son : musique et bruitages', 'Sound: music and effects'),
     sfx: L('Son : bruitages seuls', 'Sound: effects only'),
+    music: L('Son : musique seule', 'Sound: music only'),
     off: L('Son : coupé', 'Sound: off'),
 };
 
@@ -1753,6 +1835,18 @@ export function header(s: Scene, opts: { title?: string; logo?: boolean; height?
         fit(t, pl.displayWidth * 0.72, pl.displayHeight * 0.5, LAND ? 40 : 48, 18);
     }
     return HB + bh * 0.5;
+}
+
+/** Clé de scène : bord droit occupé à gauche de l'en-tête (retour, logo, bourse), posée par optionsButtons. */
+export const HEAD_LEFT = 'enTeteGauche';
+
+/**
+ * Abscisse du centre d'un bouton de largeur `w` à ajouter à gauche de l'en-tête, après ce qui y est déjà
+ * (sinon `fallback`).
+ */
+export function headSlotX(s: Scene, w: number, fallback: number): number {
+    const right = s.data?.get(HEAD_LEFT) as number | undefined;
+    return right ? right + 24 + w / 2 : fallback;
 }
 
 /** Milieu vertical de l'en-tête standard (boutons ronds, gemmes…). */

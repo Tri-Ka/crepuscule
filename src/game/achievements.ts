@@ -11,7 +11,7 @@ import { rarityOf } from '../cards/rarity.ts';
 import { FACTION_IDS } from '../factions.ts';
 import { BOSS, BOSS2 } from '../heroes.ts';
 import { account, scheduleSync } from './account.ts';
-import { beatenAt, CAMPS } from './campaign.ts';
+import { allFoes, beatenAt } from './campaign.ts';
 import { isWon as challengeWon, myTitle } from './challenges.ts';
 import { CHALLENGES } from '../challenges.ts';
 import { collection, owned } from './collection.ts';
@@ -106,7 +106,7 @@ export function remoteSrc(d: {
         story: (id) => !!d.stories?.[id],
     };
 }
-const beatenIn = (d: Src) => [...CAMPS[1].foes, ...CAMPS[2].foes].filter((f) => d.beaten(f.hero)).length;
+const beatenIn = (d: Src) => allFoes().filter((f) => d.beaten(f.id)).length;
 
 export type Family = 'combat' | 'campagne' | 'defis' | 'armee' | 'collection' | 'fidelite';
 export const FAMILIES: { id: Family; name: string }[] = [

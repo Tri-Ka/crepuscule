@@ -13,14 +13,18 @@ import { loadLabels, loadOverrides } from './core/card-data.ts';
 import { esc, view } from './core/dom.ts';
 import { mountShell } from './core/layout.ts';
 import { balance } from './views/balance.ts';
+import { heroEditor, heroes } from './views/heroes.ts';
+import { factionEditor, factions } from './views/factions.ts';
 import { cardEditor } from './views/card-editor.ts';
 import { cards } from './views/cards.ts';
-import { campaign, challenges, stories } from './views/content.ts';
+import { campaign, stories } from './views/content.ts';
+import { challengeEditor, challenges } from './views/challenges.ts';
 import { dashboard } from './views/dashboard.ts';
 import { economy } from './views/economy.ts';
 import { journal } from './views/journal.ts';
 import { visuals } from './views/visuals.ts';
 import { texts } from './views/texts.ts';
+import { campaignEditor, campaignList } from './views/campaign-editor.ts';
 import { player } from './views/player.ts';
 import { players } from './views/players.ts';
 
@@ -31,11 +35,14 @@ const PAGES: Record<string, () => Promise<void>> = {
     economie: economy,
     joueurs: players,
     cartes: cards,
+    heros: heroes,
+    peuples: factions,
     campagne: campaign,
     histoires: stories,
     defis: challenges,
     visuels: visuals,
     textes: texts,
+    editeur: campaignList,
     journal,
 };
 
@@ -43,6 +50,10 @@ const PAGES: Record<string, () => Promise<void>> = {
 const DETAIL_PAGES: Record<string, (param: string) => Promise<void>> = {
     'joueur/': player,
     'carte/': cardEditor,
+    'heros/': heroEditor,
+    'peuple/': factionEditor,
+    'edition/': campaignEditor,
+    'defi/': challengeEditor,
 };
 
 /** Numéro de l'affichage en cours (un affichage plus ancien qui finit après ne remplace rien). */

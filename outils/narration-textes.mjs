@@ -18,9 +18,7 @@ const histoires = process.argv.slice(2);
 const ENTREE = `
 import { allStories } from '../../src/game/faction-stories.ts';
 import { narrationKey, sentences } from '../../src/game/narration-key.ts';
-import { CAMPS, CHAPTER, contextText, epilogueOf, freeOf, introOf, KINGDOM, NARRATOR, rankInKingdom, revealOf, STORY, wakeLines } from '../../src/game/campaign.ts';
-import { FACTION } from '../../src/factions.ts';
-import { L } from '../../src/i18n.ts';
+import { allBosses, allFoes, arrivalLines, CAMPS, epilogueOf, grandIds, introOf, NARRATOR, revealOf, tr } from '../../src/game/campaign.ts';
 
 const voulues = ${JSON.stringify(histoires)};
 const veut = (id) => !voulues.length || voulues.includes(id);
@@ -35,33 +33,24 @@ const histoires = allStories()
         ...s.epilogue.map((l) => l.text),
     ]);
 
-// campagnes principales (« campagne ») : seulement les textes fixes du chroniqueur ; ceux qui changent avec la
-// progression (éveil des héros, « pour la troisième fois »…) restent muets
+// grandes campagnes (« campagne ») : prologue, royaumes (arrivée, fin), étapes (récit, suite),
+// révélation, épilogue ; seuls les paragraphes du chroniqueur
+const etapes = [...allFoes(), ...allBosses()];
 const campagnes = veut('campagne')
     ? [
-          ...[1, 2].flatMap((c) => [
+          ...grandIds().flatMap((c) => [
               ...introOf(c).map((p) => p.text),
               ...duConteur(revealOf(c)),
               ...duConteur(epilogueOf(c)),
+              ...CAMPS[c].parts.flatMap((p) => [
+                  ...duConteur(arrivalLines(c, p.id)),
+                  ...(p.freed ?? []).filter((l) => l.who === NARRATOR).map((l) => tr(l.text)),
+              ]),
           ]),
-          ...Object.values(KINGDOM).flatMap(duConteur),
-          ...Object.values(STORY).flatMap((s) => [s.ctx, s.clue]),
-          // chapitres des héros libérés : [textes français, textes anglais], affichés via L()
-          ...Object.values(CHAPTER).flatMap(([fr, en]) => fr.map((t, i) => L(t, en[i]))),
-          // réveil d'un héros libéré : son texte dépend de son rang dans le royaume (fixe)
-          ...Object.keys(STORY).flatMap((h) =>
-              duConteur(wakeLines(h, rankInKingdom(h))),
-          ),
-          // présentation d'un héros : le contexte (déjà enregistré) + une phrase selon son rang dans le royaume
-          ...Object.keys(STORY).flatMap((h) => sentences(contextText(h, rankInKingdom(h) - 1).slice(STORY[h].ctx.length))),
-          // fin d'un royaume : le nombre de héros restants varie (0 à 15) ; enregistrée phrase par phrase
-          // (src/game/narration.ts les joue à la suite), soit une phrase par royaume et une par nombre
-          ...[1, 2].flatMap((c) =>
-              CAMPS[c].factions.flatMap((f) =>
-                  Array.from({ length: CAMPS[c].foes.length - 2 }, (_, left) =>
-                      sentences(freeOf(c)(FACTION[f].name, left)),
-                  ).flat(),
-              ),
+          ...etapes.flatMap((f) =>
+              [...f.chapter.before, ...f.chapter.after]
+                  .filter((l) => l.who === NARRATOR)
+                  .map((l) => tr(l.text)),
           ),
       ]
     : [];

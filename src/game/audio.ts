@@ -12,28 +12,33 @@ const VQ =
         ? `?v=${(window as unknown as { CREP_V: string }).CREP_V}`
         : '';
 const KEY = 'crepuscule.son';
-/** Son : 'on' (tout), 'sfx' (bruitages seuls, musique coupée), 'off' (rien). */
-export type SoundMode = 'on' | 'sfx' | 'off';
+/** Son : 'on' (tout), 'sfx' (bruitages seuls, musique coupée), 'music' (musique seule), 'off' (rien). */
+export type SoundMode = 'on' | 'sfx' | 'music' | 'off';
 const readMode = (): SoundMode => {
     try {
         const v = localStorage.getItem(KEY);
-        return v === 'off' || v === 'sfx' ? v : 'on';
+        return v === 'off' || v === 'sfx' || v === 'music' ? v : 'on';
     } catch {
         return 'on';
     }
 };
 let mode: SoundMode = readMode();
-let enabled = mode !== 'off',
-    musicEnabled = mode === 'on'; // bruitages / musique
+/** Bruitages permis par ce réglage. */
+const sfxOf = (m: SoundMode) => m === 'on' || m === 'sfx';
+/** Musique permise par ce réglage. */
+const musicOf = (m: SoundMode) => m === 'on' || m === 'music';
+let enabled = sfxOf(mode),
+    musicEnabled = musicOf(mode); // bruitages / musique
 export const soundOn = () => enabled;
+export const musicOn = () => musicEnabled;
 export const soundMode = () => mode;
 /** Le navigateur a déjà autorisé le son (geste fait, ou lecture automatique permise pour ce site). */
 export const audioReady = () => !!ctx && ctx.state === 'running';
 /** Relit la préférence (après chargement de la sauvegarde d'un compte). */
 export function reloadSoundPref() {
     mode = readMode();
-    enabled = mode !== 'off';
-    musicEnabled = mode === 'on';
+    enabled = sfxOf(mode);
+    musicEnabled = musicOf(mode);
 }
 
 // ---------- bruitages ----------
@@ -580,9 +585,19 @@ export function unlockAudio() {
 
 /** Bouton son : tout → musique coupée (bruitages gardés) → tout coupé → tout. Renvoie le nouveau réglage. */
 export function cycleSound(): SoundMode {
-    mode = mode === 'on' ? 'sfx' : mode === 'sfx' ? 'off' : 'on';
-    enabled = mode !== 'off';
-    musicEnabled = mode === 'on';
+    return setSoundMode(mode === 'on' ? 'sfx' : mode === 'sfx' || mode === 'music' ? 'off' : 'on');
+}
+
+/** Bruitages et musique réglés séparément (fenêtre Réglages). */
+export function setSound(sfxOn: boolean, musicOnToo: boolean): SoundMode {
+    return setSoundMode(sfxOn ? (musicOnToo ? 'on' : 'sfx') : musicOnToo ? 'music' : 'off');
+}
+
+/** Choisit le réglage du son, l'enregistre et l'applique tout de suite. Renvoie le réglage. */
+export function setSoundMode(m: SoundMode): SoundMode {
+    mode = m;
+    enabled = sfxOf(mode);
+    musicEnabled = musicOf(mode);
     try {
         localStorage.setItem(KEY, mode);
     } catch {

@@ -6,6 +6,7 @@ import { rarityOf } from '../../cards/rarity.ts';
 import { api, type Json } from '../core/api.ts';
 import type { Suggestion } from '../core/autocomplete.ts';
 import { artUrl } from '../core/card-data.ts';
+import { cardSuggestions } from '../core/suggestions.ts';
 import { barChart } from '../core/charts.ts';
 import {
     $,
@@ -63,7 +64,10 @@ export async function player(pseudo: string): Promise<void> {
             ${panel('Compte', accountDetails(user))}
         </div>
         <div class="onglets" id="onglets">${tabs(user, totals)
-            .map(([key, label]) => `<button data-t="${key}" class="${key === openTab ? 'actif' : ''}">${esc(label)}</button>`)
+            .map(
+                ([key, label]) =>
+                    `<button data-t="${key}" class="${key === openTab ? 'actif' : ''}">${esc(label)}</button>`,
+            )
             .join('')}</div>
         <section class="panneau" id="onglet"></section>`;
 
@@ -123,7 +127,9 @@ function drawActivity(events: Json[]): void {
         new Date(Date.now() - (ACTIVITY_DAYS - 1 - i) * DAY_MS).toISOString().slice(0, 10),
     );
     const count = (day: string, result: string) =>
-        events.filter((e) => e.at.slice(0, 10) === day && (result === 'victoire' ? e.result === result : e.result !== 'victoire')).length;
+        events.filter(
+            (e) => e.at.slice(0, 10) === day && (result === 'victoire' ? e.result === result : e.result !== 'victoire'),
+        ).length;
 
     barChart($('#j-activite'), {
         labels: days.map(shortDay),
@@ -190,7 +196,9 @@ function renderTab(tab: string, host: HTMLElement, user: Json, totals: Json): vo
 
     host.innerHTML = `${intro[tab] ? `<p class="resume">${intro[tab]}</p>` : ''}<div class="pg"></div>`;
     pager($('.pg', host), 15, async (offset) => {
-        const page = await api(`events?limit=15&offset=${offset}&type=${types.join(',')}&pseudo=${encodeURIComponent(user.pseudo)}`);
+        const page = await api(
+            `events?limit=15&offset=${offset}&type=${types.join(',')}&pseudo=${encodeURIComponent(user.pseudo)}`,
+        );
         return { html: eventTable(page.events, false), total: page.total };
     });
 }
@@ -215,7 +223,12 @@ function collectionTab(host: HTMLElement, user: Json, totals: Json): void {
         <p class="doux petit">Parties : avec la carte dans son deck (relevé depuis la mise en ligne de la nouvelle admin). Posée : créature placée sur le plateau ou sort lancé (relevé depuis cette mise à jour).</p>`;
 
     const table = dataTable($('#c-liste', host), {
-        rows: () => owned.filter(([id]) => !$<HTMLSelectElement>('#c-peuple').value || CARD_BY_ID[id].faction === $<HTMLSelectElement>('#c-peuple').value),
+        rows: () =>
+            owned.filter(
+                ([id]) =>
+                    !$<HTMLSelectElement>('#c-peuple').value ||
+                    CARD_BY_ID[id].faction === $<HTMLSelectElement>('#c-peuple').value,
+            ),
         perPage: 20,
         sort: { key: 'name', dir: 1 },
         onClick: ([id]) => {
@@ -223,12 +236,34 @@ function collectionTab(host: HTMLElement, user: Json, totals: Json): void {
         },
         columns: [
             { key: 'img', label: '', cell: ([id]) => cardThumb(id), width: '44px' },
-            { key: 'name', label: 'Carte', cell: ([id]) => `<b>${esc(CARD_BY_ID[id].name)}</b>`, sort: ([id]) => CARD_BY_ID[id].name },
-            { key: 'faction', label: 'Peuple', cell: ([id]) => factionTag(CARD_BY_ID[id].faction), sort: ([id]) => CARD_BY_ID[id].faction },
+            {
+                key: 'name',
+                label: 'Carte',
+                cell: ([id]) => `<b>${esc(CARD_BY_ID[id].name)}</b>`,
+                sort: ([id]) => CARD_BY_ID[id].name,
+            },
+            {
+                key: 'faction',
+                label: 'Peuple',
+                cell: ([id]) => factionTag(CARD_BY_ID[id].faction),
+                sort: ([id]) => CARD_BY_ID[id].faction,
+            },
             { key: 'rarity', label: 'Rareté', cell: ([id]) => rarityTag(rarityOf(id)), sort: ([id]) => rarityOf(id) },
             { key: 'n', label: 'Exemplaires', cell: ([, n]) => num(n), sort: ([, n]) => n, align: 'droite' },
-            { key: 'games', label: 'Parties', cell: ([id]) => num(usage(id).games), sort: ([id]) => usage(id).games, align: 'droite' },
-            { key: 'played', label: 'Posée', cell: ([id]) => num(usage(id).played), sort: ([id]) => usage(id).played, align: 'droite' },
+            {
+                key: 'games',
+                label: 'Parties',
+                cell: ([id]) => num(usage(id).games),
+                sort: ([id]) => usage(id).games,
+                align: 'droite',
+            },
+            {
+                key: 'played',
+                label: 'Posée',
+                cell: ([id]) => num(usage(id).played),
+                sort: ([id]) => usage(id).played,
+                align: 'droite',
+            },
             {
                 key: 'retirer',
                 label: '',
@@ -260,7 +295,10 @@ function decksTab(host: HTMLElement, user: Json): void {
     host.innerHTML = decks.length
         ? decks
               .map(
-                  ([faction, cards]) => `<div class="deck"><h3>${factionTag(faction)} <small>${cards.length} cartes</small></h3>
+                  ([
+                      faction,
+                      cards,
+                  ]) => `<div class="deck"><h3>${factionTag(faction)} <small>${cards.length} cartes</small></h3>
                     <p>${cards.map(cardLink).join(', ')}</p></div>`,
               )
               .join('')
@@ -299,7 +337,8 @@ function openAction(action: string, user: Json): void {
                 title: user.role === 'admin' ? 'Retirer le rôle admin' : 'Nommer admin',
                 intro: `${esc(pseudo)} ${user.role === 'admin' ? 'redeviendra un joueur' : 'aura accès à cet espace'}.`,
                 confirm: 'Confirmer',
-                onSubmit: () => run('role', { pseudo, role: user.role === 'admin' ? 'joueur' : 'admin' }, 'Rôle changé.'),
+                onSubmit: () =>
+                    run('role', { pseudo, role: user.role === 'admin' ? 'joueur' : 'admin' }, 'Rôle changé.'),
             }),
         ban: () => (user.banned ? reactivate(pseudo) : suspend(pseudo)),
         kick: () =>
@@ -312,7 +351,14 @@ function openAction(action: string, user: Json): void {
         password: () =>
             modal({
                 title: 'Nouveau mot de passe',
-                fields: [{ name: 'mdp', label: 'Mot de passe', type: 'text', help: '6 caractères au moins. Ses sessions seront fermées.' }],
+                fields: [
+                    {
+                        name: 'mdp',
+                        label: 'Mot de passe',
+                        type: 'text',
+                        help: '6 caractères au moins. Ses sessions seront fermées.',
+                    },
+                ],
                 confirm: 'Changer',
                 onSubmit: (v) => run('password', { pseudo, mdp: v.mdp }, 'Mot de passe changé.'),
             }),
@@ -376,7 +422,9 @@ export function giveCards(pseudo: string, card = ''): void {
         title: 'Donner des cartes',
         intro: 'Ses sessions seront fermées pour qu’il recharge sa sauvegarde.',
         fields: [
-            ...(pseudo ? [] : [{ name: 'pseudo', label: 'Joueur', placeholder: 'Pseudo…', suggest: playerSuggestions }]),
+            ...(pseudo
+                ? []
+                : [{ name: 'pseudo', label: 'Joueur', placeholder: 'Pseudo…', suggest: playerSuggestions }]),
             { name: 'card', label: 'Carte', value: card, placeholder: 'Nom ou identifiant…', suggest: cardSuggestions },
             { name: 'count', label: 'Exemplaires', type: 'number', value: '1' },
         ],
@@ -395,7 +443,9 @@ export function giveCards(pseudo: string, card = ''): void {
 export function takeCards(pseudo: string, owned: Record<string, number> = {}, card = ''): void {
     const has = (id: string) => Number(owned[id]) || 0;
     const mine = async (): Promise<Suggestion[]> =>
-        (await cardSuggestions()).filter((s) => has(s.value) > 0).map((s) => ({ ...s, hint: `${has(s.value)} ex. · ${s.hint}` }));
+        (await cardSuggestions())
+            .filter((s) => has(s.value) > 0)
+            .map((s) => ({ ...s, hint: `${has(s.value)} ex. · ${s.hint}` }));
 
     modal({
         title: 'Retirer des cartes',
@@ -441,11 +491,3 @@ async function playerSuggestions(): Promise<Suggestion[]> {
 }
 
 /** Cartes jouables, proposées dans le champ « Carte » (nom, identifiant, peuple, illustration). */
-function cardSuggestions(): Suggestion[] {
-    return ALL_CARDS.filter((c) => c.collectible).map((c) => ({
-        value: c.id,
-        label: c.name,
-        hint: `${c.id} · ${factionName(c.faction)} · coût ${c.cost}`,
-        image: artUrl(c.id),
-    }));
-}

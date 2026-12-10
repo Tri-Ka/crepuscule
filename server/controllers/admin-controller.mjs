@@ -17,8 +17,17 @@ const MESSAGES = {
     no_save: { status: 409, fr: 'Ce compte n’a pas encore de sauvegarde.' },
     card_missing: { status: 404, fr: 'Carte inconnue.' },
     card_invalid: { status: 400, fr: ({ reason }) => reason },
+    hero_missing: { status: 404, fr: 'Héros inconnu.' },
+    hero_invalid: { status: 400, fr: ({ reason }) => reason },
+    faction_invalid: { status: 400, fr: ({ reason }) => reason },
+    card_refused: { status: 400, fr: ({ reason }) => reason },
     count_invalid: { status: 400, fr: 'Nombre d’exemplaires invalide (de −99 à 99, sans zéro).' },
     art_invalid: { status: 400, fr: 'Image invalide : WebP de 3 Mo au plus attendu.' },
+    visual_missing: { status: 404, fr: 'Visuel inconnu.' },
+    text_missing: { status: 404, fr: 'Texte inconnu (le code a peut-être changé : recharge la page).' },
+    campaign_missing: { status: 404, fr: 'Campagne inconnue.' },
+    campaign_invalid: { status: 400, fr: ({ reason }) => reason },
+    text_invalid: { status: 400, fr: 'Texte invalide : français et anglais obligatoires, 4000 caractères au plus.' },
     unknown: { status: 404, fr: 'Inconnu.' },
 };
 
@@ -31,9 +40,11 @@ export class AdminController {
     /**
      * @param {import('../services/index.mjs').Services} services
      */
-    constructor({ admin, cards }) {
+    constructor({ admin, cards, texts, campaigns }) {
         this.admin = admin;
         this.cards = cards;
+        this.textService = texts;
+        this.campaignService = campaigns;
     }
 
     // ---------- consultation ----------
@@ -93,12 +104,90 @@ export class AdminController {
         sendResult(req, res, await this.cards.update(session, await readBody(req)), MESSAGES);
     };
 
+    updateHero = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.updateHero(session, await readBody(req)), MESSAGES);
+    };
+
+    updateChallenge = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.updateChallenge(session, await readBody(req)), MESSAGES);
+    };
+
+    updateFrame = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.updateFrame(session, await readBody(req)), MESSAGES);
+    };
+
+    createCard = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.createCard(session, await readBody(req)), MESSAGES);
+    };
+
+    deleteCard = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.deleteCard(session, await readBody(req)), MESSAGES);
+    };
+
+    updateFaction = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.updateFaction(session, await readBody(req)), MESSAGES);
+    };
+
+    uploadFont = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.uploadFont(session, await readBody(req, ART_BODY_BYTES)), MESSAGES);
+    };
+
     uploadCardArt = async (req, res, { session }) => {
         sendResult(req, res, await this.cards.uploadArt(session, await readBody(req, ART_BODY_BYTES)), MESSAGES);
     };
 
     resetCardArt = async (req, res, { session }) => {
         sendResult(req, res, await this.cards.resetArt(session, await readBody(req)), MESSAGES);
+    };
+
+    uploadVisual = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.uploadVisual(session, await readBody(req, ART_BODY_BYTES)), MESSAGES);
+    };
+
+    resetVisual = async (req, res, { session }) => {
+        sendResult(req, res, await this.cards.resetVisual(session, await readBody(req)), MESSAGES);
+    };
+
+    listCampaigns = async (req, res) => {
+        sendResult(req, res, this.campaignService.adminList(), MESSAGES);
+    };
+
+    saveCampaign = async (req, res, { session }) => {
+        sendResult(req, res, await this.campaignService.save(session, await readBody(req, ART_BODY_BYTES)), MESSAGES);
+    };
+
+    removeCampaign = async (req, res, { session }) => {
+        sendResult(req, res, await this.campaignService.remove(session, await readBody(req)), MESSAGES);
+    };
+
+    uploadCampaignArt = async (req, res, { session }) => {
+        sendResult(
+            req,
+            res,
+            await this.campaignService.uploadArt(session, await readBody(req, ART_BODY_BYTES)),
+            MESSAGES,
+        );
+    };
+
+    uploadCampaignSound = async (req, res, { session }) => {
+        sendResult(
+            req,
+            res,
+            await this.campaignService.uploadSound(session, await readBody(req, ART_BODY_BYTES)),
+            MESSAGES,
+        );
+    };
+
+    listTexts = async (req, res) => {
+        sendResult(req, res, this.textService.adminList(), MESSAGES);
+    };
+
+    saveText = async (req, res, { session }) => {
+        sendResult(req, res, await this.textService.save(session, await readBody(req)), MESSAGES);
+    };
+
+    resetText = async (req, res, { session }) => {
+        sendResult(req, res, await this.textService.reset(session, await readBody(req)), MESSAGES);
     };
 
     cardLabels = async (req, res) => {

@@ -3,6 +3,7 @@
 
 import { textLines } from '../../cards/helpers.ts';
 import { FULL_ART } from '../../cards/legendes.ts';
+import { editionOf, type Edition } from '../../cards/rarity.ts';
 import { cropRect, type ArtCrop } from '../../cards/overrides.ts';
 import { FACTION } from '../../factions.ts';
 import { FRAMES } from '../../web/frames.ts';
@@ -29,9 +30,16 @@ const CARD_RATIO = 4 / 3;
  *
  * @param card
  * @param rarity
+ * @param edition  édition d'une légendaire (pleine illustration, or, prisme : l'image occupe toute la carte)
  */
-export function artWindow(card: Card, rarity: Rarity): { ratio: number; crop: ArtCrop } {
-    if (FULL_ART.has(card.id)) {
+export function artWindow(
+    card: Card,
+    rarity: Rarity,
+    edition: Edition = editionOf(card.id),
+): { ratio: number; crop: ArtCrop } {
+    // légendaire pleine illustration, d'or ou prismatique (ou exclusive du code en pleine image) : toute la carte
+    const full = rarity === 'legendaire' ? edition !== 'standard' : FULL_ART.has(card.id);
+    if (full) {
         return { ratio: 1 / CARD_RATIO, crop: { x: 0.5, y: 0, zoom: 1 } };
     }
 

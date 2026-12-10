@@ -9,11 +9,12 @@
 // toujours de l'origine, et retirer une modification rend la carte telle qu'elle était dans le code.
 
 import type { Card, Effect, Faction, Figure, Grow, Keyword, Rarity, Scaling, SpellTarget, Weapon } from '../types.ts';
-import { FACTION_IDS } from '../factions.ts';
+import { ALL_FACTION_IDS, FACTION } from '../factions.ts';
 import { EN } from '../i18n.ts';
+import { CONFIG } from '../config.ts';
 import { buildText, effectText } from './helpers.ts';
 import { ALL_CARDS, CARD_BY_ID, CARDS_OF } from './index.ts';
-import { rarityOf, setRarity } from './rarity.ts';
+import { EDITIONS, editionOf, rarityOf, setEdition, setRarity, type Edition } from './rarity.ts';
 
 /**
  * Ce que l'admin peut changer sur une carte. Un champ absent garde la valeur du code.
@@ -25,6 +26,8 @@ export interface CardOverride {
     faction?: Faction;
     kind?: 'creature' | 'spell';
     rarity?: Rarity;
+    /** Édition d'une légendaire : standard, pleine illustration, d'or ou prismatique. */
+    edition?: Edition;
     collectible?: boolean;
     cost?: number;
     atk?: number;
@@ -45,6 +48,12 @@ export interface CardOverride {
     art?: string;
     /** Cadrage de l'illustration dans la fenêtre de la carte (sans lui, le cadrage habituel du jeu). */
     crop?: ArtCrop;
+    /** Carte créée dans l'espace admin (sinon : carte du code). */
+    created?: boolean;
+    /** Carte de base : offerte en 2 exemplaires à chaque joueur. */
+    basic?: boolean;
+    /** Carte désactivée : absente du jeu pour les joueurs (rien n'est effacé, elle revient si on la réactive). */
+    disabled?: boolean;
     /** Dernière modification : date ISO et pseudo de l'admin. */
     updatedAt?: string;
     by?: string;
@@ -75,8 +84,8 @@ export const RARITIES: readonly Rarity[] = ['commune', 'rare', 'legendaire'];
 export const WEAPONS: readonly Weapon[] = ['lame', 'hache', 'lance', 'contondant', 'mains', 'crocs', 'griffes'];
 export const TARGETS: readonly SpellTarget[] = ['none', 'enemy', 'ally', 'enemySlot', 'allySlot'];
 
-/** Bornes des valeurs chiffrées. */
-export const LIMITS = { cost: [0, 10], atk: [0, 99], hp: [0, 99] } as const;
+/** Bornes des valeurs chiffrées. Coût : jamais plus que la Lueur maximum (sinon la carte ne se joue jamais). */
+export const LIMITS = { cost: [0, CONFIG.MAX_MANA], atk: [0, 99], hp: [0, 99] } as const;
 
 const NAME_MAX = 60;
 const TEXT_MAX = 400;
@@ -98,6 +107,7 @@ const PLAIN_FIELDS = [
     'grow',
     'figures',
     'target',
+    'basic',
 ] as const;
 
 // ---------- état ----------
@@ -105,6 +115,7 @@ const PLAIN_FIELDS = [
 interface Original {
     card: Card;
     rarity: Rarity;
+    edition: Edition;
     /** La carte figurait-elle dans la liste jouable de son peuple (CARDS_OF) ? */
     listed: boolean;
 }
@@ -130,8 +141,16 @@ export function applyCardOverrides(overrides: CardOverrides): void {
     for (const id of originals.keys()) {
         restore(id);
     }
+    // cartes créées dans l'admin qui n'ont plus de fiche (ou plus de peuple) : retirées du jeu
+    for (const id of [...CREATED]) {
+        const o = overrides?.[id];
+        if (!o?.created || !FACTION[o.faction as Faction]) forget(id);
+    }
 
     for (const [id, override] of Object.entries(overrides ?? {})) {
+        if (!CARD_BY_ID[id] && override.created && FACTION[override.faction as Faction]) {
+            createBlank(id, override.faction as Faction);
+        }
         if (CARD_BY_ID[id]) {
             applyOne(CARD_BY_ID[id], override);
         }
@@ -146,15 +165,15 @@ export function applyCardOverrides(overrides: CardOverrides): void {
  *
  * @param id
  */
-export function originalCard(id: string): { card: Card; rarity: Rarity } | null {
+export function originalCard(id: string): { card: Card; rarity: Rarity; edition: Edition } | null {
     const saved = originals.get(id);
     if (saved) {
-        return { card: saved.card, rarity: saved.rarity };
+        return { card: saved.card, rarity: saved.rarity, edition: saved.edition };
     }
 
     const card = CARD_BY_ID[id];
 
-    return card ? { card, rarity: rarityOf(id) } : null;
+    return card ? { card, rarity: rarityOf(id), edition: editionOf(id) } : null;
 }
 
 /**
@@ -220,7 +239,8 @@ function applyOne(card: Card, override: CardOverride): void {
     setOptional(card, 'sleeps', override.sleeps);
     setOptional(card, 'weapon', override.weapon);
 
-    const name = EN ? override.nameEn : override.name;
+    // carte créée dans l'admin sans nom anglais : le nom français
+    const name = EN ? (override.nameEn ?? (override.created ? override.name : undefined)) : override.name;
     if (name) {
         card.name = name;
     }
@@ -229,12 +249,63 @@ function applyOne(card: Card, override: CardOverride): void {
         setRarity(card.id, override.rarity);
         card.rarity = override.rarity;
     }
+    if (override.edition) {
+        setEdition(card.id, override.edition);
+    }
 
     const custom = EN ? (override.textEn ?? override.text) : override.text;
     card.customText = custom || undefined;
     card.text = custom || buildText(card);
 
+    // désactivée : plus jouable en deck, donc hors de la collection, des packs et des decks
+    if (override.disabled) {
+        card.disabled = true;
+        card.collectible = false;
+    }
+
     list(card);
+}
+
+/** Cartes créées dans l'admin, présentes dans le jeu. */
+const CREATED = new Set<string>();
+
+/** La carte a-t-elle été créée dans l'admin ? */
+export const isCreatedCard = (id: string): boolean => CREATED.has(id);
+
+/** Carte vierge d'un peuple (la fiche de l'admin la remplit ensuite). */
+function createBlank(id: string, faction: Faction): void {
+    const card: Card = {
+        id,
+        name: id,
+        faction,
+        kind: 'creature',
+        collectible: true,
+        cost: 1,
+        atk: 1,
+        hp: 1,
+        tags: [],
+        keywords: [],
+        scaling: [],
+        onPlay: [],
+        onDeath: [],
+        grow: [],
+        target: 'none',
+        text: '',
+    };
+    ALL_CARDS.push(card);
+    CARD_BY_ID[id] = card;
+    CREATED.add(id);
+}
+
+/** Retire du jeu une carte créée dans l'admin. */
+function forget(id: string): void {
+    const card = CARD_BY_ID[id];
+    CREATED.delete(id);
+    originals.delete(id);
+    if (!card) return;
+    unlist(card);
+    ALL_CARDS.splice(ALL_CARDS.indexOf(card), 1);
+    delete CARD_BY_ID[id];
 }
 
 /**
@@ -256,9 +327,10 @@ function restore(id: string): void {
     }
     Object.assign(card, structuredClone(saved.card));
     setRarity(id, saved.rarity);
+    setEdition(id, saved.edition);
 
     if (saved.listed) {
-        CARDS_OF[card.faction].push(card);
+        CARDS_OF[card.faction]?.push(card);
     }
 }
 
@@ -271,14 +343,15 @@ function remember(card: Card): void {
     originals.set(card.id, {
         card: structuredClone(card),
         rarity: rarityOf(card.id),
+        edition: editionOf(card.id),
         listed: CARDS_OF[card.faction]?.includes(card) ?? false,
     });
 }
 
 /** Retire la carte de toutes les listes jouables des peuples. */
 function unlist(card: Card): void {
-    for (const faction of FACTION_IDS) {
-        const cards = CARDS_OF[faction];
+    for (const faction of ALL_FACTION_IDS) {
+        const cards = CARDS_OF[faction] ?? [];
         const index = cards.indexOf(card);
 
         if (index >= 0) {
@@ -408,19 +481,27 @@ function readChoices(raw: Record<string, unknown>, out: CardOverride): void {
         return raw[key] as T;
     };
 
-    out.faction = pick('faction', FACTION_IDS, 'Peuple');
+    out.faction = pick('faction', ALL_FACTION_IDS, 'Peuple');
     out.kind = pick('kind', ['creature', 'spell'] as const, 'Type');
     out.rarity = pick('rarity', RARITIES, 'Rareté');
+    out.edition = pick('edition', EDITIONS, 'Édition');
     out.target = pick('target', TARGETS, 'Cible');
 
     if (raw.weapon !== undefined) {
         out.weapon = raw.weapon === null || raw.weapon === '' ? null : pick('weapon', WEAPONS, 'Arme');
     }
     if (raw.sleeps !== undefined) {
-        out.sleeps = raw.sleeps === null || raw.sleeps === '' ? null : pick('sleeps', ['day', 'night'] as const, 'Sommeil');
+        out.sleeps =
+            raw.sleeps === null || raw.sleeps === '' ? null : pick('sleeps', ['day', 'night'] as const, 'Sommeil');
     }
     if (typeof raw.collectible === 'boolean') {
         out.collectible = raw.collectible;
+    }
+    if (typeof raw.basic === 'boolean') {
+        out.basic = raw.basic;
+    }
+    if (raw.disabled === true) {
+        out.disabled = true;
     }
 
     dropUndefined(out);

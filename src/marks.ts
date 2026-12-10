@@ -8,8 +8,7 @@ import { EN } from './i18n.ts';
  * Marque nuisible (piège) : dégâts, poison, sommeil ou malus de stats.
  * @param m marque à examiner
  */
-export const isTrap = (m: SlotMark): boolean =>
-    !!(m.dmg || m.poison || m.sleep || (m.atk ?? 0) < 0 || (m.hp ?? 0) < 0);
+export const isTrap = (m: SlotMark): boolean => !!(m.dmg || m.poison || m.sleep || (m.atk ?? 0) < 0 || (m.hp ?? 0) < 0);
 
 /** Écrit un nombre signé : +1, −2. */
 const sign = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`);

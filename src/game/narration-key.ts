@@ -30,3 +30,28 @@ export function sentences(text: string): string[] {
         .map((t) => t.trim())
         .filter(Boolean);
 }
+
+/**
+ * Enregistrements d'un passage : le passage entier s'il existe ; sinon un découpage en morceaux de phrases
+ * consécutives qui ont chacun le leur ; sinon rien (texte modifié depuis la génération : le passage reste muet,
+ * jamais lu à moitié).
+ * @param text Le passage affiché.
+ * @param keys Les clés enregistrées dans la langue affichée.
+ */
+export function recordingsOf(text: string, keys: Set<string>): string[] {
+    const whole = narrationKey(text);
+    if (keys.has(whole)) return [whole];
+
+    // best[i] : découpage des i premières phrases en morceaux enregistrés (le moins de morceaux possible)
+    const parts = sentences(text),
+        best: (string[] | null)[] = [[], ...parts.map(() => null)];
+    for (let end = 1; end <= parts.length; end++)
+        for (let start = 0; start < end; start++) {
+            const key = narrationKey(parts.slice(start, end).join(' ')),
+                before = best[start];
+            if (before && keys.has(key) && (!best[end] || before.length + 1 < best[end]!.length))
+                best[end] = [...before, key];
+        }
+
+    return best[parts.length] ?? [];
+}

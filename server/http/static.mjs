@@ -9,6 +9,9 @@ import { DATA, DIST } from '../config.mjs';
 /** Illustrations de cartes envoyées depuis l'espace admin (adresse art/custom/…), rangées avec les données. */
 const CUSTOM_ART = path.join(DATA, 'cards', 'art');
 const CUSTOM_ART_URL = '/art/custom/';
+/** Icônes du site envoyées depuis l'admin : elles remplacent art/favicon-*.png et art/icon-*.png du jeu. */
+const SITE_ICONS_DIR = path.join(CUSTOM_ART, 'site');
+const SITE_ICON_URL = /^\/art\/((?:favicon|icon)-[a-z0-9-]+)\.png$/;
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -25,6 +28,8 @@ const MIME_TYPES = {
     '.mp3': 'audio/mpeg',
     '.ogg': 'audio/ogg',
     '.woff2': 'font/woff2',
+    '.ttf': 'font/ttf',
+    '.otf': 'font/otf',
 };
 
 const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt', '.webmanifest']);
@@ -52,7 +57,7 @@ export function serveStatic(req, res, urlPath) {
     const extension = path.extname(file).toLowerCase();
     const size = statSync(file).size;
     const etag = etagOf(file);
-    const headers = headersFor(extension, etag);
+    const headers = headersFor(extension, etag, file);
 
     if (req.headers['if-none-match'] === etag) {
         res.writeHead(304, headers);
@@ -83,6 +88,12 @@ function resolveFile(urlPath) {
 
     if (relative.startsWith(CUSTOM_ART_URL)) {
         return fileInside(CUSTOM_ART, relative.slice(CUSTOM_ART_URL.length));
+    }
+
+    const siteIcon = SITE_ICON_URL.exec(relative);
+    if (siteIcon) {
+        const custom = fileInside(SITE_ICONS_DIR, `${siteIcon[1]}.png`);
+        if (custom) return custom;
     }
 
     if (relative === '/' || relative === '') {
@@ -117,10 +128,14 @@ function etagOf(file) {
 }
 
 /** En-têtes communs : les pages sont revalidées à chaque fois, le reste est gardé une semaine. */
-function headersFor(extension, etag) {
+function headersFor(extension, etag, file) {
     return {
         'Content-Type': MIME_TYPES[extension] ?? 'application/octet-stream',
-        'Cache-Control': extension === '.html' ? 'no-cache' : 'public, max-age=604800',
+        // pages, et icônes du site (remplaçables depuis l'admin, sous la même adresse) : revalidées à chaque fois
+        'Cache-Control':
+            extension === '.html' || /[/\\](favicon|icon)-[^/\\]+\.png$/.test(file)
+                ? 'no-cache'
+                : 'public, max-age=604800',
         ETag: etag,
         Vary: 'Accept-Encoding',
     };

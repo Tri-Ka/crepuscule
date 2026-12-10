@@ -4,7 +4,6 @@
 
 import { isPackKind, PACK_PRICE, rollPack, sellableCount, sellPrice } from '../../src/economy.ts';
 import { CARD_BY_ID } from '../../src/cards/index.ts';
-import { BOSS_CARD } from '../../src/game/campaign.ts';
 import { fail, ok } from '../domain/result.mjs';
 import { botWinClaim } from '../domain/bot-game.mjs';
 import { claimsFromSave, isPlausiblePeriod, rewardFor } from '../domain/rewards.mjs';
@@ -30,6 +29,9 @@ const CLAIMS_MIGRATION_FLAG = '.migration-recompenses-v1';
 
 /** Marqueur de la remise unique des légendaires de boss aux joueurs qui avaient déjà battu un boss final. */
 const BOSS_CARDS_MIGRATION_FLAG = '.migration-cartes-boss-v1';
+
+/** Légendaires des deux boss finals quand la migration a été écrite (figées : la migration ne joue qu'une fois). */
+const BOSS_CARD = { x_eclipse: 'de_fil_eclipse', x_reflet: 'fe_eclat_reflet' };
 
 const DAY_MS = 86_400_000;
 

@@ -24,7 +24,7 @@ import { CardView } from '../../card.ts';
 import { sfx } from '../../audio.ts';
 import { elemOf, fistFx, isBlunt, meleeFx, type Elem } from '../../elements.ts';
 import { impact, shoot, type Victim, fist } from '../../projectiles.ts';
-import { foeOf, isBossId } from '../../campaign.ts';
+import { foeOf, isFinale } from '../../campaign.ts';
 import { afterMove, beforeMove, countsForHardQuests } from '../../game-tally.ts';
 import { bumpMove, setHardOk } from '../../quests.ts';
 import { jitter, state } from '../../state.ts';
@@ -76,7 +76,7 @@ export const actionsMethods = {
     /** Combat de boss (musique à part) : boss de campagne, boss final d'une histoire de faction, ou défi. */
     bossFight(this: PlayScene) {
         const c = this.start.campaign;
-        return !!this.start.challenge || (!!c && (isBossId(c) || storyChapter(c)?.heart !== undefined));
+        return !!this.start.challenge || (!!c && (isFinale(c) || storyChapter(c)?.heart !== undefined));
     },
 
     hardFoe(this: PlayScene) {

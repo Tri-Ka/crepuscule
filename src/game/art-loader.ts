@@ -2,7 +2,7 @@
 // Une scène invisible et permanente (« artloader ») télécharge d'abord les images demandées par l'écran (cartes
 // affichées), puis, en tâche de fond, toutes les autres (la faction du joueur d'abord).
 // Version artifact (CREP_BUNDLE) : les images arrivent groupées par faction dans le préchargement, rien à faire ici.
-import { customArtPath } from '../cards/overrides.ts';
+import { customArtPath, isCreatedCard } from '../cards/overrides.ts';
 import { hasArt } from './art-missing.ts';
 import * as Phaser from 'phaser';
 import { LIGHT } from './ui.ts';
@@ -64,7 +64,8 @@ function pump() {
         // illustration remplacée dans l'espace admin : servie depuis art/custom/ (src/cards/overrides.ts)
         const custom = customArtPath(id, LIGHT);
         if (custom) s.load.image(id, custom);
-        else if (hasArt(id)) s.load.image(id, `${LIGHT ? 'm/' : ''}${id}.webp${v ? `?v=${v}` : ''}`);
+        // carte créée dans l'admin sans illustration envoyée : rien à charger (le jeu montre son repli)
+        else if (hasArt(id) && !isCreatedCard(id)) s.load.image(id, `${LIGHT ? 'm/' : ''}${id}.webp${v ? `?v=${v}` : ''}`);
     }
     s.load.start();
 }

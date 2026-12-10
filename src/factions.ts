@@ -1,5 +1,7 @@
 // Factions : tout ce qui leur est propre (nom, préfixe des identifiants, couleurs, description) au même endroit.
-// Ajouter une faction : une entrée ici, son fichier de cartes (src/cards/), ses héros (src/heroes.ts), ses images.
+// Ajouter une faction dans le code : une entrée ici, son fichier de cartes (src/cards/), ses héros (src/heroes.ts), ses
+// images. Les peuples créés dans l'espace admin s'ajoutent à la fin (registerFaction), avant que le jeu ne démarre :
+// le serveur les pose dans globalThis.CREP_FACTIONS (script api/factions) et les enregistre lui-même au démarrage.
 
 import type { Faction } from './types.ts';
 import { L } from './i18n.ts';
@@ -17,6 +19,24 @@ export interface FactionInfo {
     font: string;
     /** Accroche courte (choix de faction). */
     tagline: string;
+    /** Créé dans l'espace admin (sinon : peuple du code). */
+    created?: boolean;
+    /** Pas proposé aux joueurs : brouillon pas encore publié, ou peuple retiré du jeu. */
+    hidden?: boolean;
+}
+
+/** Fiche d'un peuple venue du serveur (forme réduite de FactionData, src/faction-data.ts). */
+export interface ServerFaction {
+    id: string;
+    prefix?: string;
+    created?: boolean;
+    hidden?: boolean;
+    name: { fr: string; en: string };
+    desc: { fr: string; en: string };
+    tagline: { fr: string; en: string };
+    color: string;
+    glow: string;
+    font: string;
 }
 
 export const FACTIONS: FactionInfo[] = [
@@ -156,4 +176,65 @@ export const FACTION: Record<Faction, FactionInfo> = Object.fromEntries(FACTIONS
     Faction,
     FactionInfo
 >;
-export const FACTION_IDS = FACTIONS.map((f) => f.id);
+
+/** Peuples du code (jamais supprimés : ils peuvent seulement être retirés du jeu). */
+export const CODE_FACTION_IDS: readonly Faction[] = FACTIONS.map((f) => f.id);
+
+/** Tous les peuples connus, brouillons et peuples retirés compris (admin, serveur, cartes). */
+export const ALL_FACTION_IDS: Faction[] = FACTIONS.map((f) => f.id);
+
+/**
+ * Peuples proposés aux joueurs : sans les brouillons ni les peuples retirés du jeu (leurs cartes et les collections des
+ * joueurs restent, ALL_FACTION_IDS les garde).
+ */
+export const FACTION_IDS: Faction[] = FACTIONS.map((f) => f.id);
+
+/** Remet la liste des peuples proposés à jour (après un ajout, une suppression ou un retrait). */
+export function refreshOffered(): void {
+    FACTION_IDS.splice(0, FACTION_IDS.length, ...ALL_FACTION_IDS.filter((id) => !FACTION[id].hidden));
+}
+
+/** Texte bilingue d'une fiche du serveur, dans la langue du joueur. */
+const tr = (t: { fr: string; en: string }): string => L(t.fr, t.en || t.fr);
+
+/**
+ * Ajoute (ou met à jour) un peuple créé dans l'admin, ou retire/rend un peuple du code. Les objets gardent leur
+ * identité : le jeu les lit partout.
+ */
+export function registerFaction(data: ServerFaction): void {
+    const id = data.id as Faction;
+    const known = FACTION[id];
+    if (!known && !(data.created && data.prefix)) return;
+    if (!known) {
+        const info: FactionInfo = {
+            id,
+            prefix: data.prefix!,
+            name: tr(data.name),
+            desc: tr(data.desc),
+            tagline: tr(data.tagline),
+            color: data.color,
+            glow: parseInt(data.glow.slice(1), 16),
+            font: data.font,
+            created: true,
+        };
+        FACTIONS.push(info);
+        FACTION[id] = info;
+        ALL_FACTION_IDS.push(id);
+    }
+    FACTION[id].hidden = !!data.hidden;
+    refreshOffered();
+}
+
+/** Retire un peuple créé dans l'admin (ceux du code restent). */
+export function unregisterFaction(id: string): void {
+    const info = FACTION[id as Faction];
+    if (!info?.created) return;
+    FACTIONS.splice(FACTIONS.indexOf(info), 1);
+    ALL_FACTION_IDS.splice(ALL_FACTION_IDS.indexOf(id as Faction), 1);
+    delete FACTION[id as Faction];
+    refreshOffered();
+}
+
+// peuples créés ou retirés dans l'admin, posés par le serveur avant le code du jeu
+for (const data of Object.values((globalThis as { CREP_FACTIONS?: Record<string, ServerFaction> }).CREP_FACTIONS ?? {}))
+    registerFaction(data);

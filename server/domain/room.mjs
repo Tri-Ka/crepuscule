@@ -72,14 +72,14 @@ export function deckProblem(deck, hero) {
  * @param {string[]} deck
  * @param {string} hero
  * @param {Record<string, number>} owned   Cartes possédées (porte-monnaie du compte).
- * @param {Record<string, string>} claims  Récompenses notées par le serveur (chapitres d'histoire gagnés).
+ * @param {Record<string, string>} claims  Récompenses notées par le serveur (étapes de campagne gagnées).
  * @returns {'hero_locked'|'cards_missing'|null}
  */
 export function armyProblem(deck, hero, owned, claims) {
     const heroDef = HERO_BY_ID[hero];
     const playable = PLAYABLE_HEROES_OF(heroDef.faction).includes(heroDef);
 
-    if (!playable || !heroUnlockedBy(heroDef, (chapter) => Boolean(claims[`story:${chapter}`]))) {
+    if (!playable || !heroUnlockedBy(heroDef, (key) => Boolean(claims[key]))) {
         return 'hero_locked';
     }
 

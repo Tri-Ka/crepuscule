@@ -7,6 +7,8 @@
 import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { cardOverridesState } from '../../src/cards/overrides.ts';
+import { heroDataState } from '../../src/hero-data.ts';
+import { factionDataState, factionDataVersion } from '../../src/faction-data.ts';
 
 /** Au-delà, le coup est abandonné et l'ordinateur finit son tour. */
 const THINK_MS = 10_000;
@@ -76,11 +78,25 @@ export class BotBrain {
      */
     #messageFor(slot) {
         const message = { job: slot.job.id, g: slot.job.g };
+        // peuples créés dans l'admin d'abord : les cartes et les héros créés en dépendent
+        if (slot.factionsVersion !== factionDataVersion()) {
+            message.factions = factionDataState();
+            slot.factionsVersion = factionDataVersion();
+            slot.cardsVersion = -1;
+            slot.heroesVersion = -1;
+            slot.factionsVersion = -1;
+        }
         const cards = cardOverridesState();
 
         if (slot.cardsVersion !== cards.version) {
             message.cards = cards.overrides;
             slot.cardsVersion = cards.version;
+        }
+        // héros modifiés dans l'admin (pouvoirs) : même principe
+        const heroes = heroDataState();
+        if (slot.heroesVersion !== heroes.version) {
+            message.heroes = heroes.heroes;
+            slot.heroesVersion = heroes.version;
         }
 
         return message;
@@ -94,6 +110,7 @@ export class BotBrain {
 
         const worker = new Worker(new URL('../workers/bot-worker.mjs', import.meta.url));
         slot.cardsVersion = -1; // fil neuf : il n'a encore reçu aucune modification de carte
+        slot.heroesVersion = -1;
 
         worker.on('message', ({ job, action, error }) => {
             if (slot.job?.id === job) {

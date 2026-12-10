@@ -26,6 +26,8 @@ export class StatsService {
     async playerTotals(pseudo) {
         const byType = {};
         const games = { victoire: 0, défaite: 0, égalité: 0, online: 0 };
+        /** carte → parties où elle était dans le deck, et fois où elle a été posée (parties notées avec leur deck) */
+        const cards = {};
         let spent = 0;
 
         await this.events.scan((event) => {
@@ -40,10 +42,11 @@ export class StatsService {
             }
             if (event.type === 'game') {
                 countGameResult(games, event);
+                countCards(cards, event);
             }
         });
 
-        return { byType, spent, games };
+        return { byType, spent, games, cards };
     }
 
     /**
@@ -277,5 +280,26 @@ function tally(entry, event) {
 
     if (event.pseudo) {
         entry.players.add(String(event.pseudo).toLowerCase());
+    }
+}
+
+/**
+ * Ajoute une partie aux compteurs par carte d'un joueur.
+ *
+ * @param {Record<string, { games: number, played: number }>} cards
+ * @param {{ deck?: unknown, played?: unknown }} event
+ */
+function countCards(cards, event) {
+    const entry = (id) => (cards[id] ??= { games: 0, played: 0 });
+
+    if (Array.isArray(event.deck)) {
+        for (const id of new Set(event.deck)) {
+            entry(id).games++;
+        }
+    }
+    if (Array.isArray(event.played)) {
+        for (const id of event.played) {
+            entry(id).played++;
+        }
     }
 }

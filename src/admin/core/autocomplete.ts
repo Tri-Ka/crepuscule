@@ -1,5 +1,6 @@
-// Champ texte à suggestions (à la select2) : liste déroulante stylée sous le champ, filtrée à la frappe
-// sur le libellé, l'identifiant et le détail. Flèches haut / bas pour choisir, Entrée ou clic pour valider,
+// Champ texte à suggestions (à la select2) : liste déroulante stylée sous le champ. À l'ouverture, toute la liste
+// (le choix actuel en surbrillance), comme un menu déroulant ; dès qu'on tape, elle est filtrée sur le libellé,
+// l'identifiant et le détail. Flèches haut / bas pour choisir, Entrée ou clic pour valider,
 // Échap pour fermer la liste. La valeur du champ reste libre : on peut aussi taper un identifiant exact.
 
 import { esc } from './dom.ts';
@@ -19,11 +20,7 @@ export interface Suggestion {
 const MAX_SHOWN = 12;
 
 /** Texte sans accents ni majuscules, pour comparer « pelerin » et « Pèlerin ». */
-const fold = (text: string) =>
-    text
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .toLowerCase();
+const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /**
  * Suggestions qui contiennent la saisie : celles qui commencent par elle d'abord.
@@ -55,7 +52,9 @@ function matching(all: Suggestion[], typed: string): Suggestion[] {
 
 /** Une ligne de la liste. */
 function itemHtml(item: Suggestion, index: number, active: boolean): string {
-    const image = item.image ? `<img alt="" loading="lazy" src="${esc(item.image)}" onerror="this.style.visibility='hidden'">` : '';
+    const image = item.image
+        ? `<img alt="" loading="lazy" src="${esc(item.image)}" onerror="this.style.visibility='hidden'">`
+        : '';
     const hint = item.hint ? `<small>${esc(item.hint)}</small>` : '';
 
     return `<li data-i="${index}" class="${active ? 'actif' : ''}">${image}<span>${esc(item.label ?? item.value)}${hint}</span></li>`;
@@ -71,6 +70,8 @@ export function autocomplete(input: HTMLInputElement, source: () => Suggestion[]
     let all: Suggestion[] | null = null;
     let shown: Suggestion[] = [];
     let active = -1;
+    /** Le joueur a tapé depuis l'ouverture : la liste est filtrée ; sinon elle montre tout. */
+    let typed = false;
 
     const wrapper = document.createElement('div');
     wrapper.className = 'combo';
@@ -94,7 +95,13 @@ export function autocomplete(input: HTMLInputElement, source: () => Suggestion[]
             return;
         }
 
-        shown = matching(all, input.value);
+        shown = matching(all, typed ? input.value : '');
+        if (!typed) {
+            // le choix actuel en tête de liste et en surbrillance
+            const current = all.find((item) => item.value === input.value.trim());
+            if (current) shown = [current, ...shown.filter((item) => item !== current)].slice(0, MAX_SHOWN);
+            active = current ? 0 : -1;
+        }
         active = Math.min(active, shown.length - 1);
         menu.innerHTML = shown.length
             ? shown.map((item, i) => itemHtml(item, i, i === active)).join('')
@@ -123,8 +130,16 @@ export function autocomplete(input: HTMLInputElement, source: () => Suggestion[]
         close();
     };
 
-    input.addEventListener('focus', () => void draw());
-    input.addEventListener('input', () => {
+    input.addEventListener('focus', () => {
+        typed = false;
+        // texte sélectionné : taper le remplace, comme dans un menu déroulant
+        input.select();
+        void draw();
+    });
+    input.addEventListener('input', (event) => {
+        // un choix dans la liste (évènement envoyé par choose) ne compte pas comme une frappe
+        if (!event.isTrusted) return;
+        typed = true;
         if (!menu.hidden || document.activeElement === input) {
             active = input.value.trim() ? 0 : -1;
             void draw();

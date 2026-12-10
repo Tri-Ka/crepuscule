@@ -9,7 +9,22 @@ import { sfx } from '../../audio.ts';
 import { heartShatter } from '../../projectiles.ts';
 import { medalOf, type Badge } from '../../achievements.ts';
 import { questText, type Quest } from '../../quests.ts';
-import { fit, floatNum, FONT_BODY, fx, H, LAND, ms, reducedMotion, shake, sparks, text, tween, W } from '../../ui.ts';
+import {
+    fit,
+    floatNum,
+    FONT_BODY,
+    fx,
+    H,
+    LAND,
+    ms,
+    reducedMotion,
+    shake,
+    sparks,
+    text,
+    tween,
+    W,
+    GEM_RATIO,
+} from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
 import { type Side, BOARD_CW, Y, D } from './shared.ts';
 
@@ -82,7 +97,7 @@ export const effectsMethods = {
                     .setOrigin(0.5);
                 fit(t, W - 260, 44, 30, 16);
                 t.setWordWrapWidth(null as unknown as number);
-                const gem = this.add.image(t.width / 2 + 30, 0, 'gemme_verte').setDisplaySize(40, 41);
+                const gem = this.add.image(t.width / 2 + 30, 0, 'gemme_verte').setDisplaySize(40, 40 * GEM_RATIO);
                 t.setX(-22);
                 gem.setX(t.width / 2 + 8);
                 const bw = t.width + 100,

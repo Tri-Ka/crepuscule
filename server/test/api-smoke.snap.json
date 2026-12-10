@@ -1330,6 +1330,7 @@
      "game": 1,
      "register": 1
     },
+    "cards": "<…>",
     "games": {
      "défaite": 0,
      "online": 1,
@@ -1413,6 +1414,7 @@
      "opp": "Alice",
      "oppFaction": "humains",
      "oppHero": "h_aube",
+     "played": [],
      "pseudo": "Bob",
      "reason": "abandon",
      "result": "victoire",
@@ -1460,6 +1462,7 @@
      "opp": "Bob",
      "oppFaction": "orcs",
      "oppHero": "o_grok",
+     "played": [],
      "pseudo": "Alice",
      "reason": "abandon",
      "result": "défaite",
@@ -1652,6 +1655,10 @@
   "name": "cartes publiques",
   "status": 200,
   "body": {
+   "challenges": {},
+   "factions": {},
+   "frames": {},
+   "heroes": {},
    "overrides": {
     "h_chevalier": {
      "atk": 5,
@@ -1659,7 +1666,8 @@
       "raid"
      ]
     }
-   }
+   },
+   "visuals": {}
   }
  },
  {

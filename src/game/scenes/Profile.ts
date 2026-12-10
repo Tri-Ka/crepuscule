@@ -11,7 +11,7 @@ import type { Faction } from '../../types.ts';
 import { sfx } from '../audio.ts';
 import { account, call } from '../account.ts';
 import { allStories } from '../faction-stories.ts';
-import { CAMPS, FOES, FOES2, type CampId, type Foe } from '../campaign.ts';
+import { allBosses, allFoes, CAMPS, grandIds, tr, type Foe } from '../campaign.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
 import { CARDS_OF, CARD_BY_ID } from '../../cards/index.ts';
 import { rarityRank, rarityLabel } from '../../cards/rarity.ts';
@@ -240,7 +240,7 @@ export class ProfileScene extends Phaser.Scene {
             sc = score(this.src),
             other = !!this.other;
         const online = other || (account.online && !!account.pseudo);
-        const freed = [...FOES, ...FOES2].filter((f) => this.src.beaten(f.hero)).length;
+        const freed = allFoes().filter((f) => this.src.beaten(f.id)).length;
         const items: Phaser.GameObjects.GameObject[] = [];
         // faction préférée : la plus gagnante (à défaut, celle choisie en dernier)
         const fav = (Object.entries(s.factionWins) as [Faction, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
@@ -377,7 +377,7 @@ export class ProfileScene extends Phaser.Scene {
             [String(s.wins), L('Victoires', 'Wins')],
             [`${rate} %`, L('De victoires', 'Win rate')],
             [String(s.bestStreak), L('Meilleure série', 'Best streak')],
-            [`${freed}/${FOES.length + FOES2.length}`, L('Héros libérés', 'Heroes freed')],
+            [`${freed}/${allFoes().length}`, L('Héros libérés', 'Heroes freed')],
             [`${sc.got}/${sc.total}`, L('Médailles', 'Medals')],
             [`${got.length}/${all.length}`, L('Cartes débloquées', 'Cards unlocked')],
             [
@@ -466,7 +466,7 @@ export class ProfileScene extends Phaser.Scene {
             k = 0;
         if (
             this.other &&
-            ![...FOES, ...FOES2, CAMPS[1].boss, CAMPS[2].boss].some((f) => this.src.beaten(f.hero)) &&
+            ![...allFoes(), ...allBosses()].some((f) => this.src.beaten(f.id)) &&
             !allStories().some((s) => s.chapters.some((c) => this.src.story(c.id)))
         )
             return y0; // autre joueur sans trophée
@@ -480,17 +480,17 @@ export class ProfileScene extends Phaser.Scene {
             this.add.rectangle(x0 + tt.width + 34, y + 36, bw - tt.width - 44, 4, 0x6b4a26).setOrigin(0, 0.5),
         ]);
         y += 80;
-        for (const c of [1, 2] as CampId[]) {
-            const all: Foe[] = [...CAMPS[c].foes, CAMPS[c].boss];
-            const got = all.filter((f) => this.src.beaten(f.hero)).length;
-            const foes = this.other ? all.filter((f) => this.src.beaten(f.hero)) : all; // autre joueur : ses trophées seulement
+        for (const c of grandIds()) {
+            const all: Foe[] = [...CAMPS[c].foes, ...CAMPS[c].finale];
+            const got = all.filter((f) => this.src.beaten(f.id)).length;
+            const foes = this.other ? all.filter((f) => this.src.beaten(f.id)) : all; // autre joueur : ses trophées seulement
             if (!foes.length) continue;
             this.trophyCount += foes.length;
             const st = text(
                 this,
                 x0 + 14,
                 y + 20,
-                `${c === 1 ? L('Crépuscule', 'Twilight') : L('Les Éclats', 'The Shards')}${this.other ? ` · ${got}` : ` · ${got}/${foes.length}`}`,
+                `${tr(CAMPS[c].def.title)}${this.other ? ` · ${got}` : ` · ${got}/${foes.length}`}`,
                 32,
                 '#d8b0ff',
                 { fontFamily: FONT, stroke: '#000', strokeThickness: 5 },
@@ -568,10 +568,10 @@ export class ProfileScene extends Phaser.Scene {
 
     /** Un trophée posé sur l'étagère (bas du socle en by). */
     private trophyCell(f: Foe, cx: number, by: number, TH: number, cw: number, k: number) {
-        const at = this.src.beaten(f.hero),
-            boss = f.level === 3,
+        const at = this.src.beaten(f.id),
+            boss = !f.part,
             hidden = boss && !at;
-        const key = hidden ? 'tr_cache' : `tr_${f.hero}`;
+        const key = hidden ? 'tr_cache' : (f.chapter.trophy ?? `tr_${f.hero}`);
         const parts: Phaser.GameObjects.GameObject[] = [];
         if (this.textures.exists(key)) {
             const im = this.add.image(0, 0, key).setOrigin(0.5, 1);
@@ -600,8 +600,8 @@ export class ProfileScene extends Phaser.Scene {
 
     /** Fiche d'un trophée : en grand, héros, date de la victoire (ou comment l'obtenir). */
     private trophyDetail(f: Foe) {
-        const at = this.src.beaten(f.hero),
-            hidden = f.level === 3 && !at,
+        const at = this.src.beaten(f.id),
+            hidden = !f.part && !at,
             hero = HERO_BY_ID[f.hero];
         const PW = Math.min(820, W - 80),
             PH = 900;
@@ -618,7 +618,7 @@ export class ProfileScene extends Phaser.Scene {
             },
         });
         const B = m.body;
-        const key = hidden ? 'tr_cache' : `tr_${f.hero}`;
+        const key = hidden ? 'tr_cache' : (f.chapter.trophy ?? `tr_${f.hero}`);
         const IH = Math.min(380, B.h - 190);
         if (this.textures.exists(key)) {
             const glow = this.add

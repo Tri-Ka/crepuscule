@@ -1,9 +1,9 @@
 // Campagne, en trois écrans :
-//   - le choix de la campagne : 1 « Crépuscule » (six peuples) ou 2 « Les Éclats » (quatre peuples lointains) ;
-//   - les royaumes de la campagne (six, ou quatre) : une carte illustrée par peuple (aperçu), avec ses 3 héros et la
-//     progression ; plus, une fois tous les héros vaincus, la case du boss final (l'Éclipse, ou son Reflet) ;
-//   - la carte d'un royaume (plein écran) : ses 3 héros dans leurs repaires, reliés par un chemin. Héros verrouillé
-//     (cadenas) tant que le précédent n'est pas vaincu ; vaincu : sceau de cire ; pas encore récompensé : coffre.
+//   - le choix de la campagne : les livres (Crépuscule, Les Éclats, campagnes de l'admin), puis les histoires de peuple ;
+//   - les royaumes d'une campagne : une case par royaume (aperçu de sa carte, ses boss en médaillons, la progression) ;
+//     plus, une fois tous les royaumes finis, la case de l'étape finale à jouer ;
+//   - la carte d'un royaume (plein écran) : ses boss dans leurs repaires. Boss verrouillé (cadenas) tant que le
+//     précédent n'est pas vaincu ; vaincu : sceau de cire ; pas encore récompensé : coffre.
 // Toucher un héros ouvert : sa fiche, puis « Choisir mon deck ».
 import { hasArt } from '../art-missing.ts';
 import * as Phaser from 'phaser';
@@ -12,6 +12,8 @@ import { state, loadBook, selectDeck, deckPlayable, pickHero } from '../state.ts
 import {
     STORIES,
     allStories,
+    generalStories,
+    storyArtKeys,
     storiesOf,
     storiesProgress,
     heroUnlocked,
@@ -24,35 +26,39 @@ import {
 } from '../faction-stories.ts';
 import { FACTION_IDS } from '../../factions.ts';
 import {
+    arrivalLines,
     beatenCount,
-    bossOf,
     CAMPS,
+    campaignReward,
     campOf,
-    campOfFaction,
     chapterLines,
     contextLines,
+    grandArtKeys,
+    grandIds,
     introOf,
     pendingChapters,
+    partFoes,
+    partOf,
     isBeaten,
     isRewarded,
     isUnlocked,
-    BOSS_CARD,
-    LEVEL_NAME,
-    LEVELS,
+    levelName,
     levelText,
     markSeen,
-    KINGDOM,
     revealOf,
+    tr,
     wasSeen,
     type CampId,
     type Foe,
     type Line,
     NARRATOR,
 } from '../campaign.ts';
+import type { PartDef } from '../../campaign-defs.ts';
 import { BOOK_SPACE, dialogue, UNDER_HEADER } from '../dialogue.ts';
 import { coverIn, openBook, bookLayout, storySize, type BookKit } from '../book.ts';
 import { loadLazy } from '../lazy-art.ts';
 import { STORY_KEYS } from './Boot.ts';
+import { isStoryArt, storyArtFile } from '../../campaign-defs.ts';
 import { FACTION, FACTIONS } from '../../factions.ts';
 import { HERO_BY_ID, PLAYABLE_HEROES_OF } from '../../heroes.ts';
 import { CARD_BY_ID } from '../../cards/index.ts';
@@ -76,6 +82,7 @@ import {
     modalIn,
     modalOut,
     optionsButtons,
+    headSlotX,
     modal,
     OY,
     panel,
@@ -86,133 +93,6 @@ import {
     text,
     W,
 } from '../ui.ts';
-
-/** Pied des 3 repaires sur la carte de chaque royaume (fractions de l'image : paysage, portrait), relevés sur les
- *  illustrations : le médaillon du héros se pose devant son repaire, sans le cacher. */
-const SPOTS: Record<string, [number, number][][]> = {
-    humains: [
-        [
-            [0.18, 0.76],
-            [0.5, 0.62],
-            [0.86, 0.36],
-        ],
-        [
-            [0.3, 0.78],
-            [0.68, 0.56],
-            [0.33, 0.35],
-        ],
-    ],
-    orcs: [
-        [
-            [0.2, 0.78],
-            [0.57, 0.6],
-            [0.83, 0.34],
-        ],
-        [
-            [0.3, 0.75],
-            [0.7, 0.48],
-            [0.33, 0.25],
-        ],
-    ],
-    squelettes: [
-        [
-            [0.15, 0.77],
-            [0.46, 0.56],
-            [0.81, 0.33],
-        ],
-        [
-            [0.28, 0.73],
-            [0.72, 0.5],
-            [0.35, 0.25],
-        ],
-    ],
-    elfes: [
-        [
-            [0.19, 0.66],
-            [0.51, 0.42],
-            [0.82, 0.24],
-        ],
-        [
-            [0.28, 0.68],
-            [0.68, 0.5],
-            [0.45, 0.24],
-        ],
-    ],
-    nains: [
-        [
-            [0.16, 0.76],
-            [0.5, 0.53],
-            [0.85, 0.25],
-        ],
-        [
-            [0.3, 0.8],
-            [0.7, 0.6],
-            [0.28, 0.3],
-        ],
-    ],
-    demons: [
-        [
-            [0.16, 0.8],
-            [0.48, 0.47],
-            [0.81, 0.25],
-        ],
-        [
-            [0.35, 0.8],
-            [0.65, 0.53],
-            [0.35, 0.27],
-        ],
-    ],
-    // campagne 2 (relevés sur les cartes générées)
-    fees: [
-        [
-            [0.18, 0.78],
-            [0.5, 0.62],
-            [0.82, 0.36],
-        ],
-        [
-            [0.35, 0.82],
-            [0.6, 0.52],
-            [0.32, 0.26],
-        ],
-    ],
-    sauriens: [
-        [
-            [0.19, 0.8],
-            [0.52, 0.6],
-            [0.86, 0.32],
-        ],
-        [
-            [0.3, 0.85],
-            [0.68, 0.55],
-            [0.33, 0.3],
-        ],
-    ],
-    pirates: [
-        [
-            [0.17, 0.78],
-            [0.49, 0.55],
-            [0.87, 0.3],
-        ],
-        [
-            [0.6, 0.86],
-            [0.66, 0.43],
-            [0.3, 0.2],
-        ],
-    ],
-    dragons: [
-        [
-            [0.2, 0.82],
-            [0.52, 0.6],
-            [0.84, 0.35],
-        ],
-        [
-            [0.44, 0.8],
-            [0.72, 0.55],
-            [0.35, 0.29],
-        ],
-    ],
-};
-const mapKey = (f: Faction) => `carte_${f}`;
 
 /** Récompense déjà obtenue : en niveaux de gris (filtre WebGL ; à défaut, teinte grise). */
 function greyed(im: Phaser.GameObjects.Image) {
@@ -246,7 +126,8 @@ export class CampaignScene extends Phaser.Scene {
     }
     private moved = () => false;
     private popup: Phaser.GameObjects.GameObject[] = [];
-    private faction: Faction | null = null;
+    /** Royaume ouvert (sa carte), dans la campagne `camp`. */
+    private part: string | null = null;
     /** Campagne ouverte (null : écran de choix de la campagne). Sans indication : celle du héros qu'on vient d'affronter. */
     private camp: CampId | null = null;
     private stories = false;
@@ -258,9 +139,11 @@ export class CampaignScene extends Phaser.Scene {
     private storyShelf: Faction | null = null;
     /** Histoire de faction ouverte (identifiant dans STORIES). */
     private storyId = 'humains';
+    private storyMap = false;
+    private storyPage: number | null = null;
     init(data: {
         camp?: CampId;
-        faction?: Faction;
+        part?: string;
         pick?: boolean;
         stories?: boolean;
         storyList?: boolean;
@@ -270,7 +153,13 @@ export class CampaignScene extends Phaser.Scene {
         afterChapter?: number;
         factionShelf?: boolean;
         storyShelf?: Faction;
+        /** Campagne avec carte : ouvrir sa carte (étapes posées dessus) plutôt que son livre. */
+        storyMap?: boolean;
+        /** Ouvrir le livre à cette étape (index), depuis la carte. */
+        storyPage?: number;
     }) {
+        this.storyMap = !!data?.storyMap;
+        this.storyPage = data?.storyPage ?? null;
         this.factionShelf = !!data?.factionShelf;
         this.storyShelf = data?.storyShelf ?? null;
         this.reopenDeck = data?.storyDeck ?? null;
@@ -278,45 +167,28 @@ export class CampaignScene extends Phaser.Scene {
         this.storyId = data?.storyId && STORIES[data.storyId] ? data.storyId : 'humains';
         this.stories = !!data?.stories;
         this.storyList = !!data?.storyList;
-        this.faction = data?.faction ?? null;
-        this.camp = data?.pick
+        this.part = data?.part ?? null;
+        const camp = data?.pick
             ? null
-            : (data?.camp ??
-              (data?.faction
-                  ? campOfFaction(data.faction)
-                  : state.mode === 'campagne' && state.campaign
-                    ? campOf(state.campaign)
-                    : null));
+            : (data?.camp ?? (state.mode === 'campagne' && state.campaign ? campOf(state.campaign) : null));
+        this.camp = camp && CAMPS[camp] ? camp : null;
     }
 
     /** Illustrations de l'histoire : d'habitude déjà arrivées en fond ; sinon on les attend ici. */
     preload() {
         const v = (globalThis as { CREP_V?: string }).CREP_V;
         this.load.setPath('art/');
-        const keys = this.stories
-            ? [
-                  'intro1',
-                  'intro2',
-                  'intro3',
-                  'scene1',
-                  'scene2',
-                  'scene3',
-                  'scene4',
-                  'epilogue',
-                  'epilogue2',
-                  'epilogue3',
-                  'ch1',
-                  'ch2',
-                  'ch3',
-                  'ch4',
-                  'ch5',
-              ].map((k) => `hist_${this.storyId}_${k}`)
-            : [];
-        if (!this.stories && this.camp)
+        const keys = this.stories ? storyArtKeys(STORIES[this.storyId]) : [];
+        if (!this.stories && this.camp) {
             keys.push(...STORY_KEYS().filter((k) => !k.startsWith('hist_') && !k.startsWith('couv_hist_')));
+            keys.push(...grandArtKeys(this.camp));
+        }
         keys.push(...allStories().map((s) => `couv_hist_${s.id}`));
+        // couvertures des grandes campagnes (envoyées depuis l'admin, ou images du jeu)
+        keys.push(...grandIds().map((c) => CAMPS[c].def.cover ?? `couv_hist_${c}`));
+        // images envoyées depuis l'admin (art/custom/story/…) ou images d'origine
         for (const k of keys)
-            if (!this.textures.exists(k) && hasArt(k)) this.load.image(k, `${k}.webp${v ? `?v=${v}` : ''}`);
+            if (!this.textures.exists(k) && (isStoryArt(k) || hasArt(k))) this.load.image(k, storyArtFile(k, v));
         if (this.stories)
             for (const c of STORIES[this.storyId].chapters)
                 if (c.reward.card && !this.textures.exists(c.reward.card) && hasArt(c.reward.card))
@@ -344,7 +216,9 @@ export class CampaignScene extends Phaser.Scene {
         this.moved = () => false;
         this.cameras.main.fadeIn(220, 5, 6, 10);
         if (this.stories) {
-            this.storyView();
+            const map = STORIES[this.storyId].map;
+            if (this.storyMap && map && this.textures.exists(map)) this.storyMapView();
+            else this.storyView();
             return;
         }
         if (this.storyShelf) {
@@ -361,34 +235,31 @@ export class CampaignScene extends Phaser.Scene {
         }
         const camp = this.camp,
             C = CAMPS[camp],
-            boss = bossOf(camp);
-        if (this.faction) {
-            this.mapView(this.faction);
+            boss = C.boss;
+        if (this.part && partOf(camp, this.part)) {
+            this.mapView(this.part);
             return;
         }
-        // fond : la carte de guerre des six royaumes ; une fois l'Éclipse dévoilée (et tant qu'elle n'est pas vaincue), le soleil noir
-        const bossOpen = isUnlocked(boss.id),
-            bossDown = isBeaten(boss.id);
-        const fond = bossOpen && !bossDown && camp === 1 ? 'fond_eclipse' : 'fond_campagne';
+        // étapes finales : ouvertes une fois tous les royaumes finis ; la case montre la prochaine à gagner
+        const bossOpen = C.finale.length > 0 && isUnlocked(C.finale[0].id),
+            bossDown = isBeaten(boss.id),
+            current = C.finale.find((f) => !isBeaten(f.id)) ?? boss;
+        // fond : la carte de guerre des royaumes
+        const fond = 'fond_campagne';
         cover(this, this.textures.exists(fond) ? fond : 'fond_menu');
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, this.textures.exists(fond) ? 0.4 : 0.62).setDepth(-9);
         roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ pick: true })).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
         const nb = beatenCount(camp),
             nTot = C.foes.length;
-        const HB = header(this, {
-            title:
-                camp === 2
-                    ? L(`Les Éclats · ${nb}/${nTot}`, `The Shards · ${nb}/${nTot}`)
-                    : L(`Campagne · ${nb}/${nTot}`, `Campaign · ${nb}/${nTot}`),
-        });
+        const HB = header(this, { title: `${tr(C.def.title)} · ${nb}/${nTot}` });
         // revoir les récits déjà racontés (prologue, puis le rebondissement)
         this.storyButton(() =>
             this.intro(() => {
                 if (bossOpen) this.tell(revealOf(camp));
             }),
         );
-        // champion : médaille dans l'en-tête une fois l'Éclipse vaincue
+        // champion : médaille dans l'en-tête une fois le boss final vaincu
         if (bossDown && this.textures.exists('medaille_champion')) {
             const md = this.add
                 .image(LAND ? 330 : 310, HEAD_Y + 6, 'medaille_champion')
@@ -405,13 +276,13 @@ export class CampaignScene extends Phaser.Scene {
         }
         const sheet = this.add.container(0, 0);
         if (LAND) {
-            // paysage : 3 colonnes × 2 rangées (campagne 1) ou 2 × 2 (campagne 2), la case du boss à droite
+            // paysage : 3 colonnes × 2 rangées (6 royaumes) ou 2 × 2 (4 royaumes), la case du boss à droite
             const top = 170,
                 bw = bossOpen ? 380 : 0,
-                cols = camp === 2 ? 2 : 3;
+                cols = C.parts.length > 4 ? 3 : 2;
             const cw = (W - 100 - bw) / cols,
-                ch = (H - top - 40) / 2;
-            C.factions.forEach((f, i) =>
+                ch = (H - top - 40) / Math.max(2, Math.ceil(C.parts.length / cols));
+            C.parts.forEach((f, i) =>
                 sheet.add(
                     this.kingdom(
                         f,
@@ -422,9 +293,9 @@ export class CampaignScene extends Phaser.Scene {
                     ),
                 ),
             );
-            if (bossOpen) sheet.add(this.bossCell(W - 50 - bw / 2, top + ch, bw - 24, ch * 2 - 24));
+            if (bossOpen) sheet.add(this.bossCell(current, W - 50 - bw / 2, top + ch, bw - 24, ch * 2 - 24));
         } else {
-            // téléphone : 2 colonnes, 3 rangées (campagne 1) ou 2 (campagne 2), la case du boss dessous ; la liste défile sous
+            // téléphone : 2 colonnes, autant de rangées que de royaumes, la case du boss dessous ; la liste défile sous
             // l'en-tête, découpée net à sa zone (clipView) ; à droite, une colonne SB pour la barre de défilement
             const SB = 52,
                 PAD = 30,
@@ -432,14 +303,14 @@ export class CampaignScene extends Phaser.Scene {
             const top = Math.max(230 + OY * 0.4, HB + PAD - 12),
                 cw = (W - SB - 60) / 2,
                 ch = 560,
-                rows = Math.ceil(C.factions.length / 2);
-            C.factions.forEach((f, i) =>
+                rows = Math.ceil(C.parts.length / 2);
+            C.parts.forEach((f, i) =>
                 sheet.add(
                     this.kingdom(f, 30 + cw * ((i % 2) + 0.5), top + ch * (Math.floor(i / 2) + 0.5), cw - 24, ch - 24),
                 ),
             );
             const end = top + ch * rows;
-            if (bossOpen) sheet.add(this.bossCell((W - SB) / 2, end + 250, W - SB - 84, 476));
+            if (bossOpen) sheet.add(this.bossCell(current, (W - SB) / 2, end + 250, W - SB - 84, 476));
             const fullH = end + (bossOpen ? 488 : -12) + PAD - HB;
             const minY = Math.min(0, view.h - fullH);
             // les fenêtres (fiche d'un héros, récits) passent au-dessus : la liste découpée, dessinée par-dessus tout, est alors cachée
@@ -456,7 +327,7 @@ export class CampaignScene extends Phaser.Scene {
             this.moved = () => sc.moved();
             scrollBar(this, W - SB / 2 - 6, view.y + 20, view.h - 40, view.h, fullH, minY, sc.get, sc.set, 9);
         }
-        // récits racontés une seule fois : prologue à la 1re visite, puis le rebondissement quand les 18 héros sont tombés
+        // récits racontés une seule fois : prologue à la 1re visite, puis le rebondissement quand tous les royaumes sont finis
         if (!wasSeen('intro', camp)) {
             markSeen('intro', camp);
             this.time.delayedCall(300, () => this.intro());
@@ -495,24 +366,29 @@ export class CampaignScene extends Phaser.Scene {
 
     /** Choix de la campagne : les deux campagnes générales, puis un livre qui mène aux campagnes de faction. */
     private pickView() {
-        const entries: ShelfBook[] = ([1, 2] as CampId[]).map((camp) => {
+        // grandes campagnes (royaumes puis boss final) : Crépuscule, Les Éclats, et celles créées dans l'admin
+        const entries: ShelfBook[] = grandIds().map((camp) => {
             const C = CAMPS[camp],
                 nb = beatenCount(camp),
                 tot = C.foes.length,
-                done = isBeaten(C.boss.hero);
+                done = isBeaten(C.boss.id);
+            const cover = [C.def.cover, `couv_hist_${camp}`].find((k) => k && this.textures.exists(k));
             return {
-                title: camp === 1 ? L('Crépuscule', 'Twilight') : L('Les Éclats', 'The Shards'),
-                img: camp === 1 ? 'couv_camp1' : 'couv_camp2',
-                fy: camp === 1 ? 0.15 : 0.35,
-                emblems: C.factions.map((f) => `i_embleme_${f}`),
+                title: tr(C.def.title),
+                img: cover ?? 'mode_campagne',
+                fy: C.def.coverFocus ?? 0.4,
+                emblems: C.parts.flatMap((p) => (p.faction ? [`i_embleme_${p.faction}`] : [])),
                 pct: Math.floor((100 * (nb + (done ? 1 : 0))) / (tot + 1)),
                 done,
                 go: () => this.scene.restart({ camp }),
             };
         });
 
+        // campagnes générales créées dans l'admin : un livre chacune, à côté de Crépuscule et des Éclats
+        entries.push(...generalStories().map((story) => this.storyBook(story, [])));
+
         const told = FACTIONS.filter((fi) => storiesOf(fi.id).length);
-        const all = storiesProgress(allStories());
+        const all = storiesProgress(allStories().filter((story) => !story.general));
         entries.push({
             title: L('Campagnes de faction', 'Faction campaigns'),
             img: ['couv_hist_humains', 'mode_campagne'].find((k) => this.textures.exists(k)) ?? 'mode_campagne',
@@ -546,6 +422,22 @@ export class CampaignScene extends Phaser.Scene {
         this.shelf(L('Campagnes de faction', 'Faction campaigns'), entries, () => this.scene.restart({ pick: true }));
     }
 
+    /** Livre fermé d'une histoire sur une étagère. */
+    private storyBook(story: FactionStory, emblems: string[]): ShelfBook {
+        const { won, total } = storiesProgress([story]);
+        return {
+            title: story.title,
+            img:
+                [`couv_hist_${story.id}`, `hist_${story.id}_intro1`].find((k) => this.textures.exists(k)) ??
+                'mode_campagne',
+            fy: 0.4,
+            emblems,
+            pct: Math.floor((100 * won) / Math.max(1, total)),
+            done: total > 0 && won === total,
+            go: () => this.scene.restart({ stories: true, storyList: true, storyId: story.id, storyMap: !!story.map }),
+        };
+    }
+
     /** Les histoires d'un peuple : un livre par histoire, qui s'ouvre sur son prologue. */
     private factionStoriesView(f: Faction) {
         const entries = storiesOf(f).map((story): ShelfBook => {
@@ -559,7 +451,8 @@ export class CampaignScene extends Phaser.Scene {
                 emblems: [`i_embleme_${f}`],
                 pct: Math.floor((100 * won) / total),
                 done: won === total,
-                go: () => this.scene.restart({ stories: true, storyList: true, storyId: story.id }),
+                go: () =>
+                    this.scene.restart({ stories: true, storyList: true, storyId: story.id, storyMap: !!story.map }),
             };
         });
 
@@ -862,7 +755,12 @@ export class CampaignScene extends Phaser.Scene {
         cover(this, bgKey);
         this.cameras.main.setBackgroundColor('#101018');
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.62).setDepth(-9);
-        roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ storyShelf: f })).setDepth(45);
+        // retour : la carte de la campagne si elle en a une, sinon l'étagère
+        roundButton(this, 80, HEAD_Y, '←', () =>
+            story.map && this.textures.exists(story.map)
+                ? this.scene.restart({ stories: true, storyId: story.id, storyMap: true })
+                : this.scene.restart(story.general ? { pick: true } : { storyShelf: f }),
+        ).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
         header(this, { title: story.title });
         const back = this.reopenDeck;
@@ -880,12 +778,16 @@ export class CampaignScene extends Phaser.Scene {
                 : toEpilogue
                   ? seq.findIndex((e) => e.t === 'epi')
                   : seq.findIndex((e) => e.t === 'after' && e.i === after && e.part === Math.floor(afterSlot / 2));
+        const page = this.storyPage;
+        this.storyPage = null;
         const cur =
             back !== null
                 ? pageOf(back)
-                : afterPage >= 0
-                  ? afterPage // juste après une bataille : la suite du récit
-                  : 0; // sinon, toujours la première page
+                : page !== null && pageOf(page) >= 0
+                  ? pageOf(page) // depuis la carte : l'étape choisie
+                  : afterPage >= 0
+                    ? afterPage // juste après une bataille : la suite du récit
+                    : 0; // sinon, toujours la première page
         if (back !== null)
             this.time.delayedCall(250, () => {
                 if (!this.popup.length) this.storyDeck(back);
@@ -1003,7 +905,7 @@ export class CampaignScene extends Phaser.Scene {
                 } else {
                     // gauche : l'illustration puis le récit jusqu'ici
                     // l'illustration propre au chapitre (sa scène d'ouverture) ; à défaut, l'ancienne image de scène
-                    const own = `hist_${story.id}_ch${i + 1}`,
+                    const own = c.img ?? `hist_${story.id}_ch${i + 1}`,
                         key = this.textures.exists(own)
                             ? own
                             : i < 4
@@ -1075,7 +977,7 @@ export class CampaignScene extends Phaser.Scene {
                     if (c.reward.pack) rewards.push({ key: `pack_${f}`, label: L('Pack', 'Pack') });
                     if (c.reward.card)
                         rewards.push({ key: c.reward.card, label: L('Carte exclusive', 'Exclusive card') });
-                    rewards.push({ key: c.trophy, label: L('Trophée', 'Trophy') });
+                    if (c.trophy) rewards.push({ key: c.trophy, label: L('Trophée', 'Trophy') });
                     if (c.reward.title)
                         rewards.push({ key: 'i_chronique', label: L('Titre et héros', 'Title and hero') });
                     // le butin sous un filet pointillé (pas d'intertitre)
@@ -1360,10 +1262,12 @@ export class CampaignScene extends Phaser.Scene {
         const carousel = heroCarousel(
             this,
             view,
-            PLAYABLE_HEROES_OF(f).filter((h) => storyHeroAllowed(story, h.id)),
+            (story.general ? FACTION_IDS.flatMap((id) => PLAYABLE_HEROES_OF(id)) : PLAYABLE_HEROES_OF(f)).filter((h) =>
+                storyHeroAllowed(story, h.id),
+            ),
             (hero) => {
                 if (m.closed) return;
-                state.faction = f;
+                state.faction = hero.faction;
                 pickHero(hero.id);
                 m.close(true);
                 this.storyDeck(i);
@@ -1375,13 +1279,14 @@ export class CampaignScene extends Phaser.Scene {
 
     private storyDeck(i: number) {
         const story = STORIES[this.storyId],
-            f = story.faction,
             chapter = story.chapters[i],
             hero = HERO_BY_ID[state.hero];
         if (!hero || !heroUnlocked(hero) || !storyHeroFits(story, hero)) {
             this.storyHero(i);
             return;
         }
+        // campagne générale : le deck est celui du peuple du héros choisi
+        const f = story.general ? hero.faction : story.faction;
         const book = loadBook(f);
         const valid = book.list.map((d, n) => ({ d, n })).filter(({ d }) => deckPlayable(f, d.cards));
         const prepareBattle = () => {
@@ -1493,7 +1398,7 @@ export class CampaignScene extends Phaser.Scene {
                   img: l.img!,
                   text: l.text,
               }))
-            : introOf(this.camp ?? 1);
+            : introOf(this.camp ?? grandIds()[0]);
         const D = UNDER_HEADER, // l'en-tête reste par-dessus le livre
             last = INTRO.length - 1;
         const veil = this.add
@@ -1590,11 +1495,13 @@ export class CampaignScene extends Phaser.Scene {
         return coverIn(this, key, x, y, w, h, fy);
     }
 
-    /** Case d'un royaume : aperçu de sa carte, nom, ses 3 héros (vaincu / ouvert / verrouillé) et la progression. */
-    private kingdom(f: Faction, x: number, y: number, w: number, h: number) {
-        const fa = FACTION[f],
-            foes = CAMPS[this.camp ?? 1].foes.filter((o) => o.faction === f),
-            done = foes.filter((o) => isBeaten(o.hero)).length;
+    /** Case d'un royaume : aperçu de sa carte, nom, ses boss (vaincu / ouvert / verrouillé) et la progression. */
+    private kingdom(part: PartDef, x: number, y: number, w: number, h: number) {
+        const camp = this.camp!,
+            fa = part.faction ? FACTION[part.faction] : null,
+            foes = partFoes(camp, part.id),
+            n = foes.length,
+            done = foes.filter((o) => isBeaten(o.id)).length;
         const K = 1.4,
             bg = panel(this, 0, 0, w * K, h * K).setScale(1 / K);
         const items: Phaser.GameObjects.GameObject[] = [bg];
@@ -1603,38 +1510,34 @@ export class CampaignScene extends Phaser.Scene {
             iw = w - 2 * IN;
         const mh = h * (LAND ? 0.5 : 0.52) - IN + 16,
             my = -h / 2 + IN + mh / 2;
-        const key = this.textures.exists(`${mapKey(f)}_l`)
-            ? `${mapKey(f)}_l`
-            : this.textures.exists(mapKey(f))
-              ? mapKey(f)
-              : `faction_${f}`;
+        const map = part.map ?? '';
+        const key = [`${map}_l`, map, `faction_${part.faction}`].find((k) => k && this.textures.exists(k)) ?? '';
         if (this.textures.exists(key)) items.push(this.coverIn(key, 0, my, iw, mh));
         // bandeau du nom, en bas de l'aperçu
         const band = this.add.rectangle(0, my + mh / 2 - 34, iw, 68, 0x07080d, 0.72);
         const name = this.add
-            .text(0, band.y, fa.name, {
-                fontFamily: `"${fa.font}", ${FONT}`,
+            .text(0, band.y, fa?.name ?? tr(part.title), {
+                fontFamily: fa ? `"${fa.font}", ${FONT}` : FONT,
                 fontStyle: 'bold',
                 fontSize: LAND ? '46px' : '48px',
-                color: fa.color,
+                color: fa?.color ?? '#f0c24b',
                 stroke: '#000',
                 strokeThickness: 7,
             })
             .setOrigin(0.5);
         fit(name, w - 80, 62, LAND ? 46 : 48, 20);
         items.push(band, name);
-        // les 3 héros en médaillons, sous l'aperçu
         // sous l'aperçu, au-dessus du bois du bas (≈ 56 px une fois le cadre réduit) : médaillons puis la ligne de progression
         const FB = 50,
             top0 = my + mh / 2 + 6,
             progY = h / 2 - FB - 12,
             zone = progY - 18 - top0;
-        const as = Math.min((w - 60) / 3.4, zone * 0.96),
+        const as = Math.min((w - 60) / (n + 0.4), zone * 0.96),
             ay = top0 + zone / 2;
         foes.forEach((o, i) => {
-            const ax = ((i - 1) * (w - 60)) / 3;
-            const open = isUnlocked(o.hero),
-                beaten = isBeaten(o.hero);
+            const ax = ((i - (n - 1) / 2) * (w - 60)) / n;
+            const open = isUnlocked(o.id),
+                beaten = isBeaten(o.id);
             const av = this.add
                 .image(ax, ay, this.textures.exists(`avatar_${o.hero}`) ? `avatar_${o.hero}` : `heros_${o.hero}`)
                 .setDisplaySize(as, as);
@@ -1653,11 +1556,11 @@ export class CampaignScene extends Phaser.Scene {
             this,
             0,
             progY,
-            done === 3
+            done === n
                 ? L('Royaume libéré ✓', 'Kingdom freed ✓')
-                : L(`${done}/3 héros libérés`, `${done}/3 heroes freed`),
+                : L(`${done}/${n} héros libérés`, `${done}/${n} heroes freed`),
             LAND ? 26 : 30,
-            done === 3 ? '#8dff9a' : '#e8dcc0',
+            done === n ? '#8dff9a' : '#e8dcc0',
         );
         fit(prog, w - 2 * FB, 32, LAND ? 26 : 30, 14);
         items.push(prog);
@@ -1668,65 +1571,190 @@ export class CampaignScene extends Phaser.Scene {
             if (this.moved() || this.popup.length) return;
             sfx('click');
             this.cameras.main.fadeOut(200, 5, 6, 10);
-            this.time.delayedCall(210, () => this.scene.restart({ camp: this.camp ?? 1, faction: f }));
+            this.time.delayedCall(210, () => this.scene.restart({ camp, part: part.id }));
         });
         return c;
     }
 
-    /** Carte d'un royaume en plein écran : les 3 repaires reliés par un chemin pointillé. */
-    private mapView(f: Faction) {
-        const camp = this.camp ?? 1,
-            fa = FACTION[f],
-            foes = CAMPS[camp].foes.filter((o) => o.faction === f);
-        const has = this.textures.exists(mapKey(f)) || this.textures.exists(`${mapKey(f)}_l`);
-        const img = cover(this, has ? mapKey(f) : 'fond_campagne');
+    /** Carte d'un royaume en plein écran : ses repaires, posés aux places réglées dans ses étapes. */
+    private mapView(partId: string) {
+        const camp = this.camp!,
+            part = partOf(camp, partId)!,
+            fa = part.faction ? FACTION[part.faction] : null,
+            foes = partFoes(camp, partId);
+        const map = part.map ?? '';
+        const has = !!map && (this.textures.exists(map) || this.textures.exists(`${map}_l`));
+        const img = cover(this, has ? map : 'fond_campagne');
+        // en paysage, la carte « _l » a ses propres places (pos) ; sinon, celles de la carte en hauteur (posTall)
+        const wide = LAND && this.textures.exists(`${map}_l`);
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, has ? 0.12 : 0.5).setDepth(-9);
         roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ camp })).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
-        const done = foes.filter((o) => isBeaten(o.hero)).length;
-        header(this, { title: L(`${fa.name} · ${done}/3`, `${fa.name} · ${done}/3`) });
+        const done = foes.filter((o) => isBeaten(o.id)).length;
+        header(this, { title: `${fa?.name ?? tr(part.title)} · ${done}/${foes.length}` });
         // position d'un repaire à l'écran (l'image est recadrée pour couvrir l'écran), gardée hors de l'en-tête et des bords
         const ps = LAND ? 170 : 220,
             ph = LAND ? 104 : 124;
-        const at = (i: number) => {
-            const [fx, fy] = SPOTS[f][LAND ? 0 : 1][i];
-            const x = img.x + (fx - 0.5) * img.displayWidth,
-                y = img.y + (fy - 0.5) * img.displayHeight + ps * 0.12;
+        const at = (o: Foe, i: number) => {
+            const spot = (wide ? o.chapter.pos : (o.chapter.posTall ?? o.chapter.pos)) ?? {
+                x: (i + 1) / (foes.length + 1),
+                y: 0.6,
+            };
+            const x = img.x + (spot.x - 0.5) * img.displayWidth,
+                y = img.y + (spot.y - 0.5) * img.displayHeight + ps * 0.12;
             return {
                 x: Phaser.Math.Clamp(x, LAND ? 190 : 200, W - (LAND ? 190 : 200)),
                 y: Phaser.Math.Clamp(y, (LAND ? 128 : 196) + ps / 2 + 10, H - 20 - ph - ps / 2),
             };
         };
-        const pts = foes.map((_, i) => at(i));
-        // héros suivant à battre : anneau qui pulse
-        const next = foes.find((o) => isUnlocked(o.hero) && !isBeaten(o.hero));
+        const pts = foes.map(at);
+        // boss suivant à battre : anneau qui pulse
+        const next = foes.find((o) => isUnlocked(o.id) && !isBeaten(o.id));
         foes.forEach((o, i) => this.lair(o, pts[i].x, pts[i].y, o === next, ps, ph).setDepth(2));
-        // parchemin : rejouer l'histoire du royaume (arrivée, puis chaque héros déjà libéré : contexte et indice)
-        // parchemin : rejouer toute l'histoire du royaume (arrivée, puis pour chaque héros libéré : sa scène et son chapitre)
+        // parchemin : rejouer toute l'histoire du royaume (arrivée, puis pour chaque boss vaincu : sa scène et son chapitre)
         this.storyButton(() =>
             this.tell([
-                ...KINGDOM[f],
-                ...foes
-                    .filter((o) => isBeaten(o.hero))
-                    .flatMap((o) => [...contextLines(o.hero), ...chapterLines(o.hero)]),
+                ...arrivalLines(camp, partId),
+                ...foes.filter((o) => isBeaten(o.id)).flatMap((o) => [...contextLines(o.id), ...chapterLines(o.id)]),
             ]),
         );
-        // à l'arrivée : l'histoire du royaume (1re visite), puis la suite pour chaque héros libéré depuis la dernière visite
-        const story = wasSeen(`k_${f}`, camp) ? [] : [...KINGDOM[f]];
-        markSeen(`k_${f}`, camp);
-        for (const hero of pendingChapters(f)) {
-            // anciennes parties : le réveil et l'indice ont déjà été racontés en fin de combat
-            story.push(...chapterLines(hero, !wasSeen(`clue_${hero}`, camp)));
-            markSeen(`chap_${hero}`, camp);
+        // à l'arrivée : l'histoire du royaume (1re visite), puis la suite pour chaque boss vaincu depuis la dernière visite
+        const story = wasSeen(`k_${partId}`, camp) ? [] : arrivalLines(camp, partId);
+        markSeen(`k_${partId}`, camp);
+        for (const id of pendingChapters(camp, partId)) {
+            story.push(...chapterLines(id));
+            markSeen(`chap_${id}`, camp);
         }
         if (story.length) this.tell(story, 450);
+    }
+
+    /**
+     * Carte d'une campagne (réglée dans l'admin) : l'image, et chaque étape posée à sa place (portrait du boss, numéro et
+     * titre, verrou ou sceau de victoire). Toucher une étape ouverte ouvre le livre à cette étape ; le parchemin ouvre
+     * le livre au prologue.
+     */
+    private storyMapView() {
+        const story = STORIES[this.storyId];
+        const img = cover(this, story.map!);
+        this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.12).setDepth(-9);
+        roundButton(this, 80, HEAD_Y, '←', () =>
+            this.scene.restart(story.general ? { pick: true } : { storyShelf: story.faction }),
+        ).setDepth(45);
+        optionsButtons(this, W - 80, HEAD_Y);
+        const won = story.chapters.filter((c) => storyWon(c.id)).length;
+        header(this, { title: `${story.title} · ${won}/${story.chapters.length}` });
+        this.storyButton(() => this.scene.restart({ stories: true, storyId: story.id }));
+
+        // même taille et mêmes bornes que les repaires des royaumes (mapView)
+        const ps = LAND ? 150 : 200,
+            ph = LAND ? 92 : 112;
+        const next = story.chapters.findIndex((c, i) => storyOpen(story, i) && !storyWon(c.id));
+        story.chapters.forEach((c, i) => {
+            const pos = c.pos ?? { x: 0.1 + (0.8 * i) / Math.max(1, story.chapters.length - 1), y: 0.5 };
+            const x = Phaser.Math.Clamp(
+                img.x + (pos.x - 0.5) * img.displayWidth,
+                LAND ? 170 : 190,
+                W - (LAND ? 170 : 190),
+            );
+            const y = Phaser.Math.Clamp(
+                img.y + (pos.y - 0.5) * img.displayHeight,
+                (LAND ? 128 : 196) + ps / 2 + 10,
+                H - 20 - ph - ps / 2,
+            );
+            this.storyStep(story, i, x, y, i === next, ps, ph).setDepth(2);
+        });
+
+        // première visite : le prologue
+        if (!wasSeen(`hist_${story.id}`) && story.intro.length) {
+            markSeen(`hist_${story.id}`);
+            this.tell(story.intro, 450);
+        }
+    }
+
+    /** Une étape sur la carte d'une campagne : médaillon du boss, plaque (numéro et titre), état. */
+    private storyStep(story: FactionStory, i: number, x: number, y: number, isNext: boolean, ps: number, ph: number) {
+        const c = story.chapters[i],
+            open = storyOpen(story, i),
+            won = storyWon(c.id);
+        const items: Phaser.GameObjects.GameObject[] = [
+            this.add.ellipse(0, ps * 0.5, ps * 0.9, ps * 0.22, 0x000000, 0.45),
+        ];
+        if (isNext) {
+            const ring = this.add
+                .image(0, 0, 'spark')
+                .setTint(0xffd070)
+                .setBlendMode('ADD')
+                .setDisplaySize(ps * 1.7, ps * 1.7)
+                .setAlpha(0.8);
+            this.tweens.add({
+                targets: ring,
+                alpha: 0.35,
+                scale: ring.scaleX * 1.12,
+                duration: 900,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.inOut',
+            });
+            items.push(ring);
+        }
+        const por = this.add
+            .image(0, 0, this.textures.exists(`avatar_${c.foe}`) ? `avatar_${c.foe}` : `heros_${c.foe}`)
+            .setDisplaySize(ps, ps);
+        if (!open) por.setTint(0x55556a);
+        items.push(por);
+        const pw = LAND ? 300 : 360,
+            py = ps / 2 + ph / 2 - 6;
+        const plate = this.add.rectangle(0, py, pw, ph, 0x0b0d14, 0.82).setStrokeStyle(3, 0xb98a4a);
+        const num = text(
+            this,
+            0,
+            py - ph / 2 + (LAND ? 24 : 28),
+            L(`Étape ${i + 1}`, `Step ${i + 1}`),
+            LAND ? 22 : 26,
+            '#d8cfbd',
+        );
+        const nm = text(
+            this,
+            0,
+            py + ph / 2 - (LAND ? 30 : 34),
+            open ? c.title : '???',
+            LAND ? 28 : 34,
+            won ? '#f0c24b' : '#ffffff',
+        );
+        fit(nm, pw - 24, 44, LAND ? 28 : 34, 14);
+        items.push(plate, num, nm);
+        if (!open) items.push(this.add.image(0, 0, 'i_verrou').setDisplaySize(ps * 0.48, ps * 0.48));
+        else if (won)
+            items.push(
+                this.add
+                    .image(ps * 0.36, ps * 0.24, 'i_vaincu')
+                    .setDisplaySize(ps * 0.46, ps * 0.46)
+                    .setAngle(-12),
+            );
+
+        const box = this.add.container(x, y, items);
+        if (!open) {
+            box.setAlpha(0.85);
+            return box;
+        }
+        for (const o of [por, plate]) {
+            o.setInteractive({ useHandCursor: true });
+            o.on('pointerover', () => this.tweens.add({ targets: box, scale: 1.06, duration: 100 }));
+            o.on('pointerout', () => this.tweens.add({ targets: box, scale: 1, duration: 100 }));
+            o.on('pointerup', () => {
+                if (this.popup.length) return;
+                sfx('click');
+                this.scene.restart({ stories: true, storyId: story.id, storyPage: i });
+            });
+        }
+        return box;
     }
 
     /** Parchemin dans l'en-tête, à droite du retour : revoir les récits déjà racontés. */
     private storyButton(play: () => void) {
         if (!this.textures.exists('i_parchemin')) return;
         const rd = this.add
-            .image(LAND ? 210 : 200, HEAD_Y, 'i_parchemin')
+            .image(headSlotX(this, 96, LAND ? 210 : 200), HEAD_Y, 'i_parchemin')
             .setDisplaySize(96, 96)
             .setDepth(45)
             .setInteractive({ useHandCursor: true });
@@ -1742,9 +1770,10 @@ export class CampaignScene extends Phaser.Scene {
     /** Repaire d'un héros sur la carte : médaillon, plaque du nom, étoiles, état. */
     private lair(foe: Foe, x: number, y: number, isNext: boolean, ps: number, ph: number) {
         const hero = HERO_BY_ID[foe.hero],
-            open = isUnlocked(foe.hero),
-            beaten = isBeaten(foe.hero),
-            rewarded = isRewarded(foe.hero);
+            open = isUnlocked(foe.id),
+            beaten = isBeaten(foe.id),
+            rewarded = isRewarded(foe.id),
+            rank = Math.min(foe.level, 2);
         const items: Phaser.GameObjects.GameObject[] = [];
         const shadow = this.add.ellipse(0, ps * 0.5, ps * 0.9, ps * 0.22, 0x000000, 0.45);
         items.push(shadow);
@@ -1782,20 +1811,14 @@ export class CampaignScene extends Phaser.Scene {
             this,
             starImg ? 40 : 0,
             py + ph / 2 - (LAND ? 28 : 32),
-            beaten
-                ? L('Libre ✦', 'Freed ✦')
-                : starImg
-                  ? LEVEL_NAME[foe.level]
-                  : `${'★'.repeat(foe.level + 1)} ${LEVEL_NAME[foe.level]}`,
+            beaten ? L('Libre ✦', 'Freed ✦') : starImg ? levelName(foe) : `${'★'.repeat(rank + 1)} ${levelName(foe)}`,
             LAND ? 24 : 28,
-            beaten ? '#f0c24b' : ['#d8cfbd', '#ffb36b', '#ff7a6b'][foe.level],
+            beaten ? '#f0c24b' : ['#d8cfbd', '#ffb36b', '#ff7a6b'][rank],
         );
         fit(lv, pw / 2, 34, LAND ? 24 : 28, 12);
         items.push(plate, nm, lv);
         if (starImg)
-            items.push(
-                ...this.stars(foe.level + 1, -pw / 2 + 30 + (foe.level + 1) * (LAND ? 15 : 17), lv.y, LAND ? 36 : 40),
-            );
+            items.push(...this.stars(rank + 1, -pw / 2 + 30 + (rank + 1) * (LAND ? 15 : 17), lv.y, LAND ? 36 : 40));
         if (!open) items.push(this.add.image(0, 0, 'i_verrou').setDisplaySize(ps * 0.48, ps * 0.48));
         else if (beaten)
             items.push(
@@ -1856,26 +1879,27 @@ export class CampaignScene extends Phaser.Scene {
         );
     }
 
-    /** Case du boss final : grand portrait sous un halo violet (argenté pour le Reflet), « Combat final ». */
-    private bossCell(x: number, y: number, w: number, h: number) {
-        const camp = this.camp ?? 1,
-            BOSS = bossOf(camp),
-            beaten = isBeaten(BOSS.id),
-            tint = camp === 2 ? 0x9fdcff : 0xb06bff;
+    /** Case de l'étape finale `boss` : grand portrait sous un halo doré, « Combat final » (ou « Étape finale k / n »). */
+    private bossCell(boss: Foe, x: number, y: number, w: number, h: number) {
+        const finale = CAMPS[this.camp!].finale,
+            BOSS = HERO_BY_ID[boss.hero],
+            beaten = isBeaten(boss.id),
+            rank = finale.indexOf(boss) + 1,
+            label =
+                rank < finale.length
+                    ? L(`Étape finale ${rank} / ${finale.length}`, `Final stage ${rank} / ${finale.length}`)
+                    : L('Combat final', 'Final battle');
         const K = 1.4,
             bg = panel(this, 0, 0, w * K, h * K).setScale(1 / K);
         const ps = Math.min(w * 0.86, h * (LAND ? 0.5 : 0.62));
         const py = LAND ? -h / 2 + 40 + ps / 2 : -h / 2 + 30 + ps / 2;
         const px = LAND ? 0 : -w / 2 + 40 + ps / 2;
-        const sun = camp === 1 && this.textures.exists('i_soleil_noir');
-        const halo = sun
-            ? this.add.image(px, py, 'i_soleil_noir').setDisplaySize(ps * 1.35, ps * 1.35)
-            : this.add
-                  .image(px, py, 'spark')
-                  .setTint(tint)
-                  .setBlendMode('ADD')
-                  .setDisplaySize(ps * 1.6, ps * 1.6)
-                  .setAlpha(0.7);
+        const halo = this.add
+            .image(px, py, 'spark')
+            .setTint(0xffd96a)
+            .setBlendMode('ADD')
+            .setDisplaySize(ps * 1.6, ps * 1.6)
+            .setAlpha(0.7);
         this.tweens.add({ targets: halo, angle: 360, duration: 9000, repeat: -1 });
         const por = this.add
             .image(px, py, this.textures.exists(`avatar_${BOSS.id}`) ? `avatar_${BOSS.id}` : `heros_${BOSS.id}`)
@@ -1883,16 +1907,9 @@ export class CampaignScene extends Phaser.Scene {
         const tx = LAND ? 0 : px + ps / 2 + (w / 2 - (px + ps / 2)) / 2,
             tw = LAND ? w - 24 : w / 2 - (px + ps / 2) - 30;
         const ty = LAND ? py + ps / 2 + 60 : -70;
-        const tag = text(this, tx, ty - (LAND ? 0 : 60), L('Combat final', 'Final battle'), LAND ? 30 : 40, '#ffd96a');
+        const tag = text(this, tx, ty - (LAND ? 0 : 60), label, LAND ? 30 : 40, '#ffd96a');
         fit(tag, tw, 44, LAND ? 30 : 40, 14);
-        const nm = text(
-            this,
-            tx,
-            tag.y + (LAND ? 50 : 70),
-            BOSS.name,
-            LAND ? 36 : 58,
-            camp === 2 ? '#bfe6ff' : '#d8b0ff',
-        );
+        const nm = text(this, tx, tag.y + (LAND ? 50 : 70), BOSS.name, LAND ? 36 : 58, '#ffd96a');
         fit(nm, tw, LAND ? 50 : 76, LAND ? 36 : 58, 14);
         const starImg = this.textures.exists('i_etoile');
         const lv = text(
@@ -1941,7 +1958,7 @@ export class CampaignScene extends Phaser.Scene {
         }
         const c = this.add.container(x, y, items).setSize(w, h).setInteractive({ useHandCursor: true });
         c.on('pointerup', () => {
-            if (!this.moved() && !this.popup.length) this.sheetOf(CAMPS[camp].boss);
+            if (!this.moved() && !this.popup.length) this.sheetOf(boss);
         });
         return c;
     }
@@ -1950,7 +1967,8 @@ export class CampaignScene extends Phaser.Scene {
     private sheetOf(foe: Foe) {
         sfx('click');
         const hero = HERO_BY_ID[foe.hero],
-            rewarded = isRewarded(foe.hero);
+            rewarded = isRewarded(foe.id),
+            rank = foe.part ? Math.min(foe.level, 2) : 3;
         const PW = LAND ? 900 : 960,
             PH = LAND ? 960 : 1180,
             ps = LAND ? 250 : 330;
@@ -1966,7 +1984,7 @@ export class CampaignScene extends Phaser.Scene {
                     w: Math.min(520, PW - 460),
                     fn: () => {
                         state.mode = 'campagne';
-                        state.campaign = foe.hero;
+                        state.campaign = foe.id;
                         state.duel = null;
                         sparks(this, W / 2, H / 2, 0xffd070, 30, 600);
                         this.cameras.main.fadeOut(240, 5, 6, 10);
@@ -1987,16 +2005,16 @@ export class CampaignScene extends Phaser.Scene {
             por.y + ps / 2 + 40,
             hero.title,
             32,
-            foe.level === 3 ? (campOf(foe.hero) === 2 ? '#bfe6ff' : '#d8b0ff') : FACTION[foe.faction].color,
+            foe.part ? FACTION[foe.faction].color : '#ffd96a',
         );
         fit(tt, PW - 100, 44, 32, 16);
         const diff = text(
             this,
             cx,
             tt.y + 64,
-            `${'★'.repeat(foe.level + 1)} ${LEVEL_NAME[foe.level]} · ${levelText(foe.level, campOf(foe.hero))}`,
+            [`${'★'.repeat(rank + 1)} ${levelName(foe)}`, levelText(foe)].filter(Boolean).join(' · '),
             34,
-            ['#e8dcc0', '#ffb36b', '#ff7a6b', '#ff7a6b'][foe.level],
+            ['#e8dcc0', '#ffb36b', '#ff7a6b', '#ff7a6b'][rank],
             { align: 'center', wordWrap: { width: PW - 100 } },
         );
         fit(diff, PW - 100, 80, 34, 18);
@@ -2015,14 +2033,11 @@ export class CampaignScene extends Phaser.Scene {
         const S = LAND ? 1.35 : 1.5;
         const rw = this.add.container(cx, pow.y + 70 + 42 * S);
         {
-            const lv = LEVELS[foe.level],
-                pack = foe.level === 3 ? 'pack_mystere' : `pack_${foe.faction}`;
-            const items: [string, string, number][] = [
-                ['gemme_verte', `+${WIN_GEMS}`, 58],
-                [pack, `×${lv.packs}`, 84],
-            ];
-            if (BOSS_CARD[foe.hero]) items.push(['bd_legendaires', '×1', 70]);
-            items.push([`tr_${foe.hero}`, '', 84]);
+            const reward = campaignReward(foe.id)!;
+            const items: [string, string, number][] = [['gemme_verte', `+${reward.gems ?? WIN_GEMS}`, 58]];
+            if (reward.packs.length) items.push([`pack_${reward.packs[0]}`, `×${reward.packs.length}`, 84]);
+            if (reward.card) items.push(['bd_legendaires', '×1', 70]);
+            if (foe.chapter.trophy) items.push([foe.chapter.trophy, '', 84]);
             const parts: Phaser.GameObjects.GameObject[] = [];
             let x = 0;
             for (const [key, label, ih] of items) {
@@ -2043,7 +2058,7 @@ export class CampaignScene extends Phaser.Scene {
                 }
                 x += 46 * S;
                 // déjà gagnée : gemmes / packs / légendaire grisés (le trophée, lui, est à toi)
-                if (rewarded && !key.startsWith('tr_')) {
+                if (rewarded && key !== foe.chapter.trophy) {
                     im.setAlpha(0.4);
                     tx?.setAlpha(0.4);
                 }

@@ -49,11 +49,13 @@ export function rewardFor(claim, now = Date.now()) {
     }
 }
 
-/** 1re victoire contre un héros de campagne : gemmes, packs, et la carte du boss final. */
-function campaignClaim(hero) {
-    const reward = campaignReward(hero);
+/** 1re victoire d'une étape de grande campagne (identifiant d'étape) : gemmes, paquets, et sa carte éventuelle. */
+function campaignClaim(step) {
+    const reward = campaignReward(step);
 
-    return reward ? { key: `campaign:${hero}`, gems: WIN_GEMS, packs: reward.packs, card: reward.card } : null;
+    return reward
+        ? { key: `campaign:${step}`, gems: reward.gems ?? WIN_GEMS, packs: reward.packs, card: reward.card }
+        : null;
 }
 
 /** 1re victoire d'un défi. */

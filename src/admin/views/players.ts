@@ -28,7 +28,8 @@ export async function players(): Promise<void> {
 
     const users = (await api('users')).users as Json[];
     const now = Date.now();
-    const seenWithin = (days: number) => users.filter((u) => u.lastSeen && now - Date.parse(u.lastSeen) < days * DAY_MS).length;
+    const seenWithin = (days: number) =>
+        users.filter((u) => u.lastSeen && now - Date.parse(u.lastSeen) < days * DAY_MS).length;
 
     view().innerHTML = `
         ${pageHeader('Joueurs', `${num(users.length)} comptes`)}
@@ -64,12 +65,29 @@ export async function players(): Promise<void> {
         },
         empty: 'Aucun compte ne correspond.',
         columns: [
-            { key: 'pseudo', label: 'Pseudo', cell: (u) => `<b>${esc(u.pseudo)}</b> ${statusBadges(u)}`, sort: (u) => u.pseudo.toLowerCase() },
+            {
+                key: 'pseudo',
+                label: 'Pseudo',
+                cell: (u) => `<b>${esc(u.pseudo)}</b> ${statusBadges(u)}`,
+                sort: (u) => u.pseudo.toLowerCase(),
+            },
             { key: 'lastSeen', label: 'Dernière visite', cell: (u) => when(u.lastSeen), sort: (u) => u.lastSeen ?? '' },
             { key: 'created', label: 'Inscrit', cell: (u) => when(u.created), sort: (u) => u.created ?? '' },
-            { key: 'trophies', label: 'Trophées', cell: (u) => num(u.trophies), sort: (u) => u.trophies ?? 0, align: 'droite' },
+            {
+                key: 'trophies',
+                label: 'Trophées',
+                cell: (u) => num(u.trophies),
+                sort: (u) => u.trophies ?? 0,
+                align: 'droite',
+            },
             { key: 'gems', label: 'Gemmes', cell: (u) => num(u.gems), sort: (u) => u.gems ?? -1, align: 'droite' },
-            { key: 'distinct', label: 'Cartes', cell: (u) => num(u.distinct), sort: (u) => u.distinct, align: 'droite' },
+            {
+                key: 'distinct',
+                label: 'Cartes',
+                cell: (u) => num(u.distinct),
+                sort: (u) => u.distinct,
+                align: 'droite',
+            },
             {
                 key: 'games',
                 label: 'Parties',
@@ -103,7 +121,11 @@ function filtered(users: Json[]): Json[] {
 
     return users.filter(
         (u) =>
-            (!query || u.pseudo.toLowerCase().includes(query) || String(u.email ?? '').toLowerCase().includes(query)) &&
+            (!query ||
+                u.pseudo.toLowerCase().includes(query) ||
+                String(u.email ?? '')
+                    .toLowerCase()
+                    .includes(query)) &&
             matchesStatus[status](u),
     );
 }

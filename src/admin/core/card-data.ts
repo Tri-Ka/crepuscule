@@ -3,6 +3,10 @@
 
 import { applyCardOverrides, type CardOverride, type CardOverrides } from '../../cards/overrides.ts';
 import { applyVisuals, emblemKey, visualFile } from '../../visuals.ts';
+import { applyHeroData } from '../../hero-data.ts';
+import { applyFactionData, loadFactionFonts } from '../../faction-data.ts';
+import { applyFrameLayouts } from '../../frame-data.ts';
+import { applyChallengeData } from '../../challenge-data.ts';
 import { api, type Json } from './api.ts';
 
 export interface CardStats {
@@ -24,8 +28,13 @@ let stats: { at: number; cards: Record<string, CardStats>; players: number } | n
 export async function loadOverrides(): Promise<void> {
     const data = await api('cards');
     overrides = data.overrides ?? {};
+    applyFactionData(data.factions ?? {});
     applyCardOverrides(overrides);
+    applyHeroData(data.heroes ?? {});
+    void loadFactionFonts();
     applyVisuals(data.visuals);
+    applyFrameLayouts(data.frames);
+    applyChallengeData(data.challenges);
 }
 
 /** Visuels du jeu remplacés (après un envoi ou un retour à l'origine). */

@@ -13,10 +13,16 @@ import { FACTIONS } from '../../factions.ts';
 import { L } from '../../i18n.ts';
 import { fit, H, LAND, RES, W, text } from '../ui.ts';
 import { audioReady, sfx, soundMode, unlockAudio } from '../audio.ts';
-import { MARK_VISUALS, visualFile } from '../../visuals.ts';
+import { factionVisuals, MARK_VISUALS, visualFile, visualsState } from '../../visuals.ts';
+import { isCodeHero } from '../../hero-data.ts';
+import { heroArtFile } from '../../heroes.ts';
+import { isStoryArt } from '../../campaign-defs.ts';
 
 export const ICONS = [
     ...FACTIONS.map((f) => `embleme_${f.id}`),
+    'chopes',
+    'reglages',
+    'quitter',
     'raid',
     'venin',
     'perforant',
@@ -65,7 +71,7 @@ const UI2 = [
     'presentoir',
     'i_retour_a',
     'cadre_prisme',
-    ...['h', 'o', 'sq', 'el', 'na', 'de', 'fe', 'sa', 'pi', 'dr'].map((f) => `cadre_prisme_${f}`),
+    ...FACTIONS.map((f) => `cadre_prisme_${f.prefix}`),
     'gemme_commune',
     'gemme_rare',
     'gemme_legendaire',
@@ -228,7 +234,7 @@ const CAMP2 = [
 
 /** Trophées des héros de campagne (profil, écran de victoire) ; tr_cache : boss final pas encore battu. */
 const TROPHY_ART = [
-    ...allStories().flatMap((s) => s.chapters.map((c) => c.trophy)),
+    ...allStories().flatMap((s) => s.chapters.map((c) => c.trophy).filter((t) => t && !isStoryArt(t))),
     'tr_h_aube',
     'tr_h_brandon',
     'tr_h_fleche',
@@ -530,8 +536,8 @@ export class Boot extends Phaser.Scene {
             this.load.on('addfile', (_k: string, _t: string, _l: unknown, f: { url: string }) => {
                 if (typeof f.url === 'string' && !f.url.startsWith('data:') && !f.url.includes('?')) f.url += `?v=${v}`;
             });
-        this.load.image('chargement', LAND ? 'chargement_l.webp' : 'chargement.webp');
-        this.load.image('logo', 'logo.webp');
+        this.load.image('chargement', visualFile(LAND ? 'chargement_l' : 'chargement'));
+        this.load.image('logo', visualFile('logo'));
     }
     create() {
         // étincelle (utilisée par la barre de chargement et les effets)
@@ -680,7 +686,13 @@ export class Preload extends Phaser.Scene {
         for (const k of all)
             if (k !== 'logo' && (BUNDLE || !STORY.test(k)) && !skipL(k) && !skipP(k) && !(LAZY_ON && LAZY.test(k)))
                 this.load.image(k, visualFile(k));
-        if (!LAZY_ON) for (const f of FACTIONS) this.load.image(`faction_${f.id}`, `faction_${f.id}.webp`);
+        if (!LAZY_ON)
+            for (const f of FACTIONS.filter((x) => !x.created))
+                this.load.image(`faction_${f.id}`, `faction_${f.id}.webp`);
+        // peuples créés dans l'admin : toutes leurs images viennent de l'admin (src/visuals.ts)
+        for (const f of FACTIONS.filter((x) => x.created))
+            for (const { key } of factionVisuals(f.id, f.prefix))
+                if (visualsState()[key]) this.load.image(key, visualFile(key));
         // Utilise le portrait de Varn dès qu'il existe, sinon celui de Brandon.
         this.load.on('loaderror', (file: { key: string; url: string }) => {
             if (/^(heros|avatar)_h_paladin$/.test(file.key) && !file.url.includes('heros_h_aube.webp')) {
@@ -722,18 +734,17 @@ export class Preload extends Phaser.Scene {
         this.load.image('heros_sa_leviathan', 'heros_sa_leviathan.webp');
         this.load.image('avatar_sa_leviathan', 'avatar_sa_leviathan.webp');
         // héros sans fichier propre : on charge directement le portrait qui existe (pas de 404 dans la console)
-        const HEROS_FILE: Record<string, string> = { h_varn_repenti: 'heros_h_varn' };
-        const AVATAR_FILE: Record<string, string> = {
-            na_runa: 'heros_na_runa',
-            de_sorya: 'heros_de_sorya',
-            el_aelune: 'heros_el_aelune',
-            sq_general: 'heros_sq_general',
-            h_varn_repenti: 'heros_h_varn',
-            o_chamane_cendres: 'heros_o_chamane_cendres',
-        };
+        // portrait envoyé depuis l'admin, sinon celui du jeu ; un héros créé dans l'admin sans portrait prend
+        // l'emblème de son peuple
+        const replaced = visualsState();
         for (const h of [...HEROES, ...HIDDEN_HEROES, BOSS, BOSS2]) {
-            this.load.image(`heros_${h.id}`, `${HEROS_FILE[h.id] ?? `heros_${h.id}`}.webp`);
-            this.load.image(`avatar_${h.id}`, `${AVATAR_FILE[h.id] ?? `avatar_${h.id}`}.webp`);
+            const own = isCodeHero(h.id) || h === BOSS || h === BOSS2;
+            const fallback = visualFile(`i_embleme_${h.faction}`);
+            for (const [key, file] of [
+                [`heros_${h.id}`, heroArtFile(h.id, 'heros')],
+                [`avatar_${h.id}`, heroArtFile(h.id, 'avatar')],
+            ])
+                this.load.image(key, replaced[key] ? visualFile(key) : own ? `${file}.webp` : fallback);
         }
     }
 

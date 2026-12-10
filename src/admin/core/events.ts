@@ -35,7 +35,18 @@ export const TYPES: Record<string, string> = {
 
 /** Familles d'événements (filtres du journal, onglets de la fiche joueur). */
 export const GROUPS: Record<string, string[]> = {
-    connexions: ['register', 'guest', 'upgrade', 'delete_self', 'login', 'session', 'login_fail', 'logout', 'forgot', 'recover'],
+    connexions: [
+        'register',
+        'guest',
+        'upgrade',
+        'delete_self',
+        'login',
+        'session',
+        'login_fail',
+        'logout',
+        'forgot',
+        'recover',
+    ],
     'e-mails': ['email', 'email_ok', 'mail', 'mail_fail'],
     parties: ['game', 'invite', 'badge', 'quest'],
     boutique: ['pack', 'sell', 'gift'],

@@ -6,7 +6,9 @@ import { sfx } from '../audio.ts';
 import { history } from '../session.ts';
 import { collection, dailyReady, msToNextDaily, pendingPacks } from '../collection.ts';
 import { claimQuest, msToNextWeek, quests, questsReady, questText, rerollQuest, weekly } from '../quests.ts';
-import { account, scheduleSync } from '../account.ts';
+import { account, logout, scheduleSync } from '../account.ts';
+import { accountBar, GEM_ICON, gemIcon, textY } from '../account-bar.ts';
+import { myTitle, titleText } from '../challenges.ts';
 import { pendingCode, showWaiting } from '../online.ts';
 import { unseenCount } from '../achievements.ts';
 import { openRules } from '../regles.ts';
@@ -16,6 +18,8 @@ import { music } from '../audio.ts';
 import {
     button,
     cover,
+    dropMenu,
+    settingsRows,
     fit,
     fitLine,
     flyGems,
@@ -25,6 +29,7 @@ import {
     header,
     helpButton,
     LAND,
+    type MenuRow,
     modal,
     optionsButtons,
     OY,
@@ -33,6 +38,7 @@ import {
     sparks,
     text,
     W,
+    GEM_RATIO,
 } from '../ui.ts';
 import { L, P } from '../../i18n.ts';
 import { markTrophiesSeen, openRanking, seenTrophies, tierOf } from '../trophies.ts';
@@ -177,80 +183,41 @@ export class MenuScene extends Phaser.Scene {
         // gemmes et trophées côte à côte
         const stack = false,
             gs = hs,
-            gy = HY; // place libérée par le menu ☰ : côte à côte partout
-        this.gemIcon = this.add
-            .image(64 * gs, gy, 'gemme_verte')
-            .setDisplaySize(60 * gs, 62 * gs)
-            .setDepth(40);
-        const gemTx = text(this, 104 * gs, gy, String(collection.gems), 40 * gs, '#8dff7a')
+            gy = textY(HY, hs); // au milieu de la bande sombre (comme sur les autres écrans)
+        this.gemIcon = gemIcon(this, 0, gy, GEM_ICON * gs, 40);
+        this.gemIcon.setX(40 * gs + this.gemIcon.displayWidth / 2);
+        const gemTx = text(
+            this,
+            40 * gs + this.gemIcon.displayWidth + 10 * gs,
+            gy,
+            String(collection.gems),
+            36 * gs,
+            '#8dff7a',
+        )
             .setOrigin(0, 0.5)
             .setDepth(40);
         this.gemTx = gemTx;
         if (account.online && account.pseudo)
             this.trophyCounter(
-                stack ? 64 * gs : gemTx.x + gemTx.width + 60 * hs,
-                stack ? HY + 34 : HY,
+                stack ? 64 * gs : gemTx.x + gemTx.width + 44 * hs,
+                stack ? HY + 34 : gy,
                 stack ? gs : hs,
             );
-        // à droite, alignés : son, aide, puis le compte (pseudo : toucher pour « Mon compte »)
+        // changement d'écran en fondu (en-tête et grands choix)
+        const go = (key: string, data?: object) => {
+            sfx('click');
+            this.cameras.main.fadeOut(220, 5, 6, 10);
+            this.time.delayedCall(230, () => this.scene.start(key, data));
+        };
+        // à droite, alignés : son, aide, Amis, puis le compte (pseudo : toucher pour le menu du compte)
         const RB = 70 * hs,
             GAP = 128 * hs;
-        optionsButtons(this, W - RB, HY, { scale: hs, depth: 40, gap: GAP / hs });
-        if (account.online && account.pseudo) {
-            const right = W - RB - GAP * (LAND ? 3 : 1) - (LAND ? 78 : 86) * hs; // ordinateur : drapeau, aide, son, puis Amis
-            // rappel sous le pseudo : invité à sauvegarder, adresse e-mail à ajouter (anciens comptes) ou à confirmer
-            const warn = account.guest
-                ? L('⚠ invité : garde ta progression', '⚠ guest: keep your progress')
-                : !account.email
-                ? L('⚠ ajoute ton e-mail', '⚠ add your email')
-                : !account.emailOk && account.mail
-                  ? L('⚠ confirme ton e-mail', '⚠ confirm your email')
-                  : '';
-            const ps = text(this, right, HY - (warn ? 14 * hs : 0), `${account.pseudo} ▾`, 34 * hs, '#f0c24b')
-                .setOrigin(1, 0.5)
-                .setDepth(40);
-            fit(ps, LAND ? 360 : 230, 48 * hs, 34 * hs, 16);
-            const hint = warn
-                ? text(this, right, HY + 26 * hs, warn, 20 * hs, '#ffb36b')
-                      .setOrigin(1, 0.5)
-                      .setDepth(40)
-                : null;
-            if (hint) fit(hint, LAND ? 360 : 230, 30 * hs, 20 * hs, 12);
-            const zw = Math.max(ps.width, hint?.width ?? 0) + 30;
-            const z = this.add
-                .zone(right - zw / 2 + 15, HY, zw, HY * 1.6)
-                .setDepth(41)
-                .setInteractive({ useHandCursor: true });
-            z.on('pointerup', () => go('profil', { back: 'menu', pseudo: account.pseudo })); // profil (hauts faits) ; « Mon compte » s'ouvre depuis le profil
-        }
-        // bouton rond « Amis » à côté des options (point vert : amis en ligne ; pastille rouge : demandes reçues)
-        if (account.online && account.pseudo) {
-            const fb = roundButton(this, W - RB - GAP * (LAND ? 3 : 1), HY, '', () => openFriends(this))
-                .setScale(hs)
-                .setDepth(40);
-            fb.add(
-                this.add.image(0, 0, this.textures.exists('i_amis') ? 'i_amis' : 'i_ami_ajout').setDisplaySize(92, 92),
-            );
-            const dot = this.add.circle(30, 34, 13, 0x4a4a52).setStrokeStyle(3, 0x0b0d14);
-            const reqBg = this.add.circle(34, -34, 17, 0xe0303a).setStrokeStyle(3, 0xffffff).setVisible(false);
-            const reqTx = text(this, 34, -35, '', 22, '#ffffff').setVisible(false);
-            fb.add([dot, reqBg, reqTx]);
-            // libellé sous l'icône, posé sur le bandeau
-            text(this, fb.x, HY + 70 * hs, L('Amis', 'Friends'), 24 * hs, '#f3ead8', {
-                stroke: '#1a1208',
-                strokeThickness: 6,
-            }).setDepth(45);
-            const upd = () => {
-                if (!fb.active) return;
-                const n = friendsBadge();
-                dot.setFillStyle(n.online ? 0x3ee06a : 0x4a4a52);
-                reqBg.setVisible(n.requests > 0);
-                reqTx.setText(String(n.requests)).setVisible(n.requests > 0);
-            };
-            upd();
-            const off = onFriendsChange(upd);
-            this.events.once('shutdown', off);
-        }
+        // connecté : langue, lexique et son passent dans le menu du compte ; seul « Amis » reste en bouton
+        const signedIn = !!(account.online && account.pseudo);
+        // bouton Amis (chopes de bière), au bord droit comme les autres boutons ronds
+        const AX = W - RB;
+        if (!signedIn) optionsButtons(this, W - RB, HY, { scale: hs, depth: 40, gap: GAP / hs });
+        if (signedIn) accountBar(this, AX, HY, hs, 40);
         // partie en ligne créée et en attente d'un adversaire : rappel sous l'en-tête, toucher = réafficher le code
         const pend = account.online ? pendingCode() : null;
         if (pend) {
@@ -294,11 +261,6 @@ export class MenuScene extends Phaser.Scene {
         // ordinateur : dans le bandeau (au centre, libre) ; téléphone : entièrement sous le bandeau
         const ly = LAND ? 14 + logo.displayHeight / 2 : HY * 2 + 280 + logo.displayHeight / 2; // téléphone : un peu plus bas, il respire sous le bandeau
         this.tweens.add({ targets: logo, alpha: 1, y: ly, duration: 600, ease: 'Back.out' });
-        const go = (key: string, data?: object) => {
-            sfx('click');
-            this.cameras.main.fadeOut(220, 5, 6, 10);
-            this.time.delayedCall(230, () => this.scene.start(key, data));
-        };
         const items: [string, () => void, boolean][] = [
             [L('Jouer', 'Play'), () => go('modes'), true],
             [L('Collection', 'Collection'), () => go('factions', { next: 'deck' }), false],
@@ -491,17 +453,18 @@ export class MenuScene extends Phaser.Scene {
             tier = tierOf(seen);
         const emb = this.add
             .image(x, y, `rang_${tier.id}`)
-            .setDisplaySize(62 * hs, 62 * hs)
-            .setDepth(40);
+            .setDisplaySize(52 * hs, 52 * hs)
+            .setDepth(40)
+            .setVisible(false); // le blason du rang est déjà à côté du pseudo : gardé caché, sert de repère aux éclats
         const cup = this.add
-            .image(x + 50 * hs, y, 'i_trophee')
-            .setDisplaySize(44 * hs, 44 * hs)
+            .image(x, y, 'i_trophee')
+            .setDisplaySize(38 * hs, 38 * hs)
             .setDepth(40);
-        const tx = text(this, x + 78 * hs, y, String(seen), 40 * hs, '#ffe08a')
+        const tx = text(this, x + 26 * hs, y, String(seen), 36 * hs, '#ffe08a')
             .setOrigin(0, 0.5)
             .setDepth(40);
         const z = this.add
-            .zone(x + 60 * hs, y, 170 * hs, 70 * hs)
+            .zone(x + 30 * hs, y, 120 * hs, 70 * hs)
             .setDepth(41)
             .setInteractive({ useHandCursor: true });
         z.on('pointerup', () => {
@@ -873,7 +836,7 @@ export class MenuScene extends Phaser.Scene {
                     Phaser.GameObjects.Text | undefined;
                 if (lbl) {
                     const sz = lbl.displayHeight * 0.95;
-                    const gm = this.add.image(0, -2, 'gemme_verte').setDisplaySize(sz, sz * 1.03);
+                    const gm = this.add.image(0, -2, 'gemme_verte').setDisplaySize(sz, sz * GEM_RATIO);
                     b.add(gm);
                     lbl.setX(-sz * 0.62);
                     gm.setX(lbl.x + lbl.displayWidth / 2 + sz * 0.72);
@@ -898,7 +861,7 @@ export class MenuScene extends Phaser.Scene {
                 ).setDepth(53);
                 const gm = this.add
                     .image(gt.x + gt.width / 2 + 28, gt.y - 2, 'gemme_verte')
-                    .setDisplaySize(44, 45)
+                    .setDisplaySize(44, 44 * GEM_RATIO)
                     .setDepth(53);
                 gt.setX(gt.x - 22);
                 gm.setX(gt.x + gt.width / 2 + 26);

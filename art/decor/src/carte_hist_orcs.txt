@@ -1,0 +1,20 @@
+Génère UNE image avec ton outil de génération d'images, puis copie-la dans art/decor/src/carte_hist_orcs.png (format paysage 1536 × 1024).
+
+Sujet : la carte illustrée d'une campagne d'un jeu de cartes heroic fantasy : les terres de l’Alliance vues depuis la steppe orque : steppe rouge à gauche, puis forêts, montagnes et la capitale humaine.
+Style : EXACTEMENT celui de l'image de référence jointe (carte de royaume du même jeu) : vue de haut légèrement inclinée, cartoon PEINT, ombrage doux, contours épais, couleurs vives, beaucoup de détails, ambiance de fin de jour aux teintes violettes et ambrées. Médiéval-fantastique, aucun anachronisme.
+
+Le chemin : c'est un parcours de jeu, comme une carte de niveaux. UN SEUL chemin de terre bien visible et continu, sans aucun embranchement, sans route parallèle, sans impasse, qui relie les cinq lieux DANS L'ORDRE 1 → 2 → 3 → 4 → 5 et s'arrête au lieu 5. Il part du lieu 1 et serpente doucement de gauche à droite.
+Sur ce chemin, exactement cinq haltes (une petite place ronde dégagée devant chaque lieu), et aucune autre place ronde ailleurs.
+
+Les cinq lieux, bien distincts et faciles à reconnaître :
+- lieu 1 : en bas à gauche (vers 15 % de la largeur, 68 % de la hauteur) : une riche cité marchande humaine aux toits bleus, entourée de champs dorés
+- lieu 2 : en haut, à gauche du centre (vers 33 % de la largeur, 36 % de la hauteur) : une forêt d’arbres pâles argentés avec un sanctuaire elfe lumineux en son centre
+- lieu 3 : en bas, au centre (vers 50 % de la largeur, 66 % de la hauteur) : une forteresse de pierre massive qui ferme un col de montagne
+- lieu 4 : en haut, à droite du centre (vers 67 % de la largeur, 34 % de la hauteur) : un vallon si boisé qu’il est plongé dans l’ombre, sentier étroit entre les arbres
+- lieu 5 : à droite (vers 85 % de la largeur, 60 % de la hauteur) : la capitale de l’Alliance, hautes murailles blanches et bannières dorées, sur une colline
+
+Contraintes :
+- aucun texte, aucune lettre, aucun chiffre, aucun numéro, aucune légende, aucun cadre, aucune rose des vents ;
+- aucun personnage en gros plan (au plus de toutes petites silhouettes au loin) ;
+- chaque lieu au centre d'un espace dégagé (une pastille ronde y sera posée par-dessus), rien d'important dans les 10 % du haut et du bas de l'image ;
+- l'image remplit tout le cadre, sans bord blanc.

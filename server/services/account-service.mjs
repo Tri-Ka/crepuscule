@@ -249,7 +249,11 @@ export class AccountService {
 
         await this.#forgetInFriendLists(user);
         await this.users.delete(user.pseudo);
-        this.events.log('delete_self', user.pseudo, { ip: context.ip, device: context.device, guest: Boolean(user.guest) });
+        this.events.log('delete_self', user.pseudo, {
+            ip: context.ip,
+            device: context.device,
+            guest: Boolean(user.guest),
+        });
 
         return ok({ ok: true });
     }

@@ -13,7 +13,7 @@ import { HERO_BY_ID, HEROES_OF } from '../heroes.ts';
 import { FACTION_IDS } from '../factions.ts';
 import { CHALLENGE_BY_ID } from '../challenges.ts';
 import type { Faction, GameState } from '../types.ts';
-import { foeDeck, foeOf, LEVELS } from './campaign.ts';
+import { foeDeck, foeOf, stepDeck } from './campaign.ts';
 import { setupOf } from './challenges.ts';
 import { storyChapter } from './faction-stories.ts';
 
@@ -80,11 +80,13 @@ export function createBotGame(start: BotStart, deck: string[], hero: string, rng
     const oppFaction = chosen ? HERO_BY_ID[chosen].faction : FACTION_IDS[Math.floor(rng() * FACTION_IDS.length)];
 
     const fixedDeck = story
-        ? foeDeck(story.foe, story.heart !== undefined)
+        ? story.deck?.length
+            ? story.deck
+            : foeDeck(story.foe, story.heart !== undefined)
         : challenge
           ? foeDeck(challenge.foe)
           : foe
-            ? foeDeck(foe.hero)
+            ? stepDeck(foe)
             : [];
     const oppDeck = fixedDeck.length === CONFIG.DECK_SIZE ? fixedDeck : randomDeck(oppFaction, rng).cards;
 
@@ -106,13 +108,23 @@ export function createBotGame(start: BotStart, deck: string[], hero: string, rng
         : setup
           ? { heart: setup.heart, mana: setup.mana }
           : foe
-            ? { heart: LEVELS[foe.level].heart, mana: LEVELS[foe.level].mana }
+            ? { heart: foe.chapter.heart, mana: foe.chapter.mana }
             : null;
     if (bonus?.heart) {
         opp.heart = opp.maxHeart = bonus.heart;
     }
     if (bonus?.mana) {
         opp.manaCap = CONFIG.MAX_MANA + bonus.mana;
+    }
+
+    // malus ou bonus du joueur pour cette étape
+    const step = story ?? foe?.chapter;
+    const mine = g.players[me];
+    if (step?.playerHeart) {
+        mine.heart = mine.maxHeart = step.playerHeart;
+    }
+    if (step?.playerMana) {
+        mine.manaCap = CONFIG.MAX_MANA + step.playerMana;
     }
 
     autoMulligan(g, (1 - me) as 0 | 1, rng);

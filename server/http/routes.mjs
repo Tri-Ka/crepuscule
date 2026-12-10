@@ -68,6 +68,21 @@ function publicRoutes(auth, services) {
         route('*', 'ping', 'public', async (req, res) => send(res, 200, { ok: true })),
         // cartes modifiées dans l'espace admin, chargées par le jeu au lancement
         route('GET', 'cards', 'public', async (req, res) => sendResult(req, res, services.cards.publicOverrides(), {})),
+        // campagnes réglées dans l'espace admin : script chargé par la page du jeu avant son code (src/game/faction-stories.ts)
+        route('GET', 'campaigns', 'public', async (req, res) => {
+            res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+            res.end(services.campaigns.publicScript());
+        }),
+        // peuples créés ou retirés dans l'espace admin : script chargé avant le code du jeu (src/factions.ts)
+        route('GET', 'factions', 'public', async (req, res) => {
+            res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+            res.end(services.cards.factionsScript());
+        }),
+        // textes corrigés dans l'espace admin : script chargé par la page du jeu avant son code (src/i18n.ts)
+        route('GET', 'texts', 'public', async (req, res) => {
+            res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+            res.end(services.texts.publicScript());
+        }),
         route('POST', 'register', 'public', auth.register, limited),
         route('POST', 'login', 'public', auth.login, limited),
         route('POST', 'guest', 'public', auth.guest, limited),
@@ -158,8 +173,25 @@ function adminRoutes(admin) {
         route('GET', 'admin/cards', 'admin', admin.cardOverrides),
         route('GET', 'admin/card-stats', 'admin', admin.cardStats),
         route('POST', 'admin/card', 'admin', admin.updateCard),
+        route('POST', 'admin/hero', 'admin', admin.updateHero),
+        route('POST', 'admin/card-create', 'admin', admin.createCard),
+        route('POST', 'admin/frame', 'admin', admin.updateFrame),
+        route('POST', 'admin/challenge', 'admin', admin.updateChallenge),
+        route('POST', 'admin/card-delete', 'admin', admin.deleteCard),
+        route('POST', 'admin/faction', 'admin', admin.updateFaction),
+        route('POST', 'admin/faction-font', 'admin', admin.uploadFont),
         route('POST', 'admin/card-art', 'admin', admin.uploadCardArt),
         route('POST', 'admin/card-art-reset', 'admin', admin.resetCardArt),
+        route('POST', 'admin/visual', 'admin', admin.uploadVisual),
+        route('GET', 'admin/texts', 'admin', admin.listTexts),
+        route('GET', 'admin/campaigns', 'admin', admin.listCampaigns),
+        route('POST', 'admin/campaign', 'admin', admin.saveCampaign),
+        route('POST', 'admin/campaign-remove', 'admin', admin.removeCampaign),
+        route('POST', 'admin/campaign-art', 'admin', admin.uploadCampaignArt),
+        route('POST', 'admin/campaign-sound', 'admin', admin.uploadCampaignSound),
+        route('POST', 'admin/text', 'admin', admin.saveText),
+        route('POST', 'admin/text-reset', 'admin', admin.resetText),
+        route('POST', 'admin/visual-reset', 'admin', admin.resetVisual),
         route('GET', 'admin/card-labels', 'admin', admin.cardLabels),
         route('POST', 'admin/card-labels', 'admin', admin.setCardLabels),
     ];

@@ -17,6 +17,9 @@ import { createEventRepo } from './json/event-repo.mjs';
 import { createSaveHistoryRepo } from './json/save-history-repo.mjs';
 import { createFlagRepo } from './json/flag-repo.mjs';
 import { createCardRepo } from './json/card-repo.mjs';
+import { createTextRepo } from './json/text-repo.mjs';
+import { createCampaignRepo } from './json/campaign-repo.mjs';
+import { DIST } from '../config.mjs';
 
 /**
  * Comptes des joueurs.
@@ -82,6 +85,33 @@ import { createCardRepo } from './json/card-repo.mjs';
  * @property {(id: string) => Promise<void>} deleteArt                   Retire l'illustration envoyée.
  * @property {() => Promise<Record<string, string[]>>} loadLabels        Étiquettes de l'admin (id → étiquettes).
  * @property {(labels: Record<string, string[]>) => Promise<void>} saveLabels  Remplace toutes les étiquettes.
+ * @property {() => Promise<Record<string, string>>} loadVisuals       Visuels remplacés (clé → version).
+ * @property {(visuals: Record<string, string>) => Promise<void>} saveVisuals  Remplace la liste des visuels.
+ * @property {(key: string, image: Buffer) => Promise<void>} saveVisual  Image WebP d'un visuel.
+ * @property {(key: string) => Promise<void>} deleteVisual             Retire l'image d'un visuel.
+ */
+
+/**
+ * Textes du jeu corrigés depuis l'admin.
+ *
+ * @typedef {object} TextRepo
+ * @property {() => Promise<object[]>} loadCatalog                      Textes du code (dist/textes.json).
+ * @property {() => Promise<Record<string, object>>} loadPatches        Corrections (id → correction).
+ * @property {(patches: Record<string, object>) => Promise<void>} savePatches
+ * @property {() => Promise<Record<string, { key: string, x: number }>>} loadVersions  Version du code de chaque texte.
+ * @property {(versions: Record<string, object>) => Promise<void>} saveVersions
+ */
+
+/**
+ * Campagnes réglées depuis l'admin.
+ *
+ * @typedef {object} CampaignRepo
+ * @property {() => Promise<Record<string, object>>} load                    Campagnes (id → CampaignDef).
+ * @property {(campaigns: Record<string, object>) => Promise<void>} save
+ * @property {(key: string, image: Buffer) => Promise<void>} saveArt        Image d'une campagne (WebP).
+ * @property {(key: string) => Promise<void>} deleteArt
+ * @property {(file: string, sound: Buffer) => Promise<void>} saveSound   Son d'un texte (mp3 ou ogg).
+ * @property {(file: string) => Promise<void>} deleteSound
  */
 
 /**
@@ -116,5 +146,7 @@ export function createRepos(kind, dataDir) {
         saveHistory: createSaveHistoryRepo(dataDir),
         flags: createFlagRepo(dataDir),
         cards: createCardRepo(dataDir),
+        texts: createTextRepo(dataDir, DIST),
+        campaigns: createCampaignRepo(dataDir),
     };
 }

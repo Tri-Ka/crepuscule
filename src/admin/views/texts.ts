@@ -1,72 +1,59 @@
-// Textes du jeu : campagnes, histoires de peuple, défis, répliques des héros, héros, cartes et interface.
+// Textes du jeu qui n'ont pas d'éditeur à eux : interface, règles et lexique, textes généraux des campagnes.
 //
-// Chaque texte (français + anglais) porte une version « x.y » : x = version du code, y = corrections faites ici.
-// Le jeu montre la plus grande : une correction 1.2 s'affiche tant que le code est en 1 ; si le texte est corrigé
-// dans le code (2.0), c'est le code qui gagne et la correction passe dans « Dépassés » (à reprendre si besoin).
-// Les joueurs voient les corrections à leur prochain chargement du jeu.
+// Les autres se corrigent là où ils servent : textes d'une carte dans son éditeur, d'un héros (nom, pouvoir,
+// répliques) dans sa fiche, d'un peuple dans la fiche du peuple, d'un défi dans le gestionnaire des défis, des
+// campagnes et histoires dans l'éditeur de campagnes. Le principe des versions est expliqué dans core/text-patches.ts.
 
-import { api, type Json } from '../core/api.ts';
-import { esc, num, toast, view, when } from '../core/dom.ts';
-import { pageHeader, panel, setActive } from '../core/layout.ts';
-
-interface TextEntry {
-    id: string;
-    file: string;
-    line: number;
-    ctx: string;
-    fr: string;
-    en: string;
-}
-
-interface Patch {
-    x: number;
-    y: number;
-    baseFr: string;
-    baseEn: string;
-    fr: string;
-    en: string;
-    updatedAt: string;
-    by: string;
-    active: boolean;
-}
+import { esc, num, view } from '../core/dom.ts';
+import {
+    bindTextItems,
+    loadTexts,
+    patchOf,
+    textItem,
+    type TextEntry,
+    type TextFrame as Frame,
+} from '../core/text-patches.ts';
+import { pageHeader, setActive } from '../core/layout.ts';
+import { FACTION, ALL_FACTION_IDS } from '../../factions.ts';
 
 /** Rubriques : nom et fichiers (chemins depuis src/) qui les composent. */
 const SECTIONS: { id: string; label: string; match: (file: string) => boolean }[] = [
-    { id: 'campagnes', label: 'Campagnes', match: (f) => /^game\/campaign/.test(f) },
-    { id: 'histoires', label: 'Histoires de peuple', match: (f) => /^game\/(story-|faction-stories)/.test(f) },
-    { id: 'defis', label: 'Défis', match: (f) => /^challenge/.test(f) },
-    { id: 'repliques', label: 'Répliques des héros', match: (f) => f === 'game/hero-barks.ts' },
-    { id: 'heros', label: 'Héros', match: (f) => f === 'heroes.ts' },
-    { id: 'cartes', label: 'Cartes et règles', match: (f) => /^(cards\/|engine|game\/glossary)/.test(f) },
-    { id: 'interface', label: 'Interface', match: () => true },
+    { id: 'interface', label: 'Interface', match: (f) => !/^(engine|game\/glossary)/.test(f) },
+    { id: 'regles', label: 'Règles et lexique', match: (f) => /^(engine|game\/glossary)/.test(f) },
 ];
+
+/** Textes qui se corrigent dans leur propre éditeur : absents de cette page. */
+const ELSEWHERE = (file: string): boolean =>
+    /^(cards\/|challenge|game\/hero-barks\.ts$|heroes\.ts$|factions\.ts$|game\/(story-|faction-stories)|campagnes\/)/.test(
+        file,
+    );
 
 const PER_PAGE = 30;
 
 /** État de la page (gardé entre deux visites pendant la session). */
-const state = { section: 'campagnes', filter: 'tous', search: '', page: 0 };
+const state = { section: 'interface', filter: 'tous', search: '', page: 0, faction: '', group: '', step: '' };
 
 let catalog: TextEntry[] = [];
-let versions: Record<string, number> = {};
-let patches: Record<string, Patch> = {};
 
 /** Affiche la page des textes. */
 export async function texts(): Promise<void> {
     setActive('textes', [['Textes']]);
 
-    const [list, data] = await Promise.all([loadCatalog(), api<Json>('texts')]);
-    catalog = list;
-    useCount = null;
-    versions = data.versions;
-    patches = data.patches;
+    catalog = (await loadTexts()).filter((t) => !ELSEWHERE(t.file));
+    if (!SECTIONS.some((section) => section.id === state.section)) state.section = 'interface';
+    classify(catalog);
 
     view().innerHTML = `
-        ${pageHeader('Textes', 'Tous les textes du jeu, en français et en anglais. Version x.y : x = version du code, y = corrections faites ici ; le jeu affiche la plus récente. Les joueurs voient une correction à leur prochain chargement.')}
+        ${pageHeader('Textes', 'Textes de l\'interface et des règles, en français et en anglais. Version x.y : x = version du code, y = corrections faites ici ; le jeu affiche la plus récente. Les autres textes se corrigent là où ils servent : <a href="#cartes">cartes</a>, <a href="#heros">héros</a> (nom, pouvoir, répliques), <a href="#peuples">peuples</a>, <a href="#defis">défis</a>, <a href="#editeur">campagnes</a>.')}
         <div class="segment" id="t-rubriques">${SECTIONS.map(
-            (s) => `<button data-s="${s.id}" class="${s.id === state.section ? 'actif' : ''}">${esc(s.label)} <span class="doux">${num(entriesOf(s.id).length)}</span></button>`,
+            (s) =>
+                `<button data-s="${s.id}" class="${s.id === state.section ? 'actif' : ''}">${esc(s.label)} <span class="doux">${num(entriesOf(s.id).length)}</span></button>`,
         ).join('')}</div>
         <div class="filtres textes-filtres">
             <input type="search" id="t-recherche" placeholder="Rechercher un texte (français, anglais, fichier)…" value="${esc(state.search)}">
+            <select id="t-peuple"></select>
+            <select id="t-groupe"></select>
+            <select id="t-etape"></select>
             <select id="t-filtre">
                 <option value="tous">Tous les textes</option>
                 <option value="corriges">Corrigés ici</option>
@@ -80,16 +67,35 @@ export async function texts(): Promise<void> {
     drawList();
 }
 
-/** Catalogue des textes du code, écrit à la construction du site. */
-async function loadCatalog(): Promise<TextEntry[]> {
-    const response = await fetch(`textes.json?v=${(globalThis as { CREP_V?: string }).CREP_V ?? ''}`);
-    if (!response.ok) {
-        throw new Error('Catalogue des textes introuvable (dist/textes.json).');
+// ---------- classement ----------
+
+const factionName = (id: string): string => FACTION[id as keyof typeof FACTION]?.name ?? id;
+const isFaction = (v?: string): v is string => !!v && (ALL_FACTION_IDS as readonly string[]).includes(v);
+
+/** Toutes les valeurs d'un chemin (clés, attributs, arguments) dans l'ordre, de l'extérieur vers l'intérieur. */
+function pathValues(path: Frame[]): string[] {
+    return path.flatMap((f) => [f.k, ...Object.values(f.a ?? {}), f.s].filter((v): v is string => !!v));
+}
+
+/** Noms lisibles de quelques fichiers (sinon : le nom du fichier). */
+const GROUP_NAMES: Record<string, string> = {
+    campaign: 'Carte de campagne (niveaux des boss, titres de pages)',
+    glossary: 'Lexique',
+};
+
+/** Classe chaque texte : le peuple qu'il nomme, et le fichier du jeu qui l'affiche (son écran). */
+function classify(list: TextEntry[]): void {
+    for (const t of list) {
+        const faction = pathValues(t.path ?? []).find(isFaction) ?? '';
+        const file = t.file.replace(/^game\/(scenes\/)?/, '').replace(/\.ts$/, '');
+        t.where = { faction, group: GROUP_NAMES[file] ?? file, step: '' };
     }
-    return response.json();
 }
 
 // ---------- liste ----------
+
+/** Repère d'un texte dans la liste : groupe et étape. */
+const placeLabel = (t: TextEntry): string => (t.where ? [t.where.group, t.where.step].filter(Boolean).join(' · ') : '');
 
 /** Rubrique d'un fichier : la première qui le reconnaît. */
 const sectionOf = (file: string): string => SECTIONS.find((s) => s.match(file))!.id;
@@ -98,21 +104,94 @@ function entriesOf(section: string): TextEntry[] {
     return catalog.filter((t) => sectionOf(t.file) === section);
 }
 
+/** Textes de la rubrique, filtrés par peuple, groupe et étape. */
+function placedEntries(upTo: 'faction' | 'group' | 'step' | 'all' = 'all'): TextEntry[] {
+    const order = ['faction', 'group', 'step', 'all'];
+    const keep = (level: string) => order.indexOf(level) < order.indexOf(upTo);
+
+    return entriesOf(state.section).filter((t) => {
+        const w = t.where!;
+        if (keep('faction') && state.faction && w.faction !== state.faction) return false;
+        if (keep('group') && state.group && w.group !== state.group) return false;
+        if (keep('step') && state.step && w.step !== state.step) return false;
+        return true;
+    });
+}
+
+/** Remplit un menu déroulant avec les valeurs présentes (et le nombre de textes de chacune). */
+function fillSelect(
+    select: HTMLSelectElement,
+    all: string,
+    entries: TextEntry[],
+    pick: (t: TextEntry) => string,
+    label: (v: string) => string,
+    current: string,
+): string {
+    const counts = new Map<string, number>();
+    for (const t of entries) {
+        const v = pick(t);
+        if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+
+    const values = [...counts.keys()];
+    const value = values.includes(current) ? current : '';
+    select.innerHTML = `<option value="">${esc(all)}</option>${values
+        .map(
+            (v) =>
+                `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(label(v))} (${counts.get(v)})</option>`,
+        )
+        .join('')}`;
+    select.hidden = values.length < 2 && !value;
+
+    return value;
+}
+
+/** Met à jour les trois menus (peuple → groupe → étape), chacun limité par les précédents. */
+function drawFilters(): void {
+    state.faction = fillSelect(
+        $select('#t-peuple'),
+        'Tous les peuples',
+        placedEntries('faction'),
+        (t) => t.where!.faction,
+        factionName,
+        state.faction,
+    );
+    state.group = fillSelect(
+        $select('#t-groupe'),
+        'Tous les groupes',
+        placedEntries('group'),
+        (t) => t.where!.group,
+        (v) => v,
+        state.group,
+    );
+    state.step = fillSelect(
+        $select('#t-etape'),
+        'Toutes les étapes',
+        placedEntries('step'),
+        (t) => t.where!.step,
+        (v) => v,
+        state.step,
+    );
+}
+
 /** Textes à montrer : rubrique, filtre, recherche. */
 function visibleEntries(): TextEntry[] {
     const needle = state.search.trim().toLowerCase();
 
-    return entriesOf(state.section).filter((t) => {
-        const patch = patches[t.id];
+    return placedEntries().filter((t) => {
+        const patch = patchOf(t.id);
         if (state.filter === 'corriges' && !patch?.active) return false;
         if (state.filter === 'depasses' && !(patch && !patch.active)) return false;
         if (!needle) return true;
 
-        return [t.fr, t.en, t.file, t.ctx, patch?.fr ?? '', patch?.en ?? ''].some((v) => v.toLowerCase().includes(needle));
+        return [t.fr, t.en, t.file, t.ctx, patch?.fr ?? '', patch?.en ?? ''].some((v) =>
+            v.toLowerCase().includes(needle),
+        );
     });
 }
 
 function drawList(): void {
+    drawFilters();
     const host = $el('#t-liste');
     const list = visibleEntries();
     const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
@@ -120,63 +199,10 @@ function drawList(): void {
 
     const slice = list.slice(state.page * PER_PAGE, (state.page + 1) * PER_PAGE);
     host.innerHTML = slice.length
-        ? `<p class="doux petit">${num(list.length)} texte(s)</p>${slice.map(item).join('')}${pager(pages)}`
+        ? `<p class="doux petit">${num(list.length)} texte(s)</p>${slice.map((t) => textItem(t, placeLabel(t))).join('')}${pager(pages)}`
         : '<p class="vide">Aucun texte.</p>';
 
     bindItems(host);
-}
-
-/** Version affichée : « 1.0 » (code), « 1.2 » (corrigé), ou alerte si le code a dépassé la correction. */
-function versionBadge(t: TextEntry): string {
-    const x = versions[t.id] ?? 1;
-    const patch = patches[t.id];
-
-    if (patch?.active) {
-        return `<span class="badge modif" title="Corrigé par ${esc(patch.by)} ${esc(when(patch.updatedAt))}">v${patch.x}.${patch.y}</span>`;
-    }
-    if (patch) {
-        return `<span class="badge alerte" title="Le texte a changé dans le code : la correction n'est plus appliquée">v${x}.0 · correction v${patch.x}.${patch.y} dépassée</span>`;
-    }
-    return `<span class="badge">v${x}.0</span>`;
-}
-
-/** Nombre d'endroits du code où apparaît exactement ce texte (une correction les change tous). */
-function uses(t: TextEntry): number {
-    if (!useCount) {
-        useCount = new Map();
-        for (const entry of catalog) {
-            const key = `${entry.fr}\u0000${entry.en}`;
-            useCount.set(key, (useCount.get(key) ?? 0) + 1);
-        }
-    }
-    return useCount.get(`${t.fr}\u0000${t.en}`) ?? 1;
-}
-
-let useCount: Map<string, number> | null = null;
-
-function item(t: TextEntry): string {
-    const patch = patches[t.id];
-    const fr = patch?.active ? patch.fr : t.fr;
-    const en = patch?.active ? patch.en : t.en;
-    const rows = (text: string) => Math.min(12, Math.max(1, Math.ceil(text.length / 70) + (text.match(/\n/g)?.length ?? 0)));
-
-    return `<div class="texte" data-id="${esc(t.id)}">
-        <div class="texte-tete">
-            <code>${esc(t.file)}:${t.line}</code>
-            <span class="doux petit texte-ctx">${esc(t.ctx)}</span>
-            ${uses(t) > 1 ? `<span class="badge" title="Le même texte (français et anglais) apparaît ailleurs : la correction s'applique partout">${uses(t)} endroits</span>` : ''}
-            ${versionBadge(t)}
-        </div>
-        ${patch && !patch.active ? `<p class="doux petit">Ta correction v${patch.x}.${patch.y} : « ${esc(patch.fr)} »</p>` : ''}
-        <div class="texte-langues">
-            <label><span>Français</span><textarea data-l="fr" rows="${rows(fr)}">${esc(fr)}</textarea></label>
-            <label><span>Anglais</span><textarea data-l="en" rows="${rows(en)}">${esc(en)}</textarea></label>
-        </div>
-        <div class="boutons">
-            <button class="btn petit primaire" data-a="enregistrer" disabled>Enregistrer</button>
-            ${patch ? '<button class="btn petit" data-a="origine">Texte du code</button>' : ''}
-        </div>
-    </div>`;
 }
 
 function pager(pages: number): string {
@@ -190,14 +216,19 @@ function pager(pages: number): string {
 // ---------- évènements ----------
 
 function bindPage(): void {
-    $el('#t-rubriques').querySelectorAll<HTMLButtonElement>('button').forEach((button) =>
-        button.addEventListener('click', () => {
-            state.section = button.dataset.s!;
-            state.page = 0;
-            $el('#t-rubriques').querySelectorAll('button').forEach((b) => b.classList.toggle('actif', b === button));
-            drawList();
-        }),
-    );
+    $el('#t-rubriques')
+        .querySelectorAll<HTMLButtonElement>('button')
+        .forEach((button) =>
+            button.addEventListener('click', () => {
+                state.section = button.dataset.s!;
+                state.page = 0;
+                state.faction = state.group = state.step = '';
+                $el('#t-rubriques')
+                    .querySelectorAll('button')
+                    .forEach((b) => b.classList.toggle('actif', b === button));
+                drawList();
+            }),
+        );
 
     let timer = 0;
     $el('#t-recherche').addEventListener('input', (event) => {
@@ -208,6 +239,19 @@ function bindPage(): void {
             drawList();
         }, 200);
     });
+    for (const [id, key] of [
+        ['#t-peuple', 'faction'],
+        ['#t-groupe', 'group'],
+        ['#t-etape', 'step'],
+    ] as const) {
+        $select(id).addEventListener('change', (event) => {
+            state[key] = (event.target as HTMLSelectElement).value;
+            if (key === 'faction') state.group = state.step = '';
+            if (key === 'group') state.step = '';
+            state.page = 0;
+            drawList();
+        });
+    }
     $select('#t-filtre').addEventListener('change', (event) => {
         state.filter = (event.target as HTMLSelectElement).value;
         state.page = 0;
@@ -224,54 +268,7 @@ function bindItems(host: HTMLElement): void {
         }),
     );
 
-    host.querySelectorAll<HTMLElement>('.texte').forEach((box) => {
-        const id = box.dataset.id!;
-        const save = box.querySelector<HTMLButtonElement>('[data-a="enregistrer"]')!;
-        const areas = box.querySelectorAll<HTMLTextAreaElement>('textarea');
-        const initial = [...areas].map((a) => a.value);
-
-        areas.forEach((area) =>
-            area.addEventListener('input', () => {
-                save.disabled = [...areas].every((a, i) => a.value === initial[i]);
-            }),
-        );
-        save.addEventListener('click', () => void saveText(id, box, save));
-        box.querySelector('[data-a="origine"]')?.addEventListener('click', () => void resetText(id));
-    });
-}
-
-async function saveText(id: string, box: HTMLElement, button: HTMLButtonElement): Promise<void> {
-    const value = (lang: string) => box.querySelector<HTMLTextAreaElement>(`textarea[data-l="${lang}"]`)!.value;
-
-    button.disabled = true;
-    try {
-        const result = await api('text', { id, fr: value('fr'), en: value('en') });
-        setPatch(id, result.patch);
-        toast(result.patch ? `Texte corrigé : v${result.patch.x}.${result.patch.y}` : 'Texte du code rétabli.');
-        drawList();
-    } catch (error) {
-        button.disabled = false;
-        toast((error as Error).message, 'erreur');
-    }
-}
-
-async function resetText(id: string): Promise<void> {
-    try {
-        const result = await api('text-reset', { id });
-        setPatch(id, result.patch);
-        toast('Texte du code rétabli.');
-        drawList();
-    } catch (error) {
-        toast((error as Error).message, 'erreur');
-    }
-}
-
-function setPatch(id: string, patch: Patch | null): void {
-    if (patch) {
-        patches[id] = patch;
-    } else {
-        delete patches[id];
-    }
+    bindTextItems(host, drawList);
 }
 
 // ---------- petites aides ----------

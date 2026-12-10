@@ -16,6 +16,8 @@ import { RankingService } from './ranking-service.mjs';
 import { RoomService } from './room-service.mjs';
 import { SaveService } from './save-service.mjs';
 import { StatsService } from './stats-service.mjs';
+import { TextService } from './text-service.mjs';
+import { CampaignService } from './campaign-service.mjs';
 
 /** Fréquence du ménage des salons. */
 const ROOM_SWEEP_EVERY_MS = 3_600_000;
@@ -46,8 +48,25 @@ export function createServices(repos, { maxSessions }) {
     const analytics = new AnalyticsService({ repos });
     const admin = new AdminService({ repos, profiles, stats, saves, analytics });
     const cards = new CardService({ repos });
+    const texts = new TextService({ repos });
+    const campaigns = new CampaignService({ repos });
 
-    return { auth, account, saves, economy, ranking, stats, profiles, gameEvents, rooms, friends, admin, cards };
+    return {
+        auth,
+        account,
+        saves,
+        economy,
+        ranking,
+        stats,
+        profiles,
+        gameEvents,
+        rooms,
+        friends,
+        admin,
+        cards,
+        texts,
+        campaigns,
+    };
 }
 
 /** Ménage des salons finis ou abandonnés : au démarrage, puis toutes les heures. */

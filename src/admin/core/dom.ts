@@ -33,7 +33,8 @@ const INTEGER = new Intl.NumberFormat('fr-FR');
 const COMPACT = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 });
 
 /** Nombre entier lisible (« 12 345 »). */
-export const num = (value: unknown): string => (value === null || value === undefined ? '—' : INTEGER.format(Number(value)));
+export const num = (value: unknown): string =>
+    value === null || value === undefined ? '—' : INTEGER.format(Number(value));
 
 /** Nombre court pour les axes (« 12,3 k »). */
 export const compact = (value: number): string => COMPACT.format(value);
@@ -250,7 +251,10 @@ function fieldHtml(field: Field): string {
         input = `<textarea ${common} rows="3">${esc(field.value ?? '')}</textarea>`;
     } else if (field.type === 'select') {
         const options = (field.options ?? [])
-            .map((o) => `<option value="${esc(o.value)}" ${o.value === field.value ? 'selected' : ''}>${esc(o.label)}</option>`)
+            .map(
+                (o) =>
+                    `<option value="${esc(o.value)}" ${o.value === field.value ? 'selected' : ''}>${esc(o.label)}</option>`,
+            )
             .join('');
         input = `<select ${common}>${options}</select>`;
     } else {

@@ -356,7 +356,11 @@ export interface Row {
 }
 
 /** Classement en barres horizontales, toutes de la même couleur (l'identité est dans le libellé). */
-export function hBars(host: HTMLElement, rows: Row[], options: { color?: string; format?: (v: number) => string } = {}): void {
+export function hBars(
+    host: HTMLElement,
+    rows: Row[],
+    options: { color?: string; format?: (v: number) => string } = {},
+): void {
     const max = Math.max(1, ...rows.map((row) => row.value));
     const format = options.format ?? num;
     const color = options.color ?? 'var(--s1)';

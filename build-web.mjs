@@ -2,6 +2,7 @@
 //   dist/index.html — le jeu (Phaser, src/game/), page autonome JS inclus ;
 //   dist/art/       — les images, copiées depuis art/web/ (voir slice-art.mjs).
 import { build } from 'esbuild';
+import { textsCatalog } from './outils/textes-catalogue.mjs';
 import sharp from 'sharp';
 import { spawnSync } from 'node:child_process';
 import {
@@ -191,8 +192,16 @@ ${APP_HEAD}
 ${FACTION_FONTS}html,body{margin:0;height:100%;background:#0b0d14;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #app{position:fixed;inset:0}canvas{display:block}${CURSOR_CSS}</style></head>
 <body>${readFileSync('src/web/connexion.html', 'utf8')}${installHtml()}<div id="app"></div>${CURSOR_JS}<script>window.CREP_V='${VERSION}';</script><script>(function(){var V=window.CREP_V,shown=0;function check(){if(shown||document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(/^[0-9a-z]{6,12}$/.test(t)&&t!==V)show()}).catch(function(){})}function show(){shown=1;var b=document.createElement('button');b.type='button';b.textContent=document.documentElement.lang==='en'?'New version · Update':'Nouvelle version · Mettre à jour';b.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;font:800 17px Nunito,sans-serif;color:#3b2604;background:linear-gradient(#ffe08a,#f0b52e);border:3px solid #3b2604;border-radius:14px;padding:10px 20px;box-shadow:0 4px 14px rgba(0,0,0,.55);cursor:pointer';b.onclick=function(){b.disabled=true;window.crepReload?window.crepReload():location.reload()};document.body.appendChild(b)}document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});setInterval(check,6e5)})()</script><script type="text/plain" id="crep-game">${await bundle('src/game/main.ts')}</script>
+<script src="api/factions"></script>
+<script src="api/texts"></script>
+<script src="api/campaigns"></script>
 <script>window.crepBoot=function(){if(window.crepBooted)return;window.crepBooted=1;crepNeedNet(function(){var s=document.createElement('script');s.textContent=document.getElementById('crep-game').textContent;document.body.appendChild(s)})};if(!window.crepGate)crepBoot()</script></body></html>`;
 writeFileSync('dist/index.html', game);
+
+// ----- textes modifiables depuis l'admin (catalogue lu par le serveur et par la page « Textes ») -----
+const texts = textsCatalog('src');
+writeFileSync('dist/textes.json', JSON.stringify(texts));
+console.log(`dist/textes.json : ${texts.length} textes`);
 console.log(`dist/index.html : ${(game.length / 1024).toFixed(0)} Ko (Phaser)`);
 
 // ----- espace admin (page HTML classique, réservée aux comptes admin ; voir src/admin/) -----
@@ -202,6 +211,7 @@ const admin = `<!DOCTYPE html>
 <link rel="icon" type="image/png" sizes="32x32" href="art/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="art/favicon-512.png"><link rel="apple-touch-icon" href="art/favicon-180.png">
 <style>@font-face{font-family:'Lilita One';src:url(art/fonts/lilita-one.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+${FACTION_FONTS /* aperçu des peuples (page Peuples) */}
 ${readFileSync('src/admin/style.css', 'utf8')}</style></head>
 <body><main id="vue"></main><script>window.CREP_V='${VERSION}';</script><script>${await bundle('src/admin/main.ts')}</script></body></html>`;
 writeFileSync('dist/admin.html', admin);
@@ -234,7 +244,8 @@ if (!existsSync(SRC)) {
     // sons proposés à l'essai (outils/essais-sons/), écoutés dans la même page ; jamais mis en ligne non plus
     if (existsSync('outils/essais-sons')) {
         mkdirSync('dist/essais-sons', { recursive: true });
-        for (const f of readdirSync('outils/essais-sons')) copyFileSync(`outils/essais-sons/${f}`, `dist/essais-sons/${f}`);
+        for (const f of readdirSync('outils/essais-sons'))
+            copyFileSync(`outils/essais-sons/${f}`, `dist/essais-sons/${f}`);
     }
     console.log(`dist/art : ${n} images, ${(total / 1024).toFixed(0)} Ko`);
     // illustrations des cartes pour téléphone (dist/art/m/) : 512 px de large au lieu de 560 à 900 — jusqu’à 3 fois moins de

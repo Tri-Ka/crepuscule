@@ -663,6 +663,21 @@ export const HERO_BY_ID: Record<string, Hero> = Object.fromEntries(
         TZALOK,
     ].map((h) => [h.id, h]),
 );
+/** Images d'origine qui ne suivent pas la règle heros_<id> / avatar_<id> (art/web/<fichier>.webp). */
+const HERO_ART_FILES: Record<string, string> = { h_varn_repenti: 'heros_h_varn' };
+const AVATAR_FILES: Record<string, string> = {
+    na_runa: 'heros_na_runa',
+    de_sorya: 'heros_de_sorya',
+    el_aelune: 'heros_el_aelune',
+    sq_general: 'heros_sq_general',
+    h_varn_repenti: 'heros_h_varn',
+    o_chamane_cendres: 'heros_o_chamane_cendres',
+};
+
+/** Fichier d'origine (sans extension) du portrait ou de l'avatar d'un héros. */
+export const heroArtFile = (id: string, kind: 'heros' | 'avatar'): string =>
+    (kind === 'heros' ? HERO_ART_FILES[id] : AVATAR_FILES[id]) ?? `${kind}_${id}`;
+
 export const HEROES_OF = (f: Faction) => HEROES.filter((h) => h.faction === f);
 
 /** Héros proposés au joueur, y compris les silhouettes encore verrouillées. */

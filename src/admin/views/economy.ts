@@ -21,7 +21,11 @@ export async function economy(): Promise<void> {
             { label: 'Gemmes en circulation', value: data.circulation, hint: `${num(data.wallets)} porte-monnaie` },
             { label: 'Solde moyen', value: data.wallets ? Math.round(data.circulation / data.wallets) : 0 },
             { label: 'Gemmes gagnées', value: earned },
-            { label: 'Gemmes dépensées', value: spent, hint: earned ? `${pct(spent, earned)} de ce qui est gagné` : '' },
+            {
+                label: 'Gemmes dépensées',
+                value: spent,
+                hint: earned ? `${pct(spent, earned)} de ce qui est gagné` : '',
+            },
         ])}
         ${panel('Gemmes gagnées et dépensées', '<div id="e-flux"></div>', { help: 'Par jour : gains (parties, quêtes, reventes) et achats de packs.' })}
         <div class="grille-3">
@@ -61,12 +65,17 @@ function drawSources(sources: Record<string, number>): void {
         $('#e-sources'),
         Object.entries(sources)
             .sort((a, b) => b[1] - a[1])
-            .map(([source, gems]) => ({ label: esc(source[0].toUpperCase() + source.slice(1)), value: gems, note: `${num(gems)} · ${pct(gems, total)}` })),
+            .map(([source, gems]) => ({
+                label: esc(source[0].toUpperCase() + source.slice(1)),
+                value: gems,
+                note: `${num(gems)} · ${pct(gems, total)}`,
+            })),
     );
 }
 
 function drawPacks(packs: Record<string, number>): void {
-    const name = (kind: string) => (kind === 'mystere' ? 'Mystère' : kind === 'cadeau du jour' ? 'Cadeau du jour' : factionName(kind));
+    const name = (kind: string) =>
+        kind === 'mystere' ? 'Mystère' : kind === 'cadeau du jour' ? 'Cadeau du jour' : factionName(kind);
 
     hBars(
         $('#e-packs'),
@@ -91,7 +100,9 @@ function drawDistribution(buckets: Json[]): void {
 
 /** Histogramme des tailles de collection. */
 function drawCollections(sizes: Record<string, number>): void {
-    const keys = Object.keys(sizes).map(Number).sort((a, b) => a - b);
+    const keys = Object.keys(sizes)
+        .map(Number)
+        .sort((a, b) => a - b);
     if (!keys.length) {
         $('#e-collections').innerHTML = '<p class="vide">Pas encore de collections.</p>';
         return;

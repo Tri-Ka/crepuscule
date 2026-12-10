@@ -163,6 +163,8 @@ export interface Card {
     text: string;
     /** Texte de règle écrit à la main dans l'espace admin : remplace les lignes calculées d'après les effets. */
     customText?: string;
+    /** Désactivée dans l'espace admin : hors des decks, des packs et de la collection, comme si elle n'existait pas. */
+    disabled?: boolean;
 }
 
 export interface Creature {

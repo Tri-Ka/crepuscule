@@ -46,7 +46,10 @@ export function tagInput(host: HTMLElement, options: TagInputOptions): { set: (v
 
     const drawTags = () => {
         list.innerHTML = value
-            .map((label, i) => `<span class="etiquette">${esc(label)}<button type="button" data-i="${i}" aria-label="Retirer">✕</button></span>`)
+            .map(
+                (label, i) =>
+                    `<span class="etiquette">${esc(label)}<button type="button" data-i="${i}" aria-label="Retirer">✕</button></span>`,
+            )
             .join('');
     };
 
@@ -78,9 +81,15 @@ export function tagInput(host: HTMLElement, options: TagInputOptions): { set: (v
             .suggestions()
             .filter((label) => !value.some((v) => sameLabel(v, label)) && label.toLowerCase().includes(query))
             .slice(0, MAX_SUGGESTIONS);
-        const isNew = typed !== '' && !options.suggestions().some((label) => sameLabel(label, typed)) && !value.some((v) => sameLabel(v, typed));
+        const isNew =
+            typed !== '' &&
+            !options.suggestions().some((label) => sameLabel(label, typed)) &&
+            !value.some((v) => sameLabel(v, typed));
 
-        choices = [...existing.map((label) => ({ label, create: false })), ...(isNew ? [{ label: typed, create: true }] : [])];
+        choices = [
+            ...existing.map((label) => ({ label, create: false })),
+            ...(isNew ? [{ label: typed, create: true }] : []),
+        ];
         active = Math.min(active, choices.length - 1);
 
         if (!choices.length || document.activeElement !== input) {

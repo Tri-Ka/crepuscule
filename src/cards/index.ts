@@ -283,3 +283,37 @@ export const CARDS_OF: Record<Faction, Card[]> = {
         ...(HORIZON.dragons ?? []),
     ].filter((c) => c.collectible),
 };
+
+/**
+ * Prépare les listes d'un peuple créé dans l'admin : sa liste de cartes jouables (vide au départ) et son Garde de
+ * départ. Sans effet pour un peuple déjà prêt.
+ *
+ * @param f  identifiant du peuple (déjà enregistré dans FACTIONS)
+ */
+export function ensureFactionCards(f: Faction): void {
+    CARDS_OF[f] ??= [];
+    const guard = guardOf(f);
+    if (CARD_BY_ID[guard]) return;
+    const card = builder(f).summoned('garde', 'Garde', 1, 1, { tags: ['garde'] });
+    ALL_CARDS.push(card);
+    CARD_BY_ID[card.id] = card;
+    GUARDS.push(card);
+}
+
+/**
+ * Oublie les listes d'un peuple créé dans l'admin qu'on supprime (ses cartes créées s'en vont avec leurs fiches).
+ *
+ * @param f       identifiant du peuple
+ * @param prefix  son préfixe (le peuple n'est peut-être déjà plus dans FACTIONS)
+ */
+export function dropFactionCards(f: Faction, prefix: string): void {
+    delete CARDS_OF[f];
+    const guard = CARD_BY_ID[`${prefix}_x_garde`];
+    if (!guard) return;
+    ALL_CARDS.splice(ALL_CARDS.indexOf(guard), 1);
+    GUARDS.splice(GUARDS.indexOf(guard), 1);
+    delete CARD_BY_ID[guard.id];
+}
+
+// peuples créés dans l'admin (posés avant le code du jeu) : listes vides, Gardes déjà créés avec les autres
+for (const f of FACTIONS) CARDS_OF[f.id] ??= [];

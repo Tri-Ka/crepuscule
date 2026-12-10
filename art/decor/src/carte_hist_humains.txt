@@ -1,0 +1,20 @@
+Génère UNE image avec ton outil de génération d'images, puis copie-la dans art/decor/src/carte_hist_humains.png (format paysage 1536 × 1024).
+
+Sujet : la carte illustrée d'une campagne d'un jeu de cartes heroic fantasy : le royaume humain assiégé de Hautemure : collines, champs, une grande forêt elfe à droite. UNE SEULE forteresse sur toute la carte : Hautemure, à gauche ; aucun autre château.
+Style : EXACTEMENT celui de l'image de référence jointe (carte de royaume du même jeu) : vue de haut légèrement inclinée, cartoon PEINT, ombrage doux, contours épais, couleurs vives, beaucoup de détails, ambiance de fin de jour aux teintes violettes et ambrées. Médiéval-fantastique, aucun anachronisme.
+
+Le chemin : c'est un parcours de jeu, comme une carte de niveaux. UN SEUL chemin de terre bien visible et continu, sans aucun embranchement, sans route parallèle, sans impasse, qui relie les cinq lieux DANS L'ORDRE 1 → 2 → 3 → 4 → 5 et s'arrête au lieu 5. le chemin fait un ALLER-RETOUR en boucle : il part de la porte nord de Hautemure (à gauche), s’éloigne vers la droite par le haut de la carte jusqu’à la forêt elfe, puis revient vers la gauche par le bas de la carte jusqu’à l’arrière de la MÊME forteresse de Hautemure. Le lieu 1 et le lieu 5 sont deux endroits de la même forteresse
+Sur ce chemin, exactement cinq haltes (une petite place ronde dégagée devant chaque lieu), et aucune autre place ronde ailleurs.
+
+Les cinq lieux, bien distincts et faciles à reconnaître :
+- lieu 1 : à gauche, en haut (vers 22 % de la largeur, 38 % de la hauteur) : la porte nord de la grande forteresse de Hautemure (murailles grises, bannières bleues à fleur de lys), un camp de tentes orques devant elle
+- lieu 2 : en haut, au centre (vers 50 % de la largeur, 32 % de la hauteur) : des champs de bataille boueux et dévastés, tombes ouvertes, lueurs violettes au ras du sol
+- lieu 3 : à droite (vers 82 % de la largeur, 50 % de la hauteur) : la lisière d’une forêt elfe aux arbres argentés, dont une partie a été brûlée autrefois
+- lieu 4 : en bas, au centre (vers 52 % de la largeur, 72 % de la hauteur) : un chemin creux bordé de fourrés et une vieille tour de guet en bois, sur le retour
+- lieu 5 : à gauche, en bas (vers 20 % de la largeur, 68 % de la hauteur) : les remparts arrière de la même forteresse de Hautemure, en flammes, fumée noire, un petit escalier de service
+
+Contraintes :
+- aucun texte, aucune lettre, aucun chiffre, aucun numéro, aucune légende, aucun cadre, aucune rose des vents ;
+- aucun personnage en gros plan (au plus de toutes petites silhouettes au loin) ;
+- chaque lieu au centre d'un espace dégagé (une pastille ronde y sera posée par-dessus), rien d'important dans les 10 % du haut et du bas de l'image ;
+- l'image remplit tout le cadre, sans bord blanc.

@@ -481,7 +481,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
         const css = document.createElement('style');
         css.textContent = `
 #compte{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:24px 3vw;box-sizing:border-box;overflow-y:auto;
-  background:#0b0d14 url(art/connexion_l.webp) center/cover;font-family:Nunito,system-ui,sans-serif}
+  background:#0b0d14 url(art/${visualFile('connexion_l')}) center/cover;font-family:Nunito,system-ui,sans-serif}
 /* jaquette : le face-à-face orc / humain reste net au centre, les côtés (présentation, formulaire) sont assombris */
 #compte::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 34% 60% at 50% 45%,rgba(8,9,14,0),rgba(8,9,14,.2) 60%,rgba(8,9,14,.78));pointer-events:none}
 #compte .bienvenue,#compte form{position:relative;z-index:1;box-sizing:border-box}
@@ -542,12 +542,12 @@ function loginForm(start: Screen = 'login'): Promise<void> {
 @media (max-width:860px){
   /* téléphone : logo et formulaire en haut, présentation dessous ; tout tient en largeur, défilement vertical seulement */
   #compte{flex-direction:column;justify-content:flex-start;align-items:center;gap:20px;padding:20px 10px 36px;overflow-x:hidden;
-    background:#0b0d14 url(art/connexion_l.webp) 50% 0/auto min(46vh,380px) no-repeat}
+    background:#0b0d14 url(art/${visualFile('connexion_l')}) 50% 0/auto min(46vh,380px) no-repeat}
   /* la jaquette en bandeau (recadrée sur le face-à-face), fondue dans le noir juste au-dessus du formulaire */
   #compte::before{background:linear-gradient(to bottom,rgba(11,13,20,0) calc(min(46vh,380px) - 150px),#0b0d14 min(46vh,380px))}
   #compte form{order:-1;width:100%;max-width:420px;margin-top:calc(min(46vh,380px) - 40px);border-width:30px;padding:30px 4px 2px}
   /* logo au-dessus du ruban du titre, sous les visages */
-  #compte form::before{content:'';position:absolute;left:0;right:0;top:-150px;height:84px;background:url(art/logo.webp) center/contain no-repeat;
+  #compte form::before{content:'';position:absolute;left:0;right:0;top:-150px;height:84px;background:url(art/${visualFile('logo')}) center/contain no-repeat;
     filter:drop-shadow(0 4px 10px #000)}
   #compte h2{top:-60px;height:66px;font-size:24px;border-width:0 48px;border-image-width:0 48px}
   #compte input{height:56px;font-size:15px;margin-bottom:10px}
@@ -590,7 +590,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
         shield(wrap);
         const emb = (f: string) => `<img src="art/${visualFile(`i_embleme_${f}`)}" alt="">`;
         wrap.innerHTML = `<div class="bienvenue">
-      <img class="logo" src="art/logo.webp" alt="Crépuscule">
+      <img class="logo" src="art/${visualFile('logo')}" alt="Crépuscule">
       <h1>${L('Des peuples en guerre. Un duel. Un Cœur à abattre.', 'Peoples at war. One duel. One Heart to bring down.')}</h1>
       <div class="fan">${['humains', 'orcs', 'squelettes', 'elfes', 'nains', 'demons'].map((f) => `<img src="art/faction_${f}.webp" alt="">`).join('')}</div>
       <ul>

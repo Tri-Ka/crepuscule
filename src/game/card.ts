@@ -10,23 +10,12 @@ import { FULL_ART, FULL_GOLD, FULL_PRISM } from '../cards/legendes.ts';
 import { FACTION } from '../factions.ts';
 import type { Card, Effect, Faction } from '../types.ts';
 import { FRAMES } from '../web/frames.ts';
+import { frameLayoutState, frameLayoutVersion, PLATE_NAME } from '../frame-data.ts';
 import { FRAME_INSET, frameScale } from './frame-inset.ts';
 export { frameScale };
 
-// bandeau de nom des cadres de plateau (% du cadre ; parchemin clair mesuré au centre) : il n'est pas à la même
-// hauteur selon la faction (plus bas chez les Squelettes)
-export const PLATE_NAME: Record<string, [number, number]> = {
-    cadre_h_plateau: [85.2, 93.3],
-    cadre_o_plateau: [86.7, 93.1],
-    cadre_sq_plateau: [89.6, 95.5],
-    cadre_el_plateau: [85.4, 92.1],
-    cadre_na_plateau: [86.2, 92.2],
-    cadre_de_plateau: [84.3, 90.4],
-    cadre_fe_plateau: [82.4, 88.7],
-    cadre_sa_plateau: [80.2, 87.4],
-    cadre_pi_plateau: [84.6, 91.4],
-    cadre_dr_plateau: [83, 89.3],
-};
+// bandeau de nom des cadres de plateau : mesures du code, réglables dans l'admin (src/frame-data.ts)
+export { PLATE_NAME };
 const plateName = (key: string) => {
     const b = PLATE_NAME[key];
     if (!b) return undefined;
@@ -36,7 +25,13 @@ const plateName = (key: string) => {
 };
 // mesures du cadre (fenêtre, encart, bandeau de nom ; en % du cadre) ramenées en % de la carte
 const FR_CACHE: Record<string, (typeof FRAMES)[string]> = {};
+let frCacheVersion = -1;
 const FR = (key: string): (typeof FRAMES)[string] | undefined => {
+    // réglages des cadres changés dans l'admin : mesures recalculées
+    if (frCacheVersion !== frameLayoutVersion()) {
+        for (const k of Object.keys(FR_CACHE)) delete FR_CACHE[k];
+        frCacheVersion = frameLayoutVersion();
+    }
     const f = FRAMES[key];
     if (!f || FR_CACHE[key]) return FR_CACHE[key] ?? f;
     const [sx, sy] = frameScale(key),
@@ -977,13 +972,15 @@ export class CardView extends Phaser.GameObjects.Container {
             // cadres rare / légendaire : la mesure s'arrête plus haut (ornement du bas) alors que le parchemin descend presque
             // aussi bas que sur le cadre classique : on prend la mesure du classique, un peu remontée
             const plain = FR(frameKey.replace(/_(rare|leg)$/, ''))?.text;
+            // encart réglé dans l'admin : pris tel quel, sans les corrections ci-dessous
+            const tuned = !full && Boolean(frameLayoutState()[frameKey]);
             const box0 =
-                !full && plain && plain !== own
+                !full && !tuned && plain && plain !== own
                     ? { ...own, bottom: Math.max(own.bottom, Math.min(plain.bottom - 0.5, own.bottom + 1.5)) }
                     : own;
             // mesure ratée sur les cadres de créature orcs (encart coupé à ~10 % de haut alors que le parchemin descend
             // aussi bas que sur les autres cadres) : on lui rend une hauteur normale
-            const bad = box0.bottom - box0.top < 15,
+            const bad = !tuned && box0.bottom - box0.top < 15,
                 box = bad
                     ? {
                           ...box0,

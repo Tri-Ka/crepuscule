@@ -1,5 +1,6 @@
 // Boutique : le cadeau du jour (un pack mystère offert chaque jour), puis un pack par faction (PACK_PRICE gemmes, 5 cartes). Ouverture animée : le pack tremble et éclate,
 // 5 cartes face cachée (halo de la couleur de leur rareté) ; toucher une carte la retourne.
+import { account } from '../account.ts';
 import * as Phaser from 'phaser';
 import { CARDS_OF } from '../../cards/index.ts';
 import { RARITY_COLOR, RARITY_NAME, rarityLabel, editionOf } from '../../cards/rarity.ts';
@@ -50,6 +51,7 @@ import {
     header,
     HEAD_Y,
     optionsButtons,
+    GEM_RATIO,
 } from '../ui.ts';
 
 const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
@@ -85,22 +87,17 @@ export class ShopScene extends Phaser.Scene {
         }).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
         header(this, { title: L('Boutique', 'Shop') });
-        const gy = LAND ? 205 : 290 + OY * 0.3;
-        this.add.image(W / 2 - 70, gy, 'gemme_verte').setDisplaySize(68, 70);
-        this.gemTxt = text(this, W / 2 - 28, gy, '', 44, '#8dff7a').setOrigin(0, 0.5);
-        const rule = text(
-            this,
-            W / 2,
-            gy + 60,
-            L(
-                `Victoire : +${BOT_WIN_GEMS} gemmes (en ligne : +${WIN_GEMS})${LOSS_GEMS ? ` · défaite : +${LOSS_GEMS}` : ''} · un pack : ${PACK_PRICE} gemmes, 5 cartes dont au moins une rare`,
-                `Victory: +${BOT_WIN_GEMS} gems (online: +${WIN_GEMS})${LOSS_GEMS ? ` · defeat: +${LOSS_GEMS}` : ''} · one pack: ${PACK_PRICE} gems, 5 cards including at least one Rare`,
-            ),
-            26,
-            '#b3ab98',
-            { align: 'center' },
-        );
-        fit(rule, W - 160, 70, 26, 16);
+        // compteur de gemmes au centre : seulement quand le bandeau ne l'affiche pas déjà (téléphone, hors connexion) ;
+        // sinon les packs remontent sous le bandeau
+        const inBar = LAND && account.online && !!account.pseudo;
+        const gy = inBar ? 180 : LAND ? 205 : 290 + OY * 0.3; // sans compteur : packs centrés entre le bandeau et le bas
+        this.add
+            .image(W / 2 - 70, gy, 'gemme_verte')
+            .setDisplaySize(68, 68 * GEM_RATIO)
+            .setVisible(!inBar);
+        this.gemTxt = text(this, W / 2 - 28, gy, '', 44, '#8dff7a')
+            .setOrigin(0, 0.5)
+            .setVisible(!inBar);
         // packs : en paysage une seule rangée qui défile horizontalement ; en portrait une grille de 2 colonnes qui défile verticalement
         const cols = LAND ? 99 : 2,
             w = LAND ? 420 : 470,
@@ -114,10 +111,10 @@ export class ShopScene extends Phaser.Scene {
         const top = LAND ? gy + 120 : clipY + PAD,
             bottomBar = 40,
             mid = (W - SB) / 2;
-        // bandeau fixe en haut (fond sombre derrière les gemmes et la règle)
-        this.add.rectangle(W / 2, clipY / 2, W, clipY, 0x0b0d14, 1).setDepth(5);
-        if (LAND) {
-            // paysage (rangée horizontale) : fondu sous le bandeau
+        // bandeau fixe en haut (fond sombre derrière les gemmes), seulement si le compteur central est affiché
+        if (!inBar) this.add.rectangle(W / 2, clipY / 2, W, clipY, 0x0b0d14, 1).setDepth(5); // rien à cacher quand les packs défilent en largeur sous le bandeau
+        if (LAND && !inBar) {
+            // paysage (rangée horizontale) : fondu sous le compteur de gemmes
             const fade = this.add.graphics().setDepth(5);
             fade.fillGradientStyle(0x0b0d14, 0x0b0d14, 0x0b0d14, 0x0b0d14, 1, 1, 0, 0).fillRect(0, top - 14, W, 26);
         }
@@ -321,7 +318,7 @@ export class ShopScene extends Phaser.Scene {
         const lbl = b.list.find((o) => o instanceof Phaser.GameObjects.Text) as Phaser.GameObjects.Text | undefined;
         if (!lbl || !this.textures.exists('gemme_verte')) return;
         const sz = lbl.displayHeight * 0.9;
-        const g = this.add.image(0, -2, 'gemme_verte').setDisplaySize(sz, sz * 1.03);
+        const g = this.add.image(0, -2, 'gemme_verte').setDisplaySize(sz, sz * GEM_RATIO);
         b.add(g);
         lbl.setX(lbl.x - sz * 0.58);
         g.setX(lbl.x + lbl.displayWidth / 2 + sz * 0.62);

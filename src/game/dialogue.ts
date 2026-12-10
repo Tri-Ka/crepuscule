@@ -8,7 +8,7 @@ import { HERO_BY_ID } from '../heroes.ts';
 import { L } from '../i18n.ts';
 import { button, fit, FONT, FONT_BODY, frameOver, H, LAND, panel, text, W } from './ui.ts';
 import { openBook } from './book.ts';
-import { narrate as speak, stopNarration } from './narration.ts';
+import { narrate as speak, speakLine, stopNarration } from './narration.ts';
 
 /** Hauteur de l'en-tête laissée libre par les livres posés sur un voile : flèche retour et menu restent utilisables. */
 export const HEAD_FREE = LAND ? 140 : 240;
@@ -200,6 +200,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
             return;
         }
         const ln = lines[i++];
+        speakLine(scene, ln.text); // son envoyé depuis l'admin pour cette réplique, s'il y en a un
         const narr = ln.who === NARRATOR,
             h = narr ? null : HERO_BY_ID[ln.who];
         const mine = !narr && !!ln.me;
@@ -255,27 +256,8 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
             const py = LAND ? 0 : -BH / 2 + ps / 2 + 34;
             const key = scene.textures.exists(`avatar_${ln.who}`) ? `avatar_${ln.who}` : `heros_${ln.who}`;
             const por = scene.add.image(px, py, key).setDisplaySize(ps, ps);
-            // héros envoûté : halo violet qui pulse derrière le portrait (campagne 2 : halo argenté d'éclat de miroir)
-            if (ln.spell) {
-                const halo = scene.add.circle(px, py, ps / 2 + 16, ln.shard ? 0x9fdcff : 0x9b4dff, 0.45);
-                scene.tweens.add({
-                    targets: halo,
-                    scale: 1.1,
-                    alpha: 0.18,
-                    duration: 900,
-                    yoyo: true,
-                    repeat: -1,
-                    ease: 'Sine.inOut',
-                });
-                items.push(halo);
-            }
-            const col = isBossId(ln.who)
-                ? ln.who === 'x_reflet'
-                    ? '#bfe6ff'
-                    : '#d8b0ff'
-                : h
-                  ? FACTION[h.faction].color
-                  : '#f0c24b';
+            // nom : or pour le boss final d'une campagne, sinon la couleur de son peuple
+            const col = isBossId(ln.who) ? '#ffd96a' : h ? FACTION[h.faction].color : '#f0c24b';
             // téléphone : nom à côté du portrait, texte en dessous sur toute la largeur ; ordinateur : nom et texte à côté
             const M = 80; // marge intérieure : les coins ferrés du cadre débordent de ~70 px
             const tw = LAND ? BW - ps - 34 - 36 - M : BW - 2 * M;
@@ -293,22 +275,12 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                 .setOrigin(0, 0.5);
             fit(nm, nw, 60, 46, 20);
             const sub = scene.add
-                .text(
-                    nx,
-                    nm.y + 46,
-                    (h?.title ?? '') +
-                        (ln.spell
-                            ? ln.shard
-                                ? L(' · sous l’éclat', ' · under the shard')
-                                : L(' · envoûtement', ' · bewitched')
-                            : ''),
-                    {
-                        fontFamily: FONT_BODY,
-                        fontStyle: '800',
-                        fontSize: '24px',
-                        color: ln.spell ? '#c79bff' : '#9a927f',
-                    },
-                )
+                .text(nx, nm.y + 46, h?.title ?? '', {
+                    fontFamily: FONT_BODY,
+                    fontStyle: '800',
+                    fontSize: '24px',
+                    color: '#9a927f',
+                })
                 .setOrigin(0, 0.5);
             fit(sub, nw, 32, 24, 12);
             const ty = LAND ? 50 : (py + ps / 2 + BH / 2 - 60) / 2;

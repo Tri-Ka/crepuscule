@@ -18,7 +18,7 @@ import { clearGame, loadGame, saveGame, type OnlineInfo } from '../session.ts';
 import { type PackKind } from '../collection.ts';
 import { CHALLENGE_BY_ID } from '../../challenges.ts';
 import { type ChallengeReward } from '../challenges.ts';
-import { campOf, contextLines, foeOf, introLines, markSeen as markStory, wasSeen } from '../campaign.ts';
+import { contextLines, foeOf, introLines, markSeen as markStory, wasSeen } from '../campaign.ts';
 import { dialogue } from '../dialogue.ts';
 import { gainedSince, snapshot as badgeSnapshot } from '../achievements.ts';
 import { bump } from '../quests.ts';
@@ -671,9 +671,9 @@ export class PlayScene extends Phaser.Scene {
             return;
         }
         if (foe) {
-            const first = !wasSeen(`ctx_${foe.hero}`, campOf(foe.hero));
-            if (first) markStory(`ctx_${foe.hero}`, campOf(foe.hero));
-            dialogue(this, [...(first ? contextLines(foe.hero) : []), ...introLines(foe.hero, state.hero)], done);
+            const first = !wasSeen(`ctx_${foe.id}`, foe.camp);
+            if (first) markStory(`ctx_${foe.id}`, foe.camp);
+            dialogue(this, [...(first ? contextLines(foe.id) : []), ...introLines(foe.id, state.hero)], done);
             return;
         }
         const lines = this.barkLines('start'); // combat standard : court échange

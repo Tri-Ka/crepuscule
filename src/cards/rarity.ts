@@ -545,6 +545,25 @@ export const maxCopies = (id: string) => (rarityOf(id) === 'legendaire' ? 1 : ra
 export type Edition = 'standard' | 'illustree' | 'or' | 'prisme';
 export const editionOf = (id: string): Edition =>
     FULL_PRISM.has(id) ? 'prisme' : FULL_GOLD.has(id) ? 'or' : FULL_ART.has(id) ? 'illustree' : 'standard';
+export const EDITIONS: readonly Edition[] = ['standard', 'illustree', 'or', 'prisme'];
+/** Noms des éditions (l'admin les montre dans le menu de rareté). */
+export const EDITION_NAME: Record<Edition, string> = {
+    standard: L('Légendaire', 'Legendary'),
+    illustree: L('Légendaire pleine illustration', 'Full-art Legendary'),
+    or: L('Légendaire d’or', 'Golden Legendary'),
+    prisme: L('Prismatique', 'Prismatic'),
+};
+
+/**
+ * Change l'édition d'une carte (cadre pleine illustration, d'or ou de diamant), comme si elle était écrite ainsi dans
+ * le code : l'or et le prisme sont des pleines illustrations.
+ */
+export function setEdition(id: string, edition: Edition): void {
+    for (const set of [FULL_ART, FULL_GOLD, FULL_PRISM]) set.delete(id);
+    if (edition !== 'standard') FULL_ART.add(id);
+    if (edition === 'or') FULL_GOLD.add(id);
+    if (edition === 'prisme') FULL_PRISM.add(id);
+}
 /** Rang de rareté complet : classique 0, rare 1, légendaire 2, légende illustrée 3, légende d'or 4, prismatique 5. */
 export const rarityRank = (id: string) => {
     const r = rarityOf(id);

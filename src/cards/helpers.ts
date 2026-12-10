@@ -65,7 +65,7 @@ const TAGN: Record<string, string> = EN
     : { bete: 'bête', grunt: 'guerrier', mortvivant: 'mort-vivant' };
 const tagn = (t: string) => TAGN[t] ?? t;
 
-function condText(w: ScalingCond): string {
+export function condText(w: ScalingCond): string {
     switch (w.c) {
         case 'adjAlly':
             return L('par voisin allié', 'per adjacent ally');

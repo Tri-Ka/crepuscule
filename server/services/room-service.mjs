@@ -47,6 +47,38 @@ const FINISHED_STATUSES = new Set(['done', 'cancelled', 'declined']);
 /** Pseudo de l'ordinateur (le « # » est interdit dans les pseudos des joueurs). */
 const BOT_PSEUDO = '#ordinateur';
 
+/**
+ * Cartes du deck et cartes posées pendant la partie, pour le journal (bilans par carte de l'admin).
+ * Posées = deck de départ moins ce qui reste dans la pioche et en main à la fin (une carte rappelée puis
+ * rejouée compte une fois ; une carte défaussée par un effet adverse compte aussi).
+ *
+ * @param {unknown} deck  liste des cartes du deck de départ
+ * @param {{ deck: string[], hand: string[] } | undefined} side  état du joueur en fin de partie
+ * @returns {{ deck?: string[], played?: string[] }}
+ */
+function deckFields(deck, side) {
+    if (!Array.isArray(deck) || !deck.length) {
+        return {};
+    }
+
+    const left = new Map();
+    for (const id of [...(side?.deck ?? []), ...(side?.hand ?? [])]) {
+        left.set(id, (left.get(id) ?? 0) + 1);
+    }
+
+    const played = [];
+    for (const id of deck) {
+        const n = left.get(id) ?? 0;
+        if (n > 0) {
+            left.set(id, n - 1);
+        } else {
+            played.push(id);
+        }
+    }
+
+    return side ? { deck, played } : { deck };
+}
+
 export class RoomService {
     /**
      * @param {object} deps
@@ -662,8 +694,8 @@ export class RoomService {
             ...(room.bot.start.challenge ? { challenge: room.bot.start.challenge } : {}),
             ...(room.reward ? { gems: room.reward.gems } : {}),
             ...(room.trophies ? { trophies: room.trophies[player.pseudo].delta } : {}),
-            // cartes du deck joué : bilans par carte de l'espace admin (taux de victoire)
-            ...(Array.isArray(player.deck) && player.deck.length ? { deck: player.deck } : {}),
+            // cartes du deck et cartes posées : bilans par carte de l'espace admin
+            ...deckFields(player.deck, room.g.players[room.seats[0]]),
         });
     }
 
@@ -762,7 +794,7 @@ export class RoomService {
                 oppHero: opponent.hero,
                 turns: Math.ceil(room.g.turn / 2),
                 reason: room.g.endReason ?? '',
-                ...(Array.isArray(player.deck) && player.deck.length ? { deck: player.deck } : {}),
+                ...deckFields(player.deck, room.g.players[seat]),
             });
         });
     }

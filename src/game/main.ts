@@ -14,7 +14,7 @@ import { ChallengeScene } from './scenes/Challenges.ts';
 import { ProfileScene } from './scenes/Profile.ts';
 import { CampaignScene } from './scenes/Campaign.ts';
 import { SoundsScene } from './scenes/Sounds.ts';
-import { H, LAND, RES, W } from './ui.ts';
+import { FULLSCREEN_KEY, H, LAND, RES, W, WANTS_FULLSCREEN } from './ui.ts';
 import { reloadSoundPref, revealSound, sfx, unlockAudio } from './audio.ts';
 import { initAccount, reloadAfterSave } from './account.ts';
 import { loadCardOverrides } from './card-overrides.ts';
@@ -171,6 +171,30 @@ window.addEventListener('resize', () => {
         else refit();
     }, 500);
 });
+
+// Réglage « Plein écran » : la mise en page a été calculée pour l'écran entier (ui.ts) ; le navigateur exige un geste,
+// on y passe donc au premier toucher (« Touche pour jouer »). Échap en sort : le réglage est alors oublié.
+if (WANTS_FULLSCREEN) {
+    const enter = () => {
+        removeEventListener('pointerdown', enter, true);
+        if (!document.fullscreenElement)
+            void document.documentElement.requestFullscreen().catch(() => {
+                /* refusé : on reste en fenêtre */
+            });
+    };
+    addEventListener('pointerdown', enter, true);
+    let was = false;
+    document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) was = true;
+        else if (was) {
+            try {
+                localStorage.removeItem(FULLSCREEN_KEY);
+            } catch {
+                /* ignoré */
+            }
+        }
+    });
+}
 
 // Application installée (PWA, ordinateur et Android) : elle s'ouvre en fenêtre / avec la barre d'état, on passe en plein écran
 // au premier toucher (le navigateur l'exige après un geste). Échap ou le geste retour en sortent, sans y revenir de force.

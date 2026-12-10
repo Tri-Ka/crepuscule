@@ -10,7 +10,10 @@ import { HERO_BY_ID, HEROES_OF } from '../heroes.ts';
 import { poolOf, usable } from './collection.ts';
 import { scheduleSync } from './account.ts';
 
-export const FR = Object.fromEntries(FACTIONS.map((f) => [f.id, f.name])) as Record<Faction, string>;
+/** Nom de chaque peuple, lu en direct (un peuple renommé dans l'admin suit). */
+export const FR = new Proxy({} as Record<Faction, string>, {
+    get: (_, id) => FACTIONS.find((f) => f.id === id)?.name,
+});
 
 const key = (f: Faction) => `duel-deck-${f}`;
 /** Identifiants de cartes renommés : les decks déjà sauvegardés restent valides. */
@@ -79,12 +82,10 @@ export function loadBook(f: Faction): DeckBook {
     try {
         const b = JSON.parse(localStorage.getItem(bookKey(f)) ?? 'null') as DeckBook | null;
         if (b && Array.isArray(b.list) && b.list.length) {
-            const list = b.list
-                .slice(0, MAX_DECKS)
-                .map((d, i) => ({
-                    name: cleanName(String(d?.name ?? '')) || `Deck ${i + 1}`,
-                    cards: cleanCards(f, d?.cards),
-                }));
+            const list = b.list.slice(0, MAX_DECKS).map((d, i) => ({
+                name: cleanName(String(d?.name ?? '')) || `Deck ${i + 1}`,
+                cards: cleanCards(f, d?.cards),
+            }));
             return { cur: Math.min(Math.max(0, Number(b.cur) | 0), list.length - 1), list };
         }
     } catch {

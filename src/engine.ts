@@ -852,7 +852,8 @@ function runEffect(g: GameState, side: Side, e: Effect, ctx: Ctx = {}) {
         case 'markEnemySlots':
         case 'markAllySlots': {
             const owner = e.t === 'markEnemySlots' ? foeSide : side;
-            for (const f of freeSlots(g.players[owner])) placeMark(g, owner, f.row, f.slot, e.mark, side, ctx.source ?? '?');
+            for (const f of freeSlots(g.players[owner]))
+                placeMark(g, owner, f.row, f.slot, e.mark, side, ctx.source ?? '?');
             break;
         }
         case 'markAdjacentSlots':
@@ -915,7 +916,8 @@ function cleanup(g: GameState) {
                 ),
             );
         }
-        for (const d of dying) for (const e of card(d.c.cardId).onDeath) runEffect(g, d.side, e, { self: d.c, source: d.c.cardId });
+        for (const d of dying)
+            for (const e of card(d.c.cardId).onDeath) runEffect(g, d.side, e, { self: d.c, source: d.c.cardId });
     }
     checkWinner(g);
 }
@@ -1290,7 +1292,8 @@ function doPlay(g: GameState, action: Extract<Action, { type: 'play' }>) {
         // deux effets ciblés : le joueur peut choisir une 2e cible pour le 2e (sinon, la même) ; cibles fixées avant les effets
         const target2 = action.target?.idx2 !== undefined ? (b[action.target.idx2] ?? target) : target;
         let nT = 0;
-        for (const e of c.onPlay) runEffect(g, side, e, {
+        for (const e of c.onPlay)
+            runEffect(g, side, e, {
                 target: TARGETED.has(e.t) && nT++ >= 1 ? target2 : target,
                 source: c.id,
             });

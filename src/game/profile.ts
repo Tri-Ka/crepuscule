@@ -1,10 +1,12 @@
 // « Mon compte » (ouvert en touchant son pseudo dans l'accueil) : adresse e-mail (ajouter, confirmer par code, changer),
-// changer de mot de passe, question secrète (secours des anciens comptes sans e-mail), espace admin, déconnexion.
+// changer de mot de passe, question secrète (secours des anciens comptes sans e-mail), déconnexion.
+// (L'espace admin est dans le menu du compte, sous le pseudo de l'accueil.)
 // Fenêtre HTML aux couleurs du jeu (champs de saisie natifs : clavier du téléphone, gestionnaire de mots de passe).
 
 import { L } from '../i18n.ts';
 import { shield } from './ui-dom.ts';
 import { account, call, forgetAccount, logout, takeAccount } from './account.ts';
+import { tierOf } from './trophies.ts';
 
 const QUESTIONS = [
     L('Le nom de mon premier animal ?', 'The name of my first pet?'),
@@ -17,8 +19,9 @@ const QUESTIONS = [
 const CSS = `
 #profil .box{text-align:center}
 #profil{--cm-w:460px}
-#profil h3{font:400 21px 'Lilita One',system-ui;margin:18px 0 8px;color:#d8b0ff;text-align:left}
-#profil .who{color:#b3ab98;font-weight:800;margin-bottom:6px}
+#profil h3{font:400 21px 'Lilita One',system-ui;margin:18px 0 8px;color:#f0c24b;text-align:left}
+#profil .who{display:flex;align-items:center;justify-content:center;gap:10px;font:400 26px 'Lilita One',system-ui;color:#f0c24b;margin:4px 0 12px;text-shadow:0 2px 0 #000}
+#profil .who img{width:46px;height:46px;object-fit:contain}
 #profil input,#profil select{width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 13px;border-radius:12px;border:3px solid #4a3a22;background:#0b0d14;color:#f3ead8;font:800 16px Nunito,system-ui;outline:none}
 #profil input:focus,#profil select:focus{border-color:#f0c24b}
 #profil button:not(.x){display:block;width:100%;margin:8px 0;box-sizing:border-box;cursor:pointer;background:none;border-radius:0;box-shadow:none;
@@ -34,14 +37,23 @@ const CSS = `
 #profil .ok{color:#8dff9a} #profil .ko{color:#ff8a80}
 #profil .cur{font-size:14px;color:#b3ab98;text-align:left;margin:-2px 0 8px}
 #profil hr{border:0;border-top:2px solid #3a3020;margin:16px 0 8px}
-#profil details{margin:10px 0;border-radius:14px;background:#1a1f2c;border:2px solid #2e2a20;text-align:left}
-#profil summary{list-style:none;cursor:pointer;padding:12px 14px;font:400 20px 'Lilita One',system-ui;color:#d8b0ff;display:flex;align-items:center;gap:8px}
+#profil details{margin:10px 0;border-radius:14px;background:#1a1f2c;border:2px solid #3a3020;text-align:left;transition:border-color .15s}
+#profil details:hover,#profil details[open]{border-color:#7a5a2e}
+#profil summary{list-style:none;cursor:pointer;padding:10px 14px;font:400 20px 'Lilita One',system-ui;color:#f3ead8;display:flex;align-items:center;gap:10px}
+#profil summary::before{content:'';flex:none;width:34px;height:34px;background:center/contain no-repeat}
+#profil [data-s=mail] summary::before{background-image:url(art/i_parchemin.webp)}
+#profil [data-s=pw] summary::before{background-image:url(art/i_verrou.webp)}
+#profil [data-s=q] summary::before{background-image:url(art/i_titre.webp)}
+#profil [data-s=guest] summary::before{background-image:url(art/i_danger.webp)}
+#profil [data-s=delete] summary::before{background-image:url(art/i_mort.webp)}
+#profil [data-s=delete] summary{color:#ff9a8f}
+#profil details[open] summary{color:#f0c24b}
 #profil summary::-webkit-details-marker{display:none}
 #profil summary::after{content:'▸';margin-left:auto;color:#9a927f;transition:transform .15s}
 #profil details[open] summary::after{transform:rotate(90deg)}
 #profil summary .good{font:800 12px Nunito,system-ui;color:#0f2a14;background:#8dff9a;border-radius:8px;padding:2px 7px}
 #profil input.code{text-align:center;font:400 30px/1 'Lilita One',system-ui;letter-spacing:10px}
-#profil .lnk{display:block;margin:6px 0 2px;color:#d8b0ff;font-weight:800;font-size:14px;text-align:center}
+#profil .lnk{display:block;margin:6px 0 2px;color:#f0c24b;font-weight:800;font-size:14px;text-align:center}
 #profil .cur b{color:#f0c24b;word-break:break-all}
 #profil summary .warn{font:800 12px Nunito,system-ui;color:#3b2604;background:#ffb36b;border-radius:8px;padding:2px 7px}
 #profil details form,#profil details .cur{padding:0 14px}
@@ -130,7 +142,7 @@ function deleteSection() {
 /** Blocs d'un compte complet : adresse e-mail, mot de passe, question secrète. */
 function accountSections() {
     return `${mailSection()}
-    <details><summary>${L('Changer de mot de passe', 'Change password')}</summary>
+    <details data-s="pw"><summary>${L('Changer de mot de passe', 'Change password')}</summary>
     <form data-f="pw" autocomplete="on">
       <input type="text" name="username" autocomplete="username" value="${esc(account.pseudo)}" hidden>
       <input name="old" type="password" placeholder="${L('Mot de passe actuel', 'Current password')}" autocomplete="current-password">
@@ -138,7 +150,7 @@ function accountSections() {
       <input name="mdp2" type="password" placeholder="${L('Nouveau mot de passe, encore', 'New password, again')}" autocomplete="new-password">
       <div class="msg"></div><button type="submit">${L('Changer le mot de passe', 'Change password')}</button>
     </form></details>
-    <details${account.emailOk && !account.secret ? ' hidden' : ''}${!account.secret && !account.email ? ' open' : ''}><summary>${L('Question secrète', 'Security question')}${account.secret || account.email ? '' : ` <span class="warn">${L('à choisir', 'not set')}</span>`}</summary>
+    <details data-s="q"${account.emailOk && !account.secret ? ' hidden' : ''}${!account.secret && !account.email ? ' open' : ''}><summary>${L('Question secrète', 'Security question')}${account.secret || account.email ? '' : ` <span class="warn">${L('à choisir', 'not set')}</span>`}</summary>
     <div class="cur">${account.secret ? L('Déjà définie : tu peux la changer.', 'Already set: you can change it.') : L('Pas encore définie : sans elle, un mot de passe oublié ne peut pas être récupéré.', 'Not set yet: without it, a forgotten password can’t be recovered.')}</div>
     <form data-f="q" autocomplete="off">
       <select name="question">${QUESTIONS.map((q) => `<option>${esc(q)}</option>`).join('')}<option value="">${L('Autre question…', 'Another question…')}</option></select>
@@ -179,12 +191,11 @@ export function openProfile(onChange?: () => void) {
     wrap.id = 'profil';
     wrap.className = 'cm';
     const sections = (account.guest ? guestSection() : accountSections()) + deleteSection();
-    wrap.innerHTML = `<div class="box"><h2>${L('Mon compte', 'My account')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="list"><div class="who">${esc(account.pseudo)}</div>
+    wrap.innerHTML = `<div class="box"><h2>${L('Mon compte', 'My account')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button><div class="list"><div class="who"><img src="art/rang_${tierOf(account.trophies).id}.webp" alt="">${esc(account.pseudo)}</div>
     ${sections}</div>
     <div class="pied">
-    ${account.role === 'admin' ? `<button class="alt" data-a="admin">${L('Espace admin', 'Admin area')}</button>` : ''}
     <div class="msg ko" data-a="leave-warn" hidden>${L('Un compte invité ne peut pas être retrouvé : en te déconnectant, tu perds toute ta progression.', 'A guest account can’t be recovered: if you log out, you lose all your progress.')}</div>
-    <button class="alt" data-a="logout">${L('Se déconnecter', 'Log out')}</button></div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
+    <button class="alt" data-a="logout">${L('Se déconnecter', 'Log out')}</button></div></div>`;
     document.body.appendChild(wrap);
     const close = () => {
         wrap.remove();
@@ -196,9 +207,6 @@ export function openProfile(onChange?: () => void) {
     shield(wrap);
     wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
     bindLogout(wrap);
-    wrap.querySelector('[data-a=admin]')?.addEventListener('click', () => {
-        location.href = 'admin.html';
-    });
 
     const form = (k: string) => wrap.querySelector(`[data-f=${k}]`) as HTMLFormElement;
     const field = (f: HTMLFormElement, n: string) => f.elements.namedItem(n) as HTMLInputElement;

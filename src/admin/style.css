@@ -2249,3 +2249,1288 @@ b.neuf {
         grid-template-columns: 1fr;
     }
 }
+
+.texte-lieu {
+    color: var(--or);
+    font-size: 13px;
+}
+
+/* ---------- éditeur de campagnes ---------- */
+
+tr.cliquable {
+    cursor: pointer;
+}
+
+.campagne-editeur .sous-titre {
+    margin: 22px 0 10px;
+    font-size: 14px;
+    color: var(--or);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.bilingue {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.bilingue label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.replique {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--ligne);
+    border-radius: 10px;
+    background: var(--panneau-2);
+}
+
+.replique-tete {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.replique-tete select {
+    width: auto;
+    max-width: 260px;
+}
+
+.replique-tete .outils,
+.panneau .outils {
+    display: inline-flex;
+    gap: 4px;
+    margin-left: auto;
+}
+
+.replique-corps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    gap: 12px;
+    align-items: start;
+}
+
+.image-case {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.image-case img,
+.image-vide {
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--ligne);
+}
+
+.image-case img.absente {
+    opacity: 0.25;
+}
+
+.image-vide {
+    display: grid;
+    place-items: center;
+    color: var(--doux);
+    font-size: 12px;
+    background: var(--fond);
+}
+
+.carte-campagne {
+    position: relative;
+    width: 100%;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--ligne);
+    background: var(--fond);
+    touch-action: none;
+}
+
+.carte-campagne img {
+    display: block;
+    width: 100%;
+    pointer-events: none;
+}
+
+.carte-campagne.sans-image {
+    aspect-ratio: 16 / 9;
+}
+
+.carte-campagne .image-vide {
+    max-width: none;
+    height: 100%;
+    border: 0;
+}
+
+.pastille {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    border: 2px solid #3a2606;
+    background: var(--or);
+    color: #2a1a04;
+    font-weight: 900;
+    cursor: grab;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.pastille.non-placee {
+    opacity: 0.55;
+    border-style: dashed;
+}
+
+.deck-info .ok {
+    color: var(--vert, #5bd18a);
+}
+
+.deck-info .ko {
+    color: var(--rouge);
+}
+
+@media (max-width: 800px) {
+    .bilingue,
+    .replique-corps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.replique-corps .champ.large {
+    grid-column: auto;
+}
+
+.carte-campagne.sans-image {
+    max-width: 760px;
+}
+
+.liste-ids {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.pastille-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 4px 3px 3px;
+    border: 1px solid var(--ligne-forte);
+    border-radius: 999px;
+    background: var(--panneau-2);
+    font-size: 13px;
+}
+
+.pastille-id img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.pastille-id.inconnue {
+    border-color: var(--rouge);
+}
+
+.pastille-id button {
+    border: 0;
+    background: none;
+    color: var(--doux);
+    cursor: pointer;
+}
+
+.replique-tete .combo {
+    width: 280px;
+}
+
+/* éditeur de campagnes : menu des parties à gauche, partie choisie à droite */
+.ce-grille {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.ce-menu {
+    position: sticky;
+    top: 68px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid var(--ligne);
+    border-radius: 12px;
+    background: var(--panneau);
+}
+
+.ce-titre-menu {
+    margin: 10px 6px 2px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--doux);
+}
+
+.ce-entree {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ce-entree:hover {
+    background: var(--panneau-2);
+}
+
+.ce-entree.actif {
+    border-color: var(--or-fonce);
+    background: var(--panneau-2);
+    color: var(--or);
+}
+
+.ce-entree img {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ce-entree span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ce-entree b {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ce-entree small {
+    color: var(--doux);
+    font-size: 12px;
+}
+
+.ce-onglets {
+    margin-bottom: 14px;
+}
+
+/* onglets Français / Anglais, dans l'en-tête de l'éditeur */
+.ce-langues {
+    margin-right: 8px;
+}
+
+/* deck du boss : tuiles de la page Cartes (.tuile-carte), avec le nombre d'exemplaires et ✕ pour retirer */
+.deck-cartes {
+    margin-bottom: 8px;
+}
+
+.deck-cartes .tuile-carte {
+    cursor: default;
+}
+
+.deck-cartes .tuile-carte:hover {
+    transform: none;
+}
+
+.deck-cartes .tuile-carte.inconnue {
+    border: 2px dashed #d05a5a;
+}
+
+.deck-nombre {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--or);
+    color: #1a1206;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.deck-retirer {
+    position: absolute;
+    right: 6px;
+    top: 30px;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: #b44;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* case « Sans voix du conteur » d'un paragraphe */
+.voix-conteur {
+    font-size: 12px;
+}
+
+/* barre son sous un texte : écouter, état, envoyer / retirer */
+.son-texte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.son-texte:empty {
+    display: none;
+}
+
+/* duel d'ouverture d'une étape : aperçu en bulles (boss à gauche, héros du joueur à droite) */
+.duel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 860px;
+}
+
+.duel-bulle {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.duel-bulle.joueur {
+    flex-direction: row-reverse;
+}
+
+.duel-bulle > img {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--ligne-forte);
+}
+
+.duel-bulle > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--ligne);
+    border-radius: 12px;
+    background: var(--panneau-2);
+}
+
+.duel-bulle.joueur > div {
+    border-color: var(--or-fonce);
+}
+
+.duel-bulle b {
+    font-size: 12px;
+    color: var(--doux);
+}
+
+.duel-peuples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.duel-peuple {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    padding: 3px;
+    border: 1px solid var(--ligne-forte);
+    border-radius: 8px;
+    background: var(--panneau);
+    cursor: pointer;
+    opacity: 0.55;
+}
+
+.duel-peuple img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.duel-peuple.ecrite,
+.duel-peuple.actif {
+    opacity: 1;
+}
+
+.duel-peuple.actif {
+    border-color: var(--or);
+    box-shadow: 0 0 0 1px var(--or);
+}
+
+/* réponse écrite pour ce peuple : point vert */
+.duel-peuple.ecrite::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--vert, #6fd17a);
+}
+
+.rappel-fr {
+    color: var(--doux);
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+.replique-corps {
+    min-width: 0;
+}
+
+/* grandes campagnes : un royaume, puis ses étapes en retrait */
+.ce-entree.royaume {
+    margin-top: 6px;
+}
+
+.ce-entree.royaume img {
+    border-radius: 6px;
+    object-fit: contain;
+}
+
+.ce-menu .sous {
+    margin-left: 18px;
+    width: calc(100% - 18px);
+}
+
+.ce-entree.sous img {
+    width: 28px;
+    height: 28px;
+}
+
+.ce-menu .btn.sous {
+    align-self: flex-start;
+    width: auto;
+}
+
+.embleme-titre {
+    width: 22px;
+    height: 22px;
+    vertical-align: -5px;
+    object-fit: contain;
+}
+
+@media (max-width: 900px) {
+    .ce-grille {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ce-menu {
+        position: static;
+        max-height: none;
+    }
+}
+
+/* ---------- héros ---------- */
+
+.grille-heros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+}
+
+.tuile-heros {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 10px;
+    border: 2px solid var(--ligne-forte);
+    border-radius: 10px;
+    background: var(--panneau-2);
+    color: var(--texte);
+    text-align: center;
+    text-decoration: none;
+}
+
+.tuile-heros:hover {
+    border-color: var(--or-fonce);
+    transform: translateY(-2px);
+}
+
+.tuile-heros img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--panneau);
+}
+
+.tuile-heros small,
+.heros-etat {
+    color: var(--doux);
+    font-size: 12px;
+}
+
+.fiche-heros {
+    display: grid;
+    grid-template-columns: minmax(220px, 300px) 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.portrait-heros {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    aspect-ratio: 1;
+    margin: 0 auto 10px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+@media (max-width: 800px) {
+    .fiche-heros {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- éditeur d'effets (pouvoirs des héros) ---------- */
+
+.ef-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.ef-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid var(--ligne-forte);
+    border-radius: 8px;
+    background: var(--panneau-2);
+}
+
+.ef-ligne > select {
+    flex: 0 1 340px;
+    min-width: 220px;
+}
+
+.ef-champs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+}
+
+/* étiquette à gauche du nombre, sur la même ligne */
+.ef-champ {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--doux);
+}
+
+.ef-champ input[type='number'] {
+    width: 60px;
+}
+
+.ef-champ.large select {
+    width: 220px;
+}
+
+.ef-phrase {
+    flex: 1;
+    min-width: 140px;
+    margin: 0;
+    color: var(--or);
+    font-size: 13px;
+}
+
+/* ---------- peuples ---------- */
+
+.grille-peuples {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.tuile-peuple {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 10px;
+    border: 2px solid var(--ligne-forte);
+    border-radius: 10px;
+    background: var(--panneau-2);
+    color: var(--texte);
+    text-align: center;
+    text-decoration: none;
+}
+
+.tuile-peuple:hover {
+    border-color: var(--peuple, var(--or-fonce));
+    transform: translateY(-2px);
+}
+
+.tuile-peuple img {
+    width: 64px;
+    height: 64px;
+}
+
+.tuile-peuple strong {
+    font-size: 26px;
+    font-weight: 400;
+}
+
+.tuile-peuple small {
+    color: var(--doux);
+    font-size: 12px;
+}
+
+.apercu-peuple {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 24px 12px;
+    border-radius: 10px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--halo) 35%, transparent), transparent 70%), var(--panneau);
+    text-align: center;
+}
+
+.apercu-peuple span {
+    font-size: 40px;
+    text-shadow: 0 2px 0 #000;
+}
+
+.apercu-peuple small {
+    color: var(--doux);
+}
+
+.liste-simple {
+    margin: 0 0 10px;
+    padding-left: 18px;
+    line-height: 1.8;
+}
+
+.visuels-peuple {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: end;
+}
+
+.visuels-peuple figure {
+    margin: 0;
+    text-align: center;
+    color: var(--doux);
+    font-size: 12px;
+}
+
+.visuels-peuple img {
+    display: block;
+    width: 90px;
+    height: auto;
+    margin: 0 auto 4px;
+}
+
+/* visuel pas encore fourni (peuple créé) */
+.visuel-manque {
+    display: grid;
+    place-items: center;
+    width: 110px;
+    height: 110px;
+    border: 2px dashed var(--ligne);
+    border-radius: 8px;
+    color: var(--doux);
+    font-size: 12px;
+}
+
+.visuel.cadre_creature .visuel-image img,
+.visuel.cadre_sort .visuel-image img,
+.visuel.cadre_plateau .visuel-image img,
+.visuel.cadre_prisme .visuel-image img {
+    width: 110px;
+    object-fit: contain;
+}
+
+.visuel.cadre_heros .visuel-image img,
+.visuel.pack .visuel-image img,
+.visuel.portrait .visuel-image img,
+.visuel.avatar .visuel-image img {
+    width: 110px;
+    object-fit: contain;
+}
+
+.visuel.carte_peuple .visuel-image img {
+    width: 90px;
+}
+
+.visuel.carte_peuple_l .visuel-image img {
+    width: 180px;
+}
+
+/* fiche d'un peuple : visuels, publication */
+.grille-visuels-peuple {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: flex-start;
+}
+
+.publication .boutons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tuile-peuple .badges {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.badge.ok {
+    background: rgba(83, 197, 86, 0.14);
+    color: var(--vert);
+}
+
+.avertissement {
+    color: var(--or);
+}
+
+/* réglage des emplacements d'un cadre (fiche d'un peuple) */
+.cadres-puces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.puce {
+    padding: 5px 12px;
+    border: 1px solid var(--ligne-forte);
+    border-radius: 999px;
+    background: var(--panneau-2);
+    color: var(--doux);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.puce.actif {
+    border-color: var(--or);
+    color: var(--texte);
+}
+
+.cadre-reglage {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.cadre-scene {
+    position: relative;
+    width: 340px;
+    max-width: 100%;
+    user-select: none;
+    touch-action: none;
+    background: #0b0e14;
+    border-radius: 10px;
+}
+
+.cadre-scene > img {
+    display: block;
+    width: 100%;
+}
+
+.cadre-absent {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 360 / 494;
+    padding: 20px;
+    color: var(--doux);
+    text-align: center;
+    border: 2px dashed var(--ligne);
+    border-radius: 10px;
+}
+
+.zone {
+    position: absolute;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    cursor: move;
+    border: 2px solid;
+    border-radius: 4px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.zone em {
+    position: absolute;
+    top: 1px;
+    left: 4px;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 700;
+    opacity: 0.9;
+}
+
+.zone-win {
+    border-color: #519ced;
+    background: rgba(81, 156, 237, 0.18);
+    color: #cfe4ff;
+}
+
+.zone-name {
+    border-color: #f0c24b;
+    background: rgba(240, 194, 75, 0.2);
+    color: #3a2410;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.zone-text {
+    border-color: #53c556;
+    background: rgba(83, 197, 86, 0.18);
+    color: #2a1d10;
+    padding: 0 10%;
+    font-family: Nunito, sans-serif;
+}
+
+.poignee {
+    position: absolute;
+    background: currentColor;
+    opacity: 0;
+}
+
+.zone:hover .poignee {
+    opacity: 0.6;
+}
+
+.poignee.n,
+.poignee.s {
+    left: 0;
+    right: 0;
+    height: 7px;
+    cursor: ns-resize;
+}
+
+.poignee.n {
+    top: -2px;
+}
+
+.poignee.s {
+    bottom: -2px;
+}
+
+.poignee.e,
+.poignee.w {
+    top: 0;
+    bottom: 0;
+    width: 7px;
+    cursor: ew-resize;
+}
+
+.poignee.e {
+    right: -2px;
+}
+
+.poignee.w {
+    left: -2px;
+}
+
+.cadre-valeurs {
+    display: grid;
+    gap: 10px;
+}
+
+.cadre-valeurs fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 12px 12px;
+    border: 1px solid var(--ligne);
+    border-radius: 10px;
+}
+
+.cadre-valeurs legend {
+    padding: 0 4px;
+    color: var(--doux);
+    font-size: 12px;
+}
+
+.champ-num {
+    display: grid;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--doux);
+}
+
+.champ-num input {
+    width: 76px;
+}
+
+/* exemple d'une vraie carte dans le cadre réglé */
+.cadre-exemple-bloc {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+}
+
+.cadre-exemple {
+    position: relative;
+    width: 260px;
+    aspect-ratio: 360 / 494;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.cadre-exemple > * {
+    position: absolute;
+    box-sizing: border-box;
+}
+
+.cadre-exemple .ex-art {
+    object-fit: cover;
+    object-position: 50% 30%;
+}
+
+.cadre-exemple .ex-cadre {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.cadre-exemple .ex-nom {
+    /* flex et non grille : le nom garde sa vraie largeur, qu'on mesure pour le faire tenir */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #3a2410;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.cadre-exemple .ex-texte {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 2% 6%;
+    color: #2a1d10;
+    font-family: Nunito, sans-serif;
+    text-align: center;
+    line-height: 1.15;
+}
+
+.cadre-exemple .ex-texte small {
+    display: block;
+    font-style: italic;
+    opacity: 0.8;
+}
+
+.cadre-exemple .ex-texte p {
+    margin: 0.2em 0 0;
+}
+
+.cadre-exemple .ex-texte > div {
+    width: 100%;
+}
+
+.cadre-exemple .ex-nom span {
+    flex: none;
+}
+
+.cadre-image {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 10px;
+    padding: 8px 12px 12px;
+    border: 1px solid var(--ligne);
+    border-radius: 10px;
+}
+
+.cadre-image legend {
+    padding: 0 4px;
+    color: var(--doux);
+    font-size: 12px;
+}
+
+.cadre-image .boutons {
+    display: flex;
+    gap: 6px;
+}
+
+/* listes éditées ligne à ligne (éditeur de cartes) */
+.liste-champ {
+    display: grid;
+    gap: 8px;
+}
+
+.liste-titre {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--doux);
+}
+
+/* interrupteur oui / non */
+.bascule {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.bascule input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.bascule i {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--ligne-forte);
+    transition: background 0.15s;
+}
+
+.bascule i::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--texte);
+    transition: transform 0.15s;
+}
+
+.bascule input:checked + i {
+    background: var(--vert);
+}
+
+.bascule input:checked + i::after {
+    transform: translateX(20px);
+}
+
+.bascule input:focus-visible + i {
+    outline: 2px solid var(--or);
+    outline-offset: 2px;
+}
+
+/* interrupteurs de la carte : une rangée de trois colonnes égales, sur toute la largeur du formulaire */
+.ligne-bascules {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 700px) {
+    .ligne-bascules {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* deck imposé d'un défi : compteur, puis deux colonnes (deck / cartes du peuple) */
+.deck-defi-tete {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.deck-defi-tete input {
+    flex: 1;
+}
+
+.deck-defi-colonnes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.deck-defi-colonnes h3 {
+    font-size: 13px;
+    margin: 0 0 8px;
+    color: var(--doux);
+}
+
+#deck-peuple {
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.deck-ligne {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--ligne);
+}
+
+.deck-ligne a {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deck-cout {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--ligne-forte);
+}
+
+@media (max-width: 700px) {
+    .deck-defi-colonnes {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* onglets d'une rubrique (liens) : même allure que les boutons d'un segment */
+.onglets-rubrique {
+    margin-bottom: 16px;
+}
+
+.segment a {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 7px;
+    color: var(--doux);
+    font: 700 13px var(--police);
+    text-decoration: none;
+}
+
+.segment a.actif {
+    background: var(--panneau-2);
+    color: var(--texte);
+    box-shadow: 0 0 0 1px var(--ligne-forte);
+}
+
+/* répliques d'un héros : un intertitre par moment de la partie */
+.repliques-moment {
+    margin: 16px 0 8px;
+    font-size: 14px;
+    color: var(--doux);
+}
+
+.repliques-moment:first-child {
+    margin-top: 0;
+}
+
+/* logo, icônes, fonds et écrans : vignette de taille fixe, l'image montrée en entier ou recadrée selon sa sorte */
+.grille-icones {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.grille-fonds {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.visuel.icone .visuel-image img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+}
+
+.visuel.icone_site .visuel-image img {
+    width: 128px;
+    height: 128px;
+    object-fit: contain;
+}
+
+.visuel.logo .visuel-image img {
+    width: 200px;
+    aspect-ratio: 800 / 528;
+    object-fit: contain;
+}
+
+.visuel.fond .visuel-image img,
+.visuel.chargement .visuel-image img {
+    width: 110px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.visuel.fond_l .visuel-image img,
+.visuel.connexion .visuel-image img {
+    width: 180px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+/* décors de combat : choix des deux peuples au-dessus des quatre décors */
+.duel-choix {
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+/* visuel manquant (fichier introuvable, ou à fournir pour un peuple créé) : en rouge, bien visible */
+.visuel.absent .visuel-image {
+    box-shadow: 0 0 0 2px var(--rouge);
+}
+
+.visuel.absent .visuel-manque {
+    border-color: var(--rouge);
+    color: var(--rouge);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.visuel.absent figcaption > b {
+    color: var(--rouge);
+}

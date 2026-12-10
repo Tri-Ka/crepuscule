@@ -18,13 +18,14 @@ const NAVIGATION: { section: string; items: { route: string; label: string; icon
         items: [
             { route: 'joueurs', label: 'Joueurs', icon: 'joueurs' },
             { route: 'cartes', label: 'Cartes', icon: 'cartes' },
+            { route: 'peuples', label: 'Peuples', icon: 'grille' },
+            { route: 'heros', label: 'Héros', icon: 'joueurs' },
         ],
     },
     {
         section: 'Contenu',
         items: [
-            { route: 'campagne', label: 'Campagne', icon: 'carte' },
-            { route: 'histoires', label: 'Histoires', icon: 'livre' },
+            { route: 'editeur', label: 'Campagnes', icon: 'livre' },
             { route: 'defis', label: 'Défis', icon: 'epee' },
             { route: 'visuels', label: 'Visuels', icon: 'image' },
             { route: 'textes', label: 'Textes', icon: 'texte' },
@@ -41,7 +42,8 @@ const ICONS: Record<string, string> = {
     grille: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     balance: '<path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0zM8 21h8"/>',
     gemme: '<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 21 9 9M12 21l3-12"/>',
-    joueurs: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/>',
+    joueurs:
+        '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/>',
     cartes: '<rect x="4" y="4" width="11" height="16" rx="2"/><path d="M15 6.5l4.5 1.6a1.5 1.5 0 0 1 .9 1.9L16.6 20"/>',
     carte: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
     livre: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>',
@@ -89,7 +91,10 @@ export function mountShell(pseudo: string): void {
 
 function sectionHtml(section: (typeof NAVIGATION)[number]): string {
     const items = section.items
-        .map((item) => `<a href="#${item.route}" data-route="${item.route}">${icon(item.icon)}<span>${esc(item.label)}</span></a>`)
+        .map(
+            (item) =>
+                `<a href="#${item.route}" data-route="${item.route}">${icon(item.icon)}<span>${esc(item.label)}</span></a>`,
+        )
         .join('');
 
     return `<div class="rubrique"><span>${esc(section.section)}</span>${items}</div>`;
@@ -212,7 +217,27 @@ function delta(kpi: Kpi): string {
 }
 
 /** Panneau (carte) avec titre, aide et contenu. */
-export function panel(title: string, body: string, options: { help?: string; className?: string; actions?: string } = {}): string {
+/**
+ * Onglets de la rubrique Campagnes : l'éditeur et les deux bilans (une seule entrée dans le menu).
+ *
+ * @param current  adresse de l'onglet affiché
+ */
+export function campaignTabs(current: 'editeur' | 'campagne' | 'histoires'): string {
+    const tabs: [string, string][] = [
+        ['editeur', 'Toutes les campagnes'],
+        ['campagne', 'Bilan de la campagne'],
+        ['histoires', 'Bilan des histoires'],
+    ];
+    return `<nav class="segment onglets-rubrique">${tabs
+        .map(([route, label]) => `<a href="#${route}" class="${route === current ? 'actif' : ''}">${esc(label)}</a>`)
+        .join('')}</nav>`;
+}
+
+export function panel(
+    title: string,
+    body: string,
+    options: { help?: string; className?: string; actions?: string } = {},
+): string {
     return `<section class="panneau ${options.className ?? ''}">
         <header><div><h2>${esc(title)}</h2>${options.help ? `<p>${options.help}</p>` : ''}</div>${options.actions ?? ''}</header>
         ${body}

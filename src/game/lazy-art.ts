@@ -11,6 +11,7 @@ import { hasArt } from './art-missing.ts';
 import type * as Phaser from 'phaser';
 import { CARD_BY_ID } from '../cards/index.ts';
 import { LAND } from './ui.ts';
+import { visualFile, visualsState } from '../visuals.ts';
 
 const BUNDLE = !!(globalThis as { CREP_BUNDLE?: boolean }).CREP_BUNDLE;
 /** Chargement à la demande actif (téléphone, hors artifact). */
@@ -24,8 +25,10 @@ export function loadLazy(s: Phaser.Scene, keys: string[]) {
     const v = (globalThis as { CREP_V?: string }).CREP_V;
     s.load.setPath('art/');
     for (const k of keys)
-        if (!s.textures.exists(k) && hasArt(k))
-            s.load.image(k, `${k.startsWith('emote_') ? 'm/' : ''}${k}.webp${v ? `?v=${v}` : ''}`);
+        if (s.textures.exists(k)) continue;
+        // image remplacée dans l'admin (carte du peuple, cadre du héros…) : la version envoyée
+        else if (visualsState()[k]) s.load.image(k, visualFile(k));
+        else if (hasArt(k)) s.load.image(k, `${k.startsWith('emote_') ? 'm/' : ''}${k}.webp${v ? `?v=${v}` : ''}`);
 }
 
 /** Entrée en bataille : libère les images des autres écrans et les cartes qui ne sont pas dans la partie. */

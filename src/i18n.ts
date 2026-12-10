@@ -37,8 +37,21 @@ const PATCHED = (globalThis as { CREP_TEXTS?: Record<string, [string, string]> }
 /** Clé d'un texte dans la table des corrections. */
 export const textKey = (fr: string, en: string): string => `${fr}\u0000${en}`;
 
+/**
+ * Paires d'origine des textes déjà affichés : texte choisi → [français, anglais]. Sert à l'admin pour retrouver les
+ * deux langues d'une donnée du code (nom d'un héros…) à partir du texte calculé une seule fois à l'import.
+ */
+const ORIGIN = new Map<string, [string, string]>();
+
+/** Les deux langues d'un texte rendu par L() (sinon le texte lui-même dans les deux langues). */
+export const pairOf = (text: string): { fr: string; en: string } => {
+    const [fr, en] = ORIGIN.get(text) ?? [text, text];
+    return { fr, en };
+};
+
 /** Texte selon la langue : le français, puis l'anglais (ou leur correction faite dans l'admin). */
 export const L = <T>(fr: T, en: T): T => {
+    if (typeof fr === 'string' && typeof en === 'string') ORIGIN.set((EN ? en : fr) as string, [fr, en]);
     if (PATCHED && typeof fr === 'string' && typeof en === 'string') {
         const patch = PATCHED[textKey(fr, en)];
         if (patch) {

@@ -8,8 +8,7 @@
 //   narratorOn() / toggleNarrator()   — réglage du joueur, gardé dans sa sauvegarde
 import type * as Phaser from 'phaser';
 import { scheduleSync } from './account.ts';
-import { soundOn } from './audio.ts';
-import { narrationKey, sentences } from './narration-key.ts';
+import { narrationKey, recordingsOf } from './narration-key.ts';
 import { LANG } from '../i18n.ts';
 
 const BASE = 'art/narration/';
@@ -64,6 +63,31 @@ function availableKeys(): Promise<Set<string>> {
     return available;
 }
 
+// ---------- passages sans voix ----------
+
+/** Passages que l'admin a marqués « sans voix » (textes affichés, dans les deux langues). */
+const muted = new Set<string>();
+
+/** Remplace la liste des passages sans voix (à chaque chargement des campagnes). */
+export function setMutedTexts(texts: Iterable<string>) {
+    muted.clear();
+    for (const t of texts) muted.add(t);
+}
+
+// ---------- sons envoyés depuis l'admin ----------
+
+/** Sons des textes : « langue:empreinte du texte » → adresse du fichier. Ils passent avant le conteur. */
+const voices = new Map<string, string>();
+
+/** Remplace les sons des textes (à chaque chargement des campagnes) ; `files` : clé → fichier de art/custom/voix/. */
+export function setTextVoices(files: Iterable<[string, string]>) {
+    voices.clear();
+    for (const [key, file] of files) voices.set(key, `art/custom/voix/${file}`);
+}
+
+/** Son envoyé pour ce texte exact, dans la langue du jeu. */
+const voiceOf = (text: string) => voices.get(`${LANG}:${narrationKey(text)}`);
+
 // ---------- lecture ----------
 
 let current: HTMLAudioElement | null = null;
@@ -110,12 +134,32 @@ export function stopNarration() {
  * @param texts Les textes exacts affichés (les passages sans enregistrement sont sautés).
  */
 export function narrate(scene: Phaser.Scene, texts: string[]) {
+    // son envoyé pour le texte, sinon le conteur (sauf passage « sans voix »)
+    texts = texts.filter((t) => voiceOf(t) || !muted.has(t));
+    play(scene, texts, (t, keys) => {
+        const own = voiceOf(t);
+
+        return own ? [own] : recordingsOf(t, keys).map((k) => `${BASE}${LANG}/${k}.mp3${VQ}`);
+    });
+}
+
+/**
+ * Réplique d'un personnage affichée : joue le son envoyé pour ce texte s'il y en a un (le conteur ne lit pas les
+ * dialogues) ; sinon coupe la voix précédente.
+ */
+export function speakLine(scene: Phaser.Scene, text: string) {
+    const own = voiceOf(text);
+    play(scene, own ? [text] : [], () => (own ? [own] : []));
+}
+
+/** Lance la lecture des passages : `urls` donne les fichiers de chacun. */
+function play(scene: Phaser.Scene, texts: string[], urls: (text: string, keys: Set<string>) => string[]) {
     // mêmes passages déjà en cours (téléphone : l'image puis le texte d'une même étape) : la lecture continue
     const wanted = texts.join('\n');
     if (current && wanted === playing) return;
     stopNarration();
     playing = wanted;
-    if (!narratorOn() || !soundOn() || !texts.length) return;
+    if (!narratorOn() || !texts.length) return; // le conteur a son propre réglage (fenêtre Réglages)
 
     const mine = ticket;
     scene.events.once('shutdown', () => {
@@ -124,40 +168,17 @@ export function narrate(scene: Phaser.Scene, texts: string[]) {
 
     void availableKeys().then((keys) => {
         playQueue(
-            texts.flatMap((t) => recordingsOf(t, keys)),
+            texts.flatMap((t) => urls(t, keys)),
             mine,
         );
     });
 }
 
-/**
- * Enregistrements d'un passage : le passage entier s'il existe ; sinon un découpage en morceaux de phrases
- * consécutives qui ont chacun le leur (textes variables : « …sont libres. » puis « Mais au loin, 7 fils… », ou une
- * présentation fixe suivie d'une phrase qui dépend de la progression) ; sinon rien.
- */
-function recordingsOf(text: string, keys: Set<string>): string[] {
-    const whole = narrationKey(text);
-    if (keys.has(whole)) return [whole];
-
-    // best[i] : découpage des i premières phrases en morceaux enregistrés (le moins de morceaux possible)
-    const parts = sentences(text),
-        best: (string[] | null)[] = [[], ...parts.map(() => null)];
-    for (let end = 1; end <= parts.length; end++)
-        for (let start = 0; start < end; start++) {
-            const key = narrationKey(parts.slice(start, end).join(' ')),
-                before = best[start];
-            if (before && keys.has(key) && (!best[end] || before.length + 1 < best[end]!.length))
-                best[end] = [...before, key];
-        }
-
-    return best[parts.length] ?? [];
-}
-
-/** Joue les enregistrements un à un, tant qu'aucune autre lecture n'a été demandée. */
+/** Joue les fichiers un à un, tant qu'aucune autre lecture n'a été demandée. */
 function playQueue(queue: string[], mine: number) {
     if (ticket !== mine || !queue.length) return;
 
-    const a = new Audio(`${BASE}${LANG}/${queue[0]}.mp3${VQ}`);
+    const a = new Audio(queue[0]);
     a.volume = VOLUME;
     a.onended = a.onerror = () => {
         release(a);
@@ -166,9 +187,24 @@ function playQueue(queue: string[], mine: number) {
     };
 
     current = a;
-    void a.play().catch(() => {
-        /* son pas encore autorisé par le navigateur : ce passage reste muet */
+    void a.play().catch((error: Error) => {
+        // son pas encore autorisé (page rechargée sans clic depuis) : la voix part au prochain toucher de l'écran
+        if (error.name === 'NotAllowedError') playOnNextTouch(a, mine);
     });
+}
+
+/**
+ * Relance un passage bloqué par le navigateur dès que le joueur touche l'écran, s'il est toujours d'actualité
+ * (même lecture, lecteur pas encore libéré).
+ */
+function playOnNextTouch(a: HTMLAudioElement, mine: number) {
+    window.addEventListener(
+        'pointerdown',
+        () => {
+            if (ticket === mine && current === a) void a.play().catch(() => undefined);
+        },
+        { once: true, capture: true },
+    );
 }
 
 // L'onglet passe en arrière-plan : le conteur se tait (il ne reprend pas au milieu d'une phrase).

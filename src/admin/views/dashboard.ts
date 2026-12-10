@@ -51,7 +51,12 @@ function overviewKpis(data: Json): string {
     return kpis([
         { label: 'Joueurs actifs', value: t.active, previous: p.active },
         { label: 'Nouveaux joueurs', value: t.signups, previous: p.signups },
-        { label: 'Parties', value: t.games, previous: p.games, hint: t.active ? `${(t.games / t.active).toFixed(1)} par joueur actif` : '' },
+        {
+            label: 'Parties',
+            value: t.games,
+            previous: p.games,
+            hint: t.active ? `${(t.games / t.active).toFixed(1)} par joueur actif` : '',
+        },
         { label: 'Packs ouverts', value: t.packs, previous: p.packs },
         { label: 'Gemmes dépensées', value: t.gemsSpent, previous: p.gemsSpent, hint: `${num(t.gemsEarned)} gagnées` },
         { label: 'Échecs de connexion', value: t.failedLogins, previous: p.failedLogins, lowerIsBetter: true },
@@ -116,7 +121,8 @@ function drawHours(grid: number[][]): void {
         values: grid,
         className: 'heures',
         color: (v) => sequential(v === null ? null : v / max),
-        tip: (r, c) => `<div class="ib-titre">${WEEKDAYS[r]} · ${c}h–${c + 1}h</div><b>${num(grid[r][c])}</b> événements d’activité`,
+        tip: (r, c) =>
+            `<div class="ib-titre">${WEEKDAYS[r]} · ${c}h–${c + 1}h</div><b>${num(grid[r][c])}</b> événements d’activité`,
     });
 }
 

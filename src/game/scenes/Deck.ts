@@ -28,6 +28,7 @@ import {
     usable,
 } from '../collection.ts';
 import { deckName, deckPlayable, FR, saveDeck, state } from '../state.ts';
+import { foeOf } from '../campaign.ts';
 import { RANGED_TAGS } from '../../engine.ts';
 import { decksCount, openDecks } from '../decks-ui.ts';
 import { L, P } from '../../i18n.ts';
@@ -266,7 +267,7 @@ export class DeckScene extends Phaser.Scene {
         const foe = chap
             ? HERO_BY_ID[chap.foe]
             : state.mode === 'campagne' && state.campaign
-              ? HERO_BY_ID[state.campaign]
+              ? HERO_BY_ID[foeOf(state.campaign)?.hero ?? state.campaign]
               : null;
         const playLabel = duel
             ? duelLabel
