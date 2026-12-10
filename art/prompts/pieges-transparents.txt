@@ -1,0 +1,14 @@
+Génère UNE SEULE image avec ton outil de génération d'images : une planche de motifs de pièges pour le jeu de cartes original « Crépuscule ». Ouvre d'abord ces illustrations de cartes et garde EXACTEMENT leur style de dessin : art/orcs/o_chef.png, art/orcs/o_gobelin.png, art/humains/h_chevalier.png. Enregistre-la exactement à art/planches/pieges-transparents.png (PNG CARRÉ, la plus grande résolution carrée disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 3 colonnes × 2 rangées, donc 6 cases PORTRAIT (2:3) de même taille, séparées par des bandes NOIR PUR (#000000) droites et d'épaisseur uniforme, même bande noire sur le pourtour. Aucun texte, aucune lettre, aucun chiffre.
+
+FOND (impératif, il sera détouré) : l'intérieur de chaque case est un aplat MAGENTA PUR #FF00FF parfaitement uni, sans dégradé, sans texture, sans ombre portée, sans sol, sans flaque de lumière. Sur ce fond, uniquement des OBJETS séparés : 12 à 18 petits éléments bien lisibles, ÉPARPILLÉS régulièrement sur TOUTE la surface de la case (coins et bords compris), de tailles légèrement variées, chacun entier, détaché des autres, avec un contour sombre épais et net. Pas de gros motif central, pas de cercle, pas de cadre. Aucune couleur rose, magenta ou mauve dans les objets (pas de fumée ni de lueur diffuse semi-transparente : seulement des formes pleines à contour net). Style des cartes : cartoon comique de jeu mobile casual, contours épais, aplats de couleurs vives, ombrage doux interne, lisible en très petit sur téléphone.
+
+1. PIÈGE À DÉGÂTS : chausse-trappes en fer à quatre pointes, clous tordus, petites mâchoires de piège à loup rouillées, petits pics de fer plantés, une petite bombe ronde à mèche allumée (flamme orange pleine).
+2. PIÈGE EMPOISONNÉ : petites flaques de poison vert vif aux contours nets, gouttes vertes, petites fioles noires au bouchon de liège qui fuient, champignons vénéneux verts tachetés, une petite tête de mort.
+3. PIÈGE DE SOMMEIL : petits champignons bleus lumineux en grappes, petites lunes croissantes dorées, petits nuages bleu pâle pleins, petites étoiles jaunes, une petite chandelle éteinte.
+4. PIÈGE DE MALÉDICTION : petites runes en pierre bleu indigo qui luisent, bouts de chaîne noire, petits yeux jaunes inquiétants, petites poupées de paille cloutées, petits ossements, petites flammes vertes pleines.
+5. VARIANTE du piège à dégâts : lames de faux plantées, petites pointes de pieu en bois taillé, chausse-trappes, fils de fer barbelé courts.
+6. VARIANTE du piège empoisonné : petits serpents verts enroulés, fioles renversées, gouttes et petites flaques vertes, araignées noires.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

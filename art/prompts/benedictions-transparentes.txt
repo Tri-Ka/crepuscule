@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PAYSAGE 3:2 (1536×1024). Ouvre d'abord ces images et reprends EXACTEMENT leur style de dessin d'objets détourés : art/ui/piege_poison.png, art/ui/piege_degats.png, art/ui/piege_sommeil.png. Enregistre-la exactement à art/planches/benedictions-transparentes.png. Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : 3 cases PORTRAIT côte à côte, de même taille, séparées par des bandes NOIR PUR (#000000) droites d'épaisseur uniforme, même bande noire sur le pourtour. Aucun texte, aucune lettre, aucun chiffre.
+
+FOND (impératif, il sera détouré) : l'intérieur de chaque case est un aplat MAGENTA PUR #FF00FF parfaitement uni, sans dégradé, sans texture, sans ombre portée, sans sol. Sur ce fond, uniquement des OBJETS séparés : 12 à 16 petits éléments bien lisibles, ÉPARPILLÉS régulièrement sur TOUTE la case (coins et bords compris, aucun coupé), chacun entier, détaché des autres, contour sombre épais et net. Pas de gros motif central, pas de cercle, pas de cadre. Aucune couleur rose, magenta ou mauve dans les objets ; pas de halo ni de lueur semi-transparente, seulement des formes pleines. Ce sont des BONUS bienveillants : objets lumineux, dorés, chaleureux, qui donnent envie. Style : cartoon comique de jeu mobile casual, contours épais, aplats vifs, ombrage doux interne, lisible en très petit sur téléphone.
+
+1. BÉNÉDICTION DE VIE ET DE PROTECTION : petits cœurs rouges bombés, petits boucliers ronds en bois de chêne cerclés d'or, feuilles d'automne dorées, glands, petites plumes blanches, une petite potion rouge.
+2. BÉNÉDICTION DE PUISSANCE (attaque) : petites épées dorées, petites haches, coquelicots rouges, petits fanions rouges brodés d'or, petits poings de gantelet dorés.
+3. BÉNÉDICTION DE CHARGE (attaque immédiate) : petites flèches dorées pointées vers le haut, petites bottes ailées, petits fers à cheval dorés, petits éclairs jaunes pleins, petites plumes d'aile.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

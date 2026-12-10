@@ -20,6 +20,7 @@ import { dashboard } from './views/dashboard.ts';
 import { economy } from './views/economy.ts';
 import { journal } from './views/journal.ts';
 import { visuals } from './views/visuals.ts';
+import { texts } from './views/texts.ts';
 import { player } from './views/player.ts';
 import { players } from './views/players.ts';
 
@@ -34,6 +35,7 @@ const PAGES: Record<string, () => Promise<void>> = {
     histoires: stories,
     defis: challenges,
     visuels: visuals,
+    textes: texts,
     journal,
 };
 

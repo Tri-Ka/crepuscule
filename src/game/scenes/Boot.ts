@@ -13,7 +13,7 @@ import { FACTIONS } from '../../factions.ts';
 import { L } from '../../i18n.ts';
 import { fit, H, LAND, RES, W, text } from '../ui.ts';
 import { audioReady, sfx, soundMode, unlockAudio } from '../audio.ts';
-import { visualFile } from '../../visuals.ts';
+import { MARK_VISUALS, visualFile } from '../../visuals.ts';
 
 export const ICONS = [
     ...FACTIONS.map((f) => `embleme_${f.id}`),
@@ -91,15 +91,7 @@ const UI = FACTIONS.map((f) => f.prefix)
             'dos_carte',
             'emplacement',
             // emplacements marqués (piège, bénédiction) : chargés seulement une fois dessinés (repli : emplacement teinté)
-            ...[
-                'emplacement_piege_degats',
-                'emplacement_piege_poison',
-                'emplacement_piege_sommeil',
-                'emplacement_piege_malus',
-                'emplacement_benediction',
-                'emplacement_benediction_atq',
-                'emplacement_benediction_raid',
-            ].filter(hasArt),
+            ...Object.keys(MARK_VISUALS).filter(hasArt),
             'livre_ouvert',
             'livre_page',
             'livre_onglet',

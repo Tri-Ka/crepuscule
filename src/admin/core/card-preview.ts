@@ -8,6 +8,7 @@ import { FACTION } from '../../factions.ts';
 import { FRAMES } from '../../web/frames.ts';
 import { frameScale } from '../../game/frame-inset.ts';
 import type { Card, Keyword, Rarity } from '../../types.ts';
+import { emblemUrl } from './card-data.ts';
 import { esc } from './dom.ts';
 
 /** Noms des mots-clés (sur la carte). */
@@ -71,6 +72,7 @@ export function cardPreview(card: Card, art: string, rarity: string, ratio: numb
     return `<div class="apercu rar-${esc(rarity)}${fullArt ? ' plein' : ''}" style="--f:${esc(color)};--haut:${height.toFixed(2)}%;--bandeau:${band.toFixed(2)}%">
         <div class="ap-image"><img alt="" src="${esc(art)}" onerror="this.style.visibility='hidden'"></div>
         <span class="ap-cout">${esc(card.cost)}</span>
+        <img class="ap-embleme" alt="" title="${esc(FACTION[card.faction]?.name ?? card.faction)}" src="${esc(emblemUrl(card.faction))}">
         <div class="ap-nom">${esc(card.name)}</div>
         <div class="ap-texte">
             <small>${esc(kind)}</small>

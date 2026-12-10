@@ -27,6 +27,7 @@ const NAVIGATION: { section: string; items: { route: string; label: string; icon
             { route: 'histoires', label: 'Histoires', icon: 'livre' },
             { route: 'defis', label: 'Défis', icon: 'epee' },
             { route: 'visuels', label: 'Visuels', icon: 'image' },
+            { route: 'textes', label: 'Textes', icon: 'texte' },
         ],
     },
     {
@@ -47,6 +48,7 @@ const ICONS: Record<string, string> = {
     epee: '<path d="M14.5 3H21v6.5L9 21.5 2.5 15z"/><path d="M5 12l7 7M3 21l3-3"/>',
     liste: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
     menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    texte: '<path d="M4 6V4h16v2M12 4v16M8 20h8"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/>',
     sortie: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h11"/>',
 };

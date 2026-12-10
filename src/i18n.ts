@@ -27,8 +27,27 @@ function detect(): Lang {
 export const LANG: Lang = typeof window === 'undefined' ? 'fr' : detect();
 export const EN = LANG === 'en';
 
-/** Texte selon la langue : le français, puis l'anglais. */
-export const L = <T>(fr: T, en: T): T => (EN ? en : fr);
+/**
+ * Textes corrigés depuis l'espace admin, posés par le serveur avant le code du jeu (script api/texts) :
+ * « français d'origine \u0000 anglais d'origine » → [français, anglais] corrigés. Un texte changé dans le code n'a
+ * plus la même clé : la correction ne s'applique plus et le texte du code reprend le dessus (nouvelle version).
+ */
+const PATCHED = (globalThis as { CREP_TEXTS?: Record<string, [string, string]> }).CREP_TEXTS;
+
+/** Clé d'un texte dans la table des corrections. */
+export const textKey = (fr: string, en: string): string => `${fr}\u0000${en}`;
+
+/** Texte selon la langue : le français, puis l'anglais (ou leur correction faite dans l'admin). */
+export const L = <T>(fr: T, en: T): T => {
+    if (PATCHED && typeof fr === 'string' && typeof en === 'string') {
+        const patch = PATCHED[textKey(fr, en)];
+        if (patch) {
+            return (EN ? patch[1] : patch[0]) as T;
+        }
+    }
+
+    return EN ? en : fr;
+};
 
 /** Pluriel simple : `${n} ${P(n, 'carte', 'cartes', 'card', 'cards')}`. */
 export const P = (n: number, fr1: string, frN: string, en1: string, enN: string) =>

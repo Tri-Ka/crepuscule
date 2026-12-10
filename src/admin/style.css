@@ -786,7 +786,7 @@ b.bas {
     object-fit: contain;
 }
 
-/* ---------- visuels du jeu (emblèmes, dos de carte) ---------- */
+/* ---------- visuels du jeu (emblèmes, dos de carte, emplacements marqués) ---------- */
 
 .grille-visuels {
     display: grid;
@@ -839,6 +839,12 @@ b.bas {
     aspect-ratio: 360 / 509;
     object-fit: cover;
     border-radius: 6px;
+}
+
+.visuel.emplacement .visuel-image img {
+    width: 110px;
+    aspect-ratio: 360 / 540;
+    object-fit: contain;
 }
 
 .visuel figcaption {
@@ -1701,6 +1707,18 @@ b.neuf {
     color: var(--texte);
 }
 
+/* emblème du peuple, en haut à droite de l'aperçu : on voit d'un coup d'œil à qui est la carte */
+.ap-embleme {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+    z-index: 2;
+}
+
 .ap-cout {
     position: absolute;
     left: 10px;
@@ -2164,4 +2182,70 @@ b.neuf {
 .combo-liste li.vide:hover {
     background: none;
     color: var(--doux);
+}
+
+/* ---------- textes du jeu ---------- */
+
+#t-rubriques {
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.textes-filtres input[type='search'] {
+    flex: 1 1 320px;
+}
+
+.texte {
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--ligne);
+    border-radius: 12px;
+    background: var(--panneau);
+}
+
+.texte-tete {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.texte-ctx {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.texte-langues {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.texte-langues label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--doux);
+}
+
+.texte-langues textarea {
+    width: 100%;
+    resize: vertical;
+    font: 14px/1.45 var(--police);
+}
+
+.badge.alerte {
+    background: rgba(231, 102, 36, 0.18);
+    color: #f39a6b;
+}
+
+@media (max-width: 760px) {
+    .texte-langues {
+        grid-template-columns: 1fr;
+    }
 }

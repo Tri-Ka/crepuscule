@@ -17,16 +17,15 @@ const TRAP_TINT = 0xd0506e;
 const BLESS_TINT = 0xf2d36b;
 /** Hauteur d'un emplacement (proportions d'une carte). */
 const SLOT_H = (BOARD_CW * 4) / 3;
-/** Arrondi des coins du sol marqué. */
-const MARK_RADIUS = BOARD_CW * 0.09;
 
 /** Sort qui vise un emplacement vide (marque) : 'enemySlot' ou 'allySlot', sinon null. */
 export const slotSpell = (c: Card | null | undefined): 'enemySlot' | 'allySlot' | null =>
     c && c.kind === 'spell' && (c.target === 'enemySlot' || c.target === 'allySlot') ? c.target : null;
 
 /**
- * Sol illustré d'une marque (art/ui/emplacement_*.png, planche art/planches/emplacements-marques.png) :
- * une par nature de piège (dégâts, poison, sommeil, malus) et de bénédiction (ATQ, PV / Armure, Raid).
+ * Motif d'une marque (art/ui/emplacement_*.png) : petits objets détourés sur fond transparent, éparpillés sur tout
+ * l'emplacement (planches art/planches/pieges-transparents.png, piege-poison-mix.png, benedictions-transparentes.png).
+ * Une texture par nature de piège (dégâts, poison, sommeil, malus) et de bénédiction (ATQ, PV / Armure, Raid).
  */
 function markTex(m: SlotMark): string {
     if (m.dmg) return 'emplacement_piege_degats';
@@ -47,29 +46,6 @@ function markIcon(m: SlotMark): string {
     if (m.hp) return 'i_pv';
     if (m.armor) return 'i_armure';
     return 'i_raid';
-}
-
-/**
- * Texture du sol d'une marque aux proportions d'un emplacement, coins arrondis (faite une fois par sol, puis gardée) :
- * l'image est mise à l'échelle pour couvrir l'emplacement sans être déformée, le débord est rogné.
- */
-function roundedMarkTex(scene: PlayScene, key: string): string {
-    const out = `${key}__rond`;
-    if (scene.textures.exists(out)) return out;
-    const src = scene.textures.get(key).getSourceImage() as HTMLImageElement;
-    const w = Math.round(BOARD_CW * 2), // double résolution : net à l'écran
-        h = Math.round(SLOT_H * 2);
-    const tex = scene.textures.createCanvas(out, w, h)!;
-    const ctx = tex.getContext();
-    const sc = Math.max(w / src.width, h / src.height);
-    const sw = w / sc,
-        sh = h / sc;
-    ctx.beginPath();
-    ctx.roundRect(0, 0, w, h, MARK_RADIUS * 2);
-    ctx.clip();
-    ctx.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 0, 0, w, h);
-    tex.refresh();
-    return out;
 }
 
 /** Son joué quand la marque apparaît : poison, sommeil, malédiction (malus), autre piège, épée (Armure / ATQ), PV ou bénédiction (Raid). */
@@ -102,23 +78,21 @@ export const marksMethods = {
     },
 
     /**
-     * Un emplacement marqué (une seule marque par emplacement) : le sol illustré de la marque le recouvre en entier,
-     * coins arrondis et fine bordure (rouge sourd pour un piège, dorée pour une bénédiction), avec une petite icône
-     * dans le coin. Touchable pour l'explication.
+     * Un emplacement marqué (une seule marque par emplacement) : le motif détouré de la marque, éparpillé sur tout
+     * l'emplacement, avec une petite icône dans le coin. Touchable pour l'explication.
      */
     drawMarkSlot(this: PlayScene, side: Side, m: PlacedMark, fresh = false) {
         const x = slotX(m.slot, side === this.me),
             y = rowY(side === this.me, m.row);
         const trap = isTrap(m);
         const key = markTex(m);
-        // sol dessiné ; en attendant son dessin, la dalle d'emplacement teintée
+        // motif détouré posé sur l'emplacement vide, qui reste visible dessous ; l'image entière tient dans
+        // l'emplacement (rien de rogné : aucun objet coupé au bord). En attendant son dessin : la dalle teintée.
         const img = this.textures.exists(key)
-            ? this.add.image(x, y, roundedMarkTex(this, key))
+            ? this.add.image(x, y, key)
             : this.add.image(x, y, 'emplacement').setTint(trap ? TRAP_TINT : BLESS_TINT);
-        // sans bordure, un peu transparent : le sol se fond dans le plateau
-        img.setDisplaySize(BOARD_CW, SLOT_H)
-            .setDepth(D.slot + 1)
-            .setAlpha(0.9);
+        img.setScale(Math.min(BOARD_CW / img.width, SLOT_H / img.height));
+        img.setDepth(D.slot + 1);
         // petite icône dans le coin bas droit : précise l'effet sans cacher le motif
         const size = BOARD_CW * 0.26;
         const icon = this.add

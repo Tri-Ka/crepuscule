@@ -1,0 +1,19 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "dir": "ui",
+  "square": false,
+  "inset": 0.012,
+  "webSize": 360,
+  "key": "#ff00ff",
+  "keyNear": 90,
+  "keyFar": 160,
+  "cards": [
+    "piege_degats",
+    "piege_poison",
+    "piege_sommeil",
+    "piege_malus",
+    "piege_degats_2",
+    "piege_poison_2"
+  ]
+}

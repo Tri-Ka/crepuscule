@@ -1,9 +1,10 @@
-// Visuels du jeu : emblème de chaque peuple et dos de carte (par peuple, et le dos neutre des cartes cachées).
+// Visuels du jeu : emblème de chaque peuple, dos de carte (par peuple, et le dos neutre des cartes cachées) et motifs
+// des emplacements marqués (pièges, bénédictions).
 // Chaque visuel peut être remplacé par une image envoyée (recadrée à la taille du jeu) ou rendu à son origine.
 // Les joueurs voient le nouveau visuel à leur prochain chargement du jeu.
 
 import { FACTION_IDS } from '../../factions.ts';
-import { backKeyOf, emblemKey, VISUAL_KEYS, VISUAL_KINDS, visualsState } from '../../visuals.ts';
+import { backKeyOf, emblemKey, MARK_VISUALS, VISUAL_KEYS, VISUAL_KINDS, visualsState } from '../../visuals.ts';
 import { api } from '../core/api.ts';
 import { setVisuals, visualUrl } from '../core/card-data.ts';
 import { esc, factionName, modal, toast, view } from '../core/dom.ts';
@@ -17,7 +18,8 @@ export async function visuals(): Promise<void> {
         ${pageHeader('Visuels', 'Emblèmes des peuples et dos de carte. Une image envoyée remplace celle du jeu pour tous les joueurs, à leur prochain chargement.')}
         <input type="file" id="visuel-fichier" accept="image/png,image/jpeg,image/webp" hidden>
         ${panel('Peuples', `<div class="grille-visuels">${FACTION_IDS.map(factionTile).join('')}</div>`)}
-        ${panel('Dos neutre', `<div class="grille-visuels">${neutralTile()}</div>`, { help: 'Dos des cartes dont le peuple est caché (main adverse inconnue, pioche).' })}`;
+        ${panel('Dos neutre', `<div class="grille-visuels">${neutralTile()}</div>`, { help: 'Dos des cartes dont le peuple est caché (main adverse inconnue, pioche).' })}
+        ${panel('Emplacements marqués', `<div class="grille-visuels">${Object.keys(MARK_VISUALS).map(markTile).join('')}</div>`, { help: 'Motif posé sur un emplacement piégé ou béni : PNG à fond transparent, petits objets éparpillés sur toute la surface (affiché en entier, sans rognage).' })}`;
 
     bind();
 }
@@ -36,6 +38,14 @@ function factionTile(faction: string): string {
 
 function neutralTile(): string {
     return `<div class="tuile-visuel"><div class="visuels-paire">${slot(backKeyOf())}</div></div>`;
+}
+
+/** Motif d'un emplacement marqué, sous son nom (« Piège à dégâts »…). */
+function markTile(key: string): string {
+    return `<div class="tuile-visuel">
+        <h3>${esc(MARK_VISUALS[key])}</h3>
+        <div class="visuels-paire">${slot(key)}</div>
+    </div>`;
 }
 
 /** Un visuel : image actuelle, sorte, état, boutons. */
@@ -123,8 +133,11 @@ function confirmReset(key: string): void {
     });
 }
 
-/** Nom lisible d'un visuel (« Emblème · Orcs », « Dos de carte neutre »). */
+/** Nom lisible d'un visuel (« Emblème · Orcs », « Dos de carte neutre », « Piège à dégâts »). */
 function label(key: string): string {
+    if (MARK_VISUALS[key]) {
+        return MARK_VISUALS[key];
+    }
     const kind = VISUAL_KINDS[VISUAL_KEYS[key]].label;
     const faction = FACTION_IDS.find((f) => key === emblemKey(f) || key === backKeyOf(f));
 

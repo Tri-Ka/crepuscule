@@ -1,0 +1,7 @@
+Génère UNE SEULE image avec ton outil de génération d'images, au format PORTRAIT (1024×1536 ou la plus grande résolution portrait 2:3 disponible). Ouvre d'abord ces deux images et reprends EXACTEMENT leur style de dessin et leurs objets : art/ui/piege_poison.png et art/ui/piege_poison_2.png (des objets de piège empoisonné détourés). Enregistre-la exactement à art/planches/piege-poison-mix.png. Ne crée ni ne modifie aucun autre fichier.
+
+Sujet : un MÉLANGE des deux images, motif de PIÈGE EMPOISONNÉ pour le jeu de cartes original « Crépuscule ». Environ 16 petits objets ÉPARPILLÉS régulièrement sur TOUTE l'image (coins et bords compris, sans en couper aucun), chacun entier, détaché des autres, contour sombre épais et net : 2 champignons vénéneux verts tachetés, 2 petits serpents verts enroulés, 1 araignée noire aux yeux jaunes, 1 petite tête de mort, 1 fiole debout au bouchon de liège qui fuit, 1 fiole renversée qui déverse du poison, 3 petites flaques de poison vert vif, et des gouttes vertes pour combler. Pas de gros motif central, pas de cercle, pas de cadre, aucun texte.
+
+FOND (impératif, il sera détouré) : aplat MAGENTA PUR #FF00FF parfaitement uni sur toute l'image, sans dégradé, sans texture, sans ombre portée, sans sol, sans bordure. Aucune couleur rose, magenta ou mauve dans les objets, pas de fumée ni de lueur semi-transparente. Style : cartoon comique de jeu mobile casual, contours épais, aplats vifs, ombrage doux interne, lisible en très petit sur téléphone.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.
