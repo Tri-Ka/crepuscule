@@ -12,6 +12,7 @@ import { myTitle, titleText } from '../challenges.ts';
 import { pendingCode, showWaiting } from '../online.ts';
 import { unseenCount } from '../achievements.ts';
 import { openRules } from '../regles.ts';
+import { openWelcome } from '../welcome.ts';
 import { abandonDuel, friendsBadge, onFriendsChange } from '../friends.ts';
 import { openFriends } from '../friends-win.ts';
 import { music } from '../audio.ts';
@@ -411,7 +412,7 @@ export class MenuScene extends Phaser.Scene {
             ry,
             RW,
             L('Tutoriel', 'Tutorial'),
-            () => go('play', { tuto: true }),
+            () => this.openTour(() => go('play', { tuto: true })), // la visite, puis la partie guidée
             false,
             RH,
         ).setDepth(20);
@@ -546,64 +547,29 @@ export class MenuScene extends Phaser.Scene {
         });
     }
 
-    /** Première visite : propose la partie guidée (une seule fois). */
+    /** Première visite : la visite de bienvenue de Dame Aube (le jeu, les cartes, le deck…), qui enchaîne sur la
+     *  partie guidée. Proposée une seule fois : la fermer, comme la finir, ne la fait plus revenir. */
     private askTuto(start: () => void) {
-        const done = () => {
+        this.openTour(start, () => {
             try {
                 localStorage.setItem('crepuscule.tuto', '0');
             } catch {
                 /* ignoré */
             }
             scheduleSync(); // envoyé au serveur, sinon reproposé au prochain chargement
-        };
-        this.side(false);
-        // fenêtre commune (ui.modal) : titre sur le ruban, portrait rond de Dame Aube, texte, Fermer (= plus tard) / C'est parti
-        const m = modal(this, {
-            w: LAND ? 780 : 960,
-            h: LAND ? 640 : 800,
-            depth: 60,
-            veilAlpha: 0.78,
-            veilClose: false,
-            title: L('Première bataille ?', 'First battle?'),
-            buttons: [
-                {
-                    label: L('C’est parti', 'Let’s go'),
-                    fn: () => {
-                        m.close();
-                        start();
-                    },
-                    primary: true,
-                    w: LAND ? 280 : 340,
-                },
-            ],
-            onClose: () => {
-                done();
-                this.side(true);
-            }, // Fermer, la croix ou Échap : la proposition ne revient pas
         });
-        const ad = LAND ? 150 : 190,
-            ay = m.body.y + 10 + ad / 2;
-        const av = this.add.image(W / 2, ay, 'avatar_h_aube').setDisplaySize(ad, ad); // médaillon rond déjà bordé d'or
-        const t2 = this.add
-            .text(
-                W / 2,
-                ay + ad / 2 + 26,
-                L(
-                    'Dame Aube te guide pendant une courte partie : poser, attaquer, tirer, le Rempart, les sorts, le pouvoir du héros… Trois minutes, et tu sais tout.',
-                    'Lady Dawn walks you through a short game: playing, attacking, shooting, Bulwark, spells, the hero power… Three minutes, and you know it all.',
-                ),
-                {
-                    fontFamily: FONT_BODY,
-                    fontStyle: '800',
-                    fontSize: LAND ? '26px' : '34px',
-                    color: '#efe8d8',
-                    align: 'center',
-                    wordWrap: { width: m.body.w - 60 },
-                },
-            )
-            .setOrigin(0.5, 0);
-        fit(t2, m.body.w - 60, m.body.y + m.body.h - t2.y, LAND ? 26 : 34, 16);
-        m.add(av, t2);
+    }
+
+    /** Visite de bienvenue (voir welcome.ts) : le panneau HTML se masque pendant qu'elle est ouverte. */
+    private openTour(start: () => void, onClose?: () => void) {
+        this.side(false);
+        openWelcome(this, {
+            onPlay: start,
+            onClose: () => {
+                onClose?.();
+                this.side(true);
+            },
+        });
     }
 
     /** Le panneau HTML passe au-dessus du jeu : on le masque pendant les fenêtres du menu (historique, règles). */
