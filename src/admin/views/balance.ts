@@ -2,11 +2,13 @@
 // matrice des affrontements peuple × peuple adverse, héros, durée des parties et façons de finir.
 
 import { api, type Json } from '../core/api.ts';
-import { barChart, diverging, heatmap, hBars, rateBars } from '../core/charts.ts';
+import { barChart, diverging, heatmap, hBars, lineChart, rateBars } from '../core/charts.ts';
 import { $, esc, factionName, factionTag, heroName, num, pct, view } from '../core/dom.ts';
 import { bindPeriod, pageHeader, panel, period, periodPicker, setActive } from '../core/layout.ts';
 import { dataTable } from '../core/table.ts';
-import { ALL_FACTION_IDS } from '../../factions.ts';
+import { ALL_FACTION_IDS, FACTION } from '../../factions.ts';
+import { ALL_CARDS } from '../../cards/index.ts';
+import { CONFIG } from '../../config.ts';
 
 type Tally = { games: number; wins: number };
 
@@ -23,6 +25,13 @@ export async function balance(): Promise<void> {
             ${panel('Victoires par peuple · toutes parties', '<div id="t-tout"></div>', { help: 'Du point de vue du joueur. Zone grisée : 45–55 %.' })}
             ${panel('Victoires par peuple · en ligne', '<div id="t-ligne"></div>', { help: 'Joueur contre joueur seulement.' })}
         </div>
+        ${panel(
+            'Courbe des coûts par peuple',
+            '<div id="t-couts-choix" class="couts-choix"></div><div id="t-couts"></div>',
+            {
+                help: 'Part des cartes de chaque peuple à chaque coût (cartes à collectionner, admin compris). Toucher un peuple pour l’afficher ou le masquer.',
+            },
+        )}
         ${panel('Affrontements', '<div id="t-matrice"></div>', {
             help: 'Ligne : peuple du joueur. Colonne : peuple adverse. Bleu : le joueur gagne plus souvent, rouge : il perd plus souvent.',
         })}
@@ -34,6 +43,7 @@ export async function balance(): Promise<void> {
 
     bindPeriod(() => void balance());
     drawRates(data.factions);
+    drawCostCurve();
     drawMatrix(data.matchups);
     drawTurns(data.turns);
     drawReasons(data.reasons);
@@ -53,6 +63,59 @@ function drawRates(factions: Record<string, Record<string, Tally>>): void {
 
     rateBars($('#t-tout'), rows('all'));
     rateBars($('#t-ligne'), rows('en ligne'));
+}
+
+/** Peuples affichés sur la courbe des coûts (gardés d'un affichage à l'autre de la page). */
+let curveShown: Set<string> | null = null;
+
+/**
+ * Courbe des coûts : pour chaque peuple, part de ses cartes à chaque coût (1 à la Lueur max), une courbe par peuple
+ * dans sa couleur. Les pastilles au-dessus affichent ou masquent chaque peuple (à 11 courbes, mieux vaut comparer
+ * quelques peuples à la fois).
+ */
+function drawCostCurve(): void {
+    const maxCost = CONFIG.MAX_MANA;
+    const costs = Array.from({ length: maxCost }, (_, i) => i + 1);
+    const factions = ALL_FACTION_IDS.filter((f) => ALL_CARDS.some((c) => c.faction === f && c.collectible));
+    curveShown ??= new Set(factions);
+    /** Cartes du peuple par coût (le coût 0 compte avec 1, au-delà de la Lueur max avec le dernier). */
+    const counts = (f: string) => {
+        const n = costs.map(() => 0);
+        for (const c of ALL_CARDS)
+            if (c.faction === f && c.collectible) n[Math.min(maxCost, Math.max(1, c.cost)) - 1]++;
+        return n;
+    };
+    const draw = () => {
+        $('#t-couts-choix').innerHTML = factions
+            .map(
+                (f) =>
+                    `<button type="button" data-f="${f}" class="${curveShown!.has(f) ? 'actif' : ''}" style="--c:${FACTION[f].color}">` +
+                    `<i></i>${esc(factionName(f))}</button>`,
+            )
+            .join('');
+        const series = factions
+            .filter((f) => curveShown!.has(f))
+            .map((f) => {
+                const n = counts(f),
+                    total = n.reduce((a, b) => a + b, 0) || 1;
+                return { name: factionName(f), values: n.map((x) => (100 * x) / total), color: FACTION[f].color };
+            });
+        lineChart($('#t-couts'), {
+            labels: costs.map(String),
+            tipLabels: costs.map((c) => `Coût ${c}`),
+            series,
+            height: 260,
+            format: (v) => `${v.toFixed(1)} %`,
+        });
+    };
+    $('#t-couts-choix').addEventListener('click', (e) => {
+        const f = (e.target as HTMLElement).closest<HTMLElement>('button')?.dataset.f;
+        if (!f) return;
+        if (curveShown!.has(f)) curveShown!.delete(f);
+        else curveShown!.add(f);
+        draw();
+    });
+    draw();
 }
 
 /** Matrice peuple × peuple adverse, colorée selon le taux de victoire. */

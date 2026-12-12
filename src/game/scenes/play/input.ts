@@ -19,7 +19,7 @@ import { L } from '../../../i18n.ts';
 import type { Action, Creature } from '../../../types.ts';
 import { CardView, showPreview, tapOrHold } from '../../card.ts';
 import { sfx } from '../../audio.ts';
-import { fit, fx, H, LAND, ms, reducedMotion, shake, text, tween, W } from '../../ui.ts';
+import { fit, fx, H, LAND, ms, reducedMotion, shake, TAP_SLOP, text, tween, W } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
 import { type Side, cid, handIndexOf, BOARD_CW, HAND_CW, PILE_CW, CX, Y, slotX, rowY, D } from './shared.ts';
 import { slotSpell } from './marks.ts';
@@ -153,7 +153,7 @@ export const inputMethods = {
         const close = showPreview(this, id, 1000, uid !== undefined ? this.boardLive(uid) : undefined);
         // un toucher (pas un glisser : on peut faire pivoter la carte) referme l'aperçu
         const onUp = (p: Phaser.Input.Pointer) => {
-            if (Math.hypot(p.upX - p.downX, p.upY - p.downY) < 15) {
+            if (Math.hypot(p.upX - p.downX, p.upY - p.downY) < TAP_SLOP) {
                 this.input.off('pointerup', onUp);
                 close();
             }

@@ -6,7 +6,7 @@ import { isBossId, NARRATOR, type Line } from './campaign.ts';
 import { FACTION } from '../factions.ts';
 import { HERO_BY_ID } from '../heroes.ts';
 import { L } from '../i18n.ts';
-import { button, fit, FONT, FONT_BODY, frameOver, H, LAND, panel, text, W } from './ui.ts';
+import { button, fit, FONT, FONT_BODY, frameOver, H, LAND, panel, ribbonTitle, text, W } from './ui.ts';
 import { openBook } from './book.ts';
 import { narrate as speak, speakLine, stopNarration } from './narration.ts';
 
@@ -256,26 +256,17 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
             const py = LAND ? 0 : -BH / 2 + ps / 2 + 34;
             const key = scene.textures.exists(`avatar_${ln.who}`) ? `avatar_${ln.who}` : `heros_${ln.who}`;
             const por = scene.add.image(px, py, key).setDisplaySize(ps, ps);
-            // nom : or pour le boss final d'une campagne, sinon la couleur de son peuple
-            const col = isBossId(ln.who) ? '#ffd96a' : h ? FACTION[h.faction].color : '#f0c24b';
             // téléphone : nom à côté du portrait, texte en dessous sur toute la largeur ; ordinateur : nom et texte à côté
             const M = 80; // marge intérieure : les coins ferrés du cadre débordent de ~70 px
             const tw = LAND ? BW - ps - 34 - 36 - M : BW - 2 * M;
             const tx = LAND ? (left ? px + ps / 2 + 36 : -BW / 2 + M) : -BW / 2 + M;
             const nx = LAND ? tx : left ? px + ps / 2 + 30 : -BW / 2 + M,
                 nw = BW - ps - 34 - 36 - M;
-            const nm = scene.add
-                .text(nx, LAND ? -BH / 2 + 66 : py - 30, h?.name ?? '', {
-                    fontFamily: `"Lilita One", ${FONT}`,
-                    fontSize: '46px',
-                    color: col,
-                    stroke: '#000',
-                    strokeThickness: 6,
-                })
-                .setOrigin(0, 0.5);
-            fit(nm, nw, 60, 46, 20);
+            // nom sur le ruban de parchemin (comme au choix du héros), aligné à gauche sur le texte
+            const nm = ribbonTitle(scene, 0, LAND ? -BH / 2 + 66 : py - 30, h?.name ?? '', nw, 34);
+            nm.setX(nx + nm.width / 2);
             const sub = scene.add
-                .text(nx, nm.y + 46, h?.title ?? '', {
+                .text(nx, nm.y + 56, h?.title ?? '', {
                     fontFamily: FONT_BODY,
                     fontStyle: '800',
                     fontSize: '24px',

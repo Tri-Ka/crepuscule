@@ -1,0 +1,14 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Enregistre-la exactement à art/planches/chargement-large.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Source impérative (ouvre-la et regarde-la) : art/planches/chargement-large-source.png. Au centre, une illustration (le fond de l'écran de chargement du jeu de cartes « Crépuscule » : un orc et un chevalier en plein duel au coucher du soleil, camp orc à gauche, château à droite). Tout autour, une marge MAGENTA vide.
+
+Ta tâche : « dézoomer ». Reproduis l'illustration centrale À L'IDENTIQUE, à la MÊME place et à la MÊME taille (mêmes personnages, mêmes poses, mêmes visages, mêmes couleurs, même trait), et REMPLIS toute la marge magenta en prolongeant naturellement la scène :
+- en haut : encore du ciel violet profond, quelques étoiles, nuages ronds cernés ;
+- à gauche : la suite des collines herbeuses, la palissade du camp orc qui continue, une ou deux tentes et bannières rouges de plus ;
+- à droite : la suite des collines, les remparts du château qui continuent, quelques bannières bleues ;
+- en bas : de l'herbe, quelques rochers et touffes au premier plan, sous les pieds des combattants (leurs pieds et leurs jambes doivent être entiers, bien plantés dans l'herbe).
+Aucun nouveau personnage, aucune armée, aucun texte. Il ne doit rester AUCUNE trace de magenta, ni aucune bordure ou couture visible entre le centre et le prolongement.
+
+Style (impératif) : exactement celui de l'illustration centrale — cartoon de jeu mobile, contours sombres épais et propres sur tout, aplats de couleurs vives avec un ombrage doux. Univers médiéval-fantastique, aucun objet moderne.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

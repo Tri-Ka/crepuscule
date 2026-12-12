@@ -79,7 +79,8 @@ const medSpot = (_key: string, w: number, h: number) => ({
 });
 import { L } from '../i18n.ts';
 import { effectText, playParts, textLines, type TextLine } from '../cards/helpers.ts';
-import { fitBox, rawText, FONT, FONT_BODY, H as GH, RES, tween, W as GW } from './ui.ts';
+import { fitBox, rawText, FONT, FONT_BODY, H as GH, RES, TAP_SLOP, tween, W as GW } from './ui.ts';
+import { measureText } from './text-perf.ts';
 
 export const RATIO = 4 / 3;
 
@@ -821,7 +822,12 @@ export interface CardOpts {
     still?: boolean;
     /** sans badges ATQ / PV (défausse) */ noStats?: boolean;
     /** présentoir du profil : ni coût, ni ATQ / PV, ni médaillon */ bare?: boolean;
+    /** Carte immobile d'une grille : sa face est dessinée une fois dans une seule texture (voir bakeFront). */
+    bake?: boolean;
 }
+
+/** Numéro des textures de cartes cuites (clé unique par carte). */
+let bakeN = 0;
 
 export class CardView extends Phaser.GameObjects.Container {
     readonly card: Card;
@@ -868,6 +874,10 @@ export class CardView extends Phaser.GameObjects.Container {
     private glowTween: Phaser.Tweens.Tween | null = null;
     private sheen: Phaser.GameObjects.TileSprite | null = null;
     faceDown: boolean;
+    /** Face cuite (option bake) : image unique qui remplace la face à l'écran, sa texture et la zone qu'elle couvre. */
+    private bakedImg: Phaser.GameObjects.Image | null = null;
+    private bakeKey = '';
+    private bakeBox: Phaser.Geom.Rectangle | null = null;
     /** Données libres utilisées par les scènes (uid de créature, index en main…). */
     meta: Record<string, number | string> = {};
 
@@ -932,6 +942,7 @@ export class CardView extends Phaser.GameObjects.Container {
                     tex.add(skyName, 0, f.cutX, f.cutY, f.cutWidth, Math.max(2, Math.round(f.cutHeight * 0.03)));
                 sky.setTexture(c.id, skyName).setDisplaySize(ww, dy + 2);
             }
+            if (this.bakedImg) this.bakeFront(); // illustration arrivée après la cuisson : on recuit la face
         };
         needArt(scene, c.id, paint);
 
@@ -1456,6 +1467,52 @@ export class CardView extends Phaser.GameObjects.Container {
         this.add([this.front, this.back]);
         this.setSize(w, this.cardH);
         scene.add.existing(this);
+        // zone couverte par la face (badges et pastilles débordent du cadre), mesurée maintenant que la carte est encore
+        // en (0, 0), à l'échelle 1 et hors de tout conteneur : posée dans une grille, ses bornes seraient décalées
+        const b = this.front.getBounds();
+        this.bakeBox = new Phaser.Geom.Rectangle(b.x - 2, b.y - 2, b.width + 4, b.height + 4);
+        if (opts.bake && !this.faceDown) this.bakeFront();
+    }
+
+    /**
+     * Cuit la face de la carte : cadre, illustration, textes, badges… sont dessinés une fois dans une seule texture,
+     * affichée à leur place. Une carte de grille passe ainsi d'une quinzaine d'appels de dessin par image (une
+     * texture par texte, par badge…) à un seul : la grille d'un deck en faisait plus de 500 et ramait sur téléphone.
+     * Rappelée quand l'aspect change (illustration arrivée, carte assombrie). Seulement pour une carte immobile de
+     * face : les effets propres au plateau (nuit, sommeil, poison…) ne sont pas suivis.
+     */
+    /** Cuit la face maintenant (carte créée sans l'option bake, une fois son aspect posé : une seule cuisson). */
+    bake() {
+        if (!this.faceDown) this.bakeFront();
+        return this;
+    }
+
+    private bakeFront() {
+        const scene = this.scene;
+        if (!scene) return;
+        if (!this.bakeBox) return;
+        const box = this.bakeBox,
+            r = RES; // à la résolution réelle de l'écran : aussi nette que la carte d'origine
+        const textures = scene.sys.textures;
+        let dt = this.bakeKey ? (textures.get(this.bakeKey) as Phaser.Textures.DynamicTexture) : null;
+        if (!dt) {
+            this.bakeKey = `carte_cuite_${++bakeN}`;
+            dt = textures.addDynamicTexture(this.bakeKey, Math.ceil(box.width * r), Math.ceil(box.height * r), false);
+            if (!dt) return;
+            const key = this.bakeKey;
+            this.once('destroy', () => textures.remove(key));
+        } else dt.clear();
+        const f = this.front;
+        f.setVisible(true).setScale(r);
+        dt.draw(f, -box.x * r, -box.y * r);
+        dt.render();
+        f.setScale(1).setVisible(false);
+        if (!this.bakedImg) {
+            this.bakedImg = scene.add
+                .image(box.centerX, box.centerY, this.bakeKey)
+                .setDisplaySize(box.width, box.height);
+            this.addAt(this.bakedImg, this.getIndex(f) + 1);
+        }
     }
 
     /** Lignes de règle de l'encart, une par effet, chacune précédée de son icône : la plus grande police commune
@@ -1507,24 +1564,27 @@ export class CardView extends Phaser.GameObjects.Container {
         };
         const anyPip = rich.some((r) => r.pip);
         const leadSlot = (i: number) => rich[i].str.startsWith(SLOT);
-        for (;;) {
-            is = Math.round(fs * 1.2);
-            pad = is * 0.2;
-            gap = fs * 0.16;
-            // sans icône d'effet, la ligne prend toute la largeur (pas de retrait vide à gauche)
-            const avail = (_i: number) => (anyPip ? maxW - is - pad : maxW);
-            texts.forEach((t, i) => {
-                t.setFontSize(fs);
-                room(i, fs);
-                t.setWordWrapWidth(avail(i), true);
-            });
-            heights = texts.map((t) => Math.max(t.height, is));
-            const total = heights.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
-            const fits = total <= boxH && texts.every((t, i) => t.width <= avail(i));
-            // un mot seul sur la dernière ligne (« à un / allié ») : on réduit un peu (au plus 15 %) pour le remonter
-            if ((fits && (!texts.some(widow) || fs <= std * 0.85)) || fs <= 6) break;
-            fs -= 1;
-        }
+        // essais de tailles : textes mesurés sans être dessinés, puis dessinés une fois à la fin (voir text-perf.ts)
+        measureText([...texts, ...leads], () => {
+            for (;;) {
+                is = Math.round(fs * 1.2);
+                pad = is * 0.2;
+                gap = fs * 0.16;
+                // sans icône d'effet, la ligne prend toute la largeur (pas de retrait vide à gauche)
+                const avail = (_i: number) => (anyPip ? maxW - is - pad : maxW);
+                texts.forEach((t, i) => {
+                    t.setFontSize(fs);
+                    room(i, fs);
+                    t.setWordWrapWidth(avail(i), true);
+                });
+                heights = texts.map((t) => Math.max(t.height, is));
+                const total = heights.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
+                const fits = total <= boxH && texts.every((t, i) => t.width <= avail(i));
+                // un mot seul sur la dernière ligne (« à un / allié ») : on réduit un peu (au plus 15 %) pour le remonter
+                if ((fits && (!texts.some(widow) || fs <= std * 0.85)) || fs <= 6) break;
+                fs -= 1;
+            }
+        });
         const blockW = anyPip ? is + pad + Math.max(...texts.map((t) => t.width)) : 0; // tableau centré dans l'encart, colonnes alignées entre elles
         const total = heights.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
         let y = y0 + (boxH - total) / 2;
@@ -2216,6 +2276,7 @@ export class CardView extends Phaser.GameObjects.Container {
                     (o as unknown as { setAlpha(a: number): void }).setAlpha(show ? 0.5 : 1);
             });
         }
+        if (this.bakedImg) this.bakeFront(); // face cuite : redessinée avec son nouvel aspect
         return this;
     }
 
@@ -2376,7 +2437,7 @@ export function tapOrHold(
         });
     });
     obj.on('pointermove', (p: Phaser.Input.Pointer) => {
-        if (down && Math.hypot(p.worldX - start.x, p.worldY - start.y) > 14) {
+        if (down && Math.hypot(p.worldX - start.x, p.worldY - start.y) > TAP_SLOP) {
             moved = true;
             timer?.remove();
             shut();

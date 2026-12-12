@@ -8,6 +8,8 @@ import { maxCopies, rarityLabel, rarityRank } from '../../cards/rarity.ts';
 import { CONFIG } from '../../config.ts';
 import { randomDeck } from '../../sim.ts';
 import { CardView, showPreview, tapOrHold } from '../card.ts';
+import { bakedTex } from '../baked.ts';
+import { needArt, prefetchArt } from '../art-loader.ts';
 import { music, sfx } from '../audio.ts';
 import { openPlayMenu } from '../online.ts';
 import { chooseOpponent } from '../opponent.ts';
@@ -53,16 +55,50 @@ import {
     optionsButtons,
     banner,
     scrollBar,
+    TAP_SLOP,
+    RES,
 } from '../ui.ts';
 
-// Portrait : 4 colonnes (5 sur tablette) de grandes cartes sous un en-tête compact (titre, puis une rangée d'actions). Paysage : 10 colonnes sous une ligne d'en-tête.
+// Portrait : 3 colonnes (4 sur tablette) de grandes cartes, lisibles au doigt, sous un en-tête compact (titre, puis une rangée d'actions). Paysage : 10 colonnes sous une ligne d'en-tête.
 // SB : colonne gardée à droite pour la barre de défilement (sur le fond sombre, à côté des cartes)
 const SB = 52,
-    COLS = LAND ? 10 : W >= 1300 ? 5 : 4,
-    CW = LAND ? 150 : 220,
+    COLS = LAND ? 10 : W >= 1300 ? 4 : 3,
+    CW = LAND ? 150 : 290,
     GAP_X = (W - SB - COLS * CW) / (COLS + 1),
     TOP = LAND ? 262 : 300,
     STEP_Y = CW * (4 / 3) + (LAND ? 56 : 60);
+/** Temps de construction des cartes de la grille accordé à chaque image (ms) : assez pour suivre un défilement,
+ *  assez peu pour rester fluide (une image dure 16 ms à 60 images par seconde). */
+const GRID_BUDGET_MS = 5;
+/** Fondu enchaîné fantôme → carte (ms). */
+const FADE_MS = 220;
+/** Opacité moyenne des fantômes (ils respirent autour). */
+const GHOST_ALPHA = 0.4;
+
+/**
+ * Texture du fantôme de carte (dessinée une fois, à la résolution de l'écran) : silhouette arrondie, fenêtre
+ * d'illustration, bandeau du nom, lignes de texte et pastille de coût, en teintes sombres.
+ */
+function ghostTex(s: Phaser.Scene): string {
+    const w = CW * 0.9 * RES,
+        h = CW * (4 / 3) * 0.9 * RES;
+    return bakedTex(s, `fantome_carte_${Math.round(w)}`, w + 4, h + 4, (g, cx, cy) => {
+        const x0 = cx - w / 2,
+            y0 = cy - h / 2,
+            r = w * 0.07;
+        g.fillStyle(0x2a2236, 1).fillRoundedRect(x0, y0, w, h, r);
+        g.lineStyle(Math.max(2, w * 0.015), 0x5b4b72, 1).strokeRoundedRect(x0, y0, w, h, r);
+        g.fillStyle(0x3a3050, 1).fillRoundedRect(x0 + w * 0.09, y0 + h * 0.08, w * 0.82, h * 0.44, r * 0.6); // illustration
+        g.fillStyle(0x473b61, 1).fillRoundedRect(x0 + w * 0.16, y0 + h * 0.555, w * 0.68, h * 0.07, h * 0.035); // nom
+        for (const [ty, tw] of [
+            [0.68, 0.62],
+            [0.75, 0.7],
+            [0.82, 0.48],
+        ])
+            g.fillStyle(0x3a3050, 1).fillRoundedRect(cx - (w * tw) / 2, y0 + h * ty, w * tw, h * 0.035, h * 0.017);
+        g.fillStyle(0x473b61, 1).fillCircle(x0 + w * 0.1, y0 + w * 0.1, w * 0.09); // coût
+    });
+}
 const count = (id: string) => state.deck.filter((x) => x === id).length;
 /** Portrait : hauteur de la rangée d'actions (sous le titre). */
 const PROW_Y = 192;
@@ -218,6 +254,14 @@ export class DeckScene extends Phaser.Scene {
         const typing = !!data.typing;
         this.views.clear();
         this.tags.clear();
+        this.waiting.clear();
+        this.since.clear();
+        this.asked.clear();
+        this.aheadKey = '';
+        this.todo = [];
+        this.far = [];
+        this.lastGridY = 0;
+        this.slots = [];
         this.scrollY = 0;
         this.sortMenu = null;
         this.previewOpen = false;
@@ -611,55 +655,19 @@ export class DeckScene extends Phaser.Scene {
                 '#9a927f',
             ).setDepth(2);
         this.order = cards.map((c) => c.id);
-        cards.forEach((c, i) => {
-            const x = GAP_X + CW / 2 + (i % COLS) * (CW + GAP_X),
-                y = Y0 + PAD + CW * (2 / 3) + Math.floor(i / COLS) * STEP_Y;
-            const v = new CardView(this, c.id, CW, { still: true })
-                .setPosition(x, y)
-                .setInteractive({ useHandCursor: true })
-                .setAlpha(0);
-            this.grid.add(v);
-            if (typing) v.setAlpha(1);
-            else this.tweens.add({ targets: v, alpha: 1, duration: 250, delay: i * 12 });
-            tapOrHold(
-                v,
-                () => c.id,
-                () => {
-                    if (this.dragged()) return;
-                    markSeen(c.id);
-                    this.detail(c.id); // fiche en grand avec Ajouter / Retirer
-                },
-                380,
-                false,
-                () => {
-                    this.previewOpen = true;
-                    const shut = showPreview(this, c.id);
-                    return () => {
-                        this.previewOpen = false;
-                        shut();
-                    };
-                },
-            );
-            v.on('pointerover', () => markSeen(c.id));
-            // étiquette sous la carte : rareté, exemplaires dans le deck / possédés, « nouveau », verrou
-            const tag = this.add.container(x, y + CW * (2 / 3) + 24);
-            this.grid.add(tag);
-            this.views.set(c.id, v);
-            this.tags.set(c.id, tag);
-        });
+        // places de la grille : les cartes elles-mêmes ne sont construites qu'à l'approche de la zone visible
+        // (une carte = une trentaine d'objets et de textes : construire les 300 d'un peuple d'un coup figeait l'écran)
+        this.slots = cards.map((c, i) => ({
+            id: c.id,
+            x: GAP_X + CW / 2 + (i % COLS) * (CW + GAP_X),
+            y: Y0 + PAD + CW * (2 / 3) + Math.floor(i / COLS) * STEP_Y,
+        }));
+        this.fadeFrom = typing ? -1 : this.time.now; // apparition en fondu, de proche en proche, au premier affichage
+        this.near = { y0: Y0, y1: Y1 };
         // défilement
         const rows = Math.ceil(cards.length / COLS);
         const fullH = PAD + rows * STEP_Y - 24 + PAD; // dernière étiquette : 24 px au-dessus du pas suivant
         const minY = Math.min(0, view.h - fullH);
-        // seules les cartes proches de la zone sont dessinées (économie : la découpe, elle, est faite par clipView)
-        const cull = () => {
-            for (const [id, v] of this.views) {
-                const sy = v.y + this.grid.y,
-                    on = sy > Y0 - CW * 1.5 && sy < Y1 + CW * 1.5;
-                v.setVisible(on);
-                this.tags.get(id)?.setVisible(on);
-            }
-        };
         const sc = dragScroll(
             this,
             'y',
@@ -667,11 +675,12 @@ export class DeckScene extends Phaser.Scene {
             (v) => {
                 this.scrollY = v;
                 this.grid.y = v;
-                cull();
+                this.syncGrid(); // dos de carte tout de suite ; les vraies cartes suivent image après image (update)
             },
             () => !this.detailOpen && !this.sortMenu,
         );
-        cull();
+        this.syncGrid();
+        this.buildSome(Infinity, true); // premier écran complet d'emblée, les cartes plus bas suivent image après image
         this.dragged = () => sc.moved();
         scrollBar(this, W - SB / 2 - 6, Y0 + 10, view.h - 20, view.h, fullH, minY, sc.get, sc.set, 9);
         this.refresh();
@@ -946,7 +955,7 @@ export class DeckScene extends Phaser.Scene {
         // pas le toucher qui l'ouvre ; et seulement un toucher (pas la fin d'un glisser sur la carte qu'on fait pivoter)
         this.time.delayedCall(0, () =>
             dim.on('pointerup', (p: Phaser.Input.Pointer) => {
-                if (Math.hypot(p.upX - p.downX, p.upY - p.downY) < 15) close();
+                if (Math.hypot(p.upX - p.downX, p.upY - p.downY) < TAP_SLOP) close();
             }),
         );
         objs.push(dim);
@@ -1129,16 +1138,248 @@ export class DeckScene extends Phaser.Scene {
         const avg = n ? (state.deck.reduce((t, id) => t + CARD_BY_ID[id].cost, 0) / n).toFixed(1) : '–';
         this.stats(n, avg);
         this.play.setEnabled(deckPlayable(state.faction, state.deck));
-        for (const [id, v] of this.views) {
-            const on = count(id) > 0,
-                locked = !owned(id);
-            v.setDim(!on)
-                .setGlow(on ? 0xf0c24b : null)
-                .setAlpha(locked ? 0.45 : 1);
-            if (!bounce) this.tweens.add({ targets: v, scale: on ? 1 : 0.9, duration: 150 });
-            if (bounce && on)
-                this.tweens.add({ targets: v, scale: 1.06, duration: 110, yoyo: true, delay: Math.random() * 150 });
-            this.drawTag(id);
+        for (const id of this.views.keys()) this.styleCard(id, bounce ? 'bounce' : 'tween');
+    }
+
+    /**
+     * Aspect d'une carte de la grille selon le deck : en deck (lueur dorée, pleine taille), hors deck (assombrie,
+     * réduite), pas encore obtenue (pâle) ; puis son étiquette.
+     *
+     * @param id carte
+     * @param anim 'tween' : taille animée ; 'bounce' : petit rebond des cartes du deck ; 'none' : posée d'emblée
+     */
+    private styleCard(id: string, anim: 'tween' | 'bounce' | 'none') {
+        const v = this.views.get(id);
+        if (!v) return;
+        const on = count(id) > 0,
+            locked = !owned(id);
+        v.setDim(!on)
+            .setGlow(on ? 0xf0c24b : null)
+            .setAlpha(locked ? 0.45 : 1);
+        if (anim === 'none') v.setScale(on ? 1 : 0.9);
+        else if (anim === 'tween') this.tweens.add({ targets: v, scale: on ? 1 : 0.9, duration: 150 });
+        else if (on)
+            this.tweens.add({ targets: v, scale: 1.06, duration: 110, yoyo: true, delay: Math.random() * 150 });
+        this.drawTag(id);
+    }
+
+    /** Places de la grille (carte et position), dans l'ordre du tri. */
+    private slots: { id: string; x: number; y: number }[] = [];
+    /** Haut et bas de la zone visible de la grille (coordonnées écran). */
+    private near = { y0: 0, y1: 0 };
+    /** Instant du premier affichage (fondu des cartes de proche en proche) ; -1 : sans fondu. */
+    private fadeFrom = -1;
+
+    /** Dos de carte posés en attendant la vraie carte (grand défilement), par carte. */
+    private waiting = new Map<string, Phaser.GameObjects.Image>();
+    /** Instant où chaque fantôme est apparu (au-delà de 1,5 s sans illustration, la carte est construite quand même). */
+    private since = new Map<string, number>();
+    /** Tête de la file au dernier appel d'askAhead (pour ne pas redemander à chaque image). */
+    private aheadKey = '';
+    /** Illustrations déjà demandées en priorité. */
+    private asked = new Set<string>();
+    /** Places proches de la zone visible dont la carte reste à construire, les plus proches d'abord. */
+    private todo: { id: string; x: number; y: number }[] = [];
+
+    /** Cartes trop loin de la zone visible, à détruire quand on aura le temps (jamais en plein défilement rapide). */
+    private far: string[] = [];
+    /** Position de la grille à l'image précédente (vitesse du défilement). */
+    private lastGridY = 0;
+
+    /**
+     * Image après image : construit les cartes en attente dans un budget de temps (voir buildSome), puis détruit
+     * quelques cartes éloignées. Pendant un défilement rapide, rien n'est construit ni détruit : les dos de carte
+     * suffisent, les vraies cartes arrivent dès que la liste ralentit.
+     */
+    update() {
+        if (!this.slots.length) return;
+        const speed = Math.abs(this.grid.y - this.lastGridY);
+        this.lastGridY = this.grid.y;
+        this.syncGrid();
+        // fantômes : une même respiration lente pour tous (un calcul par image, aucune animation par fantôme)
+        if (this.waiting.size) {
+            const a = GHOST_ALPHA + 0.12 * Math.sin(this.time.now / 260);
+            for (const g of this.waiting.values()) if (!this.tweens.isTweening(g)) g.setAlpha(a);
         }
+        this.askAhead();
+        if (speed > CW * 0.12) return; // la liste file : on attend qu'elle ralentisse
+        this.buildSome(GRID_BUDGET_MS);
+        for (let i = 0; i < 2 && this.far.length; i++) this.dropCard(this.far.pop()!);
+    }
+
+    /**
+     * Grille construite à la demande. Les places proches de la zone visible (3/4 d'écran de marge) sans carte
+     * reçoivent un dos de carte (presque rien à dessiner) et entrent dans la file `todo` ; les cartes qui s'éloignent
+     * beaucoup sont détruites (mémoire bornée sur téléphone), et seules celles de la zone sont dessinées.
+     * Rien n'est construit ici : un grand défilement ne bloque plus l'image en cours (voir buildSome).
+     */
+    private syncGrid() {
+        const { y0, y1 } = this.near,
+            gy = this.grid.y,
+            shown = (y: number) => y + gy > y0 - CW * 1.5 && y + gy < y1 + CW * 1.5,
+            wanted = (y: number) => y + gy > y0 - 0.75 * (y1 - y0) && y + gy < y1 + 0.75 * (y1 - y0), // marge : 3/4 d'écran
+            kept = (y: number) => y + gy > y0 - 1.5 * (y1 - y0) && y + gy < y1 + 1.5 * (y1 - y0);
+        const mid = (y0 + y1) / 2 - gy;
+        this.todo = [];
+        this.far = [];
+        for (const sl of this.slots) {
+            const v = this.views.get(sl.id);
+            if (v) {
+                if (!kept(sl.y)) {
+                    // détruite plus tard, quelques-unes par image (update) : en attendant, simplement cachée
+                    v.setVisible(false);
+                    this.tags.get(sl.id)?.setVisible(false);
+                    this.far.push(sl.id);
+                } else {
+                    const on = shown(sl.y);
+                    v.setVisible(on);
+                    this.tags.get(sl.id)?.setVisible(on);
+                }
+                continue;
+            }
+            const back = this.waiting.get(sl.id);
+            if (wanted(sl.y)) {
+                this.todo.push(sl);
+                (back ?? this.waitBack(sl)).setVisible(shown(sl.y));
+            } else if (back) {
+                back.destroy();
+                this.waiting.delete(sl.id);
+                this.since.delete(sl.id);
+            }
+        }
+        this.todo.sort((a, b) => Math.abs(a.y - mid) - Math.abs(b.y - mid));
+    }
+
+    /**
+     * Fantôme d'une carte pas encore construite : silhouette de carte (cadre, fenêtre d'illustration, lignes de texte)
+     * dessinée une fois en texture, qui pulse doucement (voir update) ; même taille qu'une carte hors deck.
+     */
+    private waitBack(sl: { id: string; x: number; y: number }) {
+        const im = this.add
+            .image(sl.x, sl.y, ghostTex(this))
+            .setScale(1 / RES)
+            .setAlpha(GHOST_ALPHA);
+        this.grid.add(im);
+        this.waiting.set(sl.id, im);
+        this.since.set(sl.id, this.time.now);
+        return im;
+    }
+
+    /**
+     * Construit les cartes en attente, les plus proches de la zone visible d'abord, tant que le budget de temps
+     * n'est pas épuisé (au moins une par appel) ; chaque carte remplace son dos de carte.
+     *
+     * @param ms budget de temps, en millisecondes (Infinity : toute la file)
+     * @param onlyShown ne construire que les cartes de la zone visible
+     */
+    private buildSome(ms: number, onlyShown = false) {
+        const t0 = performance.now(),
+            { y0, y1 } = this.near,
+            gy = this.grid.y,
+            shown = (y: number) => y + gy > y0 - CW * 1.5 && y + gy < y1 + CW * 1.5;
+        let i = 0;
+        while (i < this.todo.length) {
+            const sl = this.todo[i];
+            if (onlyShown && !shown(sl.y)) break; // triées par distance : les suivantes sont hors de la zone
+            // image pas encore là : on passe à la suivante (au-delà de 1,5 s, on construit quand même)
+            if (!onlyShown && !this.textures.exists(sl.id) && this.time.now - (this.since.get(sl.id) ?? 0) < 1500) {
+                i++;
+                continue;
+            }
+            this.todo.splice(i, 1);
+            this.makeCard(sl, shown(sl.y));
+            this.fadeGhost(sl.id);
+            if (performance.now() - t0 > ms) break;
+        }
+    }
+
+    /**
+     * Illustrations des cartes en attente, les plus proches d'abord (même pendant un défilement rapide : le
+     * téléchargement ne bloque pas l'écran). Une carte n'est construite qu'une fois son image arrivée : elle apparaît
+     * complète, sans se redessiner quand l'image arrive.
+     */
+    private askAhead() {
+        const key = `${this.todo[0]?.id}|${this.todo.length}`;
+        if (key === this.aheadKey) return; // rien n'a bougé depuis l'image précédente
+        this.aheadKey = key;
+        for (const sl of this.todo.slice(0, 18)) this.askArt(sl.id);
+        if (this.todo.length > 18) prefetchArt(this.todo.slice(18, 60).map((sl) => sl.id)); // la suite, en tâche de fond
+    }
+
+    /** Demande l'illustration d'une carte en priorité (une seule fois par carte). */
+    private askArt(id: string) {
+        if (this.asked.has(id) || this.textures.exists(id)) return;
+        this.asked.add(id);
+        needArt(this, id, () => {});
+    }
+
+    /** Le fantôme d'une carte qui vient d'être construite s'efface pendant qu'elle apparaît (fondu enchaîné). */
+    private fadeGhost(id: string) {
+        const g = this.waiting.get(id);
+        this.waiting.delete(id);
+        this.since.delete(id);
+        if (!g) return;
+        if (!g.visible) {
+            g.destroy();
+            return;
+        }
+        this.tweens.add({ targets: g, alpha: 0, duration: FADE_MS, onComplete: () => g.destroy() });
+    }
+
+    /** Construit la carte d'une place de la grille, avec ses gestes (toucher : fiche ; appui long : aperçu). */
+    private makeCard(sl: { id: string; x: number; y: number }, visible: boolean) {
+        const id = sl.id;
+        const v = new CardView(this, id, CW, { still: true })
+            .setPosition(sl.x, sl.y)
+            .setInteractive({ useHandCursor: true });
+        this.grid.add(v);
+        tapOrHold(
+            v,
+            () => id,
+            () => {
+                if (this.dragged()) return;
+                markSeen(id);
+                this.detail(id); // fiche en grand avec Ajouter / Retirer
+            },
+            380,
+            false,
+            () => {
+                this.previewOpen = true;
+                const shut = showPreview(this, id);
+                return () => {
+                    this.previewOpen = false;
+                    shut();
+                };
+            },
+        );
+        v.on('pointerover', () => markSeen(id));
+        // étiquette sous la carte : rareté, exemplaires dans le deck / possédés, « nouveau », verrou
+        const tag = this.add.container(sl.x, sl.y + CW * (2 / 3) + 24);
+        this.grid.add(tag);
+        this.views.set(id, v);
+        this.tags.set(id, tag);
+        this.styleCard(id, 'none');
+        v.bake(); // cuite une seule fois, aspect déjà posé (assombrie ou non)
+        v.setVisible(visible);
+        tag.setVisible(visible);
+        // premier affichage : fondu de proche en proche (comme avant, quand toutes les cartes étaient créées d'un coup)
+        const target = v.alpha;
+        if (this.fadeFrom >= 0 && this.time.now - this.fadeFrom < 600) {
+            v.setAlpha(0);
+            this.tweens.add({ targets: v, alpha: target, duration: 250, delay: this.views.size * 12 });
+        } else if (visible) {
+            // construite pendant un défilement : elle prend la place de son fantôme en fondu enchaîné
+            v.setAlpha(0);
+            this.tweens.add({ targets: v, alpha: target, duration: FADE_MS });
+        }
+    }
+
+    /** Détruit une carte de la grille trop loin de la zone visible (elle sera reconstruite au besoin). */
+    private dropCard(id: string) {
+        this.tweens.killTweensOf(this.views.get(id)!);
+        this.views.get(id)?.destroy();
+        this.tags.get(id)?.destroy();
+        this.views.delete(id);
+        this.tags.delete(id);
     }
 }

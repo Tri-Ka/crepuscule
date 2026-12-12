@@ -27,6 +27,7 @@ import { domButtons } from './ui-dom.ts';
 import { reloadCollection } from './collection.ts';
 import { reloadStats } from './stats.ts';
 import { setProfileOpener } from './profile-link.ts';
+import { installAsyncImageDecode } from './image-decode.ts';
 
 let gameRef: Phaser.Game | null = null;
 /** Le canevas reprend toute la fenêtre (taille lue au démarrage parfois fausse, fenêtre agrandie, onglet revenu…). */
@@ -52,6 +53,7 @@ async function start() {
     factory.text = function (this: unknown, x: unknown, y: unknown, t: unknown, style: Record<string, unknown> = {}) {
         return addText.call(this, x, y, t, { resolution: RES, ...style });
     } as (...a: unknown[]) => Phaser.GameObjects.Text;
+    installAsyncImageDecode(); // illustrations décodées hors du fil principal (src/game/image-decode.ts)
     guardTaps(); // un doigt glissé depuis le vide jusqu'à un bouton ne vaut pas un clic (src/game/tap-guard.ts)
     const game = new Phaser.Game({
         type: Phaser.AUTO,

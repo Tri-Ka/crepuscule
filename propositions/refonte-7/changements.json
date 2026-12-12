@@ -1,272 +1,704 @@
 [
   {
-    "id": "fe_reine_clairiere",
-    "nom": "La Reine de la Clairière",
-    "peuple": "fees",
-    "rarete": "legendaire",
+    "id": "o_meneur_pillage",
+    "nom": "Meneur de pillage",
+    "peuple": "orcs",
+    "rarete": "rare",
     "avant": {
-      "cout": 6,
+      "cout": 4,
       "atk": 3,
-      "pv": 4
-    },
-    "ecart": 0,
-    "apres": {
-      "cout": 7,
-      "atk": 3,
-      "pv": 4
-    },
-    "raison": "Fées à 60 % : nerf"
-  },
-  {
-    "id": "fe_fee_fleurs",
-    "nom": "Fée des fleurs",
-    "peuple": "fees",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "raison": "Fées à 60 % : nerf"
-  },
-  {
-    "id": "fe_mab",
-    "nom": "Mab, reine des songes",
-    "peuple": "fees",
-    "rarete": "legendaire",
-    "avant": {
-      "cout": 6,
-      "atk": 4,
-      "pv": 4
-    },
-    "ecart": 0,
-    "apres": {
-      "cout": 6,
-      "atk": 3,
-      "pv": 4
-    },
-    "raison": "Fées à 60 % : nerf"
-  },
-  {
-    "id": "fe_selena",
-    "nom": "Séléna, la fée des marées de lune",
-    "peuple": "fees",
-    "rarete": "legendaire",
-    "avant": {
-      "cout": 6,
-      "atk": 4,
-      "pv": 5
-    },
-    "ecart": 0,
-    "apres": {
-      "cout": 6,
-      "atk": 3,
-      "pv": 4
-    },
-    "raison": "Fées à 60 % : nerf"
-  },
-  {
-    "id": "fe_luciole_guide",
-    "nom": "Luciole guide",
-    "peuple": "fees",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "apres": {
-      "cout": 3,
-      "atk": 1,
       "pv": 2
     },
-    "raison": "Fées à 60 % : nerf"
-  },
-  {
-    "id": "fe_reine_abeilles",
-    "nom": "La Reine des abeilles",
-    "peuple": "fees",
-    "rarete": "legendaire",
-    "avant": {
-      "cout": 5,
+    "apres": {
+      "cout": 4,
       "atk": 4,
-      "pv": 5
+      "pv": 3
     },
     "ecart": 0,
-    "apres": {
-      "cout": 5,
-      "atk": 3,
-      "pv": 4
-    },
-    "raison": "Fées à 60 % : nerf"
+    "raison": "rareté : plus forte que la commune équivalente"
   },
   {
-    "id": "fe_fee_allumeuse",
-    "nom": "Fée allumeuse",
-    "peuple": "fees",
-    "rarete": "commune",
+    "id": "h_catapulte",
+    "nom": "Catapulte",
+    "peuple": "humains",
+    "rarete": "rare",
     "avant": {
-      "cout": 2,
-      "atk": 1,
+      "cout": 4,
+      "atk": 3,
       "pv": 2
     },
-    "ecart": 0,
     "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "raison": "Fées à 60 % : nerf"
-  },
-  {
-    "id": "fe_coccinelle",
-    "nom": "Coccinelle porte-bonheur",
-    "peuple": "fees",
-    "rarete": "rare",
-    "avant": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "raison": "Fées à 60 % : nerf"
-  },
-  {
-    "id": "fe_ver_luisant",
-    "nom": "Ver luisant",
-    "peuple": "fees",
-    "rarete": "rare",
-    "avant": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "raison": "Fées à 60 % : nerf"
-  },
-  {
-    "id": "fe_sylphe_orages",
-    "nom": "Sylphe des orages",
-    "peuple": "fees",
-    "rarete": "rare",
-    "avant": {
-      "cout": 5,
+      "cout": 4,
       "atk": 5,
       "pv": 5
     },
     "ecart": 0,
-    "apres": {
-      "cout": 5,
-      "atk": 4,
-      "pv": 5
-    },
-    "raison": "Fées à 60 % : nerf"
+    "raison": "rareté : plus forte que la commune équivalente"
   },
   {
-    "id": "fe_fee_aurore",
-    "nom": "Fée de l’aurore",
-    "peuple": "fees",
+    "id": "na_tonnelier",
+    "nom": "Tonnelier",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "na_canon_lourd",
+    "nom": "Canon lourd",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "de_devoreur",
+    "nom": "Dévoreur d’âmes",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 5,
+      "pv": 5
+    },
+    "apres": {
+      "cout": 6,
+      "atk": 8,
+      "pv": 8
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "o_touilleur",
+    "nom": "Touilleur de venin",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "de_wyverne_soufre",
+    "nom": "Wyverne de soufre",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 6,
+      "pv": 6
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "o_enragee_borgne",
+    "nom": "Enragée borgne",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "o_crapaudiere",
+    "nom": "Éleveuse de crapauds",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "o_chevaucheuse",
+    "nom": "Chevaucheuse de warg",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "sq_ver_sepultures",
+    "nom": "Ver des sépultures",
+    "peuple": "squelettes",
     "rarete": "rare",
     "avant": {
       "cout": 4,
       "atk": 3,
       "pv": 3
     },
-    "ecart": 0,
     "apres": {
       "cout": 4,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "na_ferronnier",
+    "nom": "Ferronnier de minuit",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
       "atk": 2,
       "pv": 3
     },
-    "raison": "Fées à 60 % : nerf"
-  },
-  {
-    "id": "fe_dragon_lucioles",
-    "nom": "Dragon des lucioles",
-    "peuple": "fees",
-    "rarete": "legendaire",
-    "avant": {
-      "cout": 7,
+    "apres": {
+      "cout": 3,
       "atk": 5,
-      "pv": 6
+      "pv": 4
     },
     "ecart": 0,
-    "apres": {
-      "cout": 7,
-      "atk": 4,
-      "pv": 5
-    },
-    "raison": "Fées à 60 % : nerf"
+    "raison": "rareté : plus forte que la commune équivalente"
   },
   {
-    "id": "fe_vieux_bolet",
-    "nom": "Le Vieux Bolet, doyen des champignons",
-    "peuple": "fees",
+    "id": "de_croupier",
+    "nom": "Croupier infernal",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "de_cavaliere",
+    "nom": "Cavalière de braise",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 6,
+      "pv": 5
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "na_thordin",
+    "nom": "Thordin l’Aviateur",
+    "peuple": "nains",
     "rarete": "legendaire",
     "avant": {
-      "cout": 6,
+      "cout": 5,
       "atk": 3,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "fe_moucheron",
+    "nom": "Moucheron magique",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "fe_libellule_geante",
+    "nom": "Libellule géante",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "sa_apothicaire_vases",
+    "nom": "Apothicaire des vases",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "sa_vigie_brume",
+    "nom": "Vigie de la brume",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 4
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "sa_chasseur_meute",
+    "nom": "Chasseur en meute",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 6,
+      "pv": 5
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "sa_grenouille_chanteuse",
+    "nom": "Grenouille chanteuse",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 6,
+      "pv": 5
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "sa_pisteuse_brume",
+    "nom": "Pisteuse de brume",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 6,
+      "pv": 5
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "sa_guerrier_totem",
+    "nom": "Guerrier au totem",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 6,
+      "pv": 5
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "pi_pirate_noctambule",
+    "nom": "Pirate noctambule",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 4,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "pi_singe_maitre",
+    "nom": "Singe des hautes vergues",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 4,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "dr_drakeau_solitaire",
+    "nom": "Drakeau solitaire",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 6,
+      "pv": 5
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 7,
       "pv": 7
     },
     "ecart": 0,
-    "apres": {
-      "cout": 6,
-      "atk": 3,
-      "pv": 6
-    },
-    "raison": "Fées à 60 % : nerf"
+    "raison": "rareté : plus forte que la commune équivalente"
   },
   {
-    "id": "fe_oberon",
-    "nom": "Obéron, roi des fées",
-    "peuple": "fees",
-    "rarete": "legendaire",
+    "id": "dr_dragonnier_affut",
+    "nom": "Dragonnier à l'affût",
+    "peuple": "dragons",
+    "rarete": "rare",
     "avant": {
-      "cout": 6,
+      "cout": 3,
+      "atk": 5,
+      "pv": 5
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 7,
+      "pv": 6
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "dr_dragonnier_tireur",
+    "nom": "Tireur de wyverne",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 5
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 7,
+      "pv": 6
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "dr_kobold_marchand",
+    "nom": "Kobold marchand",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 3,
       "atk": 5,
       "pv": 5
     },
     "ecart": 0,
-    "apres": {
-      "cout": 6,
-      "atk": 4,
-      "pv": 5
-    },
-    "raison": "Fées à 60 % : nerf"
+    "raison": "rareté : plus forte que la commune équivalente"
   },
   {
-    "id": "fe_sorcier_lutin",
-    "nom": "Sorcier lutin",
-    "peuple": "fees",
-    "rarete": "commune",
+    "id": "o_gladiatrice",
+    "nom": "Gladiatrice de la fosse",
+    "peuple": "orcs",
+    "rarete": "rare",
     "avant": {
-      "cout": 4,
-      "atk": 3,
-      "pv": 5
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
     },
     "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "o_ulgrom",
+    "nom": "Ulgrom l'Invaincu",
+    "peuple": "orcs",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 6
+    },
     "apres": {
+      "cout": 6,
+      "atk": 10,
+      "pv": 10
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "sq_danseuse",
+    "nom": "Danseuse de la Calavera",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "el_chasseresse_cimes",
+    "nom": "Chasseresse des cimes",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "na_vengeur",
+    "nom": "Vengeur barbu",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
       "cout": 4,
       "atk": 3,
       "pv": 4
     },
-    "raison": "Fées à 60 % : nerf"
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "h_thaumaturge_bataille",
+    "nom": "Thaumaturge de bataille",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 2,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "dr_dragon_saphir",
+    "nom": "Dragon de saphir",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 7
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 7,
+      "pv": 9
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "sa_cracheur_nuit",
+    "nom": "Cracheur de nuit",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 6,
+      "pv": 6
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 7,
+      "pv": 6
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "dr_dragon_corail",
+    "nom": "Dragon de corail",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 6,
+      "pv": 7
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 8,
+      "pv": 8
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "de_archiduc",
+    "nom": "L’Archiduc des abîmes",
+    "peuple": "demons",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 6,
+      "atk": 6,
+      "pv": 5
+    },
+    "apres": {
+      "cout": 6,
+      "atk": 7,
+      "pv": 9
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
   }
 ]

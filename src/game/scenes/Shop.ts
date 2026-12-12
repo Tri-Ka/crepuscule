@@ -52,6 +52,7 @@ import {
     HEAD_Y,
     optionsButtons,
     GEM_RATIO,
+    TAP_SLOP,
 } from '../ui.ts';
 
 const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
@@ -699,7 +700,7 @@ export class ShopScene extends Phaser.Scene {
                         busyHover = true;
                         const close = showPreview(this, pc.id);
                         const onUp = (p: Phaser.Input.Pointer) => {
-                            if (Math.hypot(p.upX - p.downX, p.upY - p.downY) < 15) {
+                            if (Math.hypot(p.upX - p.downX, p.upY - p.downY) < TAP_SLOP) {
                                 this.input.off('pointerup', onUp);
                                 close();
                                 busyHover = false;

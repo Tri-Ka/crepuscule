@@ -155,12 +155,22 @@ function go(s: Phaser.Scene, key: string, data?: object) {
 /**
  * Menu du compte, déroulé sous la pastille : profil, rappel de sécurité (invité, e-mail), « Mon compte »,
  * espace admin, réglages et lexique, déconnexion. `x, y` : comme un bouton rond (le menu s'aligne sur son bord droit).
+ * Aussi ouvert par le bouton ☰ des autres écrans sur téléphone (voir optionsButtons) : le même menu partout.
+ *
+ * @param extra rangées propres à l'écran, posées en tête (ex. « Abandonner »)
  */
-function accountMenu(s: Phaser.Scene, x: number, y: number, sc: number, owner: Phaser.GameObjects.GameObject) {
+export function accountMenu(
+    s: Phaser.Scene,
+    x: number,
+    y: number,
+    sc: number,
+    owner: Phaser.GameObjects.GameObject,
+    extra: MenuRow[] = [],
+) {
     const restart = () => s.scene.restart();
     const title = myTitle();
     const tier = tierOf(account.trophies);
-    const rows: MenuRow[] = [];
+    const rows: MenuRow[] = [...extra];
     if (s.scene.key !== 'profil')
         rows.push({
             img: 'nav_profil',

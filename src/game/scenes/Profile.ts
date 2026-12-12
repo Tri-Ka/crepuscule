@@ -429,13 +429,9 @@ export class ProfileScene extends Phaser.Scene {
                 stroke: '#000',
                 strokeThickness: 4,
             }).setOrigin(0, 0.5);
-            const lt = text(this, 0, yy + 52, f.name, 36, f.color, {
-                fontFamily: FONT,
-                stroke: '#000',
-                strokeThickness: 6,
-            }).setOrigin(0, 0.5);
+            // nom du peuple sur le ruban de parchemin (sa couleur était illisible sur le fond sombre)
+            const lt = ribbonTitle(this, 0, yy + 60, f.name, w - 200, 28);
             fitLine(cap, w - 200, 24, 14);
-            fitLine(lt, w - 200, 36, 18);
             const ES2 = 66,
                 bw = Math.max(cap.width, lt.width),
                 gw = (em ? ES2 + 18 : 0) + bw,
@@ -446,7 +442,7 @@ export class ProfileScene extends Phaser.Scene {
                 items.push(em);
             }
             cap.setX(x0 + (em ? ES2 + 18 : 0));
-            lt.setX(cap.x);
+            lt.setX(cap.x + lt.width / 2); // ruban centré sur son milieu : aligné à gauche avec la légende
             items.push(cap, lt);
             yy += 100;
         }
@@ -891,7 +887,7 @@ export class ProfileScene extends Phaser.Scene {
             ids.slice(page * PER, page * PER + PER).forEach((id, i) => {
                 const x = W / 2 - (cellW * COLS) / 2 + cellW * (i % COLS) + cellW / 2,
                     y = gridTop + cellH * Math.floor(i / COLS) + cellH / 2;
-                const v = new CardView(this, id, cw, { still: true }).setPosition(x, y);
+                const v = new CardView(this, id, cw, { still: true, bake: true }).setPosition(x, y);
                 v.setSize(cw, cw * (4 / 3)).setInteractive({ useHandCursor: true });
                 v.on('pointerover', () => v.setScale(1.06));
                 v.on('pointerout', () => v.setScale(1));

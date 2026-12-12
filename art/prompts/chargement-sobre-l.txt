@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Enregistre-la exactement à art/planches/chargement-sobre-l.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+C'est le FOND de l'écran de chargement du jeu de cartes heroic fantasy original « Crépuscule ». Le logo et une fine barre de chargement seront posés PAR-DESSUS par le jeu : n'écris AUCUN texte, aucun logo, aucune interface.
+
+Références de style (impératif, ouvre ces images et garde EXACTEMENT le même rendu de trait et de couleurs) : art/humains/h_aldric.png, art/orcs/o_alpha.png, art/decor/royaume_humains.png.
+
+Décor sobre, peu d'éléments, beaucoup d'espace vide autour du duel : un paysage au crépuscule. Un grand soleil couchant orange doré, cerné de noir, à moitié caché derrière des collines rondes ; ciel violet profond en haut qui passe à l'ambre près de l'horizon, quelques nuages ronds cernés et les premières étoiles. Au loin, en petit, à gauche un camp orc (palissade de pieux, tente de peau, bannière rouge) sur une colline, derrière l'orc ; à droite un château fort médiéval bleu et or sur une autre colline, derrière le chevalier.
+Au premier plan, en bas, au centre : un chevalier humain et un orc EN PLEIN AFFRONTEMENT, face à face, de profil l'un vers l'autre (l'orc à GAUCHE, le chevalier à DROITE, comme sur l'écran de connexion du jeu). Ils sont les MÊMES personnages que sur l'écran de connexion (ouvre et regarde art/planches/connexion_l_v23.png) : l'orc à peau vert-jaune, peintures de guerre rouges, crête de cheveux bruns, boucle d'oreille dorée, épaulière ornée d'un crâne ; le chevalier au casque d'acier et or à plumet bleu, cicatrice sur la joue, armure acier et or, tabard bleu à fleur de lys dorée. Corps entiers, trapus à grosse tête comme sur les cartes : la hache de l'orc et l'épée du chevalier se croisent violemment entre eux dans un choc (petite gerbe d'étincelles au point d'impact), pieds bien ancrés, dents serrées, regards furieux, sourcils froncés, aucun sourire. Ils occupent environ le tiers de la hauteur de l'image ; ils se battent au sommet d'une butte herbeuse, à contre-jour devant le soleil couchant.
+Composition : la zone centrale haute (où ira le logo, au-dessus du milieu) reste un ciel dégagé ; le duel est en bas.
+Aucune armée, aucun autre personnage : seulement ces deux-là.
+
+Style (impératif) : EXACTEMENT le style des cartes du jeu — cartoon comique de jeu mobile casual, formes rondes et simples, contours sombres ÉPAIS et propres sur tout (même le décor, les nuages, les collines), aplats de couleurs vives avec un ombrage doux, rendu net et lisible. Personnages trapus aux proportions exagérées (grosse tête, petit corps). Ce n est PAS une peinture lisse ni un dégradé réaliste : c est un dessin cartoon cerné comme les cartes.
+Univers médiéval-fantastique, aucun objet moderne.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

@@ -562,7 +562,7 @@ export class ChallengeScene extends Phaser.Scene {
             strokeThickness: 4,
         });
         // portraits aussi grands que la place le permet ; noms et Cœur adverse juste dessous, le tout centré dans la zone
-        const NAMES = 44,
+        const NAMES = 64,
             STATS = 46;
         const room = bottom - (top + 40);
         const ps = Math.max(80, Math.min(LAND ? 210 : 250, room - NAMES - STATS - 10, w / 2 - 70)),
@@ -576,16 +576,10 @@ export class ChallengeScene extends Phaser.Scene {
             strokeThickness: 9,
         });
         const nameW = dx * 2 - 30;
-        const n1 = text(this, x - dx, py + ps / 2 + 24, me.name, 26, FACTION[me.faction].color, {
-            stroke: '#000',
-            strokeThickness: 5,
-        });
-        fit(n1, nameW, 34, 26, 12);
-        const n2 = text(this, x + dx, py + ps / 2 + 24, foe.name, 26, FACTION[foe.faction].color, {
-            stroke: '#000',
-            strokeThickness: 5,
-        });
-        fit(n2, nameW, 34, 26, 12);
+        // noms sur le ruban de parchemin (comme au choix du héros) : la couleur d'un peuple (bleu nuit des Humains…)
+        // était illisible sur le fond sombre
+        const n1 = ribbonTitle(this, x - dx, py + ps / 2 + 34, me.name, nameW, 26);
+        const n2 = ribbonTitle(this, x + dx, py + ps / 2 + 34, foe.name, nameW, 26);
         const extra = cs.mana
             ? L(` · Lueur max ${CONFIG.MAX_MANA + cs.mana}`, ` · Max Glimmer ${CONFIG.MAX_MANA + cs.mana}`)
             : '';
@@ -702,7 +696,9 @@ export class ChallengeScene extends Phaser.Scene {
         }
         if (r.card) {
             const CW = h / RATIO,
-                v = new CardView(this, r.card, CW, { still: true }).setPosition(0, y).setSize(CW, CW * RATIO);
+                v = new CardView(this, r.card, CW, { still: true, bake: true })
+                    .setPosition(0, y)
+                    .setSize(CW, CW * RATIO);
             v.setInteractive({ useHandCursor: true }).on('pointerup', () => {
                 if (this.popup.length) return;
                 sfx('click');
@@ -822,7 +818,7 @@ export class ChallengeScene extends Phaser.Scene {
         ids.forEach((id, i) => {
             const x = B.x + cellW * (i % COLS) + cellW / 2,
                 y = gridTop + cellH * Math.floor(i / COLS) + cellH / 2 - 14;
-            const v = new CardView(this, id, cw, { still: true }).setPosition(x, y);
+            const v = new CardView(this, id, cw, { still: true, bake: true }).setPosition(x, y);
             v.setSize(cw, cw * RATIO).setInteractive({ useHandCursor: true });
             v.on('pointerup', () => {
                 sfx('click');

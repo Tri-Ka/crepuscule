@@ -9,6 +9,8 @@ import { loadLazy } from '../lazy-art.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
 import { FRAMES } from '../../web/frames.ts';
 import { NAME_FIT, PLATE_NAME } from '../card.ts';
+import { FRAME_MARGIN } from '../frame-inset.ts';
+import { frameLayoutState } from '../../frame-data.ts';
 import { sfx } from '../audio.ts';
 import { L } from '../../i18n.ts';
 import {
@@ -16,6 +18,7 @@ import {
     cover,
     dragScroll,
     fit,
+    fitBox,
     scrollBar,
     FONT,
     FONT_BODY,
@@ -41,6 +44,42 @@ const BODY: Record<string, [number, number, number, number]> = {
     na: [0.011, 0.031, 0.011, 0],
     de: [0.011, 0.008, 0.011, 0.013],
 };
+
+/** Retrait de l'illustration sous le bord du cadre, en fraction de la largeur du cadre (le bord le plus fin en fait ~5 %). */
+const ART_INSET = 0.035;
+
+/** Marge autour de l'ombre portée, pour que son flou ne soit pas coupé. */
+const SHADOW_PAD = 48;
+
+/**
+ * Ombre portée d'une carte de faction, à la silhouette exacte de son cadre (cimiers, cornes, feuilles compris).
+ * Texture mise en cache par cadre et par taille.
+ *
+ * @param s         scène
+ * @param frameKey  clé de l'image du cadre
+ * @param w         largeur affichée du cadre
+ * @param h         hauteur affichée du cadre
+ * @returns         clé de la texture (cadre centré, marge `SHADOW_PAD` autour)
+ */
+function frameShadow(s: Phaser.Scene, frameKey: string, w: number, h: number): string {
+    const W2 = Math.round(w),
+        H2 = Math.round(h),
+        key = `ombre_${frameKey}@${W2}x${H2}`;
+    if (s.textures.exists(key)) return key;
+    const src = s.textures.get(frameKey).getSourceImage() as CanvasImageSource;
+    const ct = s.textures.createCanvas(key, W2 + 2 * SHADOW_PAD, H2 + 2 * SHADOW_PAD)!,
+        g = ct.context;
+    // seule l'ombre est dessinée : le cadre lui-même est repoussé hors du canevas
+    g.shadowColor = 'rgba(0,0,0,0.9)';
+    g.shadowOffsetX = 10000;
+    // deux passes : un flou large et diffus, puis un serré qui marque le contact avec le décor
+    for (const blur of [28, 8]) {
+        g.shadowBlur = blur;
+        g.drawImage(src, SHADOW_PAD - 10000, SHADOW_PAD, W2, H2);
+    }
+    ct.refresh();
+    return key;
+}
 
 /** Centre verticalement les lettres visibles (et non la boîte du texte) sur `y` : chaque police place ses lettres
  *  différemment dans sa boîte (Creepster très haut, Pirata One plus bas…). Texte d'origine 0,5. */
@@ -190,15 +229,25 @@ export class FactionScene extends Phaser.Scene {
             fy = -ch / 2 - mt * fh;
         // l'illustration déborde un peu sous le cadre (fenêtre mesurée au plus juste : sinon un liseré vide en bas chez les Nains)
         const bleed = cw * 0.025;
-        const ww = (fw * win.width) / 100 + bleed * 2,
-            wh = (fh * win.height) / 100 + bleed * 2;
-        const wx = fx + (fw * win.left) / 100 - bleed + ww / 2,
-            wy = fy + (fh * win.top) / 100 - bleed + wh / 2;
+        // corps du cadre (hors marge des ornements) et zone où l'illustration a le droit d'aller : sous le bord, jamais au-delà
+        const bx0 = fx + fw * FRAME_MARGIN,
+            by0 = fy + fh * FRAME_MARGIN,
+            bw = fw * (1 - 2 * FRAME_MARGIN),
+            bh = fh * (1 - 2 * FRAME_MARGIN),
+            inset = fw * ART_INSET;
+        const left = Math.max(fx + (fw * win.left) / 100 - bleed, bx0 + inset),
+            top = Math.max(fy + (fh * win.top) / 100 - bleed, by0 + inset),
+            right = Math.min(fx + (fw * (win.left + win.width)) / 100 + bleed, bx0 + bw - inset),
+            bottom = Math.min(fy + (fh * (win.top + win.height)) / 100 + bleed, by0 + bh - inset);
+        const ww = right - left,
+            wh = bottom - top,
+            wx = left + ww / 2,
+            wy = top + wh / 2;
         // illustration recadrée « cover » dans la fenêtre, centrée sur le haut (personnages) ; Humains : un peu plus bas (le roi était coupé)
         const key = `faction_${f}`,
             tex = this.textures.get(key),
             src = tex.getSourceImage() as { width: number; height: number };
-        const fname = `fen_${cw}`;
+        const fname = `fen_${Math.round(ww)}x${Math.round(wh)}`;
         if (!tex.has(fname)) {
             const sc = Math.max(ww / src.width, wh / src.height),
                 cwid = Math.min(src.width, ww / sc),
@@ -219,8 +268,14 @@ export class FactionScene extends Phaser.Scene {
         const band = PLATE_NAME[frameKey];
         const bandTop = band ? fy + (fh * band[0]) / 100 : fy + (fh * (win.top + win.height)) / 100;
         const bandBot = band ? fy + (fh * band[1]) / 100 : ch / 2 - ch * 0.045;
+        // bords gauche / droit du bandeau réglés dans l'admin (fiche du peuple → Cadres → Sur le plateau) ; sinon la largeur
+        // de l'illustration, centrée
+        const sides = frameLayoutState()[frameKey]?.name;
+        const ranged = sides?.left !== undefined && sides.right !== undefined;
+        const nameX = ranged ? fx + (fw * (sides.left! + sides.right!)) / 200 : 0,
+            nameW = ranged ? (fw * (sides.right! - sides.left!)) / 100 : ww - 30;
         const t = this.add
-            .text(0, (bandTop + bandBot) / 2, info.name, {
+            .text(nameX, (bandTop + bandBot) / 2, info.name, {
                 fontFamily: `"${info.font}", ${FONT}`,
                 fontStyle: 'bold',
                 fontSize: `${Math.round(cw * 0.12)}px`,
@@ -230,7 +285,15 @@ export class FactionScene extends Phaser.Scene {
             })
             .setOrigin(0.5);
         const tune = NAME_FIT[info.font] ?? { w: 1, h: 1 }; // même ajustement par police que les noms de cartes
-        fit(t, (ww - 30) * tune.w, (bandBot - bandTop) * 1.7 * tune.h, Math.round(cw * 0.12 * tune.h), 12); // la boîte (montantes, jambages, contour) est bien plus haute que les lettres
+        // la boîte du texte dépasse les lettres du contour (7 px de chaque côté) : on le rend à la zone avant d'y faire tenir le nom
+        const pad = 14;
+        fitBox(
+            t,
+            (nameW * 0.92 + pad) * tune.w,
+            ((bandBot - bandTop) * 1.15 + pad) * tune.h,
+            Math.round(cw * 0.12 * tune.h),
+            12,
+        );
         inkCenter(t, (bandTop + bandBot) / 2);
         // accroche alignée en haut (même ligne de départ pour toutes les factions, qu'elle tienne sur une ou deux lignes)
         const d = this.add
@@ -245,6 +308,9 @@ export class FactionScene extends Phaser.Scene {
             })
             .setOrigin(0.5, 0);
         fit(d, cw + 10, 84, Math.round(cw * 0.07), 12); // deux lignes possibles : même taille pour toutes les factions
+        // ombre portée à la forme du cadre, tombant droit sous la carte ; elle s'éloigne quand la carte est survolée
+        const shadowY = fy + fh / 2 + cw * 0.03;
+        const shadow = this.add.image(fx + fw / 2, shadowY, frameShadow(this, frameKey, fw, fh)).setAlpha(0.85);
         const glow = this.add
             .image(0, 0, 'spark')
             .setTint(info.glow)
@@ -252,7 +318,7 @@ export class FactionScene extends Phaser.Scene {
             .setDisplaySize(cw * 1.7, ch * 1.5)
             .setAlpha(0);
         const c = this.add
-            .container(cx, y, [glow, art, frame, t, d])
+            .container(cx, y, [shadow, glow, art, frame, t, d])
             .setSize(cw, ch)
             .setInteractive({ useHandCursor: true })
             .setAlpha(0);
@@ -267,10 +333,12 @@ export class FactionScene extends Phaser.Scene {
         c.on('pointerover', () => {
             this.tweens.add({ targets: c, scale: 1.05, duration: 120 });
             this.tweens.add({ targets: glow, alpha: 0.5, duration: 160 });
+            this.tweens.add({ targets: shadow, y: shadowY + cw * 0.03, alpha: 0.7, duration: 160 });
         });
         c.on('pointerout', () => {
             this.tweens.add({ targets: c, scale: 1, duration: 120 });
             this.tweens.add({ targets: glow, alpha: 0, duration: 160 });
+            this.tweens.add({ targets: shadow, y: shadowY, alpha: 0.85, duration: 160 });
         });
         c.on('pointerup', () => {
             if (this.dragged()) return;

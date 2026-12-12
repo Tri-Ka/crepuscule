@@ -8,7 +8,7 @@
 /** Chaque ligne : les identifiants d'un groupe de jumelles admis (dans n'importe quel ordre). */
 export const JUMELLES_ADMISES: string[][] = [
     ['pi_moussaillon_courrier', 'pi_singe_chapardeur', 'pi_bourse_sauteuse'],
-    ['fe_papillon_geant', 'fe_lutin_aubergiste', 'fe_fee_revasseuse'],
+    ['fe_papillon_geant', 'fe_fee_revasseuse'],
     ['sa_couveuse_marais', 'sa_chaman_bourbier'],
     ['h_scribe_caserne', 'h_crieur'],
     ['h_porte_etendard_gris', 'h_hallebardier'],

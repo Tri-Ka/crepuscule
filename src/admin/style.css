@@ -3702,3 +3702,38 @@ tr.cliquable {
     height: 160px;
     object-fit: contain;
 }
+
+/* Courbe des coûts par peuple : pastilles pour afficher / masquer chaque peuple (couleur du peuple dans --c) */
+.couts-choix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.couts-choix button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--ligne);
+    border-radius: 999px;
+    background: none;
+    color: var(--doux);
+    font: 700 12px var(--police);
+    cursor: pointer;
+    opacity: 0.55;
+}
+
+.couts-choix button i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+}
+
+.couts-choix button.actif {
+    opacity: 1;
+    color: var(--texte, #eee);
+    border-color: var(--c);
+}

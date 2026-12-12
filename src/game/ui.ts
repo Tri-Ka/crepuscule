@@ -4,9 +4,12 @@ import { cycleSound, FX_SOUND, sfx, soundMode, type SoundMode } from './audio.ts
 import { openGlossary } from './glossary.ts';
 import { openSettings } from './settings.ts';
 import { account } from './account.ts';
-import { accountBar, walletBar } from './account-bar.ts';
+import { accountBar, accountMenu, walletBar } from './account-bar.ts';
 import { L, LANG, LANGS, setLang, type Lang } from '../i18n.ts';
 import { flagKey } from './flags.ts';
+import { installTextPerf, largestFontSize, measureText } from './text-perf.ts';
+
+installTextPerf(); // textes : mesures de police gardées, ajustements sans dessin (text-perf.ts)
 
 /** Clé du réglage « Plein écran » (fenêtre Réglages). */
 export const FULLSCREEN_KEY = 'crepuscule.pleinecran';
@@ -32,6 +35,14 @@ export const LAND = vw / vh > 1.15;
 /** Appareil léger (téléphone, tablette — écran tactile — ou portrait) : illustrations réduites et chargées à la
  *  demande seulement. Ne dépend pas de l'orientation : une tablette couchée a la mémoire graphique d'une tablette. */
 export const LIGHT = !LAND || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
+/** Écran tactile (doigt, moins précis qu'une souris). */
+export const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+/**
+ * Tolérance d'un toucher, en unités de la surface de jeu : un doigt qui bouge de moins que ça pendant un appui (court
+ * ou long) ne fait ni glisser ni annuler. À 14 (≈ 5 px à l'écran d'un téléphone), un appui long sautait au moindre
+ * tremblement du doigt. Téléphone : 36 (≈ 13 px) ; tablette couchée : 24 (≈ 18 px) ; souris : 14.
+ */
+export const TAP_SLOP = !COARSE && LAND ? 14 : LAND ? 24 : 36;
 /** Surface de jeu. Portrait : 1080 de large, hauteur selon l'écran. Paysage : 1080 de haut, largeur selon l'écran. */
 export const W = LAND
     ? Math.round(Math.min(2560, Math.max(1920, (1080 * vw) / vh)))
@@ -59,11 +70,12 @@ export type Scene = Phaser.Scene;
 type Txt = Phaser.GameObjects.Text;
 
 /**
- * Taille des textes d'interface sur téléphone : réglage unique pour tout le jeu (×1,25 : l'écran est petit).
+ * Taille des textes d'interface sur téléphone : réglage unique pour tout le jeu (×1,4 : l'écran est petit ; à ×1,25,
+ * un texte courant faisait à peine 11 px à l'écran d'un téléphone de 412 px de large).
  * Appliqué par style(), fit() et fitLine() ; fit() réduit encore la police si le texte ne tient pas dans son cadre.
  * Les textes des cartes n'en dépendent pas (fitBox, taille relative à la carte).
  */
-export const TEXT_SCALE = LAND ? 1 : 1.25;
+export const TEXT_SCALE = LAND ? 1 : 1.4;
 const up = (px: number) => Math.round(px * TEXT_SCALE);
 
 /** Texte de carte : créé sans passer par la fabrique (donc sans le réglage téléphone). */
@@ -119,13 +131,11 @@ export const text = (
 /** Réduit la police jusqu'à ce que le texte tienne dans la boîte. */
 /** Comme fit(), mais sur une seule ligne (libellés de boutons : jamais de retour à la ligne qui toucherait le cadre). */
 export function fitLine(t: Txt, maxW: number, start: number, min = 8) {
-    let size = up(start);
-    t.setWordWrapWidth(null as unknown as number);
-    t.setFontSize(size);
-    while (t.width > maxW && size > min) {
-        size -= 1;
-        t.setFontSize(size);
-    }
+    // mesuré sans dessin, puis dessiné une fois à la taille trouvée (voir text-perf.ts)
+    measureText(t, () => {
+        t.setWordWrapWidth(null as unknown as number);
+        largestFontSize(t, up(start), min, () => t.width <= maxW);
+    });
     return t;
 }
 
@@ -135,13 +145,11 @@ export function fit(t: Txt, maxW: number, maxH: number, start: number, min = 8) 
 
 /** Comme fit(), sans le réglage téléphone : textes des cartes, dont la taille suit celle de la carte. */
 export function fitBox(t: Txt, maxW: number, maxH: number, start: number, min = 8) {
-    let size = start;
-    t.setWordWrapWidth(maxW, true);
-    t.setFontSize(size);
-    while ((t.height > maxH || t.width > maxW) && size > min) {
-        size -= 1;
-        t.setFontSize(size);
-    }
+    // mesuré sans dessin, puis dessiné une fois à la taille trouvée (voir text-perf.ts)
+    measureText(t, () => {
+        t.setWordWrapWidth(maxW, true);
+        largestFontSize(t, start, min, () => t.height <= maxH && t.width <= maxW);
+    });
     return t;
 }
 
@@ -668,7 +676,11 @@ export function optionsButtons(
             m = null;
             return;
         }
-        m = dropMenu(s, x, y, sc, depth, [...(opt.rows ?? []), ...settingsRows(s)], btn);
+        // connecté, hors partie : le menu du compte, comme sur l'accueil ; sinon réglages et lexique seulement
+        m =
+            account.online && account.pseudo && s.scene.key !== 'play'
+                ? accountMenu(s, x, y, sc, btn, opt.rows ?? [])
+                : dropMenu(s, x, y, sc, depth, [...(opt.rows ?? []), ...settingsRows(s)], btn);
     };
     const btn = roundButton(s, x, y, '☰', open).setScale(sc).setDepth(depth);
     s.events.once('shutdown', () => m?.close());
@@ -1243,12 +1255,15 @@ export function dragScroll(
             d = c - last,
             dt = Math.max(1, p.time - lastT);
         moved += Math.abs(d);
-        vel = 0.75 * (d / dt) + 0.25 * vel; // vitesse lissée (px/ms)
         last = c;
         lastT = p.time;
+        // tremblement du doigt (moins que TAP_SLOP depuis l'appui) : la liste ne bouge pas, ce n'est pas un glisser
+        if (moved <= TAP_SLOP) return;
+        vel = 0.75 * (d / dt) + 0.25 * vel; // vitesse lissée (px/ms)
         set(pos + d);
     };
     const release = () => {
+        if (moved <= TAP_SLOP) vel = 0; // simple toucher : pas d'élan au lâcher
         held = false;
         last = null;
     };
@@ -1291,7 +1306,7 @@ export function dragScroll(
         .on('pointerupoutside', release)
         .on('wheel', wheel);
     s.events.on('update', tick).once('shutdown', destroy);
-    return { moved: () => moved > 14, set, get: () => pos, destroy };
+    return { moved: () => moved > TAP_SLOP, set, get: () => pos, destroy };
 }
 
 /** « overflow: hidden » pour une liste qui défile : le conteneur est posé loin à droite du monde (hors de l'écran
@@ -1333,13 +1348,30 @@ export function clipView(
         );
     let alive = true,
         hidden = false;
+    // chaque objet n'est dessiné que par sa caméra : la principale ignore la liste (posée hors de son champ, elle la
+    // dessinait quand même, pour rien) et la caméra de découpe ignore le reste de la scène (fond, barres, boutons)
+    const camFilter = (o: Phaser.GameObjects.GameObject) => o as unknown as { cameraFilter: number };
+    camFilter(content).cameraFilter |= main.id;
+    const root = (() => {
+        let o: Phaser.GameObjects.GameObject = content;
+        while (o.parentContainer) o = o.parentContainer;
+        return o;
+    })();
+    const ignoreOthers = () => {
+        for (const o of s.children.list) if (o !== root) camFilter(o).cameraFilter |= cam.id;
+    };
     const tick = () => {
-        if (alive) cam.setVisible(!(hidden || hideWhen?.()));
+        if (!alive) return;
+        cam.setVisible(!(hidden || hideWhen?.()));
+        ignoreOthers(); // objets ajoutés depuis l'image précédente
     };
     s.events.on('postupdate', tick);
     const destroy = () => {
         if (!alive) return;
         alive = false;
+        // numéros de caméra réutilisés ensuite : on efface nos marques pour ne pas cacher les objets à une future caméra
+        for (const o of s.children.list) camFilter(o).cameraFilter &= ~cam.id;
+        camFilter(content).cameraFilter &= ~main.id;
         s.cameras.remove(cam);
         s.events.off('postupdate', tick);
         main.off('camerafadeinstart', fadeIn);
@@ -1756,7 +1788,7 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
             objs.push(...bar);
         },
         getScroll: () => pos,
-        moved: () => moved > 14,
+        moved: () => moved > TAP_SLOP,
         hide: (x) => {
             hidden = x;
             clip?.hide(x);

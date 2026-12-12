@@ -1972,8 +1972,8 @@ export class CampaignScene extends Phaser.Scene {
         const pw = LAND ? 300 : 360,
             py = ps / 2 + ph / 2 - 6;
         const plate = this.add.rectangle(0, py, pw, ph, 0x0b0d14, 0.82).setStrokeStyle(3, 0xb98a4a);
-        const nm = text(this, 0, py - ph / 2 + (LAND ? 28 : 32), hero.name, LAND ? 30 : 36, FACTION[foe.faction].color);
-        fit(nm, pw - 24, 44, LAND ? 32 : 36, 14);
+        // nom sur le ruban de parchemin, à cheval sur le haut de la plaque (la couleur du peuple était illisible)
+        const nm = ribbonTitle(this, 0, py - ph / 2 + (LAND ? 22 : 26), hero.name, pw + 30, LAND ? 26 : 30);
         const starImg = this.textures.exists('i_etoile');
         const lv = text(
             this,

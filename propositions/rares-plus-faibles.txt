@@ -1,0 +1,131 @@
+130 cas
+sauriens · coût 3 · Couveuse du marais (rare) 2/3  ≤  Chaman du bourbier (commune) 2/3
+humains · coût 4 · Archiviste royal (rare) 2/3  ≤  Bibliothécaire de la foire (commune) 3/4
+humains · coût 5 · Paladin de l’aube (rare) 5/6  ≤  Chevalier du guet (commune) 5/6 +bonus
+humains · coût 5 · Paladin de l’aube (rare) 5/6  ≤  Paladin du soleil levant (commune) 5/6 +bonus
+elfes · coût 5 · Cerf ancestral (rare) 4/6  ≤  Hêtre-soldat (commune) 4/6 +bonus
+humains · coût 5 · Chevalier-dragon (legendaire) 5/5  ≤  Équipe du bélier (commune) 5/6
+orcs · coût 4 · Boucher (rare) 4/4  ≤  Berserker couturé (commune) 5/5 +bonus
+orcs · coût 4 · Boucher (rare) 4/4  ≤  Ogre (commune) 5/5 +bonus
+orcs · coût 4 · Boucher (rare) 4/4  ≤  Géant des collines (commune) 5/5 +bonus
+orcs · coût 4 · Boucher (rare) 4/4  ≤  Brute tatouée (commune) 5/5 +bonus
+orcs · coût 3 · Chaman de sang (rare) 3/3  ≤  Hurleur (commune) 3/3 +bonus
+orcs · coût 6 · Grand-mère Os (legendaire) 5/6  ≤  Ogre lanceur de tonneaux (rare) 6/6
+squelettes · coût 5 · Dragon d’os (legendaire) 5/4  ≤  Lancier spectral (rare) 5/5
+squelettes · coût 3 · Marionnettiste (rare) 1/3  ≤  Compteur de cercueils (commune) 3/3 +bonus
+elfes · coût 2 · Panthère des ombres (rare) 3/1  ≤  Marcassin fonceur (commune) 3/1 +bonus
+elfes · coût 4 · Chantelame (rare) 4/3  ≤  Glouton enragé (commune) 4/3 +bonus
+elfes · coût 4 · Chantelame (rare) 4/3  ≤  Jaguar de minuit (commune) 4/4 +bonus
+nains · coût 2 · Porte-étendard (rare) 1/2  ≤  Forgeron (commune) 1/3 +bonus
+nains · coût 5 · Garde runique ancien (rare) 4/5  ≤  Golem runique (commune) 4/6
+demons · coût 3 · Chevaucheur infernal (rare) 3/2  ≤  Cauchemar (commune) 4/2 +bonus
+demons · coût 4 · Bourreau (rare) 4/4  ≤  Tourmenteur à la hache (commune) 4/5
+demons · coût 2 · Diablotin artificier (rare) 1/1  ≤  Invocatrice (commune) 1/1
+demons · coût 4 · Démon geôlier (rare) 2/6  ≤  Gardien de la fournaise (commune) 2/7
+humains · coût 3 · Brancardier (rare) 2/2  ≤  Fossoyeur du royaume (commune) 2/3
+squelettes · coût 3 · Apothicaire macabre (rare) 2/2  ≤  Sorcier des cendres (commune) 2/3
+elfes · coût 3 · Chanteuse de rêves (rare) 2/3  ≤  Esprit des feuilles (commune) 2/3
+humains · coût 3 · Chasseuse de primes (rare) 2/1  ≤  Bibliothécaire de combat (commune) 2/1 +bonus
+humains · coût 4 · Trébuchet (rare) 3/4  ≤  Arbalétrière du guet (commune) 3/4 +bonus
+orcs · coût 2 · Enragée borgne (rare) 2/1  ≤  Hyène (commune) 2/1 +bonus
+orcs · coût 2 · Enragée borgne (rare) 2/1  ≤  Éclaireur loup (commune) 2/2 +bonus
+orcs · coût 3 · Chamane aux champignons (rare) 2/3  ≤  Gladiateur au filet (commune) 3/4
+orcs · coût 3 · Guetteuse du nid de corbeau (rare) 1/1  ≤  Lanceur de javelots (commune) 2/1 +bonus
+squelettes · coût 3 · Vampire danseur (rare) 2/3  ≤  Compteur de cercueils (commune) 3/3 +bonus
+elfes · coût 3 · Fée lanterne (rare) 2/3  ≤  Flûtiste des bois (commune) 2/3 +bonus
+elfes · coût 5 · Tigre blanc des neiges (rare) 5/4  ≤  Laie furibonde (commune) 6/6 +bonus
+demons · coût 3 · Croque-mort infernal (rare) 3/4  ≤  Démon cornu (commune) 4/4 +bonus
+demons · coût 3 · Croque-mort infernal (rare) 3/4  ≤  Damné flagellant (commune) 3/4 +bonus
+demons · coût 5 · Méphisto, marchand d’âmes (legendaire) 4/4  ≤  Seigneur des pactes (rare) 4/5
+elfes · coût 5 · Aurélia, l’Arc d’or (legendaire) 3/4  ≤  Vétéran de l’arc sylvain (rare) 4/5
+fees · coût 1 · Moucheron magique (rare) 1/1  ≤  Farfadet ronchon (commune) 1/1 +bonus
+fees · coût 2 · Coccinelle porte-bonheur (rare) 1/1  ≤  Mouche lumineuse (commune) 1/2
+fees · coût 2 · Sylphide (rare) 2/2  ≤  Renardeau-lutin (commune) 2/3 +bonus
+fees · coût 2 · Sylphide (rare) 2/2  ≤  Lutin grincheux (commune) 3/3 +bonus
+fees · coût 3 · Lutin cordonnier (rare) 2/2  ≤  Luciole ancienne (commune) 2/3
+fees · coût 2 · Korrigane danseuse (rare) 2/2  ≤  Renardeau-lutin (commune) 2/3 +bonus
+fees · coût 2 · Korrigane danseuse (rare) 2/2  ≤  Lutin grincheux (commune) 3/3 +bonus
+fees · coût 3 · Fée du sommeil (rare) 2/2  ≤  Semeur de sommeil (commune) 2/3
+fees · coût 3 · Fée conteuse (rare) 2/2  ≤  Grillon crieur de foire (commune) 2/3 +bonus
+fees · coût 3 · Fée meneuse (rare) 2/3  ≤  Fée de la lune (commune) 3/3 +bonus
+fees · coût 3 · Fée meneuse (rare) 2/3  ≤  Danseuse lunaire (commune) 2/3 +bonus
+fees · coût 3 · Fée meneuse (rare) 2/3  ≤  Libellule frondeuse (commune) 3/4 +bonus
+fees · coût 3 · Fée meneuse (rare) 2/3  ≤  Fée de la sylve (commune) 3/3 +bonus
+fees · coût 3 · Fée meneuse (rare) 2/3  ≤  Feu follet joyeux (commune) 4/3 +bonus
+fees · coût 3 · Amanite tue-mouches (rare) 3/2  ≤  Frelon grognon (commune) 3/3
+fees · coût 3 · Nuée de lucioles (rare) 1/2  ≤  Luciolier (commune) 1/3
+fees · coût 2 · Pixie ivre (rare) 4/2  ≤  Lutin endormi (commune) 4/3 dort day
+fees · coût 2 · Pixie ivre (rare) 4/2  ≤  Sphinx de la nuit (commune) 5/2 dort day
+fees · coût 3 · Hibou sage (rare) 2/3  ≤  Grillon crieur de foire (commune) 2/3 +bonus
+fees · coût 3 · Clochette, porte-bonheur (legendaire) 2/3  ≤  Grillon crieur de foire (commune) 2/3 +bonus
+fees · coût 3 · Clochette, porte-bonheur (legendaire) 2/3  ≤  Korrigane cartomancienne (rare) 3/3 +bonus
+fees · coût 4 · Papillon hypnotique (rare) 3/4  ≤  Chouette berceuse (commune) 3/4 +bonus
+fees · coût 3 · Korrigan ancien (rare) 5/5  ≤  Korrigan forgeron (commune) 5/6 dort day
+fees · coût 4 · Fée lunaire (rare) 3/3  ≤  Chef des lutins (commune) 5/4 +bonus
+fees · coût 4 · Fée lunaire (rare) 3/3  ≤  Marchand de rêves (commune) 4/5 +bonus
+fees · coût 4 · Fée lunaire (rare) 3/3  ≤  Fée archère (commune) 3/3 +bonus
+fees · coût 4 · Fée lunaire (rare) 3/3  ≤  Korrigan des landes (commune) 4/4 +bonus
+fees · coût 4 · Dame blanche (rare) 7/7  ≤  Korrigan des tumulus (commune) 7/7 +bonus dort day
+sauriens · coût 1 · Caméléon timide (rare) 1/1  ≤  Iguane doré (commune) 2/1 +bonus
+sauriens · coût 1 · Caméléon timide (rare) 1/1  ≤  Chasseur de mouches (commune) 1/1 +bonus
+sauriens · coût 1 · Libellule apprivoisée (rare) 1/1  ≤  Lézard coureur (commune) 1/2
+sauriens · coût 2 · Lézard de sieste (rare) 5/5  ≤  Dormeur du marais (commune) 5/6 dort night
+sauriens · coût 2 · Vigie de la brume (rare) 1/4  ≤  Lancier lézard (commune) 2/4
+sauriens · coût 3 · Chasseur en meute (rare) 2/4  ≤  Guerrier aux écailles (commune) 3/4 +bonus
+sauriens · coût 3 · Pisteuse de brume (rare) 3/3  ≤  Guerrier aux écailles (commune) 3/4 +bonus
+sauriens · coût 3 · Guerrier au totem (rare) 3/4  ≤  Guerrier aux écailles (commune) 3/4 +bonus
+sauriens · coût 4 · Chaman du marais (legendaire) 3/3  ≤  Cracheur ancien (rare) 3/4
+sauriens · coût 4 · Basilic des roseaux (legendaire) 4/5  ≤  Serpent géant (commune) 4/6
+pirates · coût 2 · Singe acrobate (rare) 1/2  ≤  Perroquet chapardeur (commune) 1/3
+pirates · coût 2 · Singe acrobate (rare) 1/2  ≤  Requin apprivoisé (commune) 1/2 +bonus
+pirates · coût 2 · Singe acrobate (rare) 1/2  ≤  Flibustier au sabre (commune) 2/2
+pirates · coût 3 · Mousquetaire d’élite (rare) 3/3  ≤  Soulard belliqueux (commune) 3/4 +bonus
+pirates · coût 3 · Mousquetaire d’élite (rare) 3/3  ≤  Cuistot flibustier (commune) 3/4 +bonus
+pirates · coût 3 · Harponneur (rare) 3/4  ≤  Soulard belliqueux (commune) 3/4 +bonus
+pirates · coût 3 · Harponneur (rare) 3/4  ≤  Cuistot flibustier (commune) 3/4 +bonus
+pirates · coût 3 · Spectre à barbe de tentacules (legendaire) 5/6  ≤  Équipage fantôme (rare) 6/7 dort day
+pirates · coût 3 · Singe canonnier (rare) 2/3  ≤  Canonnier du pont (commune) 2/3
+pirates · coût 6 · Le Galion maudit (legendaire) 7/9  ≤  Colosse de bois flotté (commune) 8/9
+dragons · coût 2 · Chef de meute (rare) 2/2  ≤  Kobold porte-flambeau (commune) 2/2
+dragons · coût 2 · Drakeau solitaire (rare) 2/2  ≤  Lézard géant (commune) 2/3
+dragons · coût 2 · Drakeau solitaire (rare) 2/2  ≤  Jeune drake (commune) 2/3
+dragons · coût 2 · Drakeau solitaire (rare) 2/2  ≤  Wyverne sauvage (commune) 2/2 +bonus
+dragons · coût 2 · Dragonnier à l'affût (rare) 1/1  ≤  Wyverne sauvage (commune) 2/2 +bonus
+dragons · coût 2 · Tireur de wyverne (rare) 2/2  ≤  Wyverne sauvage (commune) 2/2 +bonus
+dragons · coût 2 · Kobold endormeur (rare) 1/2  ≤  Drakeau de givre (commune) 2/2 +bonus
+dragons · coût 3 · Wyverne vipérine (rare) 2/4  ≤  Wyverne épineuse (commune) 3/4
+dragons · coût 3 · Kobold marchand (rare) 2/3  ≤  Apprenti dragonnier (commune) 2/3
+dragons · coût 3 · Dragonne farouche (rare) 3/5  ≤  Drake solitaire (commune) 4/5 +bonus
+dragons · coût 3 · Dragonne farouche (rare) 3/5  ≤  Dragon émeraude (commune) 3/5 +bonus
+dragons · coût 4 · Dragon d'ombre (rare) 4/5  ≤  Dragon des glaciers (commune) 4/5 +bonus
+dragons · coût 5 · Dragon de cristal (rare) 5/8  ≤  Dragon de basalte (commune) 5/9
+orcs · coût 3 · Champion de la fosse (rare) 2/3  ≤  Cavalier de loups (commune) 3/3 +bonus
+squelettes · coût 2 · Danseuse de la Calavera (rare) 2/2  ≤  Goule affamée (commune) 2/2 +bonus
+squelettes · coût 3 · Loup fantôme (rare) 3/2  ≤  Cavalier mort (commune) 3/2 +bonus
+elfes · coût 3 · Chantre des aïeux (rare) 3/3  ≤  Lame de lune (commune) 3/3 +bonus
+elfes · coût 3 · Chantre des aïeux (rare) 3/3  ≤  Blaireau grincheux (commune) 3/3 +bonus
+elfes · coût 3 · Chantre des aïeux (rare) 3/3  ≤  Mère ourse (commune) 3/3 +bonus
+demons · coût 4 · Avocate du diable (rare) 3/4  ≤  Nécromancien des cendres (commune) 3/5
+fees · coût 2 · Fée berceuse (rare) 1/1  ≤  Farfadet chatouilleur (commune) 2/2
+sauriens · coût 3 · Caméléon farceur (rare) 2/2  ≤  Grenouille-tonnerre (commune) 2/3
+dragons · coût 3 · Dragon ermite (rare) 2/4  ≤  Drake gardien (commune) 2/5
+orcs · coût 4 · Lanceur de haches (rare) 3/2  ≤  Lanceur de rochers (commune) 3/3 +bonus
+orcs · coût 4 · Lanceur de haches (rare) 3/2  ≤  Gladiateur aux chaînes (commune) 4/4
+orcs · coût 4 · Lanceur de haches (rare) 3/2  ≤  Briseur de crânes (commune) 3/5
+demons · coût 3 · Tentatrice (rare) 2/4  ≤  Incube des songes (commune) 3/4
+demons · coût 4 · Dévoreuse d’âmes (rare) 3/5  ≤  Bourreau infernal (commune) 5/5 +bonus
+demons · coût 4 · Dévoreuse d’âmes (rare) 3/5  ≤  Démon des fosses (commune) 5/5 +bonus
+demons · coût 4 · Dévoreuse d’âmes (rare) 3/5  ≤  Bête du gouffre (commune) 4/5 +bonus
+elfes · coût 5 · Mère des loups (rare) 3/4  ≤  Cheffe de meute (commune) 3/4 +bonus
+fees · coût 4 · Fée du soleil (rare) 6/7  ≤  Korrigan des tumulus (commune) 7/7 +bonus dort day
+dragons · coût 5 · Drake des nuits sans lune (rare) 8/8  ≤  Dragon de la nuit (commune) 10/8 dort day
+dragons · coût 5 · Drake des nuits sans lune (rare) 8/8  ≤  Dragon du soleil (commune) 10/10 dort night
+dragons · coût 5 · Drake des nuits sans lune (rare) 8/8  ≤  Dragon de tempête (commune) 9/10 dort day
+dragons · coût 5 · Drake des nuits sans lune (rare) 8/8  ≤  Vieux wyrm dormeur (commune) 10/10 dort day
+humains · coût 3 · La Passeuse de nuit (rare) 2/4  ≤  Phalange (commune) 2/4 +bonus
+orcs · coût 3 · La Gardienne des esprits (rare) 2/4  ≤  Vieux loup édenté (commune) 2/4
+squelettes · coût 3 · La Veilleuse des tombes (rare) 2/4  ≤  Videur du caveau (commune) 2/4 +bonus
+squelettes · coût 3 · La Veilleuse des tombes (rare) 2/4  ≤  Squelette au pavois (commune) 2/5
+elfes · coût 3 · L’Arc de l’aurore (rare) 2/4  ≤  Gardien moussu (commune) 2/4
+nains · coût 3 · Le Forgeron des braises (rare) 2/4  ≤  Gardien de la porte (commune) 2/5
+nains · coût 3 · Le Forgeron des braises (rare) 2/4  ≤  Automate de garde (commune) 2/4

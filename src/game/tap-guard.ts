@@ -1,4 +1,4 @@
-// Anti-« faux clic » au doigt : poser le doigt dans le vide, le faire glisser jusqu'à un bouton ou une carte puis le lever
+// Anti-« faux clic » au doigt (et, plus bas, anti-effleurement : MIN_PRESS_MS) : poser le doigt dans le vide, le faire glisser jusqu'à un bouton ou une carte puis le lever
 // ne doit rien déclencher. Phaser envoie pourtant « pointerup » à tout objet sous le doigt au moment où on le lève, même
 // si l'appui avait commencé ailleurs ; or presque tous les clics du jeu (boutons, cartes, zones) écoutent « pointerup ».
 //
@@ -25,6 +25,13 @@ type Plugin = InputInternals & {
     processUpEvents(pointer: Phaser.Input.Pointer): number;
 };
 
+/**
+ * Durée minimale d'un toucher au doigt, en millisecondes : en dessous, c'est un effleurement (doigt qui frôle l'écran,
+ * paume…), pas un appui franc, et les boutons et cartes ne le reçoivent pas. Un toucher voulu dure ~80 à 150 ms.
+ * Souris et stylet : aucun seuil.
+ */
+export const MIN_PRESS_MS = 60;
+
 let installed = false;
 
 /** Installe le correctif sur toutes les scènes (une seule fois, avant de créer le jeu). */
@@ -46,7 +53,10 @@ export function guardTaps() {
         this.tapStarts?.delete(pointer.id);
         this._eventData.cancelled = false;
 
+        // effleurement du doigt, trop bref pour être voulu : aucun objet ne le reçoit
+        const brush = pointer.wasTouch && pointer.upTime - pointer.downTime < MIN_PRESS_MS;
         for (const obj of over) {
+            if (brush) break;
             if (!started?.has(obj)) continue; // appui commencé ailleurs : glissé jusque-là, ce n'est pas un clic
             if (!releaseOn(this, pointer, obj)) break;
         }

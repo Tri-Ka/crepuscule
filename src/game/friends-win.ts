@@ -7,7 +7,7 @@ import { L } from '../i18n.ts';
 import { sfx } from './audio.ts';
 import { challenge, friendAct, friendsData, onFriendsChange, refreshFriends } from './friends.ts';
 import { openPlayerProfile } from './profile-link.ts';
-import { button, fit, FONT_BODY, LAND, modal, text, W, type Button, type ModalWin } from './ui.ts';
+import { button, COARSE, fit, FONT_BODY, LAND, modal, text, W, type Button, type ModalWin } from './ui.ts';
 
 let current: ModalWin | null = null;
 
@@ -213,7 +213,7 @@ export function openFriends(s: Phaser.Scene) {
             const t = text(s, lx0, y + 22, label, LAND ? 32 : 38, color).setOrigin(0, 0.5);
             fit(t, lw, 50, LAND ? 32 : 38, 16);
             m.add(t);
-            y += 60;
+            y += 72; // titre de section aéré : la rangée suivante ne le touche pas
         };
         /** Rangée : plaque de pierre bleue (amis_rangee), rond d'état, pseudo et ligne d'état, puis des boutons à droite. */
         const row = (
@@ -223,8 +223,9 @@ export function openFriends(s: Phaser.Scene) {
             statusColor: string,
             btns: { label: string; fn: () => void; primary?: boolean; on?: boolean }[],
         ) => {
-            // ordinateur : tout sur une ligne ; téléphone : pseudo et état en haut, boutons (plus grands) en dessous
-            const two = !LAND,
+            // souris : tout sur une ligne ; au doigt (téléphone, tablette même couchée) : pseudo et état en haut,
+            // boutons plus grands en dessous, faciles à toucher
+            const two = !LAND || COARSE,
                 rh = two ? 230 : RH,
                 top = y,
                 cy = y + rh / 2;
@@ -238,11 +239,30 @@ export function openFriends(s: Phaser.Scene) {
                 m.add(s.add.circle(tx + 4, ly, two ? 17 : 15, dot).setStrokeStyle(4, 0x0b0d14));
                 tx += two ? 46 : 40;
             }
+            // boutons d'abord, à leur vraie largeur (sur téléphone, button() impose une largeur minimale : espacés
+            // d'après la largeur demandée, « Défier / Profil / Retirer » se chevauchaient), puis réduits ensemble si
+            // la place manque ; le pseudo et l'état prennent ce qui reste à gauche
             const BW = two ? 250 : 210,
                 BS = two ? 0.94 : 0.8,
-                gap = 14,
-                bwid = btns.length * (BW * BS + gap);
-            const room = lx1 - 36 - (two ? 0 : bwid) - tx;
+                gap = 14;
+            const by = two ? top + rh - 72 : cy;
+            const made = btns.map((b) => {
+                const bt: Button = button(s, 0, by, BW, b.label, ok(b.fn), !!b.primary, 100);
+                if (b.on === false) bt.setEnabled(false);
+                return bt;
+            });
+            const natural = made.reduce((t, b) => t + b.width, 0) + gap * Math.max(0, made.length - 1);
+            const avail = two ? lw - 72 : Math.min(lw * 0.55, natural * BS);
+            const k = natural > 0 ? Math.min(BS, avail / natural) : BS;
+            let bx = lx1 - 36;
+            for (const bt of [...made].reverse()) {
+                bt.setScale(k);
+                bx -= (bt.width * k) / 2;
+                bt.setX(bx);
+                bx -= (bt.width * k) / 2 + gap;
+            }
+            const bwid = lx1 - 36 - bx; // largeur occupée par les boutons, écart compris
+            const room = lx1 - 36 - (two ? 0 : bwid + 10) - tx;
             const nm = text(s, tx, ly - (status && !two ? 18 : 0), name, two ? 48 : NAME, '#f3ead8').setOrigin(0, 0.5);
             fit(nm, two ? room * 0.62 : room, NAME * 1.3, two ? 48 : NAME, 22);
             m.add(nm);
@@ -257,18 +277,12 @@ export function openFriends(s: Phaser.Scene) {
                         color: statusColor,
                     })
                     .setOrigin(0, 0.5);
-                fit(st, lx1 - 36 - sx, 40, two ? 30 : 24, 14);
+                // une ligne (ordinateur, tablette couchée) : l'état s'arrête avant les boutons
+                fit(st, two ? lx1 - 36 - sx : tx + room - sx, 40, two ? 30 : 24, 14);
                 m.add(st);
             }
-            const by = two ? top + rh - 72 : cy;
-            let bx = lx1 - 36 - (BW * BS) / 2;
-            for (const b of [...btns].reverse()) {
-                const bt: Button = button(s, bx, by, BW, b.label, ok(b.fn), !!b.primary, 100).setScale(BS);
-                if (b.on === false) bt.setEnabled(false);
-                m.add(bt);
-                bx -= BW * BS + gap;
-            }
-            y += rh + 16;
+            for (const bt of made) m.add(bt);
+            y += rh + 22;
         };
         if (incoming.length) {
             head(L(`Demandes reçues (${incoming.length})`, `Requests received (${incoming.length})`), '#ffb36b');
@@ -288,7 +302,7 @@ export function openFriends(s: Phaser.Scene) {
             const t = s.add
                 .text(
                     lc,
-                    y + 40,
+                    y + 10,
                     L(
                         'Aucun ami pour l’instant : donne ton code à un joueur, ou entre le sien ci-dessus.',
                         'No friends yet: give your code to a player, or enter theirs above.',
@@ -303,9 +317,10 @@ export function openFriends(s: Phaser.Scene) {
                     },
                 )
                 .setOrigin(0.5);
+            t.setOrigin(0.5, 0); // sous le titre « Mes amis », sans le chevaucher
             fit(t, lw - 60, 150, LAND ? 28 : 32, 14);
             m.add(t);
-            y += 110;
+            y += t.height + 40;
         }
         // en ligne d'abord, puis en partie, puis hors ligne
         const rank = (f: { online: boolean; inGame: boolean }) => (f.online && !f.inGame ? 0 : f.inGame ? 1 : 2);

@@ -59,6 +59,7 @@ import {
     text,
     type Button,
     W,
+    TAP_SLOP,
 } from '../ui.ts';
 import { type Side, type Snap, BOARD_CW, CX, Y, slotX, rowY, RIGHT_X, HINT, D, whoSays } from './play/shared.ts';
 import { tutorialMethods } from './play/tutorial.ts';
@@ -324,7 +325,8 @@ export class PlayScene extends Phaser.Scene {
                 return;
             }
             const d = this.aimDown;
-            if (d && p.isDown && !this.aimDrag && Math.hypot(p.worldX - d.x, p.worldY - d.y) > 16) {
+            if (d && p.isDown && !this.aimDrag && Math.hypot(p.worldX - d.x, p.worldY - d.y) > TAP_SLOP) {
+                // (TAP_SLOP : un doigt qui tremble pendant un appui long ne lance pas la visée)
                 const c = this.g.players[this.me].board.find((x) => x.uid === d.uid);
                 const free = !this.busy && !this.aimPlace && this.g.active === this.me && this.g.winner === null;
                 if (c && free && isReady(this.g, c)) {

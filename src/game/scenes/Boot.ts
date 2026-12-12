@@ -593,62 +593,58 @@ export class Preload extends Phaser.Scene {
     private bar: Phaser.GameObjects.GameObject[] = [];
     private barY = 0;
 
+    /** Illustration de chargement (le duel de l'orc et du chevalier), à peine voilée, avec un léger fondu sombre en bas. */
+    private drawLoadingBackdrop() {
+        const bg = this.add.image(W / 2, H / 2, 'chargement');
+        bg.setScale(Math.max(W / bg.width, H / bg.height));
+
+        // léger voile : le fond est déjà calme, il suffit de faire ressortir le logo
+        this.add.rectangle(W / 2, H / 2, W, H, 0x07080d, 0.12);
+
+        // fondu vers le noir sur le bas de l'écran
+        const fade = this.add.graphics();
+        const top = H * 0.82;
+        fade.fillGradientStyle(0x07080d, 0x07080d, 0x07080d, 0x07080d, 0, 0, 0.9, 0.9);
+        fade.fillRect(0, top, W, H - top);
+    }
+
+    /** Logo sobre dans le ciel, au-dessus du duel : simple apparition en fondu, sans pulsation. */
+    private drawLoadingLogo() {
+        const logo = this.add.image(W / 2, H * 0.17, 'logo');
+        logo.setScale((LAND ? 440 : 640) / logo.width).setAlpha(0);
+        this.tweens.add({ targets: logo, alpha: 1, duration: 900, ease: 'Sine.out' });
+    }
+
+    /** Fine ligne de progression dorée sous le logo, sur un rail translucide, et un petit libellé dessous. */
+    private drawLoadingBar() {
+        const BW = LAND ? 520 : 600;
+        const BH = 6;
+        // dans le ciel, sous le logo : le bas du fond est occupé par le duel de l'orc et du chevalier
+        const by = LAND ? H * 0.35 : H * 0.31;
+        const x0 = W / 2 - BW / 2;
+
+        const rail = this.add.graphics();
+        rail.fillStyle(0xffffff, 0.14).fillRoundedRect(x0, by - BH / 2, BW, BH, BH / 2);
+
+        const fill = this.add.graphics();
+        const label = text(this, W / 2, by + 44, L('Chargement', 'Loading'), 26, '#d9ccb0').setAlpha(0.75);
+
+        this.bar = [rail, fill, label];
+        this.barY = by;
+
+        this.load.on('progress', (p: number) => {
+            fill.clear();
+            fill.fillStyle(0xf0c24b, 1).fillRoundedRect(x0, by - BH / 2, Math.max(BH, BW * p), BH, BH / 2);
+            label.setText(L(`Chargement · ${Math.round(p * 100)} %`, `Loading · ${Math.round(p * 100)}%`));
+        });
+    }
+
     preload() {
         // écran de chargement : même zoom que les autres scènes (écrans haute densité : RES > 1), sinon il n'occupe qu'un coin
         this.cameras.main.setZoom(RES).centerOn(W / 2, H / 2);
-        const bg = this.add.image(W / 2, H / 2, 'chargement');
-        bg.setScale(Math.max(W / bg.width, H / bg.height));
-        this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.15);
-        const logo = this.add.image(W / 2, LAND ? H * 0.3 : H * 0.26, 'logo');
-        logo.setScale((LAND ? 760 : 900) / logo.width).setAlpha(0);
-        this.tweens.add({ targets: logo, alpha: 1, y: logo.y - 20, duration: 700, ease: 'Back.out' });
-        this.tweens.add({
-            targets: logo,
-            scale: logo.scale * 1.03,
-            duration: 1600,
-            yoyo: true,
-            repeat: -1,
-            ease: 'Sine.inOut',
-            delay: 700,
-        });
-        // barre : cadre sombre bordé d'or, remplissage doré avec reflet, étincelle au bout, pourcentage
-        const BW = LAND ? 760 : 820,
-            BH = 34,
-            by = LAND ? H * 0.82 : H * 0.84;
-        const g = this.add.graphics();
-        g.fillStyle(0x0b0d14, 0.85).fillRoundedRect(W / 2 - BW / 2 - 8, by - BH / 2 - 8, BW + 16, BH + 16, 18);
-        g.lineStyle(4, 0xf0c24b, 1).strokeRoundedRect(W / 2 - BW / 2 - 8, by - BH / 2 - 8, BW + 16, BH + 16, 18);
-        const fill = this.add.graphics();
-        const spark = this.add
-            .image(W / 2 - BW / 2, by, 'spark')
-            .setBlendMode('ADD')
-            .setDisplaySize(70, 70)
-            .setTint(0xffe9a0)
-            .setVisible(false);
-        const pct = text(this, W / 2, by + 62, L('Chargement…', 'Loading…'), 32, '#f3ead8');
-        this.bar = [g, fill, spark, pct];
-        this.barY = by;
-        this.load.on('progress', (p: number) => {
-            fill.clear();
-            fill.fillStyle(0xe2a92f, 1).fillRoundedRect(W / 2 - BW / 2, by - BH / 2, Math.max(BH, BW * p), BH, 12);
-            fill.fillStyle(0xffe08a, 0.9).fillRoundedRect(
-                W / 2 - BW / 2 + 4,
-                by - BH / 2 + 4,
-                Math.max(BH - 8, BW * p - 8),
-                BH * 0.35,
-                8,
-            );
-            spark.setVisible(true).setX(W / 2 - BW / 2 + BW * p);
-            pct.setText(L(`Chargement… ${Math.round(p * 100)} %`, `Loading… ${Math.round(p * 100)}%`));
-        });
-        this.tweens.add({
-            targets: spark,
-            scale: spark.scale * 1.3,
-            alpha: 0.6,
-            duration: 300,
-            yoyo: true,
-            repeat: -1,
-        });
+        this.drawLoadingBackdrop();
+        this.drawLoadingLogo();
+        this.drawLoadingBar();
         this.load.setPath('art/');
         // numéro de version : chaque mise à jour recharge les images (le navigateur les garde 7 jours en cache)
         const v = (globalThis as { CREP_V?: string }).CREP_V;
@@ -813,12 +809,9 @@ export class Preload extends Phaser.Scene {
      *  toucher (ou une touche du clavier) lance le jeu avec sa musique (unlockAudio est branché sur ce geste, main.ts). */
     private tapToPlay(go: () => void) {
         for (const o of this.bar) (o as unknown as { setVisible(v: boolean): void }).setVisible(false);
-        const t = text(this, W / 2, this.barY, L('Touche pour jouer', 'Tap to play'), 64, '#ffe08a').setStroke(
-            '#2a1606',
-            10,
-        );
-        fit(t, W - 120, 110, 64, 28);
-        this.tweens.add({ targets: t, alpha: 0.45, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        const t = text(this, W / 2, this.barY, L('Touche pour jouer', 'Tap to play'), 40, '#f0dca8');
+        fit(t, W - 120, 70, 40, 24);
+        this.tweens.add({ targets: t, alpha: 0.35, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         let done = false;
         const once = () => {
             if (done) return;

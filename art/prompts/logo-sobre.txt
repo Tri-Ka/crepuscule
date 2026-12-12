@@ -1,0 +1,15 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Enregistre-la exactement à art/planches/logo-sobre.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Référence impérative (ouvre-la et regarde-la) : art/web/logo_sobre_3.webp — le logo choisi du jeu de cartes original « Crépuscule » : le mot en lettres cartoon argentées biseautées, contour sombre épais, une petite éclipse (lune violette sombre devant un soleil doré, quelques rayons) au-dessus du milieu du mot, et un ruban de parchemin VIDE en dessous. Le défaut : ce ruban est vide, il ne sert à rien.
+
+Fais une PLANCHE de 2 variantes de ce logo, côte à côte (2 colonnes × 1 rangée), chacune centrée dans sa moitié avec une large marge vide autour :
+1. (gauche) EXACTEMENT le même logo (mêmes lettres, même éclipse, même style, même taille), mais SANS le ruban : rien sous le mot.
+2. (droite) Les mêmes lettres et la même éclipse, mais le ruban de parchemin est placé DERRIÈRE le mot, les lettres « Crépuscule » posées par-dessus le ruban qui dépasse à gauche et à droite avec ses extrémités enroulées (le mot EST sur le ruban ; aucun autre texte).
+
+Le mot est TOUJOURS écrit exactement : C-r-é-p-u-s-c-u-l-e (un seul accent aigu sur le é). Aucun autre texte, nulle part.
+
+Fond : un aplat uni MAGENTA PUR (#FF00FF) sur TOUTE l'image, sans dégradé, sans ombre portée, sans cadre, sans séparateur ; aucune teinte rose ou magenta dans les logos.
+
+Style (impératif) : EXACTEMENT le style des cartes du jeu — cartoon comique de jeu mobile casual, formes rondes et simples, contours sombres ÉPAIS et propres sur tout (même le décor, les nuages, les collines), aplats de couleurs vives avec un ombrage doux, rendu net et lisible. Personnages trapus aux proportions exagérées (grosse tête, petit corps). Ce n est PAS une peinture lisse ni un dégradé réaliste : c est un dessin cartoon cerné comme les cartes.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

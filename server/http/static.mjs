@@ -73,7 +73,11 @@ export function serveStatic(req, res, urlPath) {
     }
 
     res.writeHead(200, { ...headers, 'Content-Length': size });
-    createReadStream(file).pipe(res);
+    // Le fichier peut disparaître entre la vérification et la lecture (dist/ reconstruit, déploiement en cours) :
+    // sans ce garde-fou, l'erreur non interceptée arrêterait tout le serveur.
+    createReadStream(file)
+        .on('error', () => res.destroy())
+        .pipe(res);
 }
 
 /**
