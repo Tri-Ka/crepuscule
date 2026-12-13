@@ -9,19 +9,22 @@ import { wonCount } from '../challenges.ts';
 import { CHALLENGES } from '../../challenges.ts';
 import { L } from '../../i18n.ts';
 import {
+    BODY_STYLE,
     cover,
     fit,
-    FONT_BODY,
     H,
-    header,
     HEAD_Y,
+    header,
+    HOVER,
+    hoverScale,
     LAND,
-    OY,
     optionsButtons,
+    OY,
     panel,
     ribbonTitle,
     roundButton,
     sparks,
+    texOr,
     text,
     W,
 } from '../ui.ts';
@@ -111,8 +114,8 @@ export class ModeScene extends Phaser.Scene {
             const K = 1.4,
                 bg = panel(this, 0, 0, w * K, h * K).setScale(1 / K);
             const items: Phaser.GameObjects.GameObject[] = [bg];
-            const tex = this.textures.exists(m.img) ? m.img : 'fin_coupe';
-            const copyStyle = { fontFamily: FONT_BODY, fontStyle: '800' };
+            const tex = texOr(this, m.img, 'fin_coupe');
+            const copyStyle = BODY_STYLE;
             if (LAND) {
                 const img = this.add.image(0, -h * 0.22, tex);
                 img.setScale(Math.min((h * 0.35) / img.height, (w - 76) / img.width));
@@ -161,8 +164,7 @@ export class ModeScene extends Phaser.Scene {
             });
             if (m.off) return;
             c.setInteractive({ useHandCursor: true });
-            c.on('pointerover', () => this.tweens.add({ targets: c, scale: 1.03, duration: 100 }));
-            c.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, duration: 100 }));
+            hoverScale(c, { k: HOVER.tile });
             c.on('pointerup', () => {
                 sfx('click');
                 state.mode = m.key;

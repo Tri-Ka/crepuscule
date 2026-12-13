@@ -62,8 +62,8 @@ const CSS = `
 #classement .row .v{display:flex;align-items:center;gap:4px;font:400 19px 'Lilita One',system-ui;color:#ffe08a}
 #classement .row .v img{width:22px;height:22px}
 .onglets{display:flex;gap:8px;margin-bottom:8px}
-#classement .onglets button{flex:1;padding:8px;border:0;border-radius:12px;font:400 19px 'Lilita One',system-ui;cursor:pointer;color:#b3ab98;background:#1f2533;box-shadow:inset 0 -3px 0 #11141b}
-#classement .onglets button.on{color:#3b2604;background:linear-gradient(#ffe08a,#e2a92f);box-shadow:inset 0 -3px 0 #a9701c}
+/* onglets : boutons forgés communs (ui-dom.ts), de fer, d'or pour l'onglet choisi */
+#classement .onglets button{flex:1;font-size:19px}
 #classement .moi img{cursor:pointer}
 #classement .ligue{display:flex;align-items:center;gap:12px;padding:8px 10px;margin:4px 0;border-radius:14px;background:#1a1f2c;border:2px solid #2a2418}
 #classement .ligue img{width:60px;height:60px;flex:none}
@@ -127,7 +127,7 @@ export async function openRanking(startTab?: 'joueurs' | 'ligues') {
       <div class="pos">${me.rank ? L(`${me.rank}<sup>${me.rank === 1 ? 'er' : 'e'}</sup> sur ${Number(r.data.total)} joueurs classés`, `#${me.rank} of ${Number(r.data.total)} ranked players`) : L('Pas encore classé : gagne une partie', 'Not ranked yet: win a game')} · ${L('record', 'best')} ${me.best}</div>
       <div class="barre"><i style="width:${pct}%"></i></div>
       <div class="suiv">${nx ? L(`Encore ${nx.min - me.trophies} trophées pour ${nx.name}`, `${nx.min - me.trophies} more ${P(nx.min - me.trophies, '', '', 'trophy', 'trophies')} to reach ${nx.name}`) : L('Ligue la plus haute atteinte', 'Top league reached')}</div></div></div>
-    <div class="onglets"><button data-o="joueurs" class="on">${L('Joueurs', 'Players')}</button><button data-o="ligues">${L('Ligues', 'Leagues')}</button></div>
+    <div class="onglets"><button data-o="joueurs" class="on">${L('Joueurs', 'Players')}</button><button data-o="ligues" class="alt">${L('Ligues', 'Leagues')}</button></div>
     <div class="list" data-p="joueurs">${
         top.length
             ? top
@@ -157,7 +157,10 @@ export async function openRanking(startTab?: 'joueurs' | 'ligues') {
     <div class="note">${L('En ligne contre un joueur : environ +30 par victoire, −8 par défaite. Contre l’ordinateur : +5 et −1 (50 trophées par jour au plus). Sous 100 trophées, une défaite ne coûte rien.', 'Online vs. a player: about +30 per win, −8 per loss. Vs. the Computer: +5 and −1 (50 trophies a day at most). Under 100 trophies, a loss costs nothing.')}</div>`;
     // onglets Joueurs / Ligues ; toucher son emblème ouvre les ligues
     const show = (o: string) => {
-        body.querySelectorAll<HTMLElement>('[data-o]').forEach((b) => b.classList.toggle('on', b.dataset.o === o));
+        body.querySelectorAll<HTMLElement>('[data-o]').forEach((b) => {
+            b.classList.toggle('on', b.dataset.o === o);
+            b.classList.toggle('alt', b.dataset.o !== o);
+        });
         body.querySelectorAll<HTMLElement>('[data-p]').forEach((l) => {
             l.hidden = l.dataset.p !== o;
         });

@@ -11,7 +11,7 @@ import { CardView } from './card.ts';
 import { PACK_PRICE, PACK_SIZE } from './collection.ts';
 import { sfx } from './audio.ts';
 import { loadLazy } from './lazy-art.ts';
-import { fit, FONT, FONT_BODY, softShadow, H, LAND, modal, text, W, type ModalWin } from './ui.ts';
+import { BODY_STYLE, fit, FONT, H, LAND, modal, type ModalWin, softShadow, text, W } from './ui.ts';
 
 type Scene = Phaser.Scene;
 /** Zone libre d'une page (coordonnées écran). */
@@ -65,8 +65,7 @@ function para(
 ) {
     const t = s.add
         .text(x, y, str, {
-            fontFamily: FONT_BODY,
-            fontStyle: '800',
+            ...BODY_STYLE,
             fontSize: `${size}px`,
             color: '#efe8d8',
             align: center ? 'center' : 'left',

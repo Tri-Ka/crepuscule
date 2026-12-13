@@ -10,10 +10,11 @@ import { heartShatter } from '../../projectiles.ts';
 import { medalOf, type Badge } from '../../achievements.ts';
 import { questText, type Quest } from '../../quests.ts';
 import {
+    BODY_STYLE,
     fit,
     floatNum,
-    FONT_BODY,
     fx,
+    GEM_RATIO,
     H,
     LAND,
     ms,
@@ -23,7 +24,6 @@ import {
     text,
     tween,
     W,
-    GEM_RATIO,
 } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
 import { type Side, BOARD_CW, Y, D } from './shared.ts';
@@ -41,7 +41,7 @@ export const effectsMethods = {
                     ? L(`Haut fait : ${badge.name}`, `Achievement: ${badge.name}`)
                     : L(`Haut fait : ${badge.name} (${TIER[tier]})`, `Achievement: ${badge.name} (${TIER[tier]})`);
                 const t = this.add
-                    .text(0, 0, label, { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '30px', color: '#f3ead8' })
+                    .text(0, 0, label, { ...BODY_STYLE, fontStyle: '900', fontSize: '30px', color: '#f3ead8' })
                     .setOrigin(0, 0.5);
                 fit(t, W - 320, 44, 30, 16);
                 t.setWordWrapWidth(null as unknown as number);
@@ -92,7 +92,7 @@ export const effectsMethods = {
                             `Quête accomplie : ${questText(q)}  ·  +${q.gems}`,
                             `Quest complete: ${questText(q)}  ·  +${q.gems}`,
                         ),
-                        { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '30px', color: '#2a1a04' },
+                        { ...BODY_STYLE, fontStyle: '900', fontSize: '30px', color: '#2a1a04' },
                     )
                     .setOrigin(0.5);
                 fit(t, W - 260, 44, 30, 16);

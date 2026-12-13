@@ -10,12 +10,15 @@ import { ALL_CARDS, CARD_BY_ID } from '../../cards/index.ts';
 import { NAMES_EN } from '../../cards/names-en.ts';
 import {
     cropRect,
+    isOutdated,
     KEYWORDS,
     LIMITS,
     originalCard,
     RARITIES,
+    RULE_FIELDS,
     TARGETS,
     WEAPONS,
+    versionLabel,
     ZOOM_LIMITS,
     type ArtCrop,
     type CardOverride,
@@ -45,7 +48,7 @@ import { tagInput } from '../core/tag-input.ts';
 import { giveCards } from './player.ts';
 
 /** Champs modifiables et leur valeur (même forme que CardOverride, sans l'illustration ni l'auteur). */
-type Draft = Required<Omit<CardOverride, 'art' | 'updatedAt' | 'by' | 'created'>>;
+type Draft = Required<Omit<CardOverride, 'art' | 'updatedAt' | 'by' | 'created' | 'version' | 'patch'>>;
 
 /** Champs JSON (listes d'objets) édités dans une zone de texte. */
 /** Listes de la carte éditées ligne à ligne (effets, bonus, croissance, personnages). */
@@ -139,10 +142,14 @@ function originalDraft(id: string): Draft {
     } as Draft;
 }
 
-/** Modification sans l'illustration, l'auteur ni la date. */
+/**
+ * Modification sans l'illustration, l'auteur, la date ni la version. Retouche dépassée par une nouvelle version du
+ * code : ses champs de règles ne s'appliquent plus, le brouillon part donc des règles du code.
+ */
 function stripMeta(override?: CardOverride): Partial<Draft> {
-    const { art, updatedAt, by, created, ...rest } = override ?? {};
-    return rest as Partial<Draft>;
+    const { art, updatedAt, by, created, version, patch, ...rest } = override ?? {};
+    if (!isOutdated(cardId, override)) return rest as Partial<Draft>;
+    return Object.fromEntries(Object.entries(rest).filter(([k]) => !RULE_FIELDS.has(k))) as Partial<Draft>;
 }
 
 /** Champs du brouillon qui diffèrent de la carte du code. */
@@ -188,12 +195,15 @@ function layout(card: Card): string {
         : override
           ? `Modifiée le ${esc(fullDate(override.updatedAt))} par ${override.by ? playerLink(override.by) : '?'}`
           : 'Carte du code, jamais modifiée';
+    const outdated = isOutdated(card.id, override)
+        ? ' <span class="badge alerte" title="Le code de la carte a changé depuis ta retouche : ce sont ses règles qui s\'appliquent">Retouche dépassée</span>'
+        : '';
 
     return `
         <div class="entete">
             <div>
                 <h1 class="titre-embleme"><img id="embleme-titre" alt="" src="${esc(emblemUrl(draft.faction))}">${esc(card.name)}</h1>
-                <p class="sous-titre"><code>${esc(card.id)}</code> · ${meta} <span id="etat" class="badge modif" hidden>non enregistrée</span></p>
+                <p class="sous-titre"><code>${esc(card.id)}</code> · <b>${versionLabel(card.id, override)}</b>${outdated} · ${meta} <span id="etat" class="badge modif" hidden>non enregistrée</span></p>
             </div>
             <div class="entete-actions">
                 ${navButtons(card.id)}

@@ -7,7 +7,7 @@ import { L } from '../i18n.ts';
 import { sfx } from './audio.ts';
 import { challenge, friendAct, friendsData, onFriendsChange, refreshFriends } from './friends.ts';
 import { openPlayerProfile } from './profile-link.ts';
-import { button, COARSE, fit, FONT_BODY, LAND, modal, text, W, type Button, type ModalWin } from './ui.ts';
+import { BODY_STYLE, button, type Button, COARSE, fit, LAND, modal, type ModalWin, text, W } from './ui.ts';
 
 let current: ModalWin | null = null;
 
@@ -271,8 +271,7 @@ export function openFriends(s: Phaser.Scene) {
                     sy = two ? ly + 4 : cy + 24;
                 const st = s.add
                     .text(sx, sy, status, {
-                        fontFamily: FONT_BODY,
-                        fontStyle: '800',
+                        ...BODY_STYLE,
                         fontSize: `${two ? 30 : 24}px`,
                         color: statusColor,
                     })
@@ -308,7 +307,7 @@ export function openFriends(s: Phaser.Scene) {
                         'No friends yet: give your code to a player, or enter theirs above.',
                     ),
                     {
-                        fontFamily: FONT_BODY,
+                        ...BODY_STYLE,
                         fontStyle: 'italic 700',
                         fontSize: `${LAND ? 28 : 32}px`,
                         color: '#9a927f',

@@ -126,6 +126,15 @@ Elles apparaissent à droite de la source, sans déclencher leur effet d'entrée
   `RANGED_SAFE`, `RANGED_REACH`, `HEART_SHIELD`, `FATIGUE`, `POISON_TURNS` dans `src/config.ts`.
 - Factions : `src/factions.ts` (nom, préfixe des identifiants, couleurs, description) ; cartes dans `src/cards/<faction>.ts`
   et `<faction>2.ts` ; héros dans `src/heroes.ts`.
+- Stats et coûts finaux : table `src/cards/paliers.ts`, GÉNÉRÉE par `npx tsx outils/appliquer-paliers.ts` depuis
+  `propositions/refonte-7/cumul.json` (jamais à la main). Le générateur part toujours des valeurs des fichiers de cartes
+  (`AVANT_PALIERS`), puis : stats selon le coût (au barème, fourchette par rareté, petit décalage par peuple calé par
+  simulation), rareté cohérente, pas de jumelles. Les coûts ne bougent pas : la courbe par peuple reste celle de
+  `outils/courbe-cible.ts`. `--verifier` est lancé par `npm test`.
+- Versions des cartes « x.y » (comme les campagnes) : x = version du code de la carte (`src/cards/versions.ts`, monte
+  toute seule au build quand ses règles changent, `node outils/versions-cartes.ts`), y = retouches de l'admin sur cette
+  version. Si le code passe en x + 1, la retouche est « dépassée » : les règles du code gagnent, nom et illustration de
+  la retouche restent.
 
 ## Interface
 Animations : entrée des cartes, élan d'attaque, dégâts/soins flottants, morts, bannière de tour, transition Jour/Nuit

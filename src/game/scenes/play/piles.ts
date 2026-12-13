@@ -8,7 +8,7 @@ import { L } from '../../../i18n.ts';
 import { CardView, RATIO, showPreview } from '../../card.ts';
 import { sfx } from '../../audio.ts';
 import { jitter } from '../../state.ts';
-import { button, modal, fit, H, LAND, ms, sparks, text, W } from '../../ui.ts';
+import { button, fit, H, HOVER, hoverScale, LAND, modal, ms, sparks, text, W } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
 import { type Side, PILE_CW, discardAt, D } from './shared.ts';
 
@@ -192,8 +192,7 @@ export const pilesMethods = {
             const v = new CardView(this, id, cw, { still: true })
                 .setPosition(px, py)
                 .setInteractive({ useHandCursor: true });
-            v.on('pointerover', () => this.tweens.add({ targets: v, scale: 1.05, duration: 100 }));
-            v.on('pointerout', () => this.tweens.add({ targets: v, scale: 1, duration: 100 }));
+            hoverScale(v, { k: HOVER.icon });
             v.on('pointerup', () => {
                 if (!m.moved() && this.graveUi && !this.graveUi.zoom) zoom(id);
             });

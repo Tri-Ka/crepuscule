@@ -1,3 +1,0 @@
-logo-sans-armes : code 0, OK (70 s)
-logo-sans-armes : découpée
-Terminé

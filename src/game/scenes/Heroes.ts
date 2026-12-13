@@ -8,21 +8,21 @@ import { music } from '../audio.ts';
 import { FR, pickHero, state } from '../state.ts';
 import { L } from '../../i18n.ts';
 import {
+    BODY_STYLE,
     button,
     clipView,
     cover,
     dragScroll,
     fit,
-    FONT_BODY,
     H,
+    HEAD_Y,
+    header,
     LAND,
+    optionsButtons,
     ribbonTitle,
     roundButton,
     text,
     W,
-    header,
-    HEAD_Y,
-    optionsButtons,
 } from '../ui.ts';
 
 /** Fenêtre de chaque cadre de portrait (fractions de l'image : gauche, haut, droite, bas), mesurée sur art/web/cadre_heros_*. */
@@ -71,7 +71,7 @@ export class HeroScene extends Phaser.Scene {
             ),
             LAND ? 28 : 36,
             '#efe8d8',
-            { align: 'center', fontFamily: FONT_BODY, fontStyle: '800' },
+            { align: 'center', ...BODY_STYLE, fontStyle: '800' },
         );
         fit(intro, W - 140, LAND ? 60 : 100, LAND ? 28 : 36, 24);
         const top = intro.y + intro.displayHeight / 2 + 24;
@@ -143,8 +143,7 @@ export function heroCarousel(
                   )
                 : L('Campagne à venir', 'Campaign coming soon');
             const hint = text(s, x, top + h * 0.745, message, LAND ? 28 : 36, '#efe8d8', {
-                fontFamily: FONT_BODY,
-                fontStyle: '800',
+                ...BODY_STYLE,
                 align: 'center',
             });
             fit(hint, w - 32, h * 0.22, LAND ? 28 : 36, 22);
@@ -168,7 +167,7 @@ export function heroCarousel(
                 L('Adversaire dans cette campagne', 'Opponent in this campaign'),
                 LAND ? 28 : 36,
                 '#d0c3a9',
-                { fontFamily: FONT_BODY, fontStyle: '800', align: 'center' },
+                { ...BODY_STYLE, align: 'center' },
             );
             fit(notice, w - 32, h * 0.22, LAND ? 28 : 36, 22);
             list.add(notice);
@@ -176,8 +175,7 @@ export function heroCarousel(
         }
         const { name: power, cost, text: effect } = hero.power;
         const title = text(s, x, top + h * 0.635, hero.title, LAND ? 26 : 34, '#d0c3a9', {
-            fontFamily: FONT_BODY,
-            fontStyle: '800',
+            ...BODY_STYLE,
             align: 'center',
         });
         const powerLabel = text(
@@ -190,8 +188,7 @@ export function heroCarousel(
             { align: 'center' },
         );
         const desc = text(s, x, top + h * 0.81, effect, LAND ? 27 : 36, '#efe8d8', {
-            fontFamily: FONT_BODY,
-            fontStyle: '800',
+            ...BODY_STYLE,
             align: 'center',
         });
         fit(title, w - 32, h * 0.075, LAND ? 26 : 34, 20);

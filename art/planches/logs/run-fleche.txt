@@ -1,3 +1,0 @@
-fleche-retour : code 0, OK (37 s)
-fleche-retour : découpée
-Terminé

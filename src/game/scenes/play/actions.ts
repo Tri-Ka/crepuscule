@@ -29,7 +29,22 @@ import { foeOf, isFinale } from '../../campaign.ts';
 import { afterMove, beforeMove, countsForHardQuests } from '../../game-tally.ts';
 import { bumpMove, setHardOk } from '../../quests.ts';
 import { jitter, state } from '../../state.ts';
-import { banner, fx, H, LAND, ms, reducedMotion, shake, softShadow, sparks, text, tween, W, wait } from '../../ui.ts';
+import {
+    banner,
+    fx,
+    H,
+    LAND,
+    ms,
+    reducedMotion,
+    shake,
+    softShadow,
+    sparks,
+    texOr,
+    text,
+    tween,
+    W,
+    wait,
+} from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
 import {
     MONSTRES,
@@ -286,7 +301,7 @@ export const actionsMethods = {
                 this.g = g;
                 this.gReal = null;
             }
-            this.hitFx = id === 'e_pluie_fleches' && this.textures.exists('fx_impact') ? 'fx_impact' : 'fx_epee';
+            this.hitFx = id === 'e_pluie_fleches' ? texOr(this, 'fx_impact', 'fx_epee') : 'fx_epee';
             done = this.refresh();
             this.botHoldUntil = Math.max(this.botHoldUntil, Date.now() + 900);
         } else done = this.refresh();

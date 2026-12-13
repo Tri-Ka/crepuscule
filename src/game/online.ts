@@ -8,14 +8,8 @@ import { account, call, scheduleSync } from './account.ts';
 const CSS = `
 #jouer .box{text-align:center}
 #jouer{--cm-w:470px}
-@keyframes jouer-in{from{opacity:0}}
-@keyframes jouer-pop{from{transform:scale(.85) translateY(20px);opacity:0}60%{transform:scale(1.03)}}
-/* cadre de bois ferré (art/planches/amis-ui), fond d'ardoise nuit, bandeau de parchemin pour le titre */
-/* boutons forgés : plaque d'or (principal) et de fer (secondaire), comme dans le jeu */
-#jouer button{display:block;width:100%;margin:8px 0;box-sizing:border-box;cursor:pointer;background:none;
-  border:solid transparent;border-width:14px 26px;border-image:url(art/bouton_principal.webp) 34% 20% fill / 14px 26px;padding:2px 0;
-  font:400 22px/1.1 'Lilita One',system-ui;color:#3b2604;text-shadow:0 1px 0 #ffe9a0aa;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
-#jouer button.alt{border-image-source:url(art/bouton_secondaire.webp);color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+/* boutons forgés et plaque d'ardoise : habillage commun (ui-dom.ts) ; ici seulement la mise en page */
+#jouer button:not(.x,.fermer){display:block;width:100%;margin:8px 0;font-size:22px}
 /* gros choix avec icône et sous-titre */
 #jouer button.big{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 0;border-width:18px 30px 18px 22px;border-image-width:18px 30px 18px 22px}
 #jouer .ic{flex:none;width:54px;height:54px;margin:-10px 0;background:center/contain no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
@@ -31,15 +25,13 @@ const CSS = `
 #jouer .sep::after{content:'';display:block;height:26px;margin:2px 6% 0;background:url(art/jouer_separateur.webp) center/100% 100% no-repeat}
 /* saisie du code sur une plaque d'ardoise + bouton clé */
 #jouer .join{display:flex;align-items:stretch;gap:8px;margin:8px 0 0}
-#jouer input{flex:1;min-width:0;width:100%;box-sizing:border-box;margin:0;padding:0 6px;height:64px;outline:none;background:none;
-  border:16px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 16px;color:#f3ead8;caret-color:#f0c24b;
+#jouer input{flex:1;width:100%;margin:0;padding:0 6px;height:64px;
   font:400 30px 'Lilita One',system-ui;letter-spacing:6px;text-indent:6px;text-align:center;text-transform:uppercase;text-shadow:0 0 12px rgba(240,194,75,.35)}
-#jouer input::placeholder{color:#5c6378;letter-spacing:6px}
-#jouer input:focus{filter:drop-shadow(0 0 6px rgba(240,194,75,.7))}
+#jouer input::placeholder{letter-spacing:6px}
 #jouer .join button{width:auto;flex:none;margin:0;display:flex;align-items:center;gap:4px;border-width:14px 18px 14px 12px;border-image-width:14px 18px 14px 12px;font-size:20px}
 #jouer .join .ic{width:36px;height:36px;margin:-8px 0}
 #jouer .code{white-space:nowrap;overflow:hidden;box-sizing:border-box;font:400 64px 'Lilita One',system-ui;letter-spacing:10px;color:#f0c24b;margin:4px 0;user-select:all;text-shadow:0 0 18px rgba(240,194,75,.45),0 3px 0 #3b2604;
-  border:16px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 16px;padding:0;line-height:1.1}
+  padding:0;line-height:1.1}
 #jouer .note{font-size:15px;color:#b3ab98;margin:8px 0}
 #jouer .err{min-height:22px;margin:6px 0 2px;color:#ff8a80;font-weight:800}
 #jouer .err:empty{min-height:0;margin:0}

@@ -27,6 +27,8 @@ import {
     H,
     HEAD_Y,
     header,
+    HOVER,
+    hoverScale,
     LAND,
     modal,
     optionsButtons,
@@ -34,9 +36,11 @@ import {
     ribbonTitle,
     roundButton,
     scrollBar,
+    texOr,
     text,
     W,
 } from '../ui.ts';
+import { heroAvatar } from '../avatar.ts';
 
 /** Couleur de chaque difficulté (normal, moyen, dur). */
 const DIFF_COLOR = ['#9fe08a', '#ffb36b', '#ff7a6a'];
@@ -164,7 +168,7 @@ export class ChallengeScene extends Phaser.Scene {
                 .setBlendMode('ADD')
                 .setDisplaySize(size * 1.8, size * 1.8)
                 .setAlpha(0);
-            const key = this.textures.exists(`i_embleme_${f}`) ? `i_embleme_${f}` : `embleme_${f}`;
+            const key = texOr(this, `i_embleme_${f}`, `embleme_${f}`);
             const em = this.add.image(0, 0, key);
             em.setScale(size / Math.max(em.width, em.height));
             const all = CHALLENGES.filter((c) => c.faction === f);
@@ -188,10 +192,7 @@ export class ChallengeScene extends Phaser.Scene {
                 sfx('click');
                 this.show(f);
             });
-            c.on('pointerover', () => {
-                if (f !== this.faction) this.tweens.add({ targets: c, scale: 1.08, duration: 100 });
-            });
-            c.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, duration: 100 }));
+            hoverScale(c, { when: () => f !== this.faction });
             strip.add(c);
             this.tabs.push({ f, ring, c });
         });
@@ -364,8 +365,7 @@ export class ChallengeScene extends Phaser.Scene {
 
     /** Portrait rond d'un héros (avatar s'il existe, sinon portrait). */
     private face(id: string, x: number, y: number, size: number) {
-        const key = this.textures.exists(`avatar_${id}`) ? `avatar_${id}` : `heros_${id}`;
-        return this.add.image(x, y, key).setDisplaySize(size, size);
+        return heroAvatar(this, id, x, y, size);
     }
 
     /** Rend une rangée ou un médaillon cliquable : ouvre sa fiche (un glisser de la liste ne compte pas). */
@@ -378,8 +378,7 @@ export class ChallengeScene extends Phaser.Scene {
             this.markSelected();
             this.drawSheet(this.layout().sheet);
         });
-        o.on('pointerover', () => this.tweens.add({ targets: o, scale: 1.02, duration: 100 }));
-        o.on('pointerout', () => this.tweens.add({ targets: o, scale: 1, duration: 100 }));
+        hoverScale(o, { k: HOVER.tile });
         return o;
     }
 

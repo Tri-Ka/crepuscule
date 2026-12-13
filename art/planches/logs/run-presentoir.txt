@@ -1,3 +1,0 @@
-presentoir : code 0, OK (43 s)
-presentoir : découpée
-Terminé

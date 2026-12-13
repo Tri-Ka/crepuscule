@@ -16,3 +16,7 @@ android/*.apk.idsig
 
 # Planches de travail de art/elargir-3-2.mjs (≈ 5 Mo chacune, reproductibles) : pas dans git
 art/planches/elargir-*
+
+# Captures d’aperçu et journaux de génération : jetables, jamais dans git
+apercus/
+art/planches/logs/

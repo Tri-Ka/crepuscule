@@ -14,25 +14,27 @@ import { frameLayoutState } from '../../frame-data.ts';
 import { sfx } from '../audio.ts';
 import { L } from '../../i18n.ts';
 import {
+    BODY_STYLE,
     clipView,
     cover,
     dragScroll,
     fit,
     fitBox,
-    scrollBar,
     FONT,
-    FONT_BODY,
     H,
+    HEAD_Y,
+    header,
+    helpButton,
+    HOVER,
+    hoverScale,
     LAND,
+    optionsButtons,
     OY,
     roundButton,
+    scrollBar,
     soundButton,
     text,
     W,
-    helpButton,
-    header,
-    HEAD_Y,
-    optionsButtons,
 } from '../ui.ts';
 
 /** Marges vides de chaque cadre de faction [gauche, haut, droite, bas] (bord réel, hors cimier), en fraction de l'image. */
@@ -298,8 +300,7 @@ export class FactionScene extends Phaser.Scene {
         // accroche alignée en haut (même ligne de départ pour toutes les factions, qu'elle tienne sur une ou deux lignes)
         const d = this.add
             .text(0, ch / 2 + 14, info.tagline, {
-                fontFamily: FONT_BODY,
-                fontStyle: '800',
+                ...BODY_STYLE,
                 fontSize: `${Math.round(cw * 0.075)}px`,
                 color: '#f3ead8',
                 align: 'center',
@@ -330,15 +331,18 @@ export class FactionScene extends Phaser.Scene {
             delay: 120 + i * 80,
             ease: 'Cubic.out',
         });
-        c.on('pointerover', () => {
-            this.tweens.add({ targets: c, scale: 1.05, duration: 120 });
-            this.tweens.add({ targets: glow, alpha: 0.5, duration: 160 });
-            this.tweens.add({ targets: shadow, y: shadowY + cw * 0.03, alpha: 0.7, duration: 160 });
-        });
-        c.on('pointerout', () => {
-            this.tweens.add({ targets: c, scale: 1, duration: 120 });
-            this.tweens.add({ targets: glow, alpha: 0, duration: 160 });
-            this.tweens.add({ targets: shadow, y: shadowY, alpha: 0.85, duration: 160 });
+        hoverScale(c, {
+            k: HOVER.tile,
+            extra: (over) => {
+                // halo et ombre portée suivent le survol
+                this.tweens.add({ targets: glow, alpha: over ? 0.5 : 0, duration: 160 });
+                this.tweens.add({
+                    targets: shadow,
+                    y: over ? shadowY + cw * 0.03 : shadowY,
+                    alpha: over ? 0.7 : 0.85,
+                    duration: 160,
+                });
+            },
         });
         c.on('pointerup', () => {
             if (this.dragged()) return;

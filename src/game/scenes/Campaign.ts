@@ -69,7 +69,7 @@ import { STORY_KEYS } from './Boot.ts';
 import { isStoryArt, storyArtFile } from '../../campaign-defs.ts';
 import { FACTION, FACTIONS } from '../../factions.ts';
 import { emblemKey } from '../../visuals.ts';
-import { HERO_BY_ID, PLAYABLE_HEROES_OF } from '../../heroes.ts';
+import { HERO_BY_ID, heroArtKeys, PLAYABLE_HEROES_OF } from '../../heroes.ts';
 import { CARD_BY_ID } from '../../cards/index.ts';
 import { heroCarousel } from './Heroes.ts';
 import { L } from '../../i18n.ts';
@@ -77,6 +77,7 @@ import type { Faction } from '../../types.ts';
 import { WIN_GEMS } from '../collection.ts';
 import { narrate, stopNarration } from '../narration.ts';
 import {
+    BODY_STYLE,
     button,
     clipView,
     cover,
@@ -84,25 +85,30 @@ import {
     fit,
     fitLine,
     FONT,
-    FONT_BODY,
     H,
     HEAD_Y,
     header,
+    headSlotX,
+    HOVER,
+    hoverScale,
     LAND,
+    modal,
     modalIn,
     modalOut,
     optionsButtons,
-    headSlotX,
-    modal,
     OY,
     panel,
+    ribbon,
+    ribbonEnd,
     ribbonTitle,
     roundButton,
     scrollBar,
     sparks,
+    texOr,
     text,
     W,
 } from '../ui.ts';
+import { heroAvatar } from '../avatar.ts';
 
 /** Part de la page que l'illustration du combat peut prendre en tête des répliques (livre d'une histoire). */
 const BATTLE_PIC = 0.36;
@@ -211,9 +217,8 @@ export class CampaignScene extends Phaser.Scene {
         // portraits des adversaires (cartes de chapitre, fiche) : pas toujours arrivés quand on entre directement ici
         if (this.stories)
             for (const c of STORIES[this.storyId].chapters)
-                for (const k of [`avatar_${c.foe}`, `heros_${c.foe}`])
-                    if (!this.textures.exists(k) && !/^(avatar|heros)_(h_varn_repenti|o_chamane_cendres)$/.test(k))
-                        this.load.image(k, `${k}.webp${v ? `?v=${v}` : ''}`);
+                for (const [k, file] of heroArtKeys(c.foe))
+                    if (!this.textures.exists(k)) this.load.image(k, `${file}.webp${v ? `?v=${v}` : ''}`);
         if (this.stories) loadLazy(this, [`cadre_heros_${STORIES[this.storyId].faction}`]);
         loadLazy(this, [
             ...FACTIONS.flatMap((f) => [`carte_${f.id}`, `faction_${f.id}`]),
@@ -261,7 +266,7 @@ export class CampaignScene extends Phaser.Scene {
             current = C.finale.find((f) => !isBeaten(f.id)) ?? boss;
         // fond : la carte de guerre des royaumes
         const fond = 'fond_campagne';
-        cover(this, this.textures.exists(fond) ? fond : 'fond_menu');
+        cover(this, texOr(this, fond, 'fond_menu'));
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, this.textures.exists(fond) ? 0.4 : 0.62).setDepth(-9);
         roundButton(this, 80, HEAD_Y, '←', () => this.scene.restart({ pick: true })).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
@@ -509,7 +514,7 @@ export class CampaignScene extends Phaser.Scene {
      * @param back     Bouton ← (page précédente).
      */
     private shelf(title: string, entries: ShelfBook[], back: () => void) {
-        cover(this, this.textures.exists('fond_campagne') ? 'fond_campagne' : 'fond_menu');
+        cover(this, texOr(this, 'fond_campagne', 'fond_menu'));
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.5).setDepth(-9);
         roundButton(this, 80, HEAD_Y, '←', back).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
@@ -972,15 +977,7 @@ export class CampaignScene extends Phaser.Scene {
                     y += LAND ? 14 : 26;
                     const ps = LAND ? 96 : 176,
                         cx = B.x + B.w / 2;
-                    R0.push(
-                        this.add
-                            .image(
-                                cx,
-                                y + ps / 2,
-                                this.textures.exists(`avatar_${c.foe}`) ? `avatar_${c.foe}` : `heros_${c.foe}`,
-                            )
-                            .setDisplaySize(ps, ps),
-                    );
+                    R0.push(heroAvatar(this, c.foe, cx, y + ps / 2, ps));
                     y += ps + (LAND ? 6 : 12);
                     const nm = ink(cx, y, HERO_BY_ID[c.foe].name, LAND ? 32 : 42).setOrigin(0.5, 0);
                     fit(nm, B.w - 20, LAND ? 40 : 52, LAND ? 32 : 42, 16);
@@ -1203,7 +1200,7 @@ export class CampaignScene extends Phaser.Scene {
     private paginate(str: string, w: number, hs: number[]) {
         const t = this.add
             .text(0, 0, 'Ag', {
-                fontFamily: FONT_BODY,
+                ...BODY_STYLE,
                 fontSize: `${storySize()}px`,
                 fontStyle: 'italic 700',
                 wordWrap: { width: w },
@@ -1407,13 +1404,7 @@ export class CampaignScene extends Phaser.Scene {
         const avatarX = name.x - name.width / 2 - 42;
         const avatarY = name.y;
         m.track(name);
-        const avatar = this.textures.exists(`avatar_${hero.id}`) ? `avatar_${hero.id}` : `heros_${hero.id}`;
-        m.track(
-            this.add
-                .image(avatarX, avatarY, avatar)
-                .setDisplaySize(78, 78)
-                .setDepth(m.depth + 4),
-        );
+        m.track(heroAvatar(this, hero.id, avatarX, avatarY, 78).setDepth(m.depth + 4));
         if (!valid.length) {
             const msg = text(
                 this,
@@ -1503,7 +1494,7 @@ export class CampaignScene extends Phaser.Scene {
             start: 0,
             build: (k, { A, B, ink, prose, rule, picture, story, INK2 }) => {
                 const pg = INTRO[k],
-                    img = this.textures.exists(pg.img) ? pg.img : 'fond_campagne';
+                    img = texOr(this, pg.img, 'fond_campagne');
                 // gauche : l'illustration, centrée dans la page (téléphone : en haut, toute la largeur)
                 const ih = Math.min(A.w / 1.5, A.h);
                 const L0 = picture(img, { ...A, y: A.y + (A.h - ih) / 2 }, A.h).objs;
@@ -1610,9 +1601,7 @@ export class CampaignScene extends Phaser.Scene {
             const ax = ((i - (n - 1) / 2) * (w - 60)) / n;
             const open = isUnlocked(o.id),
                 beaten = isBeaten(o.id);
-            const av = this.add
-                .image(ax, ay, this.textures.exists(`avatar_${o.hero}`) ? `avatar_${o.hero}` : `heros_${o.hero}`)
-                .setDisplaySize(as, as);
+            const av = heroAvatar(this, o.hero, ax, ay, as);
             if (!open) av.setTint(0x4a4a58);
             items.push(av);
             if (beaten)
@@ -1637,8 +1626,7 @@ export class CampaignScene extends Phaser.Scene {
         fit(prog, w - 2 * FB, 32, LAND ? 26 : 30, 14);
         items.push(prog);
         const c = this.add.container(x, y, items).setSize(w, h).setInteractive({ useHandCursor: true });
-        c.on('pointerover', () => this.tweens.add({ targets: c, scale: 1.03, duration: 100 }));
-        c.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, duration: 100 }));
+        hoverScale(c, { k: HOVER.tile });
         c.on('pointerup', () => {
             if (this.moved() || this.popup.length) return;
             sfx('click');
@@ -1748,37 +1736,15 @@ export class CampaignScene extends Phaser.Scene {
         }
     }
 
-    /** Une étape sur la carte d'une campagne : médaillon du boss, plaque (numéro et titre), état. */
-    /**
-     * Médaillon rond d'un boss sur une carte : son avatar s'il est déjà rond, sinon l'image (avatar de secours carré ou
-     * portrait) découpée en cercle et cerclée. `hidden` : boss pas encore révélé, médaillon sombre et vide.
-     */
+    /** Médaillon rond d'un boss sur une carte (règle commune heroAvatar) ; `hidden` : pas encore révélé, sombre et vide. */
     private medallion(hero: string, size: number, hidden: boolean): Phaser.GameObjects.GameObject[] {
-        const ring = () => this.add.circle(0, 0, size * 0.47).setStrokeStyle(size * 0.05, 0xb98a4a);
-        if (hidden) return [this.add.circle(0, 0, size * 0.47, 0x1a1826, 0.95), ring()];
-        const key = this.textures.exists(`avatar_${hero}`) ? `avatar_${hero}` : `heros_${hero}`;
-        // un avatar rond a ses coins transparents
-        if (this.textures.getPixelAlpha(2, 2, key) === 0) return [this.add.image(0, 0, key).setDisplaySize(size, size)];
+        if (hidden)
+            return [
+                this.add.circle(0, 0, size * 0.47, 0x1a1826, 0.95),
+                this.add.circle(0, 0, size * 0.47).setStrokeStyle(size * 0.05, 0xb98a4a),
+            ];
 
-        return [this.add.image(0, 0, this.roundTexture(key)).setDisplaySize(size * 0.94, size * 0.94), ring()];
-    }
-
-    /** Version ronde d'une image (découpe en cercle, centrée sur le haut du portrait), créée une fois puis réutilisée. */
-    private roundTexture(key: string): string {
-        const round = `rond_${key}`;
-        if (this.textures.exists(round) || !this.textures.exists(key)) return this.textures.exists(round) ? round : key;
-        const src = this.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
-        const side = Math.min(src.width, src.height);
-        const canvas = this.textures.createCanvas(round, side, side)!;
-        const ctx = canvas.getContext();
-        ctx.beginPath();
-        ctx.arc(side / 2, side / 2, side / 2, 0, Math.PI * 2);
-        ctx.clip();
-        // portrait plus haut que large : on garde le haut (le visage)
-        ctx.drawImage(src, (src.width - side) / 2, 0, side, side, 0, 0, side, side);
-        canvas.refresh();
-
-        return round;
+        return [heroAvatar(this, hero, 0, 0, size)];
     }
 
     /**
@@ -1786,16 +1752,12 @@ export class CampaignScene extends Phaser.Scene {
      * large pour le titre `label` sur une ligne (taille `size`, réduite au besoin) : au moins `minW`, une fois et demie au plus.
      */
     private stepRibbon(y: number, rh: number, label: Phaser.GameObjects.Text, size: number, minW: number) {
-        const src = this.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
-        const k = rh / src.height,
-            end = src.width * 0.3 * k,
-            maxW = minW * 1.5;
+        const end = ribbonEnd(this, rh);
+        const maxW = minW * 1.5;
         fitLine(label, maxW - end * 1.6, size, 14);
         const rw = Phaser.Math.Clamp(label.displayWidth + end * 1.7, minW, maxW);
 
-        return this.add
-            .nineslice(0, y, 'ruban_nom', undefined, rw / k, src.height, src.width * 0.3, src.width * 0.3, 0, 0)
-            .setScale(k);
+        return ribbon(this, 0, y, rw, rh);
     }
 
     private storyStep(story: FactionStory, i: number, x: number, y: number, isNext: boolean, ps: number, ph: number) {
@@ -1867,8 +1829,7 @@ export class CampaignScene extends Phaser.Scene {
         }
         for (const o of [por, plate]) {
             o.setInteractive({ useHandCursor: true });
-            o.on('pointerover', () => this.tweens.add({ targets: box, scale: 1.06, duration: 100 }));
-            o.on('pointerout', () => this.tweens.add({ targets: box, scale: 1, duration: 100 }));
+            hoverScale(o, { k: HOVER.icon, target: box });
             o.on('pointerup', () => {
                 if (this.popup.length) return;
                 sfx('click');
@@ -2015,8 +1976,7 @@ export class CampaignScene extends Phaser.Scene {
         // zones touchables : le médaillon et la plaque
         for (const o of [por, plate]) {
             o.setInteractive({ useHandCursor: true });
-            o.on('pointerover', () => this.tweens.add({ targets: c, scale: 1.06, duration: 100 }));
-            o.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, duration: 100 }));
+            hoverScale(o, { k: HOVER.icon, target: c });
             o.on('pointerup', () => {
                 if (!this.popup.length) this.sheetOf(foe);
             });
@@ -2069,9 +2029,7 @@ export class CampaignScene extends Phaser.Scene {
             .setDisplaySize(ps * 1.6, ps * 1.6)
             .setAlpha(0.7);
         this.tweens.add({ targets: halo, angle: 360, duration: 9000, repeat: -1 });
-        const por = this.add
-            .image(px, py, this.textures.exists(`avatar_${BOSS.id}`) ? `avatar_${BOSS.id}` : `heros_${BOSS.id}`)
-            .setDisplaySize(ps, ps);
+        const por = heroAvatar(this, BOSS.id, px, py, ps);
         const tx = LAND ? 0 : px + ps / 2 + (w / 2 - (px + ps / 2)) / 2,
             tw = LAND ? w - 24 : w / 2 - (px + ps / 2) - 30;
         const ty = LAND ? py + ps / 2 + 60 : -70;
@@ -2094,11 +2052,7 @@ export class CampaignScene extends Phaser.Scene {
         if (beaten)
             items.push(
                 this.add
-                    .image(
-                        px + ps * 0.36,
-                        py + ps * 0.3,
-                        this.textures.exists('medaille_champion') ? 'medaille_champion' : 'i_vaincu',
-                    )
+                    .image(px + ps * 0.36, py + ps * 0.3, texOr(this, 'medaille_champion', 'i_vaincu'))
                     .setDisplaySize(ps * 0.42, ps * 0.42)
                     .setAngle(-12),
             );

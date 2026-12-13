@@ -1,4 +1,0 @@
-prisme-mignons : code 0, OK (51 s)
-prisme-mignons : découpée
-prisme-etienne : code 0, OK (63 s)
-prisme-etienne : découpée

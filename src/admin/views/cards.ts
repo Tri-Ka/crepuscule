@@ -3,6 +3,7 @@
 
 import { ALL_CARDS } from '../../cards/index.ts';
 import { RARITY_NAME, rarityOf } from '../../cards/rarity.ts';
+import { isOutdated, versionLabel } from '../../cards/overrides.ts';
 import { ALL_FACTION_IDS } from '../../factions.ts';
 import type { Card } from '../../types.ts';
 import {
@@ -36,6 +37,16 @@ const state = {
 };
 
 /** Affiche le catalogue des cartes. */
+
+/** Pastille d'une carte retouchée dans l'admin (« dépassée » si le code de la carte a changé depuis). */
+function modifiedBadge(id: string): string {
+    const override = overrideOf(id);
+    if (!override) return '';
+    return isOutdated(id, override)
+        ? ' <span class="badge alerte" title="Le code de la carte a changé depuis la retouche : ce sont ses règles qui s\'appliquent">retouche dépassée</span>'
+        : ' <span class="badge modif">modifiée</span>';
+}
+
 export async function cards(): Promise<void> {
     setActive('cartes', [['Cartes']]);
     view().innerHTML = `${pageHeader('Cartes')}<p class="vide">Chargement des bilans…</p>`;
@@ -218,7 +229,7 @@ function drawCatalogue(stats: Record<string, CardStats>): void {
                 key: 'name',
                 label: 'Carte',
                 cell: (c) =>
-                    `<b>${esc(c.name)}</b>${overrideOf(c.id) ? ' <span class="badge modif">modifiée</span>' : ''}${labelChips(c.id)}<br><small class="doux">${esc(c.id)}</small>`,
+                    `<b>${esc(c.name)}</b>${modifiedBadge(c.id)}${labelChips(c.id)}<br><small class="doux">${esc(c.id)} · ${versionLabel(c.id, overrideOf(c.id))}</small>`,
                 sort: (c) => c.name,
             },
             {

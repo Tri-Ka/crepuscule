@@ -500,22 +500,13 @@ function loginForm(start: Screen = 'login'): Promise<void> {
   color:#d8b0ff;font-weight:800;font-size:14px;text-decoration:none}
 #compte .regles:hover{background:rgba(216,176,255,.14)}
 /* cadre de bois ferré du jeu (panneau, comme les fenêtres .cm), titre posé sur le ruban (ruban_nom) */
-#compte form{width:min(440px,94vw);flex:none;margin-top:44px;padding:34px 6px 4px;border:44px solid transparent;border-image:url(art/panneau.webp) 90 fill round;
-  filter:drop-shadow(0 22px 40px rgba(0,0,0,.75));color:#efe8d8;text-align:center}
-#compte h2{position:absolute;left:50%;top:-74px;transform:translateX(-50%);box-sizing:border-box;width:max-content;min-width:min(260px,80%);max-width:calc(100% + 30px);height:78px;margin:0;
-  display:flex;align-items:center;justify-content:center;padding:0 4px 10px;border:solid transparent;border-width:0 58px;border-image:url(art/ruban_nom.webp) 0 96 fill / 0 58px stretch;
-  font:400 30px/1 'Lilita One',system-ui;color:#3a2412;text-shadow:0 1px 0 #ffe9b0aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* champs sur l'ardoise du jeu (jouer_ardoise), comme la recherche des fenêtres */
-#compte input{width:100%;box-sizing:border-box;margin:0 0 12px;padding:0 8px;height:60px;border:16px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 16px;border-radius:0;
-  background:none;color:#f3ead8;caret-color:#f0c24b;font:800 17px Nunito,system-ui;outline:none}
-#compte input::placeholder{color:#6a7186}
-#compte input:focus{filter:drop-shadow(0 0 6px rgba(240,194,75,.7))}
+/* cadre, ruban du titre, champs d'ardoise et boutons forgés : habillage commun (.cadre, .forge dans ui-dom.ts) ;
+   ici seulement la mise en page */
+#compte form{width:min(440px,94vw);flex:none;margin-top:44px;padding:34px 6px 4px;text-align:center}
+#compte h2{font-size:30px}
+#compte input{width:100%;margin:0 0 12px;padding:0 8px;height:60px}
 #compte input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #12151d inset;-webkit-text-fill-color:#f3ead8;caret-color:#f3ead8}
-/* boutons forgés du jeu : principal (or) et secondaire (.alt) */
-#compte button:not(.eye){display:block;width:100%;margin:8px 0 0;box-sizing:border-box;cursor:pointer;background:none;border-radius:0;box-shadow:none;
-  border:solid transparent;border-width:16px 26px;border-image:url(art/bouton_principal.webp) 34% 20% fill / 16px 26px;padding:2px 0;
-  font:400 21px/1.1 'Lilita One',system-ui;color:#3b2604;text-shadow:0 1px 0 #ffe9a0aa;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
-#compte button.alt{border-image-source:url(art/bouton_secondaire.webp);color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+#compte button:not(.eye){display:block;width:100%;margin:8px 0 0;border-width:16px 26px;border-image-width:16px 26px}
 #compte .err{min-height:22px;margin:4px 0 2px;color:#ff8a80;font-weight:800}
 #compte .note{margin-top:10px;font-size:13px;color:#8a8270}
 #compte .lost{display:block;margin-top:12px;color:#d8b0ff;font-weight:800;font-size:15px}
@@ -587,6 +578,8 @@ function loginForm(start: Screen = 'login'): Promise<void> {
         document.head.appendChild(css);
         const wrap = document.createElement('div');
         wrap.id = 'compte';
+        wrap.className = 'forge'; // boutons forgés et champs d'ardoise communs (ui-dom.ts)
+        domCss();
         shield(wrap);
         const emb = (f: string) => `<img src="art/${visualFile(`i_embleme_${f}`)}" alt="">`;
         wrap.innerHTML = `<div class="bienvenue">
@@ -601,7 +594,7 @@ function loginForm(start: Screen = 'login'): Promise<void> {
       </ul>
       <a class="regles" href="${L('regles.html', 'regles-en.html')}" target="_blank" rel="noopener">${L('Découvrir les règles →', 'Learn the rules →')}</a>
     </div>
-    <form autocomplete="on" novalidate></form>`;
+    <form class="cadre" autocomplete="on" novalidate></form>`;
         document.body.appendChild(wrap);
         const form = wrap.querySelector('form')!;
         let login = ''; // pseudo ou adresse tapés (gardés d'un écran à l'autre)

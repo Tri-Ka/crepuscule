@@ -15,6 +15,7 @@ import { CONFIG } from '../config.ts';
 import { buildText, effectText } from './helpers.ts';
 import { ALL_CARDS, CARD_BY_ID, CARDS_OF } from './index.ts';
 import { EDITIONS, editionOf, rarityOf, setEdition, setRarity, type Edition } from './rarity.ts';
+import { codeVersion } from './versions.ts';
 
 /**
  * Ce que l'admin peut changer sur une carte. Un champ absent garde la valeur du code.
@@ -56,6 +57,14 @@ export interface CardOverride {
     exclusive?: boolean;
     /** Carte désactivée : absente du jeu pour les joueurs (rien n'est effacé, elle revient si on la réactive). */
     disabled?: boolean;
+    /**
+     * Version « x.y » de la retouche (même règle que les campagnes) : x = version du code de la carte sur laquelle la
+     * retouche a été faite (src/cards/versions.ts), y = retouches de l'admin sur cette version. Si le code passe en
+     * x + 1, la retouche est « dépassée » : les règles du code gagnent, seuls nom, illustration et réglages
+     * d'affichage de la retouche restent.
+     */
+    version?: number;
+    patch?: number;
     /** Dernière modification : date ISO et pseudo de l'admin. */
     updatedAt?: string;
     by?: string;
@@ -123,6 +132,74 @@ interface Original {
     listed: boolean;
 }
 
+/** Champs de règles : ignorés quand la retouche est dépassée par une nouvelle version du code de la carte. */
+export const RULE_FIELDS: ReadonlySet<string> = new Set<keyof CardOverride>([
+    'faction',
+    'kind',
+    'rarity',
+    'cost',
+    'atk',
+    'hp',
+    'keywords',
+    'scaling',
+    'onPlay',
+    'onDeath',
+    'grow',
+    'sleeps',
+    'weapon',
+    'target',
+    'text',
+    'textEn',
+]);
+
+/**
+ * La retouche est-elle dépassée : faite sur une version du code de la carte plus ancienne que l'actuelle ?
+ * Une carte créée dans l'admin n'a pas de code : jamais dépassée.
+ *
+ * @param id
+ * @param override
+ */
+export function isOutdated(id: string, override: CardOverride | undefined): boolean {
+    if (!override || override.created || override.version === undefined) return false;
+    return codeVersion(id) > override.version;
+}
+
+/**
+ * Version « x.y » affichée d'une carte : celle de sa retouche si elle s'applique, sinon celle du code (« x.0 »).
+ *
+ * @param id
+ * @param override
+ */
+export function versionLabel(id: string, override: CardOverride | undefined): string {
+    if (override && !isOutdated(id, override)) return `v${override.version ?? codeVersion(id)}.${override.patch ?? 0}`;
+    return `v${override?.created ? 1 : codeVersion(id)}.0`;
+}
+
+/**
+ * Version d'une nouvelle retouche : même x que la précédente → y + 1 ; nouvelle version du code → x.1.
+ *
+ * @param id
+ * @param previous retouche enregistrée avant
+ */
+export function nextVersion(id: string, previous: CardOverride | undefined): { version: number; patch: number } {
+    const version = previous?.created ? 1 : codeVersion(id);
+    const patch = previous && previous.version === version ? (previous.patch ?? 0) + 1 : 1;
+    return { version, patch };
+}
+
+/**
+ * Retouche réellement appliquée : sans ses champs de règles si elle est dépassée.
+ *
+ * @param id
+ * @param override
+ */
+function effective(id: string, override: CardOverride): CardOverride {
+    if (!isOutdated(id, override)) return override;
+    return Object.fromEntries(
+        Object.entries(override).filter(([k]) => !RULE_FIELDS.has(k)),
+    ) as CardOverride;
+}
+
 /** Définitions d'origine des cartes déjà modifiées au moins une fois. */
 const originals = new Map<string, Original>();
 
@@ -155,7 +232,7 @@ export function applyCardOverrides(overrides: CardOverrides): void {
             createBlank(id, override.faction as Faction);
         }
         if (CARD_BY_ID[id]) {
-            applyOne(CARD_BY_ID[id], override);
+            applyOne(CARD_BY_ID[id], effective(id, override));
         }
     }
 

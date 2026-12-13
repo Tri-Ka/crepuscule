@@ -125,3 +125,7 @@ Mise en forme : `npm run format` (Prettier, 4 espaces, 120 colonnes).
 - `src/cards/overrides.ts` vérifie et applique ces changements par-dessus les cartes du code ; le serveur les
   applique au démarrage, les fils de l'ordinateur les reçoivent avec leur coup, le jeu les charge par `GET api/cards`.
 - Remettre une carte à son origine = enregistrer un changement vide : rien n'est jamais écrit dans `src/`.
+- Chaque retouche porte une version « x.y » : x = version du code de la carte (`src/cards/versions.ts`), y = retouches
+  sur cette version. Une retouche faite sur un x plus ancien que le code est « dépassée » : ses champs de règles sont
+  ignorés (le code gagne), son nom, son illustration et ses réglages d'affichage restent. Les retouches d'avant le
+  versioning sont tamponnées x.1 au démarrage du serveur (rien n'est perdu).

@@ -8,19 +8,23 @@ import { L } from '../../../i18n.ts';
 import { CardView } from '../../card.ts';
 import { sfx } from '../../audio.ts';
 import {
-    softShadow,
+    BODY_STYLE,
     fit,
     floatNum,
     FONT,
-    FONT_BODY,
     fx,
     H,
+    hoverScale,
     LAND,
     ms,
     panel,
     reducedMotion,
+    ribbon,
+    ribbonEnd,
     shake,
+    softShadow,
     sparks,
+    texOr,
     text,
     W,
 } from '../../ui.ts';
@@ -607,23 +611,16 @@ export const dayNightMethods = {
             .setSize(sz, sz)
             .setInteractive({ useHandCursor: true });
         this.eventBadge.on('pointerup', () => this.revealEvent(id, false));
-        this.eventBadge.on('pointerover', () =>
-            this.tweens.add({ targets: this.eventBadge, scale: 1.08, duration: 100 }),
-        );
-        this.eventBadge.on('pointerout', () => this.tweens.add({ targets: this.eventBadge, scale: 1, duration: 100 }));
+        hoverScale(this.eventBadge);
     },
 
     /** Illustration de l'événement, son nom sur un ruban de parchemin et son effet en dessous, par-dessus l'animation plein écran.
      *  Renvoie la fonction qui le range (il file vers la pastille de l'événement). */
     eventTitle(this: PlayScene, id: string): () => Promise<void> {
-        const ev = EVENTS[id],
-            src = this.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
-        const rh = LAND ? 120 : 130,
-            k = rh / src.height,
-            rw = LAND ? 620 : Math.min(W * 0.86, 700);
-        const rib = this.add
-            .nineslice(0, 0, 'ruban_nom', undefined, rw / k, src.height, src.width * 0.3, src.width * 0.3, 0, 0)
-            .setScale(k);
+        const ev = EVENTS[id];
+        const rh = LAND ? 120 : 130;
+        const rw = LAND ? 620 : Math.min(W * 0.86, 700);
+        const rib = ribbon(this, 0, 0, rw, rh);
         const name = this.add
             .text(0, -rh * 0.08, ev.name, {
                 fontFamily: FONT,
@@ -631,11 +628,10 @@ export const dayNightMethods = {
                 color: '#3a2412',
             })
             .setOrigin(0.5);
-        fit(name, rw - src.width * 0.42 * k, rh * 0.5, Math.round(rh * 0.42), 14);
+        fit(name, rw - ribbonEnd(this, rh) * 1.4, rh * 0.5, Math.round(rh * 0.42), 14);
         const desc = this.add
             .text(0, rh * 0.62, ev.text, {
-                fontFamily: FONT_BODY,
-                fontStyle: '800',
+                ...BODY_STYLE,
                 fontSize: '34px',
                 color: '#efe8d8',
                 align: 'center',
@@ -649,7 +645,7 @@ export const dayNightMethods = {
         const iw = LAND ? 300 : Math.min(W * 0.6, 420),
             iy = -rh * 0.35 - iw / 2;
         const shadow = softShadow(this, 0, iy + 10, iw, iw, 12);
-        const img = this.add.image(0, iy, this.textures.exists(id) ? id : 'spark').setDisplaySize(iw, iw);
+        const img = this.add.image(0, iy, texOr(this, id, 'spark')).setDisplaySize(iw, iw);
         const edge = this.add.rectangle(0, iy, iw + 6, iw + 6).setStrokeStyle(4, 0xf0c24b, 0.95);
         const c = this.add
             .container(CX, LAND ? 470 : H * 0.42, [shadow, img, edge, rib, name, desc])

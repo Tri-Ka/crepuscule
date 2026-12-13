@@ -4,7 +4,7 @@ import * as Phaser from 'phaser';
 import { allStories } from '../faction-stories.ts';
 import { ALL_CARDS } from '../../cards/index.ts';
 import { EVENT_IDS } from '../../engine.ts';
-import { BOSS, BOSS2, HEROES, HIDDEN_HEROES } from '../../heroes.ts';
+import { HERO_BY_ID, heroArtKeys, HEROES, HIDDEN_HEROES } from '../../heroes.ts';
 import { loadGame } from '../session.ts';
 import { state } from '../state.ts';
 import { prefetchArt } from '../art-loader.ts';
@@ -15,7 +15,6 @@ import { fit, H, LAND, RES, W, text } from '../ui.ts';
 import { audioReady, sfx, soundMode, unlockAudio } from '../audio.ts';
 import { factionVisuals, MARK_VISUALS, visualFile, visualsState } from '../../visuals.ts';
 import { isCodeHero } from '../../hero-data.ts';
-import { heroArtFile } from '../../heroes.ts';
 import { isStoryArt } from '../../campaign-defs.ts';
 
 export const ICONS = [
@@ -689,57 +688,16 @@ export class Preload extends Phaser.Scene {
         for (const f of FACTIONS.filter((x) => x.created))
             for (const { key } of factionVisuals(f.id, f.prefix))
                 if (visualsState()[key]) this.load.image(key, visualFile(key));
-        // Utilise le portrait de Varn dès qu'il existe, sinon celui de Brandon.
-        this.load.on('loaderror', (file: { key: string; url: string }) => {
-            if (/^(heros|avatar)_h_paladin$/.test(file.key) && !file.url.includes('heros_h_aube.webp')) {
-                this.load.image(file.key, 'heros_h_aube.webp');
-                return;
-            }
-            if (/^(heros|avatar)_o_chamane_cendres$/.test(file.key) && !file.url.includes('heros_o_zog.webp')) {
-                this.load.image(file.key, 'heros_o_zog.webp');
-                return;
-            }
-            if (
-                (file.key === 'heros_h_varn_repenti' || file.key === 'avatar_h_varn_repenti') &&
-                !file.url.includes('heros_h_brandon.webp')
-            ) {
-                this.load.image(
-                    file.key,
-                    file.url.includes('heros_h_varn.webp') ? 'heros_h_brandon.webp' : 'heros_h_varn.webp',
-                );
-                return;
-            }
-            if (
-                (file.key === 'heros_h_varn' || file.key === 'avatar_h_varn') &&
-                !file.url.includes('heros_h_brandon.webp')
-            )
-                this.load.image(file.key, 'heros_h_brandon.webp');
-        });
-        this.load.image('heros_de_tharok', 'heros_de_tharok.webp');
-        this.load.image('avatar_de_tharok', 'heros_de_tharok.webp');
-        this.load.image('heros_dr_zyrathiel', 'heros_dr_zyrathiel.webp');
-        this.load.image('avatar_dr_zyrathiel', 'heros_dr_zyrathiel.webp');
-        this.load.image('heros_h_archimage', 'heros_h_archimage.webp');
-        this.load.image('avatar_h_archimage', 'heros_h_archimage.webp');
-        this.load.image('heros_h_paladin', 'heros_h_paladin.webp');
-        this.load.image('avatar_h_paladin', 'heros_h_paladin.webp');
-        this.load.image('heros_h_varn', 'heros_h_varn.webp');
-        this.load.image('avatar_h_varn', 'heros_h_varn.webp');
-        this.load.image('heros_h_marechal_cendre', 'heros_h_marechal_cendre.webp');
-        this.load.image('avatar_h_marechal_cendre', 'avatar_h_marechal_cendre.webp');
-        this.load.image('heros_sa_leviathan', 'heros_sa_leviathan.webp');
-        this.load.image('avatar_sa_leviathan', 'avatar_sa_leviathan.webp');
-        // héros sans fichier propre : on charge directement le portrait qui existe (pas de 404 dans la console)
-        // portrait envoyé depuis l'admin, sinon celui du jeu ; un héros créé dans l'admin sans portrait prend
-        // l'emblème de son peuple
+        // héros : fichiers d'après la table unique de heroes.ts (heroArtKeys) ; portrait envoyé depuis l'admin s'il y en a
+        // un ; un héros créé dans l'admin sans portrait prend l'emblème de son peuple
         const replaced = visualsState();
-        for (const h of [...HEROES, ...HIDDEN_HEROES, BOSS, BOSS2]) {
-            const own = isCodeHero(h.id) || h === BOSS || h === BOSS2;
+        const listed = new Map([...HEROES, ...HIDDEN_HEROES].map((h) => [h.id, h]));
+        const heroes = new Map([...Object.entries(HERO_BY_ID), ...listed]);
+        for (const h of heroes.values()) {
+            // héros du code (jouables d'origine, boss de campagne) : leur fichier ; héros de l'admin : l'emblème
+            const own = isCodeHero(h.id) || !listed.has(h.id);
             const fallback = visualFile(`i_embleme_${h.faction}`);
-            for (const [key, file] of [
-                [`heros_${h.id}`, heroArtFile(h.id, 'heros')],
-                [`avatar_${h.id}`, heroArtFile(h.id, 'avatar')],
-            ])
+            for (const [key, file] of heroArtKeys(h.id))
                 this.load.image(key, replaced[key] ? visualFile(key) : own ? `${file}.webp` : fallback);
         }
     }

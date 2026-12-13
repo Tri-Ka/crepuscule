@@ -9,7 +9,7 @@ import { call } from '../../account.ts';
 import { type Line } from '../../campaign.ts';
 import { dialogue } from '../../dialogue.ts';
 import { BARKS } from '../../hero-barks.ts';
-import { fit, FONT_BODY, H, LAND, roundButton, text, W } from '../../ui.ts';
+import { BODY_STYLE, fit, H, HOVER, hoverScale, LAND, roundButton, text, W } from '../../ui.ts';
 import { PlayScene } from '../Play.ts';
 import { type Side, D } from './shared.ts';
 
@@ -41,7 +41,7 @@ export const emotesMethods = {
             im.setScale(S / Math.max(im.width, im.height));
             const t = this.add
                 .text(0, S / 2 + 6, em.text, {
-                    fontFamily: FONT_BODY,
+                    ...BODY_STYLE,
                     fontStyle: '900',
                     fontSize: '28px',
                     color: '#fff3d6',
@@ -81,7 +81,7 @@ export const emotesMethods = {
         const mine = side === this.me;
         const t = this.add
             .text(0, 0, str, {
-                fontFamily: FONT_BODY,
+                ...BODY_STYLE,
                 fontStyle: '900',
                 fontSize: long ? '30px' : '34px',
                 color: '#2a1a04',
@@ -206,7 +206,7 @@ export const emotesMethods = {
                 .lineStyle(3, 0x6b4708, 1)
                 .strokeRoundedRect(-w / 2, -BH / 2, w, BH, 18);
             const t = this.add
-                .text(0, 0, label, { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '30px', color: '#2a1a04' })
+                .text(0, 0, label, { ...BODY_STYLE, fontStyle: '900', fontSize: '30px', color: '#2a1a04' })
                 .setOrigin(0.5);
             fit(t, w - 24, BH - 14, 30, 14);
             const c = this.add
@@ -214,8 +214,7 @@ export const emotesMethods = {
                 .setSize(w, BH)
                 .setDepth(1351)
                 .setInteractive({ useHandCursor: true });
-            c.on('pointerover', () => this.tweens.add({ targets: c, scale: 1.05, duration: 90 }));
-            c.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, duration: 90 }));
+            hoverScale(c, { k: HOVER.icon });
             c.on('pointerup', fn);
             items.push(c);
         };
@@ -279,7 +278,7 @@ export const emotesMethods = {
             im.setScale((S * 0.9) / Math.max(im.width, im.height));
             const t = this.add
                 .text(0, S / 2 - 4, em.text, {
-                    fontFamily: FONT_BODY,
+                    ...BODY_STYLE,
                     fontStyle: '900',
                     fontSize: '22px',
                     color: '#f3ead8',
@@ -297,8 +296,7 @@ export const emotesMethods = {
                 .setScale(0.3)
                 .setAlpha(0);
             this.tweens.add({ targets: c, x, y, scale: 1, alpha: 1, duration: 260, delay: i * 25, ease: 'Back.out' });
-            c.on('pointerover', () => this.tweens.add({ targets: c, scale: 1.12, duration: 90 }));
-            c.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, duration: 90 }));
+            hoverScale(c, { k: HOVER.icon });
             c.on('pointerup', () => {
                 close();
                 this.sendEmote(em.id);
@@ -318,7 +316,7 @@ export const emotesMethods = {
                 this.emoteMute
                     ? L('Afficher\nses émotes', 'Show their\nemotes')
                     : L('Masquer\nses émotes', 'Hide their\nemotes'),
-                { fontFamily: FONT_BODY, fontStyle: '900', fontSize: '24px', color: '#f3ead8', align: 'center' },
+                { ...BODY_STYLE, fontStyle: '900', fontSize: '24px', color: '#f3ead8', align: 'center' },
             )
             .setOrigin(0.5);
         fit(mt, C * 1.6, C * 1.2, 24, 12);
@@ -327,8 +325,7 @@ export const emotesMethods = {
             .setSize(C * 2, C * 2)
             .setDepth(1351)
             .setInteractive({ useHandCursor: true });
-        m.on('pointerover', () => this.tweens.add({ targets: m, scale: 1.06, duration: 90 }));
-        m.on('pointerout', () => this.tweens.add({ targets: m, scale: 1, duration: 90 }));
+        hoverScale(m, { k: HOVER.icon });
         m.on('pointerup', () => {
             this.emoteMute = !this.emoteMute;
             close();

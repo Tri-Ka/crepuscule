@@ -8,16 +8,16 @@ import { musicOn, setSound, sfx, soundOn } from './audio.ts';
 import { narratorOn, toggleNarrator } from './narration.ts';
 import { flagKey } from './flags.ts';
 import {
+    BODY_STYLE,
     button,
-    FONT_BODY,
-    FULLSCREEN_KEY,
     fitLine,
+    FULLSCREEN_KEY,
     LAND,
     modal,
+    type ModalWin,
     switchLang,
     text,
     WANTS_FULLSCREEN,
-    type ModalWin,
 } from './ui.ts';
 import { reloadAfterSave } from './account.ts';
 
@@ -74,7 +74,7 @@ function build(s: Phaser.Scene, animate: boolean, redraw: () => void): ModalWin 
         m.add(t);
         if (r.sub) {
             const st = text(s, left, cy + rh * 0.2, r.sub, LAND ? 22 : 26, '#9a927f', {
-                fontFamily: FONT_BODY,
+                ...BODY_STYLE,
             }).setOrigin(0, 0.5);
             fitLine(st, room, LAND ? 22 : 26, 12);
             m.add(st);

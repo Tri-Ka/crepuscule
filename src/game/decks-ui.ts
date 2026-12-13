@@ -19,14 +19,10 @@ import { shield } from './ui-dom.ts';
 
 const CSS = `
 #decks{--cm-w:520px}
-@keyframes decks-in{from{opacity:0}}
-@keyframes decks-pop{from{transform:scale(.85) translateY(20px);opacity:0}60%{transform:scale(1.03)}}
-/* même habillage que « Jouer » et « Amis » : cadre de bois ferré, fond d'ardoise nuit, bandeau de parchemin pour le titre */
-/* fermer : bouton rond de fer à croix, dans le coin du cadre */
 /* liste : une rangée d'ardoise par deck ; le deck courant brille d'or */
 #decks .list{overflow-y:auto;padding:2px 4px;margin:0 -4px;-webkit-overflow-scrolling:touch}
 #decks .row{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 0;padding:0 6px 0 14px;cursor:pointer;
-  border:14px solid transparent;border-image:url(art/amis_rangee.webp) 40 fill stretch;filter:brightness(.82)}
+  filter:brightness(.82)}
 #decks .row:hover{filter:brightness(1)}
 #decks .row.cur{filter:brightness(1.08) drop-shadow(0 0 7px rgba(240,194,75,.9));cursor:default}
 #decks .name{flex:1;min-width:0;font:400 22px 'Lilita One',system-ui;color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -36,19 +32,14 @@ const CSS = `
   border:10px solid transparent;border-width:10px 16px;border-image:url(art/etiquette.webp) 40% 25% fill / 10px 16px}
 #decks .n.ok{color:#8dff9a}
 /* saisie du nom sur une plaque d'ardoise */
-#decks input{flex:1;min-width:0;box-sizing:border-box;height:52px;margin:-8px 0;padding:0 4px;outline:none;background:none;
-  border:14px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 14px;color:#f3ead8;caret-color:#f0c24b;font:400 21px 'Lilita One',system-ui}
-#decks input:focus{filter:drop-shadow(0 0 6px rgba(240,194,75,.7))}
+#decks input{flex:1;height:52px;margin:-8px 0;padding:0 4px;border-width:14px;font:400 21px 'Lilita One',system-ui}
 #decks .lim{color:#b3ab98;font-size:14px;text-align:center;margin:4px 0 0}
-/* boutons forgés : plaque de fer (secondaire) et d'or (principal), comme dans le jeu */
+/* boutons forgés communs (ui-dom.ts) : de fer (.alt), « Utiliser ce deck » d'or */
 #decks .acts{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:8px}
-#decks .acts button{flex:1 1 40%;min-width:0;margin:4px 0;box-sizing:border-box;cursor:pointer;background:none;
-  border:solid transparent;border-width:14px 22px;border-image:url(art/bouton_secondaire.webp) 34% 20% fill / 14px 22px;padding:2px 0;
-  font:400 19px/1.1 'Lilita One',system-ui;color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.55);filter:drop-shadow(0 4px 0 rgba(0,0,0,.45));white-space:nowrap}
+#decks .acts button{flex:1 1 40%;min-width:0;margin:4px 0;border-width:14px 22px;border-image-width:14px 22px;font-size:19px;white-space:nowrap}
 #decks .acts button.danger{color:#ff9a8a}
 #decks .acts button.danger.sure{color:#fff;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,80,60,.9)) sepia(.4) hue-rotate(-30deg) saturate(2)}
-#decks .acts button.main{flex-basis:100%;border-image-source:url(art/bouton_principal.webp);border-width:16px 26px;border-image-width:16px 26px;font-size:24px;color:#3b2604;text-shadow:0 1px 0 #ffe9a0aa}
-#decks .acts button:disabled{opacity:.45;cursor:default}
+#decks .acts button.main{flex-basis:100%;border-width:16px 26px;border-image-width:16px 26px;font-size:24px}
 @media (max-width:420px){
   #decks .acts button{font-size:16px;border-width:12px 14px;border-image-width:12px 14px}#decks .name{font-size:19px}}`;
 
@@ -79,17 +70,17 @@ export function openDecks(onChange: () => void) {
                     i === editing
                         ? `<input maxlength="${DECK_NAME_MAX}" value="${esc(d.name)}" aria-label="${L('Nom du deck', 'Deck name')}">`
                         : `<span class="name">${esc(d.name)}</span>`;
-                return `<div class="row${i === b.cur ? ' cur' : ''}" data-i="${i}" role="button">${name}<span class="n${ok ? ' ok' : ''}"${n > CONFIG.DECK_SIZE ? ' style="color:#ff4a3a"' : ''}>${n}/${CONFIG.DECK_SIZE}</span></div>`;
+                return `<div class="row rangee${i === b.cur ? ' cur' : ''}" data-i="${i}" role="button">${name}<span class="n${ok ? ' ok' : ''}"${n > CONFIG.DECK_SIZE ? ' style="color:#ff4a3a"' : ''}>${n}/${CONFIG.DECK_SIZE}</span></div>`;
             })
             .join('');
         const full = b.list.length >= MAX_DECKS;
         wrap.innerHTML = `<div class="box"><h2>${L(`Mes decks · ${esc(FR[state.faction])}`, `My ${esc(FR[state.faction])} decks`)}</h2><button class="x" aria-label="${L('Fermer', 'Close')}"></button>
       <div class="list">${rows}</div>
       <div class="acts">
-        <button data-a="new" ${full ? 'disabled' : ''}>${L('+ Nouveau', '+ New')}</button>
-        <button data-a="copy" ${full ? 'disabled' : ''}>${L('Dupliquer', 'Duplicate')}</button>
-        <button data-a="rename">${L('Renommer', 'Rename')}</button>
-        <button data-a="del" class="danger${sure ? ' sure' : ''}" ${b.list.length <= 1 ? 'disabled' : ''}>${sure ? L('Confirmer ?', 'Sure?') : L('Supprimer', 'Delete')}</button>
+        <button class="alt" data-a="new" ${full ? 'disabled' : ''}>${L('+ Nouveau', '+ New')}</button>
+        <button class="alt" data-a="copy" ${full ? 'disabled' : ''}>${L('Dupliquer', 'Duplicate')}</button>
+        <button class="alt" data-a="rename">${L('Renommer', 'Rename')}</button>
+        <button data-a="del" class="alt danger${sure ? ' sure' : ''}" ${b.list.length <= 1 ? 'disabled' : ''}>${sure ? L('Confirmer ?', 'Sure?') : L('Supprimer', 'Delete')}</button>
         <button data-a="ok" class="main">${L('Utiliser ce deck', 'Use this deck')}</button>
       </div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
         if (full)

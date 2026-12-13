@@ -379,7 +379,7 @@ export class PlayScene extends Phaser.Scene {
                 !this.tuto &&
                 !this.aimPlace &&
                 !this.mustDiscard() &&
-                (this.selAtt !== null || this.selHand !== null || this.selMove !== null || this.selPower) &&
+                this.hasSelection() &&
                 ![...this.hand.values()].some((v) => v.meta.dragging || v.meta.dragged)
             ) {
                 if (this.retractAim()) this.onomatopoeia(p.worldX, p.worldY);
@@ -1203,6 +1203,8 @@ export interface PlayScene {
     // ./play/input.ts
     setupHandCard: (typeof inputMethods)['setupHandCard'];
     openPreview: (typeof inputMethods)['openPreview'];
+    hasSelection: (typeof inputMethods)['hasSelection'];
+    choosingTarget: (typeof inputMethods)['choosingTarget'];
     canPlay: (typeof inputMethods)['canPlay'];
     onCreature: (typeof inputMethods)['onCreature'];
     onHeart: (typeof inputMethods)['onHeart'];

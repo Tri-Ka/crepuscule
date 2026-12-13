@@ -39,6 +39,7 @@ import {
     type Src,
 } from '../achievements.ts';
 import {
+    BODY_STYLE,
     button,
     clipView,
     cover,
@@ -46,18 +47,18 @@ import {
     fit,
     fitLine,
     FONT,
-    FONT_BODY,
     H,
     HEAD_Y,
     header,
     LAND,
     modal,
     optionsButtons,
-    ribbonTitle,
-    scrollBar,
     OY,
     panel,
+    ribbonTitle,
     roundButton,
+    scrollBar,
+    texOr,
     text,
     W,
 } from '../ui.ts';
@@ -416,7 +417,7 @@ export class ProfileScene extends Phaser.Scene {
                 strokeThickness: 6,
             });
             fit(vt, TW - 24, TH * 0.5, 50, 20);
-            const lt = text(this, tx, ty + TH * 0.27, l, 26, '#b3ab98', { fontFamily: FONT_BODY, fontStyle: '800' });
+            const lt = text(this, tx, ty + TH * 0.27, l, 26, '#b3ab98', BODY_STYLE);
             fit(lt, TW - 24, TH * 0.3, 26, 14);
             items.push(g, vt, lt);
         });
@@ -556,7 +557,7 @@ export class ProfileScene extends Phaser.Scene {
             chapters.forEach(({ c, i }, j) => {
                 const cx = x0 + cell / 2 + (j % COLS) * cell,
                     by = y + Math.floor(j / COLS) * ROW + TH + 6;
-                const key = this.textures.exists(c.trophy) ? c.trophy : 'tr_cache';
+                const key = texOr(this, c.trophy, 'tr_cache');
                 const im = this.add.image(cx, by, key).setOrigin(0.5, 1);
                 im.setScale(Math.min((TH * 0.95) / im.height, (cell * 0.9) / im.width));
                 if (!won(c.id)) im.setTint(0x141018).setAlpha(0.55);
@@ -620,7 +621,7 @@ export class ProfileScene extends Phaser.Scene {
         shown.forEach((c, j) => {
             const cx = x0 + cell / 2 + (j % COLS) * cell,
                 by = y + Math.floor(j / COLS) * ROW + TH + 6;
-            const im = this.add.image(cx, by, this.textures.exists(c.key) ? c.key : 'tr_cache').setOrigin(0.5, 1);
+            const im = this.add.image(cx, by, texOr(this, c.key, 'tr_cache')).setOrigin(0.5, 1);
             im.setScale(Math.min((TH * 0.95) / im.height, (cell * 0.9) / im.width));
             if (!won(c.id)) im.setTint(0x141018).setAlpha(0.55);
             const name = text(this, cx, by + 40, c.title, 24, won(c.id) ? '#f3ead8' : '#8a8070');
@@ -716,8 +717,7 @@ export class ProfileScene extends Phaser.Scene {
                     `Defeat ${hero?.name ?? ''} in the campaign to win their trophy.`,
                 );
         const ms = text(this, W / 2, B.y + 20 + IH + 40, msg, 32, at ? '#8dff9a' : '#e8dcc0', {
-            fontFamily: FONT_BODY,
-            fontStyle: '800',
+            ...BODY_STYLE,
             align: 'center',
             wordWrap: { width: B.w - 40 },
         }).setOrigin(0.5, 0);
@@ -1117,8 +1117,7 @@ export class ProfileScene extends Phaser.Scene {
             const ok = v >= n,
                 col = b.steps.length === 1 ? 3 : i + 1;
             const line = text(this, W / 2, y, `${ok ? '✓' : '○'}  ${b.goal(n)}`, 32, ok ? TIER_COLOR[col] : '#cfc6b2', {
-                fontFamily: FONT_BODY,
-                fontStyle: '800',
+                ...BODY_STYLE,
                 align: 'center',
                 wordWrap: { width: B.w - 40 },
             });

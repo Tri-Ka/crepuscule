@@ -1647,7 +1647,9 @@
     "keywords": [
      "raid"
     ],
-    "updatedAt": "<…>"
+    "patch": 1,
+    "updatedAt": "<…>",
+    "version": "<…>"
    }
   }
  },
@@ -1664,7 +1666,9 @@
      "atk": 5,
      "keywords": [
       "raid"
-     ]
+     ],
+     "patch": 1,
+     "version": "<…>"
     }
    },
    "visuals": {}

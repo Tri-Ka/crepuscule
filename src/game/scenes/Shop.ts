@@ -28,13 +28,19 @@ import { FACTIONS } from '../../factions.ts';
 import { L } from '../../i18n.ts';
 import {
     button,
+    type Button,
     clipView,
     cover,
     dragScroll,
     fit,
     FONT,
+    GEM_RATIO,
     H,
+    HEAD_Y,
+    header,
+    helpButton,
     LAND,
+    optionsButtons,
     OY,
     panel,
     roundButton,
@@ -42,17 +48,12 @@ import {
     shake,
     soundButton,
     sparks,
+    TAP_SLOP,
+    texOr,
     text,
     tween,
     W,
     wait,
-    type Button,
-    helpButton,
-    header,
-    HEAD_Y,
-    optionsButtons,
-    GEM_RATIO,
-    TAP_SLOP,
 } from '../ui.ts';
 
 const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
@@ -356,7 +357,7 @@ export class ShopScene extends Phaser.Scene {
         this.tweens.add({ targets: glow, alpha: 0.6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         const bg = panel(this, x, y, w * K, h * K).setScale(1 / K);
         out.push(glow, bg);
-        const key = this.textures.exists('pack_cadeau') ? 'pack_cadeau' : `pack_${MYSTERY}`;
+        const key = texOr(this, 'pack_cadeau', `pack_${MYSTERY}`);
         // textes et bouton : colonne de droite (téléphone) ou sous le pack (ordinateur)
         const px = wide ? x - w / 2 + h * 0.5 : x,
             py = wide ? y : y - h * 0.17;

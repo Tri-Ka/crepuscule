@@ -5,7 +5,8 @@
 // de l'ordinateur les reçoivent avec leur prochain coup ; le jeu les charge au lancement de la page.
 
 import { CARD_BY_ID } from '../../src/cards/index.ts';
-import { applyCardOverrides, cardOverridesState, checkOverride } from '../../src/cards/overrides.ts';
+import { applyCardOverrides, cardOverridesState, checkOverride, nextVersion } from '../../src/cards/overrides.ts';
+import { codeVersion } from '../../src/cards/versions.ts';
 import { applyVisuals, factionVisuals, SITE_ICON_KEY, visualKindOf, visualsState } from '../../src/visuals.ts';
 import { SITE_ICONS } from '../../src/game-icons.ts';
 import { applyHeroData, checkHeroData, heroDataState, isCodeHero } from '../../src/hero-data.ts';
@@ -145,7 +146,7 @@ export class CardService {
     async load() {
         // les peuples d'abord : les cartes et les héros créés dans l'admin en dépendent
         applyFactionData(await this.cards.loadFactions());
-        applyCardOverrides(await this.cards.loadOverrides());
+        applyCardOverrides(await this.#stampVersions(await this.cards.loadOverrides()));
         applyHeroData(await this.cards.loadHeroes());
         applyVisuals(await this.cards.loadVisuals());
         applyFrameLayouts(await this.cards.loadFrames());
@@ -209,7 +210,8 @@ export class CardService {
         }
 
         const previous = cardOverridesState().overrides[cardId];
-        const next = { ...checked.override };
+        // version « x.y » : x = version du code de la carte, y = retouches sur cette version
+        const next = { ...checked.override, ...nextVersion(cardId, previous) };
         delete next.art;
         // carte créée dans l'admin : elle le reste, et reste dans son peuple
         if (previous?.created) {
@@ -221,7 +223,9 @@ export class CardService {
             next.art = previous.art;
         }
 
-        await this.#store(admin, cardId, next, 'carte modifiée', { fields: Object.keys(checked.override) });
+        await this.#store(admin, cardId, next, `carte modifiée v${next.version}.${next.patch}`, {
+            fields: Object.keys(checked.override),
+        });
 
         return ok({ ok: true, override: cardOverridesState().overrides[cardId] ?? null });
     }
@@ -703,6 +707,23 @@ export class CardService {
     // ---------- aides internes ----------
 
     /**
+     * Retouches enregistrées avant le versioning des cartes : elles prennent la version actuelle du code de leur carte
+     * (x.1), pour ne pas devenir « dépassées » d'un coup. Rien d'autre ne change ; le fichier n'est réécrit que si
+     * une retouche a été tamponnée.
+     *
+     * @param {Record<string, CardOverride>} overrides
+     * @returns {Promise<Record<string, CardOverride>>}
+     */
+    async #stampVersions(overrides) {
+        const missing = Object.entries(overrides ?? {}).filter(([, o]) => o.version === undefined);
+        if (!missing.length) return overrides ?? {};
+        const stamped = { ...overrides };
+        for (const [id, o] of missing) stamped[id] = { ...o, version: o.created ? 1 : codeVersion(id), patch: 1 };
+        await this.cards.saveOverrides(stamped);
+        return stamped;
+    }
+
+    /**
      * Enregistre la modification d'une carte (vide : retirée), l'applique et la note dans le journal.
      *
      * @param {Session} admin
@@ -714,8 +735,10 @@ export class CardService {
     async #store(admin, id, override, action, details) {
         const overrides = { ...cardOverridesState().overrides };
         const { updatedAt, by, ...content } = override;
+        // la version seule ne fait pas une retouche : sans autre champ, la carte revient au code
+        const { version, patch, ...changes } = content;
 
-        if (Object.keys(content).length) {
+        if (Object.keys(changes).length) {
             overrides[id] = { ...content, updatedAt: new Date().toISOString(), by: admin.user.pseudo };
         } else {
             delete overrides[id];

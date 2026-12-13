@@ -161,6 +161,16 @@ export const inputMethods = {
         this.time.delayedCall(0, () => this.input.on('pointerup', onUp));
     },
 
+    /** Une carte, une créature ou le pouvoir est sélectionné (le bouton « Annuler » est alors visible). */
+    hasSelection(this: PlayScene): boolean {
+        return this.selAtt !== null || this.selHand !== null || this.selMove !== null || this.selPower;
+    },
+
+    /** Le joueur est en train de choisir une cible (sélection en cours, ou carte posée qui attend sa cible). */
+    choosingTarget(this: PlayScene): boolean {
+        return this.hasSelection() || !!this.aimPlace;
+    },
+
     canPlay(this: PlayScene, key: string) {
         const g = this.g;
         if (g.active !== this.me || g.winner !== null) return false;

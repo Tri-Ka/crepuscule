@@ -6,6 +6,8 @@ import { spawnSync } from 'node:child_process';
 /** Étapes dans l'ordre : de la plus rapide à la plus longue. */
 const STEPS = [
     ['types', 'npx', ['tsc', '--noEmit', '-p', '.']],
+    ['versions des cartes', 'node', ['outils/versions-cartes.ts', '--verifier']],
+    ['paliers conformes', 'node', ['outils/appliquer-paliers.ts', '--verifier']],
     ['cartes jumelles', 'node', ['server/test/card-twins.mjs']],
     ['coups légaux', 'node', ['server/test/legal-moves.mjs']],
     ['API (instantané)', 'node', ['server/test/api-smoke.mjs']],

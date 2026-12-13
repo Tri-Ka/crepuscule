@@ -9,7 +9,24 @@ import { FACTION } from '../../../factions.ts';
 import { framedHero } from '../Heroes.ts';
 import { CardView, tapOrHold } from '../../card.ts';
 import { state } from '../../state.ts';
-import { softShadow, fit, fitLine, FONT, FONT_BODY, H, LAND, ms, panel, text, W } from '../../ui.ts';
+import {
+    BODY_STYLE,
+    fit,
+    fitLine,
+    FONT,
+    H,
+    hoverScale,
+    LAND,
+    ms,
+    panel,
+    ribbon,
+    ribbonEnd,
+    ribbonNaturalWidth,
+    softShadow,
+    texOr,
+    text,
+    W,
+} from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
 import { applyDuelDecor } from '../../duel-decor.ts';
 import {
@@ -26,6 +43,7 @@ import {
     DECK_SC,
     D,
 } from './shared.ts';
+import { heroAvatar } from '../../avatar.ts';
 
 export const hudMethods = {
     buildBars(this: PlayScene) {
@@ -206,10 +224,12 @@ export const hudMethods = {
                             ),
                         ),
                     );
-                z.on('pointerover', () => this.tweens.add({ targets: deck, scale: DECK_SC * 1.1, duration: 100 }));
-                z.on('pointerout', () => {
-                    this.tweens.add({ targets: deck, scale: DECK_SC, duration: 100 });
-                    if (LAND) this.setHint(this.hintText());
+                hoverScale(z, {
+                    target: deck,
+                    base: DECK_SC,
+                    extra: (over) => {
+                        if (!over && LAND) this.setHint(this.hintText());
+                    },
                 });
             }
             // avatar du héros : halo (pouvoir prêt / Cœur attaquable), portrait, gemme du coût du pouvoir
@@ -220,7 +240,7 @@ export const hudMethods = {
                 .setTint(FACTION[faction].glow)
                 .setBlendMode('ADD')
                 .setAlpha(0);
-            const medal = this.add.image(0, 0, `avatar_${hero.id}`).setDisplaySize(AD, AD);
+            const medal = heroAvatar(this, hero.id, 0, 0, AD);
             // coût du pouvoir : en bas à droite du portrait (le panneau danger est en haut à gauche)
             const gy = 0.36;
             const gem = this.add.image(AD * 0.38, AD * gy, 'gemme_cout').setDisplaySize(AD * 0.36, AD * 0.36);
@@ -241,13 +261,13 @@ export const hudMethods = {
                 false,
                 () => this.showPowerSheet(side),
             );
-            power.on('pointerover', () => {
-                this.tweens.add({ targets: power, scale: 1.08, duration: 100 });
-                if (LAND) this.setPowerInfo(side);
-            });
-            power.on('pointerout', () => {
-                this.tweens.add({ targets: power, scale: 1, duration: 100 });
-                if (LAND) this.setHint(this.hintText()); // la description du pouvoir s'efface avec le survol
+            hoverScale(power, {
+                extra: (over) => {
+                    if (!LAND) return;
+                    // la description du pouvoir s'affiche au survol et s'efface avec lui
+                    if (over) this.setPowerInfo(side);
+                    else this.setHint(this.hintText());
+                },
             });
             // zone tactile des cœurs (attaque directe)
             const zone = this.add
@@ -414,7 +434,7 @@ export const hudMethods = {
         const hero = heroOf(this.g.players[side]),
             pw = hero.power;
         // marge : au moins l'épaisseur du bois du panneau (coin du cadre à l'échelle), pour que rien ne déborde sur le bord
-        const fk = this.textures.exists('panneau_cadre') ? 'panneau_cadre' : 'panneau';
+        const fk = texOr(this, 'panneau_cadre', 'panneau');
         const fsrc = this.textures.get(fk).getSourceImage() as { width: number; height: number };
         const edge = Math.min(fsrc.height * 0.28, w / 2, h / 2);
         const top = -h / 2,
@@ -434,24 +454,9 @@ export const hudMethods = {
         );
         let y = top + pad + fh + 4;
         // nom du héros sur un ruban de parchemin (étiré par le milieu : les bouts enroulés gardent leur forme)
-        const rsrc = this.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
-        const rh = h * 0.15,
-            k = rh / rsrc.height,
-            rw = Math.min(w * 0.92, Math.max(rsrc.width * k, w * 0.8));
-        const rib = this.add
-            .nineslice(
-                0,
-                y + rh / 2,
-                'ruban_nom',
-                undefined,
-                rw / k,
-                rsrc.height,
-                rsrc.width * 0.3,
-                rsrc.width * 0.3,
-                0,
-                0,
-            )
-            .setScale(k);
+        const rh = h * 0.15;
+        const rw = Math.min(w * 0.92, Math.max(ribbonNaturalWidth(this, rh), w * 0.8));
+        const rib = ribbon(this, 0, y + rh / 2, rw, rh);
         const hname = this.add
             .text(0, y + rh * 0.42, hero.name, {
                 fontFamily: FONT,
@@ -459,7 +464,7 @@ export const hudMethods = {
                 color: '#3a2412',
             })
             .setOrigin(0.5);
-        fit(hname, rw - rsrc.width * 0.42 * k, rh * 0.5, Math.round(rh * 0.42), 12);
+        fit(hname, rw - ribbonEnd(this, rh) * 1.4, rh * 0.5, Math.round(rh * 0.42), 12);
         parts.push(rib, hname);
         y += rh + 2;
         // puis le nom du pouvoir, à la couleur du peuple
@@ -481,8 +486,7 @@ export const hudMethods = {
         const bsz = Math.round(h * 0.052);
         const body = this.add
             .text(0, y, pw.text, {
-                fontFamily: FONT_BODY,
-                fontStyle: '800',
+                ...BODY_STYLE,
                 fontSize: `${bsz}px`,
                 color: '#efe8d8',
                 align: 'center',

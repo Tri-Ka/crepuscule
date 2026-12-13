@@ -112,68 +112,14 @@ export function startFriends(
 
 // ---------- fenêtres ----------
 
+/** Fenêtre d'invitation en duel : la fenêtre commune (.cm) avec ses boutons forgés (ui-dom.ts) ; ici seulement la mise en page. */
 const CSS = `
-#amis{--cm-w:480px}#invit{--cm-w:440px}
-.amisui.modal .box,#invit .box{text-align:center}
-.amisui h3{font:400 19px 'Lilita One',system-ui;margin:14px 0 6px;color:#d8b0ff;text-align:left}
-.amisui .add{display:flex;gap:8px}
-.amisui .moncode{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font:800 15px Nunito,system-ui;color:#b3ab98}
-.amisui .moncode .code{font:400 22px 'Lilita One',system-ui;letter-spacing:2px;color:#f0c24b;user-select:all}
-.amisui .moncode button{padding:6px 12px;font-size:15px}
-.amisui input{flex:1;min-width:0;height:54px;box-sizing:border-box;padding:0 6px;outline:none;background:none;border-radius:0;border:15px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 15px;color:#f3ead8;caret-color:#f0c24b;font:800 16px Nunito,system-ui}
-.amisui input:focus{filter:drop-shadow(0 0 6px rgba(240,194,75,.7))}
-.amisui button,#invit button{padding:10px 14px;border:0;border-radius:12px;font:400 18px 'Lilita One',system-ui;cursor:pointer;color:#3b2604;
-  background:linear-gradient(#ffe08a,#e2a92f);box-shadow:inset 0 -3px 0 #a9701c,0 3px 0 #3b2604}
-.amisui button.alt,#invit button.alt{background:linear-gradient(#5a6070,#3a3f4c);color:#efe8d8;box-shadow:inset 0 -3px 0 #262a33,0 3px 0 #11141b}
-.amisui button:disabled{opacity:.4;cursor:default}
-.amisui .list{overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left}
-.amisui .row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #2a2418}
-.amisui .dot{width:13px;height:13px;border-radius:50%;flex:none;background:#4a4a52;box-shadow:inset 0 0 0 2px #00000066}
-.amisui .dot.on{background:#3ee06a;box-shadow:0 0 8px #3ee06a}
-.amisui .dot.game{background:#f0a030;box-shadow:0 0 6px #f0a030}
-.amisui .name{flex:1;min-width:0;font-weight:900;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.amisui .st{font-size:13px;color:#9a927f;font-weight:800}
-.amisui .x{background:none!important;box-shadow:none!important;color:#9a927f!important;padding:6px!important}
-.amisui .msg{min-height:20px;font-weight:800;margin:6px 0 0;font-size:15px}
-.amisui .ok{color:#8dff9a} .amisui .ko{color:#ff8a80}
-.amisui .empty{color:#8a8270;padding:8px 2px;font-size:15px}
+#invit{--cm-w:440px}
+#invit .box{text-align:center}
 #invit .who{font:400 34px 'Lilita One',system-ui;color:#efe8d8;margin:4px 0}
 #invit .note{color:#b3ab98;margin-bottom:14px}
 #invit .btns{display:flex;gap:10px;justify-content:center}
-#amis-side{position:fixed;z-index:9;display:flex;font-family:Nunito,system-ui,sans-serif}
-/* habillage du panneau (art/planches/amis-ui) : cadre de bois ferré, bandeau de titre, rangées d'ardoise, icônes */
-#amis-side .box{position:relative;isolation:isolate;display:flex;flex-direction:column;border:40px solid transparent!important;border-image:url(art/panneau.webp) 90 fill round!important;background:none!important;
-  box-shadow:none!important;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6));padding:34px 0 0!important;color:#efe8d8;text-align:center;overflow:visible}
-#amis-side .box>h2{position:absolute;left:50%;top:-66px;transform:translateX(-50%);box-sizing:border-box;width:max-content;min-width:200px;max-width:calc(100% + 30px);height:70px;margin:0!important;
-  display:flex;align-items:center;justify-content:center;padding:0 4px 9px;border:solid transparent;border-width:0 52px;border-image:url(art/ruban_nom.webp) 0 96 fill / 0 52px stretch;
-  font:400 28px/1 'Lilita One',system-ui!important;color:#3a2412!important;text-shadow:0 1px 0 #ffe9b0aa;white-space:nowrap;background:none}
-.amisui h3{display:flex;align-items:center;gap:8px;color:#f0c24b!important;font-size:18px!important;border-bottom:2px solid #3a3020;padding-bottom:4px}
-.amisui h3::before{content:'';width:26px;height:26px;flex:none;background:center/contain no-repeat}
-.amisui h3.rec::before{background-image:url(art/i_ami_ajout.webp)}
-.amisui h3.amis::before{background-image:url(art/i_ami_duel.webp)}
-.amisui h3.env::before{background-image:url(art/i_ami_attente.webp)}
-.amisui .row{border:14px solid transparent;border-image:url(art/amis_rangee.webp) 40 fill round;border-bottom:14px solid transparent!important;margin:6px 0;padding:0 4px!important;min-height:30px}
-.amisui .add button{padding-left:42px!important;background:url(art/i_ami_ajout.webp) 8px center/26px no-repeat,linear-gradient(#ffe08a,#e2a92f)!important}
-.amisui [data-duel]{padding-left:38px!important;background:url(art/i_ami_duel.webp) 6px center/26px no-repeat,linear-gradient(#ffe08a,#e2a92f)!important}
-.amisui [data-duel]:disabled{background:url(art/i_ami_duel.webp) 6px center/26px no-repeat,linear-gradient(#5a6070,#3a3f4c)!important;color:#9a927f!important}
-.amisui .st.wait::before{content:'';display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:4px;background:url(art/i_ami_attente.webp) center/contain no-repeat}
-.amisui .empty{font-style:italic}
-.amisui{font-family:Nunito,system-ui,sans-serif}
-#amis-side .box{width:100%;max-height:none;height:100%;box-sizing:border-box}
-#amis-side .list{flex:1}
-#amis-side .moncode{gap:6px;font-size:14px}
-#amis-side .moncode .code{font-size:20px;letter-spacing:1px}
-/* ami : une rangée cliquable, les actions se déplient dessous */
-.amisui .row.ami{flex-wrap:wrap;cursor:pointer;row-gap:8px}
-.amisui .row.ami:hover .name{color:#fff3c8}
-.amisui .chev{flex:none;color:#f0c24b;font-size:18px;transition:transform .15s}
-.amisui .row.ami.open .chev{transform:rotate(180deg)}
-.amisui .acts{display:none;width:100%;gap:8px;padding:2px 0 4px}
-.amisui .row.ami.open .acts{display:flex}
-.amisui .acts button{flex:1;min-width:0;white-space:nowrap;font-size:17px;padding:8px 10px}
-/* panneau étroit (tablette) : bouton Ajouter réduit à son icône, le champ garde la place */
-#amis-side{container-type:inline-size}
-@container (max-width:340px){.amisui .add button{font-size:0!important;width:52px;flex:none;padding:0!important;background-position:center,0 0!important}}
+#invit .btns button{flex:1}
 `;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

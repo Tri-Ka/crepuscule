@@ -46,6 +46,9 @@ import {
     D,
 } from './shared.ts';
 
+/** Appui long (ms) avant d'ouvrir une créature en grand pendant le choix d'une cible. */
+const HOLD_WHILE_AIMING = 1500;
+
 /** Téléphone : au-delà de ce nombre de cartes, la main passe sur deux rangées. */
 const HAND_ROWS_FROM = 12;
 /** Téléphone, main sur deux rangées : la rangée du fond remonte un peu (les boutons sont juste au-dessus),
@@ -190,7 +193,9 @@ export const renderMethods = {
                             this.setInfo(c.cardId, () => this.boardLive(uid));
                             this.onCreature(uid);
                         },
-                        380,
+                        // pendant le choix d'une cible, l'aperçu n'arrive qu'après 1,5 s : un toucher un peu lent sur
+                        // la cible lance l'effet au lieu d'ouvrir la carte en grand
+                        () => (this.choosingTarget() ? HOLD_WHILE_AIMING : 380),
                         false,
                         undefined,
                         () => this.boardLive(uid),
@@ -516,7 +521,7 @@ export const renderMethods = {
         const sel = this.selHand ? CARD_BY_ID[cid(this.selHand)] : null;
         this.btnEnd.setVisible(myTurn).setLabel(L('Fin du tour', 'End turn'));
         this.btnCancel.setVisible(
-            myTurn && (this.selHand !== null || this.selAtt !== null || this.selMove !== null || this.selPower),
+            myTurn && this.hasSelection(),
         );
         // sort sans cible : bouton « Lancer », sauf s'il invoque et qu'il reste une place (on touche alors l'emplacement)
         const placing = !!sel && placesCreature(sel.onPlay) && freeSlots(g.players[this.me]).length > 0;

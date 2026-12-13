@@ -17,29 +17,31 @@ import { abandonDuel, friendsBadge, onFriendsChange } from '../friends.ts';
 import { openFriends } from '../friends-win.ts';
 import { music } from '../audio.ts';
 import {
+    BODY_STYLE,
     button,
+    countBadge,
     cover,
     dropMenu,
-    settingsRows,
     fit,
     fitLine,
     flyGems,
     FONT,
-    FONT_BODY,
+    GEM_RATIO,
     H,
     header,
     helpButton,
+    hoverScale,
     LAND,
     type MenuRow,
     modal,
     optionsButtons,
     OY,
     roundButton,
+    settingsRows,
     soundButton,
     sparks,
     text,
     W,
-    GEM_RATIO,
 } from '../ui.ts';
 import { L, P } from '../../i18n.ts';
 import { markTrophiesSeen, openRanking, seenTrophies, tierOf } from '../trophies.ts';
@@ -366,19 +368,22 @@ export class MenuScene extends Phaser.Scene {
                         : 0;
             if (ready) {
                 const dx = label === L('Boutique', 'Shop') ? -44 : 44; // Boutique : à gauche, le cadeau du jour est à droite
-                const dot = this.add.circle(dx, -44, 24, 0xd83a2a).setStrokeStyle(4, 0xffe9a0);
-                c.add([dot, text(this, dx, -46, String(ready), 28, '#ffffff')]);
-                this.tweens.add({ targets: dot, scale: { from: 1, to: 1.15 }, duration: 500, yoyo: true, repeat: -1 });
+                const badge = countBadge(this, dx, -44, ready, 24);
+                c.add(badge);
+                this.tweens.add({
+                    targets: badge,
+                    scale: { from: 1, to: 1.15 },
+                    duration: 500,
+                    yoyo: true,
+                    repeat: -1,
+                });
             }
             const z = this.add
                 .zone(x, barTop + BAR / 2, cw, BAR)
                 .setDepth(32)
                 .setInteractive({ useHandCursor: true });
             z.on('pointerdown', () => this.tweens.add({ targets: c, scale: 0.88, duration: 80 }));
-            z.on('pointerover', () => {
-                if (LAND) this.tweens.add({ targets: c, scale: 1.12, duration: 100 });
-            });
-            z.on('pointerout', () => this.tweens.add({ targets: c, scale: 1, duration: 100 }));
+            hoverScale(z, { target: c, when: () => LAND });
             z.on('pointerup', () => {
                 this.tweens.add({ targets: c, scale: 1, duration: 100 });
                 fn();
@@ -649,12 +654,7 @@ export class MenuScene extends Phaser.Scene {
             items.push(tab);
             // pastille dans le bouton lui-même (dessinée après lui) : toujours devant, et elle suit son grossissement au survol
             if (n) {
-                const bx = TW / 2 - 26,
-                    by = -TH / 2 + 8;
-                tab.add([
-                    this.add.circle(bx, by, 22, 0xe0402a).setStrokeStyle(3, 0x2a0d08),
-                    text(this, bx, by, String(n), 26, '#ffffff'),
-                ]);
+                tab.add(countBadge(this, TW / 2 - 26, -TH / 2 + 8, n));
             }
         });
         const d = week ? weekly() : quests(),
@@ -710,7 +710,7 @@ export class MenuScene extends Phaser.Scene {
             const fs = small ? (LAND ? 26 : 30) : LAND ? 32 : 38;
             const label = this.add
                 .text(tx, cy - RH * 0.2, questText(q), {
-                    fontFamily: FONT_BODY,
+                    ...BODY_STYLE,
                     fontStyle: '900',
                     fontSize: `${fs}px`,
                     color: q.claimed ? '#8a8270' : '#f3ead8',
@@ -975,8 +975,7 @@ export class MenuScene extends Phaser.Scene {
             });
             const body = this.add
                 .text(0, iy + is / 2 + 36, r.text, {
-                    fontFamily: FONT_BODY,
-                    fontStyle: '800',
+                    ...BODY_STYLE,
                     fontSize: LAND ? '32px' : '42px',
                     color: '#efe8d8',
                     align: 'center',

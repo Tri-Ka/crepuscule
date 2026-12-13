@@ -7,7 +7,7 @@ import * as Phaser from 'phaser';
 import { sfx } from './audio.ts';
 import { L } from '../i18n.ts';
 import { narratorOn, toggleNarrator } from './narration.ts';
-import { fit, FONT_BODY, LAND, panel, text, W } from './ui.ts';
+import { BODY_STYLE, fit, hoverScale, LAND, panel, texOr, text, W } from './ui.ts';
 
 type Scene = Phaser.Scene;
 type GO = Phaser.GameObjects.GameObject;
@@ -77,7 +77,7 @@ export interface BookOpts {
 
 /** Image `key` recadrée pour remplir exactement w × h, centrée en (x, y) ; fy : ancrage vertical du recadrage. */
 export function coverIn(s: Scene, key: string, x: number, y: number, w: number, h: number, fy = 0.5) {
-    const img = s.add.image(x, y, s.textures.exists(key) ? key : 'fond_menu');
+    const img = s.add.image(x, y, texOr(s, key, 'fond_menu'));
     const sc = Math.max(w / img.width, h / img.height),
         cw = w / sc,
         chh = h / sc;
@@ -193,7 +193,7 @@ export function openBook(s: Scene, o: BookOpts) {
     const prose: BookKit['prose'] = (x, y, str, size, w, italic = true) =>
         s.add
             .text(x, y, str, {
-                fontFamily: FONT_BODY,
+                ...BODY_STYLE,
                 fontSize: `${size}px`,
                 color: INK,
                 fontStyle: italic ? 'italic 700' : '700',
@@ -347,7 +347,7 @@ export function openBook(s: Scene, o: BookOpts) {
         } else
             t = s.add
                 .text(x, y, label, {
-                    fontFamily: FONT_BODY,
+                    ...BODY_STYLE,
                     fontSize: '32px',
                     fontStyle: 'italic 800',
                     color: '#5a1e0a',
@@ -355,15 +355,15 @@ export function openBook(s: Scene, o: BookOpts) {
                 .setOrigin(ox, 0.5);
         const s0 = t.scale;
         t.setDepth(d + 20).setInteractive({ useHandCursor: true });
-        t.on('pointerover', () => {
-            s.tweens.add({ targets: t, scale: s0 * 1.15, duration: 110 });
-            if (t instanceof Phaser.GameObjects.Image) t.setTint(0xa04020);
-            else t.setColor('#9a2a1a');
-        });
-        t.on('pointerout', () => {
-            s.tweens.add({ targets: t, scale: s0, duration: 110 });
-            if (t instanceof Phaser.GameObjects.Image) t.clearTint();
-            else t.setColor('#5a1e0a');
+        hoverScale(t, {
+            base: s0,
+            // le lien rougit au survol
+            extra: (over) => {
+                if (t instanceof Phaser.GameObjects.Image) {
+                    if (over) t.setTint(0xa04020);
+                    else t.clearTint();
+                } else t.setColor(over ? '#9a2a1a' : '#5a1e0a');
+            },
         });
         t.on('pointerup', go);
         return keep(t);

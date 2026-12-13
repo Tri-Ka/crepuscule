@@ -10,7 +10,7 @@ import { L } from '../../../i18n.ts';
 import type { Action, Faction, GameState } from '../../../types.ts';
 import { sfx } from '../../audio.ts';
 import { state } from '../../state.ts';
-import { fit, FONT_BODY, H, LAND, OY, text, W, wait } from '../../ui.ts';
+import { BODY_STYLE, fit, H, LAND, OY, text, W, wait } from '../../ui.ts';
 import type { PlayScene } from '../Play.ts';
 import { type Side, cid, BOARD_CW, HAND_CW, Y, slotX, rowY, INFO } from './shared.ts';
 import { RATIO } from '../../card.ts';
@@ -493,8 +493,7 @@ export const tutorialMethods = {
         const below = st.cont && !LAND ? 130 : 24;
         const tx = this.add
             .text(0, 0, st.text, {
-                fontFamily: FONT_BODY,
-                fontStyle: '800',
+                ...BODY_STYLE,
                 fontSize: LAND ? '25px' : '32px',
                 color: '#f3ead8',
                 wordWrap: { width: bw - 190 },
@@ -550,7 +549,7 @@ export const tutorialMethods = {
             draw(false);
             const lbl = this.add
                 .text(0, 0, L('Continuer ▸', 'Continue ▸'), {
-                    fontFamily: FONT_BODY,
+                    ...BODY_STYLE,
                     fontStyle: '900',
                     fontSize: LAND ? '24px' : '34px',
                     color: '#2a1a04',

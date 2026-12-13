@@ -22,12 +22,11 @@ const CSS = `
 #profil h3{font:400 21px 'Lilita One',system-ui;margin:18px 0 8px;color:#f0c24b;text-align:left}
 #profil .who{display:flex;align-items:center;justify-content:center;gap:10px;font:400 26px 'Lilita One',system-ui;color:#f0c24b;margin:4px 0 12px;text-shadow:0 2px 0 #000}
 #profil .who img{width:46px;height:46px;object-fit:contain}
-#profil input,#profil select{width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 13px;border-radius:12px;border:3px solid #4a3a22;background:#0b0d14;color:#f3ead8;font:800 16px Nunito,system-ui;outline:none}
-#profil input:focus,#profil select:focus{border-color:#f0c24b}
-#profil button:not(.x){display:block;width:100%;margin:8px 0;box-sizing:border-box;cursor:pointer;background:none;border-radius:0;box-shadow:none;
-  border:solid transparent;border-width:14px 26px;border-image:url(art/bouton_principal.webp) 34% 20% fill / 14px 26px;padding:2px 0;
-  font:400 20px/1.1 'Lilita One',system-ui;color:#3b2604;text-shadow:0 1px 0 #ffe9a0aa;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
-#profil button.alt{border-image-source:url(art/bouton_secondaire.webp);color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+/* champs d'ardoise et boutons forgés : habillage commun (ui-dom.ts) ; ici seulement la mise en page */
+#profil input{width:100%;margin:0 0 10px;height:58px}
+#profil select{width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 13px;border-radius:12px;border:3px solid #4a3a22;background:#0b0d14;color:#f3ead8;font:800 16px Nunito,system-ui;outline:none}
+#profil select:focus{border-color:#f0c24b}
+#profil button:not(.x,.fermer){display:block;width:100%;margin:8px 0;font-size:20px}
 #profil .msg{min-height:20px;font-weight:800;margin:2px 0 6px}
 /* message vide : il ne prend pas de place (sinon un trou sous les champs, et le bas de la fenêtre déborde) */
 #profil .msg:empty{min-height:0;margin:0}

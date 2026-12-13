@@ -1,5 +1,0 @@
-logo-mot : code 0, OK (37 s)
-logo-mot : découpée
-logo-armes : code 0, OK (43 s)
-logo-armes : découpée
-Terminé

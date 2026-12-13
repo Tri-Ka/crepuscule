@@ -79,7 +79,7 @@ const medSpot = (_key: string, w: number, h: number) => ({
 });
 import { L } from '../i18n.ts';
 import { effectText, playParts, textLines, type TextLine } from '../cards/helpers.ts';
-import { fitBox, rawText, FONT, FONT_BODY, H as GH, RES, TAP_SLOP, tween, W as GW } from './ui.ts';
+import { BODY_STYLE, fitBox, FONT, H as GH, rawText, RES, TAP_SLOP, texOr, tween, W as GW } from './ui.ts';
 import { measureText } from './text-perf.ts';
 
 export const RATIO = 4 / 3;
@@ -769,7 +769,7 @@ interface RuleRow {
 export function backKey(scene: Phaser.Scene, faction?: Faction | null): string {
     const own = faction ? `dos_${faction}` : '';
 
-    return own && scene.textures.exists(own) ? own : 'dos_carte';
+    return own ? texOr(scene, own, 'dos_carte') : 'dos_carte';
 }
 
 /** Flou de l'ombre portée des dos, en part de la largeur de l'image source. */
@@ -1121,7 +1121,7 @@ export class CardView extends Phaser.GameObjects.Container {
             const kindH = kinds ? this.cardH * 0.042 : 0;
             if (kinds) {
                 const k = rawText(scene, 0, -hh + top - this.cardH * 0.006 + kindH / 2, kinds, {
-                    fontFamily: FONT_BODY,
+                    ...BODY_STYLE,
                     fontSize: '10px',
                     fontStyle: 'italic 800',
                     color: full ? '#e8c88a' : '#7a5a30',
@@ -1177,7 +1177,7 @@ export class CardView extends Phaser.GameObjects.Container {
             const bodyTop = top + kindH * 0.8,
                 bodyH = Math.max(bottom - bodyTop, this.cardH * 0.05);
             const style = {
-                fontFamily: FONT_BODY,
+                ...BODY_STYLE,
                 fontSize: '10px',
                 fontStyle: '800',
                 color: full ? '#f6efe0' : '#3a2a18',
@@ -2356,8 +2356,7 @@ export function showPreview(
     ];
     const info = scene.add
         .text(W / 2, cy + cw * RATIO * 0.55 + 36, lines.join('\n'), {
-            fontFamily: FONT_BODY,
-            fontStyle: '800',
+            ...BODY_STYLE,
             fontSize: H < 1200 ? '28px' : '36px',
             color: '#efe8d8',
             align: 'center',
@@ -2403,12 +2402,14 @@ export function showPreview(
  *  `tapAfterHold` : au relâchement d'un appui long, l'aperçu se ferme ET le tap est joué (carte de la main :
  *  elle est sélectionnée, les emplacements s'allument, on peut la poser directement).
  *  L'aperçu se ferme aussi au prochain appui n'importe où (sans bloquer ce geste) et si le système annule le
- *  toucher (appui long sur tablette : iOS / Android envoient souvent « touchcancel » au lieu du relâchement). */
+ *  toucher (appui long sur tablette : iOS / Android envoient souvent « touchcancel » au lieu du relâchement).
+ *  `holdMs` : durée de l'appui long, fixe ou calculée à chaque appui (choix d'une cible : bien plus longue, pour
+ *  qu'un toucher un peu lent sur la cible reste un tap). */
 export function tapOrHold(
     obj: Phaser.GameObjects.GameObject,
     id: () => string,
     onTap: (afterHold?: boolean) => void,
-    holdMs = 380,
+    holdMs: number | (() => number) = 380,
     tapAfterHold = false,
     preview?: () => () => void,
     stats?: () => { atk: number; hp: number; hurt?: boolean } | undefined,
@@ -2432,7 +2433,8 @@ export function tapOrHold(
         // bataille à la souris : pas d'aperçu par appui long (le survol montre déjà la carte en grand) ; sinon un clic
         // un peu appuyé ouvrait l'aperçu, et le relâchement ne faisait que le refermer (sort lancé au 2e clic seulement)
         if (!p.wasTouch && !preview && scene.scene.key === 'play') return;
-        timer = scene.time.delayedCall(holdMs, () => {
+        const delay = typeof holdMs === 'function' ? holdMs() : holdMs;
+        timer = scene.time.delayedCall(delay, () => {
             if (down && !moved) close = preview ? preview() : showPreview(scene, id(), 1000, stats?.());
         });
     });

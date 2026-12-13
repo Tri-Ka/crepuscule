@@ -1,3 +1,0 @@
-prisme-etienne-haut : code 0, OK (43 s)
-prisme-etienne-haut : découpée
-Terminé

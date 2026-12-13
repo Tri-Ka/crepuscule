@@ -59,6 +59,9 @@ async function missingArt() {
     ];
     return [...ALL_CARDS.map((c) => c.id), ...story, ...ui].filter((k) => !have.has(k));
 }
+// versions des cartes du code (le « x » de « x.y ») : à jour avant d'empaqueter src/cards/versions.ts
+if (spawnSync('node', ['outils/versions-cartes.ts'], { stdio: 'inherit' }).status !== 0) process.exit(1);
+
 const MISSING = await missingArt();
 async function bundle(entry) {
     const out = await build({

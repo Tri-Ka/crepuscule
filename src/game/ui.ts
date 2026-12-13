@@ -62,6 +62,10 @@ export const GEM_RATIO = 214 / 256;
 /** Polices (art/fonts, Google Fonts) : Lilita One pour titres, noms, chiffres et boutons ; Nunito pour les textes longs. */
 export const FONT = '"Lilita One", "Trebuchet MS", system-ui, sans-serif';
 export const FONT_BODY = '"Nunito", "Trebuchet MS", system-ui, sans-serif';
+
+/** Style de base du texte courant (répliques, descriptions, sous-titres) : police du corps, en gras 800.
+ *  À étaler (`...BODY_STYLE`) puis compléter : taille, couleur, et au besoin un autre `fontStyle` (italique, 900). */
+export const BODY_STYLE: Phaser.Types.GameObjects.Text.TextStyle = { fontFamily: FONT_BODY, fontStyle: '800' };
 export const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Durées d'animation (raccourcies à presque rien si le système demande moins d'animations). */
 export const ms = (d: number) => (reducedMotion ? 1 : d);
@@ -168,6 +172,14 @@ export function tween(s: Scene, cfg: Phaser.Types.Tweens.TweenBuilderConfig): Pr
 
 export const wait = (s: Scene, d: number) => new Promise<void>((r) => s.time.delayedCall(ms(d), r));
 
+/**
+ * Clé de texture à afficher : `key` si elle est chargée, sinon `fallback`.
+ * Seule façon d'écrire « cette image, ou à défaut celle-là ».
+ */
+export function texOr(s: Scene, key: string, fallback: string): string {
+    return s.textures.exists(key) ? key : fallback;
+}
+
 /** Taille d'origine d'une texture (pour les tranches des NineSlice). */
 const texSize = (s: Scene, key: string) => {
     const img = s.textures.get(key).getSourceImage() as { width: number; height: number };
@@ -192,7 +204,7 @@ export function panel(
     under = true,
 ) {
     // fond : centre uni de `key` ; cadre : `<key>_cadre` (même image, centre évidé), sinon `key` lui-même
-    const fk = s.textures.exists(`${key}_cadre`) ? `${key}_cadre` : key;
+    const fk = texOr(s, `${key}_cadre`, key);
     const tex = s.textures.get(fk),
         t = texSize(s, fk),
         tb = texSize(s, key);
@@ -491,8 +503,9 @@ function juice(
     const b = () => (base ||= c.scaleX || 1);
     const to = (scale: number, ms: number, ease = 'Sine.out') =>
         s.tweens.add({ targets: c, scaleX: b() * scale, scaleY: b() * scale, duration: ms, ease });
-    c.on('pointerover', () => {
-        if (!enabled() || hover) return;
+    c.on('pointerover', (p?: Phaser.Input.Pointer) => {
+        // au doigt, pas de survol : sinon le bouton reste grossi et illuminé (le doigt ne « sort » jamais)
+        if (!enabled() || hover || isTouch(p)) return;
         hover = true;
         b();
         to(1.05, 120);
@@ -566,6 +579,84 @@ function arrowIcon(s: Scene, d: number) {
     return im.setScale((d * 0.62) / im.width);
 }
 
+/** Grossissement au survol, le même partout pour une même sorte d'élément. */
+export const HOVER = {
+    /** grandes tuiles (modes, campagnes, rangées de défis, peuples) */
+    tile: 1.03,
+    /** icônes, médaillons, pastilles, liens */
+    icon: 1.08,
+};
+
+/** Options de hoverScale(). */
+type HoverOptions = {
+    /** grossissement (HOVER.tile ou HOVER.icon) ; HOVER.icon par défaut */
+    k?: number;
+    /** objet qui grossit, si ce n'est pas celui qu'on survole */
+    target?: Phaser.GameObjects.Components.Transform;
+    /** échelle de repos de la cible ; 1 par défaut */
+    base?: number;
+    /** survol actif seulement si cette condition est vraie au moment du survol */
+    when?: () => boolean;
+    /** actions en plus : au survol (true) et au départ du pointeur (false) */
+    extra?: (over: boolean) => void;
+};
+
+/** Le pointeur est-il un doigt (écran tactile) ? Le survol ne s'applique qu'à la souris. */
+export function isTouch(p?: Phaser.Input.Pointer): boolean {
+    return !!p?.wasTouch;
+}
+
+/**
+ * Seule façon de faire grossir un élément au survol : la cible grossit de `k` et revient à `base` au départ du pointeur.
+ * Les boutons (button()) ont leur propre survol, avec halo et son.
+ * @param obj Objet interactif survolé.
+ */
+export function hoverScale(obj: Phaser.GameObjects.GameObject, opts: HoverOptions = {}) {
+    const k = opts.k ?? HOVER.icon;
+    const target = opts.target ?? (obj as unknown as Phaser.GameObjects.Components.Transform);
+    const base = opts.base ?? 1;
+    const scene = obj.scene;
+
+    obj.on('pointerover', (p?: Phaser.Input.Pointer) => {
+        // au doigt, pas de survol : l'élément resterait grossi (le doigt ne « sort » jamais)
+        if (isTouch(p) || (opts.when && !opts.when())) return;
+        scene.tweens.add({ targets: target, scale: base * k, duration: 100 });
+        opts.extra?.(true);
+    });
+    obj.on('pointerout', () => {
+        scene.tweens.add({ targets: target, scale: base, duration: 100 });
+        opts.extra?.(false);
+    });
+
+    return obj;
+}
+
+/** Pastille de compteur : la même partout (menu, onglets de quêtes, demandes d'amis). */
+export type CountBadge = Phaser.GameObjects.Container & {
+    /** Change le nombre affiché ; 0 cache la pastille. */
+    setCount(n: number): void;
+};
+
+/**
+ * Pastille rouge cerclée d'or avec un nombre (notifications, quêtes à réclamer, demandes d'amis).
+ * @param x Centre horizontal (dans le conteneur parent).
+ * @param y Centre vertical.
+ * @param n Nombre affiché ; 0 : pastille cachée.
+ * @param r Rayon (22 par défaut).
+ */
+export function countBadge(s: Scene, x: number, y: number, n: number, r = 22): CountBadge {
+    const dot = s.add.circle(0, 0, r, 0xd83a2a).setStrokeStyle(Math.max(3, r * 0.16), 0xffe9a0);
+    const label = text(s, 0, -2, '', Math.round(r * 1.15), '#ffffff');
+    const badge = s.add.container(x, y, [dot, label]) as CountBadge;
+    badge.setCount = (count: number) => {
+        label.setText(String(count));
+        badge.setVisible(count > 0);
+    };
+    badge.setCount(n);
+
+    return badge;
+}
+
 /**
  * Logo du jeu en petit dans le bandeau, à partir de `x` (bord gauche), centré en `y` : toucher = retour à l'accueil
  * (comme le logo d'un site). Au survol il grossit un peu. Renvoie son bord droit.
@@ -575,14 +666,12 @@ export function homeLogo(s: Scene, x: number, y: number, sc = 1, depth = 45): nu
     logo.setScale((78 * sc) / logo.height);
     logo.setX(x + logo.displayWidth / 2);
     const base = logo.scale;
-    logo.setInteractive({ useHandCursor: true })
-        .on('pointerover', () => s.tweens.add({ targets: logo, scale: base * 1.06, duration: 120 }))
-        .on('pointerout', () => s.tweens.add({ targets: logo, scale: base, duration: 120 }))
-        .on('pointerup', () => {
-            sfx('click');
-            s.cameras.main.fadeOut(220, 5, 6, 10);
-            s.time.delayedCall(230, () => s.scene.start('menu'));
-        });
+    hoverScale(logo.setInteractive({ useHandCursor: true }), { base });
+    logo.on('pointerup', () => {
+        sfx('click');
+        s.cameras.main.fadeOut(220, 5, 6, 10);
+        s.time.delayedCall(230, () => s.scene.start('menu'));
+    });
     return x + logo.displayWidth;
 }
 
@@ -1392,7 +1481,38 @@ export function clipView(
 /** Position écran (surface logique W × H) du pointeur, quelle que soit la caméra sous lui (voir clipView). */
 export const screenXY = (p: Phaser.Input.Pointer) => ({ x: p.x / RES, y: p.y / RES });
 
-/** Titre de fenêtre sur le ruban de parchemin (ruban_nom, étiré par le milieu : les bouts enroulés gardent leur forme).
+/**
+ * Ruban de parchemin (ruban_nom) étiré par le milieu : les bouts enroulés gardent leur forme.
+ * Seule façon de dessiner ce ruban (titres de fenêtre, nom du héros, événements, étapes de campagne).
+ * @param x Centre horizontal.
+ * @param y Centre vertical.
+ * @param w Largeur affichée.
+ * @param h Hauteur affichée.
+ * @returns Le ruban (NineSlice mis à l'échelle).
+ */
+export function ribbon(s: Scene, x: number, y: number, w: number, h: number): Phaser.GameObjects.NineSlice {
+    const src = texSize(s, 'ruban_nom');
+    const k = h / src.h;
+    const end = src.w * 0.3;
+
+    return s.add.nineslice(x, y, 'ruban_nom', undefined, w / k, src.h, end, end, 0, 0).setScale(k);
+}
+
+/** Largeur affichée d'un bout enroulé du ruban pour une hauteur `h` (pour réserver la place du texte). */
+export function ribbonEnd(s: Scene, h: number): number {
+    const src = texSize(s, 'ruban_nom');
+
+    return src.w * 0.3 * (h / src.h);
+}
+
+/** Largeur naturelle du ruban (image non étirée) pour une hauteur `h`. */
+export function ribbonNaturalWidth(s: Scene, h: number): number {
+    const src = texSize(s, 'ruban_nom');
+
+    return src.w * (h / src.h);
+}
+
+/** Titre de fenêtre sur le ruban de parchemin (voir ribbon()).
  *  Centré en (x, y) ; `maxW` : largeur maximale du ruban ; `size` : taille du texte. Renvoie un conteneur. */
 export function ribbonTitle(
     s: Scene,
@@ -1402,19 +1522,15 @@ export function ribbonTitle(
     maxW = 700,
     size = 50,
 ): Phaser.GameObjects.Container {
-    const src = s.textures.get('ruban_nom').getSourceImage() as { width: number; height: number };
-    const rh = size * 2.3,
-        k = rh / src.height,
-        end = src.width * 0.3 * k;
+    const rh = size * 2.3;
+    const end = ribbonEnd(s, rh);
     const t = s.add
         .text(0, -rh * 0.07, label, { fontFamily: FONT, fontSize: `${size}px`, color: '#3a2412' })
         .setOrigin(0.5);
     fit(t, maxW - end * 2.4, rh * 0.5, size, 18);
-    const rw = Math.min(maxW, Math.max(src.width * k, t.displayWidth + end * 2.6));
-    const rib = s.add
-        .nineslice(0, 0, 'ruban_nom', undefined, rw / k, src.height, src.width * 0.3, src.width * 0.3, 0, 0)
-        .setScale(k);
-    return s.add.container(x, y, [rib, t]).setSize(rw, rh);
+    const rw = Math.min(maxW, Math.max(ribbonNaturalWidth(s, rh), t.displayWidth + end * 2.6));
+
+    return s.add.container(x, y, [ribbon(s, 0, 0, rw, rh), t]).setSize(rw, rh);
 }
 
 /** Barre de défilement verticale dans le style du jeu : rail de bois (art/ui/defil_rail) et poignée dorée
@@ -1440,7 +1556,7 @@ export function scrollBar(
         ? s.add.nineslice(x, top + h / 2, 'defil_rail', undefined, 26, h, 0, 0, 40, 40)
         : s.add.rectangle(x, top + h / 2, 10, h, 0x000000, 0.35);
     // poignée : pilule lisse (defil_lisse) qui s'allonge, rainures (defil_grip) posées au milieu à leur taille : jamais étirées
-    const pk = s.textures.exists('defil_lisse') ? 'defil_lisse' : 'defil_poignee';
+    const pk = texOr(s, 'defil_lisse', 'defil_poignee');
     const thumb = (
         s.textures.exists(pk)
             ? s.add.nineslice(x, top + th / 2, pk, undefined, tw, th, 0, 0, 30, 30)

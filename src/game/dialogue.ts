@@ -6,9 +6,10 @@ import { isBossId, NARRATOR, type Line } from './campaign.ts';
 import { FACTION } from '../factions.ts';
 import { HERO_BY_ID } from '../heroes.ts';
 import { L } from '../i18n.ts';
-import { button, fit, FONT, FONT_BODY, frameOver, H, LAND, panel, ribbonTitle, text, W } from './ui.ts';
+import { BODY_STYLE, button, fit, FONT, frameOver, H, LAND, panel, ribbonTitle, text, W } from './ui.ts';
 import { openBook } from './book.ts';
 import { narrate as speak, speakLine, stopNarration } from './narration.ts';
+import { heroAvatar } from './avatar.ts';
 
 /** Hauteur de l'en-tête laissée libre par les livres posés sur un voile : flèche retour et menu restent utilisables. */
 export const HEAD_FREE = LAND ? 140 : 240;
@@ -224,7 +225,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
             // chroniqueur : texte centré, en italique doré, entre deux filets
             const tt = scene.add
                 .text(0, -14, ln.text, {
-                    fontFamily: FONT_BODY,
+                    ...BODY_STYLE,
                     fontStyle: 'italic 800',
                     fontSize: LAND ? '36px' : '40px',
                     color: '#f3dca0',
@@ -254,8 +255,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                 left = !mine;
             const px = left ? -BW / 2 + ps / 2 + 34 : BW / 2 - ps / 2 - 34;
             const py = LAND ? 0 : -BH / 2 + ps / 2 + 34;
-            const key = scene.textures.exists(`avatar_${ln.who}`) ? `avatar_${ln.who}` : `heros_${ln.who}`;
-            const por = scene.add.image(px, py, key).setDisplaySize(ps, ps);
+            const por = heroAvatar(scene, ln.who, px, py, ps);
             // téléphone : nom à côté du portrait, texte en dessous sur toute la largeur ; ordinateur : nom et texte à côté
             const M = 80; // marge intérieure : les coins ferrés du cadre débordent de ~70 px
             const tw = LAND ? BW - ps - 34 - 36 - M : BW - 2 * M;
@@ -267,8 +267,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
             nm.setX(nx + nm.width / 2);
             const sub = scene.add
                 .text(nx, nm.y + 56, h?.title ?? '', {
-                    fontFamily: FONT_BODY,
-                    fontStyle: '800',
+                    ...BODY_STYLE,
                     fontSize: '24px',
                     color: '#9a927f',
                 })
@@ -278,8 +277,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
             const th = LAND ? 150 : BH / 2 - 60 - (py + ps / 2) - 10;
             const tt = scene.add
                 .text(tx, ty, `« ${ln.text} »`, {
-                    fontFamily: FONT_BODY,
-                    fontStyle: '800',
+                    ...BODY_STYLE,
                     fontSize: LAND ? '34px' : '40px',
                     color: '#efe8d8',
                     wordWrap: { width: tw },

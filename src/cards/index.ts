@@ -162,6 +162,13 @@ for (const c of ALL_CARDS) {
 }
 applyRefonteDragons(ALL_CARDS); // Dragons : « peu de créatures, mais énormes » (src/cards/dragons-refonte.ts)
 applyCycle(ALL_CARDS); // bonus et malus de Jour / Nuit carte par carte (src/cards/cycle.ts)
+/**
+ * Coût et stats de chaque carte AVANT la table des paliers : c'est la base de départ des outils d'équilibrage
+ * (outils/appliquer-paliers.ts), pour qu'un tour ne reparte jamais des valeurs déjà retouchées par un tour précédent.
+ */
+export const AVANT_PALIERS: ReadonlyMap<string, { cost: number; atk: number; hp: number }> = new Map(
+    ALL_CARDS.map((c) => [c.id, { cost: c.cost, atk: c.atk, hp: c.hp }]),
+);
 applyPaliers(ALL_CARDS); // refonte des paliers 1–7 : coûts et stats finaux (src/cards/paliers.ts)
 applyReferences(ALL_CARDS); // noms des cartes rhabillées en clins d'œil pop culture (src/cards/references.ts)
 

@@ -666,12 +666,22 @@ export const HERO_BY_ID: Record<string, Hero> = Object.fromEntries(
         TZALOK,
     ].map((h) => [h.id, h]),
 );
-/** Images d'origine qui ne suivent pas la règle heros_<id> / avatar_<id> (art/web/<fichier>.webp). */
+/**
+ * Images d'origine qui ne suivent pas la règle heros_<id> / avatar_<id> (art/web/<fichier>.webp).
+ * SEULE table des images de héros : le chargement (Boot, Campaign), l'avatar rond (game/avatar.ts) et le choix de
+ * l'adversaire (opponent.ts) la lisent ; ne jamais coder un cas particulier ailleurs.
+ */
 const HERO_ART_FILES: Record<string, string> = { h_varn_repenti: 'heros_h_varn' };
+/** Héros sans avatar rond dessiné : leur avatar est leur portrait carré (découpé en cercle à l'affichage). */
 const AVATAR_FILES: Record<string, string> = {
     na_runa: 'heros_na_runa',
     de_sorya: 'heros_de_sorya',
+    de_tharok: 'heros_de_tharok',
+    dr_zyrathiel: 'heros_dr_zyrathiel',
     el_aelune: 'heros_el_aelune',
+    h_archimage: 'heros_h_archimage',
+    h_paladin: 'heros_h_paladin',
+    h_varn: 'heros_h_varn',
     sq_general: 'heros_sq_general',
     h_varn_repenti: 'heros_h_varn',
     o_chamane_cendres: 'heros_o_chamane_cendres',
@@ -680,6 +690,16 @@ const AVATAR_FILES: Record<string, string> = {
 /** Fichier d'origine (sans extension) du portrait ou de l'avatar d'un héros. */
 export const heroArtFile = (id: string, kind: 'heros' | 'avatar'): string =>
     (kind === 'heros' ? HERO_ART_FILES[id] : AVATAR_FILES[id]) ?? `${kind}_${id}`;
+
+/** Le héros a-t-il un avatar rond dessiné ? Sinon son avatar est le portrait carré, à découper en cercle (règle
+ *  commune : src/game/avatar.ts en jeu, classe CSS `.avatar-carre` dans les fenêtres HTML). */
+export const hasRoundAvatar = (id: string): boolean => !AVATAR_FILES[id];
+
+/** Textures d'un héros à charger : [clé, fichier d'origine sans extension], portrait puis avatar. */
+export const heroArtKeys = (id: string): [string, string][] => [
+    [`heros_${id}`, heroArtFile(id, 'heros')],
+    [`avatar_${id}`, heroArtFile(id, 'avatar')],
+];
 
 export const HEROES_OF = (f: Faction) => HEROES.filter((h) => h.faction === f);
 

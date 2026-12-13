@@ -12,7 +12,7 @@ import { friendsBadge, onFriendsChange } from './friends.ts';
 import { openFriends } from './friends-win.ts';
 import { openRanking, tierOf } from './trophies.ts';
 import { collection } from './collection.ts';
-import { dropMenu, fit, LAND, modal, roundButton, settingsRows, text, type MenuRow } from './ui.ts';
+import { countBadge, dropMenu, fit, LAND, type MenuRow, modal, roundButton, settingsRows, texOr, text } from './ui.ts';
 
 /** Rappel de sécurité du compte (invité, adresse à ajouter ou à confirmer), ou '' s'il n'y a rien à faire. */
 function warning(): string {
@@ -78,17 +78,15 @@ function friendsButton(s: Phaser.Scene, x: number, y: number, sc: number, depth:
     const fb = roundButton(s, x, y, '', () => openFriends(s))
         .setScale(sc)
         .setDepth(depth);
-    fb.add(s.add.image(0, -2, s.textures.exists('i_chopes') ? 'i_chopes' : 'i_amis').setDisplaySize(78, 78));
+    fb.add(s.add.image(0, -2, texOr(s, 'i_chopes', 'i_amis')).setDisplaySize(78, 78));
     const dot = s.add.circle(30, 34, 13, 0x4a4a52).setStrokeStyle(3, 0x0b0d14);
-    const reqBg = s.add.circle(34, -34, 17, 0xe0303a).setStrokeStyle(3, 0xffffff).setVisible(false);
-    const reqTx = text(s, 34, -35, '', 22, '#ffffff').setVisible(false);
-    fb.add([dot, reqBg, reqTx]);
+    const requests = countBadge(s, 34, -34, 0, 18);
+    fb.add([dot, requests]);
     const upd = () => {
         if (!fb.active) return;
         const n = friendsBadge();
         dot.setFillStyle(n.online ? 0x3ee06a : 0x4a4a52);
-        reqBg.setVisible(n.requests > 0);
-        reqTx.setText(String(n.requests)).setVisible(n.requests > 0);
+        requests.setCount(n.requests);
     };
     upd();
     const off = onFriendsChange(upd);

@@ -1,0 +1,17 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Enregistre-la exactement à art/planches/logo-soleil.png (PNG PAYSAGE au format 3:2, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Référence impérative (ouvre-la et regarde-la) : art/decor/logo.png — le logo actuel du jeu de cartes original « Crépuscule ». Les LETTRES sont bonnes : garde-les À L'IDENTIQUE (métal argenté biseauté, contour sombre épais, même police, même accent, orthographe exacte C-r-é-p-u-s-c-u-l-e). Ce qui ne va pas : le SOLEIL au-dessus du mot est raté — un croissant jaune plat avec quelques traits jaunes isolés en guise de rayons, sans volume, sans éclat, il fait clip-art.
+
+Fais une PLANCHE de 4 variantes, grille 2 colonnes × 2 rangées, chaque logo centré dans son quart avec une large marge vide autour. Mêmes lettres partout ; seul le soleil change. Dans les 4, le soleil est un vrai élément de logo de jeu : volume, dégradé or → orange, reflet brillant, contour sombre épais, même rendu cartoon brillant que les lettres. Il reste compact (pas plus large que le tiers du mot) et posé au-dessus du milieu du mot, qu'il touche légèrement.
+1. (haut gauche) Éclipse : une lune violet sombre avec deux ou trois cratères devant un soleil doré, et autour une COURONNE de rayons pointus en triangles dorés réguliers et serrés (comme un blason solaire), avec un liseré lumineux sur le bord de la lune. Référence de l'éclipse du jeu : art/decor/fx_eclipse.png (en plus net et plus simple, sans flammes ébouriffées).
+2. (haut droite) Soleil couchant : un grand demi-disque doré qui SE COUCHE DERRIÈRE le mot (seule sa moitié haute dépasse au-dessus des lettres), dégradé or en haut → orange rougeoyant en bas, longs rayons en éventail derrière lui, alternés longs et courts.
+3. (bas gauche) Éclipse en médaillon : un petit disque doré cerclé de métal (même métal que les lettres) contenant la lune sombre qui mange le soleil, quelques rayons dorés qui débordent du cercle.
+4. (bas droite) Éclipse flamboyante maîtrisée : lune violet sombre, couronne de flammes orange et jaunes en pointes nettes et régulières tout autour (style cartoon, contours épais), un petit éclat blanc étoilé sur le bord droit.
+
+Aucun autre élément (pas d'armes, pas de ruban, pas de crâne), aucun autre texte.
+
+Fond : un aplat uni MAGENTA PUR (#FF00FF) sur TOUTE l'image, sans dégradé, sans ombre portée, sans cadre, sans séparateur ; aucune teinte rose ou magenta dans les logos.
+
+Style (impératif) : EXACTEMENT le style des cartes du jeu — cartoon comique de jeu mobile casual, formes rondes et simples, contours sombres ÉPAIS et propres sur tout (même le décor, les nuages, les collines), aplats de couleurs vives avec un ombrage doux, rendu net et lisible. Personnages trapus aux proportions exagérées (grosse tête, petit corps). Ce n est PAS une peinture lisse ni un dégradé réaliste : c est un dessin cartoon cerné comme les cartes.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.
