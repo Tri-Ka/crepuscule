@@ -199,7 +199,7 @@ let references: Record<string, number[]> | null = null;
 function cartesOrigine(): Card[] {
     return ALL_CARDS.filter((c) => c.collectible && AVANT_PALIERS.has(c.id)).map((c) => {
         const o = AVANT_PALIERS.get(c.id)!;
-        return { ...c, cost: o.cost, atk: o.atk, hp: o.hp };
+        return { ...c, cost: o.cost, atk: o.atk, hp: o.hp, onPlay: o.onPlay };
     });
 }
 

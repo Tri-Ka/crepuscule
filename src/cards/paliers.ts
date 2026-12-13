@@ -4,13 +4,15 @@
 //
 // Appliqué EN DERNIER (après dragons-refonte.ts et cycle.ts) : ces valeurs sont celles que voit le joueur.
 
-import type { Card } from '../types.ts';
+import type { Card, Effect } from '../types.ts';
+import { buildText } from './helpers.ts';
 
-/** Nouvelles valeurs d'une carte. */
+/** Nouvelles valeurs d'une carte (un sort peut aussi avoir son effet retouché d'un point). */
 interface Palier {
     cost: number;
     atk?: number;
     hp?: number;
+    onPlay?: Effect[];
 }
 
 export const PALIERS: Record<string, Palier> = {
@@ -179,6 +181,10 @@ export const PALIERS: Record<string, Palier> = {
     o_s_fauves: { cost: 5 }, // Lâchez les fauves ! — avant 4 (coût + (trop forte pour son coût))
     o_s_champignon_veneneux: { cost: 1 }, // Champignon vénéneux — avant 2 (coût − (trop faible pour son coût))
     o_s_horde_deferle: { cost: 5 }, // La horde déferle — avant 4 (coût + (trop forte pour son coût))
+    o_s_grog: { cost: 2, onPlay: [{"t":"buffTarget","atk":2,"hp":2}] }, // Grog — avant 1 (coût + (trop forte pour son coût))
+    o_s_ragout: { cost: 1, onPlay: [{"t":"healTarget","n":1},{"t":"buffTarget","atk":1,"hp":1}] }, // Ragoût douteux — avant 2 (coût − (trop faible pour son coût))
+    o_s_morsure: { cost: 2, onPlay: [{"t":"hitTarget","n":2},{"t":"poisonTarget"}] }, // Morsure de vipère — avant 2 (effet + (trop faible pour son coût))
+    o_s_hache_lancee: { cost: 3, onPlay: [{"t":"hitTarget","n":3},{"t":"hurtHeart","n":1}] }, // Hache lancée — avant 2 (coût + (trop forte pour son coût))
 
     // ----- nains -----
     na_tailleur_dalles: { cost: 3, atk: 3, hp: 3 }, // Tailleur de dalles — avant 3 · 2/3 (stats +, stats selon le coût)
@@ -236,7 +242,7 @@ export const PALIERS: Record<string, Palier> = {
     na_gyro_jouet: { cost: 2, atk: 2, hp: 1 }, // Gyro-jouet — avant 1 · 1/1 (coût +, stats selon le coût)
     na_arb_vapeur: { cost: 3, atk: 3, hp: 2 }, // Arbalétrier à vapeur — avant 3 · 2/3 (stats −, stats selon le coût)
     na_ulfgar: { cost: 6, atk: 6, hp: 6 }, // Ulfgar le Dernier Debout — avant 6 · 5/5 (stats +)
-    na_s_bouclier_runique: { cost: 2 }, // Bouclier runique — avant 1 (coût +)
+    na_s_bouclier_runique: { cost: 3, onPlay: [{"t":"armorTarget"},{"t":"buffTarget","atk":1,"hp":3}] }, // Bouclier runique — avant 1 (coût +, coût + (trop forte pour son coût))
     na_porte_etendard: { cost: 4, atk: 4, hp: 2 }, // Porte-étendard — avant 2 · 1/2 (rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût))
     na_garde_ancien: { cost: 6, atk: 7, hp: 7 }, // Garde runique ancien — avant 5 · 4/5 (rareté : plus forte que la commune équivalente, courbe du peuple)
     na_marteau_braise: { cost: 4, atk: 5, hp: 4 }, // Le Forgeron des braises — avant 3 · 2/4 (rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût)
@@ -408,6 +414,8 @@ export const PALIERS: Record<string, Palier> = {
     na_s_rune_tonnerre: { cost: 4 }, // Rune de tonnerre — avant 3 (coût + (trop forte pour son coût))
     na_s_cor_montagne: { cost: 5 }, // Le Cor de la Montagne — avant 4 (coût + (trop forte pour son coût))
     na_s_boussole: { cost: 3 }, // Boussole qui n’indique pas le nord — avant 2 (coût + (trop forte pour son coût))
+    na_s_tonnelet: { cost: 2, onPlay: [{"t":"healTarget","n":4},{"t":"buffTarget","atk":1,"hp":0}] }, // Tonnelet de bière — avant 1 (coût + (trop forte pour son coût))
+    na_s_metal_froid: { cost: 2, onPlay: [{"t":"sleepEnemy"},{"t":"healHeart","n":2}] }, // Bain de métal froid — avant 2 (effet + (trop faible pour son coût))
 
     // ----- humains -----
     h_bibliothecaire_foire: { cost: 4, atk: 3, hp: 3 }, // Bibliothécaire de la foire — avant 4 · 1/4 (stats +, stats selon le coût)
@@ -566,7 +574,7 @@ export const PALIERS: Record<string, Palier> = {
     h_s_tisane_pelerin: { cost: 3 }, // Tisane du pèlerin — avant 2 (coût + (trop forte pour son coût))
     h_s_conseil_guerre: { cost: 4 }, // Conseil de guerre — avant 3 (coût + (trop forte pour son coût))
     h_s_depeche: { cost: 2 }, // Dépêche royale — avant 1 (coût + (trop forte pour son coût))
-    h_s_barricade: { cost: 1 }, // Barricade — avant 2 (coût − (trop faible pour son coût))
+    h_s_barricade: { cost: 2, onPlay: [{"t":"buffTarget","atk":1,"hp":3}] }, // Barricade — avant 2 (coût − (trop faible pour son coût), coût + (trop forte pour son coût))
     h_s_berceuse: { cost: 2 }, // Berceuse — avant 1 (coût + (trop forte pour son coût))
     h_s_couvre_feu: { cost: 5 }, // Couvre-feu — avant 3 (coût + (trop forte pour son coût))
     h_s_treve: { cost: 5 }, // Trêve de Dieu — avant 4 (coût + (trop forte pour son coût))
@@ -577,7 +585,9 @@ export const PALIERS: Record<string, Palier> = {
     h_s_priere_aube: { cost: 4 }, // Prière de l’aube — avant 3 (coût + (trop forte pour son coût))
     h_s_ordre_charge: { cost: 1 }, // Ordre de charge — avant 2 (coût − (trop faible pour son coût))
     h_s_eau_benite: { cost: 2 }, // Eau bénite — avant 1 (coût + (trop forte pour son coût))
-    h_s_tisane_pavot: { cost: 1 }, // Tisane de pavot — avant 2 (coût − (trop faible pour son coût))
+    h_s_tisane_pavot: { cost: 2, onPlay: [{"t":"sleepEnemy"},{"t":"healHeart","n":2}] }, // Tisane de pavot — avant 2 (coût − (trop faible pour son coût), coût + (trop forte pour son coût))
+    h_s_appel_aux_armes: { cost: 4, onPlay: [{"t":"summon","id":"h_x_recrue","n":3},{"t":"draw","n":1}] }, // Appel aux armes — avant 4 (effet + (trop faible pour son coût))
+    h_s_garde_a_vous: { cost: 2, onPlay: [{"t":"buffTarget","atk":2,"hp":1},{"t":"healTarget","n":2}] }, // Garde-à-vous ! — avant 1 (coût + (trop forte pour son coût))
 
     // ----- squelettes -----
     sq_archiviste_femur: { cost: 4, atk: 2, hp: 2 }, // Archiviste du fémur — avant 4 · 1/3 (stats +, stats selon le coût)
@@ -727,7 +737,7 @@ export const PALIERS: Record<string, Palier> = {
     sq_fantome_berceur: { cost: 2, atk: 2, hp: 2 }, // Fantôme berceur — avant 2 · 2/1 (stats selon le coût)
     sq_feu_follet_marais: { cost: 2, atk: 2, hp: 2 }, // Feu follet des marais — avant 2 · 1/2 (stats selon le coût)
     sq_s_pause_funebre: { cost: 3 }, // Pause funèbre — avant 2 (coût + (trop forte pour son coût))
-    sq_s_peste: { cost: 2 }, // Souffle de peste — avant 3 (coût − (trop faible pour son coût))
+    sq_s_peste: { cost: 2, onPlay: [{"t":"poisonTarget"},{"t":"hitTarget","n":2}] }, // Souffle de peste — avant 3 (coût − (trop faible pour son coût), effet + (trop faible pour son coût))
     sq_feu_fatuel: { cost: 2, atk: 1, hp: 1 }, // Feu fatuel — avant 1 · 1/1 (coût + (trop forte pour son coût))
     sq_s_berceuse: { cost: 2 }, // Berceuse funèbre — avant 1 (coût + (trop forte pour son coût))
     sq_s_fiole: { cost: 2 }, // Fiole de peste — avant 1 (coût + (trop forte pour son coût))
@@ -738,8 +748,11 @@ export const PALIERS: Record<string, Palier> = {
     sq_s_murs_ossements: { cost: 2 }, // Murs d’ossements — avant 3 (coût − (trop faible pour son coût))
     sq_s_souffle_tombeau: { cost: 5 }, // Souffle du tombeau — avant 4 (coût + (trop forte pour son coût))
     sq_rat_ossuaire: { cost: 2, atk: 2, hp: 1 }, // Rat d’ossuaire — avant 1 · 1/1 (coût + (trop forte pour son coût), stats selon le coût)
-    sq_s_trait_ombre: { cost: 1 }, // Trait d’ombre — avant 2 (coût − (trop faible pour son coût))
+    sq_s_trait_ombre: { cost: 2, onPlay: [{"t":"hitEnemy","n":3}] }, // Trait d’ombre — avant 2 (coût − (trop faible pour son coût), coût + (trop forte pour son coût))
     sq_s_oubli: { cost: 1 }, // Oubli — avant 2 (coût − (trop faible pour son coût))
+    sq_s_main_tombe: { cost: 2, onPlay: [{"t":"hitTarget","n":3}] }, // Main sortie de la tombe — avant 2 (effet + (trop faible pour son coût))
+    sq_s_reveil_tombes: { cost: 5, onPlay: [{"t":"reviveFromGrave","n":1},{"t":"draw","n":2}] }, // Réveil des tombes — avant 5 (effet + (trop faible pour son coût))
+    sq_s_os_a_ronger: { cost: 2, onPlay: [{"t":"buffTarget","atk":3,"hp":1}] }, // Os à ronger — avant 1 (coût + (trop forte pour son coût))
 
     // ----- elfes -----
     el_ancien_chene_creux: { cost: 6, atk: 5, hp: 5 }, // Ancien du chêne creux — avant 6 · 3/5 (stats +)
@@ -899,6 +912,10 @@ export const PALIERS: Record<string, Palier> = {
     el_s_cor_sylvain: { cost: 5 }, // Appel du cor sylvain — avant 4 (coût + (trop forte pour son coût))
     el_s_fleche_elfique: { cost: 4 }, // Flèche elfique — avant 3 (coût + (trop forte pour son coût))
     el_s_pain_route: { cost: 3 }, // Pain de route elfique — avant 2 (coût + (trop forte pour son coût))
+    el_s_seve: { cost: 2, onPlay: [{"t":"healTarget","n":4},{"t":"buffTarget","atk":0,"hp":1}] }, // Sève guérisseuse — avant 1 (coût + (trop forte pour son coût))
+    el_s_seve_vive: { cost: 2, onPlay: [{"t":"buffTarget","atk":3,"hp":1}] }, // Sève vive — avant 1 (coût + (trop forte pour son coût))
+    el_s_seve_doree: { cost: 3 }, // Sève dorée — avant 2 (coût + (trop forte pour son coût))
+    el_s_brume_elfique: { cost: 2, onPlay: [{"t":"armorTarget"},{"t":"buffTarget","atk":1,"hp":1}] }, // Brume elfique — avant 1 (coût + (trop forte pour son coût))
 
     // ----- demons -----
     de_s_triple_formulaire: { cost: 4 }, // Triple formulaire — avant 5 (coût −)
@@ -1084,6 +1101,10 @@ export const PALIERS: Record<string, Palier> = {
     de_s_geyser: { cost: 4 }, // Geyser de lave — avant 3 (coût + (trop forte pour son coût))
     de_s_eruption: { cost: 5 }, // Éruption — avant 6 (coût − (trop faible pour son coût))
     de_s_porte_enfer: { cost: 2 }, // Porte de l’enfer — avant 3 (coût − (trop faible pour son coût))
+    de_s_pause_braise: { cost: 3, onPlay: [{"t":"draw","n":1},{"t":"healHeart","n":3}] }, // Pause braise — avant 2 (coût + (trop forte pour son coût))
+    de_s_rage: { cost: 2, onPlay: [{"t":"buffTarget","atk":3,"hp":2}] }, // Rage infernale — avant 3 (coût − (trop faible pour son coût))
+    de_s_pacte_sang: { cost: 3, onPlay: [{"t":"draw","n":1},{"t":"hurtHeart","n":2}] }, // Pacte de sang — avant 1 (coût + (trop forte pour son coût))
+    de_s_chaines_infernales: { cost: 3, onPlay: [{"t":"sleepTarget"},{"t":"hitTarget","n":3}] }, // Chaînes infernales — avant 2 (coût + (trop forte pour son coût))
 
     // ----- fees -----
     fe_lutin_bibliothecaire: { cost: 4, atk: 2, hp: 2 }, // Lutin bibliothécaire — avant 5 · 2/3 (stats +, courbe du peuple)
@@ -1234,7 +1255,7 @@ export const PALIERS: Record<string, Palier> = {
     fe_grillon: { cost: 2, atk: 2, hp: 1 }, // Grillon chanteur — avant 1 · 1/1 (coût + (trop forte pour son coût), stats selon le coût)
     fe_abeille: { cost: 3, atk: 2, hp: 3 }, // Abeille piqueuse — avant 1 · 1/1 (coût + (trop forte pour son coût), stats selon le coût, rareté : plus forte que la commune équivalente)
     fe_s_conte_du_soir: { cost: 3 }, // Conte du soir — avant 1 (coût + (trop forte pour son coût))
-    fe_s_rosee: { cost: 1 }, // Rosée de soin — avant 2 (coût − (trop faible pour son coût))
+    fe_s_rosee: { cost: 2, onPlay: [{"t":"healTarget","n":4},{"t":"buffTarget","atk":0,"hp":1}] }, // Rosée de soin — avant 2 (coût − (trop faible pour son coût), coût + (trop forte pour son coût))
     fe_s_cercle_champignons: { cost: 3 }, // Cercle de champignons — avant 2 (coût + (trop forte pour son coût))
     fe_s_grand_malefice: { cost: 2 }, // Grand maléfice — avant 3 (coût − (trop faible pour son coût))
     fe_s_soupcon_magie: { cost: 2 }, // Soupçon de magie — avant 3 (coût − (trop faible pour son coût))
@@ -1251,6 +1272,7 @@ export const PALIERS: Record<string, Palier> = {
     fe_s_anneau_lune: { cost: 3 }, // Anneau de lune — avant 2 (coût + (trop forte pour son coût))
     fe_s_coupe_nectar: { cost: 4 }, // Coupe de nectar — avant 3 (coût + (trop forte pour son coût))
     fe_s_poudre_eternuement: { cost: 1 }, // Poudre à éternuer — avant 2 (coût − (trop faible pour son coût))
+    fe_s_piqure: { cost: 2, onPlay: [{"t":"hitTarget","n":2},{"t":"weakenTarget","atk":1}] }, // Piqûre d'ortie — avant 1 (coût + (trop forte pour son coût))
 
     // ----- sauriens -----
     sa_crocodile_glouton: { cost: 4, atk: 4, hp: 4 }, // Crocodile glouton — avant 4 · 3/3 (stats +)
@@ -1270,7 +1292,7 @@ export const PALIERS: Record<string, Palier> = {
     sa_cameleon_assassin: { cost: 3, atk: 3, hp: 2 }, // Caméléon assassin — avant 3 · 3/3 (stats −, stats selon le coût)
     sa_tisseuse_brume: { cost: 3, atk: 3, hp: 2 }, // Tisseuse de brume — avant 3 · 2/4 (stats −, stats selon le coût)
     sa_chaman_pluie: { cost: 4, atk: 3, hp: 5 }, // Chaman de la pluie — avant 3 · 1/5 (coût +, stats selon le coût)
-    sa_s_bain_boue: { cost: 2 }, // Bain de boue — avant 3 (coût −)
+    sa_s_bain_boue: { cost: 1, onPlay: [{"t":"armorTarget"},{"t":"healTarget","n":2}] }, // Bain de boue — avant 3 (coût −, coût − (trop faible pour son coût))
     sa_chaman_marais: { cost: 4, atk: 4, hp: 5 }, // Chaman du marais — avant 4 · 3/5 (stats −, rareté : plus forte que la commune équivalente)
     sa_apothicaire_maitre: { cost: 5, atk: 3, hp: 5 }, // Apothicaire en chef — avant 4 · 3/5 (coût +)
     sa_vieux_sage: { cost: 5, atk: 4, hp: 6 }, // Vieux sage saurien — avant 4 · 2/6 (coût +, stats selon le coût)
@@ -1431,7 +1453,7 @@ export const PALIERS: Record<string, Palier> = {
     sa_lezard_encens: { cost: 2, atk: 3, hp: 2 }, // Lézard-encensoir — avant 2 · 2/2 (stats selon le coût)
     sa_s_sables_mouvants: { cost: 1 }, // Sables mouvants — avant 2 (coût − (trop faible pour son coût))
     sa_s_venin_partage: { cost: 2 }, // Venin partagé — avant 3 (coût − (trop faible pour son coût))
-    sa_s_cataplasme: { cost: 1 }, // Cataplasme de vase — avant 2 (coût − (trop faible pour son coût))
+    sa_s_cataplasme: { cost: 1, onPlay: [{"t":"healTarget","n":4}] }, // Cataplasme de vase — avant 2 (coût − (trop faible pour son coût), effet + (trop faible pour son coût))
     sa_s_venin_lent: { cost: 1 }, // Venin lent — avant 2 (coût − (trop faible pour son coût))
     sa_s_carapace: { cost: 1 }, // Carapace — avant 2 (coût − (trop faible pour son coût))
     sa_s_soleil_matin: { cost: 1 }, // Soleil du matin — avant 2 (coût − (trop faible pour son coût))
@@ -1442,11 +1464,15 @@ export const PALIERS: Record<string, Palier> = {
     sa_s_brume_epaisse: { cost: 1 }, // Brume épaisse — avant 4 (coût − (trop faible pour son coût))
     sa_s_rugissement: { cost: 4 }, // Rugissement du marais — avant 5 (coût − (trop faible pour son coût))
     sa_s_morsure_geante: { cost: 4 }, // Morsure géante — avant 5 (coût − (trop faible pour son coût))
-    sa_s_bave_collante: { cost: 1 }, // Bave collante — avant 2 (coût − (trop faible pour son coût))
+    sa_s_bave_collante: { cost: 2, onPlay: [{"t":"weakenTarget","atk":2},{"t":"sleepTarget"}] }, // Bave collante — avant 2 (coût − (trop faible pour son coût), coût + (trop forte pour son coût))
     sa_s_ecailles_dorees: { cost: 2 }, // Écailles dorées — avant 3 (coût − (trop faible pour son coût))
     sa_s_sieste_generale: { cost: 5 }, // Sieste générale — avant 4 (coût + (trop forte pour son coût))
     sa_s_ponte_soleil: { cost: 1 }, // Ponte au soleil — avant 2 (coût − (trop faible pour son coût))
     sa_s_brume_putride: { cost: 4 }, // Brume du marais putride — avant 5 (coût − (trop faible pour son coût))
+    sa_s_bain_soleil: { cost: 1, onPlay: [{"t":"buffTarget","atk":0,"hp":3}] }, // Bain de soleil — avant 1 (effet + (trop faible pour son coût))
+    sa_s_rosee: { cost: 1, onPlay: [{"t":"healTarget","n":3},{"t":"buffTarget","atk":0,"hp":1}] }, // Rosée du matin — avant 1 (effet + (trop faible pour son coût))
+    sa_s_ponte_express: { cost: 2, onPlay: [{"t":"summon","id":"sa_x_tetard","n":3}] }, // Ponte express — avant 2 (effet + (trop faible pour son coût))
+    sa_s_morsure_croco: { cost: 3, onPlay: [{"t":"hitTarget","n":4}] }, // Morsure de croco — avant 2 (coût − (trop faible pour son coût), coût + (trop forte pour son coût))
 
     // ----- pirates -----
     pi_capitaine_cartes_tresor: { cost: 5, atk: 4, hp: 5 }, // Capitaine aux cartes au trésor — avant 5 · 3/4 (stats +)
@@ -1612,9 +1638,12 @@ export const PALIERS: Record<string, Palier> = {
     pi_s_pavillon_sang: { cost: 2 }, // Pavillon de sang — avant 3 (coût − (trop faible pour son coût))
     pi_s_mines_flottantes: { cost: 3 }, // Mines flottantes — avant 4 (coût − (trop faible pour son coût))
     pi_s_grog_verdatre: { cost: 2 }, // Grog verdâtre — avant 1 (coût + (trop forte pour son coût))
-    pi_s_citrons: { cost: 2 }, // Caisse de citrons — avant 1 (coût + (trop forte pour son coût))
-    pi_s_berceuse_sirene: { cost: 1 }, // Berceuse de la sirène — avant 2 (coût − (trop faible pour son coût))
+    pi_s_citrons: { cost: 3, onPlay: [{"t":"healHeart","n":3},{"t":"draw","n":1}] }, // Caisse de citrons — avant 1 (coût + (trop forte pour son coût))
+    pi_s_berceuse_sirene: { cost: 2, onPlay: [{"t":"sleepEnemy"},{"t":"healHeart","n":2}] }, // Berceuse de la sirène — avant 2 (coût − (trop faible pour son coût), coût + (trop forte pour son coût))
     pi_s_boussole_maudite: { cost: 3 }, // Boussole maudite — avant 2 (coût + (trop forte pour son coût))
+    pi_s_carte_dechiree: { cost: 3 }, // Carte au trésor déchirée — avant 2 (coût + (trop forte pour son coût))
+    pi_s_butin: { cost: 3, onPlay: [{"t":"draw","n":3}] }, // Butin ! — avant 1 (coût + (trop forte pour son coût))
+    pi_s_tournee_rhum: { cost: 1, onPlay: [{"t":"buffTarget","atk":3,"hp":0}] }, // Tournée de rhum — avant 1 (effet + (trop faible pour son coût))
 
     // ----- dragons -----
     dr_vieux_dragon_sage: { cost: 6, atk: 6, hp: 6 }, // Vieux dragon sage — avant 6 · 4/6 (stats +)
@@ -1820,9 +1849,13 @@ export const PALIERS: Record<string, Palier> = {
     dr_s_eboulement_magot: { cost: 5 }, // Éboulement du magot — avant 6 (coût − (trop faible pour son coût))
     dr_s_nid_braises: { cost: 1 }, // Nid de braises — avant 2 (coût − (trop faible pour son coût))
     dr_s_fumees_antre: { cost: 1 }, // Fumées de l’antre — avant 2 (coût − (trop faible pour son coût))
-    dr_s_rugissement_antre: { cost: 1 }, // Rugissement de l’antre — avant 2 (coût − (trop faible pour son coût))
+    dr_s_rugissement_antre: { cost: 2, onPlay: [{"t":"sleepTarget"},{"t":"weakenTarget","atk":2}] }, // Rugissement de l’antre — avant 2 (coût − (trop faible pour son coût), coût + (trop forte pour son coût))
     dr_s_ronronnement: { cost: 1 }, // Ronronnement du dragon — avant 2 (coût − (trop faible pour son coût))
     dr_s_piece_ensorcelee: { cost: 2 }, // Pièce d’or ensorcelée — avant 1 (coût + (trop forte pour son coût))
+    dr_s_butin: { cost: 3, onPlay: [{"t":"draw","n":3}] }, // Butin — avant 1 (coût + (trop forte pour son coût))
+    dr_s_fumee: { cost: 2, onPlay: [{"t":"sleepTarget"},{"t":"hitTarget","n":2}] }, // Fumée soporifique — avant 2 (effet + (trop faible pour son coût))
+    dr_s_ecaille_dragon: { cost: 3, onPlay: [{"t":"armorTarget"},{"t":"buffTarget","atk":3,"hp":2}] }, // Écaille de dragon — avant 4 (coût − (trop faible pour son coût))
+    dr_s_envol_wyverneaux: { cost: 3, onPlay: [{"t":"markAllySlot","mark":{"atk":1,"raid":true}},{"t":"draw","n":2}] }, // Envol de wyverneaux — avant 3 (effet + (trop faible pour son coût))
 };
 
 /**
@@ -1837,5 +1870,9 @@ export function applyPaliers(cards: Card[]) {
         c.cost = p.cost;
         if (p.atk !== undefined) c.atk = p.atk;
         if (p.hp !== undefined) c.hp = p.hp;
+        if (p.onPlay) {
+            c.onPlay = structuredClone(p.onPlay);
+            c.text = buildText(c);
+        }
     }
 }

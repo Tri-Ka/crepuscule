@@ -18,7 +18,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ALL_CARDS, AVANT_PALIERS } from '../src/cards/index.ts';
-import type { Card } from '../src/types.ts';
+import type { Card, Effect } from '../src/types.ts';
 import { JUMELLES_ADMISES } from '../src/cards/jumelles.ts';
 import { baremeOrigine, fourchette } from '../src/cards/bareme.ts';
 import type { Changement } from './proposition-paliers.ts';
@@ -33,7 +33,8 @@ const FICHIER_TABLE = RACINE + 'src/cards/paliers.ts';
 const RANG: Record<string, number> = { commune: 0, rare: 1, epique: 2, legendaire: 3 };
 
 /** Stats finales d'une carte. */
-type Etat = { cout: number; atk: number; pv: number };
+/** Coût, stats et, pour un sort retouché, ses effets (absents : ceux du fichier de cartes). */
+type Etat = { cout: number; atk: number; pv: number; effets?: Effect[] };
 
 /**
  * État d'origine d'une carte (avant toute retouche de la table).
@@ -85,7 +86,23 @@ function joindreRaisons(...raisons: string[]): string {
  * @returns {boolean}
  */
 function modifiee(ch: Changement): boolean {
-    return ch.avant.cout !== ch.apres.cout || ch.avant.atk !== ch.apres.atk || ch.avant.pv !== ch.apres.pv;
+    return (
+        ch.avant.cout !== ch.apres.cout ||
+        ch.avant.atk !== ch.apres.atk ||
+        ch.avant.pv !== ch.apres.pv ||
+        ch.apres.effets !== undefined
+    );
+}
+
+/**
+ * Effets d'une carte dans un état donné : ceux retouchés par la table, sinon ceux du fichier de cartes.
+ *
+ * @param {Card} c
+ * @param {Etat} e
+ * @returns {Effect[]}
+ */
+function effetsDe(c: Card, e: Etat): Effect[] {
+    return e.effets ?? AVANT_PALIERS.get(c.id)!.onPlay;
 }
 
 /**
@@ -122,7 +139,7 @@ function fusionner(avecTour: boolean): Changement[] {
  * @returns {number}
  */
 function valeurEtat(c: Card, e: Etat): number {
-    return baremeOrigine().valeur({ ...c, cost: e.cout, atk: e.atk, hp: e.pv });
+    return baremeOrigine().valeur({ ...c, cost: e.cout, atk: e.atk, hp: e.pv, onPlay: effetsDe(c, e) });
 }
 
 /**
@@ -166,20 +183,53 @@ function ajusterAuCout(changements: Changement[]) {
     }
 }
 
+/** Champs chiffrés d'un effet qu'on peut décaler d'un point (dégâts, pioche, +ATQ / +PV…). */
+const CHAMPS_EFFET = ['n', 'atk', 'hp', 'dmg', 'amount'];
+
+/**
+ * Variantes d'une liste d'effets décalées d'un point sur un seul champ chiffré (+1 d'abord, puis −1), sans descendre
+ * sous 0 ni annuler l'effet.
+ *
+ * @param {Effect[]} effets
+ * @returns {Effect[][]}
+ */
+function variantesEffets(effets: Effect[]): Effect[][] {
+    const out: Effect[][] = [];
+    for (const delta of [1, -1])
+        effets.forEach((e, i) => {
+            for (const champ of CHAMPS_EFFET) {
+                const v = (e as Record<string, unknown>)[champ];
+                if (typeof v !== 'number' || v + delta < 0) continue;
+                const modifie = { ...e, [champ]: v + delta } as Effect;
+                const chiffres = CHAMPS_EFFET.map((k) => (modifie as Record<string, unknown>)[k]).filter((x) => typeof x === 'number');
+                if (chiffres.every((x) => x === 0)) continue;
+                out.push(effets.map((x, j) => (j === i ? modifie : x)));
+            }
+        });
+    return out;
+}
+
 /**
  * Cartes hors de leur fourchette que les stats ne peuvent pas corriger :
  *   - créature encore trop forte avec ses stats au minimum (c'est son effet qui vaut plus que son coût), ou poussée
  *     hors fourchette par la rareté ou les jumelles : elle monte d'un cran de coût (7 au plus), et ajusterAuCout recale
  *     ensuite ses stats sur sa nouvelle fourchette ;
- *   - sort trop fort ou trop faible : il monte ou descend d'un cran, seulement si son ratio se rapproche de 1.
+ *   - sort trop fort (trop faible) : il monte (descend) d'un cran de coût ; si ce coût le ferait jumeau d'un autre
+ *     sort ou sortir de l'autre côté de sa fourchette, son effet est décalé d'un point (au nouveau coût, sinon au coût
+ *     actuel). Une solution dans la fourchette d'abord ; sinon la plus proche de × 1,00 si elle rapproche nettement.
  *
  * @param {Changement[]} changements modifiés sur place (une carte peut y être ajoutée)
  * @returns {number} nombre de cartes recotées
  */
 function recoterHorsFourchette(changements: Changement[]): number {
     const parId = new Map(changements.map((ch) => [ch.id, ch]));
-    const ecartLog = (c: Card, e: Etat) => Math.abs(Math.log(valeurEtat(c, e) / fourchette(c, e.cout).ref));
     const etat = (c: Card): Etat => parId.get(c.id)?.apres ?? origine(c.id);
+    const ecartLog = (c: Card, e: Etat) => Math.abs(Math.log(valeurEtat(c, e) / fourchette(c, e.cout).ref));
+    const dansFourchette = (c: Card, e: Etat) => {
+        const { bas, haut } = fourchette(c, e.cout);
+        const v = valeurEtat(c, e);
+        return v <= haut + 0.01 && v >= bas - 0.01;
+    };
     // un sort recoté ne doit pas tomber sur les règles d'un autre (jumelles) : les créatures, elles, sont écartées
     // ensuite par separerJumelles
     const prises = new Set(ALL_CARDS.filter((c) => c.collectible && AVANT_PALIERS.has(c.id)).map((c) => regles(c, etat(c))));
@@ -187,23 +237,45 @@ function recoterHorsFourchette(changements: Changement[]): number {
 
     for (const c of ALL_CARDS) {
         if (!c.collectible || !AVANT_PALIERS.has(c.id)) continue;
-        const e = parId.get(c.id)?.apres ?? origine(c.id);
+        const e = etat(c);
         const { bas, haut } = fourchette(c, e.cout);
         const v = valeurEtat(c, e);
         const sens = v > haut + 0.01 ? 1 : c.kind === 'spell' && v < bas - 0.01 ? -1 : 0;
-        const cout = e.cout + sens;
-        if (!sens || cout < 1 || cout > 7) continue;
-        const essai = { ...e, cout };
-        if (c.kind === 'spell' && (ecartLog(c, essai) >= ecartLog(c, e) || prises.has(regles(c, essai)))) continue;
-        prises.add(regles(c, essai));
+        if (!sens) continue;
+
+        let choix: Etat | undefined;
+        const cout = Math.max(1, Math.min(7, e.cout + sens));
+        if (c.kind === 'creature') {
+            if (cout !== e.cout) choix = { ...e, cout };
+        } else {
+            const effets = effetsDe(c, e);
+            const essais: Etat[] = [
+                { ...e, cout },
+                ...variantesEffets(effets).map((x) => ({ ...e, cout, effets: x })),
+                ...variantesEffets(effets).map((x) => ({ ...e, effets: x })),
+            ];
+            const libres = essais.filter((x) => !prises.has(regles(c, x)));
+            // dans la fourchette si possible ; sinon la solution la plus proche de × 1,00, si elle rapproche vraiment
+            choix =
+                libres.find((x) => dansFourchette(c, x)) ??
+                libres
+                    .filter((x) => ecartLog(c, x) < ecartLog(c, e) - 0.05)
+                    .sort((x, y) => ecartLog(c, x) - ecartLog(c, y))[0];
+            if (choix) prises.add(regles(c, choix));
+        }
+        if (!choix) continue;
 
         const ch = parId.get(c.id) ?? nouveauChangement(c);
         if (!parId.has(c.id)) {
             parId.set(c.id, ch);
             changements.push(ch);
         }
-        ch.apres = essai;
-        ch.raison = joindreRaisons(ch.raison, sens > 0 ? 'coût + (trop forte pour son coût)' : 'coût − (trop faible pour son coût)');
+        const raison =
+            choix.cout !== e.cout
+                ? sens > 0 ? 'coût + (trop forte pour son coût)' : 'coût − (trop faible pour son coût)'
+                : sens > 0 ? 'effet − (trop forte pour son coût)' : 'effet + (trop faible pour son coût)';
+        ch.apres = choix;
+        ch.raison = joindreRaisons(ch.raison, raison);
         recotees++;
     }
     return recotees;
@@ -270,7 +342,7 @@ function garderRarete(changements: Changement[]) {
  */
 function regles(c: Card, e: Etat): string {
     return JSON.stringify([
-        c.faction, c.kind, e.cout, e.atk, e.pv, c.keywords, c.scaling, c.onPlay, c.onDeath, c.grow, c.sleeps ?? null, c.target,
+        c.faction, c.kind, e.cout, e.atk, e.pv, c.keywords, c.scaling, effetsDe(c, e), c.onDeath, c.grow, c.sleeps ?? null, c.target,
     ]);
 }
 
@@ -341,7 +413,8 @@ function ligne(ch: Changement): string {
         ? `{ cost: ${ch.apres.cout} }`
         : `{ cost: ${ch.apres.cout}, atk: ${ch.apres.atk}, hp: ${ch.apres.pv} }`;
     const avant = sort ? `${ch.avant.cout}` : `${ch.avant.cout} · ${ch.avant.atk}/${ch.avant.pv}`;
-    return `    ${ch.id}: ${valeurs}, // ${ch.nom} — avant ${avant} (${ch.raison})`;
+    const effets = ch.apres.effets ? `{ ${valeurs.slice(2, -2)}, onPlay: ${JSON.stringify(ch.apres.effets)} }` : valeurs;
+    return `    ${ch.id}: ${effets}, // ${ch.nom} — avant ${avant} (${ch.raison})`;
 }
 
 /**
@@ -378,13 +451,15 @@ function generer(avecTour: boolean) {
 //
 // Appliqué EN DERNIER (après dragons-refonte.ts et cycle.ts) : ces valeurs sont celles que voit le joueur.
 
-import type { Card } from '../types.ts';
+import type { Card, Effect } from '../types.ts';
+import { buildText } from './helpers.ts';
 
-/** Nouvelles valeurs d'une carte. */
+/** Nouvelles valeurs d'une carte (un sort peut aussi avoir son effet retouché d'un point). */
 interface Palier {
     cost: number;
     atk?: number;
     hp?: number;
+    onPlay?: Effect[];
 }
 
 export const PALIERS: Record<string, Palier> = {
@@ -403,6 +478,10 @@ export function applyPaliers(cards: Card[]) {
         c.cost = p.cost;
         if (p.atk !== undefined) c.atk = p.atk;
         if (p.hp !== undefined) c.hp = p.hp;
+        if (p.onPlay) {
+            c.onPlay = structuredClone(p.onPlay);
+            c.text = buildText(c);
+        }
     }
 }
 `;

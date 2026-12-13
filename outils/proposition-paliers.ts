@@ -13,7 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ALL_CARDS } from '../src/cards/index.ts';
 import { CONFIG } from '../src/config.ts';
-import type { Card } from '../src/types.ts';
+import type { Card, Effect } from '../src/types.ts';
 import { calerBareme } from './bareme.ts';
 
 /** Écart (en Lueur) en dessous duquel on ne touche pas une carte : évite de tout bouger pour rien. */
@@ -53,7 +53,8 @@ export interface Changement {
     peuple: string;
     rarete: string;
     avant: { cout: number; atk: number; pv: number };
-    apres: { cout: number; atk: number; pv: number };
+    /** Valeurs finales ; `effets` : effets retouchés d'un sort (absents : ceux du fichier de cartes). */
+    apres: { cout: number; atk: number; pv: number; effets?: Effect[] };
     /** Écart corrigé (Lueur) : positif = la carte vaut plus que son coût. */
     ecart: number;
     raison: string;

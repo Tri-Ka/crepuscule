@@ -4295,11 +4295,20 @@
     },
     "ecart": -1.7144785155348756,
     "apres": {
-      "cout": 2,
+      "cout": 1,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "armorTarget"
+        },
+        {
+          "t": "healTarget",
+          "n": 2
+        }
+      ]
     },
-    "raison": "coût −"
+    "raison": "coût −, coût − (trop faible pour son coût)"
   },
   {
     "id": "sa_chaman_marais",
@@ -10469,11 +10478,21 @@
     },
     "ecart": 1.5428216351981,
     "apres": {
-      "cout": 2,
+      "cout": 3,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "armorTarget"
+        },
+        {
+          "t": "buffTarget",
+          "atk": 1,
+          "hp": 3
+        }
+      ]
     },
-    "raison": "coût +"
+    "raison": "coût +, coût + (trop forte pour son coût)"
   },
   {
     "id": "de_cracheur_soufre",
@@ -29782,12 +29801,19 @@
       "pv": 0
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "buffTarget",
+          "atk": 1,
+          "hp": 3
+        }
+      ]
     },
     "ecart": 0,
-    "raison": "coût − (trop faible pour son coût)"
+    "raison": "coût − (trop faible pour son coût), coût + (trop forte pour son coût)"
   },
   {
     "id": "o_s_butin",
@@ -29856,10 +29882,19 @@
     "apres": {
       "cout": 2,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "poisonTarget"
+        },
+        {
+          "t": "hitTarget",
+          "n": 2
+        }
+      ]
     },
     "ecart": 0,
-    "raison": "coût − (trop faible pour son coût)"
+    "raison": "coût − (trop faible pour son coût), effet + (trop faible pour son coût)"
   },
   {
     "id": "sq_feu_fatuel",
@@ -30484,12 +30519,23 @@
       "pv": 0
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "healTarget",
+          "n": 4
+        },
+        {
+          "t": "buffTarget",
+          "atk": 0,
+          "hp": 1
+        }
+      ]
     },
     "ecart": 0,
-    "raison": "coût − (trop faible pour son coût)"
+    "raison": "coût − (trop faible pour son coût), coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_s_cercle_champignons",
@@ -30612,10 +30658,16 @@
     "apres": {
       "cout": 1,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "healTarget",
+          "n": 4
+        }
+      ]
     },
     "ecart": 0,
-    "raison": "coût − (trop faible pour son coût)"
+    "raison": "coût − (trop faible pour son coût), effet + (trop faible pour son coût)"
   },
   {
     "id": "sa_s_venin_lent",
@@ -31384,12 +31436,21 @@
       "pv": 0
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "weakenTarget",
+          "atk": 2
+        },
+        {
+          "t": "sleepTarget"
+        }
+      ]
     },
     "ecart": 0,
-    "raison": "coût − (trop faible pour son coût)"
+    "raison": "coût − (trop faible pour son coût), coût + (trop forte pour son coût)"
   },
   {
     "id": "sa_s_ecailles_dorees",
@@ -31870,12 +31931,21 @@
       "pv": 0
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "sleepTarget"
+        },
+        {
+          "t": "weakenTarget",
+          "atk": 2
+        }
+      ]
     },
     "ecart": 0,
-    "raison": "coût − (trop faible pour son coût)"
+    "raison": "coût − (trop faible pour son coût), coût + (trop forte pour son coût)"
   },
   {
     "id": "h_s_tisane_pavot",
@@ -31888,12 +31958,21 @@
       "pv": 0
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "sleepEnemy"
+        },
+        {
+          "t": "healHeart",
+          "n": 2
+        }
+      ]
     },
     "ecart": 0,
-    "raison": "coût − (trop faible pour son coût)"
+    "raison": "coût − (trop faible pour son coût), coût + (trop forte pour son coût)"
   },
   {
     "id": "o_s_champignon_veneneux",
@@ -31942,12 +32021,18 @@
       "pv": 0
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "hitEnemy",
+          "n": 3
+        }
+      ]
     },
     "ecart": 0,
-    "raison": "coût − (trop faible pour son coût)"
+    "raison": "coût − (trop faible pour son coût), coût + (trop forte pour son coût)"
   },
   {
     "id": "sq_s_oubli",
@@ -32122,9 +32207,19 @@
       "pv": 0
     },
     "apres": {
-      "cout": 2,
+      "cout": 3,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "healHeart",
+          "n": 3
+        },
+        {
+          "t": "draw",
+          "n": 1
+        }
+      ]
     },
     "ecart": 0,
     "raison": "coût + (trop forte pour son coût)"
@@ -32140,12 +32235,21 @@
       "pv": 0
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 0,
-      "pv": 0
+      "pv": 0,
+      "effets": [
+        {
+          "t": "sleepEnemy"
+        },
+        {
+          "t": "healHeart",
+          "n": 2
+        }
+      ]
     },
     "ecart": 0,
-    "raison": "coût − (trop faible pour son coût)"
+    "raison": "coût − (trop faible pour son coût), coût + (trop forte pour son coût)"
   },
   {
     "id": "pi_s_boussole_maudite",
@@ -32218,5 +32322,821 @@
     },
     "ecart": 0,
     "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_s_appel_aux_armes",
+    "nom": "Appel aux armes",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "summon",
+          "id": "h_x_recrue",
+          "n": 3
+        },
+        {
+          "t": "draw",
+          "n": 1
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "sq_s_main_tombe",
+    "nom": "Main sortie de la tombe",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "hitTarget",
+          "n": 3
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "sq_s_reveil_tombes",
+    "nom": "Réveil des tombes",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "reviveFromGrave",
+          "n": 1
+        },
+        {
+          "t": "draw",
+          "n": 2
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "de_s_pause_braise",
+    "nom": "Pause braise",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "draw",
+          "n": 1
+        },
+        {
+          "t": "healHeart",
+          "n": 3
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "pi_s_carte_dechiree",
+    "nom": "Carte au trésor déchirée",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_grog",
+    "nom": "Grog",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "buffTarget",
+          "atk": 2,
+          "hp": 2
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_seve",
+    "nom": "Sève guérisseuse",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "healTarget",
+          "n": 4
+        },
+        {
+          "t": "buffTarget",
+          "atk": 0,
+          "hp": 1
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "de_s_rage",
+    "nom": "Rage infernale",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "buffTarget",
+          "atk": 3,
+          "hp": 2
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_s_garde_a_vous",
+    "nom": "Garde-à-vous !",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "buffTarget",
+          "atk": 2,
+          "hp": 1
+        },
+        {
+          "t": "healTarget",
+          "n": 2
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_ragout",
+    "nom": "Ragoût douteux",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "healTarget",
+          "n": 1
+        },
+        {
+          "t": "buffTarget",
+          "atk": 1,
+          "hp": 1
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "o_s_morsure",
+    "nom": "Morsure de vipère",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "hitTarget",
+          "n": 2
+        },
+        {
+          "t": "poisonTarget"
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "el_s_seve_vive",
+    "nom": "Sève vive",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "buffTarget",
+          "atk": 3,
+          "hp": 1
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sa_s_bain_soleil",
+    "nom": "Bain de soleil",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "buffTarget",
+          "atk": 0,
+          "hp": 3
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_butin",
+    "nom": "Butin !",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "draw",
+          "n": 3
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "pi_s_tournee_rhum",
+    "nom": "Tournée de rhum",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "buffTarget",
+          "atk": 3,
+          "hp": 0
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_butin",
+    "nom": "Butin",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "draw",
+          "n": 3
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "dr_s_fumee",
+    "nom": "Fumée soporifique",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "sleepTarget"
+        },
+        {
+          "t": "hitTarget",
+          "n": 2
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_ecaille_dragon",
+    "nom": "Écaille de dragon",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "armorTarget"
+        },
+        {
+          "t": "buffTarget",
+          "atk": 3,
+          "hp": 2
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sq_s_os_a_ronger",
+    "nom": "Os à ronger",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "buffTarget",
+          "atk": 3,
+          "hp": 1
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_piqure",
+    "nom": "Piqûre d'ortie",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "hitTarget",
+          "n": 2
+        },
+        {
+          "t": "weakenTarget",
+          "atk": 1
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sa_s_rosee",
+    "nom": "Rosée du matin",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "healTarget",
+          "n": 3
+        },
+        {
+          "t": "buffTarget",
+          "atk": 0,
+          "hp": 1
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_ponte_express",
+    "nom": "Ponte express",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "summon",
+          "id": "sa_x_tetard",
+          "n": 3
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_envol_wyverneaux",
+    "nom": "Envol de wyverneaux",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "markAllySlot",
+          "mark": {
+            "atk": 1,
+            "raid": true
+          }
+        },
+        {
+          "t": "draw",
+          "n": 2
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
+  },
+  {
+    "id": "o_s_hache_lancee",
+    "nom": "Hache lancée",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "hitTarget",
+          "n": 3
+        },
+        {
+          "t": "hurtHeart",
+          "n": 1
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_seve_doree",
+    "nom": "Sève dorée",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_tonnelet",
+    "nom": "Tonnelet de bière",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "healTarget",
+          "n": 4
+        },
+        {
+          "t": "buffTarget",
+          "atk": 1,
+          "hp": 0
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "de_s_pacte_sang",
+    "nom": "Pacte de sang",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "draw",
+          "n": 1
+        },
+        {
+          "t": "hurtHeart",
+          "n": 2
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "de_s_chaines_infernales",
+    "nom": "Chaînes infernales",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "sleepTarget"
+        },
+        {
+          "t": "hitTarget",
+          "n": 3
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sa_s_morsure_croco",
+    "nom": "Morsure de croco",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "hitTarget",
+          "n": 4
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût), coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_brume_elfique",
+    "nom": "Brume elfique",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "armorTarget"
+        },
+        {
+          "t": "buffTarget",
+          "atk": 1,
+          "hp": 1
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_metal_froid",
+    "nom": "Bain de métal froid",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0,
+      "effets": [
+        {
+          "t": "sleepEnemy"
+        },
+        {
+          "t": "healHeart",
+          "n": 2
+        }
+      ]
+    },
+    "ecart": 0,
+    "raison": "effet + (trop faible pour son coût)"
   }
 ]
