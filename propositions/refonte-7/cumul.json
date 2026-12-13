@@ -31,9 +31,9 @@
     "apres": {
       "cout": 3,
       "atk": 3,
-      "pv": 4
+      "pv": 3
     },
-    "raison": "stats +"
+    "raison": "stats +, stats selon le coût"
   },
   {
     "id": "h_bibliothecaire_foire",
@@ -85,9 +85,9 @@
     "apres": {
       "cout": 3,
       "atk": 2,
-      "pv": 3
+      "pv": 2
     },
-    "raison": "stats +"
+    "raison": "stats +, stats selon le coût"
   },
   {
     "id": "h_chevalier_sans_terre",
@@ -192,7 +192,7 @@
     "ecart": -1.2261368512408877,
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "raison": "stats +, stats selon le coût"
@@ -228,10 +228,10 @@
     "ecart": 1.2670302781495415,
     "apres": {
       "cout": 1,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "sq_archiviste_femur",
@@ -268,24 +268,6 @@
       "pv": 4
     },
     "raison": "coût −"
-  },
-  {
-    "id": "sq_rat_cimetiere",
-    "nom": "Rat du cimetière",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 2,
-      "pv": 1
-    },
-    "ecart": 1.0513534140080545,
-    "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
-    },
-    "raison": "stats −"
   },
   {
     "id": "sq_archer_os_creux",
@@ -353,11 +335,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.41,
-    "raison": "coût +, courbe du peuple"
+    "raison": "coût +, courbe du peuple, stats selon le coût"
   },
   {
     "id": "el_ithiel_arbre_memoire",
@@ -750,7 +732,7 @@
     "apres": {
       "cout": 4,
       "atk": 6,
-      "pv": 6
+      "pv": 5
     },
     "ecart": 0.96,
     "raison": "coût −, stats +, courbe du peuple, stats selon le coût"
@@ -965,11 +947,11 @@
     },
     "ecart": 1.4776334293946896,
     "apres": {
-      "cout": 1,
-      "atk": 1,
+      "cout": 2,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, coût + (trop forte pour son coût), stats selon le coût"
   },
   {
     "id": "h_apprentie",
@@ -1008,24 +990,6 @@
     "raison": "coût +, stats selon le coût"
   },
   {
-    "id": "h_s_fleches",
-    "nom": "Volée de flèches",
-    "peuple": "humains",
-    "rarete": "rare",
-    "avant": {
-      "cout": 2,
-      "atk": 0,
-      "pv": 0
-    },
-    "ecart": 2.2034375095916943,
-    "apres": {
-      "cout": 3,
-      "atk": 0,
-      "pv": 0
-    },
-    "raison": "coût +"
-  },
-  {
     "id": "h_moine",
     "nom": "Moine guerrier",
     "peuple": "humains",
@@ -1039,9 +1003,9 @@
     "apres": {
       "cout": 3,
       "atk": 3,
-      "pv": 4
+      "pv": 3
     },
-    "raison": "stats +"
+    "raison": "stats +, stats selon le coût"
   },
   {
     "id": "h_bastion",
@@ -1165,9 +1129,9 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 1
+      "pv": 2
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût, pas de jumelle"
   },
   {
     "id": "o_chaman",
@@ -1218,7 +1182,7 @@
     "apres": {
       "cout": 4,
       "atk": 4,
-      "pv": 6
+      "pv": 5
     },
     "ecart": 0,
     "raison": "stats +, rareté : plus forte que la commune équivalente, stats selon le coût"
@@ -1345,9 +1309,9 @@
     "apres": {
       "cout": 4,
       "atk": 2,
-      "pv": 2
+      "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "o_tyran",
@@ -1453,9 +1417,9 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 1
+      "pv": 2
     },
-    "raison": "coût +"
+    "raison": "coût +, stats selon le coût, pas de jumelle"
   },
   {
     "id": "sq_banshee",
@@ -1890,24 +1854,6 @@
     "raison": "coût +, stats selon le coût"
   },
   {
-    "id": "na_s_poudre",
-    "nom": "Baril de poudre",
-    "peuple": "nains",
-    "rarete": "rare",
-    "avant": {
-      "cout": 2,
-      "atk": 0,
-      "pv": 0
-    },
-    "ecart": 2.1394659652329566,
-    "apres": {
-      "cout": 3,
-      "atk": 0,
-      "pv": 0
-    },
-    "raison": "coût +"
-  },
-  {
     "id": "na_runiste_feu",
     "nom": "Runiste du feu",
     "peuple": "nains",
@@ -1937,11 +1883,11 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 6,
+      "atk": 5,
       "pv": 5
     },
     "ecart": 0.13,
-    "raison": "stats +, courbe du peuple"
+    "raison": "stats +, courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_maitre_brasseur",
@@ -2011,27 +1957,9 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
-    "raison": "coût +"
-  },
-  {
-    "id": "de_pyromane",
-    "nom": "Pyromane",
-    "peuple": "demons",
-    "rarete": "rare",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "ecart": 1.0155013290090191,
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "raison": "stats −"
+    "raison": "coût +, stats selon le coût"
   },
   {
     "id": "de_garde_infernal",
@@ -2160,24 +2088,6 @@
     "raison": "stats −, courbe du peuple, stats selon le coût"
   },
   {
-    "id": "de_s_soufre",
-    "nom": "Nuage de soufre",
-    "peuple": "demons",
-    "rarete": "rare",
-    "avant": {
-      "cout": 2,
-      "atk": 0,
-      "pv": 0
-    },
-    "ecart": 1.934590796560949,
-    "apres": {
-      "cout": 3,
-      "atk": 0,
-      "pv": 0
-    },
-    "raison": "coût +"
-  },
-  {
     "id": "de_diablotin_geant",
     "nom": "Diablotin géant",
     "peuple": "demons",
@@ -2263,9 +2173,9 @@
     "apres": {
       "cout": 3,
       "atk": 3,
-      "pv": 4
+      "pv": 3
     },
-    "raison": "stats +"
+    "raison": "stats +, stats selon le coût"
   },
   {
     "id": "h_garde_beffroi",
@@ -2352,10 +2262,10 @@
     "ecart": 1.0396495128546461,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "o_chamane_miasmes",
@@ -2586,7 +2496,7 @@
     "apres": {
       "cout": 4,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 0.28,
     "raison": "stats +, courbe du peuple, stats selon le coût"
@@ -2621,11 +2531,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "ecart": 0.07,
-    "raison": "stats +, courbe du peuple"
+    "raison": "stats +, courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_taupe",
@@ -2639,7 +2549,7 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 6,
+      "atk": 5,
       "pv": 5
     },
     "ecart": 0.32,
@@ -2844,24 +2754,6 @@
     "raison": "stats +"
   },
   {
-    "id": "h_s_triage",
-    "nom": "Tri des blessés",
-    "peuple": "humains",
-    "rarete": "rare",
-    "avant": {
-      "cout": 3,
-      "atk": 0,
-      "pv": 0
-    },
-    "ecart": -1.5312496415756398,
-    "apres": {
-      "cout": 2,
-      "atk": 0,
-      "pv": 0
-    },
-    "raison": "coût −"
-  },
-  {
     "id": "h_aumonier",
     "nom": "Aumônier des armées",
     "peuple": "humains",
@@ -2947,7 +2839,7 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "raison": "coût +, stats selon le coût"
   },
@@ -3001,7 +2893,7 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "raison": "coût +, stats selon le coût"
   },
@@ -3072,10 +2964,10 @@
     "ecart": 1.7867225185271178,
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 1
+      "atk": 1,
+      "pv": 3
     },
-    "raison": "coût +, stats selon le coût"
+    "raison": "coût +, stats selon le coût, pas de jumelle"
   },
   {
     "id": "el_archer_perche",
@@ -3287,11 +3179,11 @@
     },
     "ecart": -2.079678801052193,
     "apres": {
-      "cout": 2,
+      "cout": 1,
       "atk": 0,
       "pv": 0
     },
-    "raison": "coût −"
+    "raison": "coût −, coût − (trop faible pour son coût)"
   },
   {
     "id": "na_tavernier",
@@ -3412,12 +3304,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 4,
+      "cout": 5,
       "atk": 5,
-      "pv": 6
+      "pv": 7
     },
     "ecart": 1.48,
-    "raison": "stats +, rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "stats +, rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "de_s_marche",
@@ -3594,10 +3486,10 @@
     "ecart": 1.8570230979648847,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 2
     },
-    "raison": "coût +"
+    "raison": "coût +, stats selon le coût"
   },
   {
     "id": "fe_lutin_farceur",
@@ -3630,10 +3522,10 @@
     "ecart": 1.7694274498468727,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "coût +"
+    "raison": "coût +, stats selon le coût"
   },
   {
     "id": "fe_fee_mares",
@@ -3649,9 +3541,9 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 2
+      "pv": 3
     },
-    "raison": "coût +"
+    "raison": "coût +, stats selon le coût, pas de jumelle"
   },
   {
     "id": "fe_fee_rosee",
@@ -3666,10 +3558,10 @@
     "ecart": 1.20542884758552,
     "apres": {
       "cout": 2,
-      "atk": 2,
+      "atk": 3,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût, pas de jumelle"
   },
   {
     "id": "fe_korrigan",
@@ -3684,8 +3576,8 @@
     "ecart": 0.987763085902484,
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 1
+      "atk": 1,
+      "pv": 3
     },
     "raison": "stats −, stats selon le coût, pas de jumelle"
   },
@@ -3774,7 +3666,7 @@
     "apres": {
       "cout": 1,
       "atk": 1,
-      "pv": 3
+      "pv": 4
     },
     "ecart": 0.15,
     "raison": "coût −, rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, pas de jumelle"
@@ -3809,11 +3701,11 @@
     },
     "ecart": -1.7436852747915048,
     "apres": {
-      "cout": 2,
+      "cout": 1,
       "atk": 0,
       "pv": 0
     },
-    "raison": "coût −"
+    "raison": "coût −, coût − (trop faible pour son coût)"
   },
   {
     "id": "fe_papillon_hypnotique",
@@ -3955,7 +3847,7 @@
     "apres": {
       "cout": 5,
       "atk": 6,
-      "pv": 6
+      "pv": 5
     },
     "raison": "stats +, stats selon le coût"
   },
@@ -4009,9 +3901,9 @@
     "apres": {
       "cout": 4,
       "atk": 4,
-      "pv": 6
+      "pv": 5
     },
-    "raison": "coût −"
+    "raison": "coût −, stats selon le coût"
   },
   {
     "id": "fe_roi_voleurs",
@@ -4192,24 +4084,6 @@
     },
     "ecart": 1.55,
     "raison": "stats −, courbe du peuple, stats selon le coût"
-  },
-  {
-    "id": "sa_petit_cracheur",
-    "nom": "Petit cracheur",
-    "peuple": "sauriens",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 2,
-      "pv": 1
-    },
-    "ecart": 1.4461751870391626,
-    "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
-    },
-    "raison": "stats −"
   },
   {
     "id": "sa_lezard_frileux",
@@ -4675,7 +4549,7 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "raison": "coût +, stats selon le coût"
   },
@@ -4745,29 +4619,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 2
-    },
-    "ecart": -0.14,
-    "raison": "coût +, courbe du peuple, stats selon le coût"
-  },
-  {
-    "id": "pi_tireur_mat",
-    "nom": "Tireur du mât",
-    "peuple": "pirates",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 4
-    },
-    "apres": {
-      "cout": 2,
       "atk": 1,
       "pv": 3
     },
-    "ecart": -0.07,
-    "raison": "coût +, courbe du peuple, pas de jumelle, stats selon le coût"
+    "ecart": -0.14,
+    "raison": "coût +, courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "pi_matelot_spectral",
@@ -4782,7 +4638,7 @@
     "apres": {
       "cout": 1,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": -0.12,
     "raison": "stats +, courbe du peuple, stats selon le coût"
@@ -5106,7 +4962,7 @@
     "apres": {
       "cout": 3,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 0.8,
     "raison": "stats +, stats −, courbe du peuple, stats selon le coût"
@@ -5123,7 +4979,7 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 5,
+      "atk": 4,
       "pv": 5
     },
     "ecart": 0,
@@ -5140,12 +4996,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 3,
+      "cout": 5,
       "atk": 4,
-      "pv": 5
+      "pv": 8
     },
     "ecart": 0,
-    "raison": "stats −, rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "stats −, rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "dr_pipo",
@@ -5166,24 +5022,6 @@
     "raison": "coût +, courbe du peuple"
   },
   {
-    "id": "dr_s_rugissement",
-    "nom": "Rugissement",
-    "peuple": "dragons",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 0,
-      "pv": 0
-    },
-    "ecart": 2.066917120536176,
-    "apres": {
-      "cout": 3,
-      "atk": 0,
-      "pv": 0
-    },
-    "raison": "coût +"
-  },
-  {
     "id": "dr_dragonnier",
     "nom": "Dragonnier",
     "peuple": "dragons",
@@ -5195,11 +5033,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "ecart": 0.71,
-    "raison": "stats −, courbe du peuple"
+    "raison": "stats −, courbe du peuple, stats selon le coût"
   },
   {
     "id": "dr_dragonnier_veteran",
@@ -5285,29 +5123,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "ecart": 0.72,
-    "raison": "stats −, courbe du peuple"
-  },
-  {
-    "id": "dr_dragonnier_chevaucheur",
-    "nom": "Chevaucheur de braise",
-    "peuple": "dragons",
-    "rarete": "commune",
-    "avant": {
-      "cout": 3,
-      "atk": 3,
-      "pv": 4
-    },
-    "ecart": 1.2340272632290017,
-    "apres": {
-      "cout": 3,
-      "atk": 4,
-      "pv": 3
-    },
-    "raison": "stats −, stats selon le coût"
+    "raison": "stats −, courbe du peuple, stats selon le coût"
   },
   {
     "id": "dr_drake_alpha",
@@ -5429,11 +5249,11 @@
     },
     "ecart": -1.5355860677777087,
     "apres": {
-      "cout": 3,
+      "cout": 2,
       "atk": 0,
       "pv": 0
     },
-    "raison": "coût −"
+    "raison": "coût −, coût − (trop faible pour son coût)"
   },
   {
     "id": "dr_wyverne_reine",
@@ -5827,9 +5647,9 @@
     "apres": {
       "cout": 3,
       "atk": 3,
-      "pv": 3
+      "pv": 2
     },
-    "raison": "stats +"
+    "raison": "stats +, stats selon le coût"
   },
   {
     "id": "h_pelerine",
@@ -5970,10 +5790,10 @@
     "ecart": 2.668378166611494,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "coût +"
+    "raison": "coût +, stats selon le coût"
   },
   {
     "id": "o_casserole",
@@ -5988,10 +5808,10 @@
     "ecart": 1.6302796448364916,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "coût +"
+    "raison": "coût +, stats selon le coût"
   },
   {
     "id": "o_catapulte_poche",
@@ -6258,10 +6078,10 @@
     "ecart": 2.0152157437636844,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "coût +"
+    "raison": "coût +, stats selon le coût"
   },
   {
     "id": "el_tronc_creux",
@@ -6439,9 +6259,9 @@
     "apres": {
       "cout": 6,
       "atk": 6,
-      "pv": 6
+      "pv": 7
     },
-    "raison": "stats +"
+    "raison": "stats +, rareté : plus forte que la commune équivalente"
   },
   {
     "id": "na_veuve",
@@ -6527,11 +6347,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
-      "pv": 4
+      "atk": 4,
+      "pv": 5
     },
     "ecart": 0.49,
-    "raison": "stats +, courbe du peuple, stats selon le coût"
+    "raison": "stats +, courbe du peuple, stats selon le coût, rareté : plus forte que la commune équivalente"
   },
   {
     "id": "na_usurier",
@@ -6619,7 +6439,7 @@
     "apres": {
       "cout": 1,
       "atk": 0,
-      "pv": 2
+      "pv": 3
     },
     "raison": "stats +, stats selon le coût, pas de jumelle"
   },
@@ -7140,28 +6960,10 @@
     "ecart": 1.0104890860411835,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 2
     },
-    "raison": "stats −"
-  },
-  {
-    "id": "pi_mousquetaire_borgne",
-    "nom": "Mousquetaire borgne",
-    "peuple": "pirates",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 3
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 3
-    },
-    "ecart": -0.84,
-    "raison": "coût +, courbe du peuple, stats selon le coût, pas de jumelle"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "pi_sirene_lagons",
@@ -7175,11 +6977,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.28,
-    "raison": "coût +, courbe du peuple"
+    "raison": "coût +, courbe du peuple, stats selon le coût"
   },
   {
     "id": "pi_videur",
@@ -7320,7 +7122,7 @@
     "ecart": 1.3547853620251724,
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "raison": "stats −, stats selon le coût"
@@ -7336,12 +7138,12 @@
       "pv": 6
     },
     "apres": {
-      "cout": 4,
-      "atk": 6,
-      "pv": 5
+      "cout": 5,
+      "atk": 5,
+      "pv": 7
     },
     "ecart": 1.56,
-    "raison": "stats −, rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "stats −, rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "dr_zigouille",
@@ -7356,10 +7158,10 @@
     "apres": {
       "cout": 4,
       "atk": 5,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 1.38,
-    "raison": "stats −, courbe du peuple"
+    "raison": "stats −, courbe du peuple, stats selon le coût"
   },
   {
     "id": "dr_s_souffle_foudre",
@@ -7608,10 +7410,10 @@
     "ecart": 1.3632877886421062,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 2
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "o_lanceur_haches",
@@ -7626,7 +7428,7 @@
     "apres": {
       "cout": 4,
       "atk": 4,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 0,
     "raison": "coût +, rareté : plus forte que la commune équivalente, stats selon le coût"
@@ -7788,10 +7590,10 @@
     "ecart": 1.3113765654078036,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "el_rodeur_collets",
@@ -8113,9 +7915,9 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 2
+      "pv": 3
     },
-    "raison": "coût +"
+    "raison": "coût +, pas de jumelle"
   },
   {
     "id": "fe_farfadet_semeur",
@@ -8146,12 +7948,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 3,
-      "pv": 1
+      "pv": 3
     },
     "ecart": -0.19,
-    "raison": "coût −, courbe du peuple, stats selon le coût, pas de jumelle"
+    "raison": "coût −, courbe du peuple, stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_geant_mousse",
@@ -8238,10 +8040,10 @@
     "ecart": 1.1136245213291993,
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 1
+      "atk": 1,
+      "pv": 3
     },
-    "raison": "stats −, stats selon le coût"
+    "raison": "stats −, stats selon le coût, pas de jumelle"
   },
   {
     "id": "sa_tortue_epines",
@@ -8364,10 +8166,10 @@
     "ecart": 1.3399767470213932,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 2
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "pi_noye_gouffre",
@@ -8382,7 +8184,7 @@
     "apres": {
       "cout": 1,
       "atk": 1,
-      "pv": 2
+      "pv": 4
     },
     "ecart": 0.22,
     "raison": "coût −, courbe du peuple, stats selon le coût, pas de jumelle"
@@ -8436,7 +8238,7 @@
     "ecart": 1.2147454529075092,
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "raison": "stats −, stats selon le coût"
@@ -8742,10 +8544,10 @@
     "ecart": 0.9452301416807896,
     "apres": {
       "cout": 3,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "sq_chevalier_sepulcre",
@@ -8922,7 +8724,7 @@
     "apres": {
       "cout": 4,
       "atk": 5,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 1.11,
     "raison": "stats +, courbe du peuple, stats selon le coût"
@@ -8940,10 +8742,10 @@
     "ecart": 0.9546785471081909,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "h_guerisseuse",
@@ -9450,24 +9252,6 @@
     "raison": "stats −, rareté : plus forte que la commune équivalente, courbe du peuple"
   },
   {
-    "id": "o_brute_tatouee",
-    "nom": "Brute tatouée",
-    "peuple": "orcs",
-    "rarete": "commune",
-    "avant": {
-      "cout": 4,
-      "atk": 4,
-      "pv": 4
-    },
-    "ecart": -0.991115512787669,
-    "apres": {
-      "cout": 4,
-      "atk": 5,
-      "pv": 4
-    },
-    "raison": "stats +, stats selon le coût"
-  },
-  {
     "id": "o_chamane_braises",
     "nom": "Chamane des braises",
     "peuple": "orcs",
@@ -9738,24 +9522,6 @@
     "raison": "stats −"
   },
   {
-    "id": "fe_s_ronde_enchantee",
-    "nom": "Ronde enchantée",
-    "peuple": "fees",
-    "rarete": "rare",
-    "avant": {
-      "cout": 5,
-      "atk": 0,
-      "pv": 0
-    },
-    "ecart": -1.5151671080916431,
-    "apres": {
-      "cout": 4,
-      "atk": 0,
-      "pv": 0
-    },
-    "raison": "coût −"
-  },
-  {
     "id": "sa_batracien_tambour",
     "nom": "Batracien-tambour",
     "peuple": "sauriens",
@@ -9768,10 +9534,10 @@
     "ecart": 1.0045021108180796,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 2
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "sa_grenouille_chanteuse",
@@ -9803,11 +9569,11 @@
     },
     "ecart": -1.8847934440965934,
     "apres": {
-      "cout": 2,
+      "cout": 1,
       "atk": 0,
       "pv": 0
     },
-    "raison": "coût −"
+    "raison": "coût −, coût − (trop faible pour son coût)"
   },
   {
     "id": "sa_s_mue",
@@ -9821,11 +9587,11 @@
     },
     "ecart": -1.8990065825555607,
     "apres": {
-      "cout": 2,
+      "cout": 1,
       "atk": 0,
       "pv": 0
     },
-    "raison": "coût −"
+    "raison": "coût −, coût − (trop faible pour son coût)"
   },
   {
     "id": "sa_rodeur_nuit",
@@ -9857,11 +9623,11 @@
     },
     "ecart": -1.630762406319957,
     "apres": {
-      "cout": 3,
+      "cout": 2,
       "atk": 0,
       "pv": 0
     },
-    "raison": "coût −"
+    "raison": "coût −, coût − (trop faible pour son coût)"
   },
   {
     "id": "sa_grand_chaman",
@@ -10362,10 +10128,10 @@
     "ecart": 0.9732878904495815,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "sa_lezard_lezardeur",
@@ -10558,12 +10324,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 4,
+      "cout": 5,
       "atk": 4,
       "pv": 4
     },
     "ecart": 0,
-    "raison": "coût +, courbe du peuple, rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "coût +, courbe du peuple, rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "o_chaman_tempete",
@@ -10650,10 +10416,10 @@
     "ecart": 1.1349265442534546,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "el_vieil_if",
@@ -10776,10 +10542,10 @@
     "ecart": 1.0455170524610389,
     "apres": {
       "cout": 1,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "stats −"
+    "raison": "stats −, stats selon le coût"
   },
   {
     "id": "dr_dragon_obsidienne",
@@ -10866,10 +10632,10 @@
     "ecart": 0,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "Fées à 60 % : nerf"
+    "raison": "Fées à 60 % : nerf, stats selon le coût"
   },
   {
     "id": "fe_mab",
@@ -10974,10 +10740,10 @@
     "ecart": 0,
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
-    "raison": "Fées à 60 % : nerf"
+    "raison": "Fées à 60 % : nerf, stats selon le coût"
   },
   {
     "id": "fe_vieux_bolet",
@@ -11026,12 +10792,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 4,
+      "cout": 5,
       "atk": 3,
       "pv": 4
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "el_cerf_ancestral",
@@ -11134,12 +10900,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 4,
-      "atk": 4,
-      "pv": 5
+      "cout": 5,
+      "atk": 7,
+      "pv": 3
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "na_porte_etendard",
@@ -11152,12 +10918,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 3,
-      "atk": 3,
-      "pv": 4
+      "cout": 4,
+      "atk": 4,
+      "pv": 2
     },
     "ecart": 1.29,
-    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "na_garde_ancien",
@@ -11188,12 +10954,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 4,
-      "atk": 5,
+      "cout": 5,
+      "atk": 6,
       "pv": 5
     },
     "ecart": 1.32,
-    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "de_bourreau",
@@ -11314,12 +11080,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 4,
+      "cout": 5,
       "atk": 4,
       "pv": 5
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "o_enragee_borgne",
@@ -11332,12 +11098,12 @@
       "pv": 1
     },
     "apres": {
-      "cout": 1,
+      "cout": 3,
       "atk": 1,
-      "pv": 2
+      "pv": 4
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "o_chamane_champignons",
@@ -11386,12 +11152,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 5,
+      "cout": 6,
       "atk": 6,
       "pv": 6
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "de_mephisto",
@@ -11440,12 +11206,12 @@
       "pv": 1
     },
     "apres": {
-      "cout": 1,
+      "cout": 3,
       "atk": 1,
-      "pv": 2
+      "pv": 6
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_fee_sommeil",
@@ -11494,12 +11260,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 3,
-      "atk": 3,
-      "pv": 4
+      "cout": 4,
+      "atk": 4,
+      "pv": 5
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_amanite",
@@ -11512,12 +11278,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 3,
+      "cout": 4,
       "atk": 3,
-      "pv": 3
+      "pv": 4
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_nuee_lucioles",
@@ -11638,12 +11404,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 3,
+      "cout": 4,
       "atk": 4,
-      "pv": 5
+      "pv": 6
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "sa_pisteuse_brume",
@@ -11656,12 +11422,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 3,
+      "cout": 4,
       "atk": 4,
-      "pv": 5
+      "pv": 6
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "sa_guerrier_totem",
@@ -11818,12 +11584,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 3,
-      "atk": 5,
-      "pv": 4
+      "cout": 4,
+      "atk": 4,
+      "pv": 8
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "dr_kobold_endormeur",
@@ -11837,7 +11603,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 3,
+      "atk": 2,
       "pv": 2
     },
     "ecart": 0,
@@ -11856,7 +11622,7 @@
     "apres": {
       "cout": 4,
       "atk": 5,
-      "pv": 6
+      "pv": 5
     },
     "ecart": 1.5,
     "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
@@ -11873,8 +11639,8 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
-      "pv": 3
+      "atk": 3,
+      "pv": 4
     },
     "ecart": 0,
     "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
@@ -11890,12 +11656,12 @@
       "pv": 5
     },
     "apres": {
-      "cout": 4,
-      "atk": 6,
-      "pv": 7
+      "cout": 5,
+      "atk": 8,
+      "pv": 6
     },
     "ecart": 2.04,
-    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "dr_dragon_cristal",
@@ -11910,7 +11676,7 @@
     "apres": {
       "cout": 5,
       "atk": 6,
-      "pv": 8
+      "pv": 7
     },
     "ecart": 0,
     "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
@@ -11980,12 +11746,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 3,
+      "cout": 4,
       "atk": 3,
-      "pv": 4
+      "pv": 5
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "de_avocate",
@@ -12034,12 +11800,12 @@
       "pv": 5
     },
     "apres": {
-      "cout": 5,
+      "cout": 6,
       "atk": 6,
       "pv": 7
     },
     "ecart": 1.2,
-    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "el_mere_loups",
@@ -12107,7 +11873,7 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0,
@@ -12180,7 +11946,7 @@
     "apres": {
       "cout": 4,
       "atk": 5,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 0.85,
     "raison": "rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
@@ -12270,10 +12036,10 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 2
+      "pv": 3
     },
     "ecart": -0.01,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, pas de jumelle"
   },
   {
     "id": "o_necro",
@@ -12358,12 +12124,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 1,
-      "atk": 1,
+      "cout": 2,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0.72,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, coût + (trop forte pour son coût), stats selon le coût"
   },
   {
     "id": "o_chamane_tempete",
@@ -12466,12 +12232,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
     },
     "ecart": 0.16,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "o_vieux_loup",
@@ -12700,12 +12466,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 1,
       "pv": 2
     },
     "ecart": 1.03,
-    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "o_bricoleur",
@@ -12845,11 +12611,11 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0.08,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "o_sanglier_charge",
@@ -12863,8 +12629,8 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 2
+      "atk": 1,
+      "pv": 3
     },
     "ecart": -0.07,
     "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
@@ -12881,11 +12647,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.45,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "o_porteur_corps",
@@ -13007,11 +12773,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.2,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "pi_tireur_gaillard",
@@ -13062,7 +12828,7 @@
     "apres": {
       "cout": 1,
       "atk": 2,
-      "pv": 3
+      "pv": 4
     },
     "ecart": 0,
     "raison": "courbe du peuple, rareté : plus forte que la commune équivalente, stats selon le coût"
@@ -13078,12 +12844,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 1,
-      "atk": 2,
+      "cout": 2,
+      "atk": 4,
       "pv": 1
     },
     "ecart": 0.03,
-    "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
+    "raison": "courbe du peuple, pas de jumelle, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "pi_cracheur_feu",
@@ -13096,12 +12862,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 1,
-      "atk": 2,
-      "pv": 2
+      "cout": 2,
+      "atk": 3,
+      "pv": 1
     },
     "ecart": 0.03,
-    "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
+    "raison": "courbe du peuple, pas de jumelle, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "pi_flibustier_aguerri",
@@ -13114,12 +12880,12 @@
       "pv": 5
     },
     "apres": {
-      "cout": 2,
+      "cout": 3,
       "atk": 3,
-      "pv": 1
+      "pv": 3
     },
     "ecart": 0.13,
-    "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
+    "raison": "courbe du peuple, pas de jumelle, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "pi_sirene_envoutante",
@@ -13222,12 +12988,12 @@
       "pv": 5
     },
     "apres": {
-      "cout": 2,
-      "atk": 2,
+      "cout": 3,
+      "atk": 4,
       "pv": 2
     },
     "ecart": -0.26,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "pi_navigateur",
@@ -13240,12 +13006,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 2,
+      "cout": 3,
       "atk": 2,
-      "pv": 2
+      "pv": 3
     },
     "ecart": 0.13,
-    "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
+    "raison": "courbe du peuple, pas de jumelle, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "pi_duelliste_pont",
@@ -13656,10 +13422,10 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": -0.2,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "pi_tenancier",
@@ -13763,11 +13529,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0.7,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "pi_taverne_flottante",
@@ -13835,8 +13601,8 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 2,
-      "pv": 4
+      "atk": 1,
+      "pv": 5
     },
     "ecart": -0.36,
     "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
@@ -14159,11 +13925,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.6,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "sq_pleureuse_etang",
@@ -14177,11 +13943,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.41,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "sq_pretre_cendres",
@@ -14303,11 +14069,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.4,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "sq_oracle",
@@ -14394,10 +14160,10 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": -0.02,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, rareté : plus forte que la commune équivalente"
   },
   {
     "id": "sq_sonneuse",
@@ -14430,10 +14196,10 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 2
+      "pv": 3
     },
     "ecart": -0.52,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "sq_necro_quartier",
@@ -14735,11 +14501,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.33,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "sq_destrier_spectral",
@@ -14753,11 +14519,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
-      "pv": 1
+      "atk": 2,
+      "pv": 2
     },
     "ecart": -0.47,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "sq_spectre_hurleur",
@@ -14826,10 +14592,10 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": -0.37,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "sq_squelette_canonnier",
@@ -14843,11 +14609,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.39,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "sq_spectre_phare",
@@ -14970,10 +14736,10 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 2
+      "pv": 3
     },
     "ecart": -0.14,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "sq_squelette_armure",
@@ -15166,12 +14932,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 3
     },
     "ecart": 0.42,
-    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_champignon_dodu",
@@ -15184,12 +14950,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 1,
-      "atk": 2,
+      "cout": 3,
+      "atk": 3,
       "pv": 2
     },
     "ecart": 0.03,
-    "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
+    "raison": "courbe du peuple, pas de jumelle, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_fee_noctambule",
@@ -15203,7 +14969,7 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 1,
+      "atk": 2,
       "pv": 2
     },
     "ecart": -0.39,
@@ -15257,8 +15023,8 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 2,
-      "pv": 1
+      "atk": 1,
+      "pv": 3
     },
     "ecart": -0.12,
     "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
@@ -15276,10 +15042,10 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 3
+      "pv": 4
     },
     "ecart": -0.33,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, pas de jumelle"
   },
   {
     "id": "fe_gros_champignon",
@@ -15292,12 +15058,12 @@
       "pv": 5
     },
     "apres": {
-      "cout": 2,
+      "cout": 3,
       "atk": 3,
-      "pv": 1
+      "pv": 3
     },
     "ecart": -0.19,
-    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_lutin_fetard",
@@ -15311,11 +15077,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.59,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "fe_lutin_chapardeur",
@@ -15330,7 +15096,7 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": -0.47,
     "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
@@ -15347,7 +15113,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.08,
@@ -15383,11 +15149,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.58,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "fe_luciole_geante",
@@ -15492,10 +15258,10 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 1
+      "pv": 2
     },
     "ecart": -0.01,
-    "raison": "courbe du peuple, stats selon le coût"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "fe_mante",
@@ -15617,7 +15383,7 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.32,
@@ -15635,11 +15401,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.29,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "fe_farfadet_coureur",
@@ -15688,12 +15454,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 4,
+      "cout": 5,
       "atk": 5,
       "pv": 6
     },
     "ecart": 0,
-    "raison": "courbe du peuple, rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "courbe du peuple, rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "h_paladine",
@@ -15726,10 +15492,10 @@
     "apres": {
       "cout": 4,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 1.23,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "h_grand_inquisiteur",
@@ -15887,11 +15653,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.58,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "el_sage",
@@ -16067,11 +15833,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": -0.41,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "el_archere_nuits_claires",
@@ -17291,7 +17057,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 3
     },
     "ecart": 0.98,
@@ -17309,11 +17075,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 2
+      "atk": 1,
+      "pv": 3
     },
     "ecart": 1.03,
-    "raison": "courbe du peuple, stats selon le coût"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "de_lezard",
@@ -17525,8 +17291,8 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 3
+      "atk": 1,
+      "pv": 4
     },
     "ecart": 0.91,
     "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
@@ -18137,11 +17903,11 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0.29,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_chevrier_montagnes",
@@ -18228,7 +17994,7 @@
     "apres": {
       "cout": 3,
       "atk": 3,
-      "pv": 3
+      "pv": 2
     },
     "ecart": 0.95,
     "raison": "courbe du peuple, stats selon le coût"
@@ -18316,12 +18082,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 4,
-      "atk": 5,
-      "pv": 4
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
     },
     "ecart": 0.41,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, rareté : plus forte que la commune équivalente, coût + (trop forte pour son coût)"
   },
   {
     "id": "na_gardien_porte",
@@ -18336,7 +18102,7 @@
     "apres": {
       "cout": 4,
       "atk": 4,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 0.46,
     "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
@@ -18407,11 +18173,11 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 7,
+      "atk": 6,
       "pv": 4
     },
     "ecart": -0.07,
-    "raison": "courbe du peuple, pas de jumelle"
+    "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
   },
   {
     "id": "na_gardien_clan",
@@ -18425,11 +18191,11 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 6,
+      "atk": 5,
       "pv": 6
     },
     "ecart": 0.17,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "na_maitre_runes",
@@ -18587,7 +18353,7 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "ecart": 0.23,
@@ -18731,11 +18497,11 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 8,
+      "atk": 7,
       "pv": 3
     },
     "ecart": -0.01,
-    "raison": "courbe du peuple, pas de jumelle"
+    "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
   },
   {
     "id": "na_golem_fer",
@@ -18857,7 +18623,7 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 3,
+      "atk": 2,
       "pv": 2
     },
     "ecart": 0.54,
@@ -18984,10 +18750,10 @@
     "apres": {
       "cout": 3,
       "atk": 3,
-      "pv": 3
+      "pv": 2
     },
     "ecart": 0.16,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_barbe_tressee",
@@ -19072,12 +18838,12 @@
       "pv": 6
     },
     "apres": {
-      "cout": 5,
+      "cout": 6,
       "atk": 5,
       "pv": 7
     },
     "ecart": -0.22,
-    "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
+    "raison": "courbe du peuple, pas de jumelle, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "na_gorm",
@@ -19218,10 +18984,10 @@
     "apres": {
       "cout": 3,
       "atk": 3,
-      "pv": 3
+      "pv": 2
     },
     "ecart": 0.17,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_automate",
@@ -19271,11 +19037,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0.05,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_scaphandrier",
@@ -19308,10 +19074,10 @@
     "apres": {
       "cout": 4,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": -0.06,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_pleureuse",
@@ -19325,7 +19091,7 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0.25,
@@ -19343,11 +19109,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
-      "pv": 4
+      "atk": 3,
+      "pv": 5
     },
     "ecart": 0.13,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "na_gyro_bombardier",
@@ -19469,11 +19235,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "ecart": 0.36,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_garde_plaques",
@@ -19487,11 +19253,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "ecart": 0.21,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_enclume_vivante",
@@ -19506,10 +19272,10 @@
     "apres": {
       "cout": 4,
       "atk": 5,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 0.29,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_golem_pierre_runique",
@@ -19542,10 +19308,10 @@
     "apres": {
       "cout": 5,
       "atk": 6,
-      "pv": 6
+      "pv": 5
     },
     "ecart": 0.28,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_golem_vapeur",
@@ -19613,11 +19379,11 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0.09,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_ronfleur",
@@ -19631,11 +19397,11 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0.13,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_maitre_golemiste",
@@ -19685,11 +19451,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "ecart": -0.06,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_automate_astro",
@@ -19703,7 +19469,7 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 2
     },
     "ecart": 0.43,
@@ -19757,7 +19523,7 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 2,
+      "atk": 1,
       "pv": 4
     },
     "ecart": 0.57,
@@ -19811,11 +19577,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "ecart": 0.24,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "na_chevaucheur_chevre",
@@ -19829,11 +19595,11 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 3,
+      "atk": 2,
       "pv": 4
     },
     "ecart": 0.29,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "na_carreaux_cuivre",
@@ -19938,7 +19704,7 @@
     "apres": {
       "cout": 3,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 2,
     "raison": "courbe du peuple, stats selon le coût"
@@ -19956,7 +19722,7 @@
     "apres": {
       "cout": 3,
       "atk": 4,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 2,
     "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
@@ -19974,7 +19740,7 @@
     "apres": {
       "cout": 3,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 1.07,
     "raison": "courbe du peuple, stats selon le coût"
@@ -19991,11 +19757,11 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 5,
-      "pv": 4
+      "atk": 3,
+      "pv": 5
     },
     "ecart": 0.89,
-    "raison": "courbe du peuple, stats selon le coût"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "dr_wyverne_venimeuse",
@@ -20010,7 +19776,7 @@
     "apres": {
       "cout": 3,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 1.07,
     "raison": "courbe du peuple, stats selon le coût"
@@ -20028,10 +19794,10 @@
     "apres": {
       "cout": 3,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 0.7,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "dr_wyverne",
@@ -20082,10 +19848,10 @@
     "apres": {
       "cout": 3,
       "atk": 0,
-      "pv": 10
+      "pv": 9
     },
     "ecart": 0.89,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "dr_drake_cuivre",
@@ -20118,7 +19884,7 @@
     "apres": {
       "cout": 4,
       "atk": 5,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 1.07,
     "raison": "courbe du peuple, stats selon le coût"
@@ -20153,7 +19919,7 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 6,
+      "atk": 5,
       "pv": 5
     },
     "ecart": 0.74,
@@ -20171,7 +19937,7 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 6,
+      "atk": 5,
       "pv": 5
     },
     "ecart": 1.39,
@@ -20189,7 +19955,7 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 6,
+      "atk": 5,
       "pv": 5
     },
     "ecart": 1.13,
@@ -20388,7 +20154,7 @@
     "apres": {
       "cout": 3,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 2.11,
     "raison": "courbe du peuple, stats selon le coût"
@@ -20405,7 +20171,7 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 1.26,
@@ -20441,7 +20207,7 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 1.12,
@@ -20478,7 +20244,7 @@
     "apres": {
       "cout": 4,
       "atk": 5,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 0.92,
     "raison": "courbe du peuple, stats selon le coût"
@@ -20495,7 +20261,7 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 5,
+      "atk": 4,
       "pv": 4
     },
     "ecart": 1.43,
@@ -20567,7 +20333,7 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 7,
+      "atk": 6,
       "pv": 6
     },
     "ecart": 1.29,
@@ -20621,11 +20387,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 6,
+      "atk": 5,
       "pv": 5
     },
     "ecart": 0.52,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "dr_mere_kobold",
@@ -20658,7 +20424,7 @@
     "apres": {
       "cout": 4,
       "atk": 5,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 1.05,
     "raison": "courbe du peuple, stats selon le coût"
@@ -20711,11 +20477,11 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 8,
+      "atk": 7,
       "pv": 5
     },
     "ecart": 0.5,
-    "raison": "courbe du peuple, pas de jumelle"
+    "raison": "courbe du peuple, pas de jumelle, stats selon le coût"
   },
   {
     "id": "na_tonnelier",
@@ -20729,7 +20495,7 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0,
@@ -20746,12 +20512,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 4,
-      "atk": 5,
-      "pv": 4
+      "cout": 5,
+      "atk": 4,
+      "pv": 5
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "de_devoreur",
@@ -20783,8 +20549,8 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 4,
-      "pv": 3
+      "atk": 3,
+      "pv": 4
     },
     "ecart": 0,
     "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
@@ -20854,12 +20620,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 4,
-      "atk": 4,
-      "pv": 5
+      "cout": 5,
+      "atk": 5,
+      "pv": 3
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "sa_cracheur_nuit",
@@ -20952,42 +20718,6 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "h_fermiere_vaillante",
-    "nom": "Fermière vaillante",
-    "peuple": "humains",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "o_ramasseur_paris",
-    "nom": "Ramasseur de paris",
-    "peuple": "orcs",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "o_chaman_osselets",
     "nom": "Chaman aux osselets",
     "peuple": "orcs",
@@ -21017,7 +20747,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -21071,44 +20801,8 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "na_classeuse_rancunes",
-    "nom": "Classeur des rancunes",
-    "peuple": "nains",
-    "rarete": "commune",
-    "avant": {
-      "cout": 4,
-      "atk": 2,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 4,
-      "atk": 3,
-      "pv": 2
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "na_forgeron_chroniqueur",
-    "nom": "Forgeron chroniqueur",
-    "peuple": "nains",
-    "rarete": "commune",
-    "avant": {
-      "cout": 3,
-      "atk": 2,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 3,
-      "atk": 3,
-      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -21143,7 +20837,7 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 6,
+      "atk": 5,
       "pv": 5
     },
     "ecart": 0,
@@ -21161,7 +20855,7 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0,
@@ -21232,12 +20926,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 1,
-      "pv": 1
+      "pv": 3
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, coût + (trop forte pour son coût), pas de jumelle"
   },
   {
     "id": "fe_scarabee_cuirasse",
@@ -21394,12 +21088,12 @@
       "pv": 1
     },
     "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 2
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
     },
     "ecart": 0,
-    "raison": "stats selon le coût, pas de jumelle"
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "dr_conservatrice_magot",
@@ -21682,12 +21376,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "h_chapelain",
@@ -21899,7 +21593,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -22068,24 +21762,6 @@
     "raison": "stats selon le coût, pas de jumelle"
   },
   {
-    "id": "o_tambourineur",
-    "nom": "Tambour de guerre",
-    "peuple": "orcs",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "o_mineur",
     "nom": "Mineur gobelin",
     "peuple": "orcs",
@@ -22122,42 +21798,6 @@
     "raison": "stats selon le coût, pas de jumelle"
   },
   {
-    "id": "sq_guerrier",
-    "nom": "Guerrier squelette",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "sq_goule",
-    "nom": "Goule",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "sq_porte_tombe",
     "nom": "Porte-tombe",
     "peuple": "squelettes",
@@ -22169,7 +21809,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -22258,102 +21898,12 @@
       "pv": 1
     },
     "apres": {
-      "cout": 1,
+      "cout": 2,
       "atk": 1,
       "pv": 2
     },
     "ecart": 0,
-    "raison": "stats selon le coût, pas de jumelle"
-  },
-  {
-    "id": "sq_cierge",
-    "nom": "Porte-cierge noir",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "sq_lancier_os",
-    "nom": "Lancier d’os",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "sq_fantome",
-    "nom": "Fantôme errant",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "sq_archer_maudit",
-    "nom": "Archer maudit",
-    "peuple": "squelettes",
-    "rarete": "rare",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "sq_rempart_os",
-    "nom": "Muraille d’os",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 0,
-      "pv": 3
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 0,
-      "pv": 2
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "sq_chien_os",
@@ -22368,7 +21918,7 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 2
+      "pv": 3
     },
     "ecart": 0,
     "raison": "stats selon le coût, pas de jumelle"
@@ -22536,44 +22086,8 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "el_cueilleuse",
-    "nom": "Cueilleuse de baies",
-    "peuple": "elfes",
-    "rarete": "rare",
-    "avant": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "el_pisteur",
     "nom": "Pisteur",
-    "peuple": "elfes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "el_sanglier_elfe",
-    "nom": "Sanglier des bois",
     "peuple": "elfes",
     "rarete": "commune",
     "avant": {
@@ -22709,7 +22223,7 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -22763,11 +22277,11 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 5,
-      "pv": 6
+      "atk": 4,
+      "pv": 7
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, pas de jumelle"
   },
   {
     "id": "na_canonniere",
@@ -23681,26 +23195,8 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "sq_archer_bigleux",
-    "nom": "Archer bigleux",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
       "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -23719,24 +23215,6 @@
       "cout": 2,
       "atk": 1,
       "pv": 2
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "sq_chevalier_rouille",
-    "nom": "Chevalier rouillé",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -23807,11 +23285,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 1
+      "atk": 1,
+      "pv": 2
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, pas de jumelle"
   },
   {
     "id": "el_meme_racine",
@@ -24024,7 +23502,7 @@
     "apres": {
       "cout": 1,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -24246,42 +23724,6 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "fe_bourgeon",
-    "nom": "Champignon bourgeon",
-    "peuple": "fees",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "fe_pixie_endormie",
-    "nom": "Pixie endormie",
-    "peuple": "fees",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "fe_lutin_cuisinier",
     "nom": "Lutin cuisinier",
     "peuple": "fees",
@@ -24293,11 +23735,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 1
+      "atk": 1,
+      "pv": 2
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, pas de jumelle"
   },
   {
     "id": "fe_chapelier_fou",
@@ -24347,7 +23789,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -24437,7 +23879,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -25020,24 +24462,6 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "pi_mousse",
-    "nom": "Mousse du bord",
-    "peuple": "pirates",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût, pas de jumelle"
-  },
-  {
     "id": "pi_pirate_nuit",
     "nom": "Pirate de la nuit noire",
     "peuple": "pirates",
@@ -25050,7 +24474,7 @@
     "apres": {
       "cout": 1,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -25084,12 +24508,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 2,
+      "cout": 3,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
-    "raison": "stats selon le coût, pas de jumelle"
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "pi_boucanier",
@@ -25139,11 +24563,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 2,
-      "pv": 2
+      "atk": 1,
+      "pv": 3
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, pas de jumelle"
   },
   {
     "id": "pi_chercheur_tresor",
@@ -25176,7 +24600,7 @@
     "apres": {
       "cout": 3,
       "atk": 3,
-      "pv": 3
+      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -25481,7 +24905,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 3,
+      "atk": 2,
       "pv": 2
     },
     "ecart": 0,
@@ -25668,24 +25092,6 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "dr_kobold_ensorceleur",
-    "nom": "Kobold ensorceleur",
-    "peuple": "dragons",
-    "rarete": "commune",
-    "avant": {
-      "cout": 3,
-      "atk": 3,
-      "pv": 3
-    },
-    "apres": {
-      "cout": 3,
-      "atk": 4,
-      "pv": 3
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "dr_gardien_couvee",
     "nom": "Gardienne de la couvée",
     "peuple": "dragons",
@@ -25752,7 +25158,7 @@
     "apres": {
       "cout": 4,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -25824,7 +25230,7 @@
     "apres": {
       "cout": 1,
       "atk": 0,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -26064,24 +25470,6 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "o_cochon_bat",
-    "nom": "Cochon de bât",
-    "peuple": "orcs",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "o_forgeronne",
     "nom": "Forgeronne à l'enclume",
     "peuple": "orcs",
@@ -26136,24 +25524,6 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "sq_chouette",
-    "nom": "Chouette déplumée",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "sq_mariachi",
     "nom": "Mariachi squelette",
     "peuple": "squelettes",
@@ -26184,28 +25554,10 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût, pas de jumelle"
-  },
-  {
-    "id": "sq_sarcophage",
-    "nom": "Sarcophage ambulant",
-    "peuple": "squelettes",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 0,
-      "pv": 4
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 0,
-      "pv": 3
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
   },
   {
     "id": "sq_compteur",
@@ -26310,7 +25662,7 @@
     "apres": {
       "cout": 1,
       "atk": 0,
-      "pv": 1
+      "pv": 3
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -26525,7 +25877,7 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": 0,
@@ -26543,7 +25895,7 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 5,
+      "atk": 4,
       "pv": 7
     },
     "ecart": 0,
@@ -26634,7 +25986,7 @@
     "apres": {
       "cout": 2,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -26776,12 +26128,12 @@
       "pv": 4
     },
     "apres": {
-      "cout": 1,
-      "atk": 2,
+      "cout": 2,
+      "atk": 3,
       "pv": 2
     },
     "ecart": 0,
-    "raison": "stats selon le coût, pas de jumelle"
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_colporteur",
@@ -26939,7 +26291,7 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 1,
+      "atk": 2,
       "pv": 3
     },
     "ecart": 0,
@@ -26993,11 +26345,11 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 3,
-      "pv": 3
+      "atk": 2,
+      "pv": 4
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, pas de jumelle"
   },
   {
     "id": "dr_oeuf_gigogne",
@@ -27126,24 +26478,6 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "dr_dragonnier_eleveur",
-    "nom": "Éleveur de dragons",
-    "peuple": "dragons",
-    "rarete": "commune",
-    "avant": {
-      "cout": 4,
-      "atk": 3,
-      "pv": 5
-    },
-    "apres": {
-      "cout": 4,
-      "atk": 4,
-      "pv": 5
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "dr_wyrm_grincheux",
     "nom": "Wyrm grincheux",
     "peuple": "dragons",
@@ -27252,24 +26586,6 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "o_gobelin_saboteur",
-    "nom": "Gobelin saboteur",
-    "peuple": "orcs",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
-      "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "o_gobelin_petardier",
     "nom": "Gobelin pétardier",
     "peuple": "orcs",
@@ -27353,7 +26669,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -27478,12 +26794,12 @@
       "pv": 2
     },
     "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "na_sentinelle_mine",
@@ -27659,7 +26975,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -27677,26 +26993,8 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
-      "pv": 2
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "fe_scolopendre",
-    "nom": "Scolopendre des talus",
-    "peuple": "fees",
-    "rarete": "commune",
-    "avant": {
-      "cout": 2,
       "atk": 2,
-      "pv": 1
-    },
-    "apres": {
-      "cout": 2,
-      "atk": 1,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -28002,7 +27300,7 @@
     "apres": {
       "cout": 4,
       "atk": 3,
-      "pv": 5
+      "pv": 4
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -28021,24 +27319,6 @@
       "cout": 3,
       "atk": 2,
       "pv": 2
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "o_gobelin_leve_tot",
-    "nom": "Gobelin lève-tôt",
-    "peuple": "orcs",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 2,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 1,
-      "pv": 1
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -28182,7 +27462,7 @@
     "apres": {
       "cout": 2,
       "atk": 1,
-      "pv": 2
+      "pv": 3
     },
     "ecart": 0,
     "raison": "stats selon le coût, pas de jumelle"
@@ -28199,7 +27479,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -28252,12 +27532,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 2,
+      "cout": 3,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
-    "raison": "stats selon le coût, pas de jumelle"
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "el_rodeuse_manteau",
@@ -28434,7 +27714,7 @@
     "apres": {
       "cout": 4,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -28453,24 +27733,6 @@
       "cout": 6,
       "atk": 5,
       "pv": 7
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
-    "id": "na_chauve_souris",
-    "nom": "Chauve-souris apprivoisée",
-    "peuple": "nains",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 2,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 2,
-      "pv": 1
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -28566,24 +27828,6 @@
     "raison": "stats selon le coût"
   },
   {
-    "id": "fe_bourgeon_eveil",
-    "nom": "Bourgeon qui s’éveille",
-    "peuple": "fees",
-    "rarete": "commune",
-    "avant": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 2
-    },
-    "apres": {
-      "cout": 1,
-      "atk": 0,
-      "pv": 1
-    },
-    "ecart": 0,
-    "raison": "stats selon le coût"
-  },
-  {
     "id": "fe_phalene_grandit",
     "nom": "Phalène qui grandit",
     "peuple": "fees",
@@ -28594,12 +27838,12 @@
       "pv": 3
     },
     "apres": {
-      "cout": 2,
+      "cout": 3,
       "atk": 2,
-      "pv": 1
+      "pv": 2
     },
     "ecart": 0,
-    "raison": "stats selon le coût, pas de jumelle"
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
   },
   {
     "id": "fe_herisson_fees",
@@ -28613,7 +27857,7 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 1,
+      "atk": 2,
       "pv": 1
     },
     "ecart": 0,
@@ -29028,7 +28272,7 @@
     "apres": {
       "cout": 3,
       "atk": 4,
-      "pv": 4
+      "pv": 3
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -29296,12 +28540,12 @@
       "pv": 1
     },
     "apres": {
-      "cout": 2,
+      "cout": 3,
       "atk": 2,
       "pv": 1
     },
     "ecart": 0,
-    "raison": "pas de jumelle, stats selon le coût"
+    "raison": "pas de jumelle, stats selon le coût, coût + (trop forte pour son coût)"
   },
   {
     "id": "pi_singe_acrobate",
@@ -29315,10 +28559,3664 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 2,
+      "atk": 1,
       "pv": 4
     },
     "ecart": 0,
-    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût"
+    "raison": "rareté : plus forte que la commune équivalente, stats selon le coût, pas de jumelle"
+  },
+  {
+    "id": "sa_tetard_facteur",
+    "nom": "Têtard facteur",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "pi_perroquet_rapporteur",
+    "nom": "Perroquet rapporteur",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "h_espion",
+    "nom": "Maître espion",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "o_geant",
+    "nom": "Géant des collines",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 5
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 5,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sq_squelette",
+    "nom": "Squelette",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_crane",
+    "nom": "Crâne hurleur",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sq_fossoyeur",
+    "nom": "Fossoyeur maudit",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sq_chaman_os",
+    "nom": "Chaman des os",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "el_apprentie_archere",
+    "nom": "Apprentie archère",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "el_pousse",
+    "nom": "Pousse de sylvain",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 4
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_apprenti_forge",
+    "nom": "Apprenti forgeron",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "de_demoniste_novice",
+    "nom": "Démoniste novice",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "h_apothicaire",
+    "nom": "Apothicaire",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "h_fronde",
+    "nom": "Gamin à la fronde",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "h_colombophile",
+    "nom": "Colombophile",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sq_kit",
+    "nom": "Squelette en kit",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "el_druide_amanites",
+    "nom": "Druide des amanites",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "de_pickpocket",
+    "nom": "Diablotin pickpocket",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sa_chasseur_mouches",
+    "nom": "Chasseur de mouches",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sa_triton_luisant",
+    "nom": "Triton luisant",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "pi_matelot_ivre",
+    "nom": "Matelot ivre",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "pi_pirate_manchot",
+    "nom": "Pirate manchot",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "pi_abordeur",
+    "nom": "Abordeur",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "pi_mouette_pilleuse",
+    "nom": "Mouette pillarde",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "pi_forban",
+    "nom": "Forban",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "dr_kobold_torche",
+    "nom": "Kobold porte-torche",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "dr_kobold_pyromane",
+    "nom": "Kobold pyromane",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "h_ours_danseur",
+    "nom": "Ours danseur",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 6,
+      "pv": 5
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 5,
+      "pv": 5
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "o_gladiateur_chaines",
+    "nom": "Gladiateur aux chaînes",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 4
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 4,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "el_glaneuse",
+    "nom": "Glaneuse de souvenirs",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, pas de jumelle, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "de_comptable",
+    "nom": "Comptable des enfers",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "fe_grelot",
+    "nom": "Grelot, le farfadet farceur",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sa_chaman_crapaud",
+    "nom": "Chaman-crapaud",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 3
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "pi_bernard_ermite",
+    "nom": "Bernard-l'ermite",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "pi_perroquet_bavard",
+    "nom": "Perroquet bavard",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "h_fermier_vigilant",
+    "nom": "Fermier vigilant",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "h_archere_tour",
+    "nom": "Archère de la tour",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, pas de jumelle"
+  },
+  {
+    "id": "sq_squelette_fossoyeur",
+    "nom": "Squelette fossoyeur",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_feu_follet_tombes",
+    "nom": "Feu follet des tombes",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sq_fantome_berceur",
+    "nom": "Fantôme berceur",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sq_feu_follet_marais",
+    "nom": "Feu follet des marais",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "el_papillon_nuit",
+    "nom": "Phalène des lunes",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "de_diablotin_couve",
+    "nom": "Couvée de diablotins",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "sa_lezard_encens",
+    "nom": "Lézard-encensoir",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 3,
+      "pv": 2
+    },
+    "ecart": 0,
+    "raison": "stats selon le coût"
+  },
+  {
+    "id": "fe_sylphide",
+    "nom": "Sylphide",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "fe_korrigane_danseuse",
+    "nom": "Korrigane danseuse",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 2
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 5
+    },
+    "ecart": 0,
+    "raison": "rareté : plus forte que la commune équivalente, coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "h_s_terre_consacree",
+    "nom": "Terre consacrée",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_trou_loup",
+    "nom": "Trou de loup",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "de_s_cercle_invocation",
+    "nom": "Cercle d’invocation",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "fe_s_poussiere_piegee",
+    "nom": "Poussière piégée",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_sables_mouvants",
+    "nom": "Sables mouvants",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_s_tisane_pelerin",
+    "nom": "Tisane du pèlerin",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "h_s_conseil_guerre",
+    "nom": "Conseil de guerre",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_rage_sang",
+    "nom": "Rage du sang",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_s_pause_funebre",
+    "nom": "Pause funèbre",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_averse_fleches",
+    "nom": "Averse de flèches",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "el_s_fleche_messagere",
+    "nom": "Flèche messagère",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_ration_mineur",
+    "nom": "Ration du mineur",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "de_s_braise_chercheuse",
+    "nom": "Braise chercheuse",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sa_s_venin_partage",
+    "nom": "Venin partagé",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_cargaison_retournee",
+    "nom": "Cargaison retournée",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_partage_butin",
+    "nom": "Partage du butin",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "pi_s_bordee_canons",
+    "nom": "Bordée de canons",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_magot_cache",
+    "nom": "Magot caché",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_eclosion_precoce",
+    "nom": "Éclosion précoce",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "dr_s_carte_antre",
+    "nom": "Carte de l’antre oublié",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_s_depeche",
+    "nom": "Dépêche royale",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "h_s_barricade",
+    "nom": "Barricade",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "o_s_butin",
+    "nom": "Butin de guerre",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_pillage",
+    "nom": "Pillage",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_cri",
+    "nom": "Cri de guerre",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_s_peste",
+    "nom": "Souffle de peste",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sq_feu_fatuel",
+    "nom": "Feu fatuel",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_eclaireuse",
+    "nom": "Éclaireuse elfe",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût), pas de jumelle, stats selon le coût"
+  },
+  {
+    "id": "el_s_presage",
+    "nom": "Présage",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_appel_foret",
+    "nom": "Appel de la forêt",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 6,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_chouette",
+    "nom": "Chouette messagère",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût), stats selon le coût"
+  },
+  {
+    "id": "el_s_epines",
+    "nom": "Bouclier d’épines",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "na_s_biere",
+    "nom": "Chope de bière",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_eboulement",
+    "nom": "Éboulement",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_chant_forge",
+    "nom": "Chant de la forge",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "na_s_mithril",
+    "nom": "Cotte de mithril",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "de_s_rituel",
+    "nom": "Rituel de sang",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_s_berceuse",
+    "nom": "Berceuse",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "h_s_couvre_feu",
+    "nom": "Couvre-feu",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_gourdin",
+    "nom": "Coup de gourdin",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_nuage",
+    "nom": "Nuage toxique",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_s_berceuse",
+    "nom": "Berceuse funèbre",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_s_fiole",
+    "nom": "Fiole de peste",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_songe",
+    "nom": "Songe d’une nuit",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_s_treve",
+    "nom": "Trêve de Dieu",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_marcassin",
+    "nom": "Marcassin teigneux",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût), stats selon le coût"
+  },
+  {
+    "id": "o_s_baston",
+    "nom": "Baston générale",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_festin",
+    "nom": "Festin de la horde",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_chasse_meute",
+    "nom": "Chasse en meute",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_s_mauvais_oeil",
+    "nom": "Mauvais œil",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_collet",
+    "nom": "Collet",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_germination",
+    "nom": "Germination",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_nuee_faucons",
+    "nom": "Nuée de faucons",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_migration",
+    "nom": "Grande migration",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 6,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 7,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_lampe_grisou",
+    "nom": "Lampe à grisou",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "de_s_geyser",
+    "nom": "Geyser de lave",
+    "peuple": "demons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "de_s_eruption",
+    "nom": "Éruption",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "fe_grillon",
+    "nom": "Grillon chanteur",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût), stats selon le coût"
+  },
+  {
+    "id": "fe_abeille",
+    "nom": "Abeille piqueuse",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 2,
+      "pv": 3
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût), stats selon le coût, rareté : plus forte que la commune équivalente"
+  },
+  {
+    "id": "fe_s_conte_du_soir",
+    "nom": "Conte du soir",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_rosee",
+    "nom": "Rosée de soin",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "fe_s_cercle_champignons",
+    "nom": "Cercle de champignons",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_grand_malefice",
+    "nom": "Grand maléfice",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "fe_s_soupcon_magie",
+    "nom": "Soupçon de magie",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "fe_s_cauchemar",
+    "nom": "Cauchemar",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "fe_s_banquet_fees",
+    "nom": "Banquet des fées",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_jour_envers",
+    "nom": "Le Jour à l’envers",
+    "peuple": "fees",
+    "rarete": "legendaire",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 6,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sa_s_cataplasme",
+    "nom": "Cataplasme de vase",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_venin_lent",
+    "nom": "Venin lent",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_carapace",
+    "nom": "Carapace",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_soleil_matin",
+    "nom": "Soleil du matin",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_crachat_acide",
+    "nom": "Crachat acide",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_piege_vase",
+    "nom": "Piège de vase",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_marais_toxique",
+    "nom": "Marais toxique",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_guerison_soleil",
+    "nom": "Guérison solaire",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sa_s_brume_epaisse",
+    "nom": "Brume épaisse",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_rugissement",
+    "nom": "Rugissement du marais",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_morsure_geante",
+    "nom": "Morsure géante",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_perroquet_espion",
+    "nom": "Perroquet espion",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût), stats selon le coût"
+  },
+  {
+    "id": "pi_s_abordage_s",
+    "nom": "À l’abordage !",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_bordee",
+    "nom": "Bordée",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_grappin",
+    "nom": "Coup de grappin",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_feu_volonte",
+    "nom": "Feu à volonté !",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_canonnade_lente",
+    "nom": "Salve de proue",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_couvee",
+    "nom": "Couvée",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_oeuf_surprise",
+    "nom": "Œuf-surprise",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_fouille",
+    "nom": "Fouille de la grotte",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "dr_s_reveil",
+    "nom": "Réveil du dragon",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_bateleur",
+    "nom": "Bateleur de foire",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût), stats selon le coût"
+  },
+  {
+    "id": "h_diseuse",
+    "nom": "Diseuse de bonne aventure",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 1,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "h_s_echafaudages",
+    "nom": "Échafaudages",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "h_s_foire",
+    "nom": "Jour de foire",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "o_s_bombe",
+    "nom": "Bombe à mèche",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_forge_guerre",
+    "nom": "Forge de guerre",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "o_s_fauves",
+    "nom": "Lâchez les fauves !",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_s_farandole",
+    "nom": "Farandole macabre",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_s_nuit_morts",
+    "nom": "La Nuit des morts-vivants",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 7,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_fleche_chasseur",
+    "nom": "Flèche du chasseur",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_souvenir",
+    "nom": "Souvenir des aïeux",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_battue",
+    "nom": "Grande battue",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_tempete_feuilles",
+    "nom": "Tempête de feuilles",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 7,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_vengeance",
+    "nom": "Vengeance du clan",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_livre",
+    "nom": "Le Livre des Rancunes",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "na_s_saisie",
+    "nom": "Saisie des biens",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "fe_fourmi",
+    "nom": "Fourmi sentinelle",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût), stats selon le coût"
+  },
+  {
+    "id": "fe_s_troc",
+    "nom": "Troc de minuit",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_berceuse_grillons",
+    "nom": "Berceuse des grillons",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_marche_minuit",
+    "nom": "Marché de minuit",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_champignonniere",
+    "nom": "Champignonnière",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_pluie_spores",
+    "nom": "Pluie de spores",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sa_s_bave_collante",
+    "nom": "Bave collante",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_ecailles_dorees",
+    "nom": "Écailles dorées",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sa_s_sieste_generale",
+    "nom": "Sieste générale",
+    "peuple": "sauriens",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "pi_s_tresor_enfoui",
+    "nom": "Trésor enfoui",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_rancon",
+    "nom": "Rançon",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_inventaire",
+    "nom": "Inventaire du magot",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_blizzard",
+    "nom": "Blizzard draconique",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "dr_s_eboulement_magot",
+    "nom": "Éboulement du magot",
+    "peuple": "dragons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 6,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_s_priere_aube",
+    "nom": "Prière de l’aube",
+    "peuple": "humains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "h_s_ordre_charge",
+    "nom": "Ordre de charge",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_s_eau_benite",
+    "nom": "Eau bénite",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_s_appel_tombe",
+    "nom": "Appel de la tombe",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sq_s_murs_ossements",
+    "nom": "Murs d’ossements",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sq_s_souffle_tombeau",
+    "nom": "Souffle du tombeau",
+    "peuple": "squelettes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_rat_ossuaire",
+    "nom": "Rat d’ossuaire",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 1,
+      "pv": 1
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 2,
+      "pv": 1
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût), stats selon le coût"
+  },
+  {
+    "id": "el_s_chant_sylvain",
+    "nom": "Chant sylvain",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "na_s_eboulis_piege",
+    "nom": "Éboulis piégé",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "na_s_rune_tonnerre",
+    "nom": "Rune de tonnerre",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "de_s_porte_enfer",
+    "nom": "Porte de l’enfer",
+    "peuple": "demons",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "fe_s_piqure_guepe",
+    "nom": "Piqûre de guêpe",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_anneau_lune",
+    "nom": "Anneau de lune",
+    "peuple": "fees",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sa_s_ponte_soleil",
+    "nom": "Ponte au soleil",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_pont_savonne",
+    "nom": "Pont savonné",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_pavillon_sang",
+    "nom": "Pavillon de sang",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_mines_flottantes",
+    "nom": "Mines flottantes",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_nid_braises",
+    "nom": "Nid de braises",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_fumees_antre",
+    "nom": "Fumées de l’antre",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_rugissement_antre",
+    "nom": "Rugissement de l’antre",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "h_s_tisane_pavot",
+    "nom": "Tisane de pavot",
+    "peuple": "humains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "o_s_champignon_veneneux",
+    "nom": "Champignon vénéneux",
+    "peuple": "orcs",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "o_s_horde_deferle",
+    "nom": "La horde déferle",
+    "peuple": "orcs",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sq_s_trait_ombre",
+    "nom": "Trait d’ombre",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "sq_s_oubli",
+    "nom": "Oubli",
+    "peuple": "squelettes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "el_s_cor_sylvain",
+    "nom": "Appel du cor sylvain",
+    "peuple": "elfes",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_fleche_elfique",
+    "nom": "Flèche elfique",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "el_s_pain_route",
+    "nom": "Pain de route elfique",
+    "peuple": "elfes",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_cor_montagne",
+    "nom": "Le Cor de la Montagne",
+    "peuple": "nains",
+    "rarete": "rare",
+    "avant": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "na_s_boussole",
+    "nom": "Boussole qui n’indique pas le nord",
+    "peuple": "nains",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_coupe_nectar",
+    "nom": "Coupe de nectar",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "fe_s_poudre_eternuement",
+    "nom": "Poudre à éternuer",
+    "peuple": "fees",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_grog_verdatre",
+    "nom": "Grog verdâtre",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "pi_s_citrons",
+    "nom": "Caisse de citrons",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "pi_s_berceuse_sirene",
+    "nom": "Berceuse de la sirène",
+    "peuple": "pirates",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "pi_s_boussole_maudite",
+    "nom": "Boussole maudite",
+    "peuple": "pirates",
+    "rarete": "rare",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 3,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "dr_s_ronronnement",
+    "nom": "Ronronnement du dragon",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
+  },
+  {
+    "id": "dr_s_piece_ensorcelee",
+    "nom": "Pièce d’or ensorcelée",
+    "peuple": "dragons",
+    "rarete": "commune",
+    "avant": {
+      "cout": 1,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 2,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût + (trop forte pour son coût)"
+  },
+  {
+    "id": "sa_s_brume_putride",
+    "nom": "Brume du marais putride",
+    "peuple": "sauriens",
+    "rarete": "commune",
+    "avant": {
+      "cout": 5,
+      "atk": 0,
+      "pv": 0
+    },
+    "apres": {
+      "cout": 4,
+      "atk": 0,
+      "pv": 0
+    },
+    "ecart": 0,
+    "raison": "coût − (trop faible pour son coût)"
   }
 ]

@@ -163,76 +163,114 @@ export function calerBareme(cartes: Card[] = ALL_CARDS.filter((c) => c.collectib
 }
 
 // ---------- équilibre coût / valeur ----------
+//
+// Score d'une carte = ratio valeur / référence, où la référence est la valeur médiane des cartes d'origine du même
+// coût et du même type (créature ou sort) : 1,00 = une carte typique de son coût, 1,20 = 20 % au-dessus. Comparer au
+// même coût corrige le biais du barème linéaire (une carte à 1 vaut en moyenne 1,47 au barème, pas 1).
+
+/** Écart au-dessus de la référence toléré selon la rareté : une carte plus rare peut être un peu plus forte. */
+export const TOLERANCE_HAUT: Record<string, number> = { commune: 0.12, rare: 0.18, epique: 0.24, legendaire: 0.3 };
+
+/** Écart sous la référence en dessous duquel une carte est trop faible. */
+export const TOLERANCE_BAS = 0.15;
 
 /**
- * Marge au-dessus du coût (en Lueur) qu'une créature peut atteindre selon sa rareté : une carte plus rare peut être un
- * peu plus forte, une commune reste sage.
+ * Décalage de la référence par peuple (en part de la référence), calé par simulation (node src/cardstats.ts, peuples
+ * entre 45 et 55 %) : le barème paie mal le manque d'effets des peuples « grosses créatures » (Sauriens, Dragons) et
+ * paie mal la force des effets des peuples rusés (Fées, Elfes, Squelettes).
  */
-export const MARGE: Record<string, number> = { commune: 0.3, rare: 0.5, epique: 0.7, legendaire: 1 };
-
-/** Marge sous le coût (en Lueur) en dessous de laquelle une créature est trop faible. */
-export const MARGE_BAS = 0.3;
-
-/**
- * Décalage de la fourchette par peuple, calé par simulation (node src/cardstats.ts, peuples entre 45 et 55 %) : le
- * barème paie mal le manque d'effets des peuples « grosses créatures » (Sauriens, Dragons) et paie mal la force des
- * effets des peuples rusés (Fées, Elfes, Squelettes).
- */
-export const MARGE_PEUPLE: Record<string, number> = {
-    sauriens: 0.29,
-    dragons: 0.53,
-    fees: -0.41,
-    elfes: -0.24,
-    orcs: -0.14,
-    squelettes: -0.3,
-    humains: 0.06,
-    nains: 0.08,
-    demons: 0.03,
-    pirates: 0.06,
+export const DECALAGE_PEUPLE: Record<string, number> = {
+    sauriens: 0.104,
+    dragons: 0.076,
+    fees: -0.095,
+    elfes: -0.053,
+    orcs: -0.03,
+    squelettes: -0.034,
+    humains: -0.014,
+    nains: -0.033,
+    demons: 0.022,
+    pirates: 0.029,
 };
 
 let origine: Bareme | null = null;
+let references: Record<string, number[]> | null = null;
+
+/** Cartes à collectionner telles que dans leurs fichiers (avant la table des paliers). */
+function cartesOrigine(): Card[] {
+    return ALL_CARDS.filter((c) => c.collectible && AVANT_PALIERS.has(c.id)).map((c) => {
+        const o = AVANT_PALIERS.get(c.id)!;
+        return { ...c, cost: o.cost, atk: o.atk, hp: o.hp };
+    });
+}
 
 /**
- * Barème calé une fois pour toutes sur les cartes d'origine (valeurs des fichiers de cartes, avant la table des
- * paliers) : la référence de la règle « stats selon le coût ».
+ * Barème calé une fois pour toutes sur les cartes d'origine : la référence de la règle « stats selon le coût ».
  *
  * @returns {Bareme}
  */
 export function baremeOrigine(): Bareme {
-    if (!origine) {
-        const base = ALL_CARDS.filter((c) => c.collectible && AVANT_PALIERS.has(c.id)).map((c) => {
-            const o = AVANT_PALIERS.get(c.id)!;
-            return { ...c, cost: o.cost, atk: o.atk, hp: o.hp };
-        });
-        origine = calerBareme(base);
-    }
+    origine ??= calerBareme(cartesOrigine());
     return origine;
 }
 
 /**
- * Fourchette de valeur visée pour une créature à un coût donné : [coût + décalage − MARGE_BAS, coût + décalage + marge].
+ * Médiane d'une liste de nombres.
+ *
+ * @param {number[]} valeurs
+ * @returns {number}
+ */
+function mediane(valeurs: number[]): number {
+    const triees = [...valeurs].sort((a, b) => a - b);
+    return triees[Math.floor(triees.length / 2)];
+}
+
+/**
+ * Valeur de référence d'une carte typique à ce coût : médiane des cartes d'origine du même type et du même coût.
+ * Un coût sans assez de cartes (moins de 5) prolonge la pente des deux coûts précédents.
+ *
+ * @param {'creature' | 'spell'} kind
+ * @param {number} cout
+ * @returns {number}
+ */
+export function reference(kind: Card['kind'], cout: number): number {
+    if (!references) {
+        const { valeur } = baremeOrigine();
+        const base = cartesOrigine();
+        references = {};
+        for (const k of ['creature', 'spell']) {
+            const parCout: number[] = [];
+            for (let c = 1; c <= 10; c++) {
+                const v = base.filter((x) => x.kind === k && x.cost === c).map(valeur);
+                parCout[c] = v.length >= 5 ? mediane(v) : 2 * parCout[c - 1] - parCout[c - 2];
+            }
+            references[k] = parCout;
+        }
+    }
+    return references[kind][Math.max(1, Math.min(10, cout))];
+}
+
+/**
+ * Fourchette de valeur visée pour une carte à un coût donné (en Lueur au barème) :
+ * référence du coût × (1 + décalage du peuple), à − TOLERANCE_BAS et + TOLERANCE_HAUT (selon la rareté) près.
  *
  * @param {Card} c
  * @param {number} cout coût (par défaut celui de la carte)
- * @returns {{ bas: number; haut: number }}
+ * @returns {{ bas: number; haut: number; ref: number }}
  */
-export function fourchette(c: Card, cout = c.cost): { bas: number; haut: number } {
-    const decalage = MARGE_PEUPLE[c.faction] ?? 0;
-    return {
-        bas: cout + decalage - MARGE_BAS,
-        haut: cout + decalage + (MARGE[c.rarity ?? 'commune'] ?? MARGE.commune),
-    };
+export function fourchette(c: Card, cout = c.cost): { bas: number; haut: number; ref: number } {
+    const ref = reference(c.kind, cout) * (1 + (DECALAGE_PEUPLE[c.faction] ?? 0));
+    const tolerance = TOLERANCE_HAUT[c.rarity ?? 'commune'] ?? TOLERANCE_HAUT.commune;
+    return { bas: ref * (1 - TOLERANCE_BAS), haut: ref * (1 + tolerance), ref };
 }
 
 /** Résultat du calcul d'équilibre d'une carte. */
 export interface Equilibre {
     /** Valeur au barème (en Lueur). */
     valeur: number;
-    /** Valeur − (coût + décalage du peuple) : positif = la carte vaut plus que son coût. */
-    ecart: number;
-    /** ok, trop forte ou trop faible (les sorts n'ont pas de fourchette : toujours « sort »). */
-    verdict: 'ok' | 'forte' | 'faible' | 'sort';
+    /** Ratio valeur / référence de son coût (décalage du peuple compris) : 1 = carte typique de son coût. */
+    ratio: number;
+    /** Dans la fourchette, trop forte ou trop faible. */
+    verdict: 'ok' | 'forte' | 'faible';
 }
 
 /**
@@ -243,10 +281,8 @@ export interface Equilibre {
  */
 export function equilibre(c: Card): Equilibre {
     const valeur = baremeOrigine().valeur(c);
-    const ecart = valeur - c.cost - (MARGE_PEUPLE[c.faction] ?? 0);
-    if (c.kind !== 'creature') return { valeur, ecart, verdict: 'sort' };
-    const { bas, haut } = fourchette(c);
+    const { bas, haut, ref } = fourchette(c);
     // tolérance d'arrondi des calculs à virgule
     const verdict = valeur > haut + 0.01 ? 'forte' : valeur < bas - 0.01 ? 'faible' : 'ok';
-    return { valeur, ecart, verdict };
+    return { valeur, ratio: valeur / ref, verdict };
 }

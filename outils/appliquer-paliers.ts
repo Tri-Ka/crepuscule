@@ -167,6 +167,49 @@ function ajusterAuCout(changements: Changement[]) {
 }
 
 /**
+ * Cartes hors de leur fourchette que les stats ne peuvent pas corriger :
+ *   - créature encore trop forte avec ses stats au minimum (c'est son effet qui vaut plus que son coût), ou poussée
+ *     hors fourchette par la rareté ou les jumelles : elle monte d'un cran de coût (7 au plus), et ajusterAuCout recale
+ *     ensuite ses stats sur sa nouvelle fourchette ;
+ *   - sort trop fort ou trop faible : il monte ou descend d'un cran, seulement si son ratio se rapproche de 1.
+ *
+ * @param {Changement[]} changements modifiés sur place (une carte peut y être ajoutée)
+ * @returns {number} nombre de cartes recotées
+ */
+function recoterHorsFourchette(changements: Changement[]): number {
+    const parId = new Map(changements.map((ch) => [ch.id, ch]));
+    const ecartLog = (c: Card, e: Etat) => Math.abs(Math.log(valeurEtat(c, e) / fourchette(c, e.cout).ref));
+    const etat = (c: Card): Etat => parId.get(c.id)?.apres ?? origine(c.id);
+    // un sort recoté ne doit pas tomber sur les règles d'un autre (jumelles) : les créatures, elles, sont écartées
+    // ensuite par separerJumelles
+    const prises = new Set(ALL_CARDS.filter((c) => c.collectible && AVANT_PALIERS.has(c.id)).map((c) => regles(c, etat(c))));
+    let recotees = 0;
+
+    for (const c of ALL_CARDS) {
+        if (!c.collectible || !AVANT_PALIERS.has(c.id)) continue;
+        const e = parId.get(c.id)?.apres ?? origine(c.id);
+        const { bas, haut } = fourchette(c, e.cout);
+        const v = valeurEtat(c, e);
+        const sens = v > haut + 0.01 ? 1 : c.kind === 'spell' && v < bas - 0.01 ? -1 : 0;
+        const cout = e.cout + sens;
+        if (!sens || cout < 1 || cout > 7) continue;
+        const essai = { ...e, cout };
+        if (c.kind === 'spell' && (ecartLog(c, essai) >= ecartLog(c, e) || prises.has(regles(c, essai)))) continue;
+        prises.add(regles(c, essai));
+
+        const ch = parId.get(c.id) ?? nouveauChangement(c);
+        if (!parId.has(c.id)) {
+            parId.set(c.id, ch);
+            changements.push(ch);
+        }
+        ch.apres = essai;
+        ch.raison = joindreRaisons(ch.raison, sens > 0 ? 'coût + (trop forte pour son coût)' : 'coût − (trop faible pour son coût)');
+        recotees++;
+    }
+    return recotees;
+}
+
+/**
  * Règles d'une créature hors stats et hors bonus conditionnels (même empreinte que outils/rarete-coherente.ts).
  *
  * @param {Card} c
@@ -308,13 +351,17 @@ function ligne(ch: Changement): string {
  */
 function generer(avecTour: boolean) {
     const changements = fusionner(avecTour);
-    ajusterAuCout(changements);
-    // rareté et jumelles se corrigent l'une l'autre : quelques passes jusqu'à ce que plus rien ne bouge
-    for (let passe = 0; passe < 4; passe++) {
-        const avant = JSON.stringify(changements.map((ch) => ch.apres));
-        garderRarete(changements);
-        separerJumelles(changements);
-        if (JSON.stringify(changements.map((ch) => ch.apres)) === avant) break;
+    // une carte montée d'un coût est réajustée à sa nouvelle fourchette, et peut à son tour bousculer rareté et jumelles
+    for (let tour = 0; tour < 8; tour++) {
+        ajusterAuCout(changements);
+        // rareté et jumelles se corrigent l'une l'autre : quelques passes jusqu'à ce que plus rien ne bouge
+        for (let passe = 0; passe < 4; passe++) {
+            const avant = JSON.stringify(changements.map((ch) => ch.apres));
+            garderRarete(changements);
+            separerJumelles(changements);
+            if (JSON.stringify(changements.map((ch) => ch.apres)) === avant) break;
+        }
+        if (!recoterHorsFourchette(changements)) break;
     }
     const gardes = changements.filter(modifiee);
     writeFileSync(FICHIER_CUMUL, JSON.stringify(gardes, null, 2) + '\n');

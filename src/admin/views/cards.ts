@@ -34,6 +34,8 @@ const state = {
     cost: '',
     status: 'jouables',
     label: '',
+    /** Filtre « Équilibre » : '', hors (hors fourchette), forte, faible, ok. */
+    balance: '',
     layout: 'liste' as 'liste' | 'grille',
 };
 
@@ -46,22 +48,19 @@ function versionRank(label: string): number {
 }
 
 /**
- * Cellule « Équilibre » : écart entre la valeur au barème et le coût (décalage du peuple compris), avec le verdict de
- * la règle « stats selon le coût » (src/cards/bareme.ts). Le survol détaille le calcul.
+ * Cellule « Équilibre » : ratio valeur / valeur d'une carte typique du même coût et du même type (× 1.00 = typique),
+ * avec le verdict de la fourchette (src/cards/bareme.ts). Le survol détaille le calcul.
  */
 function balanceCell(c: Card, e: Equilibre): string {
-    const arrondi = Math.round(e.ecart * 10) / 10 || 0; // « || 0 » : pas de « -0.0 »
-    const ecart = `${arrondi > 0 ? '+' : ''}${arrondi.toFixed(1)}`;
-    if (e.verdict === 'sort') return `<span class="doux" title="Les sorts n'ont pas de fourchette de stats">${ecart}</span>`;
-    const { bas, haut } = fourchette(c);
-    const detail = `Valeur ${e.valeur.toFixed(2)} pour une fourchette de ${bas.toFixed(2)} à ${haut.toFixed(2)} (coût ${c.cost})`;
+    const { bas, haut, ref } = fourchette(c);
+    const detail =
+        `Valeur ${e.valeur.toFixed(2)} ; une ${c.kind === 'spell' ? 'carte sort' : 'créature'} typique à ${c.cost} de coût ` +
+        `vaut ${ref.toFixed(2)} pour ce peuple ; fourchette ${bas.toFixed(2)} à ${haut.toFixed(2)}`;
     const badge =
         e.verdict === 'ok'
             ? '<span class="badge ok">ok</span>'
-            : e.verdict === 'forte'
-              ? '<span class="badge alerte">trop forte</span>'
-              : '<span class="badge alerte">trop faible</span>';
-    return `<span title="${esc(detail)}">${ecart} ${badge}</span>`;
+            : `<span class="badge alerte">${e.verdict === 'forte' ? 'trop forte' : 'trop faible'}</span>`;
+    return `<span style="white-space:nowrap" title="${esc(detail)}">× ${e.ratio.toFixed(2)} ${badge}</span>`;
 }
 
 /** Pastille d'une carte retouchée dans l'admin (« dépassée » si le code de la carte a changé depuis). */
@@ -97,6 +96,11 @@ export async function cards(): Promise<void> {
             { label: 'Modifiées', value: modified },
             { label: 'Illustrations remplacées', value: customArt },
             { label: 'Jamais possédées', value: ALL_CARDS.filter((c) => c.collectible && !stats[c.id]?.owners).length },
+            {
+                label: 'Hors fourchette',
+                value: ALL_CARDS.filter((c) => c.collectible && isOffBalance(c)).length,
+                hint: 'créatures trop fortes ou trop faibles pour leur coût',
+            },
         ])}
         ${panel('Catalogue', `${filtersHtml()}<div id="catalogue"></div>`)}`;
 
@@ -156,6 +160,13 @@ function filtersHtml(): string {
             ${option('illustrations', 'Illustration remplacée', state.status)}
             ${option('jamais', 'Jamais possédées', state.status)}
         </select>
+        <select id="f-balance">
+            ${option('', 'Tout équilibre', state.balance)}
+            ${option('hors', '⚠ Hors fourchette', state.balance)}
+            ${option('forte', 'Trop fortes', state.balance)}
+            ${option('faible', 'Trop faibles', state.balance)}
+            ${option('ok', 'Dans la fourchette', state.balance)}
+        </select>
         <select id="f-label">${option('', 'Toutes les étiquettes', state.label)}${option('*', 'Avec une étiquette', state.label)}${knownLabels()
             .map((l) => option(l, `🏷 ${l}`, state.label))
             .join('')}</select>
@@ -177,6 +188,7 @@ function bindFilters(draw: () => void): void {
     bind('#f-cost', 'cost');
     bind('#f-status', 'status');
     bind('#f-label', 'label');
+    bind('#f-balance', 'balance');
 
     $$<HTMLButtonElement>('#affichage button').forEach((button) =>
         button.addEventListener('click', () => {
@@ -216,8 +228,22 @@ function filtered(stats: Record<string, CardStats>): Card[] {
             (!state.rarity || rarityOf(c.id) === state.rarity) &&
             (!state.kind || c.kind === state.kind) &&
             (state.cost === '' || c.cost === Number(state.cost)) &&
-            statusTest[state.status](c),
+            statusTest[state.status](c) &&
+            balanceTest(c),
     );
+}
+
+/** La créature est-elle hors de la fourchette de son coût (trop forte ou trop faible) ? */
+function isOffBalance(c: Card): boolean {
+    const verdict = equilibre(c).verdict;
+    return verdict === 'forte' || verdict === 'faible';
+}
+
+/** Filtre « Équilibre » de la barre de filtres. */
+function balanceTest(c: Card): boolean {
+    if (!state.balance) return true;
+    if (state.balance === 'hors') return isOffBalance(c);
+    return equilibre(c).verdict === state.balance;
 }
 
 /** Dessine la liste ou la grille. */
@@ -299,7 +325,7 @@ function drawCatalogue(stats: Record<string, CardStats>): void {
                 key: 'equilibre',
                 label: 'Équilibre',
                 cell: (c) => balanceCell(c, eq(c)),
-                sort: (c) => eq(c).ecart,
+                sort: (c) => eq(c).ratio,
                 align: 'droite',
             },
             {
