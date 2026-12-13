@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { ALL_CARDS, AVANT_PALIERS } from '../src/cards/index.ts';
 import type { Card } from '../src/types.ts';
 import { JUMELLES_ADMISES } from '../src/cards/jumelles.ts';
-import { calerBareme } from './bareme.ts';
+import { baremeOrigine, fourchette } from '../src/cards/bareme.ts';
 import type { Changement } from './proposition-paliers.ts';
 
 const RACINE = fileURLToPath(new URL('../', import.meta.url));
@@ -28,24 +28,6 @@ const FICHIER_CHANGEMENTS = RACINE + 'propositions/refonte-7/changements.json';
 /** Tous les tours d'équilibrage cumulés : état d'origine de chaque carte, et ses valeurs finales. */
 const FICHIER_CUMUL = RACINE + 'propositions/refonte-7/cumul.json';
 const FICHIER_TABLE = RACINE + 'src/cards/paliers.ts';
-
-/**
- * Marge au-dessus du coût (en Lueur, au barème d'origine) qu'une créature de la table peut atteindre, selon sa
- * rareté : une carte plus rare peut être un peu plus forte, une commune reste sage.
- */
-const MARGE: Record<string, number> = { commune: 0.3, rare: 0.5, epique: 0.7, legendaire: 1 };
-
-/** Marge sous le coût (en Lueur, au barème d'origine) en dessous de laquelle une créature est remontée. */
-const MARGE_BAS = 0.3;
-
-/**
- * Décalage de la fourchette par peuple, calé par simulation (node src/cardstats.ts, peuples entre 45 et 55 %) : le
- * barème paie mal le manque d'effets des peuples « grosses créatures » (Sauriens, Dragons) et paie mal la force des
- * effets des peuples rusés (Fées, Elfes…). Variable MARGE_PEUPLE (JSON) pour essayer d'autres valeurs.
- */
-const MARGE_PEUPLE: Record<string, number> = process.env.MARGE_PEUPLE
-    ? JSON.parse(process.env.MARGE_PEUPLE)
-    : { sauriens: 0.29, dragons: 0.53, fees: -0.41, elfes: -0.24, orcs: -0.14, squelettes: -0.3, humains: 0.06, nains: 0.08, demons: 0.03, pirates: 0.06 };
 
 /** Rang de rareté : à règles égales, une carte plus rare doit rester au moins aussi forte qu'une plus commune. */
 const RANG: Record<string, number> = { commune: 0, rare: 1, epique: 2, legendaire: 3 };
@@ -133,34 +115,26 @@ function fusionner(avecTour: boolean): Changement[] {
 }
 
 /**
- * Valeur d'une créature au barème calé sur les cartes d'origine, pour un état donné (coût exclu : c'est ce qu'on compare).
+ * Valeur d'une créature au barème d'origine pour un état donné (coût exclu : c'est ce qu'on compare).
  *
- * @returns {(c: Card, e: Etat) => number}
+ * @param {Card} c
+ * @param {Etat} e
+ * @returns {number}
  */
-function evaluateur(): (c: Card, e: Etat) => number {
-    const base = (c: Card): Card => {
-        const o = AVANT_PALIERS.get(c.id)!;
-        return { ...c, cost: o.cost, atk: o.atk, hp: o.hp };
-    };
-    const { valeur, prix } = calerBareme(ALL_CARDS.filter((c) => c.collectible).map(base));
-    const prixAtk = prix.get('stat:atk')!;
-    const prixPv = prix.get('stat:pv')!;
-    return (c, e) => {
-        const o = base(c);
-        return valeur(o) + (e.atk - o.atk) * prixAtk + (e.pv - o.hp) * prixPv;
-    };
+function valeurEtat(c: Card, e: Etat): number {
+    return baremeOrigine().valeur({ ...c, cost: e.cout, atk: e.atk, hp: e.pv });
 }
 
 /**
- * Stats selon le coût : toute créature à collectionner doit valoir, au barème, entre son coût − MARGE_BAS et son coût
- * + la marge de sa rareté. Trop forte, elle perd d'abord sur sa stat la plus haute (les PV à égalité) ; trop faible,
+ * Stats selon le coût : toute créature à collectionner doit valoir, au barème d'origine, une valeur dans la fourchette
+ * de son coût (src/cards/bareme.ts : marge selon la rareté, décalage selon le peuple). Trop forte, elle perd d'abord sur sa stat la plus haute (les PV à égalité) ; trop faible,
  * elle gagne sur sa stat la plus basse (l'ATQ à égalité). Jamais sous 1 PV, jamais sous 1 ATQ pour une créature qui
  * attaquait ; un mur (0 ATQ) ne gagne que des PV. Les cartes touchées entrent dans la table.
  *
  * @param {Changement[]} changements modifiés sur place (une carte peut y être ajoutée)
  */
 function ajusterAuCout(changements: Changement[]) {
-    const v = evaluateur();
+    const v = valeurEtat;
     const parId = new Map(changements.map((ch) => [ch.id, ch]));
 
     for (const c of ALL_CARDS) {
@@ -168,9 +142,7 @@ function ajusterAuCout(changements: Changement[]) {
         const o = origine(c.id);
         const actuel = parId.get(c.id)?.apres ?? o;
         const e = { ...actuel };
-        const decalage = MARGE_PEUPLE[c.faction] ?? 0;
-        const haut = e.cout + decalage + (MARGE[c.rarity ?? 'commune'] ?? MARGE.commune);
-        const bas = e.cout + decalage - MARGE_BAS;
+        const { bas, haut } = fourchette(c, e.cout);
         const atkMin = o.atk > 0 ? 1 : 0;
 
         while (v(c, e) > haut) {

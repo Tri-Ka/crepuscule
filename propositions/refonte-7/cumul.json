@@ -696,7 +696,7 @@
     "ecart": -1.2852816845606867,
     "apres": {
       "cout": 5,
-      "atk": 8,
+      "atk": 9,
       "pv": 8
     },
     "raison": "stats +, stats selon le coût"
@@ -3576,10 +3576,10 @@
     "ecart": -1.1924760578667277,
     "apres": {
       "cout": 6,
-      "atk": 8,
+      "atk": 9,
       "pv": 9
     },
-    "raison": "stats +"
+    "raison": "stats +, stats selon le coût"
   },
   {
     "id": "fe_luciole_lanterne",
@@ -3773,11 +3773,11 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 2,
+      "atk": 1,
       "pv": 3
     },
     "ecart": 0.15,
-    "raison": "coût −, rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût"
+    "raison": "coût −, rareté : plus forte que la commune équivalente, courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "fe_feu_follet_joyeux",
@@ -4782,10 +4782,10 @@
     "apres": {
       "cout": 1,
       "atk": 2,
-      "pv": 2
+      "pv": 1
     },
     "ecart": -0.12,
-    "raison": "stats +, courbe du peuple"
+    "raison": "stats +, courbe du peuple, stats selon le coût"
   },
   {
     "id": "pi_pirate_equipage",
@@ -5249,7 +5249,7 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 7,
+      "atk": 8,
       "pv": 7
     },
     "ecart": 1.16,
@@ -5467,9 +5467,9 @@
     "apres": {
       "cout": 5,
       "atk": 10,
-      "pv": 8
+      "pv": 9
     },
-    "raison": "stats +"
+    "raison": "stats +, stats selon le coût"
   },
   {
     "id": "dr_dragon_soleil",
@@ -6204,7 +6204,7 @@
     "ecart": -1.6614321119113848,
     "apres": {
       "cout": 4,
-      "atk": 7,
+      "atk": 6,
       "pv": 6
     },
     "raison": "coût −, stats selon le coût"
@@ -6924,7 +6924,7 @@
     "ecart": -1.9817718778023463,
     "apres": {
       "cout": 4,
-      "atk": 7,
+      "atk": 6,
       "pv": 6
     },
     "raison": "coût −, stats selon le coût"
@@ -8147,8 +8147,8 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 1,
-      "pv": 3
+      "atk": 3,
+      "pv": 1
     },
     "ecart": -0.19,
     "raison": "coût −, courbe du peuple, stats selon le coût, pas de jumelle"
@@ -8346,10 +8346,10 @@
     "ecart": -0.9632436413920611,
     "apres": {
       "cout": 6,
-      "atk": 10,
+      "atk": 11,
       "pv": 10
     },
-    "raison": "stats +"
+    "raison": "stats +, stats selon le coût"
   },
   {
     "id": "pi_pieuvre_cale",
@@ -8381,11 +8381,11 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 3,
-      "pv": 1
+      "atk": 1,
+      "pv": 2
     },
     "ecart": 0.22,
-    "raison": "coût −, courbe du peuple, stats selon le coût"
+    "raison": "coût −, courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "pi_maitre_armes",
@@ -10452,7 +10452,7 @@
     "apres": {
       "cout": 4,
       "atk": 6,
-      "pv": 6
+      "pv": 5
     },
     "ecart": 0.24,
     "raison": "stats +, courbe du peuple, stats selon le coût"
@@ -11783,7 +11783,7 @@
     },
     "apres": {
       "cout": 6,
-      "atk": 10,
+      "atk": 11,
       "pv": 10
     },
     "ecart": 0,
@@ -13061,8 +13061,8 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 3,
-      "pv": 2
+      "atk": 2,
+      "pv": 3
     },
     "ecart": 0,
     "raison": "courbe du peuple, rareté : plus forte que la commune équivalente, stats selon le coût"
@@ -13619,11 +13619,11 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 2,
+      "atk": 1,
       "pv": 1
     },
     "ecart": 0.29,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "pi_pieuvre_cales",
@@ -13691,11 +13691,11 @@
     },
     "apres": {
       "cout": 3,
-      "atk": 6,
+      "atk": 5,
       "pv": 5
     },
     "ecart": 0.07,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "pi_perceur_coffres",
@@ -14933,11 +14933,11 @@
     },
     "apres": {
       "cout": 2,
-      "atk": 4,
+      "atk": 3,
       "pv": 3
     },
     "ecart": -0.38,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "sq_chevalier_tombes",
@@ -15207,7 +15207,7 @@
       "pv": 2
     },
     "ecart": -0.39,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "fe_renardeau",
@@ -15261,7 +15261,7 @@
       "pv": 1
     },
     "ecart": -0.12,
-    "raison": "courbe du peuple, stats selon le coût"
+    "raison": "courbe du peuple, stats selon le coût, pas de jumelle"
   },
   {
     "id": "fe_farfadet_rieur",
@@ -15617,11 +15617,11 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 2,
+      "atk": 1,
       "pv": 1
     },
     "ecart": -0.32,
-    "raison": "courbe du peuple"
+    "raison": "courbe du peuple, stats selon le coût"
   },
   {
     "id": "fe_lutin_lance_epine",
@@ -20514,7 +20514,7 @@
     "apres": {
       "cout": 4,
       "atk": 7,
-      "pv": 6
+      "pv": 7
     },
     "ecart": 0.72,
     "raison": "courbe du peuple, stats selon le coût"
@@ -23681,7 +23681,7 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 2,
+      "atk": 1,
       "pv": 1
     },
     "ecart": 0,
@@ -24024,7 +24024,7 @@
     "apres": {
       "cout": 1,
       "atk": 2,
-      "pv": 2
+      "pv": 1
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -24743,11 +24743,11 @@
     },
     "apres": {
       "cout": 4,
-      "atk": 9,
-      "pv": 8
+      "atk": 7,
+      "pv": 10
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, rareté : plus forte que la commune équivalente, pas de jumelle"
   },
   {
     "id": "sa_lance_poisons",
@@ -24977,11 +24977,11 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 11,
-      "pv": 10
+      "atk": 9,
+      "pv": 11
     },
     "ecart": 0,
-    "raison": "stats selon le coût"
+    "raison": "stats selon le coût, pas de jumelle"
   },
   {
     "id": "sa_tortue_monument",
@@ -25050,7 +25050,7 @@
     "apres": {
       "cout": 1,
       "atk": 2,
-      "pv": 2
+      "pv": 1
     },
     "ecart": 0,
     "raison": "stats selon le coût"
@@ -26777,8 +26777,8 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 3,
-      "pv": 1
+      "atk": 2,
+      "pv": 2
     },
     "ecart": 0,
     "raison": "stats selon le coût, pas de jumelle"
@@ -28037,7 +28037,7 @@
     },
     "apres": {
       "cout": 1,
-      "atk": 2,
+      "atk": 1,
       "pv": 1
     },
     "ecart": 0,
@@ -28055,7 +28055,7 @@
     },
     "apres": {
       "cout": 5,
-      "atk": 8,
+      "atk": 9,
       "pv": 8
     },
     "ecart": 0,

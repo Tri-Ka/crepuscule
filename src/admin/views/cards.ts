@@ -4,6 +4,7 @@
 import { ALL_CARDS } from '../../cards/index.ts';
 import { RARITY_NAME, rarityOf } from '../../cards/rarity.ts';
 import { isOutdated, versionLabel } from '../../cards/overrides.ts';
+import { equilibre, fourchette, type Equilibre } from '../../cards/bareme.ts';
 import { ALL_FACTION_IDS } from '../../factions.ts';
 import type { Card } from '../../types.ts';
 import {
@@ -37,6 +38,31 @@ const state = {
 };
 
 /** Affiche le catalogue des cartes. */
+
+/** Rang de tri d'une version « vX.Y » : X d'abord, puis Y. */
+function versionRank(label: string): number {
+    const [x, y] = label.slice(1).split('.').map(Number);
+    return x * 1000 + y;
+}
+
+/**
+ * Cellule « Équilibre » : écart entre la valeur au barème et le coût (décalage du peuple compris), avec le verdict de
+ * la règle « stats selon le coût » (src/cards/bareme.ts). Le survol détaille le calcul.
+ */
+function balanceCell(c: Card, e: Equilibre): string {
+    const arrondi = Math.round(e.ecart * 10) / 10 || 0; // « || 0 » : pas de « -0.0 »
+    const ecart = `${arrondi > 0 ? '+' : ''}${arrondi.toFixed(1)}`;
+    if (e.verdict === 'sort') return `<span class="doux" title="Les sorts n'ont pas de fourchette de stats">${ecart}</span>`;
+    const { bas, haut } = fourchette(c);
+    const detail = `Valeur ${e.valeur.toFixed(2)} pour une fourchette de ${bas.toFixed(2)} à ${haut.toFixed(2)} (coût ${c.cost})`;
+    const badge =
+        e.verdict === 'ok'
+            ? '<span class="badge ok">ok</span>'
+            : e.verdict === 'forte'
+              ? '<span class="badge alerte">trop forte</span>'
+              : '<span class="badge alerte">trop faible</span>';
+    return `<span title="${esc(detail)}">${ecart} ${badge}</span>`;
+}
 
 /** Pastille d'une carte retouchée dans l'admin (« dépassée » si le code de la carte a changé depuis). */
 function modifiedBadge(id: string): string {
@@ -209,6 +235,9 @@ function drawCatalogue(stats: Record<string, CardStats>): void {
     }
 
     const s = (c: Card) => stats[c.id] ?? NO_STATS;
+    // calcul d'équilibre une fois par carte et par affichage (le tri le redemande à chaque comparaison)
+    const calculs = new Map<string, Equilibre>();
+    const eq = (c: Card) => calculs.get(c.id) ?? calculs.set(c.id, equilibre(c)).get(c.id)!;
 
     dataTable(host, {
         rows: () => filtered(stats),
@@ -229,7 +258,7 @@ function drawCatalogue(stats: Record<string, CardStats>): void {
                 key: 'name',
                 label: 'Carte',
                 cell: (c) =>
-                    `<b>${esc(c.name)}</b>${modifiedBadge(c.id)}${labelChips(c.id)}<br><small class="doux">${esc(c.id)} · ${versionLabel(c.id, overrideOf(c.id))}</small>`,
+                    `<b>${esc(c.name)}</b>${modifiedBadge(c.id)}${labelChips(c.id)}<br><small class="doux">${esc(c.id)}</small>`,
                 sort: (c) => c.name,
             },
             {
@@ -250,6 +279,27 @@ function drawCatalogue(stats: Record<string, CardStats>): void {
                 label: 'ATQ / PV',
                 cell: (c) => (c.kind === 'creature' ? `${c.atk} / ${c.hp}` : '<span class="doux">sort</span>'),
                 sort: (c) => c.atk + c.hp,
+                align: 'droite',
+            },
+            {
+                key: 'version',
+                label: 'Version',
+                cell: (c) => versionLabel(c.id, overrideOf(c.id)),
+                sort: (c) => versionRank(versionLabel(c.id, overrideOf(c.id))),
+                align: 'droite',
+            },
+            {
+                key: 'valeur',
+                label: 'Valeur',
+                cell: (c) => `<span title="Valeur au barème, en Lueur">${eq(c).valeur.toFixed(1)}</span>`,
+                sort: (c) => eq(c).valeur,
+                align: 'droite',
+            },
+            {
+                key: 'equilibre',
+                label: 'Équilibre',
+                cell: (c) => balanceCell(c, eq(c)),
+                sort: (c) => eq(c).ecart,
                 align: 'droite',
             },
             {
