@@ -7,6 +7,7 @@
 // objets sous le doigt) reste complet : les glisser-déposer (carte posée, flèche d'attaque, déplacement) s'en servent,
 // avec la position du doigt, pour savoir où l'on a lâché.
 import * as Phaser from 'phaser';
+import { RES, TAP_SLOP } from './ui.ts';
 
 /** Champs internes de l'InputPlugin de Phaser 4 utilisés ici (voir node_modules/phaser/src/input/InputPlugin.js). */
 interface InputInternals {
@@ -27,10 +28,11 @@ type Plugin = InputInternals & {
 
 /**
  * Durée minimale d'un toucher au doigt, en millisecondes : en dessous, c'est un effleurement (doigt qui frôle l'écran,
- * paume…), pas un appui franc, et les boutons et cartes ne le reçoivent pas. Un toucher voulu dure ~80 à 150 ms.
+ * paume…), pas un appui franc, et les boutons et cartes ne le reçoivent pas. Un tap rapide et voulu dure souvent
+ * 30 à 60 ms : le seuil reste donc très bas (il était à 60 ms, et beaucoup de taps sur mobile étaient perdus).
  * Souris et stylet : aucun seuil.
  */
-export const MIN_PRESS_MS = 60;
+export const MIN_PRESS_MS = 20;
 
 let installed = false;
 
@@ -55,11 +57,8 @@ export function guardTaps() {
 
         // effleurement du doigt, trop bref pour être voulu : aucun objet ne le reçoit
         const brush = pointer.wasTouch && pointer.upTime - pointer.downTime < MIN_PRESS_MS;
-        for (const obj of over) {
-            if (brush) break;
-            if (!started?.has(obj)) continue; // appui commencé ailleurs : glissé jusque-là, ce n'est pas un clic
-            if (!releaseOn(this, pointer, obj)) break;
-        }
+        if (!brush)
+            for (const obj of tapTargets(over, started, pointer)) if (!releaseOn(this, pointer, obj)) break;
 
         // événement global de la scène : toujours, avec tous les objets sous le doigt (glisser-déposer)
         if (!this._eventData.cancelled && this.isActive()) {
@@ -69,6 +68,27 @@ export function guardTaps() {
         }
         return over.length;
     };
+}
+
+/**
+ * Objets qui reçoivent le relâché : ceux sous le doigt où l'appui avait commencé. Si le doigt n'a presque pas bougé,
+ * on y ajoute ceux touchés à l'appui qui ne sont plus sous le doigt : un bouton rapetisse quand on l'enfonce (ui.ts),
+ * et un doigt posé près de son bord se retrouvait alors « à côté » au relâché — le tap était perdu.
+ */
+function tapTargets(
+    over: Phaser.GameObjects.GameObject[],
+    started: Set<Phaser.GameObjects.GameObject> | undefined,
+    pointer: Phaser.Input.Pointer,
+): Phaser.GameObjects.GameObject[] {
+    if (!started) return [];
+    const targets = over.filter((obj) => started.has(obj)); // appui commencé ailleurs : glissé jusque-là, pas un clic
+    const moved = Math.hypot(pointer.upX - pointer.downX, pointer.upY - pointer.downY) / RES;
+    if (moved > TAP_SLOP) return targets;
+    for (const obj of started) {
+        const shown = (obj as unknown as { visible?: boolean }).visible !== false;
+        if (!targets.includes(obj) && obj.active && obj.scene && shown) targets.push(obj);
+    }
+    return targets;
 }
 
 /**
