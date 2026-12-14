@@ -778,6 +778,7 @@ export function optionsButtons(
         return;
     }
     let m: { close: () => boolean } | null = null;
+    const rows = [...homeRow(s), ...(opt.rows ?? [])];
     const open = () => {
         if (m?.close()) {
             m = null;
@@ -786,11 +787,32 @@ export function optionsButtons(
         // connecté, hors partie : le menu du compte, comme sur l'accueil ; sinon réglages et lexique seulement
         m =
             account.online && account.pseudo && s.scene.key !== 'play'
-                ? accountMenu(s, x, y, sc, btn, opt.rows ?? [])
-                : dropMenu(s, x, y, sc, depth, [...(opt.rows ?? []), ...settingsRows(s)], btn);
+                ? accountMenu(s, x, y, sc, btn, rows)
+                : dropMenu(s, x, y, sc, depth, [...rows, ...settingsRows(s)], btn);
     };
     const btn = roundButton(s, x, y, '☰', open).setScale(sc).setDepth(depth);
     s.events.once('shutdown', () => m?.close());
+}
+
+/**
+ * Rangée « Accueil » des menus ☰ (téléphone) : retour direct à l'accueil depuis n'importe quel écran, sans
+ * remonter page par page (le paysage a déjà le logo pour ça). Absente de l'accueil lui-même, de la partie (drapeau
+ * blanc) et de l'éditeur de deck (son ← demande d'abord s'il faut enregistrer).
+ *
+ * @param s  scène qui affiche le menu
+ */
+function homeRow(s: Scene): MenuRow[] {
+    if (['menu', 'play', 'deck'].includes(s.scene.key)) return [];
+    return [
+        {
+            img: 'logo',
+            label: L('Accueil', 'Home'),
+            fn: () => {
+                s.cameras.main.fadeOut(220, 5, 6, 10);
+                s.time.delayedCall(230, () => s.scene.start('menu'));
+            },
+        },
+    ];
 }
 
 /** Rangées communes aux menus déroulants : fenêtre Réglages (langue, musique, bruitages, conteur…), règles et lexique. */
@@ -1437,13 +1459,24 @@ export function dragScroll(
 /** « overflow: hidden » pour une liste qui défile : le conteneur est posé loin à droite du monde (hors de l'écran
  *  principal) et montré par une 2e caméra dont la fenêtre est exactement `rect` (coordonnées écran) ; ce qui sort de la
  *  zone est découpé net. Les enfants gardent leurs coordonnées écran habituelles. Marche en WebGL comme en Canvas.
- *  Attention : la caméra se dessine par-dessus tout (cacher avec `hide(true)` pendant une fiche agrandie, ou donner
+ *  Attention : la caméra se dessine par-dessus tout ; elle se cache seule sous une fenêtre (modal) ouverte après elle, sinon
+ *  la cacher avec `hide(true)` pendant une fiche agrandie, ou donner
  *  `hideWhen()`, consulté à chaque image) ; le pointeur garde un worldY normal dans la zone mais son worldX y est décalé
  *  (pour les tests de zone, utiliser `screenXY(p)`). Une caméra cachée ne reçoit plus les touchers.
  *  Les fondus de la caméra principale (fadeIn / fadeOut) sont reproduits sur la zone.
  *  Renvoie { hide, destroy } (destroy aussi appelé à la fermeture de la scène ou à la destruction du conteneur). */
 const CLIP_OFF = 100000;
 let clipN = 0;
+/** Marque du voile d'une fenêtre ouverte (modal), lue par clipView. */
+const MODAL_VEIL = 'modalVeil';
+
+/** Nombre de fenêtres (modal) ouvertes dans la scène. */
+function openModals(s: Scene): number {
+    let n = 0;
+    for (const o of s.children.list) if (o.active && o.getData?.(MODAL_VEIL)) n++;
+    return n;
+}
+
 export function clipView(
     s: Scene,
     content: Phaser.GameObjects.Container,
@@ -1473,6 +1506,10 @@ export function clipView(
         );
     let alive = true,
         hidden = false;
+    // une liste découpée a sa propre caméra, dessinée par-dessus toute la scène : une fenêtre ouverte après elle
+    // serait cachée dessous. Elle se masque donc tant qu'une fenêtre plus récente qu'elle est ouverte (celles d'une
+    // fenêtre, créées avec elle, restent visibles).
+    const level = openModals(s);
     // chaque objet n'est dessiné que par sa caméra : la principale ignore la liste (posée hors de son champ, elle la
     // dessinait quand même, pour rien) et la caméra de découpe ignore le reste de la scène (fond, barres, boutons)
     const camFilter = (o: Phaser.GameObjects.GameObject) => o as unknown as { cameraFilter: number };
@@ -1487,7 +1524,7 @@ export function clipView(
     };
     const tick = () => {
         if (!alive) return;
-        cam.setVisible(!(hidden || hideWhen?.()));
+        cam.setVisible(!(hidden || hideWhen?.() || openModals(s) > level));
         ignoreOthers(); // objets ajoutés depuis l'image précédente
     };
     s.events.on('postupdate', tick);
@@ -1563,7 +1600,7 @@ export function ribbonTitle(
     const t = s.add
         .text(0, -rh * 0.07, label, { fontFamily: FONT, fontSize: `${size}px`, color: '#3a2412' })
         .setOrigin(0.5);
-    fit(t, maxW - end * 2.4, rh * 0.5, size, 18);
+    fitLine(t, maxW - end * 2.4, size, 18); // toujours sur une ligne (jamais un « ? » seul en dessous)
     const rw = Math.min(maxW, Math.max(ribbonNaturalWidth(s, rh), t.displayWidth + end * 2.6));
 
     return s.add.container(x, y, [ribbon(s, 0, 0, rw, rh), t]).setSize(rw, rh);
@@ -1799,12 +1836,14 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
     const SBW = o.scroll ? 56 : 0;
     const body = { x: cx - w / 2 + 44, y, w: w - 88 - SBW, h: bodyBot - y };
     const content = s.add.container(0, 0).setDepth(D + 2);
+    veil.setData(MODAL_VEIL, true); // fenêtre ouverte : les listes découpées de dessous se cachent (clipView)
     let closed = false,
         hidden = false;
     const buttons: Button[] = [];
     const close = (instant = false) => {
         if (closed) return;
         closed = true;
+        if (veil.active) veil.setData(MODAL_VEIL, false); // la liste de dessous revient dès la fermeture
         off();
         if (instant) {
             objs.forEach((x) => x.destroy());
@@ -1836,7 +1875,9 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
         const gap = 30,
             nAct = btns.length - 1;
         const bw = btns.map(
-            (b) => b.w ?? Math.min(LAND ? 380 : 360, (w - 120 - CLOSE_W - gap * nAct) / Math.max(1, nAct)),
+            // téléphone : boutons plus hauts, donc texte plus gros : ils prennent la place libre (« Annuler la partie »
+            // rapetissait jusqu'à devenir illisible dans 360 unités)
+            (b) => b.w ?? Math.min(LAND ? 380 : 600, (w - 120 - CLOSE_W - gap * nAct) / Math.max(1, nAct)),
         );
         let x = cx - (bw.reduce((a, b) => a + b, 0) + gap * (btns.length - 1)) / 2;
         btns.forEach((b, i) => {
@@ -2179,18 +2220,25 @@ export function choiceButton(
 ): Button {
     const h = LAND ? 170 : 210;
     const b = button(s, x, y, w, '', fn, true, h);
-    const ic = h * 0.5;
-    const left = -w / 2 + 50;
+    // tout reste dans le panneau intérieur du bouton : la bordure d'or (~16 % de la hauteur de chaque côté,
+    // un peu plus sur les pointes gauche et droite) ne porte ni texte ni icône
+    const padX = h * 0.36,
+        innerH = h * 0.62;
+    const ic = innerH * 0.92;
+    const left = -w / 2 + padX;
     if (s.textures.exists(icon)) b.add(s.add.image(left + ic / 2, 0, icon).setDisplaySize(ic, ic));
-    const tx = left + ic + 28,
-        tw = w / 2 - 50 - tx;
-    const t = text(s, tx, -h * 0.14, title, LAND ? 40 : 48, '#3b2604', { stroke: '#ffe9a0', strokeThickness: 2 });
+    const tx = left + ic + h * 0.12,
+        tw = w / 2 - padX - tx;
+    // titre et explication forment un bloc centré verticalement dans le panneau
+    const titleSize = LAND ? 38 : 46,
+        subSize = LAND ? 22 : 27;
+    const t = text(s, tx, -innerH * 0.2, title, titleSize, '#3b2604', { stroke: '#ffe9a0', strokeThickness: 2 });
     t.setOrigin(0, 0.5);
-    fitLine(t, tw, LAND ? 40 : 48, 20);
-    // explication : brun franc, sans contour (le contour sombre la rendait pâteuse sur l'or)
-    const st = text(s, tx, h * 0.17, sub, LAND ? 24 : 30, '#5a3608', { fontFamily: FONT_BODY, fontStyle: '800' });
-    st.setOrigin(0, 0.5).setWordWrapWidth(tw).setStroke('#000', 0).setShadow(0, 0, '#000', 0);
-    fit(st, tw, h * 0.34, LAND ? 24 : 30, 16);
+    fitLine(t, tw, titleSize, 20);
+    // explication : brun franc, sans contour (le contour sombre la rendait pâteuse sur l'or), sur une seule ligne
+    const st = text(s, tx, innerH * 0.24, sub, subSize, '#4a2a04', { fontFamily: FONT_BODY, fontStyle: '800' });
+    st.setOrigin(0, 0.5).setStroke('#000', 0).setShadow(0, 0, '#000', 0);
+    fitLine(st, tw, subSize, 14);
     b.add([t, st]);
     return b;
 }

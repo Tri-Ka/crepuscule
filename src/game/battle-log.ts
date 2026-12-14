@@ -85,7 +85,9 @@ function logLine(s: Phaser.Scene, m: ModalWin, raw: string, y: number): number {
     const mine = ME.test(t);
     const color = mine ? 0x5fc56f : 0xe0574a;
     const author = body(x0 + 22, who[0], mine ? '#8fe39b' : '#ff9a8c', { fontStyle: '900' });
-    const tx = body(x0 + 22 + (LAND ? 90 : 116), t.slice(who[0].length).trim(), '#efe8d8');
+    // colonne de l'auteur : assez large pour le plus long des deux (« Adv. » débordait sur le texte au téléphone)
+    const col = Math.max(LAND ? 90 : 116, author.width + 16);
+    const tx = body(x0 + 22 + col, t.slice(who[0].length).trim(), '#efe8d8');
     const h = Math.max(author.height, tx.height) + 12;
     const g = s.add.graphics();
     g.fillStyle(color, 0.1).fillRoundedRect(x0, y, w, h, 8).fillStyle(color, 1).fillRect(x0, y, 6, h);
