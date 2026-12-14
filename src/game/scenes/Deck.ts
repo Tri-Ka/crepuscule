@@ -51,7 +51,7 @@ import {
     button,
     clipView,
     closeButton,
-    confirmBox,
+    modal,
     cover,
     dragScroll,
     fieldBg,
@@ -334,6 +334,86 @@ export class DeckScene extends Phaser.Scene {
         });
     }
 
+    /**
+     * ← avec des modifications non enregistrées : « Enregistrer » (puis on part), « Ne pas enregistrer » (on part en
+     * les perdant) ou ✕ / Annuler (on reste). Valable d'où que vienne l'éditeur (chapitre d'histoire, Mes decks,
+     * Collection) : on peut toujours garder son travail avant de revenir en arrière.
+     *
+     * @param leave  retour à l'écran d'où l'on vient
+     */
+    private askSave(leave: () => void) {
+        const m = modal(this, {
+            w: LAND ? 820 : 960,
+            h: LAND ? 520 : 760,
+            depth: 120,
+            title: L('Enregistrer le deck ?', 'Save the deck?'),
+            closeLabel: L('Annuler', 'Cancel'),
+            buttons: [
+                {
+                    label: L('Enregistrer', 'Save'),
+                    primary: true,
+                    fn: () => {
+                        if (m.closed) return;
+                        m.close();
+                        if (this.save()) leave();
+                    },
+                },
+            ],
+        });
+        this.ask = m;
+        const cx = m.body.x + m.body.w / 2;
+        const size = LAND ? 32 : 40;
+        const t = text(
+            this,
+            cx,
+            m.body.y + m.body.h * 0.32,
+            L('Tu as modifié ce deck.', 'You changed this deck.'),
+            size,
+            '#f3ead8',
+            { align: 'center', wordWrap: { width: m.body.w - 60 } },
+        );
+        fit(t, m.body.w - 40, m.body.h * 0.45, size, 16);
+        m.add(t);
+        // partir sans garder les modifications : bouton secondaire (fer), sous le message
+        m.add(
+            button(
+                this,
+                cx,
+                m.body.y + m.body.h * 0.74,
+                Math.min(520, m.body.w - 80),
+                L('Ne pas enregistrer', "Don't save"),
+                () => {
+                    if (m.closed) return;
+                    m.close();
+                    discardEdit();
+                    leave();
+                },
+                false,
+                LAND ? 84 : 100,
+            ),
+        );
+    }
+
+    /**
+     * Enregistre le deck ouvert ; s'il ne peut pas l'être (trop de cartes, trop de decks pour ce peuple), le dit.
+     *
+     * @returns  vrai si le deck est enregistré
+     */
+    private save(): boolean {
+        if (commitDeck()) {
+            sfx('chime');
+            return true;
+        }
+        banner(
+            this,
+            state.deck.length > CONFIG.DECK_SIZE
+                ? L(`${CONFIG.DECK_SIZE} cartes au plus.`, `${CONFIG.DECK_SIZE} cards at most.`)
+                : L('Trop de decks pour ce peuple.', 'Too many decks for this people.'),
+        );
+        this.bannerUntil = this.time.now + 1500;
+        return false;
+    }
+
     create(data: { sortMenu?: boolean; typing?: boolean } = {}) {
         music.play('menu'); // retour de bataille : fin du jingle
         if (!keepSearch) search = '';
@@ -383,18 +463,7 @@ export class DeckScene extends Phaser.Scene {
             LAND ? 56 : 22 + 48,
             LAND ? H - FOOT_L / 2 : PROW_Y,
             '←',
-            () => {
-                if (!state.dirty) return leave();
-                this.ask = confirmBox(this, {
-                    title: L('Quitter sans enregistrer ?', 'Leave without saving?'),
-                    text: L('Tes modifications de ce deck seront perdues.', 'Your changes to this deck will be lost.'),
-                    ok: L('Quitter', 'Leave'),
-                    onYes: () => {
-                        discardEdit();
-                        leave();
-                    },
-                });
-            },
+            () => (state.dirty ? this.askSave(leave) : leave()),
             LAND ? 84 : 96,
         );
         this.deckTitle();
@@ -434,18 +503,7 @@ export class DeckScene extends Phaser.Scene {
         };
         const onPlay = () => {
             if (saving) {
-                if (!commitDeck()) {
-                    banner(
-                        this,
-                        state.deck.length > CONFIG.DECK_SIZE
-                            ? L(`${CONFIG.DECK_SIZE} cartes au plus.`, `${CONFIG.DECK_SIZE} cards at most.`)
-                            : L('Trop de decks pour ce peuple.', 'Too many decks for this people.'),
-                    );
-                    this.bannerUntil = this.time.now + 1500;
-                    return;
-                }
-                sfx('chime');
-                leave();
+                if (this.save()) leave();
                 return;
             }
             if (!deckPlayable(state.faction, state.deck)) return;

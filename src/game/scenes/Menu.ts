@@ -173,6 +173,38 @@ const CAN_INSTALL_BY_HAND = /Android/i.test(navigator.userAgent)
 /** La fenêtre d'attente d'une partie en ligne a déjà été rouverte depuis le chargement de la page (une seule fois). */
 let waitingReopened = false;
 
+/** Échelle, centre de la vitrine du deck actif et centre du bouton Jouer sur l'accueil. */
+type HomeLayout = { sc: number; showY: number; py: number };
+
+/**
+ * Accueil en paysage : la vitrine juste sous le logo, Jouer dessous (vers le milieu de l'espace libre).
+ *
+ * @param logoBottom  bas du logo
+ * @param free        hauteur libre entre le logo et le dock
+ * @param PH          hauteur du bouton Jouer
+ */
+function homeLayoutLand(logoBottom: number, free: number, PH: number): HomeLayout {
+    const sc = 1,
+        showH = SHOWCASE_H * sc,
+        showY = logoBottom + 16 + showH / 2;
+    return { sc, showY, py: Math.max(logoBottom + free * 0.42, showY + showH / 2 + 40 + PH / 2) };
+}
+
+/**
+ * Accueil en portrait (façon jeu mobile) : Jouer posé juste au-dessus de la barre du bas, sous le pouce ;
+ * la vitrine, agrandie selon la place, centrée entre le logo et Jouer. Aucun grand vide en bas d'écran.
+ *
+ * @param logoBottom  bas du logo
+ * @param barTop      haut de la barre d'icônes
+ * @param PH          hauteur du bouton Jouer
+ */
+function homeLayoutPortrait(logoBottom: number, barTop: number, PH: number): HomeLayout {
+    const py = barTop - 90 - PH / 2;
+    const room = py - PH / 2 - logoBottom; // entre le logo et le haut de Jouer
+    const sc = Math.max(1.2, Math.min(1.6, (room - 120) / SHOWCASE_H));
+    return { sc, showY: logoBottom + room / 2, py };
+}
+
 export class MenuScene extends Phaser.Scene {
     constructor() {
         super('menu');
@@ -410,16 +442,15 @@ export class MenuScene extends Phaser.Scene {
         const free = barTop - logoBottom;
         const PW = LAND ? 640 : 820,
             PH = LAND ? 150 : 210;
-        // le deck actif en vitrine sous le logo (toucher : l'éditeur du deck), Jouer juste dessous
-        const sc = LAND ? 1 : 1.3,
-            showH = SHOWCASE_H * sc,
-            showY = logoBottom + (LAND ? 16 : 30) + showH / 2;
+        // le deck actif en vitrine sous le logo (toucher : « Mes decks »), Jouer dessous
+        const { sc, showY, py } = LAND
+            ? homeLayoutLand(logoBottom, free, PH)
+            : homeLayoutPortrait(logoBottom, barTop, PH);
         const playable = loadActive();
         deckShowcase(this, W / 2, showY, sc, playable, () => {
             this.cameras.main.fadeOut(220, 5, 6, 10);
             this.time.delayedCall(230, () => this.scene.start('decks')); // « Mes decks »
         }).setDepth(20);
-        const py = Math.max(logoBottom + free * 0.42, showY + showH / 2 + (LAND ? 40 : 110) + PH / 2);
         const play = button(this, W / 2, py, PW, L('Jouer', 'Play'), () => go('modes'), true, PH).setDepth(20);
         if (this.textures.exists('i_combat'))
             play.add(this.add.image(-PW / 2 + PH * 0.62, -4, 'i_combat').setDisplaySize(PH * 0.72, PH * 0.72));

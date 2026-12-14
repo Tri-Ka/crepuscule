@@ -166,6 +166,48 @@ export const endMethods = {
         applyWallet(paid.wallet);
     },
 
+    /**
+     * Écran où mène la fin de partie (bouton de droite) : le livre ou la carte d'une histoire, les défis, la carte
+     * de la campagne, sinon l'accueil. La boutique ouverte pour un pack gagné y ramène aussi.
+     *
+     * @param won   la partie est gagnée
+     * @param camp  étape de campagne jouée (null sinon)
+     */
+    nextScreen(
+        this: PlayScene,
+        won: boolean,
+        camp: ReturnType<typeof foeOf> | null,
+    ): { key: string; data?: object; label: string; primary: boolean } {
+        const c = this.start.campaign;
+        const story = storyChapter(c) ? storyForChapter(c) : null;
+        if (story)
+            return {
+                key: 'campagne',
+                data: {
+                    stories: true,
+                    storyList: true,
+                    storyId: story.id,
+                    // défaite : retour à la carte de la campagne (s'il y en a une), sans rouvrir le livre
+                    storyMap: !won && !!story.map,
+                    // victoire : le livre s'ouvre sur la suite du récit de ce chapitre (« Après la bataille »)
+                    afterChapter: won ? story.chapters.findIndex((ch) => ch.id === c) : undefined,
+                },
+                label: !won && story.map ? L('Carte', 'Map') : L('Histoire', 'Story'),
+                primary: won,
+            };
+        const chal = this.start.challenge ? CHALLENGE_BY_ID[this.start.challenge] : null;
+        if (chal)
+            return { key: 'defis', data: { faction: chal.faction }, label: L('Défis', 'Challenges'), primary: won };
+        if (camp)
+            return {
+                key: 'campagne',
+                data: camp.part ? { camp: camp.camp, part: camp.part } : { camp: camp.camp },
+                label: L('Campagne', 'Campaign'),
+                primary: won,
+            };
+        return { key: 'menu', label: L('Accueil', 'Home'), primary: this.tuto || won };
+    },
+
     gameOver(this: PlayScene) {
         this.closeGrave();
         if (this.overlay.length) return;
@@ -456,6 +498,8 @@ export const endMethods = {
         const by = chips.length ? 170 : 130;
         // victoire : on avance (Histoire, Défis…) en bouton principal, « Rejouer » en secondaire ; défaite : l'inverse
         // campagne : « Ouvrir le pack » (s'il vient d'être gagné ; sinon il attend dans la boutique) ou « Rejouer »
+        // où ramène la suite (bouton de droite) ; la boutique (pack gagné) y ramène aussi par son ←
+        const next = this.nextScreen(won, camp);
         const again =
             cr && cr.n > 0
                 ? button(
@@ -466,7 +510,8 @@ export const endMethods = {
                       cr.n > 1 ? L('Ouvrir les packs', 'Open the packs') : L('Ouvrir le pack', 'Open the pack'),
                       () =>
                           this.scene.start('shop', {
-                              back: this.start.challenge ? 'defis' : 'campagne',
+                              back: next.key,
+                              backData: next.data,
                               openPending: pendingPacks().length - 1,
                           }),
                       true,
@@ -489,7 +534,6 @@ export const endMethods = {
                       },
                       !won,
                   );
-        const chal = this.start.challenge ? CHALLENGE_BY_ID[this.start.challenge] : null;
         if (this.chReward?.title) {
             sub.setText(
                 `${sub.text}\n${L(`Titre gagné : ${this.chReward.title}`, `Title earned: ${this.chReward.title}`)}`,
@@ -498,54 +542,7 @@ export const endMethods = {
             sub.setY(-82);
             t.setY(-178);
         }
-        const menu = storyChapter(this.start.campaign)
-            ? button(
-                  this,
-                  180,
-                  by,
-                  320,
-                  !won && storyForChapter(this.start.campaign)?.map ? L('Carte', 'Map') : L('Histoire', 'Story'),
-                  () =>
-                      this.scene.start('campagne', {
-                          stories: true,
-                          storyList: true,
-                          storyId: storyForChapter(this.start.campaign)?.id,
-                          // défaite : retour à la carte de la campagne (s'il y en a une), sans rouvrir le livre
-                          storyMap: !won && !!storyForChapter(this.start.campaign)?.map,
-                          // victoire : le livre s'ouvre sur la suite du récit de ce chapitre (« Après la bataille »)
-                          afterChapter: won
-                              ? storyForChapter(this.start.campaign)?.chapters.findIndex(
-                                    (c) => c.id === this.start.campaign,
-                                )
-                              : undefined,
-                      }),
-                  won,
-              )
-            : chal
-              ? button(
-                    this,
-                    180,
-                    by,
-                    320,
-                    L('Défis', 'Challenges'),
-                    () => this.scene.start('defis', { faction: chal.faction }),
-                    won,
-                )
-              : camp
-                ? button(
-                      this,
-                      180,
-                      by,
-                      320,
-                      L('Campagne', 'Campaign'),
-                      () =>
-                          this.scene.start(
-                              'campagne',
-                              camp.part ? { camp: camp.camp, part: camp.part } : { camp: camp.camp },
-                          ),
-                      won,
-                  )
-                : button(this, 180, by, 320, L('Accueil', 'Home'), () => this.scene.start('menu'), this.tuto || won);
+        const menu = button(this, 180, by, 320, next.label, () => this.scene.start(next.key, next.data), next.primary);
         if (this.tuto) {
             again.setVisible(false);
             menu.setX(0);

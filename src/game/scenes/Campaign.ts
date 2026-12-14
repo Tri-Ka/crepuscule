@@ -1375,18 +1375,7 @@ export class CampaignScene extends Phaser.Scene {
             },
             buttons: [
                 {
-                    label: L('Changer de héros', 'Change hero'),
-                    w: 290,
-                    fn: () => {
-                        if (!m.closed) {
-                            m.close(true);
-                            this.storyHero(i);
-                        }
-                    },
-                },
-                {
                     label: L('Éditeur de deck', 'Deck editor'),
-                    w: 300,
                     fn: () => {
                         if (m.closed) return;
                         selectDeck(book.cur);
@@ -1407,11 +1396,31 @@ export class CampaignScene extends Phaser.Scene {
         const avatarY = name.y;
         m.track(name);
         m.track(heroAvatar(this, hero.id, avatarX, avatarY, 78).setDepth(m.depth + 4));
+        // « Changer de héros » en bas du corps (trois boutons ne tiennent pas dans la rangée du bas) ;
+        // la liste des decks occupe le reste
+        const SWAP_H = LAND ? 84 : 100;
+        const list = { y: m.body.y, h: m.body.h - SWAP_H - 24 };
+        m.add(
+            button(
+                this,
+                W / 2,
+                m.body.y + m.body.h - SWAP_H / 2,
+                Math.min(460, m.body.w - 80),
+                L('Changer de héros', 'Change hero'),
+                () => {
+                    if (m.closed) return;
+                    m.close(true);
+                    this.storyHero(i);
+                },
+                false,
+                SWAP_H,
+            ),
+        );
         if (!valid.length) {
             const msg = text(
                 this,
                 W / 2,
-                m.body.y + m.body.h / 2,
+                list.y + list.h / 2,
                 L(
                     'Aucun deck valide de 30 cartes. Crée ou complète un deck dans l’éditeur.',
                     'No valid 30-card deck. Create or complete one in the editor.',
@@ -1420,18 +1429,18 @@ export class CampaignScene extends Phaser.Scene {
                 '#e8dcc0',
                 { align: 'center', wordWrap: { width: m.body.w - 100 } },
             );
-            fit(msg, m.body.w - 100, m.body.h - 50, 34, 18);
+            fit(msg, m.body.w - 100, list.h - 50, 34, 18);
             m.add(msg);
             return;
         }
         const cols = valid.length > 4 ? 2 : 1,
             rows = Math.ceil(valid.length / cols);
         const w = Math.min(680, m.body.w / cols - 32),
-            rowH = Math.min(105, m.body.h / rows);
+            rowH = Math.min(105, list.h / rows);
         valid.forEach(({ d, n }, j) => {
             const count = Math.min(cols, valid.length - Math.floor(j / cols) * cols);
             const x = W / 2 + ((j % cols) - (count - 1) / 2) * (w + 24);
-            const y = m.body.y + m.body.h / 2 + (Math.floor(j / cols) - (rows - 1) / 2) * rowH;
+            const y = list.y + list.h / 2 + (Math.floor(j / cols) - (rows - 1) / 2) * rowH;
             m.add(
                 button(
                     this,

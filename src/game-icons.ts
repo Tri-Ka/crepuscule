@@ -49,6 +49,7 @@ export const GAME_ICON_GROUPS: { label: string; icons: Record<string, string> }[
             i_retour_a: 'Retour',
             i_reglages: 'Réglages',
             i_quitter: 'Quitter',
+            i_accueil: 'Accueil',
             i_parchemin: 'Parchemin (récits, lexique)',
             i_chronique: 'Chronique',
             i_verrou: 'Verrou',

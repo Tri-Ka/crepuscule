@@ -22,6 +22,7 @@ export const ICONS = [
     'chopes',
     'reglages',
     'quitter',
+    'accueil',
     'raid',
     'venin',
     'perforant',

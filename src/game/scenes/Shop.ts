@@ -58,6 +58,8 @@ import {
 
 export class ShopScene extends Phaser.Scene {
     private back = 'menu';
+    /** Données passées à l'écran de retour (ex. le livre d'histoire ouvert sur la suite du chapitre). */
+    private backData: object | undefined = undefined;
     private gemTxt!: Phaser.GameObjects.Text;
     private buys: Button[] = [];
     private gift: Button | null = null;
@@ -69,8 +71,9 @@ export class ShopScene extends Phaser.Scene {
 
     /** `openPending` : pack en attente (récompense de campagne) à ouvrir tout de suite en arrivant. */
     private openPending: number | null = null;
-    init(data: { back?: string; openPending?: number }) {
+    init(data: { back?: string; backData?: object; openPending?: number }) {
         this.back = data?.back ?? 'menu';
+        this.backData = data?.backData;
         this.openPending = data?.openPending ?? null;
     }
 
@@ -83,7 +86,7 @@ export class ShopScene extends Phaser.Scene {
         cover(this, 'fond_menu');
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.6).setDepth(-9);
         roundButton(this, 80, HEAD_Y, '←', () => {
-            if (!this.opening) this.scene.start(this.back);
+            if (!this.opening) this.scene.start(this.back, this.backData);
         }).setDepth(45);
         optionsButtons(this, W - 80, HEAD_Y);
         header(this, { title: L('Boutique', 'Shop') });

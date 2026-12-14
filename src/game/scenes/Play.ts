@@ -1264,6 +1264,7 @@ export interface PlayScene {
     claimEndReward: (typeof endMethods)['claimEndReward'];
     takeBotReward: (typeof endMethods)['takeBotReward'];
     gameOver: (typeof endMethods)['gameOver'];
+    nextScreen: (typeof endMethods)['nextScreen'];
     // ./play/marks.ts
     drawMarks: (typeof marksMethods)['drawMarks'];
     drawMarkSlot: (typeof marksMethods)['drawMarkSlot'];

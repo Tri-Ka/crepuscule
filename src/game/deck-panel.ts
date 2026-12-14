@@ -6,7 +6,7 @@ import { CARD_BY_ID } from '../cards/index.ts';
 import { maxCopies, rarityOf } from '../cards/rarity.ts';
 import { needArt } from './art-loader.ts';
 import { showPreview, tapOrHold } from './card.ts';
-import { clipView, dragScroll, fit, scrollBar, text } from './ui.ts';
+import { clipView, dragScroll, fit, RES, scrollBar, text } from './ui.ts';
 import { L } from '../i18n.ts';
 
 /** Hauteur d'une rangée par défaut (ordinateur) et écart entre deux rangées. */
@@ -52,6 +52,63 @@ function fadeTex(s: Phaser.Scene): string {
     t.refresh();
     return key;
 }
+
+/**
+ * Rectangle arrondi (fond, contour ou les deux) dessiné une seule fois dans une texture, à la netteté de l'écran.
+ * Les rangées de la liste l'affichent comme une simple image : bien moins coûteux qu'un Graphics, que Phaser
+ * redessine à chaque image (une liste de 30 cartes en avait une centaine, ce qui ramait sur téléphone).
+ *
+ * @param s       scène
+ * @param w       largeur (unités du jeu)
+ * @param h       hauteur
+ * @param radius  rayon des coins
+ * @param fill    couleur CSS du fond (null : aucun)
+ * @param stroke  contour : couleur CSS et épaisseur (null : aucun)
+ * @returns       clé de la texture
+ */
+function roundedTex(
+    s: Phaser.Scene,
+    w: number,
+    h: number,
+    radius: number,
+    fill: string | null,
+    stroke: { color: string; width: number } | null,
+): string {
+    const key = `rangee_${Math.round(w)}x${Math.round(h)}_${radius}_${fill ?? '-'}_${stroke ? `${stroke.color}${stroke.width}` : '-'}`;
+    if (s.textures.exists(key)) return key;
+    const k = RES,
+        cw = Math.ceil(w * k),
+        ch = Math.ceil(h * k);
+    const t = s.textures.createCanvas(key, cw, ch)!;
+    const ctx = t.getContext();
+    const lw = stroke ? stroke.width * k : 0,
+        x = lw / 2,
+        y = lw / 2,
+        rw = cw - lw,
+        rh = ch - lw,
+        r = Math.min(radius * k, rw / 2, rh / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + rw, y, x + rw, y + rh, r);
+    ctx.arcTo(x + rw, y + rh, x, y + rh, r);
+    ctx.arcTo(x, y + rh, x, y, r);
+    ctx.arcTo(x, y, x + rw, y, r);
+    ctx.closePath();
+    if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+    }
+    if (stroke) {
+        ctx.strokeStyle = stroke.color;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+    }
+    t.refresh();
+    return key;
+}
+
+/** Couleur CSS d'une teinte Phaser (0xRRGGBB). */
+const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 
 /** Nombre d'exemplaires de chaque carte du deck, dans l'ordre d'affichage (coût, puis nom). */
 export function deckEntries(deck: string[]): { id: string; n: number }[] {
@@ -186,11 +243,13 @@ export class DeckList {
             (v) => {
                 this.pos = v;
                 this.list.y = v;
+                this.cull();
             },
             () => !this.blocked(),
             this.box,
         );
         this.scroll.set(this.pos);
+        this.cull();
         this.bar = scrollBar(
             this.s,
             this.box.x + this.box.w + 12,
@@ -211,7 +270,7 @@ export class DeckList {
                 this.scroll.set(Math.max(min, Math.min(0, want)));
             r.setScale(1.06);
             this.s.tweens.add({ targets: r, scale: 1, duration: 260, ease: 'Back.out' });
-            const glow = r.getByName('lueur') as Phaser.GameObjects.Graphics;
+            const glow = r.getByName('lueur') as Phaser.GameObjects.Image;
             glow.setAlpha(1);
             this.s.tweens.add({ targets: glow, alpha: 0, duration: 650, delay: 120 });
         }
@@ -225,8 +284,7 @@ export class DeckList {
             h = this.rowH,
             hw = w / 2,
             k = h / ROW_H; // textes et pastille à l'échelle de la rangée
-        const bg = s.add.graphics();
-        bg.fillStyle(0x161922, 1).fillRoundedRect(-hw, -h / 2, w, h, 12);
+        const bg = s.add.image(0, 0, roundedTex(s, w, h, 12, '#161922', null)).setDisplaySize(w, h);
         // bande d'illustration à droite, fondue dans le fond
         const artW = w * 0.62,
             artX = hw - artW / 2 - 4;
@@ -252,11 +310,18 @@ export class DeckList {
             .image(artX - artW / 2, 0, fadeTex(s))
             .setOrigin(0, 0.5)
             .setDisplaySize(artW, h - 8);
-        const frame = s.add.graphics();
-        frame.lineStyle(2, 0x3a3f4c, 1).strokeRoundedRect(-hw, -h / 2, w, h, 12);
-        frame.fillStyle(RARITY_TINT[rarityOf(id)] ?? 0x8a8f99, 1).fillRoundedRect(-hw, -h / 2, 6, h, 3);
-        const glow = s.add.graphics().setName('lueur').setAlpha(0);
-        glow.lineStyle(4, 0xf0c24b, 1).strokeRoundedRect(-hw, -h / 2, w, h, 12);
+        const frame = s.add
+            .image(0, 0, roundedTex(s, w, h, 12, null, { color: '#3a3f4c', width: 2 }))
+            .setDisplaySize(w, h);
+        // liseré de rareté, à gauche
+        const stripe = s.add
+            .image(-hw + 3, 0, roundedTex(s, 6, h, 3, css(RARITY_TINT[rarityOf(id)] ?? 0x8a8f99), null))
+            .setDisplaySize(6, h);
+        const glow = s.add
+            .image(0, 0, roundedTex(s, w, h, 12, null, { color: '#f0c24b', width: 4 }))
+            .setDisplaySize(w, h)
+            .setName('lueur')
+            .setAlpha(0);
         // gemme de coût
         const gd = h - 10,
             gx = -hw + 14 + gd / 2;
@@ -265,12 +330,13 @@ export class DeckList {
         // nom
         const name = text(s, gx + gd / 2 + 12 * k, 0, c.name, Math.round(24 * k)).setOrigin(0, 0.5);
         fit(name, w - gd - 110 * k, h - 8, Math.round(24 * k), 14);
-        const parts: Phaser.GameObjects.GameObject[] = [bg, art, fade, frame, glow, gem, cost, name];
+        const parts: Phaser.GameObjects.GameObject[] = [bg, art, fade, frame, stripe, glow, gem, cost, name];
         // exemplaires : « ×2 » (ou une étoile pour une carte limitée à un exemplaire)
         if (n > 1 || maxCopies(id) === 1) {
             const lbl = maxCopies(id) === 1 ? '★' : `×${n}`;
-            const badge = s.add.graphics();
-            badge.fillStyle(0x0b0d14, 0.85).fillRoundedRect(hw - 58 * k, -18 * k, 46 * k, 36 * k, 10);
+            const badge = s.add
+                .image(hw - 35 * k, 0, roundedTex(s, 46 * k, 36 * k, 10, 'rgba(11,13,20,0.85)', null))
+                .setDisplaySize(46 * k, 36 * k);
             parts.push(badge, text(s, hw - 35 * k, -1, lbl, Math.round(24 * k), '#f0c24b'));
         }
         const r = s.add.container(0, 0, parts);
@@ -295,6 +361,16 @@ export class DeckList {
             },
         );
         return r;
+    }
+
+    /** Seules les rangées dans la zone visible (plus une de marge) sont dessinées : les autres sont cachées. */
+    private cull() {
+        const top = this.box.y - this.rowH,
+            bottom = this.box.y + this.box.h + this.rowH;
+        for (const r of this.rows.values()) {
+            const y = r.y + this.list.y;
+            r.setVisible(y > top && y < bottom);
+        }
     }
 
     /** Retire la liste (fenêtre refermée) : rangées, défilement, barre et caméra de découpe. */

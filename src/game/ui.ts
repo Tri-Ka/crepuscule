@@ -805,7 +805,7 @@ function homeRow(s: Scene): MenuRow[] {
     if (['menu', 'play', 'deck'].includes(s.scene.key)) return [];
     return [
         {
-            img: 'logo',
+            img: texOr(s, 'i_accueil', 'logo'),
             label: L('Accueil', 'Home'),
             fn: () => {
                 s.cameras.main.fadeOut(220, 5, 6, 10);
@@ -1782,6 +1782,43 @@ export interface ModalWin {
 /** Fenêtre commune à tout le jeu : voile, cadre de bois (panel), titre sur le ruban (ribbonTitle) à cheval sur le bord
  *  haut, sous-titre, ✕ rond, corps (fixe ou qui défile : clipView + scrollBar + glisser + molette), rangée de boutons,
  *  animations modalIn / modalOut, Échap. */
+/** Écart entre deux boutons d'une fenêtre, et largeur sous laquelle button() ne descend pas. */
+const MODAL_GAP = 30,
+    MIN_BUTTON_W = 300;
+
+/**
+ * Rangées de boutons du bas d'une fenêtre : d'habitude une seule (Fermer puis les actions). Si elle ne tient pas
+ * dans le cadre (boutons jamais plus étroits que MIN_BUTTON_W), les actions montent d'une rangée et Fermer reste
+ * seul dessous : les boutons ne se chevauchent jamais.
+ *
+ * @param btns  Fermer en premier, puis les actions
+ * @param w     largeur de la fenêtre
+ * @param by    centre de la rangée du bas
+ * @param btnH  hauteur des boutons
+ * @returns     les rangées, de haut en bas, avec la largeur de chaque bouton
+ */
+function modalButtonRows<B extends { w?: number }>(
+    btns: B[],
+    w: number,
+    by: number,
+    btnH: number,
+): { y: number; btns: B[]; w: number[] }[] {
+    const room = w - 120;
+    const widths = (list: B[], free: number) =>
+        list.map((b) => Math.max(MIN_BUTTON_W, b.w ?? Math.min(LAND ? 380 : 600, free)));
+    const [close, ...acts] = btns;
+    const nAct = Math.max(1, acts.length);
+    // une rangée : les actions se partagent la place laissée par Fermer
+    const one = widths(btns, (room - (close.w ?? MIN_BUTTON_W) - MODAL_GAP * acts.length) / nAct);
+    if (one.reduce((a, b) => a + b, 0) + MODAL_GAP * (btns.length - 1) <= room + 40) return [{ y: by, btns, w: one }];
+    // deux rangées : les actions au-dessus, Fermer seul en bas
+    const up = widths(acts, (room - MODAL_GAP * (acts.length - 1)) / nAct);
+    return [
+        { y: by - btnH - 18, btns: acts, w: up },
+        { y: by, btns: [close], w: widths([close], room) },
+    ];
+}
+
 export function modal(s: Scene, o: ModalOpts): ModalWin {
     const D = o.depth ?? 50,
         cx = o.cx ?? W / 2,
@@ -1826,7 +1863,8 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
             ...(o.buttons ?? []),
         ];
     const by = bot - (LAND ? 106 : btnH / 2 + 30 * CSS_PX); // les boutons ne collent pas au bas du cadre : ~60 px de bois et de marge dessous
-    let bodyBot = by - btnH / 2 - 22;
+    const rows = modalButtonRows(btns, w, by, btnH);
+    let bodyBot = rows[0].y - btnH / 2 - 22;
     if (o.footer) {
         const ft = text(s, cx, bodyBot - 22, o.footer, 28, '#b3ab98').setDepth(D + 4);
         fit(ft, w - 160, 40, 28, 14);
@@ -1871,21 +1909,21 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
                   )
             ).setDepth(D + 6),
         );
-    {
-        const gap = 30,
-            nAct = btns.length - 1;
-        const bw = btns.map(
-            // téléphone : boutons plus hauts, donc texte plus gros : ils prennent la place libre (« Annuler la partie »
-            // rapetissait jusqu'à devenir illisible dans 360 unités)
-            (b) => b.w ?? Math.min(LAND ? 380 : 600, (w - 120 - CLOSE_W - gap * nAct) / Math.max(1, nAct)),
-        );
-        let x = cx - (bw.reduce((a, b) => a + b, 0) + gap * (btns.length - 1)) / 2;
-        btns.forEach((b, i) => {
-            const bt = button(s, x + bw[i] / 2, by, bw[i], b.label, b.fn, !!b.primary && !b.close, btnH).setDepth(
-                D + 4,
-            );
+    for (const row of rows) {
+        let x = cx - (row.w.reduce((a, b) => a + b, 0) + MODAL_GAP * (row.btns.length - 1)) / 2;
+        row.btns.forEach((b, i) => {
+            const bt = button(
+                s,
+                x + row.w[i] / 2,
+                row.y,
+                row.w[i],
+                b.label,
+                b.fn,
+                !!b.primary && !b.close,
+                btnH,
+            ).setDepth(D + 4);
             if (b.gem) withGem(s, bt);
-            x += bw[i] + gap;
+            x += row.w[i] + MODAL_GAP;
             if (!b.close) buttons.push(bt);
             objs.push(bt);
         });
