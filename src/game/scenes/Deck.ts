@@ -11,12 +11,8 @@ import { CardView, showPreview, tapOrHold } from '../card.ts';
 import { bakedTex } from '../baked.ts';
 import { needArt, prefetchArt } from '../art-loader.ts';
 import { music, sfx } from '../audio.ts';
-import { openPlayMenu } from '../online.ts';
-import { chooseOpponent } from '../opponent.ts';
 import { HERO_BY_ID } from '../../heroes.ts';
 import { STORIES } from '../faction-stories.ts';
-import { sendDuel } from '../friends.ts';
-import { openFriends } from '../friends-win.ts';
 import {
     collection,
     isUnseen,
@@ -29,43 +25,73 @@ import {
     sellPrice,
     usable,
 } from '../collection.ts';
-import { deckName, deckPlayable, FR, saveDeck, state } from '../state.ts';
+import {
+    commitDeck,
+    deckName,
+    deckPlayable,
+    decksCount,
+    discardEdit,
+    FR,
+    saveDeck,
+    setEditName,
+    state,
+} from '../state.ts';
 import { foeOf } from '../campaign.ts';
 import { RANGED_TAGS } from '../../engine.ts';
-import { decksCount, openDecks } from '../decks-ui.ts';
+import { launch } from '../launch.ts';
+import { heroAvatar } from '../avatar.ts';
+import { avgCost, DeckList, manaCurve } from '../deck-panel.ts';
 import { L, P } from '../../i18n.ts';
 import {
+    panel,
+    TAP_SLOP,
+    askText,
+    banner,
+    type Button,
     button,
     clipView,
+    closeButton,
+    confirmBox,
     cover,
     dragScroll,
+    fieldBg,
     fit,
     fitLine,
-    H,
-    LAND,
-    OX,
-    pill,
-    roundButton,
-    text,
-    W,
-    type Button,
-    helpButton,
+    FONT,
     footer,
-    trimBar,
+    H,
+    HOVER,
+    hoverScale,
+    pill,
+    isTouch,
+    LAND,
+    type ModalWin,
     optionsButtons,
-    banner,
-    scrollBar,
-    TAP_SLOP,
+    OX,
     RES,
+    ribbonTitle,
+    trimBar,
+    roundButton,
+    scrollBar,
+    W,
+    text,
 } from '../ui.ts';
 
 // Portrait : 3 colonnes (4 sur tablette) de grandes cartes, lisibles au doigt, sous un en-tête compact (titre, puis une rangée d'actions). Paysage : 10 colonnes sous une ligne d'en-tête.
 // SB : colonne gardée à droite pour la barre de défilement (sur le fond sombre, à côté des cartes)
+// PW : paysage, colonne du deck à droite (liste des cartes du deck, courbe de mana, Enregistrer) ; la collection à gauche
+// FOOT_L : paysage, hauteur de la barre du bas (← , filtres, recherche, tri : tout en bas, comme Hearthstone)
 const SB = 52,
-    COLS = LAND ? 10 : W >= 1300 ? 4 : 3,
-    CW = LAND ? 150 : 290,
-    GAP_X = (W - SB - COLS * CW) / (COLS + 1),
-    TOP = LAND ? 262 : 300,
+    PW = LAND ? 500 : 0,
+    FOOT_L = 100,
+    // paysage : 4 colonnes de grandes cartes, 2 rangées visibles dans toute la hauteur (de l'air, comme une page de
+    // classeur) ; taille limitée par la largeur comme par la hauteur
+    CW = LAND
+        ? Math.min(300, Math.floor((W - PW - SB - 5 * 36) / 4), Math.floor(((H - FOOT_L - 24 - 60 - 112) * 3) / 8))
+        : 290,
+    COLS = LAND ? 4 : W >= 1300 ? 4 : 3,
+    GAP_X = (W - PW - SB - COLS * CW) / (COLS + 1),
+    TOP = LAND ? 24 : 214,
     STEP_Y = CW * (4 / 3) + (LAND ? 56 : 60);
 /** Temps de construction des cartes de la grille accordé à chaque image (ms) : assez pour suivre un défilement,
  *  assez peu pour rester fluide (une image dure 16 ms à 60 images par seconde). */
@@ -100,8 +126,35 @@ function ghostTex(s: Phaser.Scene): string {
     });
 }
 const count = (id: string) => state.deck.filter((x) => x === id).length;
+const INK = 0xf3ead8,
+    DARK = 0x0b0d14;
+/** Icône « dé » (remplir au hasard) : carré arrondi et cinq points. */
+function drawDice(g: Phaser.GameObjects.Graphics) {
+    g.fillStyle(DARK, 1).fillRoundedRect(-22, -25, 44, 44, 9);
+    g.fillStyle(INK, 1).fillRoundedRect(-19, -22, 38, 38, 7);
+    g.fillStyle(0x3b2604, 1);
+    for (const [px, py] of [
+        [-9, -12],
+        [9, -12],
+        [0, -3],
+        [-9, 6],
+        [9, 6],
+    ])
+        g.fillCircle(px, py, 4.2);
+}
+/** Icône « croix » (vider le deck). */
+function drawCross(g: Phaser.GameObjects.Graphics) {
+    for (const [w, c] of [
+        [13, DARK],
+        [8, INK],
+    ] as const)
+        g.lineStyle(w, c, 1).beginPath().moveTo(-14, -17).lineTo(14, 11).moveTo(14, -17).lineTo(-14, 11).strokePath();
+}
+/** Paysage : coûts retenus par le filtre (vide = tous) ; 7 vaut « 7 et plus ». */
+const costsOn = (): Set<number> => new Set(pref('couts', '').split(',').filter(Boolean).map(Number));
+const costBucket = (c: Card) => Math.min(7, Math.max(1, c.cost));
 /** Portrait : hauteur de la rangée d'actions (sous le titre). */
-const PROW_Y = 192;
+const PROW_Y = 84;
 
 /** Tri et filtre de la grille (gardés d'une visite à l'autre). */
 const SORTS = [
@@ -234,6 +287,17 @@ export class DeckScene extends Phaser.Scene {
     private order: string[] = [];
     /** Aperçu (appui long) ou bannière affichés : la grille découpée (clipView, dessinée par-dessus tout) est cachée. */
     private previewOpen = false;
+    /** Le bouton principal enregistre le deck (au lieu de lancer une partie). */
+    private saving = false;
+    /** Paysage : liste des cartes du deck et courbe de mana (colonne de gauche). */
+    private deckList: DeckList | null = null;
+    private curve: { set(deck: string[]): void } | null = null;
+    /** Fenêtre de confirmation ouverte (quitter sans enregistrer) : la grille et la liste se cachent dessous. */
+    private ask: ModalWin | null = null;
+    /** Portrait : la liste du deck est ouverte par-dessus la grille. */
+    private sheetOpen = false;
+    /** Où volent les cartes ajoutées quand la liste du deck n'est pas affichée (portrait : le compteur). */
+    private deckTarget = { x: W / 2, y: 0 };
     private bannerUntil = 0;
 
     constructor() {
@@ -244,6 +308,30 @@ export class DeckScene extends Phaser.Scene {
     private again(data?: object) {
         keepSearch = true;
         this.scene.restart(data);
+    }
+
+    /**
+     * Médaillon du héros joué avec ce peuple, avec son nom dessous ; le toucher ouvre le choix du héros
+     * (qui ramène ici). Masqué pendant la préparation d'un chapitre d'histoire (héros choisi dans le livre).
+     *
+     * @param x  centre du médaillon
+     * @param y  centre du médaillon
+     * @param d  diamètre
+     * @param depth  profondeur d’affichage (au-dessus de la colonne du deck en paysage)
+     */
+    private heroBadge(x: number, y: number, d: number, depth = 0) {
+        if (state.storyReturn) return;
+        const hero = HERO_BY_ID[state.hero];
+        if (!hero) return;
+        const img = heroAvatar(this, hero.id, x, y, d);
+        img.setDepth(depth);
+        const hit = this.add.zone(x, y, d, d).setDepth(depth).setInteractive({ useHandCursor: true });
+        hoverScale(hit, { target: img, k: HOVER.tile, base: img.scale }); // le médaillon est déjà réduit à `d`
+        hit.on('pointerup', () => {
+            sfx('click');
+            this.cameras.main.fadeOut(200, 5, 6, 10);
+            this.time.delayedCall(210, () => this.scene.start('heros'));
+        });
     }
 
     create(data: { sortMenu?: boolean; typing?: boolean } = {}) {
@@ -273,34 +361,43 @@ export class DeckScene extends Phaser.Scene {
         if (!typing) this.cameras.main.fadeIn(220, 5, 6, 10);
         cover(this, 'fond_menu');
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.72).setDepth(-9);
-        if (!LAND) optionsButtons(this, W - 80, 80, { depth: 9 });
+        // téléphone : ☰ au bout de la rangée unique de l'en-tête (même taille que les autres boutons ronds)
+        if (!LAND) optionsButtons(this, W - 22 - 48, PROW_Y, { depth: 9, scale: 96 / 118 });
         // ouvert depuis un chapitre d'histoire : ← y ramène (livre ouvert au chapitre, choix du deck)
         const sr = state.storyReturn && state.storyReturn.faction === state.faction ? state.storyReturn : null;
         const toStory = () => {
             state.storyReturn = null;
             this.scene.start('campagne', { stories: true, storyId: sr!.story, storyDeck: sr!.chapter });
         };
-        roundButton(this, 80, 80, '←', () =>
-            sr ? toStory() : state.browse ? this.scene.start('factions', { next: 'deck' }) : this.scene.start('heros'),
+        // ← : le chapitre d'histoire, « Mes decks » ou le choix du peuple (Collection), selon d'où l'on vient ;
+        // modifications non enregistrées : on demande avant de les perdre
+        const leave = () =>
+            sr
+                ? toStory()
+                : state.deckBack === 'decks'
+                  ? this.scene.start('decks')
+                  : this.scene.start('factions', { next: 'deck' });
+        // paysage : ← dans la barre du bas, à gauche des filtres
+        roundButton(
+            this,
+            LAND ? 56 : 22 + 48,
+            LAND ? H - FOOT_L / 2 : PROW_Y,
+            '←',
+            () => {
+                if (!state.dirty) return leave();
+                this.ask = confirmBox(this, {
+                    title: L('Quitter sans enregistrer ?', 'Leave without saving?'),
+                    text: L('Tes modifications de ce deck seront perdues.', 'Your changes to this deck will be lost.'),
+                    ok: L('Quitter', 'Leave'),
+                    onYes: () => {
+                        discardEdit();
+                        leave();
+                    },
+                });
+            },
+            LAND ? 84 : 96,
         );
-        // titre : faction et nombre de decks, puis le nom du deck courant ; toucher ouvre « Mes decks » (choisir, créer, renommer…)
-        {
-            // paysage : à gauche, après la flèche ; portrait : centré entre la flèche et le menu
-            const tx = LAND ? 160 : W / 2,
-                ox = LAND ? 0 : 0.5,
-                maxW = LAND ? 390 : W - 2 * 170;
-            const sub = text(this, tx, 50, `${FR[state.faction]} · ${decksCount()}`, 26, '#b3ab98').setOrigin(ox, 0.5);
-            fit(sub, maxW, 34, 26, 16);
-            const nm = text(this, tx, 96, `${deckName()} ▾`, 44, '#f0c24b').setOrigin(ox, 0.5);
-            fit(nm, maxW, 56, 44, 22);
-            const zw = Math.max(sub.width, nm.width) + 30;
-            const z = this.add.zone(LAND ? tx - 15 + zw / 2 : tx, 75, zw, 110).setInteractive({ useHandCursor: true });
-            z.on('pointerover', () => nm.setColor('#ffe9a0')).on('pointerout', () => nm.setColor('#f0c24b'));
-            z.on('pointerup', () => {
-                sfx('click');
-                openDecks(() => this.again());
-            });
-        }
+        this.deckTitle();
         const duel = state.duel,
             duelLabel = duel
                 ? duel.to
@@ -313,13 +410,18 @@ export class DeckScene extends Phaser.Scene {
             : state.mode === 'campagne' && state.campaign
               ? HERO_BY_ID[foeOf(state.campaign)?.hero ?? state.campaign]
               : null;
-        const playLabel = duel
-            ? duelLabel
-            : foe
-              ? L(`Affronter ${foe.name}`, `Fight ${foe.name}`)
-              : state.mode === 'multi'
-                ? L('Jouer en ligne', 'Play online')
-                : L('Jouer', 'Play');
+        // gestion des decks (Mes decks, Collection) : le bouton enregistre ; sinon il lance la partie (et enregistre avant)
+        const saving = state.editorAction === 'save' && !duel && !foe;
+        this.saving = saving;
+        const playLabel = saving
+            ? L('Enregistrer', 'Save')
+            : duel
+              ? duelLabel
+              : foe
+                ? L(`Affronter ${foe.name}`, `Fight ${foe.name}`)
+                : state.mode === 'multi'
+                  ? L('Jouer en ligne', 'Play online')
+                  : L('Jouer', 'Play');
         const onRandom = () => {
             state.deck = randomDeck(state.faction, state.rng, poolOf(state.faction)).cards;
             saveDeck();
@@ -330,58 +432,42 @@ export class DeckScene extends Phaser.Scene {
             saveDeck();
             this.refresh(true);
         };
-        const onPlay = async () => {
-            if (!deckPlayable(state.faction, state.deck)) return;
-            if (state.duel) {
-                // duel entre amis : le défi (ou l'acceptation) part avec ce deck et ce héros
-                const err = await sendDuel(state.deck, state.hero);
-                if (err) {
-                    banner(this, err);
+        const onPlay = () => {
+            if (saving) {
+                if (!commitDeck()) {
+                    banner(
+                        this,
+                        state.deck.length > CONFIG.DECK_SIZE
+                            ? L(`${CONFIG.DECK_SIZE} cartes au plus.`, `${CONFIG.DECK_SIZE} cards at most.`)
+                            : L('Trop de decks pour ce peuple.', 'Too many decks for this people.'),
+                    );
                     this.bannerUntil = this.time.now + 1500;
+                    return;
                 }
+                sfx('chime');
+                leave();
                 return;
             }
-            const go = (data: { code?: string; opp?: string; campaign?: string }) => {
-                this.cameras.main.fadeOut(220, 5, 6, 10);
-                this.time.delayedCall(230, () => this.scene.start('play', data));
-            };
+            if (!deckPlayable(state.faction, state.deck)) return;
+            if (state.dirty) commitDeck(); // on joue avec la version enregistrée
+            // chapitre d'histoire : on lance ce chapitre
             if (chap) {
                 state.storyReturn = null;
-                go({ campaign: chap.id });
-                return;
-            } // chapitre d'histoire : on lance ce chapitre
-            if (foe) {
-                go({ campaign: foe.id });
-                return;
-            } // campagne : le héros adverse est déjà choisi
-            if (state.mode === 'multi') {
-                openPlayMenu(
-                    state.deck,
-                    state.hero,
-                    null,
-                    (code) => go({ code }),
-                    () => openFriends(this),
-                );
+                this.cameras.main.fadeOut(220, 5, 6, 10);
+                this.time.delayedCall(230, () => this.scene.start('play', { campaign: chap.id }));
                 return;
             }
-            chooseOpponent((h) => go(h ? { opp: h } : {})); // solo : adversaire choisi ou au hasard
+            // sinon : même lancement que depuis l'accueil (duel, campagne, en ligne ou solo)
+            void launch(this, (err) => {
+                banner(this, err);
+                this.bannerUntil = this.time.now + 1500;
+            });
         };
         if (LAND) {
-            // paysage : tout l'en-tête sur une ligne
-            const hy = 80;
-            const count = pill(this, 680, 80, ''),
-                avg = pill(this, 900, 80, '');
-            this.stats = (n, a) => {
-                count.set(`${n}/${CONFIG.DECK_SIZE}`, deckColor(n));
-                avg.set(L(`coût moy. ${a}`, `avg. cost ${a}`));
-            };
-            button(this, W - 650, hy, 260, L('Aléatoire', 'Random'), onRandom);
-            button(this, W - 390, hy, 220, L('Vider', 'Clear'), onClear);
-            // la boutique en haut avec Aléatoire et Vider ; Jouer en bas à droite (fin du parcours, comme « Fin du tour »)
-            button(this, W - 150, hy, 220, L('Boutique', 'Shop'), () => this.scene.start('shop', { back: 'deck' }));
+            this.stats = () => {}; // paysage : les compteurs sont dans la colonne du deck (deckColumn)
         } else {
             // portrait compact : une seule rangée sous le titre — Aléatoire (dé) et Vider (croix) en boutons ronds,
-            // l'étiquette des compteurs, le bouton « Trier / filtrer » (menu déroulant) et le gros bouton Jouer
+            // l'étiquette des compteurs (toucher : la liste du deck) et le bouton « Trier / filtrer » (menu déroulant)
             const ry = PROW_Y,
                 rd = 96,
                 m = 22;
@@ -392,69 +478,22 @@ export class DeckScene extends Phaser.Scene {
                 b.add(g);
                 return b;
             };
-            const ink = 0xf3ead8,
-                dark = 0x0b0d14;
-            // dé : carré arrondi et cinq points
-            icon(
-                m + rd / 2,
-                (g) => {
-                    g.fillStyle(dark, 1).fillRoundedRect(-22, -25, 44, 44, 9);
-                    g.fillStyle(ink, 1).fillRoundedRect(-19, -22, 38, 38, 7);
-                    g.fillStyle(0x3b2604, 1);
-                    for (const [px, py] of [
-                        [-9, -12],
-                        [9, -12],
-                        [0, -3],
-                        [-9, 6],
-                        [9, 6],
-                    ])
-                        g.fillCircle(px, py, 4.2);
-                },
-                onRandom,
-            );
-            // vider : croix
-            icon(
-                m + rd * 1.5 + 12,
-                (g) => {
-                    for (const [w, c] of [
-                        [13, dark],
-                        [8, ink],
-                    ] as const) {
-                        g.lineStyle(w, c, 1)
-                            .beginPath()
-                            .moveTo(-14, -17)
-                            .lineTo(14, 11)
-                            .moveTo(14, -17)
-                            .lineTo(-14, 11)
-                            .strokePath();
-                    }
-                },
-                onClear,
-            );
-            const playW = Math.round(Math.min(400, W * 0.31)),
-                playX = W - m - playW / 2;
-            // la boutique en haut, Jouer en bas à droite : même parcours qu'en paysage
-            button(
-                this,
-                playX,
-                ry,
-                playW,
-                L('Boutique', 'Shop'),
-                () => this.scene.start('shop', { back: 'deck' }),
-                false,
-                100,
-            );
+            // rangée unique : ←, dé, croix, compteurs, tri, ☰ (← et ☰ sont posés ailleurs, aux deux bouts)
+            icon(m + rd * 1.5 + 12, drawDice, onRandom);
+            icon(m + rd * 2.5 + 24, drawCross, onClear);
+            // pas de boutique ici (elle est dans la barre de l'accueil) : les compteurs et le tri prennent la place
             // zone du milieu : compteurs puis tri
-            const x0 = m + rd * 2 + 12 + 16,
-                x1 = W - m - playW - 16,
+            const x0 = m + rd * 3 + 24 + 16,
+                x1 = W - m - rd - 16,
                 gap = 14;
-            const statW = Math.min(220, (x1 - x0 - gap) * 0.44),
-                sortW = Math.min(330, x1 - x0 - gap - statW);
+            const statW = Math.min(330, (x1 - x0 - gap) * 0.48),
+                sortW = Math.min(440, x1 - x0 - gap - statW);
             const mx = (x0 + x1) / 2 - (statW + gap + sortW) / 2;
             const et = this.textures.get('etiquette').getSourceImage() as { width: number; height: number };
+            // une seule ligne chacun : « 30/30 · moy. 2,2 » et « Coût ▾ » (le tri passe en ligne simple sous 80 de haut)
             const sx = mx + statW / 2,
-                sh = 96,
-                lh = 108;
+                sh = 78,
+                lh = 84;
             this.add.nineslice(
                 sx,
                 ry,
@@ -467,151 +506,90 @@ export class DeckScene extends Phaser.Scene {
                 et.height * 0.4,
                 et.height * 0.4,
             );
-            const nT = text(this, sx, ry - 14, '', 32),
-                aT = text(this, sx, ry + 19, '', 20, '#d9cdb4');
+            const nT = text(this, sx, ry, '', 34).setOrigin(1, 0.5),
+                aT = text(this, sx, ry, '', 26, '#d9cdb4').setOrigin(0, 0.5);
             this.stats = (n, a) => {
                 nT.setText(`${n}/${CONFIG.DECK_SIZE}`).setColor(deckColor(n));
-                fitLine(nT, statW - 60, 32, 18);
-                aT.setText(L(`coût moy. ${a}`, `avg. cost ${a}`));
-                fitLine(aT, statW - 64, 20, 12);
+                aT.setText(L(` · moy. ${a}`, ` · avg. ${a}`));
+                // les deux morceaux centrés ensemble dans l'étiquette, réduits ensemble s'ils n'y tiennent pas
+                nT.setScale(1);
+                aT.setScale(1);
+                const k = Math.min(1, (statW - 50) / (nT.width + aT.width));
+                nT.setScale(k);
+                aT.setScale(k);
+                const left = sx - (nT.displayWidth + aT.displayWidth) / 2;
+                nT.setX(left + nT.displayWidth);
+                aT.setX(left + nT.displayWidth);
             };
             this.sortBtn = { x: mx + statW + gap + sortW / 2, y: ry, w: sortW, h: sh };
+            // le compteur ouvre la liste du deck ; les cartes ajoutées y volent
+            this.deckTarget = { x: sx, y: ry };
+            const hit = this.add.zone(sx, ry, statW, lh).setInteractive({ useHandCursor: true });
+            hit.on('pointerup', () => {
+                if (this.covered()) return;
+                sfx('click');
+                this.openDeckSheet();
+            });
         }
         // collection : cartes obtenues, gemmes, accès à la boutique
         const cy = LAND ? H - 66 : H - 70;
         // pied : à gauche la collection et les gemmes, à droite (paysage) l'aide et la boutique
+        // héros du deck actif : médaillon à gauche du pied, toucher pour en changer
+        const heroD = LAND ? 96 : 104,
+            heroX = (LAND ? 60 : 40) + heroD / 2;
+        if (!LAND) this.heroBadge(heroX, cy, heroD); // paysage : en haut de la colonne du deck
         const col = text(
             this,
-            LAND ? 60 : 40,
+            heroX + heroD / 2 + 18,
             cy,
+            // sur deux lignes : « Collection », puis le compte (place étroite à côté du bouton principal)
             L(
-                `Collection : ${ownedCount(state.faction)}/${CARDS_OF[state.faction].length} cartes`,
-                `Collection: ${ownedCount(state.faction)}/${CARDS_OF[state.faction].length} cards`,
+                `Collection\n${ownedCount(state.faction)}/${CARDS_OF[state.faction].length} cartes`,
+                `Collection\n${ownedCount(state.faction)}/${CARDS_OF[state.faction].length} cards`,
             ),
             30,
             '#b3ab98',
-        ).setOrigin(0, 0.5);
-        if (LAND) helpButton(this, W - 230 - 200 - 60, cy).setScale(0.62);
+        )
+            .setOrigin(0, 0.5)
+            .setAlign('left');
+        fit(col, W - 480 - col.x, 84, 30, 16);
+        col.setVisible(!LAND); // paysage : le nombre de cartes obtenues est sur « Mes cartes »
         // bouton dessiné à sa taille normale puis réduit : ses ornements gardent leurs proportions (pas d'effet écrasé)
-        if (LAND) this.play = button(this, W - 230, cy, 420, playLabel, onPlay, true, 120).setScale(0.88);
+        // paysage : sous la liste du deck, à droite de Aléatoire et Vider
+        if (LAND) this.play = button(this, W - 160, H - 112, 260, playLabel, onPlay, true, 120).setScale(0.82);
         // portrait (téléphone) : bouton bien visible, ≈ 400 × 104, calé juste sous la barre du pied
         else this.play = button(this, W - 240, cy + 2, 460, playLabel, onPlay, true, 120).setScale(0.87);
 
         // bandeaux fixes en haut et en bas ; la grille de cartes défile entre les deux (molette ou glisser)
-        const footH = LAND ? 140 : 140;
+        const footH = LAND ? FOOT_L : 140;
+        const early = new Set(this.children.list); // titre et ← : repassés au-dessus de la colonne du deck (paysage)
         // en-tête et pied communs (barres de bois et d'or) ; la grille défile entre les deux
-        this.add.rectangle(W / 2, (TOP - 24) / 2, W, TOP - 24, 0x0b0d14, 0.96).setDepth(8);
-        trimBar(this, TOP - 24, LAND ? 46 : 56, 'haut', 8.5);
-        footer(this, H - footH, 8);
+        // paysage : pas de bandeau en haut, les cartes montent jusqu'au bord ; barre d'or fine au-dessus du pied
+        const topBar = LAND ? 0 : 56,
+            footBar = LAND ? 20 : 64;
+        if (!LAND) {
+            this.add.rectangle(W / 2, (TOP - 24) / 2, W, TOP - 24, 0x0b0d14, 0.96).setDepth(8);
+            trimBar(this, TOP - 24, topBar, 'haut', 8.5);
+        }
+        if (LAND) {
+            this.add.rectangle(W / 2, H - footH / 2, W, footH, 0x0b0d14, 1).setDepth(8);
+            trimBar(this, H - footH, footBar, 'bas', 9);
+        } else footer(this, H - footH, 8);
         this.children.list
             .filter((o) => (o as unknown as { depth: number }).depth === 0 && o !== this.grid)
             .forEach((o) => (o as unknown as { setDepth(d: number): void }).setDepth(9));
         this.grid = this.add.container(0, 0).setDepth(1);
         // zone de la grille : entre les festons de la barre du haut et ceux du pied ; ce qui en sort est découpé net
-        const Y0 = TOP - 24 + (LAND ? 46 : 56) / 2,
-            Y1 = H - footH - (LAND ? 52 : 64) / 2,
+        const Y0 = LAND ? 12 : TOP - 24 + topBar / 2,
+            Y1 = H - footH - footBar / 2,
             PAD = 30;
-        const view = { x: 0, y: Y0, w: W - SB, h: Y1 - Y0 };
-        clipView(
-            this,
-            this.grid,
-            view,
-            () => this.detailOpen || !!this.sortMenu || this.previewOpen || this.time.now < this.bannerUntil,
-        );
+        const view = { x: 0, y: Y0, w: W - PW - SB, h: Y1 - Y0 };
+        clipView(this, this.grid, view, () => this.covered());
         // barre de tri et case « débloquées seulement »
         const sortId = pref('tri', 'cout') as SortId,
-            onlyOwned = pref('debloquees', '0') === '1';
+            onlyOwned = pref('debloquees', '1') === '1';
         if (LAND) {
-            // paysage : pastilles de tri et case « débloquées seulement » sur une ligne
-            const by = TOP - 82,
-                cyb = by;
-            const fs = 28,
-                ph = 48,
-                padX = 16,
-                gap = 12;
-            // tri : menu déroulant (comme en portrait), puis le sens (croissant / décroissant)
-            const SW = 300,
-                SH = 60;
-            this.sortBtn = { x: 60 + SW / 2, y: by, w: SW, h: SH };
-            this.sortToggle(sortId, onlyOwned);
-            if (reopenSort) this.openSortMenu(sortId, onlyOwned);
-            const up = sortUp(sortId);
-            roundButton(
-                this,
-                60 + SW + 16 + 32,
-                by,
-                up ? '↑' : '↓',
-                () => {
-                    setPref('inverse', pref('inverse', '0') === '1' ? '0' : '1');
-                    sfx('click');
-                    this.again();
-                },
-                64,
-            ).setDepth(10);
-            let sx = 60 + SW + 16 + 64 + 10;
-            // types de carte : cases à cocher (combinables)
-            const tOn = typesOn();
-            sx += 18;
-            for (const ty of TYPES) {
-                const on = tOn.has(ty.id),
-                    bs2 = 34,
-                    bx = sx + bs2 / 2;
-                const g = this.add.graphics().setDepth(9);
-                g.fillStyle(on ? 0xf0c24b : 0x0b0d14, 1)
-                    .fillRoundedRect(bx - bs2 / 2, by - bs2 / 2, bs2, bs2, 7)
-                    .lineStyle(3, 0xf0c24b, 1)
-                    .strokeRoundedRect(bx - bs2 / 2, by - bs2 / 2, bs2, bs2, 7);
-                text(this, bx, by - 2, '✓', bs2 * 0.85, '#3b2604')
-                    .setDepth(10)
-                    .setVisible(on);
-                const t = text(this, bx + bs2 / 2 + 10, by, ty.label, 28, '#efe8d8')
-                    .setOrigin(0, 0.5)
-                    .setDepth(10);
-                const wTot = bs2 + 10 + t.width;
-                const hit = this.add
-                    .zone(sx + wTot / 2, by, wTot + 12, 56)
-                    .setDepth(11)
-                    .setInteractive({ useHandCursor: true });
-                hit.on('pointerup', () => {
-                    const n = typesOn();
-                    if (n.has(ty.id)) n.delete(ty.id);
-                    else n.add(ty.id);
-                    setPref('types', [...n].join(','));
-                    sfx('click');
-                    this.again();
-                });
-                hit.on('pointerover', () => t.setScale(1.04)).on('pointerout', () => t.setScale(1));
-                sx += wTot + 22;
-            }
-            const bs = 40;
-            const lb = text(this, 0, cyb, L('Débloquées seulement', 'Unlocked only'), 28, '#efe8d8')
-                .setOrigin(0, 0.5)
-                .setDepth(10);
-            const cbx = W - 470;
-            lb.setX(cbx + bs / 2 + 14);
-            const box = this.add.graphics().setDepth(9);
-            const drawBox = (v: boolean) => {
-                box.clear()
-                    .fillStyle(v ? 0xf0c24b : 0x0b0d14, 1)
-                    .fillRoundedRect(cbx - bs / 2, cyb - bs / 2, bs, bs, 8)
-                    .lineStyle(3, 0xf0c24b, 1)
-                    .strokeRoundedRect(cbx - bs / 2, cyb - bs / 2, bs, bs, 8);
-            };
-            drawBox(onlyOwned);
-            const tick = text(this, cbx, cyb - 2, '✓', bs * 0.85, '#3b2604')
-                .setDepth(10)
-                .setVisible(onlyOwned);
-            const zone = this.add
-                .zone(cbx - bs / 2 + (bs + 14 + lb.width) / 2, cyb, bs + 34 + lb.width, 64)
-                .setDepth(11)
-                .setInteractive({ useHandCursor: true });
-            zone.on('pointerup', () => {
-                setPref('debloquees', onlyOwned ? '0' : '1');
-                sfx('click');
-                tick.setVisible(!onlyOwned);
-                this.again();
-            });
-            this.searchBox(sx + 10, cbx - bs / 2 - 36, by, typing);
+            this.filterBar(sortId, onlyOwned, reopenSort, typing);
         } else {
             this.sortToggle(sortId, onlyOwned);
             if (reopenSort) this.openSortMenu(sortId, onlyOwned);
@@ -629,14 +607,16 @@ export class DeckScene extends Phaser.Scene {
         const tOn = typesOn(),
             typeOk = (c: Card) =>
                 !tOn.size || (spell(c) ? tOn.has('sort') : ranged(c) ? tOn.has('tir') : tOn.has('cac'));
+        const cOn = costsOn(),
+            costOk = (c: Card) => !cOn.size || cOn.has(costBucket(c));
         const cards = CARDS_OF[state.faction]
-            .filter((c) => (!onlyOwned || owned(c.id) > 0) && typeOk(c) && matches(c, q))
+            .filter((c) => (!onlyOwned || owned(c.id) > 0) && typeOk(c) && costOk(c) && matches(c, q))
             .sort(cmp[sortId]);
         if (LAND && pref('inverse', '0') === '1') cards.reverse(); // sens inversé (bouton ↑ / ↓)
         if (!cards.length && q)
             text(
                 this,
-                W / 2,
+                (W - PW) / 2,
                 TOP + 120,
                 L(`Aucune carte ne correspond à « ${search.trim()} ».`, `No card matches “${search.trim()}”.`),
                 32,
@@ -645,7 +625,7 @@ export class DeckScene extends Phaser.Scene {
         else if (!cards.length)
             text(
                 this,
-                W / 2,
+                (W - PW) / 2,
                 TOP + 120,
                 L(
                     'Aucune carte débloquée : ouvre des packs à la boutique.',
@@ -677,25 +657,496 @@ export class DeckScene extends Phaser.Scene {
                 this.grid.y = v;
                 this.syncGrid(); // dos de carte tout de suite ; les vraies cartes suivent image après image (update)
             },
-            () => !this.detailOpen && !this.sortMenu,
+            () => !this.covered(),
+            view,
         );
         this.syncGrid();
         this.buildSome(Infinity, true); // premier écran complet d'emblée, les cartes plus bas suivent image après image
         this.dragged = () => sc.moved();
-        scrollBar(this, W - SB / 2 - 6, Y0 + 10, view.h - 20, view.h, fullH, minY, sc.get, sc.set, 9);
+        scrollBar(this, W - PW - SB / 2 - 6, Y0 + 10, view.h - 20, view.h, fullH, minY, sc.get, sc.set, 9);
+        this.deckList = null;
+        this.curve = null;
+        this.sheetOpen = false;
+        this.ask = null;
+        if (LAND) {
+            this.deckColumn(onRandom, onClear);
+            for (const o of [...early, this.play]) {
+                const g = o as unknown as { depth: number; x: number; setDepth(d: number): void };
+                if (g.depth >= 0 && g.x >= W - PW) g.setDepth(10.5);
+            }
+        }
         this.refresh();
+    }
+
+    /** Une fenêtre couvre la grille (fiche, menu de tri, aperçu, bandeau, liste du deck) : grille et colonne figées. */
+    private covered() {
+        return (
+            this.detailOpen ||
+            !!this.sortMenu ||
+            this.previewOpen ||
+            this.sheetOpen ||
+            !!this.ask?.objs[0]?.active ||
+            !!this.deckList?.previewing() ||
+            this.time.now < this.bannerUntil
+        );
+    }
+
+    /**
+     * Bouton rond à icône dessinée (dé, croix…).
+     *
+     * @param x     centre
+     * @param y     centre
+     * @param d     diamètre
+     * @param draw  dessin de l'icône (repère centré sur le bouton)
+     * @param fn    action au toucher
+     */
+    private iconButton(
+        x: number,
+        y: number,
+        d: number,
+        draw: (g: Phaser.GameObjects.Graphics) => void,
+        fn: () => void,
+    ) {
+        const b = roundButton(this, x, y, '', fn, d);
+        const g = this.add.graphics().setScale(d / 96);
+        draw(g);
+        b.add(g);
+        return b;
+    }
+
+    /**
+     * Filtre à bascule : bouton rond qui s'illumine d'or quand le filtre est actif (son contenu passe à l'or aussi).
+     *
+     * @param x     centre
+     * @param y     centre
+     * @param d     diamètre
+     * @param on    filtre actif
+     * @param face  contenu du bouton (chiffre ou icône), ajouté au bouton
+     * @param fn    action au toucher
+     */
+    private toggle(
+        x: number,
+        y: number,
+        d: number,
+        on: boolean,
+        face: Phaser.GameObjects.Text | Phaser.GameObjects.Image,
+        fn: () => void,
+    ) {
+        const b = roundButton(this, x, y, '', fn, d).setDepth(10);
+        if (on) {
+            // lueur dorée posée sur le bois du bouton, puis le contenu en or
+            const lit = this.add.image(0, 0, 'bouton_rond').setDisplaySize(d, d).setTint(0xffc44a).setBlendMode('ADD');
+            lit.setAlpha(0.55);
+            b.add(lit);
+            // chiffre en or ; icône : ses vraies couleurs (une teinte les délavait)
+            if (face instanceof Phaser.GameObjects.Text) face.setColor('#ffe08a');
+        } else if (face instanceof Phaser.GameObjects.Image) face.setAlpha(0.5); // icône éteinte : estompée
+        b.add(face);
+        return b;
+    }
+
+    /**
+     * Filtre par coût : 7 boutons ronds (1 à 6, puis 7+), allumés quand le coût est retenu.
+     *
+     * @param x0        centre du premier bouton
+     * @param y         centre de la rangée
+     * @param d         diamètre
+     * @param step      écart d'un centre au suivant
+     * @param onChange  après un changement (redessiner l'écran)
+     * @returns         les boutons (à ranger dans un menu)
+     */
+    private costToggles(x0: number, y: number, d: number, step: number, onChange: () => void) {
+        const on = costsOn();
+        const out: Phaser.GameObjects.Container[] = [];
+        for (let c = 1; c <= 7; c++) {
+            const size = Math.round((c === 7 ? 22 : 26) * (d / 54));
+            const face = text(this, 0, -3, c === 7 ? '7+' : String(c), size);
+            const b = this.toggle(x0 + (c - 1) * step, y, d, on.has(c), face, () => {
+                const n = costsOn();
+                if (n.has(c)) n.delete(c);
+                else n.add(c);
+                setPref('couts', [...n].join(','));
+                sfx('click');
+                onChange();
+            });
+            out.push(b);
+        }
+        return out;
+    }
+
+    /**
+     * Filtre par type : corps à corps, tir et sorts (icônes), allumés quand le type est montré.
+     *
+     * @param x0        centre du premier bouton
+     * @param y         centre de la rangée
+     * @param d         diamètre
+     * @param step      écart d'un centre au suivant
+     * @param onChange  après un changement (redessiner l'écran)
+     * @returns         les boutons (à ranger dans un menu)
+     */
+    private typeToggles(x0: number, y: number, d: number, step: number, onChange: () => void) {
+        const on = typesOn();
+        const icons: Record<TypeId, string> = { cac: 'i_melee', tir: 'i_tir', sort: 'i_sort' };
+        return TYPES.map((ty, i) => {
+            // icône sur un médaillon sombre (brune sur le bois brun du bouton, on ne la voyait pas)
+            const face = this.add.image(0, 0, icons[ty.id]).setDisplaySize(d * 0.74, d * 0.74);
+            const lit = !on.size || on.has(ty.id);
+            const inset = this.add.circle(0, 0, d * 0.4, lit ? 0x1a1410 : 0x0b0d14, 0.92);
+            inset.setStrokeStyle(Math.max(2, d * 0.04), lit ? 0xf0c24b : 0x4a4f5c, lit ? 0.9 : 0.6);
+            const b = this.toggle(x0 + i * step, y, d, on.has(ty.id), face, () => {
+                const n = typesOn();
+                if (n.has(ty.id)) n.delete(ty.id);
+                else n.add(ty.id);
+                setPref('types', [...n].join(','));
+                sfx('click');
+                onChange();
+            });
+            b.addAt(inset, b.getIndex(face)); // le médaillon sous l'icône
+            this.hoverLabel(b, ty.label, d);
+            // aucun type coché = tout est montré : icônes en couleur (estompées, on les croyait toutes éteintes)
+            face.setAlpha(lit ? 1 : 0.4);
+            return b;
+        });
+    }
+
+    /**
+     * Ordinateur : nom d'un bouton-icône affiché au-dessus de lui pendant le survol (« Corps à corps », « Tir »…).
+     *
+     * @param b      le bouton
+     * @param label  le nom
+     * @param d      diamètre du bouton
+     */
+    private hoverLabel(b: Phaser.GameObjects.Container, label: string, d: number) {
+        let tip: Phaser.GameObjects.Container | null = null,
+            unpin = () => {};
+        b.on('pointerover', (p?: Phaser.Input.Pointer) => {
+            if (isTouch(p) || tip) return;
+            const t = text(this, 0, 0, label, 26, '#f3ead8');
+            const w = t.width + 36,
+                h = t.height + 16;
+            const bg = this.add.graphics();
+            bg.fillStyle(0x161b27, 0.96)
+                .fillRoundedRect(-w / 2, -h / 2, w, h, 12)
+                .lineStyle(3, 0xb98a4a, 1)
+                .strokeRoundedRect(-w / 2, -h / 2, w, h, 12);
+            const x = Phaser.Math.Clamp(b.x, w / 2 + 10, W - w / 2 - 10);
+            tip = this.add
+                .container(x, b.y - d / 2 - h / 2 - 14, [bg, t])
+                .setDepth(60)
+                .setAlpha(0);
+            unpin = this.onTop(tip); // au-dessus de la grille de cartes (qui a sa propre caméra)
+            this.tweens.add({ targets: tip, alpha: 1, duration: 120 });
+        });
+        const hide = () => {
+            unpin();
+            unpin = () => {};
+            tip?.destroy();
+            tip = null;
+        };
+        b.on('pointerout', hide);
+        b.once('destroy', hide);
+    }
+
+    /**
+     * Paysage : la barre du bas, sur une ligne après ← : coûts (1 à 7+), types, recherche, « Mes cartes » (cartes
+     * obtenues seulement) et le tri (menu et sens). Tous les filtres se combinent et sont gardés d'une visite
+     * à l'autre.
+     */
+    private filterBar(sortId: SortId, onlyOwned: boolean, reopenSort: boolean, typing: boolean) {
+        const y = H - FOOT_L / 2,
+            x1 = W - PW - 16,
+            d = 54,
+            step = d + 6;
+        // de gauche à droite : coûts, types
+        const x0 = 112 + d / 2;
+        this.costToggles(x0, y, d, step, () => this.again());
+        let x = x0 + 7 * step + 12;
+        this.typeToggles(x, y, d, step, () => this.again());
+        x += 3 * step;
+        const searchX0 = x - d / 2 + 18;
+        // de droite à gauche : sens du tri, menu de tri, « Mes cartes » ; la recherche prend la place restante
+        const upX = x1 - 26;
+        // sens du tri : flèche à la taille du petit bouton (le libellé d'un bouton rond est prévu pour 118 px)
+        roundButton(
+            this,
+            upX,
+            y,
+            '',
+            () => {
+                setPref('inverse', pref('inverse', '0') === '1' ? '0' : '1');
+                sfx('click');
+                this.again();
+            },
+            52,
+        )
+            .add(text(this, 0, -2, sortUp(sortId) ? '↑' : '↓', 30))
+            .setDepth(10);
+        const SW = 190;
+        this.sortBtn = { x: upX - 26 - 10 - SW / 2, y, w: SW, h: 56 };
+        this.sortToggle(sortId, onlyOwned);
+        if (reopenSort) this.openSortMenu(sortId, onlyOwned);
+        const bw = 230,
+            k = 0.8,
+            mx = upX - 26 - 10 - SW - 14 - (bw * k) / 2;
+        button(
+            this,
+            mx,
+            y,
+            bw,
+            (onlyOwned ? '✓ ' : '') + L('Mes cartes', 'My cards'),
+            () => {
+                setPref('debloquees', onlyOwned ? '0' : '1');
+                sfx('click');
+                this.again();
+            },
+            onlyOwned,
+            84,
+        )
+            .setScale(k)
+            .setDepth(10);
+        this.searchBox(searchX0, mx - (bw * k) / 2 - 14, y, typing);
+    }
+
+    /**
+     * Paysage : colonne du deck à droite (comme les jeux de cartes à collectionner). En haut, le héros et le nom du
+     * deck (déjà posé) ; puis la liste des cartes du deck ; sous la liste, le nombre de cartes, le coût moyen et la
+     * courbe de mana ; en bas, Aléatoire, Vider et Enregistrer (ou Jouer).
+     */
+    private deckColumn(onRandom: () => void, onClear: () => void) {
+        const x0 = W - PW;
+        panel(this, x0 + PW / 2 - 2, H / 2, PW - 4, H - 8).setDepth(9.2); // au-dessus des barres d'or
+        this.heroBadge(x0 + 104, 118, 104, 10.5);
+        // liste
+        const top = 196,
+            bottom = H - 390;
+        this.deckList = new DeckList(
+            this,
+            { x: x0 + 50, y: top, w: PW - 50 - 70, h: bottom - top },
+            (id) => this.removeCard(id),
+            () => this.covered(),
+        );
+        // compteurs et courbe
+        const sy = H - 300;
+        const nT = text(this, x0 + 60, sy, '', 50)
+                .setOrigin(0, 0.5)
+                .setDepth(10),
+            aT = text(this, x0 + 60, sy + 46, '', 22, '#b3ab98')
+                .setOrigin(0, 0.5)
+                .setDepth(10);
+        this.stats = (n, a) => {
+            nT.setText(`${n}/${CONFIG.DECK_SIZE}`).setColor(deckColor(n));
+            aT.setText(L(`coût moy. ${a}`, `avg. cost ${a}`));
+            fitLine(aT, 170, 22, 14);
+        };
+        this.curve = manaCurve(this, x0 + 236, sy + 46, PW - 236 - 60, 110);
+        // bas : aléatoire et vider, à gauche d'Enregistrer
+        const by = H - 112;
+        this.iconButton(x0 + 96, by, 76, drawDice, onRandom).setDepth(10);
+        this.iconButton(x0 + 180, by, 76, drawCross, onClear).setDepth(10);
+    }
+
+    /**
+     * Toucher une carte de la collection : elle rejoint le deck si c'est permis (elle vole jusqu'à sa rangée) ;
+     * sinon (pas obtenue, maximum d'exemplaires atteint) sa fiche s'ouvre et dit pourquoi.
+     */
+    private tapCard(id: string, sl: { x: number; y: number }) {
+        // au-delà de 30 cartes : permis (compteur rouge), seul l'enregistrement est refusé
+        if (!owned(id) || count(id) >= usable(id)) {
+            this.detail(id, 0, { x: sl.x, y: sl.y + this.scrollY });
+            return;
+        }
+        state.deck = [...state.deck, id];
+        sfx('place');
+        saveDeck();
+        this.refresh();
+        // la carte s'envole vers sa rangée (paysage) ou vers le compteur (portrait)
+        const to = this.deckList?.rowAt(id) ?? this.deckTarget;
+        const fly = new CardView(this, id, CW, { still: true }).setPosition(sl.x, sl.y + this.scrollY).setDepth(30);
+        const unpin = this.onTop(fly);
+        this.tweens.add({
+            targets: fly,
+            x: to.x,
+            y: to.y,
+            scale: 0.2,
+            alpha: 0.3,
+            angle: -8,
+            duration: 360,
+            ease: 'Cubic.in',
+            onComplete: () => {
+                unpin();
+                fly.destroy();
+                if (this.deckList) this.deckList.set(state.deck, id);
+                else this.tweens.add({ targets: this.play, scale: this.play.scale * 1.04, duration: 90, yoyo: true });
+            },
+        });
+    }
+
+    /**
+     * Montre des objets par-dessus tout, y compris les listes découpées (collection, liste du deck), dont les caméras se
+     * dessinent après la caméra principale : une caméra de plus, ajoutée en dernier, ne dessine que ces objets.
+     *
+     * @param pick  objets à montrer au premier plan (consulté à chaque image : les objets créés entre-temps comptent)
+     * @returns     fonction qui retire cette caméra (à appeler avant de détruire les objets)
+     */
+    private pinAbove(pick: (o: Phaser.GameObjects.GameObject) => boolean): () => void {
+        const m = this.cameras.main;
+        const cam = this.cameras.add(m.x, m.y, m.width, m.height).setZoom(m.zoom);
+        cam.setScroll(m.scrollX, m.scrollY);
+        const filter = (o: Phaser.GameObjects.GameObject) => o as unknown as { cameraFilter: number };
+        // les objets choisis : seulement sur la caméra du dessus ; le reste : seulement sur les autres
+        const sort = () => {
+            for (const o of this.children.list) {
+                const f = filter(o);
+                if (pick(o)) f.cameraFilter = (f.cameraFilter | m.id) & ~cam.id;
+                else f.cameraFilter |= cam.id;
+            }
+        };
+        sort();
+        this.events.on('postupdate', sort);
+        return () => {
+            this.events.off('postupdate', sort);
+            // l'identifiant de la caméra resservira : on l'efface des objets qui l'ignoraient
+            for (const o of this.children.list) filter(o).cameraFilter &= ~cam.id;
+            this.cameras.remove(cam);
+        };
+    }
+
+    /** Un objet seul au premier plan (carte qui vole vers le deck) : voir pinAbove. */
+    private onTop(obj: Phaser.GameObjects.GameObject): () => void {
+        return this.pinAbove((o) => o === obj);
+    }
+
+    /** Retire un exemplaire d'une carte du deck (toucher sa rangée). */
+    private removeCard(id: string) {
+        const i = state.deck.lastIndexOf(id);
+        if (i < 0) return;
+        state.deck = state.deck.filter((_, k) => k !== i);
+        sfx('draw');
+        saveDeck();
+        this.refresh();
+    }
+
+    /** Portrait : la liste du deck dans une fenêtre (toucher une rangée retire la carte). */
+    private openDeckSheet() {
+        this.sheetOpen = true;
+        const objs: Phaser.GameObjects.GameObject[] = [];
+        const veil = this.add
+            .rectangle(W / 2, H / 2, W, H, 0x05060a, 0.75)
+            .setDepth(60)
+            .setInteractive();
+        const pw = W - 80,
+            ph = H - 420;
+        const box = panel(this, W / 2, H / 2, pw, ph).setDepth(61);
+        const title = text(this, W / 2, H / 2 - ph / 2 + 70, '', 40, '#f0c24b').setDepth(62);
+        const curve = manaCurve(this, W / 2 - 300, H / 2 - ph / 2 + 230, 600, 110, 62);
+        const list = new DeckList(
+            this,
+            { x: 80, y: H / 2 - ph / 2 + 280, w: pw - 120, h: ph - 280 - 60 },
+            (id) => {
+                this.removeCard(id);
+                show();
+            },
+            () => !this.sheetOpen,
+            100, // rangées plus hautes au doigt
+        );
+        const show = () => {
+            const avg = avgCost(state.deck);
+            title.setText(
+                L(
+                    `${deckName()} · ${state.deck.length}/${CONFIG.DECK_SIZE} · coût moy. ${avg}`,
+                    `${deckName()} · ${state.deck.length}/${CONFIG.DECK_SIZE} · avg. cost ${avg}`,
+                ),
+            );
+            fit(title, pw - 220, 60, 40, 22);
+            curve.set(state.deck);
+            list.set(state.deck);
+        };
+        show();
+        const close = () => {
+            this.sheetOpen = false;
+            list.destroy();
+            objs.forEach((o) => o.destroy());
+        };
+        const x = closeButton(this, W / 2 + pw / 2 - 50, H / 2 - ph / 2 + 50, close).setDepth(63);
+        veil.on('pointerup', close);
+        objs.push(veil, box, title, x, ...curve.parts);
+    }
+
+    /**
+     * Nom du deck : toucher le renomme (le nouveau nom s'écrit à l'enregistrement, comme les cartes).
+     * Ordinateur : peuple au-dessus et nom en or, en tête de la colonne du deck ; téléphone : nom sur un ruban,
+     * centré entre la flèche et le menu.
+     */
+    private deckTitle() {
+        let label: Phaser.GameObjects.Text | Phaser.GameObjects.Container;
+        let zone: { x: number; y: number; w: number; h: number };
+        if (LAND) {
+            const tx = W - PW + 168,
+                maxW = PW - 168 - 60;
+            const sub = text(this, tx, 84, `${FR[state.faction]} · ${decksCount()}`, 26, '#b3ab98').setOrigin(0, 0.5);
+            fit(sub, maxW, 34, 26, 16);
+            const nm = text(this, tx, 130, `${deckName()} ✎`, 44, '#f0c24b').setOrigin(0, 0.5);
+            fit(nm, maxW, 56, 44, 22);
+            label = nm;
+            const zw = Math.max(sub.width, nm.width) + 30;
+            zone = { x: tx - 15 + zw / 2, y: 109, w: zw, h: 110 };
+            hoverScale(nm, { k: 1.03, base: nm.scale });
+        } else {
+            // posé sur la barre d'or sous l'en-tête
+            const ry = TOP - 30; // centré sur la barre d'or (TOP - 24)
+            const rb = ribbonTitle(this, W / 2, ry, `${deckName()} ✎`, W - 2 * 170, 40).setDepth(9);
+            label = rb;
+            zone = { x: W / 2, y: ry, w: W - 2 * 170, h: 90 };
+            hoverScale(rb, { k: 1.03 });
+        }
+        const z = this.add.zone(zone.x, zone.y, zone.w, zone.h).setInteractive({ useHandCursor: true });
+        z.on('pointerover', () => label.emit('pointerover')).on('pointerout', () => label.emit('pointerout'));
+        z.on('pointerup', () => {
+            if (this.covered()) return;
+            sfx('click');
+            this.ask = askText(this, {
+                title: L('Renommer le deck', 'Rename the deck'),
+                value: deckName(),
+                ok: L('Renommer', 'Rename'),
+                max: 24,
+                onOk: (v) => {
+                    setEditName(v);
+                    this.again(); // l'éditeur se redessine avec le nouveau nom (non enregistré : « Enregistrer » s'allume)
+                },
+            });
+        });
     }
 
     /** Ordinateur : champ « Rechercher » (HTML posé sur le jeu, entre les tris et « Débloquées seulement »).
      *  Cherche dans le nom, le texte et le type des cartes, sans tenir compte des accents ; Échap vide le champ. */
     private searchBox(x0: number, x1: number, y: number, focus: boolean) {
         const ph = 48,
+            fh = 64,
+            icon = 52, // place de la loupe, à gauche dans le champ
             el = document.createElement('input');
+        // fond du champ (étiquette de cuir) et loupe dorée, dessinés dans le jeu ; le texte tapé passe par-dessus
+        const bgW = Math.max(120, x1 - x0);
+        const bg = fieldBg(this, x0 + bgW / 2, y, bgW, fh).setDepth(9);
+        if (search) bg.setTint(0xfff2cf);
+        const lens = this.add.graphics().setDepth(10);
+        lens.lineStyle(9, 0x0b0d14, 1)
+            .strokeCircle(x0 + 30, y - 4, 11)
+            .lineBetween(x0 + 38, y + 4, x0 + 47, y + 13);
+        lens.lineStyle(5, 0xf0c24b, 1)
+            .strokeCircle(x0 + 30, y - 4, 11)
+            .lineBetween(x0 + 38, y + 4, x0 + 47, y + 13);
+        el.className = 'crep-recherche';
+        if (!document.getElementById('crep-recherche-style')) {
+            const st = document.createElement('style');
+            st.id = 'crep-recherche-style';
+            st.textContent = '.crep-recherche::placeholder{color:#c9b48f;opacity:1}';
+            document.head.appendChild(st);
+        }
         el.type = 'search';
         el.value = search;
         el.spellcheck = false;
         el.autocomplete = 'off';
-        el.placeholder = L('🔍 Rechercher…', '🔍 Search…');
+        el.placeholder = L('Chercher', 'Search'); // court : tient dans le petit champ de la barre
         el.setAttribute('aria-label', L('Rechercher une carte', 'Search for a card'));
         document.body.appendChild(el);
         const place = () => {
@@ -706,18 +1157,18 @@ export class DeckScene extends Phaser.Scene {
                 position: 'fixed',
                 zIndex: '5',
                 boxSizing: 'border-box',
-                left: `${r.left + (x0 - v.x) * k}px`,
+                left: `${r.left + (x0 + icon - v.x) * k}px`,
                 top: `${r.top + (y - ph / 2 - v.y) * k}px`,
-                width: `${Math.max(120, x1 - x0) * k}px`,
+                width: `${(bgW - icon - 24) * k}px`,
                 height: `${ph * k}px`,
-                padding: `0 ${16 * k}px`,
-                borderRadius: `${ph * k}px`,
+                padding: '0',
                 outline: 'none',
-                border: `${Math.max(1, 2 * k)}px solid ${search ? '#f0c24b' : '#4a4f5c'}`,
-                background: '#2a2f3c',
-                color: '#efe8d8',
+                border: 'none',
+                background: 'transparent',
+                color: '#f6e7cc',
                 caretColor: '#f0c24b',
-                font: `800 ${Math.round(26 * k)}px Nunito, system-ui, sans-serif`,
+                font: `${Math.round(24 * k)}px ${FONT}`, // « Rechercher… » entier dans le champ
+                textShadow: '0 2px 0 #1a0f06',
             });
             // la fiche d'une carte passe au-dessus : on masque le champ pendant qu'elle est ouverte
             el.style.visibility = this.detailOpen || this.sortMenu ? 'hidden' : '';
@@ -764,14 +1215,9 @@ export class DeckScene extends Phaser.Scene {
         const { x, y, w, h } = this.sortBtn;
         (globalThis as { __sortBtn?: number[] }).__sortBtn = [x, y];
         const c = this.add.container(x, y).setDepth(9);
-        const bg = this.add.graphics();
-        const draw = (open: boolean) =>
-            bg
-                .clear()
-                .fillStyle(open ? 0x3a3f4c : 0x2a2f3c, 1)
-                .fillRoundedRect(-w / 2, -h / 2, w, h, 22)
-                .lineStyle(3, open ? 0xf0c24b : 0x6a6252, 1)
-                .strokeRoundedRect(-w / 2, -h / 2, w, h, 22);
+        // fond : l'étiquette de cuir du jeu, éclaircie quand le menu est ouvert
+        const bg = fieldBg(this, 0, 0, w, h);
+        const draw = (open: boolean) => bg.setTint(open ? 0xffffff : 0xe6dccb);
         draw(!!this.sortMenu);
         // tout est dessiné pour un bouton de 96 px de haut (portrait) ; plus bas (paysage, 60 px), on réduit
         // à l'échelle pour que le titre et le tri restent dans le cadre
@@ -788,11 +1234,16 @@ export class DeckScene extends Phaser.Scene {
         if (onlyOwned) c.add(this.add.circle(w / 2 - 14, -h / 2 + 14, 9 * k, 0x8dff9a).setStrokeStyle(3, 0x0b0d14));
         const tx = ix + 50 * k,
             tw = w / 2 - 34 * k - tx;
-        const t1 = text(this, tx, -17 * k, L('Trier / filtrer', 'Sort / filter'), 22 * k, '#b3ab98').setOrigin(0, 0.5);
+        // bouton bas (barre du bas en paysage) : le tri seul, sur une ligne, en grand ; sinon titre « Trier / filtrer » au-dessus
+        const one = h < 80;
+        const t1 = text(this, tx, -17 * k, L('Trier / filtrer', 'Sort / filter'), 22 * k, '#d9c7a4')
+            .setOrigin(0, 0.5)
+            .setVisible(!one);
         fitLine(t1, tw, Math.round(22 * k), 12);
         const cur = SORTS.find((so) => so.id === sortId)?.label ?? '';
-        const t2 = text(this, tx, 17 * k, cur, 32 * k, '#efe8d8').setOrigin(0, 0.5);
-        fitLine(t2, tw, Math.round(32 * k), 14);
+        const fs = one ? 28 : 32 * k;
+        const t2 = text(this, tx, one ? -1 : 17 * k, cur, fs, '#f6e7cc').setOrigin(0, 0.5);
+        fitLine(t2, tw, Math.round(fs), 14);
         const arrow = text(this, w / 2 - 24 * k, 4 * k, '▾', 30 * k, '#f0c24b');
         c.add([t1, t2, arrow]);
         c.setSize(w, h).setInteractive({ useHandCursor: true });
@@ -828,9 +1279,15 @@ export class DeckScene extends Phaser.Scene {
         const head = 54,
             sortH = rows * RH,
             cbH = LAND ? 0 : 96,
-            PH = pad + head + sortH + (LAND ? pad * 0.5 : 20 + cbH + pad * 0.5); // paysage : « Débloquées seulement » est déjà sur la barre
+            // téléphone : les filtres (coûts, types) sont aussi dans ce menu (ordinateur : sur la barre du bas)
+            filtH = LAND ? 0 : head + 2 * 112,
+            PH = pad + head + sortH + (LAND ? pad * 0.5 : 20 + cbH + 20 + filtH + pad * 0.5); // paysage : « Débloquées seulement » est déjà sur la barre
         const px = Math.min(W - 20 - PW / 2, Math.max(20 + PW / 2, this.sortBtn.x)),
-            py = this.sortBtn.y + this.sortBtn.h / 2 + 14;
+            // bouton en bas de l'écran (paysage) : le menu s'ouvre vers le haut
+            py =
+                this.sortBtn.y > H / 2
+                    ? this.sortBtn.y - this.sortBtn.h / 2 - 14 - PH
+                    : this.sortBtn.y + this.sortBtn.h / 2 + 14;
         const items: Phaser.GameObjects.GameObject[] = [];
         // voile : toucher en dehors du menu le referme
         const veil = this.add.rectangle(W / 2 - px, H / 2 - py, W, H, 0x05060a, 0.45).setInteractive();
@@ -909,16 +1366,41 @@ export class DeckScene extends Phaser.Scene {
                 this.again({ sortMenu: true });
             });
             items.push(box, tick, lb, zone);
+            items.push(...this.menuFilters(PW, pad, sy + 10 + cbH + 20));
         }
         this.sortMenu = this.add.container(px, py, items).setDepth(30).setAlpha(0);
         this.tweens.add({ targets: this.sortMenu, alpha: 1, duration: 140, ease: 'Cubic.out' });
         this.syncSort();
     }
 
+    /**
+     * Téléphone : section « Filtrer » du menu de tri — coûts (1 à 7+) puis types ; le menu se rouvre après un
+     * changement pour en voir l'effet.
+     *
+     * @param PW   largeur du menu
+     * @param pad  marge intérieure
+     * @param y0   haut de la section (coordonnées du menu)
+     */
+    private menuFilters(PW: number, pad: number, y0: number): Phaser.GameObjects.GameObject[] {
+        const items: Phaser.GameObjects.GameObject[] = [this.add.rectangle(0, y0 - 10, PW - 2 * pad, 2, 0x3a3020)];
+        const hd = text(this, -PW / 2 + pad, y0 + 27, L('Filtrer', 'Filter'), 30, '#b3ab98').setOrigin(0, 0.5);
+        items.push(hd);
+        const reopen = () => {
+            this.closeSortMenu();
+            this.again({ sortMenu: true });
+        };
+        const d = 88,
+            step = (PW - 2 * pad - d) / 6; // 7 coûts sur toute la largeur
+        const x0 = -PW / 2 + pad + d / 2;
+        items.push(...this.costToggles(x0, y0 + 54 + 56, d, step, reopen));
+        items.push(...this.typeToggles(x0, y0 + 54 + 112 + 56, d, step, reopen));
+        return items;
+    }
+
     /** Fiche d'une carte (portrait) : la carte en grand, ses exemplaires, et Ajouter / Retirer. Toucher à côté referme. */
     private lastFlip = 0;
 
-    private detail(id: string, from = 0) {
+    private detail(id: string, from = 0, origin?: { x: number; y: number }) {
         const objs: Phaser.GameObjects.GameObject[] = [];
         const keys = this.input.keyboard;
         // touche maintenue : la répétition du clavier est trop rapide pour reconstruire la fiche à chaque fois ; une carte
@@ -935,15 +1417,49 @@ export class DeckScene extends Phaser.Scene {
             go(e.key === 'ArrowLeft' ? -1 : 1);
         };
         this.detailOpen = true;
-        const close = () => {
-            objs.forEach((o) => o.destroy());
+        // fermeture : en douceur (la carte rapetisse vers sa place dans la grille, le reste s'efface), sauf en passant
+        // d'une carte à l'autre (instant)
+        let closing = false;
+        const close = (instant = false) => {
+            if (closing) return;
+            closing = true;
             keys?.off('keydown', onKey);
+            const done = () => {
+                objs.forEach((o) => o.destroy());
+                this.detailOpen = false;
+            };
+            if (instant) return done();
+            for (const o of objs) (o as unknown as { disableInteractive?: () => void }).disableInteractive?.();
+            // la fiche (profondeur 50 et plus, carte pivotante comprise) passe au-dessus de la collection, qui
+            // réapparaît aussitôt derrière le voile qui s'efface : plus de collection qui surgit d'un coup à la fin
+            const unpin = this.pinAbove((o) => (o as unknown as { depth: number }).depth >= 50);
             this.detailOpen = false;
+            const back = origin ?? { x: W / 2, y: cy };
+            this.tweens.killTweensOf(objs);
+            this.tweens.add({
+                targets: objs.filter((o) => o !== big),
+                alpha: 0,
+                duration: 460,
+                ease: 'Sine.inOut',
+            });
+            this.tweens.add({
+                targets: big,
+                x: back.x,
+                y: back.y,
+                scale: origin ? CW / cw : 0.85,
+                alpha: 0, // elle se fond dans sa place, où la vraie carte réapparaît
+                duration: 520,
+                ease: 'Sine.inOut',
+                onComplete: () => {
+                    unpin();
+                    objs.forEach((o) => o.destroy());
+                },
+            });
         };
         // carte précédente / suivante de la grille, sans refermer la fiche
         const go = (d: number) => {
             const i = (this.order.indexOf(id) + d + this.order.length) % this.order.length;
-            close();
+            close(true);
             markSeen(this.order[i]);
             this.detail(this.order[i], d);
         };
@@ -952,6 +1468,11 @@ export class DeckScene extends Phaser.Scene {
             .rectangle(W / 2, H / 2, W, H, 0x05060a, 0.86)
             .setDepth(50)
             .setInteractive();
+        // ouverture : le fond s'assombrit en fondu (pas d'un coup), sauf en passant d'une carte à l'autre
+        if (!from) {
+            dim.setAlpha(0);
+            this.tweens.add({ targets: dim, alpha: 1, duration: 220, ease: 'Sine.out' });
+        }
         // pas le toucher qui l'ouvre ; et seulement un toucher (pas la fin d'un glisser sur la carte qu'on fait pivoter)
         this.time.delayedCall(0, () =>
             dim.on('pointerup', (p: Phaser.Input.Pointer) => {
@@ -961,23 +1482,25 @@ export class DeckScene extends Phaser.Scene {
         objs.push(dim);
         const cw = LAND ? 400 : Math.min(600, W * 0.56),
             cy = LAND ? H * 0.38 : H * 0.4;
+        // la carte sort de sa place dans la grille et grandit jusqu'au centre (sinon : glisse depuis le côté ou apparaît)
         const big = new CardView(this, id, cw)
-            .setPosition(W / 2 + from * 80, cy)
+            .setPosition(origin ? origin.x : W / 2 + from * 80, origin ? origin.y : cy)
             .setDepth(51)
-            .setScale(from ? 1 : 0.7)
-            .setAlpha(0)
+            .setScale(origin ? CW / cw : from ? 1 : 0.85)
+            .setAlpha(origin ? 1 : 0)
             .setInteractive();
         this.tweens.add({
             targets: big,
             x: W / 2,
+            y: cy,
             scale: 1,
             alpha: 1,
-            duration: from ? 140 : 180,
-            ease: from ? 'Cubic.out' : 'Back.out',
+            duration: from ? 160 : origin ? 520 : 360,
+            ease: from ? 'Cubic.out' : 'Sine.inOut', // départ et arrivée en douceur
             onComplete: () => {
-                if (big.active) big.enableTilt();
+                if (big.active) big.enableTilt(true); // fiche déjà remplacée (défilement rapide) : rien
             },
-        }); // fiche déjà remplacée (défilement rapide) : rien
+        });
         objs.push(big);
         // flèches gauche / droite (et touches ← →) pour passer d'une carte à l'autre
         const ax = Math.min(cw / 2 + 120, W / 2 - 70);
@@ -1011,98 +1534,126 @@ export class DeckScene extends Phaser.Scene {
                 objs.push(v);
             });
         }
+        // croix de fermeture en haut à droite (toucher le fond referme aussi)
+        objs.push(closeButton(this, W - 80, 80, close).setDepth(52));
         const draw = () => {
-            objs.splice(keep).forEach((o) => o.destroy());
+            objs.splice(keep + 1).forEach((o) => o.destroy());
             const n = count(id),
                 have = owned(id),
-                use = usable(id),
-                over = state.deck.length >= CONFIG.DECK_SIZE;
-            const by = cy + cw * (2 / 3) + 70;
-            const info = !have
-                ? L(
-                      'Pas encore obtenue : elle se trouve dans les packs de la boutique.',
-                      'Not owned yet: you’ll find it in shop packs.',
-                  )
-                : L(
-                      `Dans le deck : ${n} / ${use}   ·   possédées : ${have}${over ? `   ·   deck : ${state.deck.length}/${CONFIG.DECK_SIZE}` : ''}`,
-                      `In deck: ${n} / ${use}   ·   owned: ${have}${over ? `   ·   deck: ${state.deck.length}/${CONFIG.DECK_SIZE}` : ''}`,
-                  ) +
-                  (have > use
-                      ? L(
-                            `\n(${use} au plus dans un deck, les autres se revendent)`,
-                            `\n(${use} max in a deck, sell the rest)`,
-                        )
-                      : '');
-            const t = text(this, W / 2, by, info, 34, have ? '#efe8d8' : '#ffb4ab').setDepth(51);
-            fit(t, W * 0.86, 90, 34, 20);
-            objs.push(t);
-            if (have) {
-                const add = button(
+                use = usable(id);
+            const by = cy + cw * (2 / 3) + 64;
+            if (!have) {
+                const t = text(
                     this,
-                    W / 2 + 190,
-                    by + 110,
-                    340,
-                    L('Ajouter', 'Add'),
-                    () => {
-                        state.deck = [...state.deck, id];
-                        sfx('place');
-                        saveDeck();
-                        this.refresh();
-                        draw();
-                    },
-                    true,
+                    W / 2,
+                    by,
+                    L(
+                        'Pas encore obtenue : elle se trouve dans les packs de la boutique.',
+                        'Not owned yet: you’ll find it in shop packs.',
+                    ),
+                    32,
+                    '#ffb4ab',
                 ).setDepth(51);
-                add.setEnabled(n < use); // plus de limite à l'ajout : au-delà de 30, compteur rouge, deck ni enregistré ni jouable
-                const rem = button(this, W / 2 - 190, by + 110, 340, L('Retirer', 'Remove'), () => {
-                    const i = state.deck.lastIndexOf(id);
-                    state.deck = state.deck.filter((_, k) => k !== i);
-                    sfx('draw');
+                fit(t, W * 0.8, 50, 32, 18);
+                objs.push(t);
+                return;
+            }
+            // étiquettes : exemplaires dans le deck (sur le maximum permis) et possédés
+            const tags = [
+                pill(this, 0, 0, L(`Dans le deck  ${n}/${use}`, `In deck  ${n}/${use}`), n ? '#f0c24b' : '#f6e7cc', 28),
+                pill(this, 0, 0, L(`Possédées  ${have}`, `Owned  ${have}`), '#f6e7cc', 28),
+            ];
+            const tw = tags.map((t) => t.getBounds().width),
+                gap = 24;
+            let tx = W / 2 - (tw[0] + tw[1] + gap) / 2;
+            tags.forEach((t, i) => {
+                t.setPosition(tx + tw[i] / 2, by).setDepth(51);
+                tx += tw[i] + gap;
+                objs.push(t);
+            });
+            if (have > use) {
+                const t = text(
+                    this,
+                    W / 2,
+                    by + 52,
+                    L(`${use} au plus dans un deck : les autres se revendent.`, `${use} max in a deck: sell the rest.`),
+                    24,
+                    '#b3ab98',
+                ).setDepth(51);
+                fit(t, W * 0.8, 34, 24, 14);
+                objs.push(t);
+            }
+            // actions sur une ligne : retirer, ajouter, revendre (avec la gemme et le prix)
+            const ry = by + 140,
+                bw = 300,
+                step = bw + 30;
+            const rem = button(this, W / 2 - step, ry, bw, L('− Retirer', '− Remove'), () => {
+                const i = state.deck.lastIndexOf(id);
+                state.deck = state.deck.filter((_, k) => k !== i);
+                sfx('draw');
+                saveDeck();
+                this.refresh();
+                draw();
+            }).setDepth(51);
+            rem.setEnabled(n > 0);
+            const add = button(
+                this,
+                W / 2,
+                ry,
+                bw,
+                L('+ Ajouter', '+ Add'),
+                () => {
+                    state.deck = [...state.deck, id];
+                    sfx('place');
                     saveDeck();
                     this.refresh();
                     draw();
-                }).setDepth(51);
-                rem.setEnabled(n > 0);
-                objs.push(add, rem);
-            }
-            if (have) {
-                // revente : jamais le dernier exemplaire (ni les 2 offerts d'une carte de base)
-                let selling = false; // une revente à la fois (le serveur répond en quelques dizaines de ms)
-                const sell = button(
-                    this,
-                    W / 2 - 190,
-                    by + 240,
-                    340,
-                    L(`Revendre · +${sellPrice(id)}`, `Sell · +${sellPrice(id)}`),
-                    async () => {
-                        if (selling) return;
-                        selling = true;
-                        const sold = await sellOne(id);
-                        selling = false;
-                        if (!sold || !this.scene.isActive()) return;
-                        sfx('gemmes');
-                        while (count(id) > usable(id)) {
-                            const i = state.deck.lastIndexOf(id);
-                            state.deck = state.deck.filter((_, k) => k !== i);
-                        }
-                        saveDeck();
-                        this.refresh();
-                        draw();
-                    },
-                ).setDepth(51);
-                sell.setEnabled(sellable(id) > 0);
-                objs.push(sell);
-            }
-            const done = button(
-                this,
-                have ? W / 2 + 190 : W / 2,
-                by + (have ? 240 : 120),
-                have ? 340 : 300,
-                L('Fermer', 'Close'),
-                close,
+                },
+                true,
             ).setDepth(51);
-            objs.push(done);
+            // au-delà de 30 cartes : permis (compteur rouge), seul l'enregistrement est refusé
+            add.setEnabled(n < use);
+            // revente : jamais le dernier exemplaire (ni les 2 offerts d'une carte de base)
+            let selling = false; // une revente à la fois (le serveur répond en quelques dizaines de ms)
+            const sell = button(
+                this,
+                W / 2 + step,
+                ry,
+                bw,
+                `      ${L('Revendre', 'Sell')} +${sellPrice(id)}`,
+                async () => {
+                    if (selling) return;
+                    selling = true;
+                    const sold = await sellOne(id);
+                    selling = false;
+                    if (!sold || !this.scene.isActive()) return;
+                    sfx('gemmes');
+                    while (count(id) > usable(id)) {
+                        const i = state.deck.lastIndexOf(id);
+                        state.deck = state.deck.filter((_, k) => k !== i);
+                    }
+                    saveDeck();
+                    this.refresh();
+                    draw();
+                },
+            ).setDepth(51);
+            const gem = this.add.image(-bw / 2 + 52, -4, 'gemme_verte').setDisplaySize(46, 46);
+            sell.add(gem);
+            sell.setEnabled(sellable(id) > 0);
+            objs.push(rem, add, sell);
         };
         draw();
+        // le reste de la fiche (flèches, croix, étiquettes, boutons) arrive en fondu, de haut en bas, après la carte
+        if (!from)
+            objs.slice(2).forEach((o, i) => {
+                const g = o as unknown as { alpha: number; y: number; setAlpha(a: number): void };
+                if (o === big) return;
+                const y = g.y,
+                    alpha = g.alpha; // un bouton grisé garde sa transparence
+                g.setAlpha(0);
+                g.y = y + 18;
+                this.tweens.add({ targets: o, alpha, y, duration: 260, delay: 160 + i * 25, ease: 'Cubic.out' });
+            });
     }
 
     private drawTag(id: string) {
@@ -1135,9 +1686,17 @@ export class DeckScene extends Phaser.Scene {
 
     private refresh(bounce = false) {
         const n = state.deck.length;
-        const avg = n ? (state.deck.reduce((t, id) => t + CARD_BY_ID[id].cost, 0) / n).toFixed(1) : '–';
-        this.stats(n, avg);
-        this.play.setEnabled(deckPlayable(state.faction, state.deck));
+        this.stats(n, avgCost(state.deck));
+        this.deckList?.set(state.deck);
+        this.curve?.set(state.deck);
+        // Enregistrer : seulement s'il y a quelque chose à garder ; Jouer : seulement avec un deck jouable
+        this.play.setEnabled(
+            this.saving
+                ? state.deck.length > 0 &&
+                      state.deck.length <= CONFIG.DECK_SIZE &&
+                      (state.dirty || state.editIndex === -1)
+                : deckPlayable(state.faction, state.deck),
+        );
         for (const id of this.views.keys()) this.styleCard(id, bounce ? 'bounce' : 'tween');
     }
 
@@ -1339,7 +1898,7 @@ export class DeckScene extends Phaser.Scene {
             () => {
                 if (this.dragged()) return;
                 markSeen(id);
-                this.detail(id); // fiche en grand avec Ajouter / Retirer
+                this.tapCard(id, sl); // ajout direct (sinon la fiche en grand, qui sort de la carte)
             },
             380,
             false,
@@ -1352,7 +1911,21 @@ export class DeckScene extends Phaser.Scene {
                 };
             },
         );
-        v.on('pointerover', () => markSeen(id));
+        // survol (souris) : la carte grandit à peine, se soulève un peu et passe devant ses voisines (sans rebond)
+        v.on('pointerover', (p: Phaser.Input.Pointer) => {
+            markSeen(id);
+            if (isTouch(p) || this.covered()) return;
+            this.grid.bringToTop(v);
+            const base = count(id) > 0 ? 1 : 0.9;
+            this.tweens.killTweensOf(v);
+            this.tweens.add({ targets: v, scale: base * 1.04, y: sl.y - 6, duration: 220, ease: 'Cubic.out' });
+            sfx('hover');
+        });
+        v.on('pointerout', () => {
+            const base = count(id) > 0 ? 1 : 0.9;
+            this.tweens.killTweensOf(v);
+            this.tweens.add({ targets: v, scale: base, y: sl.y, duration: 260, ease: 'Cubic.out' });
+        });
         // étiquette sous la carte : rareté, exemplaires dans le deck / possédés, « nouveau », verrou
         const tag = this.add.container(sl.x, sl.y + CW * (2 / 3) + 24);
         this.grid.add(tag);

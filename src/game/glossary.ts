@@ -1,8 +1,9 @@
 // Lexique : tous les termes du jeu, toujours accessibles par le bouton « ? » des en-têtes.
-// Fenêtre HTML (texte lisible sur téléphone, défilement natif, recherche) aux couleurs du jeu.
+// Fenêtre du jeu (modal() de ui.ts) qui défile, avec un champ de recherche.
 
+import Phaser from 'phaser';
 import { L } from '../i18n.ts';
-import { shield } from './ui-dom.ts';
+import { FONT_BODY, LAND, modal, type ModalWin, text, textField, topScene, W } from './ui.ts';
 import { CONFIG } from '../config.ts';
 import { BOT_WIN_GEMS, PACK_PRICE, REFUND, WIN_GEMS } from './collection.ts';
 
@@ -438,67 +439,100 @@ const SECTIONS: [string, Term[]][] = [
     ],
 ];
 
-const CSS = `
-#lexique{--cm-w:680px}
-#lexique .box{height:100%}
-#lexique input{margin:0 4px 6px}
-#lexique h3{color:#d8b0ff}
-#lexique .t{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
-#lexique .t img{width:40px;height:40px;object-fit:contain;flex:none}
-#lexique .t .i{width:40px;flex:none}
-#lexique .t b{font:400 19px 'Lilita One',system-ui;color:#f0c24b;display:block;margin-bottom:2px}
-#lexique .t span{font-size:16px;line-height:1.35;color:#e6dccb}
-#lexique .none{color:#8a8270;padding:12px 0}`;
+/** Taille du nom et du texte d'un terme. */
+const NAME = LAND ? 32 : 42,
+    BODY = LAND ? 24 : 32;
 
-/** Ouvre le lexique (une seule fenêtre à la fois). Échap ou toucher à côté le ferme. */
+/** Côté des icônes des termes. */
+const ICON = LAND ? 56 : 72;
+
+/** Ouvre le lexique (fenêtre du jeu, une seule à la fois) : champ de recherche en tête, termes par section dessous. */
+let open: ModalWin | null = null;
 export function openGlossary() {
-    if (document.getElementById('lexique')) return;
-    const css = document.createElement('style');
-    css.textContent = CSS;
-    document.head.appendChild(css);
-    const wrap = document.createElement('div');
-    wrap.id = 'lexique';
-    wrap.className = 'cm';
-    const esc = (s: string) =>
-        s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-    wrap.innerHTML = `<div class="box"><h2>${L('Lexique', 'Glossary')}</h2><button class="x" aria-label="${L('Fermer', 'Close')}"></button>
-    <input type="search" placeholder="${L('Chercher un terme…', 'Search for a term…')}" autocomplete="off"><div class="list"></div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
-    document.body.appendChild(wrap);
-    const list = wrap.querySelector('.list') as HTMLElement,
-        input = wrap.querySelector('input') as HTMLInputElement;
-    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const draw = () => {
-        const q = norm(input.value.trim());
-        const html = SECTIONS.map(([title, terms]) => {
-            const shown = terms.filter((t) => !q || norm(t.name + ' ' + t.text).includes(q));
-            if (!shown.length) return '';
-            return (
-                `<h3>${esc(title)}</h3>` +
-                shown
-                    .map(
-                        (t) =>
-                            `<div class="t">${t.icon ? `<img src="art/${t.icon}.webp" alt="">` : '<div class="i"></div>'}<div><b>${esc(t.name)}</b><span>${esc(t.text)}</span></div></div>`,
-                    )
-                    .join('')
-            );
-        }).join('');
-        list.innerHTML = html || `<div class="none">${L('Aucun terme trouvé.', 'No term found.')}</div>`;
-    };
-    const close = () => {
-        wrap.remove();
-        css.remove();
-        window.removeEventListener('keydown', onKey);
-    };
-    const onKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', onKey);
-    wrap.addEventListener('pointerdown', (e) => {
-        if (e.target === wrap) close();
+    if (open && !open.closed) return;
+    const s = topScene();
+    const headH = LAND ? 110 : 150;
+    const m = modal(s, {
+        w: LAND ? 1100 : W,
+        h: LAND ? 960 : 1700,
+        title: L('Lexique', 'Glossary'),
+        headerH: headH,
+        scroll: true,
+        depth: 140, // au-dessus des autres fenêtres (le « ? » est partout)
     });
-    wrap.querySelectorAll('.x, [data-a=close2]').forEach((b) => b.addEventListener('click', close));
-    input.addEventListener('input', draw);
-    // la fenêtre HTML ne doit pas laisser passer les touchers au jeu en dessous
-    shield(wrap);
+    open = m;
+    const field = textField(
+        s,
+        m.cx,
+        m.headY + headH / 2 - 10,
+        Math.min(760, m.body.w),
+        LAND ? 76 : 100,
+        { placeholder: L('Chercher un terme…', 'Search for a term…'), size: LAND ? 30 : 40, depth: m.depth + 4 },
+        () => m.closed,
+    );
+    m.track(field.bg);
+    const draw = () => {
+        m.content.removeAll(true);
+        m.setScroll(drawTerms(s, m, field.el.value));
+    };
+    field.el.addEventListener('input', draw);
+    field.el.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') m.close();
+    });
     draw();
+}
+
+/** Mot sans accents ni majuscules (recherche). */
+const norm = (str: string) =>
+    str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+/**
+ * Dessine les termes qui correspondent à la recherche, section par section.
+ *
+ * @param q  texte cherché (vide : tout)
+ * @returns  le bas du contenu (pour le défilement)
+ */
+function drawTerms(s: Phaser.Scene, m: ModalWin, q: string): number {
+    const want = norm(q.trim());
+    const x0 = m.body.x + 10,
+        w = m.body.w - 20;
+    let y = m.body.y + m.pad;
+    for (const [title, terms] of SECTIONS) {
+        const shown = terms.filter((t) => !want || norm(`${t.name} ${t.text}`).includes(want));
+        if (!shown.length) continue;
+        const h = text(s, x0, y, title, LAND ? 34 : 44, '#d8b0ff').setOrigin(0, 0);
+        m.add(h);
+        y += h.height + 14;
+        for (const t of shown) y = termRow(s, m, t, x0, w, y);
+        y += 16;
+    }
+    if (y === m.body.y + m.pad) {
+        m.add(text(s, m.cx, y + 50, L('Aucun terme trouvé.', 'No term found.'), BODY, '#8a8270'));
+        y += 110;
+    }
+    return y;
+}
+
+/**
+ * Un terme : icône à gauche, nom en or et explication dessous.
+ *
+ * @returns  le haut du terme suivant
+ */
+function termRow(s: Phaser.Scene, m: ModalWin, t: Term, x0: number, w: number, y: number): number {
+    const tx = x0 + ICON + 22;
+    if (t.icon && s.textures.exists(t.icon))
+        m.add(s.add.image(x0 + ICON / 2, y + ICON / 2, t.icon).setDisplaySize(ICON, ICON));
+    const name = text(s, tx, y, t.name, NAME, '#f0c24b').setOrigin(0, 0);
+    const body = text(s, tx, y + name.height + 4, t.text, BODY, '#e6dccb', {
+        fontFamily: FONT_BODY,
+        fontStyle: '700',
+        wordWrap: { width: x0 + w - tx - 10 },
+    })
+        .setOrigin(0, 0)
+        .setStroke('#000', 0);
+    m.add(name, body);
+    return y + Math.max(ICON, name.height + 4 + body.height) + 22;
 }

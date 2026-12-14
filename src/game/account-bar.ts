@@ -32,13 +32,14 @@ export const textY = (y: number, sc = 1) => y - 9 * sc;
  * Pose la barre du compte : bouton des amis centré en `x, y` (comme un bouton rond), pastille du compte à sa gauche.
  * `sc` : échelle (accueil plus grand), `depth` : profondeur.
  */
-export function accountBar(s: Phaser.Scene, x: number, y: number, sc = 1, depth = 40) {
-    accountChip(s, x - (LAND ? 78 : 86) * sc, textY(y, sc), sc, depth);
+/** Barre du compte (pseudo ▾ + amis) ; `extra` : rangées propres à l'écran, en tête du menu du compte (ex. Historique). */
+export function accountBar(s: Phaser.Scene, x: number, y: number, sc = 1, depth = 40, extra: MenuRow[] = []) {
+    accountChip(s, x - (LAND ? 78 : 86) * sc, textY(y, sc), sc, depth, extra);
     friendsButton(s, x, y, sc, depth);
 }
 
 /** Pastille du compte, alignée à droite sur `right` : blason du rang, pseudo ▾ et rappel ; toucher = menu du compte. */
-function accountChip(s: Phaser.Scene, right: number, y: number, sc: number, depth: number) {
+function accountChip(s: Phaser.Scene, right: number, y: number, sc: number, depth: number, extra: MenuRow[]) {
     const warn = warning();
     const ps = text(s, right, y - (warn ? 14 * sc : 0), `${account.pseudo} ▾`, 34 * sc, '#f0c24b')
         .setOrigin(1, 0.5)
@@ -69,7 +70,7 @@ function accountChip(s: Phaser.Scene, right: number, y: number, sc: number, dept
             return;
         }
         sfx('click');
-        menu = accountMenu(s, right - 47 * sc, y + 9 * sc, sc, z);
+        menu = accountMenu(s, right - 47 * sc, y + 9 * sc, sc, z, extra);
     });
 }
 

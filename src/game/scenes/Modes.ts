@@ -1,4 +1,4 @@
-// « Jouer » : choix du mode — Solo (contre l'ordinateur, adversaire au choix), Campagne (deux campagnes : 18 + 12 héros), Défis (30 decks imposés), Multijoueur (inviter un ami ou une partie à code). Quatre grandes cartes illustrées.
+// « Jouer » : choix du mode (le tutoriel en bouton dessous) — Solo (contre l'ordinateur, adversaire au choix), Campagne (deux campagnes : 18 + 12 héros), Défis (30 decks imposés), Multijoueur (inviter un ami ou une partie à code). Quatre grandes cartes illustrées.
 import * as Phaser from 'phaser';
 import { sfx } from '../audio.ts';
 import { account } from '../account.ts';
@@ -8,8 +8,11 @@ import { allStories, storyWon } from '../faction-stories.ts';
 import { wonCount } from '../challenges.ts';
 import { CHALLENGES } from '../../challenges.ts';
 import { L } from '../../i18n.ts';
+import { playActive } from '../launch.ts';
+import { openWelcome } from '../welcome.ts';
 import {
     BODY_STYLE,
+    button,
     cover,
     fit,
     H,
@@ -47,6 +50,8 @@ export class ModeScene extends Phaser.Scene {
             img: string;
             title: string;
             sub: string;
+            /** phrase courte, pour le téléphone */
+            short: string;
             extra?: string;
             off?: boolean;
         }[] = [
@@ -58,6 +63,10 @@ export class ModeScene extends Phaser.Scene {
                     'Un champ de bataille, un adversaire, et le crépuscule qui tombe. Choisis qui affronter… ou laisse le destin décider.',
                     'One battlefield, one foe, and the falling dusk. Choose who you face… or let fate decide.',
                 ),
+                short: L(
+                    'Un adversaire, un champ de bataille : à toi de jouer.',
+                    'One foe, one battlefield: your move.',
+                ),
             },
             {
                 key: 'campagne',
@@ -67,6 +76,7 @@ export class ModeScene extends Phaser.Scene {
                     'Des royaumes en guerre, des héros égarés, et une ombre qui veille. Pars à l’aventure et découvre ce qui se trame.',
                     'Kingdoms at war, lost heroes, and a watching shadow. Set out on the adventure and uncover what lies beneath.',
                 ),
+                short: L('Des royaumes en guerre et une ombre qui veille.', 'Kingdoms at war and a watching shadow.'),
                 extra: (() => {
                     const chapters = allStories().flatMap((s) => s.chapters);
                     const steps = [...allFoes(), ...allBosses()];
@@ -85,6 +95,10 @@ export class ModeScene extends Phaser.Scene {
                     'Les vieux maîtres de guerre te mettent à l’épreuve : leurs troupes, leurs règles. Les vainqueurs repartent avec des trésors que nul marchand ne vend.',
                     'The old war masters put you to the test: their troops, their rules. The victors leave with treasures no merchant sells.',
                 ),
+                short: L(
+                    'Les vieux maîtres de guerre te mettent à l’épreuve.',
+                    'The old war masters put you to the test.',
+                ),
                 extra: (() => {
                     const pc = Math.floor((100 * wonCount()) / Math.max(1, CHALLENGES.length));
                     return L(`Progression : ${pc} %`, `Progress: ${pc}%`);
@@ -100,15 +114,24 @@ export class ModeScene extends Phaser.Scene {
                           'A sealed letter, a meeting at dusk. Challenge a friend, and may the best strategist win.',
                       )
                     : L('Connecte-toi pour jouer en ligne.', 'Log in to play online.'),
+                short: online
+                    ? L('Défie un ami au crépuscule.', 'Challenge a friend at dusk.')
+                    : L('Connecte-toi pour jouer en ligne.', 'Log in to play online.'),
                 off: !online,
             },
         ];
         const top = LAND ? 200 : 260 + OY * 0.4,
             gap = LAND ? 44 : 34;
+        // sous les modes : le tutoriel, en simple bouton (place gardée en bas de l'écran)
+        const TUTO_H = LAND ? 100 : 132,
+            reserve = TUTO_H + (LAND ? 30 : 40);
+        this.tutorialButton(H - (LAND ? 36 : 50) - TUTO_H / 2, TUTO_H);
         modes.forEach((m, i) => {
             const N = modes.length,
                 w = LAND ? Math.min(500, (W - 140 - gap * (N - 1)) / N) : W - 120;
-            const h = LAND ? Math.min(760, H - top - 60) : Math.min(440, (H - top - 56 - gap * (N - 1)) / N);
+            const h = LAND
+                ? Math.min(760, H - top - 60 - reserve)
+                : Math.min(440, (H - top - 56 - reserve - gap * (N - 1)) / N);
             const x = LAND ? W / 2 + (i - (N - 1) / 2) * (w + gap) : W / 2,
                 y = LAND ? top + h / 2 + 20 : top + h / 2 + i * (h + gap);
             const K = 1.4,
@@ -134,22 +157,23 @@ export class ModeScene extends Phaser.Scene {
                 img.setScale(Math.min((h * 0.72) / img.height, artW / img.width));
                 const tx = -w / 2 + 64 + artW,
                     tw = w / 2 - tx - 42;
-                const t = ribbonTitle(this, tx, -h * 0.29, m.title, tw, 42);
+                const t = ribbonTitle(this, tx, -h * 0.29, m.title, tw, 52);
                 t.x += t.width / 2;
-                const s = text(this, tx, h * 0.045, m.sub, 34, '#e8dcc0', copyStyle).setOrigin(0, 0.5);
-                fit(s, tw, h * 0.34, 34, 22);
+                // téléphone : la phrase courte, en grand (la longue y deviendrait illisible)
+                const s = text(this, tx, h * 0.045, m.short, 44, '#e8dcc0', copyStyle).setOrigin(0, 0.5);
+                fit(s, tw, h * 0.36, 44, 30);
                 items.push(img, t, s);
                 if (m.extra) {
                     const e = this.add
                         .text(tx, h * 0.33, m.extra, {
                             fontFamily: '"Lilita One", system-ui',
-                            fontSize: '36px',
+                            fontSize: '42px',
                             color: '#8dff9a',
                             stroke: '#000',
                             strokeThickness: 5,
                         })
                         .setOrigin(0, 0.5);
-                    fit(e, tw, 50, 36, 18);
+                    fit(e, tw, 56, 42, 24);
                     items.push(e);
                 }
             }
@@ -171,13 +195,37 @@ export class ModeScene extends Phaser.Scene {
                 state.campaign = '';
                 state.duel = null;
                 sparks(this, x, y, 0xffd070, 24, 500);
+                // solo et multijoueur : directement avec le deck actif (choix de l'adversaire ou partie en ligne)
+                if (m.key === 'solo' || m.key === 'multi') {
+                    playActive(this);
+                    return;
+                }
+                // campagne et défis : leurs écrans
                 this.cameras.main.fadeOut(240, 5, 6, 10);
-                this.time.delayedCall(250, () =>
-                    this.scene.start(m.key === 'campagne' ? 'campagne' : m.key === 'defi' ? 'defis' : 'factions', {
-                        next: 'heros',
-                    }),
-                );
+                this.time.delayedCall(250, () => this.scene.start(m.key === 'campagne' ? 'campagne' : 'defis'));
             });
         });
+    }
+
+    /**
+     * Bouton « Tutoriel » (chouette du tutoriel) centré en bas : la visite guidée, puis la partie d'apprentissage.
+     *
+     * @param y  centre vertical
+     * @param h  hauteur du bouton
+     */
+    private tutorialButton(y: number, h: number) {
+        const w = LAND ? 420 : 520;
+        const b = button(
+            this,
+            W / 2,
+            y,
+            w,
+            L('Tutoriel', 'Tutorial'),
+            () => openWelcome(this, { onPlay: () => this.scene.start('play', { tuto: true }) }),
+            false,
+            h,
+        ).setDepth(20);
+        const k = ['nav_tutoriel', 'i_chronique'].find((t) => this.textures.exists(t));
+        if (k) b.add(this.add.image(-w / 2 + 20, -6, k).setDisplaySize(h, h));
     }
 }

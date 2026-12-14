@@ -2,7 +2,7 @@
 // ligne, demandes d'ami, défi en duel ; et la fenêtre « X t'invite à un duel » quand on n'est pas en pleine partie.
 
 import { L } from '../i18n.ts';
-import { shield } from './ui-dom.ts';
+import { fit, fitLine, LAND, modal, type ModalWin, text, topScene, W } from './ui.ts';
 import { account, call } from './account.ts';
 import { setPending, showWaiting } from './online.ts';
 import { state } from './state.ts';
@@ -112,35 +112,7 @@ export function startFriends(
 
 // ---------- fenêtres ----------
 
-/** Fenêtre d'invitation en duel : la fenêtre commune (.cm) avec ses boutons forgés (ui-dom.ts) ; ici seulement la mise en page. */
-const CSS = `
-#invit{--cm-w:440px}
-#invit .box{text-align:center}
-#invit .who{font:400 34px 'Lilita One',system-ui;color:#efe8d8;margin:4px 0}
-#invit .note{color:#b3ab98;margin-bottom:14px}
-#invit .btns{display:flex;gap:10px;justify-content:center}
-#invit .btns button{flex:1}
-`;
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-function shell(id: string) {
-    const css = document.createElement('style');
-    css.textContent = CSS;
-    document.head.appendChild(css);
-    const wrap = document.createElement('div');
-    wrap.id = id;
-    document.body.appendChild(wrap);
-    shield(wrap);
-    return {
-        wrap,
-        close: () => {
-            wrap.remove();
-            css.remove();
-        },
-    };
-}
-
-/** Défie un ami : on passe par le choix de faction, de héros et de deck ; le défi part du bouton du deck. */
+/** Défie un ami : le défi part tout de suite avec le deck actif (son éditeur s'ouvre s'il n'est pas jouable). */
 export function challenge(
     pseudo: string,
     _say: (t: string, ok?: boolean) => void,
@@ -206,25 +178,58 @@ export async function friendAct(
     return null;
 }
 
-/** « X t'invite à un duel » : Accepter (avec le deck de la dernière faction jouée) ou Refuser. */
+/** Invitation reçue en cours d'affichage (une seule à la fois). */
+let invite: ModalWin | null = null;
+
+/**
+ * « X t'invite à un duel » (fenêtre du jeu) : Accepter (avec le deck actif) ou Refuser. Sans réponse, elle se
+ * referme quand l'invitation expire ; toucher à côté ne la refuse pas.
+ */
 function showInvite(from: string, code: string) {
-    if (document.getElementById('invit')) return;
-    const { wrap, close } = shell('invit');
-    wrap.className = 'cm';
-    wrap.innerHTML = `<div class="box"><h2>${L('Invitation en duel', 'Duel invitation')}</h2><div class="who">${esc(from)}</div>
-    <div class="note">${L('t’invite à une partie. En acceptant, tu choisis ta faction, ton héros et ton deck.', 'invites you to a game. If you accept, you’ll pick your faction, hero and deck.')}</div><div class="note msg"></div>
-    <div class="btns"><button class="alt" data-a="no">${L('Refuser', 'Decline')}</button><button data-a="yes">${L('Accepter', 'Accept')}</button></div></div>`;
-    const msg = wrap.querySelector('.msg') as HTMLElement;
-    const expire = setTimeout(close, 110_000);
-    (wrap.querySelector('[data-a=no]') as HTMLElement).addEventListener('click', () => {
-        clearTimeout(expire);
-        close();
+    if (invite && !invite.closed) return;
+    const s = topScene();
+    let answered = false;
+    const decline = () => {
+        if (answered) return;
+        answered = true;
         void call('decline', 'POST', { code }).catch(() => null);
+    };
+    const m = modal(s, {
+        w: LAND ? 860 : W,
+        h: LAND ? 560 : 820,
+        title: L('Invitation en duel', 'Duel invitation'),
+        depth: 130,
+        veilClose: false,
+        closeLabel: L('Refuser', 'Decline'),
+        onClose: decline, // croix, Échap ou « Refuser »
+        buttons: [{ label: L('Accepter', 'Accept'), primary: true, fn: () => accept() }],
     });
-    (wrap.querySelector('[data-a=yes]') as HTMLElement).addEventListener('click', async () => {
-        // choix de la faction, du héros et du deck, puis « Accepter » depuis l'écran du deck
+    invite = m;
+    const who = text(s, m.cx, m.body.y + (LAND ? 70 : 100), from, LAND ? 60 : 76, '#efe8d8');
+    fitLine(who, m.body.w - 40, LAND ? 60 : 76, 28);
+    const note = text(
+        s,
+        m.cx,
+        who.y + (LAND ? 100 : 140),
+        L(
+            't’invite à une partie. En acceptant, tu joues avec ton deck actif.',
+            'invites you to a game. If you accept, you’ll play your active deck.',
+        ),
+        LAND ? 30 : 40,
+        '#b3ab98',
+        { align: 'center', wordWrap: { width: m.body.w - 40 } },
+    );
+    fit(note, m.body.w - 40, LAND ? 110 : 160, LAND ? 30 : 40, 16);
+    m.add(who, note);
+    const expire = setTimeout(() => {
+        answered = true; // expirée : rien à refuser
+        m.close();
+    }, 110_000);
+    const accept = () => {
+        // acceptation envoyée tout de suite avec le deck actif
+        answered = true;
         clearTimeout(expire);
-        close();
+        m.close();
         state.duel = { code, from };
         state.mode = 'multi';
         state.campaign = '';
@@ -238,5 +243,5 @@ function showInvite(from: string, code: string) {
             void call('room/prepare', 'POST', { code }).catch(() => null);
         }, 15_000);
         openArmy();
-    });
+    };
 }

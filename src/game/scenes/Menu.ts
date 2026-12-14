@@ -1,4 +1,4 @@
-// Accueil : en-tête (gemmes, profil, son), logo, grands choix (Jouer, Collection, Boutique, Historique, Règles).
+// Accueil : en-tête (gemmes, profil, son ; Règles et Lexique dans le menu), logo, vitrine du deck actif, Jouer, barre d'icônes.
 import * as Phaser from 'phaser';
 import { CONFIG } from '../../config.ts';
 import { FACTION } from '../../factions.ts';
@@ -11,11 +11,12 @@ import { accountBar, GEM_ICON, gemIcon, textY } from '../account-bar.ts';
 import { myTitle, titleText } from '../challenges.ts';
 import { pendingCode, showWaiting } from '../online.ts';
 import { unseenCount } from '../achievements.ts';
-import { openRules } from '../regles.ts';
 import { openWelcome } from '../welcome.ts';
 import { abandonDuel, friendsBadge, onFriendsChange } from '../friends.ts';
 import { openFriends } from '../friends-win.ts';
 import { music } from '../audio.ts';
+import { deckShowcase, SHOWCASE_H, SHOWCASE_W } from '../deck-showcase.ts';
+import { loadActive } from '../state.ts';
 import {
     BODY_STYLE,
     button,
@@ -31,16 +32,19 @@ import {
     header,
     helpButton,
     hoverScale,
+    HOVER,
     LAND,
     type MenuRow,
     modal,
     optionsButtons,
     OY,
+    panel,
     roundButton,
     settingsRows,
     soundButton,
     sparks,
     text,
+    texOr,
     W,
 } from '../ui.ts';
 import { L, P } from '../../i18n.ts';
@@ -212,15 +216,29 @@ export class MenuScene extends Phaser.Scene {
             this.cameras.main.fadeOut(220, 5, 6, 10);
             this.time.delayedCall(230, () => this.scene.start(key, data));
         };
-        // à droite, alignés : son, aide, Amis, puis le compte (pseudo : toucher pour le menu du compte)
-        const RB = 70 * hs,
-            GAP = 128 * hs;
+        // à droite : le menu (☰, ou le pseudo ▾ une fois connecté) et Amis
+        const RB = 70 * hs;
         // connecté : langue, lexique et son passent dans le menu du compte ; seul « Amis » reste en bouton
         const signedIn = !!(account.online && account.pseudo);
         // bouton Amis (chopes de bière), au bord droit comme les autres boutons ronds
         const AX = W - RB;
-        if (!signedIn) optionsButtons(this, W - RB, HY, { scale: hs, depth: 40, gap: GAP / hs });
-        if (signedIn) accountBar(this, AX, HY, hs, 40);
+        // Historique, Installer (et, via les réglages communs, Règles et Lexique) : dans le menu
+        const menuRows: MenuRow[] = [
+            {
+                img: texOr(this, 'nav_historique', 'i_sablier'),
+                label: L('Historique', 'History'),
+                fn: () => this.showHistory(),
+            },
+        ];
+        // installer l'application : seulement quand le navigateur le propose (ou à la main sur Android)
+        if ((window as unknown as InstallWin).crepInstall || CAN_INSTALL_BY_HAND)
+            menuRows.push({
+                img: texOr(this, 'nav_installer', 'i_jouer_rejoindre'),
+                label: L('Installer le jeu', 'Install the game'),
+                fn: () => askInstall(() => this.scene.restart()),
+            });
+        if (!signedIn) optionsButtons(this, W - RB, HY, { scale: hs, depth: 40, rows: menuRows, menu: true });
+        if (signedIn) accountBar(this, AX, HY, hs, 40, menuRows);
         // partie en ligne créée et en attente d'un adversaire : rappel sous l'en-tête, toucher = réafficher le code
         const pend = account.online ? pendingCode() : null;
         if (pend) {
@@ -262,7 +280,8 @@ export class MenuScene extends Phaser.Scene {
         const logo = this.add.image(W / 2, 0, 'logo').setDepth(42);
         logo.setScale((LAND ? 440 : 680) / logo.width).setAlpha(0);
         // ordinateur : dans le bandeau (au centre, libre) ; téléphone : entièrement sous le bandeau
-        const ly = LAND ? 14 + logo.displayHeight / 2 : HY * 2 + 280 + logo.displayHeight / 2; // téléphone : un peu plus bas, il respire sous le bandeau
+        // téléphone : juste sous le bandeau (le héros et Jouer suivent, plus haut dans l'écran)
+        const ly = LAND ? 14 + logo.displayHeight / 2 : HY * 2 + 70 + logo.displayHeight / 2;
         this.tweens.add({ targets: logo, alpha: 1, y: ly, duration: 600, ease: 'Back.out' });
         const items: [string, () => void, boolean][] = [
             [L('Jouer', 'Play'), () => go('modes'), true],
@@ -273,8 +292,6 @@ export class MenuScene extends Phaser.Scene {
             ...(account.online && account.pseudo
                 ? [[L('Classement', 'Ranking'), () => void openRanking(), false] as [string, () => void, boolean]]
                 : []),
-            [L('Historique', 'History'), () => this.showHistory(), false],
-            [L('Règles', 'Rules'), () => openRules(), false],
         ];
         let seenTuto = true;
         try {
@@ -288,8 +305,8 @@ export class MenuScene extends Phaser.Scene {
         return;
     }
 
-    /** Accueil : grand bouton Jouer au centre, tutoriel et installation dessous, barre d'icônes en bas (Collection,
-     *  Boutique, Classement, Historique, Règles), façon jeu mobile. Téléphone : barre fixe sur toute la largeur ;
+    /** Accueil : vitrine du deck actif et grand bouton Jouer au centre, barre d'icônes en bas (Collection,
+     *  Boutique, Quêtes, Profil, Classement), façon jeu mobile. Téléphone : barre fixe sur toute la largeur ;
      *  ordinateur : dock centré. */
     private homeMenu(
         go: (key: string, data?: object) => void,
@@ -319,8 +336,6 @@ export class MenuScene extends Phaser.Scene {
             [L('Boutique', 'Shop')]: ['nav_boutique', 'i_recompense'],
             [L('Collection', 'Collection')]: ['nav_collection', 'i_sort'],
             [L('Classement', 'Ranking')]: ['nav_classement', 'i_classement'],
-            [L('Historique', 'History')]: ['nav_historique', 'i_sablier'],
-            [L('Règles', 'Rules')]: ['nav_regles', 'i_parchemin'],
             [L('Quêtes', 'Quests')]: ['nav_quetes', 'i_parchemin'],
             [L('Profil', 'Profile')]: ['nav_profil', 'i_haut_fait'],
         };
@@ -393,9 +408,18 @@ export class MenuScene extends Phaser.Scene {
         });
         // Jouer : grand, au milieu de l'espace libre
         const free = barTop - logoBottom;
-        const py = logoBottom + free * 0.42;
         const PW = LAND ? 640 : 820,
             PH = LAND ? 150 : 210;
+        // le deck actif en vitrine sous le logo (toucher : l'éditeur du deck), Jouer juste dessous
+        const sc = LAND ? 1 : 1.3,
+            showH = SHOWCASE_H * sc,
+            showY = logoBottom + (LAND ? 16 : 30) + showH / 2;
+        const playable = loadActive();
+        deckShowcase(this, W / 2, showY, sc, playable, () => {
+            this.cameras.main.fadeOut(220, 5, 6, 10);
+            this.time.delayedCall(230, () => this.scene.start('decks')); // « Mes decks »
+        }).setDepth(20);
+        const py = Math.max(logoBottom + free * 0.42, showY + showH / 2 + (LAND ? 40 : 110) + PH / 2);
         const play = button(this, W / 2, py, PW, L('Jouer', 'Play'), () => go('modes'), true, PH).setDepth(20);
         if (this.textures.exists('i_combat'))
             play.add(this.add.image(-PW / 2 + PH * 0.62, -4, 'i_combat').setDisplaySize(PH * 0.72, PH * 0.72));
@@ -407,48 +431,6 @@ export class MenuScene extends Phaser.Scene {
             repeat: -1,
             ease: 'Sine.inOut',
         });
-        // dessous : tutoriel (et installer, quand le navigateur le propose), côte à côte
-        const RW = LAND ? 300 : 380,
-            RH = LAND ? 90 : 110,
-            ry = py + PH / 2 + 40 + RH / 2;
-        const tuto = button(
-            this,
-            W / 2,
-            ry,
-            RW,
-            L('Tutoriel', 'Tutorial'),
-            () => this.openTour(() => go('play', { tuto: true })), // la visite, puis la partie guidée
-            false,
-            RH,
-        ).setDepth(20);
-        const tk = ['nav_tutoriel', 'i_chronique'].find((k) => this.textures.exists(k));
-        if (tk) tuto.add(this.add.image(-RW / 2 + 20, -6, tk).setDisplaySize(RH, RH));
-        const inst = button(this, W / 2, ry, RW, L('Installer', 'Install'), () => askInstall(sync), false, RH).setDepth(
-            20,
-        );
-        // icône : smartphone et flèche dorée, de la même famille que la chouette du tutoriel (repli : flèche dessinée)
-        if (this.textures.exists('nav_installer')) {
-            const im = this.add.image(-RW / 2 + 20, -6, 'nav_installer');
-            im.setScale((RH * 0.92) / Math.max(im.width, im.height));
-            inst.add(im);
-        } else {
-            const ic = this.add.graphics(),
-                ax = -RW / 2 + 20,
-                s0 = RH / 110;
-            ic.fillStyle(0xf0c24b, 1)
-                .fillRect(ax - 8 * s0, -34 * s0, 16 * s0, 30 * s0)
-                .fillTriangle(ax - 24 * s0, -6 * s0, ax + 24 * s0, -6 * s0, ax, 18 * s0);
-            inst.add(ic);
-        }
-        const sync = () => {
-            if (!inst.active) return;
-            const on = !!(window as unknown as InstallWin).crepInstall || CAN_INSTALL_BY_HAND;
-            inst.setVisible(on).setX(W / 2 + RW / 2 + 15);
-            tuto.setX(on ? W / 2 - RW / 2 - 15 : W / 2);
-        };
-        sync();
-        addEventListener('crep-install', sync);
-        this.events.once('shutdown', () => removeEventListener('crep-install', sync));
     }
 
     /** Compteur de trophées : emblème du rang, coupe et nombre ; s'il a changé depuis la dernière visite (partie en

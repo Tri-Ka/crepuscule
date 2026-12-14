@@ -1,0 +1,13 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Ouvre et étudie d'abord ces 4 images de référence : ce sont les FACES AVANT de 4 paquets de cartes scellés du jeu de cartes original « Crépuscule » :
+1. art/decor/pack_humains.png
+2. art/decor/pack_squelettes.png
+3. art/decor/pack_fees.png
+4. art/decor/pack_sauriens.png
+
+Dessine le DOS (la face arrière) de chacun de ces 4 paquets, comme si on retournait le sachet : exactement la même silhouette et les mêmes proportions que sa face avant, les mêmes bords dentelés (sertissage) en haut et en bas, les mêmes couleurs et matières, le même style cartoon à contours épais. Le dos est plus sobre que la face : le motif de la faction en plus petit et en relief discret, une soudure verticale du plastique au milieu (bande pliée et collée), quelques ornements de la faction dans les coins, et un petit cartouche vide en bas (sans aucun texte). Éclairage identique à la face avant.
+
+Enregistre-la exactement à art/planches/packs-dos-02.png (PNG paysage, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Mise en page (impératif) : grille stricte de 4 colonnes × 1 rangée, 4 cases de même taille, séparées par des bandes NOIR PUR (#000000) bien droites, même bande noire sur le pourtour. Le fond de CHAQUE case est un aplat uni MAGENTA PUR (#FF00FF), sans dégradé ni ombre. Un seul paquet par case, vu de face (de dos), bien droit, centré, occupant environ 80 % de la hauteur de la case, entièrement à l'intérieur. Dans l'ordre de gauche à droite : les dos des références 1, 2, 3, 4. N'utilise aucune teinte magenta ou rose vif dans les paquets. Aucun texte, aucune lettre, aucun chiffre.
+
+À la fin, indique le chemin écrit, ses dimensions et la taille du fichier.

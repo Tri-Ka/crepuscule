@@ -10,11 +10,14 @@ import { MenuScene } from './scenes/Menu.ts';
 import { FactionScene } from './scenes/Factions.ts';
 import { PlayScene } from './scenes/Play.ts';
 import { ModeScene } from './scenes/Modes.ts';
+import { DecksScene } from './scenes/Decks.ts';
 import { ChallengeScene } from './scenes/Challenges.ts';
 import { ProfileScene } from './scenes/Profile.ts';
 import { CampaignScene } from './scenes/Campaign.ts';
 import { SoundsScene } from './scenes/Sounds.ts';
-import { FULLSCREEN_KEY, H, LAND, RES, W, WANTS_FULLSCREEN } from './ui.ts';
+import { banner, FULLSCREEN_KEY, H, LAND, RES, W, WANTS_FULLSCREEN } from './ui.ts';
+import { playActive } from './launch.ts';
+import { state } from './state.ts';
 import { reloadSoundPref, revealSound, sfx, unlockAudio } from './audio.ts';
 import { initAccount, reloadAfterSave } from './account.ts';
 import { loadCardOverrides } from './card-overrides.ts';
@@ -22,7 +25,6 @@ import { CardView, showPreview } from './card.ts';
 import { ALL_CARDS } from '../cards/index.ts';
 import { startFriends } from './friends.ts';
 import { guardTaps } from './tap-guard.ts';
-import { state } from './state.ts';
 import { domButtons } from './ui-dom.ts';
 import { reloadCollection } from './collection.ts';
 import { reloadStats } from './stats.ts';
@@ -80,6 +82,7 @@ async function start() {
             FactionScene,
             HeroScene,
             DeckScene,
+            DecksScene,
             ShopScene,
             PlayScene,
             ProfileScene,
@@ -131,10 +134,8 @@ async function start() {
         (code) => {
             current().scene.start('play', { code });
         },
-        () => {
-            state.browse = false;
-            current().scene.start('factions', { next: 'heros' });
-        },
+        // défi lancé ou invitation acceptée : part tout de suite avec le deck actif
+        () => playActive(current(), (err) => banner(current(), err)),
     );
     window.addEventListener('keydown', unlockAudio);
 

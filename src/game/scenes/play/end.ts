@@ -59,7 +59,7 @@ export const endMethods = {
 
     showLog(this: PlayScene) {
         if (this.overlay.length) return;
-        openBattleLog(this.log);
+        openBattleLog(this, this.log);
     },
 
     /** Fin de partie : victoire d'histoire ou de campagne, gemmes, quêtes, historique — enregistrés une seule fois, DÈS la fin du

@@ -47,6 +47,10 @@ export const ICONS = [
     'trophee_perdu',
     'classement',
     'amis',
+    // fenêtre Multijoueur
+    'jouer_bot',
+    'jouer_creer',
+    'jouer_rejoindre',
     'bloque',
     'sablier',
     'sablier_rouge',
@@ -306,6 +310,14 @@ const DECOR = [
     ...FACTIONS.map((f) => `pack_${f.id}`),
     'pack_mystere',
     'pack_cadeau',
+    // dos des paquets (on les retourne au doigt à l'ouverture)
+    ...FACTIONS.map((f) => `pack_dos_${f.id}`),
+    'pack_dos_mystere',
+    'pack_dos_cadeau',
+    // couleurs de leur tranche (épaisseur en 3D)
+    ...FACTIONS.map((f) => `pack_tranche_${f.id}`),
+    'pack_tranche_mystere',
+    'pack_tranche_cadeau',
     'gemme_verte',
     'gemmes_tas',
     'tampon_vaincu',

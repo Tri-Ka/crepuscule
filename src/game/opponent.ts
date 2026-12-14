@@ -1,82 +1,105 @@
-// Solo : choix de l'adversaire avant la partie — au hasard, ou une faction et l'un de ses trois héros.
-// Fenêtre HTML aux couleurs du jeu (même cadre que « Jouer »).
+// Solo : choix de l'adversaire avant la partie — au hasard, ou une faction et l'un de ses héros.
+// Fenêtre du jeu (modal() de ui.ts, comme toutes les fenêtres) : un rang par faction, ses héros en médaillons.
+import Phaser from 'phaser';
 import { L } from '../i18n.ts';
 import { FACTIONS } from '../factions.ts';
-import { heroArtFile, hasRoundAvatar, PLAYABLE_HEROES_OF } from '../heroes.ts';
+import { PLAYABLE_HEROES_OF } from '../heroes.ts';
+import { heroAvatar } from './avatar.ts';
 import { heroUnlocked } from './faction-stories.ts';
-import { shield } from './ui-dom.ts';
+import { sfx } from './audio.ts';
+import { button, fit, hoverScale, HOVER, LAND, modal, type ModalWin, text, W } from './ui.ts';
 
-const CSS = `
-#adv .box{text-align:center}
-#adv{--cm-w:640px}
-/* « au hasard » : bouton forgé d'or commun (ui-dom.ts), avec son icône */
-#adv .rand{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 8px;border-width:16px 26px;border-image-width:16px 26px;font-size:24px}
-#adv .rand:hover{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) brightness(1.08)}
-#adv .rand img{width:30px;height:30px;object-fit:contain}
-/* liste défilante : une rangée d'ardoise par faction */
-#adv .list{overflow-y:auto;padding:2px 4px;margin:0 -4px;-webkit-overflow-scrolling:touch;min-height:0}
-#adv .fac{display:flex;align-items:center;gap:8px;margin:4px 0;padding:0 4px 0 8px}
-#adv .fac b{flex:0 0 108px;text-align:left;font:400 21px 'Lilita One',system-ui;text-shadow:0 2px 0 rgba(0,0,0,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#adv .hs{display:flex;gap:6px;flex:1;min-width:0}
-#adv .h{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer;color:#f3ead8;font:400 14px/1.15 'Lilita One',system-ui;text-shadow:0 2px 0 rgba(0,0,0,.6)}
-#adv .h:hover{border-color:#f0c24b;background:rgba(240,194,75,.1)}
-#adv .h:hover img{transform:scale(1.08)}
-#adv .h img{width:60px;height:60px;object-fit:contain;transition:transform .12s}
-/* avatar carré (héros sans avatar rond dessiné) : découpé en cercle et cerclé d'or, comme en jeu (src/game/avatar.ts) */
-#adv .h img.avatar-carre{object-fit:cover;object-position:top;border-radius:50%;border:3px solid #b98a4a;box-sizing:border-box}
-#adv .h span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:520px){
-  #adv .rand{font-size:20px;border-width:12px 18px;border-image-width:12px 18px}
-  #adv .fac{flex-direction:column;align-items:stretch;gap:2px;padding:0 2px}#adv .fac b{flex:none;text-align:center;font-size:19px}#adv .h img{width:54px;height:54px}#adv .h{font-size:13px}#adv .h span{white-space:normal;overflow-wrap:anywhere;line-height:1.05}}`;
+/** Hauteur d'un rang de faction (nom au-dessus, médaillons et noms des héros dessous). */
+const ROW_H = LAND ? 230 : 300;
 
-/** Balise <img> de l'avatar rond d'un héros (même règle que heroAvatar en jeu). */
-function avatarImg(id: string): string {
-    const cls = hasRoundAvatar(id) ? '' : ' class="avatar-carre"';
+/** Diamètre des médaillons de héros. */
+const AVATAR = LAND ? 120 : 150;
 
-    return `<img src="art/${heroArtFile(id, 'avatar')}.webp" alt=""${cls}>`;
+/**
+ * Ouvre le choix de l'adversaire.
+ *
+ * @param scene  scène où poser la fenêtre
+ * @param pick   héros adverse choisi, ou null pour « au hasard »
+ */
+export function chooseOpponent(scene: Phaser.Scene, pick: (hero: string | null) => void) {
+    const headH = LAND ? 130 : 170;
+    const m = modal(scene, {
+        w: LAND ? 1100 : W,
+        h: LAND ? 960 : 1700,
+        title: L('Ton adversaire', 'Your opponent'),
+        headerH: headH,
+        scroll: true,
+    });
+    const choose = (hero: string | null) => {
+        if (m.moved()) return;
+        sfx('click');
+        m.close();
+        pick(hero);
+    };
+
+    // en tête : « Adversaire au hasard », hors du corps qui défile
+    const rand = button(
+        scene,
+        m.cx,
+        m.headY + headH / 2 - 10,
+        Math.min(620, m.body.w),
+        L('Adversaire au hasard', 'Random opponent'),
+        () => choose(null),
+        true,
+        LAND ? 100 : 130,
+    );
+    m.track(rand.setDepth(m.depth + 4));
+
+    // un rang par faction
+    let y = m.body.y + m.pad;
+    for (const f of FACTIONS) {
+        const heroes = PLAYABLE_HEROES_OF(f.id).filter(heroUnlocked);
+        if (!heroes.length) continue;
+        factionRow(scene, m, f, heroes, y, choose);
+        y += ROW_H;
+    }
+    m.setScroll(y);
 }
 
-/** Ouvre le choix ; `pick(hero)` : héros adverse choisi, ou null pour « au hasard ». */
-export function chooseOpponent(pick: (hero: string | null) => void) {
-    const css = document.createElement('style');
-    css.textContent = CSS;
-    document.head.appendChild(css);
-    const wrap = document.createElement('div');
-    wrap.id = 'adv';
-    wrap.className = 'cm';
-    document.body.appendChild(wrap);
-    shield(wrap);
-    const close = () => {
-        wrap.remove();
-        css.remove();
-        document.removeEventListener('keydown', esc);
-    };
-    const esc = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') close();
-    };
-    document.addEventListener('keydown', esc);
-    wrap.innerHTML = `<div class="box"><h2>${L('Ton adversaire', 'Your opponent')}</h2><button class="x" aria-label="${L('Fermer', 'Close')}"></button>
-    <button class="rand" data-h=""><img src="art/i_combat.webp" alt="">${L('Adversaire au hasard', 'Random opponent')}</button>
-    <div class="list">${FACTIONS.map(
-        (f) =>
-            `<div class="fac rangee"><b style="color:${f.color};font-family:'${f.font}','Lilita One',system-ui">${f.name}</b><div class="hs">${PLAYABLE_HEROES_OF(
-                f.id,
-            )
-                .filter(heroUnlocked)
-                .map(
-                    (h) =>
-                        `<button class="h nu" data-h="${h.id}" title="${h.name} · ${h.power.name}">${avatarImg(h.id)}<span>${h.name}</span></button>`,
-                )
-                .join('')}</div></div>`,
-    ).join('')}</div><button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
-    wrap.addEventListener('click', (e) => {
-        if (e.target === wrap) close();
+/**
+ * Un rang de faction : son nom (couleur et police de la faction), puis ses héros côte à côte.
+ *
+ * @param y       haut du rang (coordonnées du contenu)
+ * @param choose  appelé avec l'identifiant du héros touché
+ */
+function factionRow(
+    scene: Phaser.Scene,
+    m: ModalWin,
+    f: (typeof FACTIONS)[number],
+    heroes: { id: string; name: string }[],
+    y: number,
+    choose: (hero: string) => void,
+) {
+    // centre de la zone utile (la barre de défilement est à droite du corps : m.cx serait décalé)
+    const mid = m.body.x + m.body.w / 2;
+    const name = text(scene, mid, y + 28, f.name, LAND ? 42 : 54, f.color, {
+        fontFamily: `"${f.font}", "Lilita One", system-ui`,
+        stroke: '#0b0d14',
+        strokeThickness: 7,
     });
-    wrap.querySelectorAll('.x, [data-a=close2]').forEach((b) => b.addEventListener('click', close));
-    wrap.querySelectorAll<HTMLElement>('[data-h]').forEach((b) =>
-        b.addEventListener('click', () => {
-            close();
-            pick(b.dataset.h || null);
-        }),
-    );
+    fit(name, m.body.w - 40, 64, LAND ? 42 : 54, 24);
+    m.add(name);
+
+    const cellW = Math.min(LAND ? 260 : 320, m.body.w / heroes.length);
+    const x0 = mid - (cellW * (heroes.length - 1)) / 2;
+    heroes.forEach((h, i) => {
+        const x = x0 + i * cellW;
+        const cy = y + 76 + AVATAR / 2;
+        const av = heroAvatar(scene, h.id, x, cy, AVATAR);
+        const label = text(scene, x, cy + AVATAR / 2 + 26, h.name, LAND ? 26 : 32, '#f3ead8', {
+            stroke: '#0b0d14',
+            strokeThickness: 6,
+            align: 'center',
+        });
+        fit(label, cellW - 16, 70, LAND ? 26 : 32, 16);
+        av.setInteractive({ useHandCursor: true });
+        hoverScale(av, { k: HOVER.icon, base: av.scale });
+        av.on('pointerup', () => choose(h.id));
+        m.add(av, label);
+    });
 }

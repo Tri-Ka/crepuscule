@@ -77,9 +77,17 @@ const medSpot = (_key: string, w: number, h: number) => ({
     td: w * 0.13,
     R: 1.22,
 });
+/** Médaillon de type sur une carte du plateau : centré, à cheval sur le bord haut. */
+const boardMedSpot = (w: number, h: number) => ({
+    tx: 0,
+    ty: -h / 2 + h * 0.03,
+    td: w * 0.2,
+    R: 1.22,
+});
 import { L } from '../i18n.ts';
 import { effectText, playParts, textLines, type TextLine } from '../cards/helpers.ts';
 import { BODY_STYLE, fitBox, FONT, H as GH, rawText, RES, TAP_SLOP, texOr, tween, W as GW } from './ui.ts';
+import { roundedSilhouette, Tilt3D } from './tilt3d.ts';
 import { measureText } from './text-perf.ts';
 
 export const RATIO = 4 / 3;
@@ -124,13 +132,13 @@ function cardBackingTex(scene: Phaser.Scene): string {
 }
 /** Largeur de carte de référence des textures cuites à la taille d'une carte (halo d'état) : assez grande pour rester
  *  nette sur une carte agrandie, l'image est ensuite mise à l'échelle de la carte. */
-const GLOW_REF = 360;
+export const GLOW_REF = 360;
 
 /**
  * Texture du halo d'état d'une carte (jouable, prête à attaquer…) : trois traits blancs superposés autour d'une
  * carte de largeur GLOW_REF, du plus large et pâle au plus fin et vif. Blanche pour être teintée à la demande.
  */
-function glowTex(scene: Phaser.Scene): string {
+export function glowTex(scene: Phaser.Scene): string {
     const cw = GLOW_REF,
         ch = cw * RATIO,
         pad = cw * 0.08; // demi-épaisseur du trait le plus large (débord hors de la carte)
@@ -1330,11 +1338,12 @@ export class CardView extends Phaser.GameObjects.Container {
             );
             // type dans le médaillon du cadre (vue complète) : arc = à distance, épée et hache = corps à corps
             const gs0 = w * 0.31;
-            if (!this.compact) {
-                // type d'attaque (arc = tir, épée et hache = corps à corps) : médaillon doré sur le bord haut,
-                // juste à droite de la gemme de coût, au même endroit sur toutes les cartes
+            {
+                // type d'attaque (arc = tir, épée et hache = corps à corps) : médaillon doré sur le bord haut.
+                // Vue complète : juste à droite de la gemme de coût. Plateau : centré à cheval sur le bord haut
+                // (pas de gemme de coût) et plus gros, pour se lire d'un coup d'œil sur une petite carte.
                 // position et taille FIXES, identiques sur toutes les cartes ; médaillon doré unique (art/web/medaillon.webp)
-                const { td, tx, ty, R } = medSpot(frameKey, w, this.cardH),
+                const { td, tx, ty, R } = this.compact ? boardMedSpot(w, this.cardH) : medSpot(frameKey, w, this.cardH),
                     key = 'medaillon';
                 if (scene.textures.exists(key))
                     parts.push(this.pop(scene.add.image(tx, ty, key).setDisplaySize(td * R, td * R)));
@@ -1970,8 +1979,9 @@ export class CardView extends Phaser.GameObjects.Container {
 
     /** Carte vue en grand qu'on attrape et fait pivoter du doigt (ou à la souris), comme une vraie carte sous la lumière.
      *  La carte est rendue chaque image dans une texture, affichée sur un maillage pivoté en vraie perspective 3D ;
-     *  un reflet glisse selon l'angle, et la carte revient à plat quand on la lâche. */
-    enableTilt() {
+     *  un reflet glisse selon l'angle, et la carte revient à plat quand on la lâche.
+     *  `hint` : la carte flotte d'elle-même, lentement et sans cesse (elle montre qu'on peut la faire pivoter). */
+    enableTilt(hint = false) {
         const scene = this.scene,
             w = this.cardW,
             h = this.cardH;
@@ -1982,39 +1992,17 @@ export class CardView extends Phaser.GameObjects.Container {
             .setAlpha(0);
         glare.tileScaleX = glare.tileScaleY = w / 300;
         this.front.addAt(glare, this.front.getIndex(this.frame) + 1);
-        // texture de rendu (marge pour le liseré et les badges qui débordent), à la résolution de l'écran
+        // zone de rendu (marge pour le liseré et les badges qui débordent)
         const big = !this.compact && FULL_PRISM.has(this.card.id); // prismatique : couronne et halo débordent bien plus haut
-        const R = RES,
-            MW = w * (big ? 1.5 : 1.3),
-            MH = h * (big ? 1.45 : 1.2),
-            key = `tilt_${Math.random().toString(36).slice(2)}`;
-        const dt = scene.textures.addDynamicTexture(key, Math.ceil(MW * R), Math.ceil(MH * R));
-        if (!dt) return this;
-        const N = 12,
-            verts: number[] = [],
-            idx: number[] = [];
-        for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) verts.push(0, 0, i / N, j / N);
-        for (let j = 0; j < N; j++)
-            for (let i = 0; i < N; i++) {
-                const a = j * (N + 1) + i,
-                    b = a + 1,
-                    c = a + N + 1,
-                    d = c + 1;
-                idx.push(a, b, c, 0, b, d, c, 0);
-            }
-        const mesh = scene.add.mesh2d(this.x, this.y, key, verts, idx, true).setDepth(this.depth);
-        mesh.buildOrderedIndices(1, true);
-        const zone = scene.add
-            .zone(this.x, this.y, w, h)
-            .setDepth(this.depth + 1)
-            .setInteractive({ useHandCursor: true });
-        // icônes en relief (coût, type, ATQ, PV) : elles restent DANS la carte (même perspective qu'elle), mais leurs socles
-        // reçoivent une tranche de quelques millimètres (couches sombres décalées vers le bas à droite : lumière en haut à
-        // gauche) et une ombre portée ; selon l'angle, chaque icône glisse un peu au-dessus de son ombre (parallaxe)
-        const LIFT = w * 0.045,
-            NL = 5,
-            ex = w * 0.009,
-            ey = w * 0.013;
+        const MW = w * (big ? 1.5 : 1.3),
+            MH = h * (big ? 1.45 : 1.2);
+        // icônes en relief (coût, type, ATQ, PV) : posées SUR la carte, elles ne bougent jamais par rapport à elle (même
+        // perspective) ; leurs socles reçoivent une fine tranche (couches sombres décalées vers le bas à droite : lumière en
+        // haut à gauche) et une ombre de contact collée dessous. (Un glissement selon l'angle, essayé avant, les faisait
+        // paraître flotter au-dessus de la carte.)
+        const NL = 4,
+            ex = w * 0.004,
+            ey = w * 0.006;
         const BASES = new Set(['gemme_cout', 'medaillon', 'badge_atq', 'badge_tir', 'badge_pv', 'badge_sort']);
         const pops = this.pops.filter((o) => o.active && this.front.exists(o)) as (
             Phaser.GameObjects.Image | Phaser.GameObjects.Text
@@ -2035,7 +2023,7 @@ export class CardView extends Phaser.GameObjects.Container {
                         .setTint(tint)
                         .setTintMode(Phaser.TintModes.FILL)
                         .setAlpha(a);
-                it.sh = copy(0x000000, 0.4);
+                it.sh = copy(0x000000, 0.3);
                 for (let l = 0; l < NL; l++)
                     it.layers.push(
                         copy(
@@ -2051,144 +2039,108 @@ export class CardView extends Phaser.GameObjects.Container {
             }
             return it;
         });
-        const placePops = (ax: number, ay: number) => {
-            const dx = LIFT * Math.sin(ay),
-                dy = -LIFT * Math.sin(ax); // décalage de l'icône au-dessus de son socle
+        const placePops = () => {
             for (const it of items) {
-                it.o.setPosition(it.bx + dx, it.by + dy);
-                it.sh?.setPosition(it.bx + ex * 2.4, it.by + ey * 2.4).setVisible(it.o.visible);
+                it.o.setPosition(it.bx, it.by);
+                it.sh?.setPosition(it.bx + ex * 1.6, it.by + ey * 1.6).setVisible(it.o.visible);
                 it.layers.forEach((im, l) => {
                     const t = (NL - l) / NL;
-                    im.setPosition(it.bx + dx + ex * t, it.by + dy + ey * t).setVisible(it.o.visible);
+                    im.setPosition(it.bx + ex * t, it.by + ey * t).setVisible(it.o.visible);
                 });
             }
         };
-        // épaisseur (≈ 3 mm sur une vraie carte) : tranche dessinée couche par couche derrière la carte
-        const edge = scene.add
-            .graphics()
-            .setPosition(this.x, this.y)
-            .setDepth(this.depth - 0.5);
-        const rar = this.card.rarity ?? 'commune';
-        // la tranche reste cachée derrière le cadre : rentrée du retrait de ses côtés (drapés des Squelettes, tresses des
-        // Nains…), sinon elle dépasse tout autour comme un épais liseré (le fin filet bleu des rares est dessiné à part)
+        // épaisseur (≈ 3 mm sur une vraie carte), cachée derrière le cadre : rentrée du retrait de ses côtés (drapés
+        // des Squelettes, tresses des Nains…), sinon elle dépasse tout autour comme un épais liseré
         const fk = this.frame.texture.key,
             [sx, sy] = frameScale(fk),
             [ix0, iy0] = FRAME_INSET[fk] ?? [0, 0];
         const ix = Math.max(0, 0.5 - (0.5 - ix0) * sx),
             iy = Math.max(0, 0.5 - (0.5 - iy0) * sy); // retrait ramené à la carte (cadre agrandi)
         const EW = w * (1 - 2 * ix - 0.03),
-            EH = h * (1 - 2 * iy - 0.03),
-            ER = w * 0.07,
-            T = w * 0.055;
-        // tranche sombre et neutre pour toutes les raretés (la rareté se voit au halo, pas à la tranche)
-        const edgeCol = [0x4a3e2c, 0x15110a];
-        const outline: [number, number][] = [];
-        for (const [cx0, cy0, a0] of [
-            [EW / 2 - ER, -EH / 2 + ER, -Math.PI / 2],
-            [EW / 2 - ER, EH / 2 - ER, 0],
-            [-EW / 2 + ER, EH / 2 - ER, Math.PI / 2],
-            [-EW / 2 + ER, -EH / 2 + ER, Math.PI],
-        ] as const)
-            for (let q = 0; q <= 5; q++) {
-                const a = a0 + (q / 5) * (Math.PI / 2);
-                outline.push([cx0 + Math.cos(a) * ER, cy0 + Math.sin(a) * ER]);
-            }
-        this.setVisible(false);
-        let tx = 0,
-            ty = 0,
-            ax = 0,
-            ay = 0,
-            grab: { x: number; y: number } | null = null;
-        zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
-            grab = { x: p.worldX, y: p.worldY };
+            EH = h * (1 - 2 * iy - 0.03);
+        const sil = roundedSilhouette(scene, EW, EH, w * 0.07);
+
+        // rendu 3D commun (paquets, cartes) : on la fait pivoter dans tous les sens, elle garde son élan, se pose sur
+        // une face (son dos de l'autre côté) ; la carte elle-même, cachée, mène position, taille et opacité
+        const sync = () => {
+            if (!this.active) return;
+            card3d.x = this.x;
+            card3d.y = this.y;
+            card3d.scale = this.scaleX;
+            card3d.setAlpha(this.alpha);
+            zone.setPosition(this.x, this.y);
+        };
+        scene.events.on('update', sync);
+        placePops();
+        this.back.setVisible(false);
+        const card3d = new Tilt3D(scene, this.x, this.y, MW, MH, this.front, this.back, this.depth, {
+            silhouette: sil,
+            depth: w * 0.04,
+            colors: [0x15110a, 0x2c2417, 0x4a3e2c, 0x5a4c36], // tranche sombre et neutre (la rareté se voit au halo)
         });
-        const onMove = (p: Phaser.Input.Pointer) => {
-            if (!grab || !p.isDown) return;
-            tx = Phaser.Math.Clamp((p.worldX - grab.x) / (w * 0.7), -1, 1);
-            ty = Phaser.Math.Clamp((p.worldY - grab.y) / (h * 0.6), -1, 1);
+        sil.destroy();
+        const zone = scene.add
+            .zone(this.x, this.y, w, h)
+            .setDepth(this.depth + 1)
+            .setInteractive({ useHandCursor: true });
+        this.setVisible(false);
+
+        // flottement (`hint`) : la carte dérive lentement et sans cesse, comme en apesanteur. Inclinaison et petite
+        // montée ou descente suivent des ondes lentes de périodes différentes (le mouvement ne se répète jamais à
+        // l'identique) ; on peut toujours l'attraper, elle se remet à flotter quand on la lâche
+        const phase = [Math.random(), Math.random(), Math.random(), Math.random()].map((v) => v * Math.PI * 2);
+        let held = false;
+        const MAX = 0.55;
+        const sway = () => {
+            if (held) return;
+            if (!hint) {
+                card3d.tx = 0;
+                card3d.ty = 0;
+                return;
+            }
+            const t = scene.time.now / 1000;
+            card3d.ease = 400;
+            card3d.ty = MAX * (0.26 * Math.sin(t * 0.55 + phase[0]) + 0.08 * Math.sin(t * 1.3 + phase[1]));
+            card3d.tx = -MAX * (0.16 * Math.sin(t * 0.42 + phase[2]) + 0.05 * Math.sin(t * 1.1 + phase[3]));
+            card3d.bob = Math.sin(t * 0.8 + phase[1]) * h * 0.012;
         };
-        const onUp = () => {
-            grab = null;
-            tx = 0;
-            ty = 0;
-        };
-        scene.input.on('pointermove', onMove);
-        scene.input.on('pointerup', onUp);
-        const MAX = 0.55,
-            D = w * 3.2; // angle maximal (radians) et distance de la caméra
-        const tick = (_t: number, delta: number) => {
-            if (!this.active || !mesh.active) return;
-            const k = Math.min(1, delta / (grab ? 55 : 160));
-            ay += (tx * MAX - ay) * k; // glisser à droite : le bord droit s'éloigne
-            ax += (-ty * MAX - ax) * k; // glisser vers le bas : le haut s'éloigne
-            // reflet : bande de lumière qui traverse selon l'angle
+        // reflet : bande de lumière qui traverse selon l'angle
+        const shine = () => {
+            const ax = card3d.ax,
+                ay = Math.sin(card3d.ay + card3d.spin);
             glare.setAlpha(Math.min(0.7, Math.hypot(ax, ay) * 1.4));
             glare.tilePositionX = -ay * 420 + ax * 120;
             glare.tilePositionY = ax * 300;
             if (this.sheen) this.sheen.tilePositionY = ax * 200;
-            // rendu de la carte dans la texture
-            placePops(ax, ay);
-            this.front.setScale(R);
-            dt.clear();
-            dt.draw(this.front, (MW * R) / 2, (MH * R) / 2);
-            dt.render();
-            this.front.setScale(1);
-            // sommets : rotation autour de Y puis X, projection en perspective
-            const cy = Math.cos(ay),
-                sy = Math.sin(ay),
-                cx = Math.cos(ax),
-                sx = Math.sin(ax);
-            const proj = (px: number, py: number, pz: number) => {
-                const x1 = px * cy + pz * sy,
-                    z1 = -px * sy + pz * cy;
-                const y2 = py * cx - z1 * sx,
-                    z2 = py * sx + z1 * cx,
-                    f = D / (D + z2);
-                return { x: x1 * f, y: y2 * f };
-            };
-            // tranche : couches successives de la face avant (z = 0) vers l'arrière (z = T), de la plus foncée à la plus claire
-            edge.clear();
-            const L = 8;
-            for (let l = L; l >= 1; l--) {
-                const z = (T * l) / L,
-                    t = l / L;
-                const col = Phaser.Display.Color.Interpolate.ColorWithColor(
-                    Phaser.Display.Color.ValueToColor(edgeCol[0]),
-                    Phaser.Display.Color.ValueToColor(edgeCol[1]),
-                    100,
-                    t * 100,
-                );
-                edge.fillStyle(Phaser.Display.Color.GetColor(col.r, col.g, col.b), 1);
-                edge.fillPoints(
-                    outline.map(([px, py]) => {
-                        const p2 = proj(px, py, z);
-                        return new Phaser.Math.Vector2(p2.x, p2.y);
-                    }),
-                    true,
-                );
-            }
-            for (let n = 0; n < verts.length; n += 4) {
-                const px = (verts[n + 2] - 0.5) * MW,
-                    py = (verts[n + 3] - 0.5) * MH;
-                const x1 = px * cy,
-                    z1 = -px * sy;
-                const y2 = py * cx - z1 * sx,
-                    z2 = py * sx + z1 * cx;
-                const f = D / (D + z2);
-                verts[n] = x1 * f;
-                verts[n + 1] = y2 * f;
-            }
+        };
+        const tick = () => {
+            if (!this.active) return;
+            sway();
+            shine();
         };
         scene.events.on('update', tick);
-        tick(0, 1000);
+
+        zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
+            held = true;
+            card3d.dragStart(p.worldX, p.worldY);
+        });
+        const onMove = (p: Phaser.Input.Pointer) => {
+            if (held && p.isDown) card3d.dragTo(p.worldX, p.worldY);
+        };
+        const onUp = () => {
+            if (!held) return;
+            held = false;
+            card3d.dragEnd();
+        };
+        scene.input.on('pointermove', onMove);
+        scene.input.on('pointerup', onUp);
         this.once('destroy', () => {
             scene.input.off('pointermove', onMove);
             scene.input.off('pointerup', onUp);
             scene.events.off('update', tick);
-            mesh.destroy();
+            scene.events.off('update', sync);
+            card3d.destroy(true);
             zone.destroy();
-            edge.destroy();
-            scene.textures.remove(key);
         });
         return this;
     }
@@ -2384,7 +2336,12 @@ export function showPreview(
             if (big.active) big.enableTilt();
         },
     });
-    return () => {
+    // filet de sécurité : Échap referme toujours l'aperçu, même si le geste qui devait le fermer s'est perdu
+    let closed = false;
+    const close = () => {
+        if (closed) return;
+        closed = true;
+        scene.input.keyboard?.off('keydown-ESC', close);
         scene.tweens.add({
             targets: [dim, big, info],
             alpha: 0,
@@ -2396,6 +2353,9 @@ export function showPreview(
             },
         });
     };
+    scene.input.keyboard?.on('keydown-ESC', close);
+    scene.events.once('shutdown', () => scene.input.keyboard?.off('keydown-ESC', close));
+    return close;
 }
 
 /** Tap court → onTap ; appui long → aperçu de la carte jusqu'au relâchement. Un glisser annule les deux.
@@ -2435,7 +2395,9 @@ export function tapOrHold(
         if (!p.wasTouch && !preview && scene.scene.key === 'play') return;
         const delay = typeof holdMs === 'function' ? holdMs() : holdMs;
         timer = scene.time.delayedCall(delay, () => {
-            if (down && !moved) close = preview ? preview() : showPreview(scene, id(), 1000, stats?.());
+            // la carte a pu être détruite pendant l'appui (main redessinée…) : plus personne ne fermerait l'aperçu
+            if (down && !moved && obj.active && !close)
+                close = preview ? preview() : showPreview(scene, id(), 1000, stats?.());
         });
     });
     obj.on('pointermove', (p: Phaser.Input.Pointer) => {
@@ -2464,8 +2426,10 @@ export function tapOrHold(
             down = false;
         }
     };
+    // nouvel appui alors que l'aperçu est ouvert : il se ferme, même si le relâchement précédent s'est perdu
+    // (« down » resté vrai) ; l'objet reçoit son pointerdown avant la scène, son nouvel appui long reste valable
     const onDown = () => {
-        if (close && !down) shut();
+        if (close) shut();
     };
     const cancel = () => {
         timer?.remove();
@@ -2482,6 +2446,8 @@ export function tapOrHold(
         scene.input?.off('pointerdown', onDown);
         canvas.removeEventListener('touchcancel', cancel);
         canvas.removeEventListener('pointercancel', cancel);
+        timer?.remove();
+        down = false;
         shut();
     });
 }

@@ -5,6 +5,7 @@
 //   - la carte d'un royaume (plein écran) : ses boss dans leurs repaires. Boss verrouillé (cadenas) tant que le
 //     précédent n'est pas vaincu ; vaincu : sceau de cire ; pas encore récompensé : coffre.
 // Toucher un héros ouvert : sa fiche, puis « Choisir mon deck ».
+import { openActiveDeck, playActive } from '../launch.ts';
 import { hasArt } from '../art-missing.ts';
 import * as Phaser from 'phaser';
 import { music, sfx } from '../audio.ts';
@@ -1391,6 +1392,7 @@ export class CampaignScene extends Phaser.Scene {
                         selectDeck(book.cur);
                         prepareBattle();
                         state.storyReturn = { faction: f, story: story.id, chapter: i };
+                        state.editorAction = 'play';
                         m.close(true);
                         this.scene.start('deck');
                     },
@@ -2094,6 +2096,12 @@ export class CampaignScene extends Phaser.Scene {
         const PW = LAND ? 900 : 960,
             PH = LAND ? 960 : 1180,
             ps = LAND ? 250 : 330;
+        /** Combat de campagne contre ce héros, avec le deck actif. */
+        const prepare = () => {
+            state.mode = 'campagne';
+            state.campaign = foe.id;
+            state.duel = null;
+        };
         // fenêtre commune (ui.modal) : le nom du héros sur le ruban, son portrait, difficulté, pouvoir, récompense
         const m = modal(this, {
             w: PW,
@@ -2101,16 +2109,23 @@ export class CampaignScene extends Phaser.Scene {
             title: hero.name,
             buttons: [
                 {
-                    label: L('Choisir mon deck', 'Pick my deck'),
-                    primary: true,
-                    w: Math.min(520, PW - 460),
+                    // éditeur du deck actif : son bouton « Affronter » lance ce combat
+                    label: L('Changer de deck', 'Change deck'),
+                    w: 300,
                     fn: () => {
-                        state.mode = 'campagne';
-                        state.campaign = foe.id;
-                        state.duel = null;
+                        prepare();
+                        openActiveDeck(this);
+                    },
+                },
+                {
+                    // combat lancé tout de suite avec le deck actif (comme Clash Royale)
+                    label: L('Affronter', 'Fight'),
+                    primary: true,
+                    w: Math.min(360, PW - 400),
+                    fn: () => {
+                        prepare();
                         sparks(this, W / 2, H / 2, 0xffd070, 30, 600);
-                        this.cameras.main.fadeOut(240, 5, 6, 10);
-                        this.time.delayedCall(250, () => this.scene.start('factions', { next: 'heros' }));
+                        playActive(this);
                     },
                 },
             ],

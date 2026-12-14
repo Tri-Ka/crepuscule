@@ -54,7 +54,7 @@ const BTN_CSS = `
   background:radial-gradient(ellipse at center,rgba(40,22,60,.55),rgba(6,7,12,.85));font-family:Nunito,system-ui,sans-serif;animation:cm-in .18s ease-out}
 @keyframes cm-in{from{opacity:0}}
 @keyframes cm-pop{from{transform:scale(.85) translateY(20px);opacity:0}60%{transform:scale(1.03)}}
-.cm>.box{position:relative;isolation:isolate;box-sizing:border-box;width:min(var(--cm-w,520px),calc(100vw - 24px));max-height:100%;display:flex;flex-direction:column;overflow:visible;
+.cm>.box{position:relative;isolation:isolate;box-sizing:border-box;width:min(var(--cm-w,520px),calc(100vw - 48px));max-height:100%;display:flex;flex-direction:column;overflow:visible;
   padding:30px 0 0;text-align:left;animation:cm-pop .32s cubic-bezier(.2,1.4,.4,1)}
 /* CADRE de bois ferré (panneau, comme panel() côté jeu) et TITRE sur le ruban (ruban_nom) à cheval sur son haut :
    toutes les fenêtres (.cm>.box) et le formulaire de connexion (.cadre) */
@@ -65,10 +65,10 @@ const BTN_CSS = `
   font:400 32px/1 'Lilita One',system-ui;color:#3a2412;text-shadow:0 1px 0 #ffe9b0aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none}
 .cm>.box>h2 img{width:34px;height:34px;object-fit:contain;flex:none}
 .cm>.box>button.x{position:absolute!important;top:-58px!important;right:-58px!important;width:52px!important;height:52px!important;margin:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:50%!important;box-shadow:none!important;cursor:pointer!important;font-size:0!important;  background:url(art/jouer_fermer.webp) center/contain no-repeat!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))!important;z-index:2!important}
-.cm>.box>button.fermer{flex:none!important;align-self:center!important;display:block!important;width:min(260px,80%)!important;margin:10px auto 14px!important;box-sizing:border-box!important;cursor:pointer!important;background:none!important;border-radius:0!important;box-shadow:none!important;
+.cm>.box>button.fermer{flex:none!important;align-self:center!important;display:block!important;width:min(260px,80%)!important;margin:22px auto 0!important;box-sizing:border-box!important;cursor:pointer!important;background:none!important;border-radius:0!important;box-shadow:none!important;
   border:solid transparent!important;border-width:14px 26px!important;border-image:url(art/bouton_secondaire.webp) 34% 20% fill / 14px 26px!important;padding:2px 0!important;
   font:400 21px/1.1 'Lilita One',system-ui!important;color:#f3ead8!important;text-shadow:0 2px 0 rgba(0,0,0,.55)!important;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))!important}
-.cm .list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 8px 6px 4px}
+.cm .list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 8px 22px 4px;-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
 .cm h3{display:flex;align-items:center;gap:8px;font:400 20px 'Lilita One',system-ui;color:#f0c24b;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid #3a3020;text-align:left}
 :is(.cm,.forge) :is(input[type=search],input[type=text],input[type=password],input[type=email],input:not([type])){box-sizing:border-box;min-width:0;margin:0 0 8px;padding:0 8px;height:58px;outline:none;background:none;border-radius:0;
   border:16px solid transparent;border-image:url(art/jouer_ardoise.webp) 52 fill / 16px;color:#f3ead8;caret-color:#f0c24b;font:800 17px Nunito,system-ui}
@@ -83,7 +83,7 @@ const BTN_CSS = `
 :is(.cm,.forge) button:disabled{opacity:.45;cursor:default}
 /* RANGÉE d'ardoise des listes (decks, peuples de l'adversaire…) */
 .rangee{border:14px solid transparent;border-image:url(art/amis_rangee.webp) 40 fill stretch}
-@media (max-width:420px){.cm{padding-top:56px}.cm>.box{border-width:30px;padding:30px 0 0}.cm>.box>h2{top:-60px;height:66px;font-size:26px;border-width:0 48px;border-image-width:0 48px}
+@media (max-width:420px){.cm{padding-top:56px}.cm>.box>button.x{top:-50px!important;right:-44px!important}.cm>.box{border-width:30px;padding:30px 0 0}.cm>.box>h2{top:-60px;height:66px;font-size:26px;border-width:0 48px;border-image-width:0 48px}
   .cm>.box>button.x{top:-36px;right:-24px;width:44px;height:44px}}
 ::-webkit-scrollbar-corner{background:transparent}`;
 

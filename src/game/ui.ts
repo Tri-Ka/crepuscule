@@ -2,6 +2,7 @@
 import * as Phaser from 'phaser';
 import { cycleSound, FX_SOUND, sfx, soundMode, type SoundMode } from './audio.ts';
 import { openGlossary } from './glossary.ts';
+import { openRules } from './regles.ts';
 import { openSettings } from './settings.ts';
 import { account } from './account.ts';
 import { accountBar, accountMenu, walletBar } from './account-bar.ts';
@@ -47,7 +48,11 @@ export const TAP_SLOP = !COARSE && LAND ? 14 : LAND ? 24 : 36;
 export const W = LAND
     ? Math.round(Math.min(2560, Math.max(1920, (1080 * vw) / vh)))
     : Math.round(Math.min(1560, Math.max(1080, (1920 * vw) / vh))); // tablette en portrait : plus large, sans bandes
-export const H = LAND ? 1080 : Math.round(Math.min(2400, Math.max(1920, (1080 * vh) / vw)));
+// paysage moins large que 16:9 (écran 3:2, 16:10, 4:3) : la surface gagne en hauteur au lieu de laisser des bandes
+// vides en haut et en bas ; les écrans calent leurs pieds sur H (le haut reste à sa place)
+export const H = LAND
+    ? Math.round(Math.min(1440, Math.max(1080, (1920 * vh) / vw)))
+    : Math.round(Math.min(2400, Math.max(1920, (1080 * vh) / vw)));
 /** Décalages pour centrer une mise en page conçue en 1080×1920 (portrait) ou 1920×1080 (paysage). */
 /** Netteté : rendu à la vraie résolution de l'écran (taille affichée × densité de pixels), entre 1 et 2 fois la
  *  surface logique W × H. Les scènes travaillent toujours en coordonnées logiques (caméra zoomée, voir main.ts). */
@@ -512,9 +517,11 @@ function juice(
         s.tweens.add({ targets: glow, alpha: round ? 0.35 : 0.32, duration: 120 });
         sfx('hover');
     });
-    c.on('pointerout', () => {
+    c.on('pointerout', (p?: Phaser.Input.Pointer) => {
         hover = false;
-        down = false;
+        // au doigt, l'appui reste valable : le bouton rapetisse sous le doigt et le moindre tremblement le fait
+        // « sortir » ; tap-guard.ts décide seul si le relâché compte (doigt resté près de son point d'appui)
+        if (!isTouch(p)) down = false;
         if (base) to(1, 140);
         s.tweens.add({ targets: glow, alpha: 0, duration: 160 });
     });
@@ -702,9 +709,20 @@ export function roundButton(s: Scene, x: number, y: number, label: string, onCli
     return c;
 }
 
+/**
+ * Largeur commune de toutes les fenêtres au téléphone : celle des fenêtres HTML (ui-dom.ts : largeur de l'écran moins
+ * 24 px CSS de chaque côté), convertie en unités du jeu. Toutes les fenêtres ont ainsi la même largeur.
+ */
+export const PHONE_MODAL_W = Math.round(W - (2 * 24 * W) / Math.max(320, window.innerWidth || 375));
+/** Téléphone : un pixel CSS en unités du jeu (pour donner aux fenêtres du jeu les tailles des fenêtres HTML). */
+const CSS_PX = W / Math.max(320, window.innerWidth || 375);
+
 /** Bouton de fermeture des fenêtres : rond de fer à croix rouge (art/web/jouer_fermer, le même que les fenêtres HTML),
  *  avec la vie des boutons ronds (survol, appui, rebond). Diamètre `d`. */
 export function closeButton(s: Scene, x: number, y: number, onClick: () => void, d = 88) {
+    // jamais hors de l'écran (fenêtre presque aussi large que le téléphone : la croix y déborderait)
+    x = Math.min(x, W - d / 2 - 10);
+    y = Math.max(y, d / 2 + 10);
     if (!s.textures.exists('jouer_fermer')) return roundButton(s, x, y, '✕', onClick, d);
     const bg = s.add.image(0, 0, 'jouer_fermer').setDisplaySize(d, d);
     const glow = s.add.image(0, 0, 'jouer_fermer').setDisplaySize(d, d).setBlendMode('ADD').setAlpha(0);
@@ -775,10 +793,11 @@ export function optionsButtons(
     s.events.once('shutdown', () => m?.close());
 }
 
-/** Rangées communes aux menus déroulants : fenêtre Réglages (langue, musique, bruitages, conteur…) et lexique. */
+/** Rangées communes aux menus déroulants : fenêtre Réglages (langue, musique, bruitages, conteur…), règles et lexique. */
 export function settingsRows(s: Scene): MenuRow[] {
     return [
         { img: 'i_reglages', label: L('Réglages', 'Settings'), fn: () => openSettings(s) },
+        { img: texOr(s, 'nav_regles', 'i_parchemin'), label: L('Règles', 'Rules'), fn: () => openRules() },
         { img: 'i_parchemin', label: L('Lexique', 'Glossary'), fn: () => openGlossary() },
     ];
 }
@@ -1061,6 +1080,23 @@ export function soundButton(s: Scene, x: number, y: number) {
  *
  * @param key texture du fond : `etiquette` (par défaut) ou `pastille_tour` (bois cerclé d'or, statut du tour)
  */
+/**
+ * Fond d'un champ (recherche, menu déroulant) : l'étiquette de cuir du jeu, étirée en largeur sans déformer ses bouts.
+ *
+ * @param s  scène
+ * @param x  centre
+ * @param y  centre
+ * @param w  largeur
+ * @param h  hauteur
+ */
+export function fieldBg(s: Scene, x: number, y: number, w: number, h: number) {
+    const t = texSize(s, 'etiquette'),
+        k = h / t.h;
+    return s.add
+        .nineslice(x, y, 'etiquette', undefined, w / k, t.h, t.w * 0.25, t.w * 0.25, t.h * 0.4, t.h * 0.4)
+        .setScale(k);
+}
+
 export function pill(s: Scene, x: number, y: number, label: string, color = '#f6e7cc', size = 32, key = 'etiquette') {
     const t = texSize(s, key);
     const lbl = text(s, 0, -1, label, size, color);
@@ -1627,7 +1663,14 @@ export function scrollBar(
 }
 
 // ---------- fenêtre (modale) commune ----------
-export type ModalButton = { label: string; fn: () => void; primary?: boolean; w?: number };
+export type ModalButton = {
+    label: string;
+    fn: () => void;
+    primary?: boolean;
+    w?: number;
+    /** gemme verte après le libellé (bouton qui coûte des gemmes) */
+    gem?: boolean;
+};
 export interface ModalOpts {
     /** Taille du cadre (centré en cx, cy : par défaut le milieu de l'écran). */
     w: number;
@@ -1652,6 +1695,8 @@ export interface ModalOpts {
     veilAlpha?: number;
     /** Actions en bas du cadre (button() du jeu), dans la même rangée que le bouton Fermer (toujours présent, à gauche). */
     buttons?: ModalButton[];
+    /** Libellé du bouton de fer qui referme (« Fermer » par défaut ; « Annuler » pour une confirmation). */
+    closeLabel?: string;
     /** Corps qui défile : découpé net (clipView), barre de défilement, glisser et molette ; appeler ensuite m.setScroll(bas). */
     scroll?: boolean;
     /** Position de défilement de départ (réouverture). */
@@ -1704,8 +1749,9 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
     const D = o.depth ?? 50,
         cx = o.cx ?? W / 2,
         cy = o.cy ?? H / 2,
-        w = Math.min(o.w, W - 20),
-        TS = o.titleSize ?? (LAND ? 46 : 50);
+        w = LAND ? Math.min(o.w, W - 20) : PHONE_MODAL_W,
+        // téléphone : titre, croix et boutons aux tailles des fenêtres HTML (ui-dom.ts : titre 26 px, croix 52 px…)
+        TS = o.titleSize ?? (LAND ? 46 : Math.round(26 * CSS_PX));
     // le ruban dépasse du bord haut : le cadre est raccourci s'il le faut pour que tout reste à l'écran
     const h = Math.min(o.h, 2 * Math.min(cy - (TS * 2.3) / 2 + 6, H - 10 - cy));
     const top = cy - h / 2,
@@ -1737,12 +1783,12 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
     y += o.headerH ?? 0;
     // rangée du bas : toujours le bouton Fermer (fer, même largeur partout), puis les actions de la fenêtre
     const CLOSE_W = 300;
-    const btnH = LAND ? 96 : 108,
+    const btnH = LAND ? 96 : Math.round(52 * CSS_PX),
         btns: (ModalButton & { close?: boolean })[] = [
-            { label: L('Fermer', 'Close'), fn: () => close(), w: CLOSE_W, close: true },
+            { label: o.closeLabel ?? L('Fermer', 'Close'), fn: () => close(), w: CLOSE_W, close: true },
             ...(o.buttons ?? []),
         ];
-    const by = bot - (LAND ? 106 : 118); // les boutons ne collent pas au bas du cadre : ~60 px de bois et de marge dessous
+    const by = bot - (LAND ? 106 : btnH / 2 + 30 * CSS_PX); // les boutons ne collent pas au bas du cadre : ~60 px de bois et de marge dessous
     let bodyBot = by - btnH / 2 - 22;
     if (o.footer) {
         const ft = text(s, cx, bodyBot - 22, o.footer, 28, '#b3ab98').setDepth(D + 4);
@@ -1775,7 +1821,16 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
     // ✕ : rond de fer à croix rouge, posé sur le coin haut droit du cadre
     if (xb)
         objs.push(
-            closeButton(s, cx + w / 2 - 26, top + 26, () => s.time.delayedCall(0, () => close())).setDepth(D + 6),
+            (LAND
+                ? closeButton(s, cx + w / 2 - 26, top + 26, () => s.time.delayedCall(0, () => close()))
+                : closeButton(
+                      s,
+                      cx + w / 2 - 12 * CSS_PX,
+                      top + 6 * CSS_PX,
+                      () => s.time.delayedCall(0, () => close()),
+                      52 * CSS_PX,
+                  )
+            ).setDepth(D + 6),
         );
     {
         const gap = 30,
@@ -1788,6 +1843,7 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
             const bt = button(s, x + bw[i] / 2, by, bw[i], b.label, b.fn, !!b.primary && !b.close, btnH).setDepth(
                 D + 4,
             );
+            if (b.gem) withGem(s, bt);
             x += bw[i] + gap;
             if (!b.close) buttons.push(bt);
             objs.push(bt);
@@ -1964,6 +2020,20 @@ export function trimBar(s: Scene, y: number, h: number, kind: 'haut' | 'bas', de
                     .setDisplaySize(pw, ph),
             );
     }
+    // sans les festons (les « dents » dorées) : on ne garde que la bande de bois cerclée d'or, recentrée sur `y`
+    const teeth = kind === 'haut' ? 0.36 : 0.3;
+    for (const o of out) {
+        const fh = o.frame.height,
+            fw = o.frame.width;
+        if (o.texture.key === 'hb_plaque') o.y += (h * teeth) / 2;
+        else if (kind === 'haut') {
+            o.setCrop(0, 0, fw, fh * (1 - teeth));
+            o.y += (h * teeth) / 2;
+        } else {
+            o.setCrop(0, fh * teeth, fw, fh * (1 - teeth));
+            o.y -= (h * teeth) / 2;
+        }
+    }
     out.forEach((o) => o.setDepth(depth));
     return out;
 }
@@ -2073,4 +2143,264 @@ export function flyGems(
             },
         });
     }
+}
+
+/**
+ * Scène affichée au premier plan (hors chargeur d'images) : pour ouvrir une fenêtre depuis du code qui n'a pas de
+ * scène sous la main (invitation reçue, attente d'un adversaire…).
+ */
+export function topScene(): Scene {
+    const g = (window as unknown as { crepuscule: Phaser.Game }).crepuscule;
+    const live = g.scene.getScenes(true).filter((sc) => sc.scene.key !== 'artloader');
+    return live[live.length - 1];
+}
+
+/**
+ * Grand choix d'une fenêtre : bouton d'or avec une icône à gauche, un titre et une ligne d'explication.
+ *
+ * @param s      scène
+ * @param x      centre
+ * @param y      centre
+ * @param w      largeur
+ * @param icon   texture de l'icône
+ * @param title  titre (une ligne)
+ * @param sub    explication (une ou deux lignes)
+ * @param fn     action au toucher
+ */
+export function choiceButton(
+    s: Scene,
+    x: number,
+    y: number,
+    w: number,
+    icon: string,
+    title: string,
+    sub: string,
+    fn: () => void,
+): Button {
+    const h = LAND ? 170 : 210;
+    const b = button(s, x, y, w, '', fn, true, h);
+    const ic = h * 0.5;
+    const left = -w / 2 + 50;
+    if (s.textures.exists(icon)) b.add(s.add.image(left + ic / 2, 0, icon).setDisplaySize(ic, ic));
+    const tx = left + ic + 28,
+        tw = w / 2 - 50 - tx;
+    const t = text(s, tx, -h * 0.14, title, LAND ? 40 : 48, '#3b2604', { stroke: '#ffe9a0', strokeThickness: 2 });
+    t.setOrigin(0, 0.5);
+    fitLine(t, tw, LAND ? 40 : 48, 20);
+    // explication : brun franc, sans contour (le contour sombre la rendait pâteuse sur l'or)
+    const st = text(s, tx, h * 0.17, sub, LAND ? 24 : 30, '#5a3608', { fontFamily: FONT_BODY, fontStyle: '800' });
+    st.setOrigin(0, 0.5).setWordWrapWidth(tw).setStroke('#000', 0).setShadow(0, 0, '#000', 0);
+    fit(st, tw, h * 0.34, LAND ? 24 : 30, 16);
+    b.add([t, st]);
+    return b;
+}
+
+/** Champ de texte du jeu : fond d'étiquette de cuir dessiné dans le jeu, saisie HTML posée par-dessus. */
+export interface TextField {
+    el: HTMLInputElement;
+    bg: Phaser.GameObjects.NineSlice;
+    /** Retire le champ HTML et son fond. */
+    destroy: () => void;
+}
+
+/**
+ * Champ de texte posé sur le jeu : le fond (étiquette de cuir) est un objet du jeu, la saisie un <input> HTML
+ * transparent recalé à chaque image sur sa place (seul moyen d'avoir le clavier du téléphone).
+ *
+ * @param s       scène
+ * @param x       centre
+ * @param y       centre
+ * @param w       largeur
+ * @param h       hauteur
+ * @param opts    valeur de départ, texte d'attente, taille du texte (unités du jeu), longueur maximale
+ * @param hidden  vrai tant que le champ doit être caché (une fenêtre passe par-dessus)
+ */
+export function textField(
+    s: Scene,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    opts: { value?: string; placeholder?: string; size?: number; max?: number; depth?: number } = {},
+    hidden: () => boolean = () => false,
+): TextField {
+    const size = opts.size ?? 30;
+    const bg = fieldBg(s, x, y, w, h).setDepth(opts.depth ?? 10);
+    const el = document.createElement('input');
+    el.type = 'text';
+    el.className = 'crep-champ';
+    el.value = opts.value ?? '';
+    el.placeholder = opts.placeholder ?? '';
+    el.spellcheck = false;
+    el.autocomplete = 'off';
+    if (opts.max) el.maxLength = opts.max;
+    if (!document.getElementById('crep-champ-style')) {
+        const st = document.createElement('style');
+        st.id = 'crep-champ-style';
+        st.textContent = '.crep-champ::placeholder{color:#c9b48f;opacity:1}';
+        document.head.appendChild(st);
+    }
+    document.body.appendChild(el);
+
+    // recale le champ HTML sur son fond (le jeu peut être mis à l'échelle ou déplacé)
+    const place = () => {
+        const r = s.game.canvas.getBoundingClientRect(),
+            v = s.cameras.main.worldView,
+            k = r.width / v.width,
+            pad = 22;
+        Object.assign(el.style, {
+            position: 'fixed',
+            zIndex: '5',
+            boxSizing: 'border-box',
+            left: `${r.left + (x - w / 2 + pad - v.x) * k}px`,
+            top: `${r.top + (y - h / 2 - v.y) * k}px`,
+            width: `${(w - 2 * pad) * k}px`,
+            height: `${h * k}px`,
+            padding: '0',
+            outline: 'none',
+            border: 'none',
+            background: 'transparent',
+            color: '#f6e7cc',
+            caretColor: '#f0c24b',
+            textAlign: 'center',
+            font: `${Math.round(size * k)}px ${FONT}`,
+            textShadow: '0 2px 0 #1a0f06',
+            // caché tant que son fond est invisible (animation d'entrée) ou qu'une fenêtre passe par-dessus
+            visibility: hidden() || bg.alpha < 0.5 || !bg.visible ? 'hidden' : '',
+        });
+    };
+    let raf = 0;
+    const loop = () => {
+        place();
+        raf = requestAnimationFrame(loop);
+    };
+    loop();
+
+    // retire le champ HTML (le fond, objet du jeu, part avec sa fenêtre ou avec la scène)
+    const removeInput = () => {
+        cancelAnimationFrame(raf);
+        el.remove();
+        s.events.off('shutdown', removeInput);
+    };
+    const destroy = () => {
+        removeInput();
+        if (bg.active) bg.destroy();
+    };
+    bg.once('destroy', removeInput);
+    // scène arrêtée (l'éditeur se redessine) : seulement le champ HTML, Phaser détruit lui-même le fond
+    s.events.once('shutdown', removeInput);
+
+    return { el, bg, destroy };
+}
+
+/**
+ * Fenêtre de saisie d'un texte (renommer un deck…) : un champ, « Annuler » et un bouton de validation.
+ *
+ * @param s  scène
+ * @param o  titre, valeur de départ, libellé du bouton, longueur maximale, action avec le texte saisi
+ */
+export function askText(
+    s: Scene,
+    o: { title: string; value: string; ok: string; max?: number; onOk: (value: string) => void },
+): ModalWin {
+    const submit = () => {
+        if (m.closed) return;
+        const v = field.el.value;
+        m.close();
+        o.onOk(v);
+    };
+    const m = modal(s, {
+        w: LAND ? 820 : 960,
+        h: LAND ? 440 : 600,
+        depth: 120,
+        title: o.title,
+        closeLabel: L('Annuler', 'Cancel'),
+        buttons: [{ label: o.ok, primary: true, fn: submit }],
+    });
+    const fh = LAND ? 84 : Math.round(56 * CSS_PX);
+    const field = textField(s, m.body.x + m.body.w / 2, m.body.y + m.body.h / 2, Math.min(m.body.w - 40, 640), fh, {
+        value: o.value,
+        size: LAND ? 34 : Math.round(20 * CSS_PX),
+        max: o.max,
+        depth: m.depth + 4,
+    });
+    m.track(field.bg);
+    field.el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+        if (e.key === 'Escape') m.close();
+    });
+    // le clavier s'ouvre tout de suite, texte sélectionné (le retaper remplace l'ancien nom)
+    s.time.delayedCall(360, () => {
+        field.el.focus();
+        field.el.select();
+    });
+
+    return m;
+}
+
+/**
+ * Fenêtre de confirmation commune (choix d'un deck, achat en gemmes…) : titre, phrase, et un bouton d'or qui valide ;
+ * « Fermer » (ou toucher à côté, Échap) annule. Une image du jeu peut illustrer la question (gemmes, héros…).
+ *
+ * @param s        scène
+ * @param o.title  question courte, sur le ruban
+ * @param o.text   précision dessous
+ * @param o.ok     libellé du bouton qui valide
+ * @param o.img    clé d'une image posée au-dessus du texte (facultative)
+ * @param o.onYes  action validée (la fenêtre est déjà refermée)
+ */
+/**
+ * Ajoute la gemme verte après le libellé d'un bouton (prix en gemmes), le tout recentré.
+ * @param b  bouton (button()) dont le libellé se termine par un prix
+ */
+export function withGem(s: Scene, b: Button) {
+    const lbl = b.list.find((o) => o instanceof Phaser.GameObjects.Text) as Phaser.GameObjects.Text | undefined;
+    if (!lbl || !s.textures.exists('gemme_verte')) return;
+    const sz = lbl.displayHeight * 0.9;
+    const g = s.add.image(0, -2, 'gemme_verte').setDisplaySize(sz, sz * GEM_RATIO);
+    b.add(g);
+    lbl.setX(lbl.x - sz * 0.58);
+    g.setX(lbl.x + lbl.displayWidth / 2 + sz * 0.62);
+}
+
+export function confirmBox(
+    s: Scene,
+    o: { title: string; text: string; ok: string; img?: string; gem?: boolean; onYes: () => void },
+): ModalWin {
+    const m = modal(s, {
+        w: LAND ? 820 : 960,
+        h: LAND ? (o.img ? 600 : 480) : o.img ? 900 : 720,
+        depth: 120,
+        title: o.title,
+        closeLabel: L('Annuler', 'Cancel'),
+        buttons: [
+            {
+                label: o.ok,
+                primary: true,
+                gem: o.gem,
+                fn: () => {
+                    if (m.closed) return;
+                    m.close();
+                    o.onYes();
+                },
+            },
+        ],
+    });
+    const cx = m.body.x + m.body.w / 2;
+    let top = m.body.y;
+    if (o.img && s.textures.exists(o.img)) {
+        const side = Math.min(170, m.body.h * 0.5);
+        const im = s.add.image(cx, top + side / 2 + 6, o.img);
+        im.setScale(side / Math.max(im.width, im.height));
+        m.add(im);
+        top += side + 16;
+    }
+    const size = LAND ? 32 : Math.round(18 * CSS_PX); // téléphone : le corps de texte des fenêtres HTML (18 px)
+    const t = text(s, cx, (top + m.body.y + m.body.h) / 2, o.text, size, '#f3ead8', {
+        wordWrap: { width: m.body.w - 60 },
+        align: 'center',
+    });
+    fit(t, m.body.w - 40, m.body.y + m.body.h - top - 10, size, 16);
+    m.add(t);
+    return m;
 }

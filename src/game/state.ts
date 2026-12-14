@@ -2,6 +2,7 @@ import { heroUnlocked } from './faction-stories.ts';
 // État partagé entre les scènes : faction choisie, deck en cours (sauvegardé dans le navigateur).
 import { CARD_BY_ID, CARDS_OF } from '../cards/index.ts';
 import { CONFIG } from '../config.ts';
+import { L, P } from '../i18n.ts';
 import { mulberry32, shuffle } from '../engine.ts';
 import { isValidDeck, randomDeck } from '../sim.ts';
 import type { Faction } from '../types.ts';
@@ -25,6 +26,16 @@ export const state = {
     hero: 'h_aube',
     /** Deck ouvert depuis « Collection » (retour vers le choix de faction, pas vers les héros). */
     browse: false,
+    /** Deck ouvert dans l'éditeur : null = le deck courant du peuple ; -1 = nouveau deck (pas encore créé) ; sinon son rang. */
+    editIndex: null as number | null,
+    /** Modifications de l'éditeur pas encore enregistrées. */
+    dirty: false,
+    /** Nouveau nom donné au deck dans l'éditeur, appliqué à l'enregistrement (null : nom inchangé). */
+    editName: null as string | null,
+    /** Bouton principal de l'éditeur : « Enregistrer » (gestion des decks) ou « Jouer » (lancement d'une partie). */
+    editorAction: 'play' as 'play' | 'save',
+    /** Écran où ramène ← de l'éditeur de deck : la page « Mes decks » ou le choix du peuple (Collection). */
+    deckBack: 'factions' as 'factions' | 'decks',
     /** Duel entre amis en préparation : défi à envoyer (`to`) ou invitation à accepter (`code`, `from`). */
     duel: null as null | { to?: string; code?: string; from?: string },
     /** Mode choisi dans « Jouer » : solo (contre l'ordinateur), campagne, multijoueur. */
@@ -45,16 +56,77 @@ export function loadDeck(f: Faction): string[] {
     }
 }
 
+/**
+ * L'éditeur a modifié le deck en cours : rien n'est écrit tant que le joueur n'a pas enregistré (voir commitDeck).
+ * Garde le nom historique : l'éditeur l'appelle à chaque carte ajoutée ou retirée.
+ */
 export function saveDeck() {
-    if (state.deck.length > CONFIG.DECK_SIZE) return; // plus de 30 cartes : le deck n'est pas enregistré (on garde la dernière version valable)
-    const b = loadBook(state.faction);
-    b.list[b.cur].cards = [...state.deck];
-    writeBook(state.faction, b);
-    try {
-        localStorage.setItem(key(state.faction), JSON.stringify(state.deck));
-    } catch {
-        /* ignoré */
-    } // ancien format (versions précédentes du jeu)
+    state.dirty = true;
+}
+
+/**
+ * Enregistre le deck de l'éditeur : le deck `state.editIndex` du peuple (le deck courant s'il est nul), ou un nouveau
+ * deck s'il vaut -1 (il rejoint le carnet du peuple sans devenir le deck actif). Faux si le deck a plus de 30 cartes
+ * ou si le peuple a déjà son maximum de decks.
+ */
+export function commitDeck(): boolean {
+    if (state.deck.length > CONFIG.DECK_SIZE) return false;
+    const f = state.faction,
+        b = loadBook(f);
+    let i = state.editIndex ?? b.cur;
+    if (i < 0) {
+        if (b.list.length >= MAX_DECKS) return false;
+        b.list.push({ name: freeName(b), cards: [] });
+        i = b.list.length - 1;
+        state.editIndex = i; // enregistré une fois : les enregistrements suivants modifient ce deck
+    }
+    b.list[i].cards = [...state.deck];
+    if (state.editName) b.list[i].name = state.editName;
+    state.editName = null;
+    writeBook(f, b);
+    if (i === b.cur)
+        try {
+            localStorage.setItem(key(f), JSON.stringify(state.deck));
+        } catch {
+            /* ignoré */
+        } // ancien format (versions précédentes du jeu)
+    state.dirty = false;
+    return true;
+}
+
+/**
+ * Ouvre un deck dans l'éditeur sans en faire le deck actif : le deck `i` du peuple `f`, ou un nouveau deck vide si
+ * `i` vaut -1 (créé seulement à l'enregistrement).
+ */
+export function beginEdit(f: Faction, i: number) {
+    state.faction = f;
+    state.hero = savedHero(f);
+    const b = loadBook(f);
+    state.deck = i >= 0 && b.list[i] ? [...b.list[i].cards] : [];
+    state.editIndex = i;
+    state.dirty = false;
+    state.editName = null;
+}
+
+/** Abandonne les modifications non enregistrées : l'éditeur reprend la dernière version enregistrée. */
+export function discardEdit() {
+    const b = loadBook(state.faction),
+        i = state.editIndex ?? b.cur;
+    state.deck = i >= 0 && b.list[i] ? [...b.list[i].cards] : [];
+    state.dirty = false;
+    state.editName = null;
+}
+
+/**
+ * Renomme le deck ouvert dans l'éditeur ; le nom ne s'écrit qu'à l'enregistrement (comme les cartes).
+ *
+ * @param name  nouveau nom (espaces superflus retirés, 24 caractères au plus ; ignoré s'il est vide)
+ */
+export function setEditName(name: string) {
+    const n = cleanName(name);
+    if (!n || n === deckName()) return;
+    state.editName = n;
+    state.dirty = true;
 }
 
 // ----- plusieurs decks nommés par faction -----
@@ -103,10 +175,18 @@ function writeBook(f: Faction, b: DeckBook) {
     scheduleSync();
 }
 
-/** Nom du deck courant de la faction choisie. */
+/** Libellé court du nombre de decks du peuple choisi (« 2 decks », en tête de l'éditeur). */
+export const decksCount = () => {
+    const n = loadBook(state.faction).list.length;
+    return `${n} ${P(n, 'deck', 'decks', 'deck', 'decks')}`;
+};
+
+/** Nom du deck ouvert dans l'éditeur (le deck courant du peuple, sauf deck précis ou nouveau deck). */
 export const deckName = () => {
-    const b = loadBook(state.faction);
-    return b.list[b.cur].name;
+    if (state.editName) return state.editName;
+    const b = loadBook(state.faction),
+        i = state.editIndex ?? b.cur;
+    return i < 0 || !b.list[i] ? L('Nouveau deck', 'New deck') : b.list[i].name;
 };
 
 /** Premier nom libre « Deck N ». */
@@ -121,37 +201,23 @@ export function selectDeck(i: number) {
     b.cur = i;
     writeBook(state.faction, b);
     state.deck = [...b.list[i].cards];
+    state.dirty = false;
+    state.editName = null;
 }
 
-/** Nouveau deck vide (ou copie du courant), qui devient le deck courant. Faux si la limite est atteinte. */
-export function addDeck(copy: boolean): boolean {
-    const b = loadBook(state.faction);
-    if (b.list.length >= MAX_DECKS) return false;
-    const src = b.list[b.cur];
-    const name = copy ? cleanName(`${src.name} (2)`) : freeName(b);
-    b.list.push({ name, cards: copy ? [...src.cards] : [] });
-    b.cur = b.list.length - 1;
-    writeBook(state.faction, b);
-    state.deck = [...b.list[b.cur].cards];
-    return true;
-}
-
-export function renameDeck(i: number, name: string) {
-    const b = loadBook(state.faction),
-        n = cleanName(name);
-    if (!n || !b.list[i]) return;
-    b.list[i].name = n;
-    writeBook(state.faction, b);
-}
-
-/** Supprime un deck (il en reste toujours au moins un). */
-export function deleteDeck(i: number) {
-    const b = loadBook(state.faction);
-    if (b.list.length <= 1 || !b.list[i]) return;
-    b.list.splice(i, 1);
-    if (b.cur >= i && b.cur > 0) b.cur--;
-    writeBook(state.faction, b);
-    state.deck = [...b.list[b.cur].cards];
+/**
+ * Supprime le deck `i` du peuple `f` (depuis « Mes decks », sans changer de peuple). S'il était le seul deck de ce
+ * peuple, il est vidé à la place (un carnet garde toujours un deck).
+ */
+export function removeDeck(f: Faction, i: number) {
+    const b = loadBook(f);
+    if (!b.list[i]) return;
+    if (b.list.length > 1) {
+        b.list.splice(i, 1);
+        if (b.cur >= i && b.cur > 0) b.cur--;
+    } else b.list[0] = { name: 'Deck 1', cards: [] };
+    writeBook(f, b);
+    if (f === state.faction) state.deck = [...b.list[b.cur].cards];
 }
 
 /** Héros choisi pour une faction (sauvegardé). */
@@ -173,32 +239,39 @@ export function pickHero(id: string) {
     scheduleSync();
 }
 
-/** Choisit la faction et charge son deck et son héros sauvegardés (ou un deck aléatoire s'il est invalide). */
-export function pickFaction(f: Faction) {
-    state.faction = f;
-    try {
-        localStorage.setItem('crepuscule.faction', f);
-    } catch {
-        /* ignoré */
-    }
+/** Héros joué avec un peuple (sauvegardé), ou son premier héros si le choix enregistré n'est plus valable. */
+export function savedHero(f: Faction): string {
     let h = '';
     try {
         h = localStorage.getItem(`duel-heros-${f}`) ?? '';
     } catch {
         /* ignoré */
     }
-    state.hero =
-        HERO_BY_ID[h]?.faction === f &&
+    return HERO_BY_ID[h]?.faction === f &&
         heroUnlocked(HERO_BY_ID[h]) &&
         (HEROES_OF(f).some((x) => x.id === h) || HERO_BY_ID[h].hidden)
-            ? h
-            : HEROES_OF(f)[0].id;
+        ? h
+        : HEROES_OF(f)[0].id;
+}
+
+/** Choisit la faction et charge son deck et son héros sauvegardés (ou un deck aléatoire s'il est invalide). */
+export function pickFaction(f: Faction) {
+    state.faction = f;
+    state.editIndex = null;
+    state.dirty = false;
+    state.editName = null;
+    try {
+        localStorage.setItem('crepuscule.faction', f);
+    } catch {
+        /* ignoré */
+    }
+    state.hero = savedHero(f);
     const b = upgradeBook(f);
     state.deck = [...b.list[b.cur].cards];
     // premier passage (aucun deck encore) : un deck aléatoire jouable, enregistré ; un deck en cours de construction reste tel quel
     if (!state.deck.length && b.list.length === 1) {
         state.deck = randomDeck(f, state.rng, poolOf(f)).cards;
-        saveDeck();
+        commitDeck();
     }
 }
 
@@ -247,16 +320,19 @@ export const jitter = (n: number) => {
     return x / 4294967296 - 0.5;
 };
 
-/** Deck et héros pour un duel lancé hors de l'écran de deck (invitation d'un ami) : ceux de la dernière faction jouée. */
-export function duelDeck(): { deck: string[]; hero: string } {
-    let f: Faction = state.faction;
+/** Peuple du deck actif : le dernier choisi (accueil, collection), comme le deck de combat de Clash Royale. */
+export function activeFaction(): Faction {
     try {
-        const s = localStorage.getItem('crepuscule.faction') as Faction | null;
-        if (s && FACTIONS.some((x) => x.id === s)) f = s;
+        const f = localStorage.getItem('crepuscule.faction') as Faction | null;
+        if (f && FACTIONS.some((x) => x.id === f)) return f;
     } catch {
         /* ignoré */
     }
-    pickFaction(f);
-    if (!deckPlayable(f, state.deck)) state.deck = randomDeck(f, state.rng, poolOf(f)).cards; // deck courant inachevé : un deck jouable quand même
-    return { deck: state.deck, hero: state.hero };
+    return state.faction;
+}
+
+/** Charge le deck actif dans l'état partagé (peuple, deck courant de ce peuple, héros) ; vrai s'il est jouable. */
+export function loadActive(): boolean {
+    pickFaction(activeFaction());
+    return deckPlayable(state.faction, state.deck);
 }

@@ -1,5 +1,5 @@
 import { heroSources, heroUnlocked } from '../faction-stories.ts';
-// Choix du héros : portrait, nom, pouvoir. Toucher un héros disponible ouvre le deck.
+// Choix du héros du peuple en cours, depuis l'éditeur de deck : portrait, nom, pouvoir. Choisir ramène au deck.
 import * as Phaser from 'phaser';
 import { PLAYABLE_HEROES_OF, type Hero } from '../../heroes.ts';
 import { FACTION_IDS } from '../../factions.ts';
@@ -55,7 +55,7 @@ export class HeroScene extends Phaser.Scene {
         this.cameras.main.fadeIn(220, 5, 6, 10);
         cover(this, 'fond_menu');
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.62).setDepth(-9);
-        roundButton(this, 80, HEAD_Y, '←', () => this.scene.start('factions', { next: 'heros' })).setDepth(45);
+        roundButton(this, 80, HEAD_Y, '←', () => this.scene.start('deck')).setDepth(45); // ouvert depuis l'éditeur de deck
         optionsButtons(this, W - 80, HEAD_Y);
         music.play('menu');
         const headerBottom = header(this, {

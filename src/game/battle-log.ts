@@ -1,71 +1,94 @@
 // Journal de bataille : tout ce qui s'est passé depuis le début de la partie, pour comprendre une action.
-// Fenêtre HTML (défilement natif, texte net) ; les lignes viennent du moteur (setLogger) via PlayScene.step().
+// Fenêtre du jeu (modal() de ui.ts) qui défile ; les lignes viennent du moteur (setLogger) via PlayScene.step().
 //   « §… » : séparateur de tour ; « Toi … » / « Adv. … » : qui agit ; ligne qui commence par deux espaces : conséquence.
 
+import Phaser from 'phaser';
 import { L } from '../i18n.ts';
-import { shield } from './ui-dom.ts';
+import { FONT_BODY, LAND, modal, type ModalWin, text, W } from './ui.ts';
 
-const CSS = `
-#journal{--cm-w:620px}
-#journal .box{height:min(760px,100%)}
-#journal .list{flex:1;min-height:0;overflow-y:auto;padding:4px 10px 4px 4px;font:700 16px/1.35 Nunito,system-ui}
-#journal .tour{display:flex;align-items:center;gap:10px;margin:12px 0 6px;font:400 19px 'Lilita One',system-ui;color:#f0c24b}
-#journal .tour::before,#journal .tour::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,transparent,#8a6a2a,transparent)}
-#journal .l{padding:3px 8px;border-left:4px solid transparent;border-radius:4px;margin:2px 0}
-#journal .moi{border-left-color:#5fc56f;background:rgba(95,197,111,.08)}
-#journal .adv{border-left-color:#e0574a;background:rgba(224,87,74,.08)}
-#journal .moi b{color:#8fe39b}
-#journal .adv b{color:#ff9a8c}
-#journal .sub{padding-left:26px;color:#b9b19f;font-weight:600}
-#journal .sub::before{content:'↳ ';color:#7d745f}
-#journal .info{color:#d9cfb8;font-style:italic}
-#journal .vide{text-align:center;color:#8a8270;margin-top:30px}
-`;
+/** Qui agit, d'après le début de la ligne. */
+const ME = /^(Toi|You)\b/,
+    FOE = /^(Adv\.|Opp\.)/;
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/** Taille du texte des lignes. */
+const SIZE = LAND ? 26 : 34;
 
-/** Ouvre le journal (les lignes les plus récentes en bas, déjà affichées). */
-export function openBattleLog(lines: string[]) {
-    if (document.getElementById('journal')) return;
-    const css = document.createElement('style');
-    css.textContent = CSS;
-    document.head.appendChild(css);
-    const wrap = document.createElement('div');
-    wrap.id = 'journal';
-    wrap.className = 'cm';
-    document.body.appendChild(wrap);
-    shield(wrap);
-    const close = () => {
-        if (!wrap.isConnected) return;
-        wrap.remove();
-        css.remove();
-        window.removeEventListener('keydown', onKey);
-    };
-    const onKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', onKey);
-    wrap.addEventListener('pointerdown', (e) => {
-        if (e.target === wrap) close();
+/**
+ * Ouvre le journal, déjà défilé jusqu'aux lignes les plus récentes (en bas).
+ *
+ * @param s      scène de la partie
+ * @param lines  lignes du moteur, dans l'ordre
+ */
+export function openBattleLog(s: Phaser.Scene, lines: string[]) {
+    const m = modal(s, {
+        w: LAND ? 1100 : W,
+        h: LAND ? 960 : 1700,
+        title: L('Journal de bataille', 'Battle log'),
+        scroll: true,
+        scrollStart: -Infinity, // en bas : le plus récent
     });
-    const me = /^(Toi|You)\b/,
-        foe = /^(Adv\.|Opp\.)/;
-    const html = lines
-        .map((raw) => {
-            if (raw.startsWith('§')) return `<div class="tour">${esc(raw.slice(1))}</div>`;
-            const sub = /^\s/.test(raw),
-                t = raw.trim();
-            if (sub) return `<div class="l sub">${esc(t)}</div>`;
-            const m = t.match(me) ?? t.match(foe);
-            if (m)
-                return `<div class="l ${me.test(t) ? 'moi' : 'adv'}"><b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}</div>`;
-            return `<div class="l info">${esc(t)}</div>`;
+    let y = m.body.y + m.pad;
+    if (!lines.length) {
+        const t = text(s, m.cx, y + 60, L('Rien ne s’est encore passé.', 'Nothing has happened yet.'), SIZE, '#8a8270');
+        m.add(t);
+        y += 120;
+    }
+    for (const raw of lines) y = logLine(s, m, raw, y);
+    m.setScroll(y);
+}
+
+/**
+ * Une ligne du journal : séparateur de tour, action (bande verte pour toi, rouge pour l'adversaire, son auteur à
+ * gauche), conséquence (en retrait) ou information.
+ *
+ * @param y  haut de la ligne (coordonnées du contenu)
+ * @returns  le haut de la ligne suivante
+ */
+function logLine(s: Phaser.Scene, m: ModalWin, raw: string, y: number): number {
+    const x0 = m.body.x + 10,
+        w = m.body.w - 20;
+    const body = (x: number, str: string, color: string, style: Phaser.Types.GameObjects.Text.TextStyle = {}) =>
+        text(s, x, y + 6, str, SIZE, color, {
+            fontFamily: FONT_BODY,
+            fontStyle: '700',
+            wordWrap: { width: x0 + w - x - 12 },
+            ...style,
         })
-        .join('');
-    wrap.innerHTML = `<div class="box"><h2><img src="art/i_parchemin.webp" alt="">${L('Journal de bataille', 'Battle log')}</h2><button class="x" data-a="close" aria-label="${L('Fermer', 'Close')}"></button>
-    <div class="list">${html || `<div class="vide">${L('Rien ne s’est encore passé.', 'Nothing has happened yet.')}</div>`}</div>
-    <button class="fermer" data-a="close2">${L('Fermer', 'Close')}</button></div>`;
-    wrap.querySelectorAll('[data-a^=close]').forEach((b) => b.addEventListener('click', close));
-    const list = wrap.querySelector('.list') as HTMLElement;
-    list.scrollTop = list.scrollHeight;
+            .setOrigin(0, 0)
+            .setStroke('#000', 0);
+
+    // séparateur de tour : titre doré entre deux filets
+    if (raw.startsWith('§')) {
+        const t = text(s, m.cx, y + 34, raw.slice(1), LAND ? 30 : 38, '#f0c24b');
+        const g = s.add.graphics();
+        const half = t.width / 2 + 20;
+        g.lineStyle(3, 0x8a6a2a, 1)
+            .lineBetween(x0, y + 34, m.cx - half, y + 34)
+            .lineBetween(m.cx + half, y + 34, x0 + w, y + 34);
+        m.add(g, t);
+        return y + 72;
+    }
+    const t = raw.trim();
+    // conséquence : en retrait, après une flèche
+    if (/^\s/.test(raw)) {
+        const tx = body(x0 + 60, `↳ ${t}`, '#b9b19f');
+        m.add(tx);
+        return y + tx.height + 10;
+    }
+    const who = t.match(ME) ?? t.match(FOE);
+    if (!who) {
+        const tx = body(x0 + 16, t, '#d9cfb8', { fontStyle: 'italic 700' });
+        m.add(tx);
+        return y + tx.height + 10;
+    }
+    // action : auteur à gauche (en couleur), texte à sa droite ; fond teinté et bande de couleur
+    const mine = ME.test(t);
+    const color = mine ? 0x5fc56f : 0xe0574a;
+    const author = body(x0 + 22, who[0], mine ? '#8fe39b' : '#ff9a8c', { fontStyle: '900' });
+    const tx = body(x0 + 22 + (LAND ? 90 : 116), t.slice(who[0].length).trim(), '#efe8d8');
+    const h = Math.max(author.height, tx.height) + 12;
+    const g = s.add.graphics();
+    g.fillStyle(color, 0.1).fillRoundedRect(x0, y, w, h, 8).fillStyle(color, 1).fillRect(x0, y, 6, h);
+    m.add(g, author, tx);
+    return y + h + 6;
 }

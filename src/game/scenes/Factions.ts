@@ -2,7 +2,7 @@
 // Mène aux héros (Jouer) ou directement au deck (Collection).
 import * as Phaser from 'phaser';
 import type { Faction } from '../../types.ts';
-import { pickFaction, state } from '../state.ts';
+import { beginEdit, pickFaction, state } from '../state.ts';
 import { foeOf } from '../campaign.ts';
 import { FACTION, FACTIONS } from '../../factions.ts';
 import { loadLazy } from '../lazy-art.ts';
@@ -105,8 +105,11 @@ export class FactionScene extends Phaser.Scene {
     private next: 'heros' | 'deck' = 'heros';
     private dragged = () => false;
 
-    init(data: { next?: 'heros' | 'deck' }) {
+    /** Ouvert par « Nouveau deck » (Mes decks) : le peuple choisi reçoit un nouveau deck vide. */
+    private newDeck = false;
+    init(data: { next?: 'heros' | 'deck'; newDeck?: boolean }) {
         this.next = data?.next ?? 'heros';
+        this.newDeck = !!data?.newDeck;
     }
     preload() {
         loadLazy(
@@ -121,7 +124,13 @@ export class FactionScene extends Phaser.Scene {
         this.add.rectangle(W / 2, H / 2, W, H, 0x0b0d14, 0.35).setDepth(-9);
         roundButton(this, 80, HEAD_Y, '←', () =>
             this.scene.start(
-                this.next === 'deck' ? 'menu' : state.mode === 'campagne' && state.campaign ? 'campagne' : 'modes',
+                this.newDeck
+                    ? 'decks'
+                    : this.next === 'deck'
+                      ? 'menu'
+                      : state.mode === 'campagne' && state.campaign
+                        ? 'campagne'
+                        : 'modes',
                 (() => {
                     // retour à la carte du royaume de l'étape choisie
                     const step = state.mode === 'campagne' ? foeOf(state.campaign) : null;
@@ -135,12 +144,13 @@ export class FactionScene extends Phaser.Scene {
                 ? HERO_BY_ID[foeOf(state.campaign)?.hero ?? state.campaign]
                 : null;
         const HB = header(this, {
-            title:
-                this.next === 'deck'
-                    ? L('Collection', 'Collection')
-                    : foe
-                      ? L(`Ta faction contre ${foe.name}`, `Your faction vs. ${foe.name}`)
-                      : L('Choisis ta faction', 'Pick your faction'),
+            title: this.newDeck
+                ? L('Nouveau deck · peuple', 'New deck · people')
+                : this.next === 'deck'
+                  ? L('Collection', 'Collection')
+                  : foe
+                    ? L(`Ta faction contre ${foe.name}`, `Your faction vs. ${foe.name}`)
+                    : L('Choisis ta faction', 'Pick your faction'),
         });
         const row = this.add.container(0, 0);
         if (LAND) {
@@ -346,9 +356,13 @@ export class FactionScene extends Phaser.Scene {
         });
         c.on('pointerup', () => {
             if (this.dragged()) return;
-            pickFaction(f);
+            // nouveau deck : brouillon vide, créé seulement à l'enregistrement ; Collection : le deck courant du peuple
+            if (this.newDeck) beginEdit(f, -1);
+            else pickFaction(f);
+            state.editorAction = 'save';
             sfx('chime');
             state.browse = this.next === 'deck';
+            state.deckBack = this.newDeck ? 'decks' : 'factions';
             this.tweens.add({ targets: c, scale: 1.1, duration: 140, yoyo: true });
             this.cameras.main.fadeOut(260, 5, 6, 10);
             this.time.delayedCall(280, () => this.scene.start(this.next));

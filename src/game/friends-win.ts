@@ -15,7 +15,7 @@ let current: ModalWin | null = null;
 export function openFriends(s: Phaser.Scene) {
     if (current && !current.closed) return;
     sfx('click');
-    const HEAD = LAND ? 250 : 300;
+    const HEAD = LAND ? 250 : 470; // téléphone : de l'air entre les trois lignes (code, ajout, message)
     let msg = '',
         msgOk = false,
         confirmRem: string | null = null;
@@ -51,7 +51,7 @@ export function openFriends(s: Phaser.Scene) {
         hx1 = 2 * cx - hx0;
 
     // ---------- en-tête fixe : ton code, ajout par code, message ----------
-    const y1 = m.headY + (LAND ? 44 : 52);
+    const y1 = m.headY + (LAND ? 44 : 70);
     const codeLbl = text(s, 0, y1, L('Ton code d’ami :', 'Your friend code:'), LAND ? 34 : 40, '#b3ab98')
         .setOrigin(0, 0.5)
         .setDepth(D + 4);
@@ -81,22 +81,31 @@ export function openFriends(s: Phaser.Scene) {
     )
         .setScale(0.8)
         .setDepth(D + 4);
+    // ordinateur : « Ton code d'ami : CODE [Copier] » sur une ligne ; téléphone : le libellé au-dessus, centré,
+    // puis le code et « Copier » sur la ligne suivante (une seule ligne déborderait)
+    const codeY = LAND ? y1 : y1 + 84;
     const layCode = () => {
-        const gap = 22,
-            tw = codeLbl.displayWidth + gap + codeTx.displayWidth + gap * 1.5 + copyW * 0.8;
-        let x = cx - tw / 2;
-        codeLbl.setX(x);
-        x += codeLbl.displayWidth + gap;
-        codeTx.setX(x);
+        const gap = 22;
+        let x: number;
+        if (LAND) {
+            const tw = codeLbl.displayWidth + gap + codeTx.displayWidth + gap * 1.5 + copyW * 0.8;
+            x = cx - tw / 2;
+            codeLbl.setX(x);
+            x += codeLbl.displayWidth + gap;
+        } else {
+            codeLbl.setOrigin(0.5, 0.5).setX(cx);
+            x = cx - (codeTx.displayWidth + gap * 1.5 + copyW * 0.8) / 2;
+        }
+        codeTx.setPosition(x, codeY);
         x += codeTx.displayWidth + gap * 1.5;
-        copy.setX(x + (copyW * 0.8) / 2);
+        copy.setPosition(x + (copyW * 0.8) / 2, codeY);
     };
     layCode(); // placés avant d'entrer avec la fenêtre (l'animation part de leur position)
     m.track(codeLbl);
     m.track(codeTx);
     m.track(copy);
     // champ « Code d'ami » (HTML posé sur le jeu, comme la recherche de la collection) + bouton Ajouter
-    const y2 = y1 + (LAND ? 100 : 116),
+    const y2 = codeY + (LAND ? 100 : 140),
         ih = LAND ? 74 : 88,
         addW = LAND ? 260 : 280;
     const ix0 = hx0,
@@ -130,7 +139,8 @@ export function openFriends(s: Phaser.Scene) {
     input.spellcheck = false;
     input.autocomplete = 'off';
     input.setAttribute('autocapitalize', 'characters');
-    input.placeholder = L('Code d’ami (ex. K7QM2)', 'Friend code (e.g. K7QM2)');
+    // téléphone : texte d'attente court (le champ est étroit)
+    input.placeholder = LAND ? L('Code d’ami (ex. K7QM2)', 'Friend code (e.g. K7QM2)') : L('Code d’ami', 'Friend code');
     input.setAttribute('aria-label', L('Code d’ami', 'Friend code'));
     document.body.appendChild(input);
     input.addEventListener('input', () => {

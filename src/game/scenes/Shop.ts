@@ -1,12 +1,13 @@
-// Boutique : le cadeau du jour (un pack mystère offert chaque jour), puis un pack par faction (PACK_PRICE gemmes, 5 cartes). Ouverture animée : le pack tremble et éclate,
-// 5 cartes face cachée (halo de la couleur de leur rareté) ; toucher une carte la retourne.
+// Boutique : le cadeau du jour (un pack mystère offert chaque jour), puis un pack par faction (PACK_PRICE gemmes, 5 cartes).
+// Ouverture : le paquet en 3D se déchire à la main (pack-opening.ts), puis les cartes défilent en pile (pack-reveal.ts).
 import { account } from '../account.ts';
 import * as Phaser from 'phaser';
 import { CARDS_OF } from '../../cards/index.ts';
-import { RARITY_COLOR, RARITY_NAME, rarityLabel, editionOf } from '../../cards/rarity.ts';
+import { RARITY_COLOR } from '../../cards/rarity.ts';
 import type { Faction } from '../../types.ts';
-import { music, revealSound, sfx } from '../audio.ts';
-import { CardView, showPreview, tapOrHold } from '../card.ts';
+import { music, sfx } from '../audio.ts';
+import { tearOpen } from '../pack-opening.ts';
+import { revealStack } from '../pack-reveal.ts';
 import {
     claimDaily,
     collection,
@@ -30,11 +31,13 @@ import {
     button,
     type Button,
     clipView,
+    confirmBox,
     cover,
     dragScroll,
     fit,
     FONT,
     GEM_RATIO,
+    withGem,
     H,
     HEAD_Y,
     header,
@@ -45,18 +48,13 @@ import {
     panel,
     roundButton,
     scrollBar,
-    shake,
     soundButton,
-    sparks,
-    TAP_SLOP,
     texOr,
     text,
     tween,
     W,
     wait,
 } from '../ui.ts';
-
-const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 
 export class ShopScene extends Phaser.Scene {
     private back = 'menu';
@@ -243,12 +241,12 @@ export class ShopScene extends Phaser.Scene {
                           y + h * 0.35,
                           (w - 90) / 0.75,
                           String(PACK_PRICE),
-                          () => this.buy(f),
+                          () => this.askBuy(f),
                           true,
                           120,
                       ).setScale(0.75);
             if (pend === undefined) {
-                this.withGem(b);
+                withGem(this, b);
                 this.buys.push(b);
             }
             grid.add([bg, pack, name, col, b]);
@@ -316,16 +314,6 @@ export class ShopScene extends Phaser.Scene {
     }
 
     /** Petite gemme verte à droite du prix dans un bouton (« 100 💎 ») : le texte se décale pour laisser la place. */
-    private withGem(b: Button) {
-        const lbl = b.list.find((o) => o instanceof Phaser.GameObjects.Text) as Phaser.GameObjects.Text | undefined;
-        if (!lbl || !this.textures.exists('gemme_verte')) return;
-        const sz = lbl.displayHeight * 0.9;
-        const g = this.add.image(0, -2, 'gemme_verte').setDisplaySize(sz, sz * GEM_RATIO);
-        b.add(g);
-        lbl.setX(lbl.x - sz * 0.58);
-        g.setX(lbl.x + lbl.displayWidth / 2 + sz * 0.62);
-    }
-
     private refresh() {
         this.gemTxt.setText(String(collection.gems));
         for (const b of this.buys) b.setEnabled(collection.gems >= PACK_PRICE && !this.opening);
@@ -446,6 +434,34 @@ export class ShopScene extends Phaser.Scene {
         await this.openAnim(r.kind, r.cards, undefined, true);
     }
 
+    /**
+     * Demande confirmation avant de dépenser des gemmes pour un paquet : prix, solde restant, image du paquet.
+     *
+     * @param f  paquet à acheter
+     */
+    private askBuy(f: PackKind) {
+        if (this.opening) return;
+        const name =
+            f === MYSTERY
+                ? L('un paquet mystère', 'a mystery pack')
+                : L(
+                      `un paquet ${FACTIONS.find((x) => x.id === f)?.name ?? ''}`,
+                      `a ${FACTIONS.find((x) => x.id === f)?.name ?? ''} pack`,
+                  );
+        const left = collection.gems - PACK_PRICE;
+        confirmBox(this, {
+            title: L('Acheter ce paquet ?', 'Buy this pack?'),
+            text: L(
+                `Ouvrir ${name} pour ${PACK_PRICE} gemmes ? Il t’en restera ${left}.`,
+                `Open ${name} for ${PACK_PRICE} gems? You’ll have ${left} left.`,
+            ),
+            ok: L(`Acheter · ${PACK_PRICE}`, `Buy · ${PACK_PRICE}`),
+            img: `pack_${f}`,
+            gem: true,
+            onYes: () => void this.buy(f),
+        });
+    }
+
     private async buy(f: PackKind) {
         if (this.opening) return;
         this.opening = true;
@@ -472,12 +488,6 @@ export class ShopScene extends Phaser.Scene {
         const cx = W / 2,
             cy = LAND ? H / 2 - 30 : H * 0.42;
         const best = cards[cards.length - 1].rarity;
-        const pack = this.add
-            .image(cx, cy + 200, tex)
-            .setDepth(110)
-            .setAlpha(0);
-        pack.setScale((tex === 'pack_cadeau' ? 450 : 520) / pack.height);
-        layer.push(pack);
         const glow = this.add
             .image(cx, cy, 'spark')
             .setTint(RARITY_COLOR[best])
@@ -487,250 +497,27 @@ export class ShopScene extends Phaser.Scene {
             .setDepth(105);
         layer.push(glow);
         sfx('card');
-        await tween(this, { targets: pack, y: cy, alpha: 1, duration: 420, ease: 'Back.out' });
-        // le pack tremble de plus en plus, la lueur de la meilleure rareté monte
-        this.tweens.add({ targets: glow, alpha: 0.8, duration: 1100 });
-        sfx('paquet_plastique'); // l'emballage plastique du booster qui crisse pendant les secousses (0,6 s)
-        for (let k = 0; k < 6; k++) {
-            await tween(this, {
-                targets: pack,
-                angle: k % 2 ? 6 + k : -6 - k,
-                scale: pack.scale * 1.03,
-                duration: 90 - k * 6,
-                ease: 'Sine.inOut',
-            });
-        }
-        pack.setAngle(0);
-        // ouverture : on déchire le haut du paquet, de gauche à droite ; la bande arrachée s'envole, la lumière jaillit
-        const fw = pack.frame.width,
-            fh = pack.frame.height,
-            TOP = 0.17,
-            cut = Math.round(fh * TOP);
-        const dw = pack.displayWidth,
-            dh = pack.displayHeight,
-            lineY = cy - dh / 2 + dh * TOP;
-        const strip = this.add
-            .image(cx + dw / 2, lineY, tex)
-            .setOrigin(1, TOP)
-            .setScale(pack.scale)
-            .setDepth(112)
-            .setCrop(0, 0, fw, cut);
-        layer.push(strip);
-        pack.setCrop(0, cut, fw, fh - cut);
-        const rip = this.add
-            .image(cx - dw / 2, lineY, 'spark')
-            .setTint(RARITY_COLOR[best])
-            .setBlendMode('ADD')
-            .setDisplaySize(140, 140)
-            .setDepth(113);
-        sfx('dechirure');
-        // la déchirure avance : la bande se soulève par la gauche, des bouts de papier et de la lumière s'échappent de la fente
-        const tear = { k: 0 };
-        await tween(this, {
-            targets: tear,
-            k: 1,
-            duration: 850,
-            ease: 'Sine.inOut',
-            onUpdate: () => {
-                // calée sur le son de déchirure (0,85 s)
-                strip.setAngle(14 * tear.k);
-                rip.setX(cx - dw / 2 + dw * tear.k);
-                if (Math.random() < 0.6)
-                    sparks(this, rip.x, lineY, Math.random() < 0.5 ? 0xf4ead2 : RARITY_COLOR[best], 2, 260);
-            },
-        });
-        rip.destroy();
-        sfx('pack');
-        shake(this, 0.008);
-        this.tweens.add({
-            targets: strip,
-            x: strip.x + 260,
-            y: strip.y - 340,
-            angle: 70,
-            alpha: 0,
-            duration: 650,
-            ease: 'Quad.out',
-        });
-        const flash = this.add
-            .image(cx, lineY, 'spark')
-            .setTint(RARITY_COLOR[best])
-            .setBlendMode('ADD')
-            .setDisplaySize(dw * 1.6, 260)
-            .setDepth(111)
-            .setAlpha(0.95);
-        this.tweens.add({
-            targets: flash,
-            scaleY: flash.scaleY * 2.4,
-            y: lineY - 120,
-            alpha: 0,
-            duration: 700,
-            onComplete: () => flash.destroy(),
-        });
-        sparks(this, cx, lineY, RARITY_COLOR[best], 50, 900);
-        sparks(this, cx, lineY, 0xffe0a0, 30, 700);
+        this.tweens.add({ targets: glow, alpha: 0.55, duration: 1100 });
+        // le paquet en 3D : on l'incline, on le fait tourner (il garde son élan), puis on le déchire à la main
+        const { lineY, pack } = await tearOpen(this, tex, RARITY_COLOR[best], cx, cy, 110);
         // le paquet ouvert s'efface pendant que les cartes en sortent par le haut
-        this.tweens.add({ targets: pack, y: pack.y + 120, alpha: 0, duration: 520, delay: 380, ease: 'Quad.in' });
+        this.tweens.addCounter({
+            from: 1,
+            to: 0,
+            duration: 520,
+            delay: 380,
+            ease: 'Quad.in',
+            onUpdate: (tw) => {
+                pack.setAlpha(tw.getValue() ?? 0);
+                pack.y = cy + (1 - (tw.getValue() ?? 0)) * 120;
+            },
+            onComplete: () => pack.destroy(),
+        });
         this.tweens.add({ targets: glow, alpha: 0.25, duration: 600 });
 
-        // 5 cartes face cachée, en éventail ; halo de la couleur de leur rareté (indice avant de retourner)
-        // paysage : une rangée de 5 ; portrait : 3 en haut, 2 en bas, plus grandes
-        const CW = LAND ? 230 : 250,
-            gap = LAND ? 40 : 60;
-        const pos = (i: number) => {
-            if (LAND) {
-                const total = cards.length * CW + (cards.length - 1) * gap;
-                return { x: cx - total / 2 + CW / 2 + i * (CW + gap), y: cy + Math.abs(i - 2) * 16 };
-            }
-            const row = i < 3 ? 0 : 1,
-                n = row ? cards.length - 3 : 3,
-                k = row ? i - 3 : i;
-            return { x: cx + (k - (n - 1) / 2) * (CW + gap), y: cy + (row ? 250 : -230) };
-        };
-        const views: CardView[] = [];
-        let revealed = 0;
-        const done = new Promise<void>((resolve) => {
-            cards.forEach((pc, i) => {
-                const { x, y } = pos(i);
-                const v = new CardView(this, pc.id, CW, { faceDown: true })
-                    .setPosition(cx, lineY)
-                    .setScale(0.3)
-                    .setDepth(130 + i)
-                    .setAngle((i - 2) * 6);
-                v.setGlow(pc.rarity === 'commune' ? null : RARITY_COLOR[pc.rarity], true);
-                // légendaire encore face cachée : le dos brille d'or et lâche des étincelles dorées
-                if (pc.rarity === 'legendaire') {
-                    const tw = this.time.addEvent({
-                        delay: 260,
-                        loop: true,
-                        callback: () => {
-                            if (!v.active || !v.faceDown) {
-                                tw.remove();
-                                return;
-                            }
-                            if (v.getData('placed'))
-                                sparks(
-                                    this,
-                                    v.x + (Math.random() - 0.5) * CW * 0.8,
-                                    v.y + (Math.random() - 0.5) * CW * 1.1,
-                                    editionOf(pc.id) === 'prisme'
-                                        ? [0xffffff, 0xaef0ff, 0xffc8f0][Math.floor(Math.random() * 3)]
-                                        : 0xffd860,
-                                    3,
-                                    160,
-                                );
-                        },
-                    });
-                    layer.push(tw as unknown as Phaser.GameObjects.GameObject);
-                }
-                v.setInteractive({ useHandCursor: true });
-                views.push(v);
-                layer.push(v);
-                this.time.delayedCall(120 + i * 90, () => {
-                    sfx('card');
-                    this.tweens.add({
-                        targets: v,
-                        x,
-                        y,
-                        scale: 1,
-                        angle: (i - 2) * 3,
-                        duration: 420,
-                        ease: 'Back.out',
-                        onComplete: () => v.setData('placed', 1),
-                    });
-                });
-                let open = false;
-                const reveal = async () => {
-                    if (open) return;
-                    open = true;
-                    v.setGlow(null);
-                    await v.flip(false);
-                    revealed++;
-                    const col = RARITY_COLOR[pc.rarity];
-                    v.setGlow(col, pc.rarity !== 'commune');
-                    revealSound(pc.rarity);
-                    if (pc.rarity !== 'commune')
-                        sparks(
-                            this,
-                            v.x,
-                            v.y,
-                            col,
-                            pc.rarity === 'legendaire' ? 70 : 30,
-                            pc.rarity === 'legendaire' ? 900 : 520,
-                        );
-                    if (pc.rarity === 'legendaire') {
-                        shake(this, 0.01);
-                        this.tweens.add({ targets: v, scale: 1.18, duration: 220, yoyo: true, ease: 'Back.out' });
-                    }
-                    const label = pc.isNew
-                        ? L(`Nouveau · ${rarityLabel(pc.id)}`, `New · ${rarityLabel(pc.id)}`)
-                        : pc.extra
-                          ? L(`Double · revendable`, `Duplicate · sellable`)
-                          : rarityLabel(pc.id);
-                    const t = fit(
-                        text(this, v.x, v.y + v.cardH / 2 + 30, label, 26, pc.extra ? '#d8b0ff' : hex(col)),
-                        CW + gap - 10,
-                        40,
-                        26,
-                        16,
-                    )
-                        .setDepth(140)
-                        .setAlpha(0);
-                    layer.push(t);
-                    this.tweens.add({ targets: t, alpha: 1, y: t.y - 6, duration: 250 });
-                    if (revealed === cards.length) resolve();
-                };
-                // survol : la carte se soulève ; carte retournée : un toucher l'ouvre en grand (on peut la faire pivoter)
-                let busyHover = false;
-                v.on('pointerover', () => {
-                    if (busyHover || !v.getData('placed')) return;
-                    this.tweens.add({ targets: v, y: y - 18, scale: 1.08, duration: 140, ease: 'Sine.out' });
-                    sfx('hover_carte');
-                });
-                v.on('pointerout', () => {
-                    if (!v.getData('placed')) return;
-                    this.tweens.add({ targets: v, y, scale: 1, duration: 160, ease: 'Sine.out' });
-                });
-                tapOrHold(
-                    v,
-                    () => pc.id,
-                    () => {
-                        if (!open) {
-                            void reveal();
-                            return;
-                        }
-                        busyHover = true;
-                        const close = showPreview(this, pc.id);
-                        const onUp = (p: Phaser.Input.Pointer) => {
-                            if (Math.hypot(p.upX - p.downX, p.upY - p.downY) < TAP_SLOP) {
-                                this.input.off('pointerup', onUp);
-                                close();
-                                busyHover = false;
-                            }
-                        };
-                        this.time.delayedCall(0, () => this.input.on('pointerup', onUp));
-                    },
-                    380,
-                    false,
-                    () => {
-                        // appui long sur une carte encore retournée : on la retourne (jamais d'aperçu de la face cachée)
-                        if (!open) {
-                            void reveal();
-                            return () => {};
-                        }
-                        return showPreview(this, pc.id);
-                    },
-                );
-                v.setData('reveal', reveal);
-            });
-        });
-        // « Tout retourner » pour aller vite
-        await wait(this, 700);
-        const all = button(this, cx, H - (LAND ? 90 : 220 + OY * 0.3), 420, L('Tout retourner', 'Reveal all'), () => {
-            views.forEach((v, i) => this.time.delayedCall(i * 180, () => (v.getData('reveal') as () => void)()));
-        }).setDepth(150);
-        layer.push(all);
-        await done;
-        all.destroy();
+        // les cartes en pile, une par une (la dernière, la meilleure, de dos), puis le récapitulatif
+        await revealStack(this, cards, lineY, cx, cy, layer);
+        this.tweens.add({ targets: glow, alpha: 0, duration: 500 });
         await wait(this, 400);
         const again = button(
             this,
@@ -744,13 +531,13 @@ export class ShopScene extends Phaser.Scene {
                 if (collection.gems < PACK_PRICE) return;
                 layer.forEach((o) => o.destroy());
                 this.opening = false;
-                void this.buy(f);
+                this.askBuy(f);
             },
             true,
         )
             .setDepth(150)
             .setEnabled(collection.gems >= PACK_PRICE);
-        if (collection.gems >= PACK_PRICE) this.withGem(again);
+        if (collection.gems >= PACK_PRICE) withGem(this, again);
         if (reward) again.setVisible(false); // pack de récompense : pas de « Encore » (payant) à côté
         const close = button(
             this,
