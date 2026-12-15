@@ -416,7 +416,14 @@ export class PlayScene extends Phaser.Scene {
             this.selAtt = null;
             void this.refresh();
         });
-        this.events.on('update', () => this.drawAim());
+        // Les écouteurs de this.events survivent à la fin de la scène : on les retire
+        // explicitement, sinon drawAim tournerait une fois de plus à chaque partie.
+        const aim = () => this.drawAim();
+        this.events.on('update', aim);
+        this.events.once('shutdown', () => {
+            this.events.off('update', aim);
+            this.events.off('hand-hover');
+        });
 
         this.bgDay = cover(this, 'plateau_jour', -20);
         this.bgNight = cover(this, 'plateau_nuit', -19).setAlpha(0);
