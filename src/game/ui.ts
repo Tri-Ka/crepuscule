@@ -1522,9 +1522,20 @@ export function clipView(
     const ignoreOthers = () => {
         for (const o of s.children.list) if (o !== root) camFilter(o).cameraFilter |= cam.id;
     };
+    /** Une fenêtre posée au-dessus de la liste est en train de se replier (modalOut) : la liste attend la fin de
+     *  l'animation pour revenir, sinon sa caméra la dessinerait par-dessus la fenêtre qui s'efface. */
+    const closingAbove = () => {
+        const list = s.children.list,
+            from = list.indexOf(root);
+        for (let i = from + 1; i < list.length; i++) {
+            const o = list[i] as Modal;
+            if (o.active && o.getData?.('closing') && isVeil(o)) return true;
+        }
+        return false;
+    };
     const tick = () => {
         if (!alive) return;
-        cam.setVisible(!(hidden || hideWhen?.() || openModals(s) > level));
+        cam.setVisible(!(hidden || hideWhen?.() || openModals(s) > level || closingAbove()));
         ignoreOthers(); // objets ajoutés depuis l'image précédente
     };
     s.events.on('postupdate', tick);
@@ -1881,7 +1892,7 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
     const close = (instant = false) => {
         if (closed) return;
         closed = true;
-        if (veil.active) veil.setData(MODAL_VEIL, false); // la liste de dessous revient dès la fermeture
+        if (veil.active) veil.setData(MODAL_VEIL, false); // la liste de dessous revient à la fin du repli (clipView)
         off();
         if (instant) {
             objs.forEach((x) => x.destroy());

@@ -7,7 +7,7 @@ import type { Card } from '../../types.ts';
 import { maxCopies, rarityLabel, rarityRank } from '../../cards/rarity.ts';
 import { CONFIG } from '../../config.ts';
 import { randomDeck } from '../../sim.ts';
-import { CardView, showPreview, tapOrHold } from '../card.ts';
+import { CardView, tapOrHold } from '../card.ts';
 import { bakedTex } from '../baked.ts';
 import { needArt, prefetchArt } from '../art-loader.ts';
 import { music, sfx } from '../audio.ts';
@@ -285,8 +285,6 @@ export class DeckScene extends Phaser.Scene {
     private detailOpen = false;
     /** Ordre de la grille (flèches de la fiche). */
     private order: string[] = [];
-    /** Aperçu (appui long) ou bannière affichés : la grille découpée (clipView, dessinée par-dessus tout) est cachée. */
-    private previewOpen = false;
     /** Le bouton principal enregistre le deck (au lieu de lancer une partie). */
     private saving = false;
     /** Paysage : liste des cartes du deck et courbe de mana (colonne de gauche). */
@@ -432,7 +430,6 @@ export class DeckScene extends Phaser.Scene {
         this.slots = [];
         this.scrollY = 0;
         this.sortMenu = null;
-        this.previewOpen = false;
         this.bannerUntil = 0;
         this.syncSort = () => {};
         // restart() sans données reprend les précédentes : le menu de tri ne se rouvre qu'à la demande
@@ -736,12 +733,11 @@ export class DeckScene extends Phaser.Scene {
         this.refresh();
     }
 
-    /** Une fenêtre couvre la grille (fiche, menu de tri, aperçu, bandeau, liste du deck) : grille et colonne figées. */
+    /** Une fenêtre couvre la grille (fiche, menu de tri, bandeau, liste du deck) : grille et colonne figées. */
     private covered() {
         return (
             this.detailOpen ||
             !!this.sortMenu ||
-            this.previewOpen ||
             this.sheetOpen ||
             !!this.ask?.objs[0]?.active ||
             !!this.deckList?.previewing() ||
@@ -1532,8 +1528,11 @@ export class DeckScene extends Phaser.Scene {
             this.tweens.add({ targets: dim, alpha: 1, duration: 220, ease: 'Sine.out' });
         }
         // pas le toucher qui l'ouvre ; et seulement un toucher (pas la fin d'un glisser sur la carte qu'on fait pivoter)
+        // ouverte par un appui long : le doigt encore posé ne referme pas la fiche en se levant
+        const held = this.input.manager.pointers.filter((q) => q.isDown).map((q) => `${q.id}:${q.downTime}`);
         this.time.delayedCall(0, () =>
             dim.on('pointerup', (p: Phaser.Input.Pointer) => {
+                if (held.includes(`${p.id}:${p.downTime}`)) return;
                 if (Math.hypot(p.upX - p.downX, p.upY - p.downY) < TAP_SLOP) close();
             }),
         );
@@ -1943,7 +1942,7 @@ export class DeckScene extends Phaser.Scene {
         this.tweens.add({ targets: g, alpha: 0, duration: FADE_MS, onComplete: () => g.destroy() });
     }
 
-    /** Construit la carte d'une place de la grille, avec ses gestes (toucher : fiche ; appui long : aperçu). */
+    /** Construit la carte d'une place de la grille, avec ses gestes (toucher : ajout au deck ; appui long : fiche en grand). */
     private makeCard(sl: { id: string; x: number; y: number }, visible: boolean) {
         const id = sl.id;
         const v = new CardView(this, id, CW, { still: true })
@@ -1960,13 +1959,13 @@ export class DeckScene extends Phaser.Scene {
             },
             380,
             false,
+            // appui long : la fiche en grand (ajouter / retirer, flèches), sans ajouter la carte au deck
             () => {
-                this.previewOpen = true;
-                const shut = showPreview(this, id);
-                return () => {
-                    this.previewOpen = false;
-                    shut();
-                };
+                if (!this.dragged() && !this.covered()) {
+                    markSeen(id);
+                    this.detail(id, 0, { x: sl.x, y: sl.y + this.scrollY });
+                }
+                return () => {}; // la fiche reste ouverte au relâchement : elle se ferme d'elle-même
             },
         );
         // survol (souris) : la carte grandit à peine, se soulève un peu et passe devant ses voisines (sans rebond)
