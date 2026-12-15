@@ -15,7 +15,7 @@ import { ChallengeScene } from './scenes/Challenges.ts';
 import { ProfileScene } from './scenes/Profile.ts';
 import { CampaignScene } from './scenes/Campaign.ts';
 import { SoundsScene } from './scenes/Sounds.ts';
-import { banner, FULLSCREEN_KEY, H, LAND, RES, W, WANTS_FULLSCREEN } from './ui.ts';
+import { banner, displayArea, FULLSCREEN_KEY, H, LAND, RES, W, WANTS_FULLSCREEN } from './ui.ts';
 import { playActive } from './launch.ts';
 import { state } from './state.ts';
 import { reloadSoundPref, revealSound, sfx, unlockAudio } from './audio.ts';
@@ -167,7 +167,8 @@ window.addEventListener('resize', () => {
     refit();
     if (reorient) clearTimeout(reorient);
     reorient = setTimeout(() => {
-        const land = window.innerWidth / Math.max(1, window.innerHeight) > 1.15;
+        const area = displayArea();
+        const land = area.width / area.height > 1.15;
         const typing = document.activeElement instanceof HTMLInputElement; // clavier virtuel ouvert : on ne touche à rien
         if (land !== LAND && !typing)
             reloadAfterSave(); // la partie en cours doit être sauvée avant

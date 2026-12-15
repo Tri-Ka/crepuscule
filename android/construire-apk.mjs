@@ -13,6 +13,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import path from 'node:path';
@@ -54,6 +55,9 @@ const PROJECT = path.join(HERE, 'projet');
 const WEBVIEW = path.join(HERE, 'webview');
 const OUTPUT = path.join(HERE, 'crepuscule.apk');
 
+/** Icônes construites par build-web.mjs : l'APK prend celles-ci, pas celles du site en ligne (parfois pas encore à jour). */
+const ICONS = path.join(HERE, '..', 'dist', 'art');
+
 /** Logo de l'écran d'accueil du jeu, montré au lancement de l'appli (à la place de l'icône). */
 const LOGO = path.join(HERE, '..', 'art', 'decor', 'logo.png');
 
@@ -71,12 +75,16 @@ manifest.display = 'fullscreen'; // plein écran : ni barre d'état ni barre de 
 manifest.orientation = 'any';
 manifest.fallbackType = 'customtabs';
 manifest.enableNotifications = false;
+const icons = await serveIcons();
+manifest.iconUrl = `${icons.url}/favicon-512.png`;
+manifest.maskableIconUrl = `${icons.url}/icon-maskable-512.png`;
 manifest.signingKey = { path: KEYSTORE, alias: KEY_ALIAS };
 
 // 2. projet Android généré à neuf
 rmSync(PROJECT, { recursive: true, force: true });
 mkdirSync(PROJECT, { recursive: true });
 await new TwaGenerator().createTwaProject(PROJECT, manifest, log);
+icons.close();
 await manifest.saveToFile(path.join(PROJECT, 'twa-manifest.json'));
 await useLogoOnSplash(path.join(PROJECT, 'app', 'src', 'main', 'res'));
 useWebView(path.join(PROJECT, 'app'));
@@ -116,6 +124,26 @@ execFileSync(
 );
 
 console.log(`APK prêt : ${OUTPUT}`);
+
+/**
+ * Sert les icônes de dist/art/ le temps de générer le projet : Bubblewrap ne les accepte que par une adresse web.
+ *
+ * @returns {Promise<{ url: string, close: () => void }>}
+ */
+async function serveIcons() {
+    const server = createServer((req, res) => {
+        res.writeHead(200, { 'Content-Type': 'image/png' });
+        res.end(readFileSync(path.join(ICONS, path.basename(req.url))));
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    return {
+        url: `http://127.0.0.1:${server.address().port}`,
+        close: () => {
+            server.closeAllConnections();
+            server.close();
+        },
+    };
+}
 
 /**
  * Remplace la « Trusted Web Activity » du projet généré par la WebView du jeu : nos sources Java et notre manifeste à

@@ -50,7 +50,7 @@ const BTN_CSS = `
 /* FENÊTRE COMMUNE (toutes les fenêtres HTML, même gabarit que modal() côté jeu) : voile, cadre de bois ferré
    (panneau, comme panel() : coins ferrés, bords répétés et non étirés, fond nuit), titre sur le ruban (ruban_nom) à cheval sur le
    haut du cadre, croix ronde dans le coin, contenu qui défile dans .list. Largeur : variable --cm-w. */
-.cm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;box-sizing:border-box;padding:64px 12px 14px;
+.cm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;box-sizing:border-box;padding:calc(64px + var(--zone-haut,0px) + var(--zone-camera,0px)) 12px 14px;
   background:radial-gradient(ellipse at center,rgba(40,22,60,.55),rgba(6,7,12,.85));font-family:Nunito,system-ui,sans-serif;animation:cm-in .18s ease-out}
 @keyframes cm-in{from{opacity:0}}
 @keyframes cm-pop{from{transform:scale(.85) translateY(20px);opacity:0}60%{transform:scale(1.03)}}
@@ -83,7 +83,7 @@ const BTN_CSS = `
 :is(.cm,.forge) button:disabled{opacity:.45;cursor:default}
 /* RANGÉE d'ardoise des listes (decks, peuples de l'adversaire…) */
 .rangee{border:14px solid transparent;border-image:url(art/amis_rangee.webp) 40 fill stretch}
-@media (max-width:420px){.cm{padding-top:56px}.cm>.box>button.x{top:-50px!important;right:-44px!important}.cm>.box{border-width:30px;padding:30px 0 0}.cm>.box>h2{top:-60px;height:66px;font-size:26px;border-width:0 48px;border-image-width:0 48px}
+@media (max-width:420px){.cm{padding-top:calc(56px + var(--zone-haut,0px) + var(--zone-camera,0px))}.cm>.box>button.x{top:-50px!important;right:-44px!important}.cm>.box{border-width:30px;padding:30px 0 0}.cm>.box>h2{top:-60px;height:66px;font-size:26px;border-width:0 48px;border-image-width:0 48px}
   .cm>.box>button.x{top:-36px;right:-24px;width:44px;height:44px}}
 ::-webkit-scrollbar-corner{background:transparent}`;
 

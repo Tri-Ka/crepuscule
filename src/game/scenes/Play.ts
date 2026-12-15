@@ -451,9 +451,8 @@ export class PlayScene extends Phaser.Scene {
                 { icon: '✎', label: L('Journal', 'Battle log'), fn: () => this.showLog() },
             ],
         });
-        this.turnTxt = text(this, LAND ? 140 : W / 2, Y.top, '', 46)
-            .setOrigin(LAND ? 0 : 0.5, 0.5)
-            .setDepth(D.bar);
+        // à côté du menu, jamais au milieu : l'œillet de la caméra des téléphones le cacherait
+        this.turnTxt = text(this, 140, Y.top, '', 46).setOrigin(0, 0.5).setDepth(D.bar);
         this.buildSky(W - (LAND ? 260 : 230), Y.top); // astre à gauche, mot à droite
         // « À toi » / « Adversaire » : collé au bouton de fin de tour (on le regarde pour savoir quand jouer)
         this.statusPill = pill(this, ...this.statusAt(), '', '#a8f0bd', 32, 'pastille_tour').setDepth(D.bar + 1);

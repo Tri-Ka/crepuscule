@@ -1,0 +1,11 @@
+Génère UNE SEULE image avec ton outil de génération d'images. Enregistre-la exactement à art/planches/icone-eclipse.png (PNG CARRÉ, la plus grande résolution disponible). Ne crée ni ne modifie aucun autre fichier.
+
+Référence impérative (ouvre-la et regarde-la) : art/decor/logo.png — le logo du jeu « Crépuscule » : une lune violette ronde à cratères devant un soleil doré dont les flammes dépassent tout autour, avec un éclat blanc sur le bord droit.
+
+Dessine l'EMBLÈME SEUL de ce logo, pour l'icône de l'application : exactement la même lune violette, les mêmes cratères, la même couronne de flammes dorées et orange, le même éclat blanc. SANS le mot : AUCUN texte, aucune lettre. La lune et la couronne de flammes sont COMPLÈTES sur tout le tour (dans le logo, le bas est caché par le mot : complète-le). Emblème bien rond, centré, occupant environ 85 % de l'image, rien n'est coupé par les bords. Lisible même en tout petit (32 px) : peu de détails, formes larges.
+
+Fond : un aplat uni VERT PUR (#00FF00) sur TOUTE l'image, sans dégradé, sans ombre portée, sans halo, sans cadre ; aucune teinte verte dans l'emblème.
+
+Style (impératif) : cartoon de jeu mobile, contours sombres ÉPAIS et propres, aplats de couleurs vives avec un ombrage doux, exactement comme le logo de référence.
+
+À la fin, indique le chemin écrit et ses dimensions.

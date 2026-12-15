@@ -26,10 +26,23 @@ export const WANTS_FULLSCREEN = (() => {
         return false;
     }
 })();
+/**
+ * Place réellement disponible pour le jeu, en pixels de la page : la fenêtre (ou l'écran entier) moins les zones
+ * cachées par le téléphone (barre d'état, encoche, Dynamic Island), que la page retire déjà de #app (build-web.mjs).
+ */
+export function displayArea(fullscreen = false): { width: number; height: number } {
+    if (typeof window === 'undefined') return { width: 1080, height: 1920 };
+    const app = document.getElementById('app')?.getBoundingClientRect();
+    const hiddenX = app?.width ? window.innerWidth - app.width : 0;
+    const hiddenY = app?.height ? window.innerHeight - app.height : 0;
+    return {
+        width: Math.max(1, (fullscreen ? screen.width : window.innerWidth) - hiddenX),
+        height: Math.max(1, (fullscreen ? screen.height : window.innerHeight) - hiddenY),
+    };
+}
 // taille de la surface d'affichage, lue une fois au chargement : la fenêtre, ou l'écran entier si le plein écran est choisi
 // (la page n'y est pas encore : elle y passe au premier toucher, voir main.ts)
-const vw = typeof window === 'undefined' ? 1080 : Math.max(1, WANTS_FULLSCREEN ? screen.width : window.innerWidth);
-const vh = typeof window === 'undefined' ? 1920 : Math.max(1, WANTS_FULLSCREEN ? screen.height : window.innerHeight);
+const { width: vw, height: vh } = displayArea(WANTS_FULLSCREEN);
 /** Écran large (ordinateur, tablette couchée) : mise en page paysage 1920×1080 au lieu du portrait 1080×1920.
  *  Choisie au chargement ; recharger la page après avoir beaucoup changé la forme de la fenêtre. */
 export const LAND = vw / vh > 1.15;
@@ -716,6 +729,12 @@ export function roundButton(s: Scene, x: number, y: number, label: string, onCli
 export const PHONE_MODAL_W = Math.round(W - (2 * 24 * W) / Math.max(320, window.innerWidth || 375));
 /** Téléphone : un pixel CSS en unités du jeu (pour donner aux fenêtres du jeu les tailles des fenêtres HTML). */
 const CSS_PX = W / Math.max(320, window.innerWidth || 375);
+/**
+ * Téléphone debout : l'œillet de la caméra perce l'écran en haut, au milieu. Les rangées collées en haut laissent vide
+ * une bande de CAMERA_HALF de chaque côté du centre ; les fenêtres commencent sous TOP_FREE.
+ */
+export const CAMERA_HALF = 64;
+const TOP_FREE = LAND ? 0 : Math.round(36 * CSS_PX);
 
 /** Bouton de fermeture des fenêtres : rond de fer à croix rouge (art/web/jouer_fermer, le même que les fenêtres HTML),
  *  avec la vie des boutons ronds (survol, appui, rebond). Diamètre `d`. */
@@ -1842,8 +1861,8 @@ export function modal(s: Scene, o: ModalOpts): ModalWin {
         w = LAND ? Math.min(o.w, W - 20) : PHONE_MODAL_W,
         // téléphone : titre, croix et boutons aux tailles des fenêtres HTML (ui-dom.ts : titre 26 px, croix 52 px…)
         TS = o.titleSize ?? (LAND ? 46 : Math.round(26 * CSS_PX));
-    // le ruban dépasse du bord haut : le cadre est raccourci s'il le faut pour que tout reste à l'écran
-    const h = Math.min(o.h, 2 * Math.min(cy - (TS * 2.3) / 2 + 6, H - 10 - cy));
+    // le ruban dépasse du bord haut : le cadre est raccourci s'il le faut pour que tout reste à l'écran, sous la caméra
+    const h = Math.min(o.h, 2 * Math.min(cy - (TS * 2.3) / 2 + 6 - TOP_FREE, H - 10 - cy));
     const top = cy - h / 2,
         bot = cy + h / 2;
     const objs: Phaser.GameObjects.GameObject[] = [];

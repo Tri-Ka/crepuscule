@@ -180,7 +180,7 @@ const game = `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d14"><title>Crépuscule</title>
-<script>try{document.documentElement.lang=localStorage.getItem('crep-lang')||(/^fr/i.test(navigator.language)?'fr':'en')}catch(e){}</script>
+<script>try{document.documentElement.lang=localStorage.getItem('crep-lang')||(/^fr/i.test(navigator.language)?'fr':'en')}catch(e){}if(/CrepusculeApp/.test(navigator.userAgent))document.documentElement.classList.add('appli-android')</script>
 <meta name="description" content="Le soleil s'est figé. Dix-huit héros sont envoûtés. Toi seul vois les fils. Jeu de cartes gratuit, en solo ou contre tes amis.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Crépuscule"><meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Crépuscule — jeu de cartes de bataille">
@@ -193,8 +193,16 @@ ${APP_HEAD}
 <style>@font-face{font-family:'Lilita One';src:url(art/fonts/lilita-one.woff2) format('woff2');font-display:block}
 @font-face{font-family:'Nunito';src:url(art/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:block}
 ${FACTION_FONTS}html,body{margin:0;height:100%;background:#0b0d14;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
-#app{position:fixed;inset:0}canvas{display:block}${CURSOR_CSS}</style></head>
-<body>${readFileSync('src/web/connexion.html', 'utf8')}${installHtml()}<div id="app"></div>${CURSOR_JS}<script>window.CREP_V='${VERSION}';</script><script>(function(){var V=window.CREP_V,shown=0;function check(){if(shown||document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(/^[0-9a-z]{6,12}$/.test(t)&&t!==V)show()}).catch(function(){})}function show(){shown=1;var b=document.createElement('button');b.type='button';b.textContent=document.documentElement.lang==='en'?'New version · Update':'Nouvelle version · Mettre à jour';b.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;font:800 17px Nunito,sans-serif;color:#3b2604;background:linear-gradient(#ffe08a,#f0b52e);border:3px solid #3b2604;border-radius:14px;padding:10px 20px;box-shadow:0 4px 14px rgba(0,0,0,.55);cursor:pointer';b.onclick=function(){b.disabled=true;window.crepReload?window.crepReload():location.reload()};document.body.appendChild(b)}document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});setInterval(check,6e5)})()</script><script type="text/plain" id="crep-game">${await bundle('src/game/main.ts')}</script>
+/* zones cachées par le téléphone (heure et batterie, encoche, Dynamic Island) : la page passe dessous, le jeu jamais.
+   Le bas (barre de geste, fine et transparente) n'est pas réservé : le jeu descend jusqu'au bord. */
+/* --zone-camera : hauteur de l'œillet de la caméra, en haut au milieu, quand le jeu passe dessous (appli, téléphone debout) :
+   rien d'important n'y est posé (fenêtres, bouton de mise à jour ; côté jeu : CAMERA_HALF et TOP_FREE dans ui.ts). */
+:root{--zone-camera:0px;--zone-haut:env(safe-area-inset-top,0px);--zone-droite:env(safe-area-inset-right,0px);--zone-gauche:env(safe-area-inset-left,0px)}
+/* appli Android : plein écran sans barre d'état, le jeu garde tout l'écran (classe posée dans l'en-tête) */
+:root.appli-android{--zone-haut:0px;--zone-droite:0px;--zone-gauche:0px}
+@media (orientation:portrait){:root.appli-android{--zone-camera:36px}}
+#app{position:fixed;inset:var(--zone-haut) var(--zone-droite) 0 var(--zone-gauche)}canvas{display:block}${CURSOR_CSS}</style></head>
+<body>${readFileSync('src/web/connexion.html', 'utf8')}${installHtml()}<div id="app"></div>${CURSOR_JS}<script>window.CREP_V='${VERSION}';</script><script>(function(){var V=window.CREP_V,shown=0;function check(){if(shown||document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(/^[0-9a-z]{6,12}$/.test(t)&&t!==V)show()}).catch(function(){})}function show(){shown=1;var b=document.createElement('button');b.type='button';b.textContent=document.documentElement.lang==='en'?'New version · Update':'Nouvelle version · Mettre à jour';b.style.cssText='position:fixed;top:calc(12px + var(--zone-haut) + var(--zone-camera));left:50%;transform:translateX(-50%);z-index:99999;font:800 17px Nunito,sans-serif;color:#3b2604;background:linear-gradient(#ffe08a,#f0b52e);border:3px solid #3b2604;border-radius:14px;padding:10px 20px;box-shadow:0 4px 14px rgba(0,0,0,.55);cursor:pointer';b.onclick=function(){b.disabled=true;window.crepReload?window.crepReload():location.reload()};document.body.appendChild(b)}document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});setInterval(check,6e5)})()</script><script type="text/plain" id="crep-game">${await bundle('src/game/main.ts')}</script>
 <script src="api/factions"></script>
 <script src="api/texts"></script>
 <script src="api/campaigns"></script>

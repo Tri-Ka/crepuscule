@@ -43,6 +43,7 @@ import { heroAvatar } from '../avatar.ts';
 import { avgCost, DeckList, manaCurve } from '../deck-panel.ts';
 import { L, P } from '../../i18n.ts';
 import {
+    CAMERA_HALF,
     panel,
     TAP_SLOP,
     askText,
@@ -537,16 +538,16 @@ export class DeckScene extends Phaser.Scene {
             icon(m + rd * 1.5 + 12, drawDice, onRandom);
             icon(m + rd * 2.5 + 24, drawCross, onClear);
             // pas de boutique ici (elle est dans la barre de l'accueil) : les compteurs et le tri prennent la place
-            // zone du milieu : compteurs puis tri
+            // compteurs à gauche de l'œillet de la caméra (en haut au milieu), tri à droite
             const x0 = m + rd * 3 + 24 + 16,
                 x1 = W - m - rd - 16,
-                gap = 14;
-            const statW = Math.min(330, (x1 - x0 - gap) * 0.48),
-                sortW = Math.min(440, x1 - x0 - gap - statW);
-            const mx = (x0 + x1) / 2 - (statW + gap + sortW) / 2;
+                sortX = W / 2 + CAMERA_HALF;
+            const statW = Math.min(330, W / 2 - CAMERA_HALF - x0),
+                sortW = Math.min(440, x1 - sortX);
+            const wide = statW > 240; // tablette : assez de place pour le coût moyen (sinon, dans la liste du deck)
             const et = this.textures.get('etiquette').getSourceImage() as { width: number; height: number };
-            // une seule ligne chacun : « 30/30 · moy. 2,2 » et « Coût ▾ » (le tri passe en ligne simple sous 80 de haut)
-            const sx = mx + statW / 2,
+            // une seule ligne chacun : « 30/30 » (et « · moy. 2,2 » sur tablette) et « Coût ▾ » (le tri passe en ligne simple sous 80 de haut)
+            const sx = x0 + statW / 2,
                 sh = 78,
                 lh = 84;
             this.add.nineslice(
@@ -565,18 +566,18 @@ export class DeckScene extends Phaser.Scene {
                 aT = text(this, sx, ry, '', 26, '#d9cdb4').setOrigin(0, 0.5);
             this.stats = (n, a) => {
                 nT.setText(`${n}/${CONFIG.DECK_SIZE}`).setColor(deckColor(n));
-                aT.setText(L(` · moy. ${a}`, ` · avg. ${a}`));
+                aT.setText(wide ? L(` · moy. ${a}`, ` · avg. ${a}`) : '');
                 // les deux morceaux centrés ensemble dans l'étiquette, réduits ensemble s'ils n'y tiennent pas
                 nT.setScale(1);
                 aT.setScale(1);
-                const k = Math.min(1, (statW - 50) / (nT.width + aT.width));
+                const k = Math.min(1, (statW - (wide ? 50 : 28)) / (nT.width + aT.width));
                 nT.setScale(k);
                 aT.setScale(k);
                 const left = sx - (nT.displayWidth + aT.displayWidth) / 2;
                 nT.setX(left + nT.displayWidth);
                 aT.setX(left + nT.displayWidth);
             };
-            this.sortBtn = { x: mx + statW + gap + sortW / 2, y: ry, w: sortW, h: sh };
+            this.sortBtn = { x: sortX + sortW / 2, y: ry, w: sortW, h: sh };
             // le compteur ouvre la liste du deck ; les cartes ajoutées y volent
             this.deckTarget = { x: sx, y: ry };
             const hit = this.add.zone(sx, ry, statW, lh).setInteractive({ useHandCursor: true });
