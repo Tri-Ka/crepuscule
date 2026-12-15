@@ -70,6 +70,8 @@ import { STORY_KEYS } from './Boot.ts';
 import { isStoryArt, storyArtFile } from '../../campaign-defs.ts';
 import { FACTION, FACTIONS } from '../../factions.ts';
 import { emblemKey } from '../../visuals.ts';
+import { cardArtFile } from '../art-loader.ts';
+import { CardView, openPreview, RATIO } from '../card.ts';
 import { HERO_BY_ID, heroArtKeys, PLAYABLE_HEROES_OF } from '../../heroes.ts';
 import { CARD_BY_ID } from '../../cards/index.ts';
 import { heroCarousel } from './Heroes.ts';
@@ -115,13 +117,14 @@ import { heroAvatar } from '../avatar.ts';
 const BATTLE_PIC = 0.36;
 
 /** Récompense déjà obtenue : en niveaux de gris (filtre WebGL ; à défaut, teinte grise). */
-function greyed(im: Phaser.GameObjects.Image) {
+function greyed(im: Phaser.GameObjects.Image | CardView) {
     try {
         im.enableFilters();
         im.filters!.internal.addColorMatrix().colorMatrix.grayscale(1);
         im.setAlpha(0.8);
     } catch {
-        im.setTint(0x8a8478).setAlpha(0.5);
+        if (im instanceof CardView) im.setAlpha(0.5);
+        else im.setTint(0x8a8478).setAlpha(0.5);
     }
 }
 
@@ -212,9 +215,10 @@ export class CampaignScene extends Phaser.Scene {
         for (const k of keys)
             if (!this.textures.exists(k) && (isStoryArt(k) || hasArt(k))) this.load.image(k, storyArtFile(k, v));
         if (this.stories)
-            for (const c of STORIES[this.storyId].chapters)
-                if (c.reward.card && !this.textures.exists(c.reward.card) && hasArt(c.reward.card))
-                    this.load.image(c.reward.card, `${c.reward.card}.webp${v ? `?v=${v}` : ''}`);
+            for (const { reward } of STORIES[this.storyId].chapters) {
+                const file = reward.card && !this.textures.exists(reward.card) ? cardArtFile(reward.card) : null;
+                if (file) this.load.image(reward.card!, file);
+            }
         // portraits des adversaires (cartes de chapitre, fiche) : pas toujours arrivés quand on entre directement ici
         if (this.stories)
             for (const c of STORIES[this.storyId].chapters)
@@ -229,6 +233,17 @@ export class CampaignScene extends Phaser.Scene {
             'couv_camp2',
             ...allStories().map((s) => `couv_hist_${s.id}`),
         ]); // téléphone
+    }
+
+    /** Carte offerte par une étape, de largeur `w` : la toucher la montre en grand, toucher encore la referme. */
+    private rewardCard(id: string, w: number): CardView {
+        const v = new CardView(this, id, w, { still: true, bake: true });
+        v.setSize(w, w * RATIO).setInteractive({ useHandCursor: true });
+        v.on('pointerup', () => {
+            if (this.popup.length) return;
+            this.popup = [openPreview(this, id, 90, () => (this.popup = []))];
+        });
+        return v;
     }
 
     create() {
@@ -1056,7 +1071,13 @@ export class CampaignScene extends Phaser.Scene {
                             x = B.x + B.w / 2 - ((inLine - 1) * rw) / 2 + col * rw,
                             riy = rTop + line * (IS + LBL) + IS / 2;
                         // chapitre déjà gagné : récompenses obtenues, grisées
-                        if (this.textures.exists(r.key)) {
+                        if (r.key === c.reward.card && CARD_BY_ID[r.key]) {
+                            // la vraie carte, avec son cadre ; la toucher l'affiche en grand
+                            const ch = IS * 0.95; // ses pastilles débordent un peu : même taille à l’œil que les autres
+                            const v = this.rewardCard(r.key, ch / RATIO).setPosition(x, riy + IS / 2 - ch / 2);
+                            R0.push(v);
+                            if (won) greyed(v);
+                        } else if (this.textures.exists(r.key)) {
                             const im = this.add.image(x, riy, r.key);
                             // la gemme est une forme pleine : à taille égale elle paraît plus grosse que les autres
                             const k = r.key === 'gemme_verte' ? 0.7 : 1;

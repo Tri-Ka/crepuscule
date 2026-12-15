@@ -15,7 +15,7 @@ import { CONFIG } from '../../config.ts';
 import { CHALLENGE_BY_ID, CHALLENGES, DIFF_NAME, type ChallengeDef } from '../../challenges.ts';
 import type { Faction } from '../../types.ts';
 import { isOpen, isWon, rewardOf, setupOf, wonCount } from '../challenges.ts';
-import { CardView, RATIO, showPreview } from '../card.ts';
+import { CardView, RATIO, openPreview } from '../card.ts';
 import { visualFile } from '../../visuals.ts';
 import {
     button,
@@ -700,7 +700,6 @@ export class ChallengeScene extends Phaser.Scene {
                     .setSize(CW, CW * RATIO);
             v.setInteractive({ useHandCursor: true }).on('pointerup', () => {
                 if (this.popup.length) return;
-                sfx('click');
                 this.preview(r.card!);
             });
             row.push({ o: v, w: CW });
@@ -772,19 +771,8 @@ export class ChallengeScene extends Phaser.Scene {
     }
 
     private preview(id: string) {
-        const close = showPreview(this, id, 80);
-        const veil = this.add
-            .rectangle(W / 2, H / 2, W, H, 0, 0)
-            .setDepth(200)
-            .setInteractive();
+        const veil = openPreview(this, id, 80, () => (this.popup = this.popup.filter((o) => o !== veil)));
         this.popup.push(veil);
-        this.time.delayedCall(50, () =>
-            veil.once('pointerup', () => {
-                close();
-                veil.destroy();
-                this.popup = this.popup.filter((o) => o !== veil);
-            }),
-        );
     }
 
     /** Le deck imposé : une carte par sorte, avec le nombre d'exemplaires (toucher pour agrandir). */
@@ -819,20 +807,7 @@ export class ChallengeScene extends Phaser.Scene {
                 y = gridTop + cellH * Math.floor(i / COLS) + cellH / 2 - 14;
             const v = new CardView(this, id, cw, { still: true, bake: true }).setPosition(x, y);
             v.setSize(cw, cw * RATIO).setInteractive({ useHandCursor: true });
-            v.on('pointerup', () => {
-                sfx('click');
-                const close = showPreview(this, id, 90);
-                const veil = this.add
-                    .rectangle(W / 2, H / 2, W, H, 0, 0)
-                    .setDepth(300)
-                    .setInteractive();
-                this.time.delayedCall(50, () =>
-                    veil.once('pointerup', () => {
-                        close();
-                        veil.destroy();
-                    }),
-                );
-            });
+            v.on('pointerup', () => openPreview(this, id, 90));
             const k = text(this, x, y + (cw * RATIO) / 2 + 22, `×${n[id]}`, 30, '#ffe08a', {
                 stroke: '#000',
                 strokeThickness: 5,

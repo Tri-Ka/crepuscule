@@ -29,6 +29,7 @@ import { jitter, state } from '../../state.ts';
 import { floatNum, fx, H, LAND, ms, reducedMotion, shake, sparks, text, tween, W, wait } from '../../ui.ts';
 import { PlayScene } from '../Play.ts';
 import {
+    OPP_FAN,
     victimOf,
     type Side,
     cid,
@@ -72,6 +73,8 @@ function fanSlot(i: number, n: number) {
 
 /** Largeur des dos de la main adverse. */
 const OPP_BACK_W = 62;
+/** Force de la teinte rouge des colonnes ouvertes : légère, les cartes restent le sujet. */
+const BREACH_ALPHA = 0.16;
 /**
  * Hauteur d'une carte de ma main soulevée (survol ; sur ordinateur, aussi une fois choisie) : assez haut pour qu'elle
  * soit entière à l'écran, pastilles ATQ/PV comprises (la main déborde sous le bord), et au moins 70 plus haut qu'au repos.
@@ -363,14 +366,9 @@ export const renderMethods = {
                 b = this.bars[side];
             const ht = b.heartIcon.getData('txt') as Phaser.GameObjects.Text;
             const danger = b.heartIcon.getData('danger') as Phaser.GameObjects.Image;
-            // brèche ouverte… sauf si un Rempart (n'importe quelle ligne) protège le Cœur
-            const guarded = p.board.some((c) => CARD_BY_ID[c.cardId].keywords.includes('rempart'));
-            const open =
-                CONFIG.HEART_SHIELD && !guarded
-                    ? Array.from({ length: CONFIG.ROW_SIZE }, (_, s) => !p.board.some((c) => c.slot === s)).some(
-                          Boolean,
-                      )
-                    : false;
+            const breaches = this.openColumns(side);
+            this.showBreaches(side, breaches);
+            const open = breaches.length > 0;
             if (open && !danger.visible) {
                 danger.setVisible(true).setScale(0);
                 this.tweens.add({
@@ -517,12 +515,11 @@ export const renderMethods = {
             myTurn ? L('À toi', 'Your turn') : L('Adversaire', 'Opponent'),
             myTurn ? '#a8f0bd' : '#f6e7cc',
         );
+        this.statusPill.setPosition(...this.statusAt(myTurn));
         this.setHint(this.hintText());
         const sel = this.selHand ? CARD_BY_ID[cid(this.selHand)] : null;
         this.btnEnd.setVisible(myTurn).setLabel(L('Fin du tour', 'End turn'));
-        this.btnCancel.setVisible(
-            myTurn && this.hasSelection(),
-        );
+        this.btnCancel.setVisible(myTurn && this.hasSelection());
         // sort sans cible : bouton « Lancer », sauf s'il invoque et qu'il reste une place (on touche alors l'emplacement)
         const placing = !!sel && placesCreature(sel.onPlay) && freeSlots(g.players[this.me]).length > 0;
         this.btnCast.setVisible(
@@ -665,6 +662,27 @@ export const renderMethods = {
         this.tweens.add({ targets: v, scale: 1, alpha: 1, duration: ms(380), ease: 'Back.out' });
         fx(this, 'fx_poussiere', v.x, v.y + v.cardH * 0.3, BOARD_CW * 1.3, 0, false);
         sfx('pose', 0.12);
+    },
+
+    /** Colonnes vides (deux lignes) d'un joueur, par où son Cœur est à portée ; aucune si un Rempart le protège. */
+    openColumns(this: PlayScene, side: Side): number[] {
+        const { board } = this.g.players[side];
+        if (!CONFIG.HEART_SHIELD || board.some((c) => CARD_BY_ID[c.cardId].keywords.includes('rempart'))) return [];
+        return Array.from({ length: CONFIG.ROW_SIZE }, (_, slot) => slot).filter(
+            (slot) => !board.some((c) => c.slot === slot),
+        );
+    },
+
+    /** Rougit légèrement les emplacements des colonnes ouvertes d'un joueur (même règle que le panneau de son Cœur). */
+    showBreaches(this: PlayScene, side: Side, columns: number[]) {
+        for (const tint of this.breachTints) {
+            if (tint.mine !== (side === this.me)) continue;
+            const on = columns.includes(tint.slot);
+            if (on === tint.on) continue;
+            tint.on = on;
+            this.tweens.killTweensOf(tint.veil);
+            this.tweens.add({ targets: tint.veil, alpha: on ? BREACH_ALPHA : 0, duration: ms(300) });
+        }
     },
 
     /** Dos des cartes de ce joueur : celui du peuple de son héros. */
@@ -900,9 +918,9 @@ export const renderMethods = {
         const back = this.backOf((1 - this.me) as Side);
         const redraw = () => {
             this.oppHand.removeAll(true);
-            // éventail serré : au-delà de 8 cartes, il garde la même largeur (les dos se chevauchent davantage)
+            // éventail serré : passé quelques cartes, il garde la même largeur (les dos se chevauchent davantage)
             const half = (n - 1) / 2,
-                step = half > 0 ? Math.min(26, 91 / half) : 0,
+                step = half > 0 ? Math.min(26, OPP_FAN / half) : 0,
                 tilt = half > 0 ? Math.min(8, 28 / half) : 0;
             for (let i = 0; i < n; i++) {
                 const off = i - half;

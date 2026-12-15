@@ -83,10 +83,20 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                         true,
                         84,
                     );
+                /** Récit centré dans sa zone, en largeur comme en hauteur. */
+                const centered = (x: number, y: number, w: number, h: number) => {
+                    const t = story(x, y, run[k].text, w, h).setAlign('center');
+                    return t.setPosition(x + (w - t.displayWidth) / 2, y + Math.max(0, (h - t.displayHeight) / 2));
+                };
+                const hero = run[k].hero;
                 if (!LAND) {
                     // téléphone : une seule page par passage, l'illustration en haut et le récit dessous (jamais une page d'image seule)
                     let y = A.y;
-                    if (imgs[k]) {
+                    if (hero) {
+                        const d = Math.min(A.w * 0.75, A.h * 0.42);
+                        L0.push(heroAvatar(scene, hero, A.x + A.w / 2, y + d / 2, d));
+                        y += d + 24;
+                    } else if (imgs[k]) {
                         const pic = picture(imgs[k], A, A.h * 0.42);
                         L0.push(...pic.objs);
                         y += pic.h;
@@ -102,13 +112,14 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                         y += 64;
                     }
                     const bot = A.y + A.h - (last ? 110 : 20);
-                    const tt = story(A.x + 10, y, run[k].text, A.w - 20, bot - y).setAlign('center');
-                    tt.setY(y + Math.max(0, (bot - y - tt.displayHeight) / 2));
-                    L0.push(tt);
+                    L0.push(centered(A.x + 10, y, A.w - 20, bot - y));
                     if (last) L0.push(next());
                     return [L0, R0];
                 }
-                if (imgs[k]) {
+                if (hero) {
+                    const d = Math.min(A.w, A.h) * 0.8;
+                    L0.push(heroAvatar(scene, hero, A.x + A.w / 2, A.y + A.h / 2, d));
+                } else if (imgs[k]) {
                     const ih = Math.min(A.w / 1.5, A.h);
                     L0.push(...picture(imgs[k], { ...A, y: A.y + (A.h - ih) / 2 }, A.h).objs);
                 } else if (scene.textures.exists('i_chronique'))
@@ -126,9 +137,7 @@ export function dialogue(scene: Phaser.Scene, lines: Line[], done: () => void, d
                 } else R0.push(ink(B.x + B.w / 2, B.y + 30, '✦ ✦ ✦', 28, INK2));
                 const ty = B.y + (title ? 104 : 70),
                     bot = B.y + B.h - (last ? 110 : 20);
-                const tt = story(B.x + 10, ty, run[k].text, B.w - 20, bot - ty).setAlign('center');
-                tt.setY(ty + Math.max(0, (bot - ty - tt.displayHeight) / 2));
-                R0.push(tt);
+                R0.push(centered(B.x + 10, ty, B.w - 20, bot - ty));
                 if (last)
                     R0.push(
                         button(

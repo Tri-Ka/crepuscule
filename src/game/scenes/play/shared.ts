@@ -126,7 +126,9 @@ export function deckAt(mine: boolean): { x: number; y: number } {
 }
 
 /** Dos de la main adverse : après sa Lueur (téléphone : relatif au centre, la tablette est plus large). */
-export const OPP_HAND = LAND ? { x: CX + 440, y: Y.oppHero } : { x: CX + 330, y: Y.oppBar };
+export const OPP_HAND = LAND ? { x: CX + 440, y: Y.oppHero } : { x: CX + 340, y: Y.oppBar };
+/** Demi-largeur de l'éventail de la main adverse, d'un dos extrême au centre : au téléphone, il tient entre la Lueur et la pioche. */
+export const OPP_FAN = LAND ? 91 : 44;
 /** Bandeau d'un héros (avatar, nom, Cœur, Lueur), centré sur le plateau ; `h` : hauteur du double filet doré. */
 export const HERO_ROW = LAND
     ? { avatar: CX - 400, heart: CX + 150, glim: CX + 258, bandEnd: CX + 340, h: 74, ad: 116 }

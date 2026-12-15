@@ -140,6 +140,8 @@ export class PlayScene extends Phaser.Scene {
     skyClouds: Phaser.GameObjects.Image[] = [];
     skyIdle: Phaser.Tweens.Tween | null = null;
     statusPill!: ReturnType<typeof pill>;
+    /** Teinte rouge de chaque emplacement : sa colonne est vide, le Cœur derrière est à portée. */
+    breachTints: { mine: boolean; slot: number; veil: Phaser.GameObjects.Rectangle; on: boolean }[] = [];
     hint!: Phaser.GameObjects.Text;
     hintBg!: Phaser.GameObjects.Image;
     bars: {
@@ -455,17 +457,27 @@ export class PlayScene extends Phaser.Scene {
         this.turnTxt = text(this, 140, Y.top, '', 46).setOrigin(0, 0.5).setDepth(D.bar);
         this.buildSky(W - (LAND ? 260 : 230), Y.top); // astre à gauche, mot à droite
         // « À toi » / « Adversaire » : collé au bouton de fin de tour (on le regarde pour savoir quand jouer)
-        this.statusPill = pill(this, ...this.statusAt(), '', '#a8f0bd', 32, 'pastille_tour').setDepth(D.bar + 1);
+        this.statusPill = pill(this, ...this.statusAt(true), '', '#a8f0bd', 32, 'pastille_tour').setDepth(D.bar + 1);
 
-        // emplacements de plateau
+        // emplacements de plateau, chacun avec sa teinte rouge, montrée quand sa colonne est ouverte (showBreaches)
+        this.breachTints = [];
         for (const mine of [false, true])
             for (const row of [0, 1]) {
-                for (let i = 0; i < CONFIG.ROW_SIZE; i++)
+                for (let slot = 0; slot < CONFIG.ROW_SIZE; slot++) {
+                    const x = slotX(slot, mine),
+                        y = rowY(mine, row),
+                        h = (BOARD_CW * 4) / 3;
                     this.add
-                        .image(slotX(i), rowY(mine, row), 'emplacement')
-                        .setDisplaySize(BOARD_CW, (BOARD_CW * 4) / 3)
+                        .image(x, y, 'emplacement')
+                        .setDisplaySize(BOARD_CW, h)
                         .setAlpha(row === 0 ? 0.55 : 0.35)
                         .setDepth(D.slot);
+                    const veil = this.add
+                        .rectangle(x, y, BOARD_CW, h, 0xff2a1a)
+                        .setAlpha(0)
+                        .setDepth(D.slot + 0.1);
+                    this.breachTints.push({ mine, slot, veil, on: false });
+                }
             }
         // séparation des deux camps : un fin trait doré
         this.campLine();
@@ -486,7 +498,8 @@ export class PlayScene extends Phaser.Scene {
             },
         )
             .setDepth(D.bar - 1)
-            .setAlpha(LAND ? 0 : 1);
+            .setAlpha(LAND ? 0 : 1)
+            .setVisible(false); // rien à dire avant le premier setHint (intro, main de départ) : pas de bandeau vide
         this.hint = text(this, HINT.x, HINT.y, '', HINT.size, '#f0c24b', {
             align: 'center',
             wordWrap: { width: HINT.w - 36 },
@@ -597,8 +610,10 @@ export class PlayScene extends Phaser.Scene {
         return powerAims(heroOf(this.g.players[this.me]).power)[this.powerPicks.length] ?? null;
     }
 
-    /** Place de la pastille « À toi » : juste au-dessus du bouton de fin de tour. */
-    statusAt(): [number, number] {
+    /** Place de la pastille « À toi » / « Adversaire ». */
+    statusAt(myTurn: boolean): [number, number] {
+        // téléphone, tour adverse : à la place de « Fin du tour », alors caché (plus haut, la pioche couvrirait le mot)
+        if (!LAND && !myTurn) return [870 + OX, Y.buttons];
         // juste au-dessus de « Fin du tour », avec un petit écart (le bouton fait 112 px de haut, 140 sur téléphone)
         return LAND ? [RIGHT_X, 390] : [870 + OX, Y.buttons - 106];
     }
@@ -1178,6 +1193,8 @@ export interface PlayScene {
     snapToSlot: (typeof renderMethods)['snapToSlot'];
     hitShake: (typeof renderMethods)['hitShake'];
     popIn: (typeof renderMethods)['popIn'];
+    openColumns: (typeof renderMethods)['openColumns'];
+    showBreaches: (typeof renderMethods)['showBreaches'];
     backOf: (typeof renderMethods)['backOf'];
     pileTop: (typeof renderMethods)['pileTop'];
     inHandColumn: (typeof renderMethods)['inHandColumn'];

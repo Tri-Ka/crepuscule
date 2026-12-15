@@ -231,23 +231,24 @@ export const endMethods = {
                     ? story.win
                     : story.lose
                 : endLine(this.start.campaign, g.winner === this.me);
-            if (last) {
+            const won = g.winner === this.me;
+            const unlocks = won && firstWin ? heroesOfferedBy(stepKey) : [];
+            // sans dernier mot du héros adverse, un héros débloqué est annoncé quand même
+            if (last || unlocks.length) {
                 this.endTalk = 1;
-                const won = g.winner === this.me;
-                const unlocks = won && firstWin ? heroesOfferedBy(stepKey) : [];
                 // toutes les campagnes : le héros du joueur répond au dernier mot du boss (victoire ou défaite)
                 const reply = story
                     ? heroEndReply(story, state.hero, won)
                     : endReply(this.start.campaign, state.hero, won);
                 const lines: Line[] = [
-                    last,
+                    ...(last ? [last] : []),
                     ...(reply ? [reply] : []),
                     ...(isFinale(this.start.campaign) && won ? epilogueOf(campOf(this.start.campaign)) : []),
                     ...unlocks.map((h) => ({
                         who: NARRATOR,
-                        img: 'fond_menu',
+                        hero: h.id,
                         title: L('Nouveau héros', 'New hero'),
-                        text: L(`Nouveau héros : ${h.name}`, `New hero: ${h.name}`),
+                        text: L(`${h.name}\nrejoint tes héros !`, `${h.name}\njoins your heroes!`),
                     })),
                 ];
                 this.time.delayedCall(700, () =>

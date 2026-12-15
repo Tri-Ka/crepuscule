@@ -1,5 +1,6 @@
 // Carte dessinée : illustration recadrée dans la fenêtre du cadre, cadre, gemme de coût, nom, texte, badges ATQ/PV,
 // icônes de mots-clés, lueur d'état, verso (dos de carte) pour les retournements.
+import { sfx } from './audio.ts';
 import * as Phaser from 'phaser';
 import { RANGED_TAGS } from '../engine.ts';
 import { needArt } from './art-loader.ts';
@@ -1359,11 +1360,7 @@ export class CardView extends Phaser.GameObjects.Container {
                     key = 'medaillon';
                 if (scene.textures.exists(key))
                     parts.push(this.pop(scene.add.image(tx, ty, key).setDisplaySize(td * R, td * R)));
-                parts.push(
-                    this.pop(
-                        scene.add.image(tx, ty, typeIconKey(c)).setDisplaySize(td * 0.98, td * 0.98),
-                    ),
-                );
+                parts.push(this.pop(scene.add.image(tx, ty, typeIconKey(c)).setDisplaySize(td * 0.98, td * 0.98)));
             }
             parts.push(
                 this.pop(
@@ -2368,6 +2365,30 @@ export function showPreview(
     scene.input.keyboard?.on('keydown-ESC', close);
     scene.events.once('shutdown', () => scene.input.keyboard?.off('keydown-ESC', close));
     return close;
+}
+
+/**
+ * Aperçu d'une carte qui reste ouvert jusqu'au prochain toucher (où que ce soit).
+ *
+ * @param onClose  appelé à la fermeture
+ * @returns le voile qui bloque l'écran pendant l'aperçu
+ */
+export function openPreview(scene: Phaser.Scene, id: string, depth: number, onClose: () => void = () => undefined) {
+    sfx('click');
+    const close = showPreview(scene, id, depth);
+    const veil = scene.add
+        .rectangle(GW / 2, GH / 2, GW, GH, 0, 0)
+        .setDepth(depth + 210)
+        .setInteractive();
+    // pas tout de suite : le toucher qui ouvre l'aperçu le refermerait
+    scene.time.delayedCall(50, () =>
+        veil.once('pointerup', () => {
+            close();
+            veil.destroy();
+            onClose();
+        }),
+    );
+    return veil;
 }
 
 /** Tap court → onTap ; appui long → aperçu de la carte jusqu'au relâchement. Un glisser annule les deux.

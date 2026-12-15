@@ -21,14 +21,22 @@ const PAD = 1.35;
 /** Ligne de déchirure dans la zone de rendu élargie (où la tranche est posée). */
 const EDGE_TOP = 0.5 + (TEAR_Y - 0.5) / PAD;
 
-/** Bornes horizontales des pixels opaques d'une rangée de la texture (fractions de sa largeur). */
+/**
+ * Bornes horizontales du paquet sur une rangée de la texture (fractions de sa largeur) : la plus longue suite de pixels
+ * opaques, pour ignorer les étoiles et éclats dessinés à côté du paquet (paquet cadeau).
+ */
 function opaqueSpan(s: Phaser.Scene, key: string, row: number): [number, number] {
     const f = s.textures.getFrame(key);
-    let a = 0,
-        b = f.width - 1;
-    while (a < b && s.textures.getPixelAlpha(a, row, key) < 40) a++;
-    while (b > a && s.textures.getPixelAlpha(b, row, key) < 40) b--;
-    return [a / f.width, (b + 1) / f.width];
+    let best: [number, number] = [0, 0],
+        start = -1;
+    for (let x = 0; x <= f.width; x++) {
+        const opaque = x < f.width && s.textures.getPixelAlpha(x, row, key) >= 40;
+        if (opaque && start < 0) start = x;
+        if (opaque || start < 0) continue;
+        if (x - start > best[1] - best[0]) best = [start, x];
+        start = -1;
+    }
+    return best[1] ? [best[0] / f.width, best[1] / f.width] : [0, 1]; // rangée vide : toute la largeur
 }
 
 /**

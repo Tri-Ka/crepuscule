@@ -17,6 +17,19 @@ const BATCH = 24;
 
 export const artReady = (s: Phaser.Scene, id: string) => s.textures.exists(id);
 
+/**
+ * Fichier de l'illustration d'une carte, relatif à art/ : celle envoyée depuis l'admin s'il y en a une, sinon celle du
+ * jeu (réduite sur téléphone et tablette : dist/art/m/, 512 px, bien plus légère en mémoire graphique).
+ * null : carte sans illustration (le jeu montre son repli).
+ */
+export function cardArtFile(id: string): string | null {
+    const custom = customArtPath(id, LIGHT);
+    if (custom) return custom;
+    if (!hasArt(id) || isCreatedCard(id)) return null;
+    const v = (globalThis as { CREP_V?: string }).CREP_V;
+    return `${LIGHT ? 'm/' : ''}${id}.webp${v ? `?v=${v}` : ''}`;
+}
+
 /** Appelle `cb` dès que l'illustration `id` est disponible (tout de suite si elle l'est déjà). */
 export function needArt(s: Phaser.Scene, id: string, cb: () => void) {
     if (s.textures.exists(id)) {
@@ -58,14 +71,9 @@ function pump() {
     if (!take.length) return;
     running = true;
     inflight = take;
-    const v = (globalThis as { CREP_V?: string }).CREP_V;
-    // téléphone, tablette : illustrations réduites (dist/art/m/, 512 px), bien plus légères en mémoire graphique
     for (const id of take) {
-        // illustration remplacée dans l'espace admin : servie depuis art/custom/ (src/cards/overrides.ts)
-        const custom = customArtPath(id, LIGHT);
-        if (custom) s.load.image(id, custom);
-        // carte créée dans l'admin sans illustration envoyée : rien à charger (le jeu montre son repli)
-        else if (hasArt(id) && !isCreatedCard(id)) s.load.image(id, `${LIGHT ? 'm/' : ''}${id}.webp${v ? `?v=${v}` : ''}`);
+        const file = cardArtFile(id);
+        if (file) s.load.image(id, file);
     }
     s.load.start();
 }

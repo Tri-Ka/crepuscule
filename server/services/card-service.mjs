@@ -217,6 +217,8 @@ export class CardService {
         if (previous?.created) {
             next.created = true;
             next.faction = previous.faction;
+            // modification reçue sans nom : celui d'avant reste (sans lui, le jeu n'aurait plus que l'identifiant)
+            if (!next.name && previous.name) next.name = previous.name;
         }
 
         if (previous?.art) {

@@ -284,6 +284,7 @@ export interface Line {
     /** illustration au-dessus de la bulle */ img?: string;
     /** courte narration glissée entre les répliques, écrite sans nom ni guillemets dans le livre */ aside?: boolean;
     /** chroniqueur : titre de la page du livre (royaume, héros, « Épilogue »…) ; sans titre, « ✦ ✦ ✦ » */ title?: string;
+    /** chroniqueur : héros montré en médaillon à la place de l'illustration (nouveau héros débloqué) */ hero?: string;
 }
 
 export const NARRATOR = 'narrateur';

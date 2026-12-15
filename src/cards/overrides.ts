@@ -195,9 +195,7 @@ export function nextVersion(id: string, previous: CardOverride | undefined): { v
  */
 function effective(id: string, override: CardOverride): CardOverride {
     if (!isOutdated(id, override)) return override;
-    return Object.fromEntries(
-        Object.entries(override).filter(([k]) => !RULE_FIELDS.has(k)),
-    ) as CardOverride;
+    return Object.fromEntries(Object.entries(override).filter(([k]) => !RULE_FIELDS.has(k))) as CardOverride;
 }
 
 /** Définitions d'origine des cartes déjà modifiées au moins une fois. */
@@ -319,8 +317,9 @@ function applyOne(card: Card, override: CardOverride): void {
     setOptional(card, 'sleeps', override.sleeps);
     setOptional(card, 'weapon', override.weapon);
 
-    // carte créée dans l'admin sans nom anglais : le nom français
-    const name = EN ? (override.nameEn ?? (override.created ? override.name : undefined)) : override.name;
+    // carte créée dans l'admin à qui il manque un des deux noms : l'autre (jamais son identifiant)
+    const [own, other] = EN ? [override.nameEn, override.name] : [override.name, override.nameEn];
+    const name = own ?? (override.created ? other : undefined);
     if (name) {
         card.name = name;
     }
