@@ -5,7 +5,7 @@ import * as Phaser from 'phaser';
 import { CARD_BY_ID } from '../cards/index.ts';
 import { maxCopies, rarityOf } from '../cards/rarity.ts';
 import { needArt } from './art-loader.ts';
-import { showPreview, tapOrHold } from './card.ts';
+import { showPreview, tapOrHold, typeIconKey } from './card.ts';
 import { clipView, dragScroll, fit, RES, scrollBar, text } from './ui.ts';
 import { L } from '../i18n.ts';
 
@@ -327,10 +327,17 @@ export class DeckList {
             gx = -hw + 14 + gd / 2;
         const gem = s.add.image(gx, 0, 'gemme_cout').setDisplaySize(gd, gd);
         const cost = text(s, gx, -1, String(c.cost), Math.round(28 * k));
+        // type (tir, corps à corps, sort) : le médaillon doré de la carte, juste après la gemme
+        const td = gd * 0.8,
+            tx = gx + gd / 2 + 8 * k + td / 2;
+        const type: Phaser.GameObjects.GameObject[] = [];
+        if (s.textures.exists('medaillon')) type.push(s.add.image(tx, 0, 'medaillon').setDisplaySize(td, td));
+        type.push(s.add.image(tx, 0, typeIconKey(c)).setDisplaySize(td * 0.78, td * 0.78));
         // nom
-        const name = text(s, gx + gd / 2 + 12 * k, 0, c.name, Math.round(24 * k)).setOrigin(0, 0.5);
-        fit(name, w - gd - 110 * k, h - 8, Math.round(24 * k), 14);
-        const parts: Phaser.GameObjects.GameObject[] = [bg, art, fade, frame, stripe, glow, gem, cost, name];
+        const nx = tx + td / 2 + 10 * k;
+        const name = text(s, nx, 0, c.name, Math.round(24 * k)).setOrigin(0, 0.5);
+        fit(name, hw - nx - 70 * k, h - 8, Math.round(24 * k), 14);
+        const parts: Phaser.GameObjects.GameObject[] = [bg, art, fade, frame, stripe, glow, gem, cost, ...type, name];
         // exemplaires : « ×2 » (ou une étoile pour une carte limitée à un exemplaire)
         if (n > 1 || maxCopies(id) === 1) {
             const lbl = maxCopies(id) === 1 ? '★' : `×${n}`;

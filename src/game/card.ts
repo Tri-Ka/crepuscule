@@ -90,6 +90,18 @@ import { BODY_STYLE, fitBox, FONT, H as GH, rawText, RES, TAP_SLOP, texOr, tween
 import { roundedSilhouette, Tilt3D } from './tilt3d.ts';
 import { measureText } from './text-perf.ts';
 
+/**
+ * Icône du type d'une carte, celle du médaillon doré : arc (tir), épée et hache (corps à corps) ou baguette (sort).
+ * Seule source de ce choix : carte en grand, liste du deck…
+ * @param c La carte.
+ * @returns La clé de texture de l'icône.
+ */
+export function typeIconKey(c: Card): 'i_tir' | 'i_melee' | 'i_baguette' {
+    if (c.kind === 'spell') return 'i_baguette';
+
+    return c.tags.some((t) => RANGED_TAGS.includes(t)) ? 'i_tir' : 'i_melee';
+}
+
 export const RATIO = 4 / 3;
 
 /**
@@ -1319,7 +1331,7 @@ export class CardView extends Phaser.GameObjects.Container {
                 const { td, tx, ty, R } = medSpot(frameKey, w, this.cardH);
                 if (scene.textures.exists('medaillon'))
                     parts.push(this.pop(scene.add.image(tx, ty, 'medaillon').setDisplaySize(td * R, td * R)));
-                parts.push(this.pop(scene.add.image(tx, ty, 'i_baguette').setDisplaySize(td * 0.98, td * 0.98)));
+                parts.push(this.pop(scene.add.image(tx, ty, typeIconKey(c)).setDisplaySize(td * 0.98, td * 0.98)));
             }
         }
 
@@ -1349,7 +1361,7 @@ export class CardView extends Phaser.GameObjects.Container {
                     parts.push(this.pop(scene.add.image(tx, ty, key).setDisplaySize(td * R, td * R)));
                 parts.push(
                     this.pop(
-                        scene.add.image(tx, ty, ranged ? 'i_tir' : 'i_melee').setDisplaySize(td * 0.98, td * 0.98),
+                        scene.add.image(tx, ty, typeIconKey(c)).setDisplaySize(td * 0.98, td * 0.98),
                     ),
                 );
             }
