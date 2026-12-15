@@ -888,15 +888,20 @@ export function dropMenu(
         return was;
     };
     const PW = width,
-        RH = 96;
-    // le menu suit le canevas (taille et position à l'écran) : mesures du jeu × échelle d'affichage
+        RH = 96,
+        // hauteur d'une rangée à l'écran, au plus (px CSS) : sur un grand écran, le menu à l'échelle du jeu était énorme
+        // (téléphone : rangées plus petites que ça, inchangées)
+        MAX_ROW = 56;
+    // le menu suit le canevas (taille et position à l'écran) : mesures du jeu × échelle d'affichage, plafonnée
     const place = () => {
         if (!menu) return;
         const r = s.game.canvas.getBoundingClientRect(),
-            k = (r.width / W) * sc;
-        const right = x < W / 2 ? x - 59 * sc + PW * sc : x + 59 * sc;
+            px = r.width / W, // px CSS par unité de jeu
+            k = Math.min(px * sc, MAX_ROW / RH),
+            mw = (PW * k) / px; // largeur du menu, en unités de jeu
+        const right = x < W / 2 ? x - 59 * sc + mw : x + 59 * sc;
         Object.assign(menu.style, {
-            left: `${r.left + (right - PW * sc) * (r.width / W)}px`,
+            left: `${r.left + (right - mw) * px}px`,
             top: `${r.top + (y + 70 * sc) * (r.height / H)}px`,
             width: `${PW}px`,
             transform: `scale(${k})`,
