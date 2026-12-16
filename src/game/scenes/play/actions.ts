@@ -527,7 +527,7 @@ export const actionsMethods = {
                 this.known[this.me].delete(`${id}#${k}`);
             }
             v.meta.flying = 1;
-            v.setGlow(null).setDepth(D.fly);
+            v.unprint().setGlow(null).setDepth(D.fly); // montrée en grand : ses éléments d'origine, nets
         } else {
             v = new CardView(this, id, HAND_CW, { faceDown: true })
                 .setPosition(this.oppHand.x, this.oppHand.y)

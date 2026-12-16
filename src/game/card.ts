@@ -845,6 +845,8 @@ export interface CardOpts {
     /** présentoir du profil : ni coût, ni ATQ / PV, ni médaillon */ bare?: boolean;
     /** Carte immobile d'une grille : sa face est dessinée une fois dans une seule texture (voir bakeFront). */
     bake?: boolean;
+    /** Carte de la main : ses éléments fixes (nom, règles, badges) sont réunis en une seule image (voir printFixed). */
+    print?: boolean;
 }
 
 /** Numéro des textures de cartes cuites (clé unique par carte). */
@@ -901,6 +903,9 @@ export class CardView extends Phaser.GameObjects.Container {
     private bakeBox: Phaser.Geom.Rectangle | null = null;
     /** Pixels de la texture cuite par unité de jeu : la résolution de l'écran, moins pour une carte montrée en petit. */
     private bakeRes = RES;
+    /** Éléments fixes de la face réunis en une image (option print) : l'image affichée et les originaux, gardés à part. */
+    private printed: { img: Phaser.GameObjects.Image; source: Phaser.GameObjects.Container; free: () => void } | null =
+        null;
     /** Données libres utilisées par les scènes (uid de créature, index en main…). */
     meta: Record<string, number | string> = {};
 
@@ -1431,6 +1436,14 @@ export class CardView extends Phaser.GameObjects.Container {
         // badges, marques Jour / Nuit et pastilles d'effet : masqués d'un coup sur la défausse (hideStats)
         this.statParts = parts.slice(s0) as unknown as Phaser.GameObjects.Components.Visible[];
 
+        // carte de la main : tout ce qui est posé sur le cadre et ne change jamais devient une seule image ; seuls les
+        // chiffres (coût, ATQ, PV) et le bouclier restent à part, par-dessus
+        if (opts.print) {
+            const live = [this.costTxt, this.atkTxt, this.armorIcon, this.hpTxt].filter((o) => o !== undefined);
+            const fixed = parts.splice(parts.indexOf(this.frame) + 1).filter((o) => !live.some((l) => l === o));
+            parts.push(this.printFixed(fixed), ...live);
+        }
+
         this.kwBox = scene.add.container(hw - w * 0.15, -hh + w * 0.15);
         parts.push(this.kwBox);
 
@@ -1507,6 +1520,64 @@ export class CardView extends Phaser.GameObjects.Container {
     /** Cuit la face maintenant (carte créée sans l'option bake, une fois son aspect posé : une seule cuisson). */
     bake() {
         if (!this.faceDown) this.bakeFront();
+        return this;
+    }
+
+    /**
+     * Réunit des éléments fixes de la face en une seule image. Chaque texte et chaque icône est une texture, donc un
+     * appel de dessin par image affichée : une carte de la main en coûtait une vingtaine, alors que seuls ses chiffres,
+     * son voile et ses halos bougent.
+     *
+     * @param fixed éléments à réunir, dans leur ordre de dessin
+     * @returns     l'image à afficher à leur place
+     */
+    private printFixed(fixed: Phaser.GameObjects.GameObject[]): Phaser.GameObjects.Image {
+        const scene = this.scene,
+            textures = scene.sys.textures,
+            renderer = scene.sys.renderer;
+        const source = new Phaser.GameObjects.Container(scene, 0, 0, fixed);
+        const b = source.getBounds();
+        const left = b.x - 2,
+            top = b.y - 2,
+            pw = Math.ceil((b.width + 4) * RES),
+            ph = Math.ceil((b.height + 4) * RES);
+        const key = `carte_fixe_${++bakeN}`;
+        const dt = textures.addDynamicTexture(key, pw, ph, false)!;
+        const draw = () => {
+            dt.clear();
+            source.setScale(RES);
+            dt.draw(source, -left * RES, -top * RES);
+            dt.render();
+            source.setScale(1);
+        };
+        draw();
+        // mémoire graphique perdue (téléphone mis en veille, autre application) : l'image est redessinée au retour
+        renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, draw);
+        const free = () => {
+            renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, draw);
+            source.destroy();
+            textures.remove(key);
+        };
+        this.once('destroy', free);
+        const img = scene.add.image(left + pw / RES / 2, top + ph / RES / 2, key).setScale(1 / RES);
+        this.printed = { img, source, free };
+        return img;
+    }
+
+    /**
+     * Rend à la face ses éléments d'origine (voir printFixed) : carte jouée ou jetée, montrée bien plus grande que dans la
+     * main, où l'image réunie serait floue ; la défausse a aussi besoin de masquer les badges un par un.
+     */
+    unprint() {
+        const p = this.printed;
+        if (!p) return this;
+        this.printed = null;
+        const at = this.front.getIndex(p.img);
+        this.front.addAt(p.source.list.slice(), at);
+        p.img.destroy();
+        this.off('destroy', p.free);
+        p.free();
+        if (this.veil?.visible) this.setDim(this.dimmed); // les éléments rendus prennent le même voile que la carte
         return this;
     }
 
@@ -1967,6 +2038,7 @@ export class CardView extends Phaser.GameObjects.Container {
 
     /** Carte posée sur la défausse : sans badges ATQ / PV ni icônes d'état (poison, mots-clés). */
     hideStats() {
+        this.unprint();
         for (const o of this.statParts) o.setVisible(false);
         this.kwBox?.setVisible(false);
         this.poisonTag?.setVisible(false);

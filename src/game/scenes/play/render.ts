@@ -795,7 +795,7 @@ export const renderMethods = {
             if (v && !v.meta.flying && (!v.visible || v.alpha < 1)) v.setVisible(true).setAlpha(1);
             const isNew = !v;
             if (!v) {
-                v = new CardView(this, cid(id), HAND_CW, { faceDown: !this.known[this.me].has(id) });
+                v = new CardView(this, cid(id), HAND_CW, { faceDown: !this.known[this.me].has(id), print: true });
                 v.setInteractive({ useHandCursor: true, draggable: true });
                 this.setupHandCard(v, id);
                 const view = v;
