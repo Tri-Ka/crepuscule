@@ -32,6 +32,12 @@ export const pilesMethods = {
         }
     },
 
+    /** Mémoire graphique perdue puis rendue (téléphone en veille, autre application) : les cartes aplaties sont refaites. */
+    redrawPiles(this: PlayScene) {
+        for (const pile of this.discard) pile.splice(0).forEach((v) => v.destroy());
+        if (this.g) this.rebuildPiles();
+    },
+
     /** Tas de défausse fidèle à `grave` : une carte repartie (rendue en main, ranimée) quitte le tas ; compteur à jour. */
     syncPile(this: PlayScene, side: Side) {
         const grave = this.g.players[side].grave;

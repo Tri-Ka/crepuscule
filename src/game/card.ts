@@ -849,7 +849,10 @@ export interface CardOpts {
     print?: boolean;
 }
 
-/** Numéro des textures de cartes cuites (clé unique par carte). */
+/**
+ * Numéro des textures de cartes cuites (clé unique par carte). Leur nom ne doit jamais commencer par « carte_ » : sur
+ * téléphone, freeForBattle (lazy-art.ts) efface pendant la partie tout ce qui porte ce nom (les cartes des royaumes).
+ */
 let bakeN = 0;
 
 export class CardView extends Phaser.GameObjects.Container {
@@ -1541,7 +1544,7 @@ export class CardView extends Phaser.GameObjects.Container {
             top = b.y - 2,
             pw = Math.ceil((b.width + 4) * RES),
             ph = Math.ceil((b.height + 4) * RES);
-        const key = `carte_fixe_${++bakeN}`;
+        const key = `fixe_carte_${++bakeN}`;
         const dt = textures.addDynamicTexture(key, pw, ph, false)!;
         const draw = () => {
             dt.clear();
@@ -1609,7 +1612,7 @@ export class CardView extends Phaser.GameObjects.Container {
         const textures = scene.sys.textures;
         let dt = this.bakeKey ? (textures.get(this.bakeKey) as Phaser.Textures.DynamicTexture) : null;
         if (!dt) {
-            this.bakeKey = `carte_cuite_${++bakeN}`;
+            this.bakeKey = `cuite_carte_${++bakeN}`;
             dt = textures.addDynamicTexture(this.bakeKey, Math.ceil(box.width * r), Math.ceil(box.height * r), false);
             if (!dt) return;
             const key = this.bakeKey;

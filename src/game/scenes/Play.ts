@@ -422,9 +422,11 @@ export class PlayScene extends Phaser.Scene {
         // explicitement, sinon drawAim tournerait une fois de plus à chaque partie.
         const aim = () => this.drawAim();
         this.events.on('update', aim);
+        this.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.redrawPiles, this);
         this.events.once('shutdown', () => {
             this.events.off('update', aim);
             this.events.off('hand-hover');
+            this.renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, this.redrawPiles, this);
         });
 
         this.bgDay = cover(this, 'plateau_jour', -20);
@@ -1276,6 +1278,7 @@ export interface PlayScene {
     // ./play/piles.ts
     rebuildPiles: (typeof pilesMethods)['rebuildPiles'];
     syncPile: (typeof pilesMethods)['syncPile'];
+    redrawPiles: (typeof pilesMethods)['redrawPiles'];
     graveKey: (typeof pilesMethods)['graveKey'];
     refreshGrave: (typeof pilesMethods)['refreshGrave'];
     closeGrave: (typeof pilesMethods)['closeGrave'];
