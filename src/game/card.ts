@@ -899,6 +899,8 @@ export class CardView extends Phaser.GameObjects.Container {
     private bakedImg: Phaser.GameObjects.Image | null = null;
     private bakeKey = '';
     private bakeBox: Phaser.Geom.Rectangle | null = null;
+    /** Pixels de la texture cuite par unité de jeu : la résolution de l'écran, moins pour une carte montrée en petit. */
+    private bakeRes = RES;
     /** Données libres utilisées par les scènes (uid de créature, index en main…). */
     meta: Record<string, number | string> = {};
 
@@ -1039,8 +1041,8 @@ export class CardView extends Phaser.GameObjects.Container {
                         im.setTint(Phaser.Display.Color.HSVToRGB((((h + k * 0.07) % 1) + 1) % 1, 0.55, 1).color),
                     );
                 paintHue(0);
-                if (!opts.still)
-                    scene.tweens.addCounter({
+                if (!opts.still) {
+                    const hue = scene.tweens.addCounter({
                         from: 0,
                         to: 1,
                         duration: 3200,
@@ -1049,6 +1051,9 @@ export class CardView extends Phaser.GameObjects.Container {
                             if (edge.active) paintHue(t.getValue() ?? 0);
                         },
                     });
+                    // un compteur n'a pas de cible : Phaser ne l'arrête pas de lui-même quand la carte est détruite
+                    edge.once('destroy', () => hue.remove());
+                }
             }
         }
         if (!full) {
@@ -1505,12 +1510,31 @@ export class CardView extends Phaser.GameObjects.Container {
         return this;
     }
 
+    /**
+     * Aplatit pour de bon une carte qui ne changera plus (tas de défausse) : sa face devient une seule petite image et
+     * tout son contenu (textes, badges, reflets animés) est détruit. Une carte complète coûtait 4 à 17 appels de dessin
+     * par image, même cachée sous les autres : une défausse pleine alourdissait toute la fin de partie.
+     *
+     * @param scale échelle à laquelle la carte est montrée (la texture n'est pas plus grande que nécessaire)
+     */
+    flatten(scale: number) {
+        if (this.faceDown || !this.scene) return this;
+        this.setGlow(null);
+        this.bakeRes = RES * scale;
+        this.bakeFront();
+        // illustration pas encore arrivée : la face est recuite à son arrivée (voir paint), puis seulement vidée
+        needArt(this.scene, this.card.id, () => {
+            if (this.active) this.front.removeAll(true);
+        });
+        return this;
+    }
+
     private bakeFront() {
         const scene = this.scene;
         if (!scene) return;
         if (!this.bakeBox) return;
         const box = this.bakeBox,
-            r = RES; // à la résolution réelle de l'écran : aussi nette que la carte d'origine
+            r = this.bakeRes; // à la résolution réelle de l'écran : aussi nette que la carte d'origine
         const textures = scene.sys.textures;
         let dt = this.bakeKey ? (textures.get(this.bakeKey) as Phaser.Textures.DynamicTexture) : null;
         if (!dt) {

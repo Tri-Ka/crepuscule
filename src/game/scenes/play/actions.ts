@@ -60,6 +60,7 @@ import {
     slotX,
     rowY,
     discardAt,
+    PILE_MAX,
     D,
     BARE_HANDS,
     whoSays,
@@ -885,7 +886,7 @@ export const actionsMethods = {
     async toDiscard(this: PlayScene, side: Side, v: CardView) {
         const pile = this.discard[side];
         const at = discardAt(side === this.me);
-        const k = pile.length;
+        const k = this.g.players[side].grave?.length ?? pile.length; // position de travers propre à chaque carte
         const s = side * 5000 + k * 13;
         v.disableInteractive();
         v.hideStats();
@@ -899,9 +900,10 @@ export const actionsMethods = {
             duration: ms(380),
             ease: 'Cubic.inOut',
         });
-        v.setDepth(D.pile + (k % 50));
+        v.flatten(PILE_CW / v.cardW);
         pile.push(v);
-        if (pile.length > 10) pile.shift()!.destroy();
+        if (pile.length > PILE_MAX) pile.shift()!.destroy();
+        pile.forEach((c, i) => c.setDepth(D.pile + i)); // la dernière arrivée toujours dessus
         this.syncPile(side);
     },
 

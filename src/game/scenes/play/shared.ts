@@ -42,6 +42,8 @@ export const BOARD_CW = LAND ? 124 : 194,
     HAND_CW = LAND ? 180 : 210,
     PILE_CW = LAND ? 128 : 112,
     SHOW_CW = LAND ? 330 : 420;
+/** Cartes montrées sur chaque tas de défausse ; les plus anciennes, cachées dessous, sont retirées (la fenêtre « Défausse » les montre toutes). */
+export const PILE_MAX = 6;
 export const SLOT_STEP = BOARD_CW + (LAND ? 30 : 44);
 export const CX = W / 2; // centre du plateau
 export const GLIM = 92; // icône de Lueur à côté du Cœur (ordinateur)
