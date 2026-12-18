@@ -31,16 +31,16 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Soran n’est pas un prince. Plus ancien que les princes, il dévorait tout sur son passage ; ils l’ont donc enchaîné au fond de la fosse la plus profonde. Cette nuit, ses chaînes cèdent. Il a faim et connaît sa proie : Valdor, un riche royaume humain voué aux dieux.',
-                en: 'Soran is no prince. Older than the princes, he devoured all in his path; so they chained him at the bottom of the deepest pit. Tonight, his chains give way. He is hungry and knows his prey: Valdor, a wealthy human kingdom devoted to the gods.',
+                fr: 'Soran n’est pas un prince. Il est plus ancien qu’eux, et il dévorait tout sur son passage. Les princes l’ont donc enchaîné au fond de la fosse la plus profonde. Cette nuit, ses chaînes se brisent. Il veut des âmes, et il sait où les prendre : à Valdor, un riche royaume humain très croyant.',
+                en: 'Soran is not a prince. He is older than them, and he devoured everything in his path. So the princes chained him at the bottom of the deepest pit. Tonight, his chains break. He wants souls, and he knows where to take them: in Valdor, a rich and devout human kingdom.',
             },
             img: 'hist_demons_intro2',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Une nuit de fête, la terre se déchire sous les vignes de Valdor. Une lueur rouge jaillit de la faille, portée par des cris inhumains. Des milliers de griffes raclent la roche. Dans quarante jours viendra l’éclipse.',
-                en: 'On a festival night, the earth tears open beneath the vineyards of Valdor. A red glow rises from the rift, borne on inhuman screams. Thousands of claws scrape the rock. In forty days the eclipse will come.',
+                fr: 'Une nuit de fête, la terre s’ouvre sous les vignes de Valdor. Une lumière rouge sort de la faille, avec des cris qui ne sont pas humains. Il reste quarante jours avant l’éclipse.',
+                en: 'On a festival night, the ground opens up beneath the vineyards of Valdor. A red light rises from the rift, with screams that are not human. Forty days remain before the eclipse.',
             },
             img: 'hist_demons_intro3',
         },
@@ -57,8 +57,8 @@ export default {
                 en: 'Open the rift beneath the festival and deliver Valdor to the horde.',
             },
             tale: {
-                fr: 'C’est la nuit des vendanges. Les villageois dansent autour des cuves lorsque la grand-place s’effondre. De la faille surgit la horde de Soran : bêtes aux mâchoires démesurées, créatures ailées, hurleurs aux yeux blancs. Les lanternes s’éteignent une à une. Seuls Sire Brandon et sa garde tiennent encore devant le gouffre.',
-                en: 'It is harvest night. The villagers dance around the vats when the main square collapses. From the rift surges Soran’s horde: beasts with monstrous jaws, winged creatures, white-eyed howlers. The lanterns go out one by one. Only Sir Brandon and his guard still hold the ground before the chasm.',
+                fr: 'C’est la nuit des vendanges. Les villageois dansent autour des cuves quand la grand-place s’effondre. La horde de Soran sort de la faille : des bêtes aux mâchoires énormes, des créatures ailées, des démons aux yeux blancs. Les lanternes s’éteignent une à une. Seuls Sire Brandon et sa garde tiennent encore devant le trou.',
+                en: 'It is harvest night. The villagers are dancing around the vats when the main square collapses. Soran’s horde comes out of the rift: beasts with huge jaws, winged creatures, white-eyed demons. The lanterns go out one by one. Only Sir Brandon and his guard still hold before the pit.',
             },
             img: 'hist_demons_ch1',
             foe: 'h_brandon',
@@ -73,8 +73,8 @@ export default {
                 {
                     who: 'de_sorya',
                     text: {
-                        fr: 'Nul ne sera épargné cette nuit. La moisson commence.',
-                        en: 'No one will be spared tonight. The harvest begins.',
+                        fr: 'Personne ne sera épargné cette nuit.',
+                        en: 'No one will be spared tonight.',
                     },
                 },
                 {
@@ -87,31 +87,31 @@ export default {
                 {
                     who: 'de_sorya',
                     text: {
-                        fr: 'La faim qui dormait sous vos vignes. Me voici.',
-                        en: 'The hunger that slept beneath your vines. Here I am.',
+                        fr: 'Je suis Soran. J’étais enchaîné sous vos vignes depuis mille ans. Je viens prendre vos âmes.',
+                        en: 'I am Soran. I have been chained beneath your vineyards for a thousand years. I have come for your souls.',
                     },
                 },
             ],
             win: {
                 who: 'h_brandon',
                 text: {
-                    fr: 'Fuyez… Fuyez tous ! Détournez les yeux !',
-                    en: 'Run… Everyone run! Turn your eyes away!',
+                    fr: 'Fuyez… Fuyez tous !',
+                    en: 'Run… Everyone, run!',
                 },
             },
             lose: {
                 who: 'h_brandon',
                 text: {
-                    fr: 'Fermez la faille ! De nos corps, s’il le faut !',
-                    en: 'Close the rift! With our bodies, if we must!',
+                    fr: 'Repoussez-les dans la faille !',
+                    en: 'Drive them back into the rift!',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'À l’aube, le village est désert. Les âmes crient dans les jarres de Soran. Dans la chapelle, le père Anselme tient son fils mourant. Une ombre se penche vers lui : la vie de l’enfant contre la clé de la cathédrale. Le prêtre pleure, puis livre la clé.',
-                        en: 'At dawn, the village is deserted. Souls cry out in Soran’s jars. In the chapel, Father Anselme holds his dying son. A shadow leans close: the child’s life for the key to the cathedral. The priest weeps, then surrenders the key.',
+                        fr: 'À l’aube, le village est vide. Soran a enfermé les âmes des villageois dans des jarres. Dans la chapelle, le père Anselme tient son fils mourant dans ses bras. Un démon lui propose un marché : il sauve l’enfant si le prêtre lui donne la clé de la cathédrale. Le prêtre pleure, puis donne la clé.',
+                        en: 'At dawn, the village is empty. Soran has locked the villagers’ souls in jars. In the chapel, Father Anselm holds his dying son in his arms. A demon offers him a bargain: he will save the child if the priest gives him the key to the cathedral. The priest weeps, then hands over the key.',
                     },
                     img: 'hist_demons_scene1',
                 },
@@ -136,8 +136,8 @@ export default {
                 en: 'Take the walls of the capital before the break of day.',
             },
             tale: {
-                fr: 'La horde a grossi dans chaque village ravagé. Cette nuit, elle assiège la capitale. Les démons gravissent les murailles à coups de griffes ; des créatures ailées fondent sur les toits. Les cloches donnent l’alarme. Sur le rempart, Maître Flèche et le guet tirent sans relâche dans la masse hurlante.',
-                en: 'The horde has grown in every village it ravaged. Tonight it besieges the capital. Demons claw their way up the walls; winged creatures swoop down on the roofs. Bells sound the alarm. On the rampart, Master Arrow and the watch fire without pause into the howling mass.',
+                fr: 'À chaque village détruit, la horde est devenue plus grande. Cette nuit, elle attaque la capitale. Les démons escaladent les murailles avec leurs griffes, et des créatures ailées se posent sur les toits. Les cloches sonnent l’alarme. Sur le rempart, Maître Flèche et le guet tirent sans arrêt sur les démons.',
+                en: 'With every village destroyed, the horde has grown bigger. Tonight, it attacks the capital. The demons climb the walls with their claws, and winged creatures land on the roofs. The bells ring the alarm. On the rampart, Master Arrow and the watch shoot at the demons without stopping.',
             },
             img: 'hist_demons_ch2',
             foe: 'h_fleche',
@@ -152,8 +152,8 @@ export default {
                 {
                     who: 'de_sorya',
                     text: {
-                        fr: 'Tire encore, homme. Chaque carreau me livre un mort de plus.',
-                        en: 'Shoot again, man. Every bolt delivers one more dead to me.',
+                        fr: 'Tire autant que tu veux. Chaque homme qui meurt me donne son âme.',
+                        en: 'Shoot all you like. Every man who dies gives me his soul.',
                     },
                 },
                 {
@@ -166,8 +166,8 @@ export default {
                 {
                     who: 'de_sorya',
                     text: {
-                        fr: 'De vos propres morts. Regarde leurs visages, si tu l’oses.',
-                        en: 'From your own dead. Look at their faces, if you dare.',
+                        fr: 'Ce sont vos morts. Regarde leurs visages : tu les connais.',
+                        en: 'They are your dead. Look at their faces: you know them.',
                     },
                 },
             ],
@@ -189,8 +189,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Au matin, la capitale brûle. Les chaînes traînent dans les rues parmi les cris. Maître Flèche est conduit à la faille ; son âme est arrachée devant ses hommes. Une seule défense protège encore Valdor de la horde : la cathédrale. Et le père Anselme en détient la clé.',
-                        en: 'By morning, the capital burns. Chains drag through the streets amid the screams. Master Arrow is taken to the rift; his soul is torn out before his men. Only one defense still shields Valdor from the horde: the cathedral. And Father Anselme holds its key.',
+                        fr: 'Au matin, la capitale brûle. Les démons enchaînent les survivants dans les rues. Maître Flèche est emmené à la faille, et Soran prend son âme devant ses hommes. Il ne reste qu’une protection à Valdor : la cathédrale. Et c’est le père Anselme qui en a la clé.',
+                        en: 'By morning, the capital is burning. The demons chain up the survivors in the streets. Master Arrow is taken to the rift, and Soran takes his soul in front of his men. Valdor has only one protection left: the cathedral. And it is Father Anselm who holds its key.',
                     },
                     img: 'hist_demons_scene2',
                 },
@@ -215,8 +215,8 @@ export default {
                 en: 'Break the cathedral that guards the souls of Valdor.',
             },
             tale: {
-                fr: 'La cathédrale abrite le Cœur du soleil, relique gardienne des âmes du royaume. Tant qu’elle brille, nul démon ne peut les emporter hors de Valdor. À minuit, le père Anselme ouvre la petite porte, sans oser voir ce qui rampe derrière lui. Dans la nef, Dame Aube veille sur la relique.',
-                en: 'The cathedral shelters the Heart of the Sun, the relic that guards the kingdom’s souls. While it shines, no demon can carry them out of Valdor. At midnight, Father Anselme opens the side door, not daring to see what crawls behind him. In the nave, Dame Aube watches over the relic.',
+                fr: 'La cathédrale garde le Cœur du soleil, une relique qui protège les âmes du royaume. Tant qu’elle brille, aucun démon ne peut emporter une âme hors de Valdor. À minuit, le père Anselme ouvre la petite porte, sans oser se retourner vers les démons qui le suivent. Dans la nef, Dame Aube garde la relique.',
+                en: 'The cathedral holds the Heart of the Sun, a relic that protects the souls of the kingdom. As long as it shines, no demon can carry a soul out of Valdor. At midnight, Father Anselm opens the small door, not daring to turn toward the demons behind him. In the nave, Lady Dawn guards the relic.',
             },
             img: 'hist_demons_ch3',
             foe: 'h_aube',
@@ -253,8 +253,8 @@ export default {
             win: {
                 who: 'h_aube',
                 text: {
-                    fr: 'La lumière meurt… Que le ciel nous pardonne…',
-                    en: 'The light is dying… May heaven forgive us…',
+                    fr: 'La relique s’éteint… Que le ciel nous pardonne…',
+                    en: 'The relic is going out… May heaven forgive us…',
                 },
             },
             lose: {
@@ -268,8 +268,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Soran referme la main sur le Cœur du soleil. La relique noircit, se fend et meurt. Les cloches se taisent soudain. Dans tout Valdor, les âmes se détachent des corps ; la horde se rue sur elles, et leurs cris emplissent le royaume.',
-                        en: 'Soran closes his hand around the Heart of the Sun. The relic blackens, cracks and dies. The bells fall silent at once. Across Valdor, souls tear free of bodies; the horde rushes upon them, and their screams fill the kingdom.',
+                        fr: 'Soran prend le Cœur du soleil dans sa main. La relique noircit, se fend et s’éteint. Les cloches s’arrêtent. Dans tout Valdor, les âmes sortent des corps, et la horde se jette sur elles.',
+                        en: 'Soran takes the Heart of the Sun in his hand. The relic blackens, cracks and goes out. The bells stop. All over Valdor, souls leave their bodies, and the horde throws itself upon them.',
                     },
                     img: 'hist_demons_scene3',
                 },
@@ -290,12 +290,12 @@ export default {
                 en: 'The Thieving Prince',
             },
             pitch: {
-                fr: 'Un prince des Enfers veut saisir votre moisson. Dévorez-le.',
-                en: 'A prince of the Hells seeks your harvest. Devour him.',
+                fr: 'Un prince des Enfers veut voler vos âmes. Battez-le.',
+                en: 'A prince of Hell wants to steal your souls. Beat him.',
             },
             tale: {
-                fr: 'La plus grande moisson des Enfers attise les convoitises. Le prince Azrak surgit à Valdor avec sa légion : il veut prendre les jarres de Soran et remettre la bête aux chaînes dans sa fosse. Les hordes se font face parmi les ruines fumantes, les âmes captives hurlant entre elles.',
-                en: 'The greatest harvest in the Hells stirs fierce desire. Prince Azrak comes to Valdor with his legion: he means to seize Soran’s jars and chain the beast in its pit again. The hordes face each other among the smoking ruins, captive souls screaming between them.',
+                fr: 'Les autres princes des Enfers sont jaloux de toutes ces âmes. Le prince Azrak arrive à Valdor avec sa légion : il veut prendre les jarres de Soran et le renchaîner dans sa fosse. Les deux armées de démons se font face dans les ruines.',
+                en: 'The other princes of Hell are jealous of all these souls. Prince Azrak arrives in Valdor with his legion: he wants to take Soran’s jars and chain him back in his pit. The two demon armies face each other in the ruins.',
             },
             img: 'hist_demons_ch4',
             foe: 'de_azrak',
@@ -347,8 +347,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Soran dévore l’âme d’Azrak et toutes celles que le prince avait volées. Aux Enfers, les autres princes entendent ses hurlements et reculent devant leurs trônes. Une seule âme manque encore à la moisson : la plus pure de Valdor.',
-                        en: 'Soran devours Azrak’s soul and all those the prince had stolen. In the Hells, the other princes hear his screams and shrink back before their thrones. One soul is still missing from the harvest: the purest in Valdor.',
+                        fr: 'Soran dévore l’âme d’Azrak, puis toutes les âmes que le prince voulait voler. Aux Enfers, les autres princes ont peur. Il manque encore une âme à Soran : celle du maréchal Orren, l’homme le plus honnête de Valdor.',
+                        en: 'Soran devours Azrak’s soul, then all the souls the prince wanted to steal. In Hell, the other princes are afraid. Soran still needs one more soul: that of Marshal Orren, the most honest man in Valdor.',
                     },
                     img: 'hist_demons_scene4',
                 },
@@ -373,8 +373,8 @@ export default {
                 en: 'Claim the soul of Valdor’s last champion before the eclipse.',
             },
             tale: {
-                fr: 'Le roi et les derniers survivants se sont retranchés dans la Citadelle du jour. Le maréchal Orren les défend : aucun démon n’a jamais pu corrompre cet homme intègre. Son âme vaut mille âmes ordinaires. La horde entière cerne les remparts. Au-dessus, la lune commence à dévorer le soleil.',
-                en: 'The king and the last survivors have taken refuge in the Daylight Citadel. Marshal Orren defends them: no demon has ever corrupted this steadfast man. His soul is worth a thousand ordinary ones. The whole horde surrounds the walls. Above, the moon begins to devour the sun.',
+                fr: 'Le roi et les derniers survivants se sont enfermés dans la Citadelle du jour. Le maréchal Orren les défend. Aucun démon n’a jamais réussi à le corrompre, et son âme vaut mille âmes ordinaires. Toute la horde encercle les remparts. Dans le ciel, la lune commence à cacher le soleil : l’éclipse arrive.',
+                en: 'The king and the last survivors have shut themselves in the Citadel of Day. Marshal Orren defends them. No demon has ever managed to corrupt him, and his soul is worth a thousand ordinary souls. The whole horde surrounds the walls. In the sky, the moon begins to cover the sun: the eclipse is coming.',
             },
             img: 'hist_demons_ch5',
             foe: 'h_marechal_cendre',
@@ -405,16 +405,16 @@ export default {
                 {
                     who: 'de_sorya',
                     text: {
-                        fr: 'Lève les yeux. Ton soleil est en train de mourir.',
-                        en: 'Look up. Your sun is dying.',
+                        fr: 'Lève les yeux. L’éclipse a commencé.',
+                        en: 'Look up. The eclipse has begun.',
                     },
                 },
             ],
             win: {
                 who: 'h_marechal_cendre',
                 text: {
-                    fr: 'Le soleil… se meurt…',
-                    en: 'The sun… is dying…',
+                    fr: 'L’éclipse… Il est trop tard…',
+                    en: 'The eclipse… It is too late…',
                 },
             },
             lose: {
@@ -442,24 +442,24 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'À l’éclipse, Soran déverse sa moisson au pied du Trône vide : un torrent d’âmes hurlantes, la plus vaste offrande jamais faite. Les princes s’agenouillent et tremblent devant la bête qu’ils avaient enchaînée.',
-                en: 'At the eclipse, Soran pours his harvest at the foot of the Empty Throne: a torrent of screaming souls, the greatest offering ever made. The princes kneel and tremble before the beast they had chained.',
+                fr: 'Pendant l’éclipse, Soran apporte toutes ses âmes au pied du Trône vide. Jamais personne n’en avait apporté autant. Les princes qui l’avaient enchaîné s’agenouillent devant lui, terrifiés.',
+                en: 'During the eclipse, Soran brings all his souls to the foot of the Empty Throne. No one has ever brought so many. The princes who had chained him kneel before him, terrified.',
             },
             img: 'hist_demons_epilogue',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Valdor devient une province des Enfers. Ses vignes brûlent sans se consumer, ses cloches sonnent pour les morts et les survivants plient sous le fouet. Le père Anselme a retrouvé son fils vivant. Il porte des cornes, et ses yeux sont rouges.',
-                en: 'Valdor becomes a province of the Hells. Its vineyards burn without being consumed, its bells toll for the dead and the survivors bend beneath the whip. Father Anselme has his son back alive. He bears horns, and his eyes are red.',
+                fr: 'Valdor devient une province des Enfers. Ses vignes brûlent sans jamais s’éteindre, et les survivants travaillent sous le fouet des démons. Le père Anselme a retrouvé son fils vivant. Mais l’enfant a des cornes, et ses yeux sont rouges.',
+                en: 'Valdor becomes a province of Hell. Its vineyards burn without ever going out, and the survivors work under the demons’ whips. Father Anselm has his son back alive. But the child has horns, and his eyes are red.',
             },
             img: 'hist_demons_epilogue2',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Sur le trône, Soran contemple le monde des vivants à travers la faille. Valdor n’était que sa première moisson. Sa faim demeure.',
-                en: 'On the throne, Soran surveys the world of the living through the rift. Valdor was only his first harvest. His hunger remains.',
+                fr: 'Sur son trône, Soran regarde le monde des vivants par la faille. Valdor n’était que le premier royaume. Il veut d’autres âmes.',
+                en: 'On his throne, Soran looks at the world of the living through the rift. Valdor was only the first kingdom. He wants more souls.',
             },
             img: 'hist_demons_epilogue3',
         },

@@ -11,8 +11,8 @@ export default {
         en: 'The Waking of Tzalok',
     },
     pitch: {
-        fr: 'Les orcs éventrent le volcan sacré pour sa pierre de feu. Ixa veut les chasser, au risque de réveiller le dieu enfoui sous la montagne.',
-        en: 'The orcs tear open the sacred volcano for its fire stone. Ixa will drive them out, even at the risk of waking the god buried beneath the mountain.',
+        fr: 'Les orcs creusent le volcan sacré pour prendre sa pierre de feu. Ixa veut les chasser, quitte à réveiller le dieu qui dort sous la montagne.',
+        en: 'The orcs are digging into the sacred volcano to take its fire stone. Ixa wants to drive them out, even if it means waking the god sleeping under the mountain.',
     },
     map: 'carte_hist_sauriens',
     titleReward: {
@@ -23,24 +23,24 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Sous la jungle des Sauriens dort Tzalok, le dieu-volcan. Ses flancs recèlent une obsidienne noire dont le feu ne meurt jamais. Les Sauriens la laissent dans la roche : arracher cette pierre, ce serait blesser leur dieu endormi.',
-                en: 'Beneath the Saurians’ jungle sleeps Tzalok, the volcano god. His flanks hold black obsidian whose fire never dies. The Saurians leave it in the rock: to tear out the stone would be to wound their sleeping god.',
+                fr: 'Sous la jungle des Sauriens dort Tzalok, le dieu-volcan. Dans ses flancs, il y a une pierre noire, l’obsidienne, dont le feu ne s’éteint jamais. Les Sauriens n’y touchent pas : arracher cette pierre, ce serait blesser leur dieu.',
+                en: 'Beneath the Saurian jungle sleeps Tzalok, the volcano god. In his slopes is a black stone, obsidian, whose fire never goes out. The Saurians never touch it: tearing out that stone would wound their god.',
             },
             img: 'hist_sauriens_intro1',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Zog le Bricoleur convoite la pierre pour ses machines de guerre : un seul éclat nourrit une forge pendant un an. Pour armer sa horde, il a fait raser la moitié de la jungle en une saison ; dans ses galeries, des prisonniers sauriens peinent sous les chaînes.',
-                en: 'Zog the Tinkerer covets the stone for his war machines: a single shard feeds a forge for a year. To arm his horde, he has razed half the jungle in one season; Saurian captives toil in chains beneath the mountain.',
+                fr: 'Zog le Bricoleur veut cette pierre pour ses machines de guerre : un seul éclat fait tourner une forge pendant un an. Pour armer sa horde, il a fait raser la moitié de la jungle en une saison. Dans ses galeries, des prisonniers sauriens travaillent enchaînés.',
+                en: 'Zog the Tinkerer wants this stone for his war machines: a single shard runs a forge for a year. To arm his horde, he has had half the jungle cut down in one season. In his tunnels, Saurian prisoners work in chains.',
             },
             img: 'hist_sauriens_intro2',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Au conseil des anciens, Vieille Écaille demande encore de la patience. Ixa, chamane de la mue, ne peut plus laisser mourir les siens. Elle veut réveiller Tzalok pour chasser les orcs. Vieille Écaille la met en garde : le dieu pourrait frapper son peuple comme ses ennemis.',
-                en: 'At the council of elders, Old Scale asks for patience still. Ixa, the molting shaman, can no longer let her people die. She will wake Tzalok to drive out the orcs. Old Scale warns her: the god may strike her people as well as their enemies.',
+                fr: 'Au conseil des anciens, Vieille Écaille demande encore d’attendre. Ixa, chamane de la mue, refuse de laisser mourir les siens. Elle veut réveiller Tzalok pour chasser les orcs. Vieille Écaille la prévient : le dieu pourrait tuer les Sauriens autant que leurs ennemis.',
+                en: 'At the council of elders, Old Scale still asks them to wait. Ixa, shaman of the molt, refuses to let her people die. She wants to wake Tzalok to drive out the orcs. Old Scale warns her: the god could kill Saurians as well as their enemies.',
             },
             img: 'hist_sauriens_intro3',
         },
@@ -57,8 +57,8 @@ export default {
                 en: 'Break the machines ravaging the jungle and free the captives.',
             },
             tale: {
-                fr: 'À la lisière, les machines de Zog avancent sur leurs chenilles fumantes, abattant les arbres les uns après les autres. Derrière elles s’étendent un camp de toile et des chariots chargés d’obsidienne, tirés par des Sauriens enchaînés. Ixa et Sssak frappent au crépuscule.',
-                en: 'At the jungle’s edge, Zog’s machines advance on smoking treads, felling tree after tree. Behind them lie a tent camp and carts of obsidian hauled by chained Saurians. Ixa and Sssak strike at dusk.',
+                fr: 'À la lisière, les machines de Zog avancent sur leurs chenilles fumantes et abattent les arbres un par un. Derrière elles, il y a un camp de tentes et des chariots chargés d’obsidienne, tirés par des Sauriens enchaînés. Ixa et Sssak attaquent au coucher du soleil.',
+                en: 'At the jungle’s edge, Zog’s machines roll forward on smoking tracks, felling the trees one by one. Behind them are a tent camp and wagons loaded with obsidian, pulled by chained Saurians. Ixa and Sssak attack at sunset.',
             },
             img: 'hist_sauriens_ch1',
             foe: 'o_zog',
@@ -73,8 +73,8 @@ export default {
                 {
                     who: 'sa_sssak',
                     text: {
-                        fr: 'Ces arbres ont abrité les miens avant ta naissance. Tu les paieras.',
-                        en: 'These trees sheltered my people before you were born. You will pay for them.',
+                        fr: 'Ces arbres abritaient les miens avant ta naissance. Tu vas le payer.',
+                        en: 'These trees sheltered my people before you were born. You will pay for this.',
                     },
                 },
                 {
@@ -88,8 +88,8 @@ export default {
             win: {
                 who: 'o_zog',
                 text: {
-                    fr: 'Ma scie est perdue, mais le chef en a commandé cinquante. Toutes marcheront à l’obsidienne de cette montagne.',
-                    en: 'My saw is lost, but the chief ordered fifty. All will run on this mountain’s obsidian.',
+                    fr: 'J’ai perdu ma scie, mais le chef en a commandé cinquante. Elles marcheront toutes avec la pierre de ta montagne.',
+                    en: 'I’ve lost my saw, but the chief has ordered fifty. They’ll all run on the stone from your mountain.',
                 },
             },
             lose: {
@@ -103,8 +103,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Sssak brise les chaînes des captifs. L’un d’eux montre la montagne : les orcs ont atteint le cœur du volcan. Là-dessous, la roche brûle et palpite comme une bête. Ixa y voit une chance ; Vieille Écaille, une menace.',
-                        en: 'Sssak breaks the captives’ chains. One points to the mountain: the orcs have reached the volcano’s heart. Below, the rock burns and pulses like a beast. Ixa sees a chance; Old Scale sees a threat.',
+                        fr: 'Sssak brise les chaînes des prisonniers. L’un d’eux montre la montagne : les orcs ont creusé jusqu’au cœur du volcan. Au fond, la roche brûle et bouge comme si elle respirait. Ixa y voit une chance. Vieille Écaille, un danger.',
+                        en: 'Sssak breaks the prisoners’ chains. One of them points at the mountain: the orcs have dug all the way to the heart of the volcano. Down there, the rock burns and moves as if it were breathing. Ixa sees a chance. Old Scale sees a danger.',
                     },
                     img: 'hist_sauriens_scene1',
                 },
@@ -129,8 +129,8 @@ export default {
                 en: 'Cut off the traders who supply the orcs with powder and chains.',
             },
             tale: {
-                fr: 'Dans une baie cachée, un navire pirate décharge poudre et chaînes pour les orcs. Le Borgne reçoit en échange l’or des temples sauriens, dont les statues ont été fondues en lingots. Il connaît le prix du sang versé pour ce butin.',
-                en: 'In a hidden bay, a pirate ship unloads powder and chains for the orcs. In return, One-Eye takes gold from the Saurian temples, their statues melted into ingots. He knows the price in blood paid for that plunder.',
+                fr: 'Dans une baie cachée, un navire pirate débarque de la poudre et des chaînes pour les orcs. En échange, le Borgne reçoit l’or des temples sauriens : les orcs ont fondu les statues des dieux en lingots. Le Borgne sait d’où vient cet or.',
+                en: 'In a hidden bay, a pirate ship unloads powder and chains for the orcs. In exchange, One-Eye receives the gold of the Saurian temples: the orcs have melted the statues of the gods into ingots. One-Eye knows where this gold comes from.',
             },
             img: 'hist_sauriens_ch2',
             foe: 'pi_borgne',
@@ -175,8 +175,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Le navire gagne le large avec l’or, mais la poudre reste sur la plage. Ixa en remplit des jarres pour atteindre le dieu sous la montagne. Elle sait que le fracas nécessaire à son réveil peut condamner les siens.',
-                        en: 'The ship reaches open water with the gold, but the powder remains on the beach. Ixa fills jars to reach the god beneath the mountain. She knows the blast needed to wake him may doom her people.',
+                        fr: 'Le navire repart avec l’or, mais la poudre reste sur la plage. Ixa en remplit des jarres pour faire sauter la roche jusqu’au dieu. Elle sait que l’explosion qui le réveillera peut aussi tuer les siens.',
+                        en: 'The ship leaves with the gold, but the powder stays on the beach. Ixa fills jars with it to blast through the rock to the god. She knows the explosion that wakes him could also kill her people.',
                     },
                     img: 'hist_sauriens_scene2',
                 },
@@ -201,8 +201,8 @@ export default {
                 en: 'Descend the orcs’ tunnels to the mountain’s heart.',
             },
             tale: {
-                fr: 'Ixa descend les galeries orques vers le cœur du volcan, entre des parois brûlantes. Au fond, Mère Vipère, chamane de la horde, chante aux esprits du feu pour qu’ils tolèrent les mineurs. Elle sait ce qui dort sous la montagne et veut donner ce pouvoir à son peuple.',
-                en: 'Ixa descends the orc tunnels toward the volcano’s heart, between scorching walls. Deep below, Mother Viper, shaman of the horde, sings to the fire spirits so they will suffer the miners. She knows what sleeps beneath the mountain and wants that power for her people.',
+                fr: 'Ixa descend les galeries des orcs vers le cœur du volcan, entre des murs brûlants. Au fond, Mère Vipère, la chamane de la horde, chante pour calmer les esprits du feu et protéger les mineurs. Elle sait ce qui dort sous la montagne, et elle veut ce pouvoir pour son peuple.',
+                en: 'Ixa goes down the orc tunnels toward the heart of the volcano, between burning walls. At the bottom, Mother Viper, the horde’s shaman, sings to calm the fire spirits and protect the miners. She knows what sleeps under the mountain, and she wants that power for her people.',
             },
             img: 'hist_sauriens_ch3',
             foe: 'o_vipere',
@@ -210,45 +210,45 @@ export default {
                 {
                     who: 'o_vipere',
                     text: {
-                        fr: 'Tu entends son cœur, toi aussi ? Il sera mien, petite écaille. Ma horde a besoin de la force de ce dieu.',
-                        en: 'You hear his heart too? He will be mine, little scale. My horde needs this god’s strength.',
+                        fr: 'Tu entends son cœur battre, toi aussi ? Ce dieu sera à moi, petite écaille. Ma horde a besoin de sa force.',
+                        en: 'You hear his heart beating too? That god will be mine, little scale. My horde needs his strength.',
                     },
                 },
                 {
                     who: 'sa_ixa',
                     text: {
-                        fr: 'Vos pioches l’ont blessé. Je vais lui donner une voix.',
-                        en: 'Your picks wounded him. I will give him a voice.',
+                        fr: 'Vos pioches l’ont blessé. Je vais le réveiller.',
+                        en: 'Your picks have wounded him. I’m going to wake him.',
                     },
                 },
                 {
                     who: 'sa_vieille_ecaille',
                     text: {
-                        fr: 'Ixa, écoute-moi. Sa colère ne nous épargnera pas.',
-                        en: 'Ixa, listen to me. His wrath will not spare us.',
+                        fr: 'Ixa, écoute-moi. S’il se réveille en colère, il nous tuera aussi.',
+                        en: 'Ixa, listen to me. If he wakes up angry, he will kill us too.',
                     },
                 },
             ],
             win: {
                 who: 'o_vipere',
                 text: {
-                    fr: 'Réveille-le donc. Je me tiendrai sur son chemin, et je conduirai sa fureur.',
-                    en: 'Wake him, then. I will stand in his path when he rises and command his fury.',
+                    fr: 'Réveille-le donc. Je serai là, et c’est moi qui lui dirai qui frapper.',
+                    en: 'Wake him, then. I’ll be there, and I’ll be the one telling him whom to strike.',
                 },
             },
             lose: {
                 who: 'o_vipere',
                 text: {
-                    fr: 'Ta peau tendra mon tambour. Les esprits du feu aiment ce son-là.',
-                    en: 'Your skin will stretch across my drum. The fire spirits love that sound.',
+                    fr: 'Je ferai un tambour avec ta peau. Les esprits du feu aiment ce son-là.',
+                    en: 'I’ll make a drum from your skin. The fire spirits love that sound.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Au bout de la galerie, Ixa appuie ses jarres de poudre contre la paroi brûlante et entonne le chant de la mue. La montagne frémit. Dans toute la jungle, les oiseaux prennent leur envol.',
-                        en: 'At the end of the tunnel, Ixa sets her powder jars against the burning wall and begins the molting song. The mountain shudders. Across the jungle, the birds take flight.',
+                        fr: 'Au bout de la galerie, Ixa pose ses jarres de poudre contre la paroi brûlante et commence le chant de la mue. La montagne tremble. Dans toute la jungle, les oiseaux s’envolent.',
+                        en: 'At the end of the tunnel, Ixa sets her jars of powder against the burning wall and begins the song of the molt. The mountain shakes. All over the jungle, the birds take flight.',
                     },
                     img: 'hist_sauriens_scene3',
                 },
@@ -273,8 +273,8 @@ export default {
                 en: 'Drive back Grok’s horde, come to claim the mountain.',
             },
             tale: {
-                fr: 'Grok le Furieux marche avec sa horde pour s’emparer de la montagne. Le sol tremble, la fumée jaillit des galeries ; les orcs y lisent la promesse de la victoire. Sur les pentes, parmi les arbres brûlés, les Sauriens leur barrent la route.',
-                en: 'Grok the Furious marches with his horde to seize the mountain. The ground shakes and smoke pours from the tunnels; the orcs see a promise of victory. On the slopes, among burnt trees, the Saurians bar their way.',
+                fr: 'Grok le Furieux arrive avec sa horde pour prendre la montagne. Le sol tremble et de la fumée sort des galeries : les orcs croient que c’est un bon signe. Sur les pentes, au milieu des arbres brûlés, les Sauriens leur barrent la route.',
+                en: 'Grok the Furious arrives with his horde to take the mountain. The ground shakes and smoke pours from the tunnels: the orcs think it is a good sign. On the slopes, among the burnt trees, the Saurians block their way.',
             },
             img: 'hist_sauriens_ch4',
             foe: 'o_grok',
@@ -289,15 +289,15 @@ export default {
                 {
                     who: 'sa_sssak',
                     text: {
-                        fr: 'Elle ne gronde pour personne. Retire ta horde avant de périr sur ces pentes.',
-                        en: 'It roars for no one. Withdraw before these slopes kill you.',
+                        fr: 'Elle ne gronde pour personne. Repars avec ta horde, ou vous mourrez tous ici.',
+                        en: 'It roars for no one. Leave with your horde, or you will all die here.',
                     },
                 },
                 {
                     who: 'o_grok',
                     text: {
                         fr: 'Ma horde vivra de ta jungle !',
-                        en: 'My horde will eat your jungle!',
+                        en: 'My horde will live off your jungle!',
                     },
                 },
             ],
@@ -311,16 +311,16 @@ export default {
             lose: {
                 who: 'o_grok',
                 text: {
-                    fr: 'Enchaînez-les. Ils creuseront pour nous jusqu’à épuiser la montagne.',
-                    en: 'Chain them. They will dig for us until the mountain is spent.',
+                    fr: 'Enchaînez-les. Ils creuseront pour nous jusqu’à ce qu’il ne reste plus rien dans la montagne.',
+                    en: 'Chain them up. They’ll dig for us until there’s nothing left in the mountain.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Le sommet éclate. La lave submerge le camp des orcs, puis dévale vers les villages sauriens. Rien ne détourne sa course : Tzalok s’est éveillé, et sa colère frappe sans distinction. Vieille Écaille saisit sa lance. Il reste à sauver ceux que le feu n’a pas encore atteints.',
-                        en: 'The summit bursts. Lava engulfs the orc camp, then pours toward the Saurian villages. Nothing turns its course: Tzalok has awakened, and his wrath strikes without distinction. Old Scale takes up her spear. Those beyond the fire can still be saved.',
+                        fr: 'Le sommet explose. La lave recouvre le camp des orcs, puis descend vers les villages sauriens. Rien ne peut l’arrêter : Tzalok s’est réveillé, et il frappe tout le monde. Vieille Écaille prend sa lance. Il faut sauver ceux que le feu n’a pas encore atteints.',
+                        en: 'The summit explodes. The lava covers the orc camp, then flows down toward the Saurian villages. Nothing can stop it: Tzalok has woken, and he strikes everyone. Old Scale takes up her spear. They must save those the fire has not yet reached.',
                     },
                     img: 'hist_sauriens_scene4',
                 },
@@ -345,8 +345,8 @@ export default {
                 en: 'Hold the crater’s edge through the song that must put the god to sleep again.',
             },
             tale: {
-                fr: 'Les orcs fuient vers la mer ; il n’y a plus de guerre à leur livrer. Au cratère demeurent Ixa, Sssak et Vieille Écaille, face à Tzalok, dieu de pierre et de lave haut comme la montagne. Pour le rendormir, Ixa doit chanter la mue à rebours jusqu’au dernier mot, au bord du gouffre.',
-                en: 'The orcs flee toward the sea; there is no war left to fight against them. At the crater Ixa, Sssak and Old Scale face Tzalok, a god of stone and lava as tall as the mountain. To put him to sleep, Ixa must sing the molting song backward to its last word, at the edge of the abyss.',
+                fr: 'Les orcs s’enfuient vers la mer : la guerre est finie. Au bord du cratère restent Ixa, Sssak et Vieille Écaille, face à Tzalok, un dieu de pierre et de lave aussi haut que la montagne. Pour le rendormir, Ixa doit chanter le chant de la mue à l’envers, jusqu’au dernier mot.',
+                en: 'The orcs flee toward the sea: the war is over. At the edge of the crater remain Ixa, Sssak and Old Scale, facing Tzalok, a god of stone and lava as tall as the mountain. To put him back to sleep, Ixa must sing the song of the molt backwards, to the very last word.',
             },
             img: 'hist_sauriens_ch5',
             foe: 'sa_tzalok',
@@ -363,30 +363,30 @@ export default {
                 {
                     who: 'sa_ixa',
                     text: {
-                        fr: 'Moi. Je voulais chasser nos ennemis par ta force. Ils sont partis. Rendors-toi, je t’en prie.',
-                        en: 'I did. I sought your strength to drive out our enemies. They are gone. Sleep again, I beg you.',
+                        fr: 'Moi. Je voulais chasser nos ennemis avec ta force. Ils sont partis. Rendors-toi, je t’en prie.',
+                        en: 'Me. I wanted to drive out our enemies with your strength. They are gone. Go back to sleep, I beg you.',
                     },
                 },
                 {
                     who: 'sa_tzalok',
                     text: {
-                        fr: 'TU M’AS APPELÉ POUR LA GUERRE. MA FLAMME NE CHOISIT PAS SES MORTS.',
-                        en: 'YOU CALLED ME TO WAR. MY FIRE CHOOSES NO DEAD.',
+                        fr: 'TU M’AS RÉVEILLÉ POUR LA GUERRE. MON FEU BRÛLE TOUT LE MONDE.',
+                        en: 'YOU WOKE ME FOR WAR. MY FIRE BURNS EVERYONE.',
                     },
                 },
             ],
             win: {
                 who: 'sa_tzalok',
                 text: {
-                    fr: '… TON CHANT ME LIE… JE DORMIRAI MILLE ANS… NE ROMPS PLUS MON REPOS…',
-                    en: '… YOUR SONG BINDS ME… I WILL SLEEP A THOUSAND YEARS… BREAK MY REST NO MORE…',
+                    fr: '… TON CHANT M’ENDORT… JE DORMIRAI MILLE ANS… NE ME RÉVEILLE PLUS…',
+                    en: '… YOUR SONG LULLS ME… I WILL SLEEP A THOUSAND YEARS… DO NOT WAKE ME AGAIN…',
                 },
             },
             lose: {
                 who: 'sa_tzalok',
                 text: {
-                    fr: 'TOUT BRÛLERA. LA TERRE SEULE DEMEURERA.',
-                    en: 'ALL WILL BURN. ONLY THE EARTH WILL REMAIN.',
+                    fr: 'TOUT BRÛLERA.',
+                    en: 'EVERYTHING WILL BURN.',
                 },
             },
             after: [],
@@ -407,24 +407,24 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Le chant s’achève au lever du soleil. La lave se fige en vagues noires au bord des premiers villages. Tzalok dort de nouveau, plus profondément que jamais. Sur la côte, les derniers navires orques disparaissent à l’horizon.',
-                en: 'The song ends at sunrise. Lava hardens into black waves at the edge of the first villages. Tzalok sleeps again, deeper than ever. Along the coast, the last orc ships vanish beyond the horizon.',
+                fr: 'Le chant se termine au lever du soleil. La lave refroidit et s’arrête juste avant les premiers villages. Tzalok dort de nouveau. Sur la côte, les derniers navires orcs disparaissent à l’horizon.',
+                en: 'The song ends at sunrise. The lava cools and stops just before the first villages. Tzalok is asleep again. On the coast, the last orc ships vanish over the horizon.',
             },
             img: 'hist_sauriens_epilogue',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'La moitié de la jungle a brûlé avec les machines orques. Devant le conseil, Ixa reconnaît sa faute : si elle devait choisir encore, elle chercherait une autre voie. Vieille Écaille lui confie une place parmi les anciens, afin que le souvenir de ce prix guide leurs décisions.',
-                en: 'Half the jungle has burned with the orc machines. Before the council, Ixa admits her fault: if she had to choose again, she would seek another way. Old Scale gives her a seat among the elders, so that the memory of this price may guide their decisions.',
+                fr: 'La moitié de la jungle a brûlé avec les machines des orcs. Devant le conseil, Ixa reconnaît son erreur : si c’était à refaire, elle chercherait une autre solution. Vieille Écaille lui donne une place parmi les anciens, pour qu’ils n’oublient jamais ce que ce choix a coûté.',
+                en: 'Half the jungle burned along with the orc machines. Before the council, Ixa admits her mistake: if she had to do it again, she would look for another way. Old Scale gives her a seat among the elders, so they never forget what that choice cost.',
             },
             img: 'hist_sauriens_epilogue2',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Dans la lave refroidie, les Sauriens découvrent un œuf noir, encore chaud. Il se fend, et un petit saurien rouge comme une braise en sort : Tlaxi. Il ouvre les yeux sur une terre meurtrie. Sssak veille sur lui parmi les cendres.',
-                en: 'In the cooled lava, the Saurians find a black egg, still warm. It cracks, and a young Saurian red as an ember emerges: Tlaxi. He opens his eyes upon a wounded land. Sssak watches over him among the ashes.',
+                fr: 'Dans la lave refroidie, les Sauriens trouvent un œuf noir, encore chaud. Il s’ouvre, et un petit saurien tout rouge en sort : Tlaxi. Sssak s’occupe de lui au milieu des cendres.',
+                en: 'In the cooled lava, the Saurians find a black egg, still warm. It cracks open, and a bright red little saurian comes out: Tlaxi. Sssak looks after him among the ashes.',
             },
             img: 'hist_sauriens_epilogue3',
         },

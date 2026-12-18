@@ -1,0 +1,234 @@
+{
+ "intro.0.text": {
+  "fr": "Quand l’Éclipse a été vaincue, elle s’est brisée comme un miroir, et le soleil est revenu. Mais ses morceaux ont été projetés très loin, au-delà des terres connues.",
+  "en": "When the Eclipse was defeated, it shattered like a mirror, and the sun came back. But its pieces were flung far away, beyond the known lands."
+ },
+ "intro.1.text": {
+  "fr": "Pendant trois nuits, des lumières sont tombées du ciel. Douze éclats sont tombés sur quatre terres que ta carte ne montre même pas : la clairière des Fées, le marais des Sauriens, l’archipel des Pirates et la montagne des Dragons.",
+  "en": "For three nights, lights fell from the sky. Twelve shards landed in four lands your map does not even show: the Fairy glade, the Saurian marsh, the Pirate archipelago and the Dragon mountain."
+ },
+ "intro.2.text": {
+  "fr": "Chaque peuple a ramassé son éclat, parce qu’il brillait. Personne ne savait encore qu’il était dangereux.",
+  "en": "Each people picked up its shard, because it shone. No one knew yet that it was dangerous."
+ },
+ "intro.3.text": {
+  "fr": "Chaque éclat montre à celui qui le regarde ce qu’il veut le plus : la beauté, le sommeil, les applaudissements, le trésor… Les héros ne peuvent plus s’en détacher. Ils sont devenus jaloux, avides et cruels. Et on voit passer un reflet d’argent dans leurs yeux.",
+  "en": "Each shard shows whoever looks into it what they want most: beauty, sleep, applause, treasure… The heroes can no longer tear themselves away. They have become jealous, greedy and cruel. And a silver gleam passes through their eyes."
+ },
+ "intro.4.text": {
+  "fr": "Tu passes la frontière du monde connu. Douze héros, quatre royaumes, douze éclats. Les héros croiront que tu viens voler leur éclat, et ils te combattront. Bats-les un par un pour briser leurs éclats, et découvre qui les a envoyés.",
+  "en": "You cross the border of the known world. Twelve heroes, four kingdoms, twelve shards. The heroes will think you have come to steal their shard, and they will fight you. Beat them one by one to break their shards, and find out who sent them."
+ },
+ "parts.0.arrival.2.text": {
+  "fr": "Aucune ne remarque le reflet d’argent qui passe parfois dans ses propres yeux.",
+  "en": "None of them notices the silver gleam that sometimes passes through her own eyes."
+ },
+ "parts.0.chapters.0.taunt.replies.fees": {
+  "fr": "Tu ne m’endormiras pas. En garde !",
+  "en": "You won’t put me to sleep. En garde!"
+ },
+ "parts.0.chapters.0.taunt.replies.sauriens": {
+  "fr": "Sssi tu veux te battre, je suis prêt.",
+  "en": "If you want to fight, I’m ready."
+ },
+ "parts.0.chapters.0.taunt.back": {
+  "fr": "Tu me regardes de haut ? Mon mauvais œil va te faire tomber.",
+  "en": "Looking down on me? My evil eye will bring you down."
+ },
+ "parts.0.chapters.0.after.2.text": {
+  "fr": "Dans la clairière aux champignons, les fées rangent leurs miroirs une à une. Morgane s’excuse auprès d’elles, mais elles ont encore peur d’elle.",
+  "en": "In the mushroom glade, the fairies put away their mirrors one by one. Morgan apologises to them, but they are still afraid of her."
+ },
+ "parts.0.chapters.1.win.text": {
+  "fr": "Le miroir me promettait la paix… Et j’ai endormi les miens pour toujours.",
+  "en": "The mirror promised me peace… And I put my people to sleep forever."
+ },
+ "parts.0.chapters.1.lose.text": {
+  "fr": "Dors, voyageur. Pour toujours.",
+  "en": "Sleep, traveller. Forever."
+ },
+ "parts.0.chapters.1.after.1.text": {
+  "fr": "Titania tremble : « La voix dans l’éclat ressemblait à la mienne. Mais ce n’était pas moi. Quelqu’un d’autre me parlait. »",
+  "en": "Titania trembles: “The voice in the shard sounded like mine. But it wasn’t me. Someone else was speaking to me.”"
+ },
+ "parts.0.chapters.1.after.3.text": {
+  "fr": "La reine te donne une fiole de poudre de rêve : « Pour les nuits où tu dormiras mal. »",
+  "en": "The queen gives you a vial of dream dust: “For the nights when you sleep badly.”"
+ },
+ "parts.0.chapters.2.before.0.text": {
+  "fr": "Pic a volé trois éclats aux fées de sa cour et en cache un autre dans son chapeau. Chacun lui montre une foule qui l’applaudit. Pour les garder, il a volé les siens et les menace. Quand Pic lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.",
+  "en": "Pic has stolen three shards from the fairies of his court and hides another in his hat. Each one shows him a crowd applauding him. To keep them, he has robbed his own people and threatens them. When Pic looks up at you, a silver gleam passes through his eyes. The same as in your last opponent."
+ },
+ "parts.0.chapters.2.taunt.open": {
+  "fr": "Regarde le grand Pic ! Grâce à mon éclat, tu ne pourras plus détacher tes yeux de moi.",
+  "en": "Behold the great Pic! Thanks to my shard, you won’t be able to take your eyes off me."
+ },
+ "parts.0.chapters.2.taunt.replies.fees": {
+  "fr": "Cet éclat te rend mauvais. Je vais le briser.",
+  "en": "That shard is making you wicked. I’m going to break it."
+ },
+ "parts.0.chapters.2.taunt.replies.sauriens": {
+  "fr": "Ton éclat te ment. Je vais le brissser.",
+  "en": "Your shard is lying to you. I’m going to break it."
+ },
+ "parts.0.chapters.2.taunt.replies.pirates": {
+  "fr": "Cet éclat te rend fou. Mon sabre va le briser !",
+  "en": "That shard is driving you mad. My sabre will break it!"
+ },
+ "parts.0.chapters.2.taunt.replies.humains": {
+  "fr": "Cet éclat te ment, et seul un duel peut le briser. Pardonne-moi.",
+  "en": "That shard is lying to you, and only a duel can break it. Forgive me."
+ },
+ "parts.0.chapters.2.taunt.replies.orcs": {
+  "fr": "Tu as trop regardé ce miroir. Je vais le briser, même si tu tombes avec lui.",
+  "en": "You’ve stared into that mirror too long. I’ll break it, even if you fall with it."
+ },
+ "parts.0.chapters.2.taunt.replies.elfes": {
+  "fr": "Cet éclat te ment. Mes flèches vont le briser.",
+  "en": "That shard is lying to you. My arrows will break it."
+ },
+ "parts.0.chapters.2.taunt.replies.nains": {
+  "fr": "Ce miroir fait de toi son esclave. Mon marteau va le briser !",
+  "en": "That mirror has made you its slave. My hammer will break it!"
+ },
+ "parts.0.chapters.2.win.text": {
+  "fr": "Plus personne ne m’applaudit… J’ai volé les éclats pour être aimé, et maintenant tout le monde a peur de moi.",
+  "en": "No one applauds me anymore… I stole the shards to be loved, and now everyone is afraid of me."
+ },
+ "parts.0.chapters.2.lose.text": {
+  "fr": "Regarde bien : c’est mon plus beau tour, et tu as perdu.",
+  "en": "Watch closely: this is my best trick, and you’ve lost."
+ },
+ "parts.0.chapters.2.after.4.text": {
+  "fr": "Dans les coulisses, l’éclat caché dans le chapeau de Pic a fondu. La flaque d’argent coule toute seule vers l’horizon, comme si quelqu’un l’appelait.",
+  "en": "Backstage, the shard hidden in Pic’s hat has melted. The silver puddle flows on its own toward the horizon, as if someone were calling it."
+ },
+ "parts.1.arrival.2.text": {
+  "fr": "Chacun regarde son éclat. Et personne ne voit que, dans la vase, son reflet bouge tout seul.",
+  "en": "Each one stares at their shard. And no one sees that, in the mud, their reflection moves on its own."
+ },
+ "parts.1.chapters.0.taunt.back": {
+  "fr": "Mes fléchettes sont empoisonnées. Bientôt, tu ne sentiras plus tes jambes.",
+  "en": "My darts are poisoned. Soon you won’t feel your legs."
+ },
+ "parts.1.chapters.0.win.text": {
+  "fr": "Je chassais mon propre reflet… Et pendant ce temps, les miens avaient faim.",
+  "en": "I was hunting my own reflection… And meanwhile, my people were starving."
+ },
+ "parts.1.chapters.0.lose.text": {
+  "fr": "Proie capturée.",
+  "en": "Prey caught."
+ },
+ "parts.1.chapters.1.before.0.text": {
+  "fr": "Vieille Écaille garde le plus beau rocher du marais. Son éclat le chauffe comme un soleil qui ne se couche jamais. Elle ne laisse plus personne s’y réchauffer, et les petits sauriens meurent de froid à l’ombre. Quand Vieille Écaille lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.",
+  "en": "Old Scale guards the finest rock in the marsh. Her shard warms it like a sun that never sets. She no longer lets anyone warm up on it, and the little saurians are dying of cold in the shade. When Old Scale looks up at you, a silver gleam passes through her eyes. The same as in your last opponent."
+ },
+ "parts.1.chapters.1.win.text": {
+  "fr": "J’ai laissé les petits mourir de froid pour un faux soleil…",
+  "en": "I let the little ones die of cold for a false sun…"
+ },
+ "parts.1.chapters.1.after.2.text": {
+  "fr": "Le rocher chaud est de nouveau à tout le monde. Les petits sauriens s’y serrent les uns contre les autres. Vieille Écaille veille sur eux, mais certains sont déjà morts de froid.",
+  "en": "The warm rock belongs to everyone again. The little saurians huddle together on it. Old Scale watches over them, but some have already died of cold."
+ },
+ "parts.1.chapters.1.after.3.text": {
+  "fr": "Le soleil se couche. Vieille Écaille reste avec les petits : certains ne passeront peut-être pas la nuit.",
+  "en": "The sun sets. Old Scale stays with the little ones: some may not survive the night."
+ },
+ "parts.1.chapters.2.before.0.text": {
+  "fr": "Ixa refuse de muer depuis qu’elle s’est vue dans son éclat avec une peau parfaite. Sa vieille peau se craquelle, elle a des plaies partout, et son village n’a plus de chamane. Quand Ixa lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.",
+  "en": "Ixa has refused to molt since she saw herself in her shard with perfect skin. Her old skin is cracking, she has sores everywhere, and her village no longer has a shaman. When Ixa looks up at you, a silver gleam passes through her eyes. The same as in your last opponent."
+ },
+ "parts.1.chapters.2.lose.text": {
+  "fr": "Ma peau tiendra. Toi, tu vas mourir dans ce marais.",
+  "en": "My skin will hold. You will die in this marsh."
+ },
+ "parts.1.chapters.2.after.2.text": {
+  "fr": "La vieille peau tombe, et Ixa y trouve un petit éclat collé. « Ce n’est pas du verre ordinaire, dit-elle. Ce sont les morceaux de quelqu’un. Quelqu’un qui veut tout garder et ne jamais rien changer. »",
+  "en": "The old skin falls away, and Ixa finds a small shard stuck to it. “This isn’t ordinary glass,” she says. “These are pieces of someone. Someone who wants to keep everything and never change anything.”"
+ },
+ "parts.1.chapters.2.after.4.text": {
+  "fr": "Dans la peau abandonnée, Ixa trouve un fil d’argent qui monte vers le ciel, tendu vers quelque chose de très loin.",
+  "en": "In the shed skin, Ixa finds a silver thread rising toward the sky, stretched toward something very far away."
+ },
+ "parts.2.arrival.2.text": {
+  "fr": "Même les mouettes ont quitté le port.",
+  "en": "Even the gulls have left the harbour."
+ },
+ "parts.2.chapters.0.after.2.text": {
+  "fr": "Barbe-Grise jette l’éclat par-dessus bord. Il voit enfin la vérité : son navire est abîmé et ses hommes ont faim. Il les ramène au port.",
+  "en": "Greybeard throws the shard overboard. At last he sees the truth: his ship is battered and his men are hungry. He brings them back to port."
+ },
+ "parts.2.chapters.1.lose.text": {
+  "fr": "Ton butin est à moi. Toi, tu finis à la mer.",
+  "en": "Your loot is mine. You end up in the sea."
+ },
+ "parts.2.chapters.1.after.2.text": {
+  "fr": "Anne rend le butin aux marchands. Elle n’a presque plus d’or, et ses amis ne lui font plus confiance.",
+  "en": "Anne gives the loot back to the merchants. She has almost no gold left, and her friends no longer trust her."
+ },
+ "parts.2.chapters.1.after.3.text": {
+  "fr": "Elle te donne son registre : « Cherche la même écriture sur l’île au cadre. Celui qui a écrit ça ne vole rien lui-même. Il attend qu’on lui apporte tout. »",
+  "en": "She gives you her ledger: “Look for the same handwriting on the frame island. Whoever wrote this never steals anything himself. He waits for everything to be brought to him.”"
+ },
+ "parts.2.chapters.2.lose.text": {
+  "fr": "En plein cœur.",
+  "en": "Right in the heart."
+ },
+ "parts.2.chapters.2.after.3.text": {
+  "fr": "Le Borgne fait taire ses canons. Devant les tombes de ses victimes, il comprend que l’éclat lui a fait tirer sur des innocents.",
+  "en": "One-Eye silences his cannons. Before the graves of his victims, he understands that the shard made him shoot innocent people."
+ },
+ "parts.3.arrival.2.text": {
+  "fr": "Dans la montagne, tout le monde veut quelque chose. Et personne ne se demande qui a fait tomber le miroir.",
+  "en": "On the mountain, everyone wants something. And no one wonders who made the mirror fall."
+ },
+ "parts.3.chapters.0.taunt.back": {
+  "fr": "Mon petit grandira, l’éclat me l’a promis. Personne ne me le prendra.",
+  "en": "My little one will grow up, the shard promised me. No one will take him from me."
+ },
+ "parts.3.chapters.1.win.text": {
+  "fr": "Une montagne d’or dans le miroir… et dehors, mes sujets affamés. J’ai tout pris pour un tas d’or.",
+  "en": "A mountain of gold in the mirror… and outside, my starving subjects. I took everything for a heap of gold."
+ },
+ "parts.3.chapters.1.after.1.text": {
+  "fr": "Gruk consulte sa liste, l’air sombre : « Douze éclats, douze héros. La silhouette dans le verre se nourrit de nos envies. Elle compte sur nous pour nous battre entre nous. »",
+  "en": "Gruk checks his list, looking grim: “Twelve shards, twelve heroes. The figure in the glass feeds on what we want. It is counting on us to fight each other.”"
+ },
+ "parts.3.chapters.1.after.3.text": {
+  "fr": "Sur la porte du trésor, Gruk accroche une pancarte : « Une pièce par kobold. » Les kobolds font la queue, mais ils le surveillent.",
+  "en": "On the treasure door, Gruk hangs a sign: “One coin per kobold.” The kobolds line up, but they keep an eye on him."
+ },
+ "parts.3.chapters.2.win.text": {
+  "fr": "Je voulais être le seul… J’ai chassé les miens, et je suis resté seul.",
+  "en": "I wanted to be the only one… I drove my kin away, and I was left alone."
+ },
+ "parts.3.chapters.2.after.2.text": {
+  "fr": "Libéré, Vorlag grogne doucement : « Ce n’est pas l’Éclipse qui nous a envoyé les éclats. C’est son reflet, ce qui reste d’elle. Il se nourrit de nos envies. Et il t’attend, au bout des douze. »",
+  "en": "Freed, Vorlag growls softly: “It wasn’t the Eclipse that sent us the shards. It was its reflection, what is left of it. It feeds on what we want. And it is waiting for you, after the twelve.”"
+ },
+ "parts.3.chapters.2.after.4.text": {
+  "fr": "Très loin, au-delà de douze sommets, une lumière d’argent brille en haut d’une tour que personne n’a jamais vue.",
+  "en": "Far away, beyond twelve peaks, a silver light shines at the top of a tower no one has ever seen."
+ },
+ "reveal.0.text": {
+  "fr": "Dans tout le pays, plus un seul éclat ne brille… sauf un reflet, tout là-bas, plus grand que les autres. Le douzième éclat se fend et s’envole, comme les onze autres, vers le même point. Dans un grand cadre vide, une silhouette faite de verre brisé se lève. Elle n’a pas de bouche, mais on sent qu’elle sourit.",
+  "en": "Across the land, not a single shard shines anymore… except one reflection, far away, bigger than the others. The twelfth shard cracks and flies off, like the eleven others, toward the same point. In a great empty frame, a figure made of broken glass stands up. It has no mouth, but you can feel it smiling."
+ },
+ "finale.0.taunt.open": {
+  "fr": "Douze éclats… Merci : tu m’as rapporté tous les morceaux.",
+  "en": "Twelve shards… Thank you: you brought me every piece."
+ },
+ "finale.0.taunt.replies.fees": {
+  "fr": "Alors c’était toi, depuis le début. Ce soir, je te brise.",
+  "en": "So it was you, all along. Tonight, I break you."
+ },
+ "epilogue.1.text": {
+  "fr": "Chaque héros s’y regarde : Morgane sans sa couronne, Anne sans son or, Vorlag sans son trône. Personne ne parle. Les quatre peuples rentrent chez eux, armes à la main. Ceux qui sont morts ne reviendront pas.",
+  "en": "Each hero looks into it: Morgan without her crown, Anne without her gold, Vorlag without his throne. No one speaks. The four peoples go home, weapons in hand. Those who died will not come back."
+ },
+ "epilogue.2.text": {
+  "fr": "Les éclats sont réunis, et le miroir dit la vérité. Ton nom entre dans les chroniques, avec ceux qui sont morts pendant ta quête.",
+  "en": "The shards are reunited, and the mirror tells the truth. Your name enters the chronicles, alongside those who died during your quest."
+ }
+}

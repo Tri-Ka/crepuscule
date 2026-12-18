@@ -24,8 +24,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Il y a sept lunes, le soleil s’est arrêté au ras de l’horizon. Depuis, ni jour ni nuit : un crépuscule sans fin. Dans les sabliers, le sable refuse de tomber.',
-                en: 'Seven moons ago, the sun stopped just above the horizon. Since then, neither day nor night: an endless twilight. In the hourglasses, the sand refuses to fall.',
+                fr: 'Il y a sept lunes, le soleil s’est arrêté au ras de l’horizon. Depuis, il n’y a plus ni jour ni nuit : seulement un crépuscule qui ne finit pas. Même le sable des sabliers ne tombe plus.',
+                en: 'Seven moons ago, the sun stopped just above the horizon. Since then there has been no day and no night: only a dusk that never ends. Even the sand in the hourglasses no longer falls.',
             },
             img: 'histoire_ciel',
             title: {
@@ -48,8 +48,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'À l’aube qui ne vint jamais, six peuples marchaient les uns contre les autres. Chacun se croyait trahi. Aucun ne se demanda qui avait écrit.',
-                en: 'At the dawn that never came, six peoples marched against one another. Each believed itself betrayed. None wondered who had written.',
+                fr: 'Le lendemain, six peuples marchaient les uns contre les autres. Chacun se croyait trahi. Aucun ne se demanda qui avait écrit les lettres.',
+                en: 'The next day, six peoples marched against one another. Each believed it had been betrayed. None wondered who had written the letters.',
             },
             img: 'histoire_guerre',
             title: {
@@ -147,8 +147,8 @@ export default {
                     ],
                     taunt: {
                         open: {
-                            fr: 'Que la lumière guide ta main… et qu’elle te pardonne ta défaite.',
-                            en: 'May the light guide your hand… and forgive your defeat.',
+                            fr: 'La lumière m’a dit de te combattre. Prépare-toi.',
+                            en: 'The light told me to fight you. Get ready.',
                         },
                         replies: {
                             humains: {
@@ -176,12 +176,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -193,8 +193,8 @@ export default {
                             },
                         },
                         back: {
-                            fr: 'Courageux. Les braves meurent aussi pour leurs rois.',
-                            en: 'Brave. The brave die for their kings too.',
+                            fr: 'Tu es courageux. Mais les courageux meurent aussi.',
+                            en: 'You are brave. But the brave die too.',
                         },
                     },
                     win: {
@@ -223,8 +223,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Les bougies se redressent enfin. Sous le vitrail, tu ramasses un éclat de cire noire, encore tiède.',
-                                en: 'The candles finally stand straight. Under the window, you pick up a shard of black wax, still warm.',
+                                fr: 'Les flammes des bougies cessent de trembler. Sous le vitrail, tu ramasses un morceau de cire noire, encore tiède.',
+                                en: 'The candle flames stop flickering. Under the stained glass, you pick up a piece of black wax, still warm.',
                             },
                             img: 'indice_h_aube',
                         },
@@ -315,12 +315,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -451,20 +451,20 @@ export default {
                                 en: 'Your eyes glow violet: it isn’t you speaking. My arrows will wake you.',
                             },
                             nains: {
-                                fr: 'Ce fil violet à ton poignet te condamne. Mon marteau te rendra ta liberté.',
-                                en: 'That violet thread on your wrist condemns you. My hammer will set you free.',
+                                fr: 'Ce fil violet te tient. Mon marteau va te libérer.',
+                                en: 'That violet thread holds you. My hammer will set you free.',
                             },
                             demons: {
                                 fr: 'Quelqu’un tire sur ton fil comme sur une laisse. Je te vaincrai pour le rompre.',
                                 en: 'Someone pulls your thread like a leash. I will defeat you to break it.',
                             },
                             fees: {
-                                fr: 'Ce fil violet ne vient pas des fées. Il faudra te vaincre pour te délivrer de son emprise.',
-                                en: 'That violet thread is no fairy magic. We must defeat you to free you from its hold.',
+                                fr: 'Ce fil violet ne vient pas des fées. Je dois te battre pour te libérer.',
+                                en: 'That violet thread doesn’t come from the fairies. I must beat you to set you free.',
                             },
                             sauriens: {
-                                fr: 'Ton fil violet sssent la mauvaise magie. Mon venin va le ronger.',
-                                en: 'Your violet thread ssstinks of bad magic. My venom will eat through it.',
+                                fr: 'Ce fil violet, c’est de la mauvaise magie. Je vais le brissser.',
+                                en: 'That violet thread is bad magic. I’m going to break it.',
                             },
                             pirates: {
                                 fr: 'Un fil violet au poignet, matelot ? On va le trancher au sabre, foi de pirate !',
@@ -657,12 +657,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -796,12 +796,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -859,8 +859,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Chaque battement résonne vers le ciel violet, comme un signal. Quelqu’un, là-haut, écoutait.',
-                                en: 'Each beat echoes towards the violet sky, like a signal. Someone, up there, was listening.',
+                                fr: 'Chaque battement envoie un signal vers le ciel violet. Quelqu’un, là-haut, l’écoutait.',
+                                en: 'Each beat sends a signal toward the violet sky. Someone up there was listening.',
                             },
                             img: 'chap_o_zog_2',
                         },
@@ -911,8 +911,8 @@ export default {
                     ],
                     taunt: {
                         open: {
-                            fr: 'Approche, mon petit… mon venin a faim, et il n’est pas pressé.',
-                            en: 'Come closer, little one… my venom is hungry, and in no hurry.',
+                            fr: 'Approche, mon petit… Mon venin t’attend.',
+                            en: 'Come closer, little one… My venom is waiting for you.',
                         },
                         replies: {
                             humains: {
@@ -932,20 +932,20 @@ export default {
                                 en: 'Your eyes glow violet: it isn’t you speaking. My arrows will wake you.',
                             },
                             nains: {
-                                fr: 'Ce fil violet à ton poignet te condamne. Mon marteau te rendra ta liberté.',
-                                en: 'That violet thread on your wrist condemns you. My hammer will set you free.',
+                                fr: 'Ce fil violet te tient. Mon marteau va te libérer.',
+                                en: 'That violet thread holds you. My hammer will set you free.',
                             },
                             demons: {
                                 fr: 'Quelqu’un tire sur ton fil comme sur une laisse. Je te vaincrai pour le rompre.',
                                 en: 'Someone pulls your thread like a leash. I will defeat you to break it.',
                             },
                             fees: {
-                                fr: 'Ce fil violet ne vient pas des fées. Il faudra te vaincre pour te délivrer de son emprise.',
-                                en: 'That violet thread is no fairy magic. We must defeat you to free you from its hold.',
+                                fr: 'Ce fil violet ne vient pas des fées. Je dois te battre pour te libérer.',
+                                en: 'That violet thread doesn’t come from the fairies. I must beat you to set you free.',
                             },
                             sauriens: {
-                                fr: 'Ton fil violet sssent la mauvaise magie. Mon venin va le ronger.',
-                                en: 'Your violet thread ssstinks of bad magic. My venom will eat through it.',
+                                fr: 'Ce fil violet, c’est de la mauvaise magie. Je vais le brissser.',
+                                en: 'That violet thread is bad magic. I’m going to break it.',
                             },
                             pirates: {
                                 fr: 'Un fil violet au poignet, matelot ? On va le trancher au sabre, foi de pirate !',
@@ -1073,8 +1073,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Les morts marchent. Qui commande leurs pas ?',
-                        en: 'The dead are marching. Who commands their steps?',
+                        fr: 'Les morts marchent. Mais qui les commande ?',
+                        en: 'The dead are walking. But who commands them?',
                     },
                     img: 'royaume_squelettes_3',
                 },
@@ -1101,8 +1101,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Toutes les nuits, les squelettes de Mortifer dansent, comme tirés par des cordes invisibles. Ce n’est pas sa magie. Il redoute ce pouvoir étranger.',
-                                en: 'Every night, Mortifer’s skeletons dance, as if pulled by invisible strings. It is not his magic. He fears this alien power.',
+                                fr: 'Toutes les nuits, les squelettes de Mortifer dansent, comme tirés par des cordes invisibles. Ce n’est pas sa magie. Il a peur de ce pouvoir qu’il ne connaît pas.',
+                                en: 'Every night, Mortifer’s skeletons dance, as if pulled by invisible strings. It is not his magic. He is afraid of this power he does not know.',
                             },
                             img: 'scene_sq_mortifer',
                         },
@@ -1138,12 +1138,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -1155,8 +1155,8 @@ export default {
                             },
                         },
                         back: {
-                            fr: 'Tu entends ces os ? Ils réclament leurs morts.',
-                            en: 'Hear those bones? They demand their dead.',
+                            fr: 'Tu entends ces os ? Ils veulent de nouveaux morts.',
+                            en: 'Hear those bones? They want new dead.',
                         },
                     },
                     win: {
@@ -1248,8 +1248,8 @@ export default {
                     ],
                     taunt: {
                         open: {
-                            fr: 'Ton âme m’appartiendra. Elle connaîtra la même nuit que les autres.',
-                            en: 'Your soul will be mine. It will know the same night as the others.',
+                            fr: 'Ton âme m’appartiendra, comme celles de ma collection.',
+                            en: 'Your soul will belong to me, like those in my collection.',
                         },
                         replies: {
                             humains: {
@@ -1277,12 +1277,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -1294,22 +1294,22 @@ export default {
                             },
                         },
                         back: {
-                            fr: 'Ta malédiction te suivra, même au-delà de la tombe.',
-                            en: 'Your curse will follow you into the grave.',
+                            fr: 'Ma malédiction te suivra jusque dans ta tombe.',
+                            en: 'My curse will follow you into your grave.',
                         },
                     },
                     win: {
                         who: 'sq_ombrelle',
                         text: {
-                            fr: 'Tu m’as eue… Mais l’ombre qui nous guide, elle, ne perd jamais.',
-                            en: 'You got me… But the shadow guiding us never loses.',
+                            fr: 'Tu m’as eue… Mais celle qui nous commande, elle, ne perd jamais.',
+                            en: 'You got me… But the one who commands us never loses.',
                         },
                     },
                     lose: {
                         who: 'sq_ombrelle',
                         text: {
-                            fr: 'Ton âme restera captive. Nul ne viendra la chercher.',
-                            en: 'Your soul will remain captive. None will come for it.',
+                            fr: 'Ton âme restera enfermée. Personne ne viendra la chercher.',
+                            en: 'Your soul will stay locked up. No one will come for it.',
                         },
                     },
                     after: [
@@ -1413,20 +1413,20 @@ export default {
                                 en: 'Your eyes glow violet: it isn’t you speaking. My arrows will wake you.',
                             },
                             nains: {
-                                fr: 'Ce fil violet à ton poignet te condamne. Mon marteau te rendra ta liberté.',
-                                en: 'That violet thread on your wrist condemns you. My hammer will set you free.',
+                                fr: 'Ce fil violet te tient. Mon marteau va te libérer.',
+                                en: 'That violet thread holds you. My hammer will set you free.',
                             },
                             demons: {
                                 fr: 'Quelqu’un tire sur ton fil comme sur une laisse. Je te vaincrai pour le rompre.',
                                 en: 'Someone pulls your thread like a leash. I will defeat you to break it.',
                             },
                             fees: {
-                                fr: 'Ce fil violet ne vient pas des fées. Il faudra te vaincre pour te délivrer de son emprise.',
-                                en: 'That violet thread is no fairy magic. We must defeat you to free you from its hold.',
+                                fr: 'Ce fil violet ne vient pas des fées. Je dois te battre pour te libérer.',
+                                en: 'That violet thread doesn’t come from the fairies. I must beat you to set you free.',
                             },
                             sauriens: {
-                                fr: 'Ton fil violet sssent la mauvaise magie. Mon venin va le ronger.',
-                                en: 'Your violet thread ssstinks of bad magic. My venom will eat through it.',
+                                fr: 'Ce fil violet, c’est de la mauvaise magie. Je vais le brissser.',
+                                en: 'That violet thread is bad magic. I’m going to break it.',
                             },
                             pirates: {
                                 fr: 'Un fil violet au poignet, matelot ? On va le trancher au sabre, foi de pirate !',
@@ -1538,8 +1538,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'La forêt des Elfes a fermé ses portes. En une seule nuit, les racines ont avalé les chemins.',
-                        en: 'The Elves’ forest has closed its gates. In a single night, the roots swallowed the paths.',
+                        fr: 'La forêt des Elfes a fermé ses portes. En une seule nuit, les racines ont recouvert les chemins.',
+                        en: 'The Elven forest has closed its gates. In a single night, roots covered the paths.',
                     },
                     img: 'royaume_elfes',
                 },
@@ -1619,12 +1619,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -1643,15 +1643,15 @@ export default {
                     win: {
                         who: 'el_sylwen',
                         text: {
-                            fr: 'Mes yeux… le voile se dissipe. Je descends de mon arbre : nous devons parler.',
-                            en: 'My eyes… the veil is lifting at last. I am coming down from my tree: we must speak.',
+                            fr: 'Je vois clair à nouveau… Je descends de mon arbre : nous devons parler.',
+                            en: 'I can see clearly again… I’m coming down from my tree: we need to talk.',
                         },
                     },
                     lose: {
                         who: 'el_sylwen',
                         text: {
-                            fr: 'La forêt garde ses morts. Elle gardera aussi le souvenir de ton nom.',
-                            en: 'The forest keeps its dead. It will remember your name too.',
+                            fr: 'Tu mourras dans cette forêt.',
+                            en: 'You will die in this forest.',
                         },
                     },
                     after: [
@@ -1682,8 +1682,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Les racines qui bloquaient les chemins frémissent, comme si la forêt hésitait à se rouvrir.',
-                                en: 'The roots blocking the paths quiver, as if the forest were wondering whether to open again.',
+                                fr: 'Les racines qui bloquaient les chemins commencent à bouger.',
+                                en: 'The roots blocking the paths begin to move.',
                             },
                             img: 'chap_el_sylwen_2',
                         },
@@ -1729,8 +1729,8 @@ export default {
                     ],
                     taunt: {
                         open: {
-                            fr: 'La forêt soigne ses enfants. Les tiens, je n’en suis pas sûr.',
-                            en: 'The forest heals its children. Yours, I’m not so sure.',
+                            fr: 'Je soigne les elfes. Pas leurs ennemis.',
+                            en: 'I heal elves. Not their enemies.',
                         },
                         replies: {
                             humains: {
@@ -1758,12 +1758,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -1782,8 +1782,8 @@ export default {
                     win: {
                         who: 'el_faelar',
                         text: {
-                            fr: 'Le voile se lève… Je te prenais pour un ennemi. Pardonne-moi, voyageur.',
-                            en: 'The veil lifts… I took you for an enemy. Forgive me, traveller.',
+                            fr: 'Je vois clair… Je te prenais pour un ennemi. Pardonne-moi, voyageur.',
+                            en: 'I see clearly… I took you for an enemy. Forgive me, traveller.',
                         },
                     },
                     lose: {
@@ -1805,24 +1805,24 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Faelar comprend enfin : ces plaies ne viennent pas des armes. Elles viennent de cette lueur violette, qui boit la force de ceux qu’elle tient.',
-                                en: 'Faelar finally understands: these wounds don’t come from weapons. They come from that violet glimmer, which drinks the strength of those it holds.',
+                                fr: 'Faelar comprend enfin : ces plaies ne viennent pas des armes. Elles viennent de la lueur violette, qui prend la force de ceux qu’elle tient.',
+                                en: 'Faelar finally understands: these wounds do not come from weapons. They come from the violet glow, which takes the strength of those it holds.',
                             },
                             img: 'indice_el_faelar',
                         },
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'À la source, les plaies violettes se referment enfin. Les blessés se relèvent, marqués par la souffrance.',
-                                en: 'At the spring, the violet wounds finally close. The wounded rise, marked by their suffering.',
+                                fr: 'À la source, les plaies violettes se referment enfin. Les blessés se relèvent, encore faibles.',
+                                en: 'At the spring, the violet wounds finally close. The wounded get up, still weak.',
                             },
                             img: 'chap_el_faelar_1',
                         },
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Faelar garde une goutte de lumière violette dans une fiole. « Il faut savoir ce qui nous a bus », dit-il.',
-                                en: 'Faelar keeps a drop of violet light in a vial. “We must know what drank from us,” he says.',
+                                fr: 'Faelar garde une goutte de lumière violette dans une fiole. « Je veux savoir ce qui nous a fait ça », dit-il.',
+                                en: 'Faelar keeps a drop of violet light in a vial. “I want to know what did this to us,” he says.',
                             },
                             img: 'chap_el_faelar_2',
                         },
@@ -1873,8 +1873,8 @@ export default {
                     ],
                     taunt: {
                         open: {
-                            fr: 'Tu entres dans mon royaume. Mesure tes pas, et tes paroles.',
-                            en: 'You enter my kingdom. Mind your steps, and your words.',
+                            fr: 'Tu entres dans mon royaume sans permission. Tu vas le regretter.',
+                            en: 'You enter my kingdom without leave. You will regret it.',
                         },
                         replies: {
                             humains: {
@@ -1894,20 +1894,20 @@ export default {
                                 en: 'Your eyes glow violet: it isn’t you speaking. My arrows will wake you.',
                             },
                             nains: {
-                                fr: 'Ce fil violet à ton poignet te condamne. Mon marteau te rendra ta liberté.',
-                                en: 'That violet thread on your wrist condemns you. My hammer will set you free.',
+                                fr: 'Ce fil violet te tient. Mon marteau va te libérer.',
+                                en: 'That violet thread holds you. My hammer will set you free.',
                             },
                             demons: {
                                 fr: 'Quelqu’un tire sur ton fil comme sur une laisse. Je te vaincrai pour le rompre.',
                                 en: 'Someone pulls your thread like a leash. I will defeat you to break it.',
                             },
                             fees: {
-                                fr: 'Ce fil violet ne vient pas des fées. Il faudra te vaincre pour te délivrer de son emprise.',
-                                en: 'That violet thread is no fairy magic. We must defeat you to free you from its hold.',
+                                fr: 'Ce fil violet ne vient pas des fées. Je dois te battre pour te libérer.',
+                                en: 'That violet thread doesn’t come from the fairies. I must beat you to set you free.',
                             },
                             sauriens: {
-                                fr: 'Ton fil violet sssent la mauvaise magie. Mon venin va le ronger.',
-                                en: 'Your violet thread ssstinks of bad magic. My venom will eat through it.',
+                                fr: 'Ce fil violet, c’est de la mauvaise magie. Je vais le brissser.',
+                                en: 'That violet thread is bad magic. I’m going to break it.',
                             },
                             pirates: {
                                 fr: 'Un fil violet au poignet, matelot ? On va le trancher au sabre, foi de pirate !',
@@ -1919,8 +1919,8 @@ export default {
                             },
                         },
                         back: {
-                            fr: 'Une reine ne se bat pas. Elle laisse ses ennemis se perdre.',
-                            en: 'A queen does not fight. She lets her enemies lose themselves.',
+                            fr: 'Ma forêt va te perdre. Tu ne retrouveras jamais la sortie.',
+                            en: 'My forest will lose you. You will never find the way out.',
                         },
                     },
                     win: {
@@ -2035,8 +2035,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Les nains vendent des armes à la guerre. Et la guerre n’a qu’un seul client.',
-                        en: 'The dwarves sell weapons to the war. And the war has only one client.',
+                        fr: 'Les nains vendent des armes pour la guerre. Et toutes ces armes sont achetées par le même client.',
+                        en: 'The dwarves sell weapons for the war. And all those weapons are bought by the same customer.',
                     },
                     img: 'royaume_nains_3',
                 },
@@ -2100,12 +2100,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -2239,12 +2239,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -2256,8 +2256,8 @@ export default {
                             },
                         },
                         back: {
-                            fr: 'Entends l’acier. Il tiendra jusqu’à ma mort.',
-                            en: 'Hear the steel. It will hold until I die.',
+                            fr: 'Cet acier tiendra jusqu’à ma mort.',
+                            en: 'This steel will hold until I die.',
                         },
                     },
                     win: {
@@ -2375,20 +2375,20 @@ export default {
                                 en: 'Your eyes glow violet: it isn’t you speaking. My arrows will wake you.',
                             },
                             nains: {
-                                fr: 'Ce fil violet à ton poignet te condamne. Mon marteau te rendra ta liberté.',
-                                en: 'That violet thread on your wrist condemns you. My hammer will set you free.',
+                                fr: 'Ce fil violet te tient. Mon marteau va te libérer.',
+                                en: 'That violet thread holds you. My hammer will set you free.',
                             },
                             demons: {
                                 fr: 'Quelqu’un tire sur ton fil comme sur une laisse. Je te vaincrai pour le rompre.',
                                 en: 'Someone pulls your thread like a leash. I will defeat you to break it.',
                             },
                             fees: {
-                                fr: 'Ce fil violet ne vient pas des fées. Il faudra te vaincre pour te délivrer de son emprise.',
-                                en: 'That violet thread is no fairy magic. We must defeat you to free you from its hold.',
+                                fr: 'Ce fil violet ne vient pas des fées. Je dois te battre pour te libérer.',
+                                en: 'That violet thread doesn’t come from the fairies. I must beat you to set you free.',
                             },
                             sauriens: {
-                                fr: 'Ton fil violet sssent la mauvaise magie. Mon venin va le ronger.',
-                                en: 'Your violet thread ssstinks of bad magic. My venom will eat through it.',
+                                fr: 'Ce fil violet, c’est de la mauvaise magie. Je vais le brissser.',
+                                en: 'That violet thread is bad magic. I’m going to break it.',
                             },
                             pirates: {
                                 fr: 'Un fil violet au poignet, matelot ? On va le trancher au sabre, foi de pirate !',
@@ -2414,8 +2414,8 @@ export default {
                     lose: {
                         who: 'na_helga',
                         text: {
-                            fr: 'Le feu a parlé. Recule.',
-                            en: 'The guns have spoken. Go.',
+                            fr: 'Recule, ou je tire encore.',
+                            en: 'Back off, or I fire again.',
                         },
                     },
                     after: [
@@ -2500,16 +2500,16 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Même les Démons redoutent ce qui vient. Leur pouvoir ne les protège plus.',
-                        en: 'Even the Demons fear what is coming. Their power no longer protects them.',
+                        fr: 'Même les Démons ont peur. Leur magie ne les protège plus.',
+                        en: 'Even the Demons are afraid. Their magic no longer protects them.',
                     },
                     img: 'royaume_demons',
                 },
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Les diablotins de Malva tirent sur un fil qui monte jusqu’au ciel. L’abîme d’Azrak se penche vers un soleil noir. Seule Vesper sourit : elle croit savoir qui tire les ficelles.',
-                        en: 'Malva’s imps pull on a thread that rises up to the sky. Azrak’s abyss leans towards a black sun. Only Vesper smiles: she thinks she knows who pulls the strings.',
+                        fr: 'Les diablotins de Malva tirent sur un fil qui monte jusqu’au ciel. Les flammes de l’abîme d’Azrak se penchent toutes vers un soleil noir. Seule Vesper sourit : elle croit savoir qui tire les ficelles.',
+                        en: 'Malva’s imps tug at a thread rising up to the sky. The flames of Azrak’s abyss all lean toward a black sun. Only Vesper smiles: she thinks she knows who is pulling the strings.',
                     },
                     img: 'royaume_demons_2',
                 },
@@ -2581,12 +2581,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -2612,8 +2612,8 @@ export default {
                     lose: {
                         who: 'de_malva',
                         text: {
-                            fr: 'Les petits ont fini. Que tes morts nourrissent l’abîme.',
-                            en: 'The little ones are done. Let your dead feed the abyss.',
+                            fr: 'Les petits ont fini. Tes morts iront dans l’abîme.',
+                            en: 'The little ones are done. Your dead will go into the abyss.',
                         },
                     },
                     after: [
@@ -2720,12 +2720,12 @@ export default {
                                 en: 'Your Heart will burn like all the others.',
                             },
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -2751,8 +2751,8 @@ export default {
                     lose: {
                         who: 'de_azrak',
                         text: {
-                            fr: 'Les abîmes ont mangé. Leur faim reviendra.',
-                            en: 'The abyss feeds. Its hunger returns.',
+                            fr: 'L’abîme a eu sa part.',
+                            en: 'The abyss has had its share.',
                         },
                     },
                     after: [
@@ -2856,20 +2856,20 @@ export default {
                                 en: 'Your eyes glow violet: it isn’t you speaking. My arrows will wake you.',
                             },
                             nains: {
-                                fr: 'Ce fil violet à ton poignet te condamne. Mon marteau te rendra ta liberté.',
-                                en: 'That violet thread on your wrist condemns you. My hammer will set you free.',
+                                fr: 'Ce fil violet te tient. Mon marteau va te libérer.',
+                                en: 'That violet thread holds you. My hammer will set you free.',
                             },
                             demons: {
                                 fr: 'Quelqu’un tire sur ton fil comme sur une laisse. Je te vaincrai pour le rompre.',
                                 en: 'Someone pulls your thread like a leash. I will defeat you to break it.',
                             },
                             fees: {
-                                fr: 'Ce fil violet ne vient pas des fées. Il faudra te vaincre pour te délivrer de son emprise.',
-                                en: 'That violet thread is no fairy magic. We must defeat you to free you from its hold.',
+                                fr: 'Ce fil violet ne vient pas des fées. Je dois te battre pour te libérer.',
+                                en: 'That violet thread doesn’t come from the fairies. I must beat you to set you free.',
                             },
                             sauriens: {
-                                fr: 'Ton fil violet sssent la mauvaise magie. Mon venin va le ronger.',
-                                en: 'Your violet thread ssstinks of bad magic. My venom will eat through it.',
+                                fr: 'Ce fil violet, c’est de la mauvaise magie. Je vais le brissser.',
+                                en: 'That violet thread is bad magic. I’m going to break it.',
                             },
                             pirates: {
                                 fr: 'Un fil violet au poignet, matelot ? On va le trancher au sabre, foi de pirate !',
@@ -3081,15 +3081,15 @@ export default {
             win: {
                 who: 'x_eclipse',
                 text: {
-                    fr: 'Impossible… Le soleil et la lune… se lèvent ensemble ? Alors c’est la fin du Crépuscule…',
-                    en: 'Impossible… Sun and moon… rising together? Then this is the end of the Twilight…',
+                    fr: 'Impossible… Le soleil repart… C’est la fin du Crépuscule…',
+                    en: 'Impossible… The sun is moving again… It’s the end of the Twilight…',
                 },
             },
             lose: {
                 who: 'x_eclipse',
                 text: {
-                    fr: 'Le Crépuscule est éternel. Reviens quand tu auras compris pourquoi.',
-                    en: 'The Twilight is eternal. Come back when you understand why.',
+                    fr: 'Le Crépuscule ne finira jamais.',
+                    en: 'The Twilight will never end.',
                 },
             },
             after: [],
@@ -3121,8 +3121,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Le Crépuscule est terminé. Les chroniques garderont ton nom, et le souvenir de ceux qui ont payé la victoire.',
-                en: 'The Twilight is over. The chronicles will keep your name, and remember those who paid for victory.',
+                fr: 'Le Crépuscule est terminé. Les chroniques garderont ton nom, avec ceux qui sont morts pour cette victoire.',
+                en: 'The Twilight is over. The chronicles will keep your name, alongside those who died for this victory.',
             },
             img: 'histoire_champion',
         },

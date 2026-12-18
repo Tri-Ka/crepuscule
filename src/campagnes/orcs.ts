@@ -11,8 +11,8 @@ export default {
         en: 'The Broken Crown',
     },
     pitch: {
-        fr: 'Menez la horde contre l’Alliance pour reprendre les Anneaux du Serment et reconquérir l’héritage d’Ourzak.',
-        en: 'Lead the horde against the Alliance to reclaim the Oath Rings and Ourzak’s inheritance.',
+        fr: 'Menez la horde contre l’Alliance et reprenez les sept Anneaux du Serment, fondus dans la Couronne d’Ourzak.',
+        en: 'Lead the horde against the Alliance and take back the seven Oath Rings, melted from the Crown of Ourzak.',
     },
     map: 'carte_hist_orcs',
     titleReward: {
@@ -32,8 +32,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Depuis, les anneaux rendent l’Alliance riche et prospère. Mais ils tiennent enchaînés les esprits des orcs. Sans eux, les chamanes n’ont plus de magie, et la steppe se meurt un peu plus chaque année.',
-                en: 'Since then, the rings have made the Alliance rich and prosperous. But they keep the orc spirits in chains. Without the spirits, the shamans have no magic, and the steppe dies a little more each year.',
+                fr: 'Depuis, les anneaux rendent l’Alliance riche. Mais leur magie retient prisonniers les esprits des orcs. Sans leurs esprits, les chamanes n’ont plus de magie, et la steppe devient chaque année plus sèche.',
+                en: 'Since then, the rings have made the Alliance rich. But their magic holds the orc spirits prisoner. Without their spirits, the shamans have no magic, and the steppe grows drier every year.',
             },
             img: 'hist_orcs_intro2',
         },
@@ -58,8 +58,8 @@ export default {
                 en: 'March on the first city of the Alliance and tear the ring from its baron.',
             },
             tale: {
-                fr: 'La horde descend de la steppe et entre dans les terres de l’Alliance. La première cité sur sa route est riche, bien nourrie et mal défendue : son baron compte depuis toujours sur l’anneau qu’il porte au doigt. Grok, lui, ne compte que sur ses haches.',
-                en: 'The horde comes down from the steppe into the lands of the Alliance. The first city on its path is rich, well fed and poorly defended: its baron has always relied on the ring he wears. Grok relies only on his axes.',
+                fr: 'La horde descend de la steppe et entre dans les terres de l’Alliance. La première cité sur sa route est riche et mal défendue : son baron croit que l’anneau qu’il porte suffit à la protéger. Grok l’attaque avec toute la horde.',
+                en: 'The horde comes down from the steppe into the lands of the Alliance. The first city on its way is rich and poorly defended: its baron believes the ring he wears is enough to protect it. Grok attacks it with the whole horde.',
             },
             img: 'hist_orcs_ch1',
             foe: 'h_brandon',
@@ -118,8 +118,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'La cité est pillée et le baron, dépouillé de son anneau. Dès que Grok le passe à son doigt, l’un des esprits enchaînés brise sa chaîne et rentre en hurlant vers la steppe. Un anneau sur sept. La horde acclame son Khan.',
-                        en: 'The city is plundered and the baron stripped of his ring. As soon as Grok slips it on, one of the chained spirits breaks free and flies home to the steppe with a howl. One ring out of seven. The horde cheers its Khan.',
+                        fr: 'La cité est pillée et le baron perd son anneau. Dès que Grok le met à son doigt, un des esprits prisonniers est libéré et repart vers la steppe. Il reste six anneaux à prendre. La horde acclame son Khan.',
+                        en: 'The city is plundered and the baron loses his ring. As soon as Grok puts it on, one of the captive spirits is freed and returns to the steppe. Six rings are left to take. The horde cheers its Khan.',
                     },
                     img: 'hist_orcs_scene1',
                 },
@@ -144,8 +144,8 @@ export default {
                 en: 'Take the second ring, kept at the heart of a sacred elven forest.',
             },
             tale: {
-                fr: 'Le deuxième anneau dort au fond de la Forêt d’argent, dans un sanctuaire que les elfes protègent depuis mille ans. Ses arbres pâles poussent grâce à lui. Les archers elfes guettent la horde depuis les branches, et leur gardienne Sylwen l’attend sur le sentier.',
-                en: 'The second ring lies deep in the Silver Forest, in a sanctuary the elves have guarded for a thousand years. Its pale trees grow thanks to it. Elven archers watch the horde from the branches, and their guardian Sylwen waits for it on the trail.',
+                fr: 'Le deuxième anneau est caché au fond de la Forêt d’argent, dans un sanctuaire que les elfes protègent depuis mille ans. C’est grâce à lui que les arbres de cette forêt poussent. Les archers elfes attendent la horde dans les branches, et leur gardienne Sylwen l’attend sur le sentier.',
+                en: 'The second ring is hidden deep in the Silver Forest, in a sanctuary the elves have protected for a thousand years. It is thanks to the ring that the trees of this forest grow. Elven archers wait for the horde in the branches, and their warden Sylwen waits on the path.',
             },
             img: 'hist_orcs_ch2',
             foe: 'el_sylwen',
@@ -204,8 +204,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'La Forêt d’argent brûle et son sanctuaire s’écroule. Des familles elfes périssent avec leurs défenseurs. Grok ramasse le deuxième anneau dans les cendres ; la chamane voit une autre chaîne céder, et remarque que le Khan ne regarde plus les morts.',
-                        en: 'The Silver Forest burns and its sanctuary collapses. Elven families die alongside their defenders. Grok picks the second ring out of the ashes; the shaman sees another chain give way, and notices the Khan no longer looks at the dead.',
+                        fr: 'La Forêt d’argent brûle et son sanctuaire s’écroule. Des familles elfes meurent avec leurs soldats. Grok ramasse le deuxième anneau dans les cendres. La chamane sent un deuxième esprit se libérer. Elle remarque aussi que Grok ne regarde plus les morts.',
+                        en: 'The Silver Forest burns and its sanctuary collapses. Elven families die along with their soldiers. Grok picks up the second ring from the ashes. The shaman feels a second spirit break free. She also notices that Grok no longer looks at the dead.',
                     },
                     img: 'hist_orcs_scene2',
                 },
@@ -282,16 +282,16 @@ export default {
             lose: {
                 who: 'h_fleche',
                 text: {
-                    fr: 'La forteresse tient encore. Vos morts joncheront le col.',
-                    en: 'The fortress still stands. Your dead will litter the pass.',
+                    fr: 'La forteresse tient toujours. Vos morts resteront dans le col.',
+                    en: 'The fortress still stands. Your dead will stay in the pass.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Au troisième coup de bélier, la porte vole en éclats. La horde s’engouffre dans la cour en hurlant et balaie les arbalétriers. Grok abat le seigneur d’un coup de hache et lui arrache le troisième anneau. Les orcs pillent la forteresse jusqu’à la dernière pierre.',
-                        en: 'On the third blow of the ram, the gate bursts apart. The horde pours into the courtyard, howling, and sweeps the crossbowmen aside. Grok cuts down the lord with one blow of his axe and tears the third ring from him. The orcs loot the fortress down to the last stone.',
+                        fr: 'Au troisième coup de bélier, la porte se brise. La horde entre dans la cour et tue les arbalétriers. Grok abat le seigneur d’un coup de hache et lui prend le troisième anneau. Puis les orcs pillent toute la forteresse.',
+                        en: 'On the third blow of the ram, the gate breaks. The horde pours into the courtyard and kills the crossbowmen. Grok cuts down the lord with one blow of his axe and takes the third ring from him. Then the orcs plunder the whole fortress.',
                     },
                     img: 'hist_orcs_scene3',
                 },
@@ -317,8 +317,8 @@ export default {
                 en: 'Cross the elven lands and take their queen’s ring.',
             },
             tale: {
-                fr: 'Pour atteindre la capitale de l’Alliance, la horde doit traverser un vallon si boisé qu’il y fait nuit en plein jour. C’est là que la reine elfe Ilyra a tendu son embuscade. Elle porte le quatrième anneau, et elle sait mieux que personne ce qu’il fait à ceux qui le portent.',
-                en: 'To reach the Alliance’s capital, the horde must cross a valley so thickly wooded that it is dark at midday. That is where the elven queen Ilyra has laid her ambush. She wears the fourth ring, and she knows better than anyone what it does to those who wear it.',
+                fr: 'Pour atteindre la capitale de l’Alliance, la horde doit traverser une vallée couverte d’une forêt très épaisse et très sombre. C’est là que la reine elfe Ilyra l’attend avec ses archers. Elle porte le quatrième anneau, et elle sait que ces anneaux rendent fous ceux qui les portent.',
+                en: 'To reach the capital of the Alliance, the horde must cross a valley covered by a very thick, very dark forest. That is where the elf queen Ilyra waits with her archers. She wears the fourth ring, and she knows these rings drive their wearers mad.',
             },
             img: 'hist_orcs_ch4',
             foe: 'el_ilyra',
@@ -362,8 +362,8 @@ export default {
             win: {
                 who: 'el_ilyra',
                 text: {
-                    fr: 'Regarde tes mains, Khan. Tu commences déjà à leur ressembler.',
-                    en: 'Look at your hands, Khan. You are already starting to look like them.',
+                    fr: 'Fais attention, Khan. Tu deviens comme les rois que tu combats.',
+                    en: 'Be careful, Khan. You are becoming like the kings you fight.',
                 },
             },
             lose: {
@@ -377,8 +377,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Ilyra est vaincue et le quatrième anneau change de main. Dans les archives de la reine, la chamane lit l’histoire de rois rendus fous par ces bijoux. Deux souverains terrifiés livrent leurs anneaux sans combattre : six chaînes sur sept sont brisées. Grok refuse de les retirer, même pour dormir.',
-                        en: 'Ilyra is defeated and the fourth ring changes hands. In the queen’s archives, the shaman reads of kings driven mad by these jewels. Two terrified rulers hand over their rings without a fight: six chains out of seven are broken. Grok refuses to take them off, even to sleep.',
+                        fr: 'Ilyra est vaincue et Grok prend le quatrième anneau. Dans les archives de la reine, la chamane lit l’histoire de rois devenus fous à cause de ces anneaux. Deux autres rois ont peur et donnent leurs anneaux sans combattre. Grok en a maintenant six. Il refuse de les enlever, même pour dormir.',
+                        en: 'Ilyra is defeated and Grok takes the fourth ring. In the queen’s archives, the shaman reads about kings who went mad because of these rings. Two other kings are afraid and hand over their rings without a fight. Grok now has six. He refuses to take them off, even to sleep.',
                     },
                     img: 'hist_orcs_scene4',
                 },
@@ -403,8 +403,8 @@ export default {
                 en: 'Face the Alliance’s champion beneath the walls of its capital.',
             },
             tale: {
-                fr: 'Le dernier anneau est au doigt du Haut-Paladin Solmar, champion de l’Alliance, qui défend la capitale avec ce qui reste des armées humaines. Les tambours de la horde résonnent d’une colline à l’autre. Grok s’avance seul jusqu’au pied des murailles. Ses six anneaux sont glacés.',
-                en: 'The last ring is on the finger of High Paladin Solmar, champion of the Alliance, who defends the capital with what remains of the human armies. The horde’s drums echo from hill to hill. Grok walks alone to the foot of the walls. His six rings are ice cold.',
+                fr: 'Le dernier anneau est au doigt du Haut-Paladin Solmar, le champion de l’Alliance. Il défend la capitale avec ce qui reste des armées humaines. La horde encercle la ville, et Grok s’avance seul jusqu’au pied des murailles pour le défier.',
+                en: 'The last ring is on the finger of High Paladin Solmar, champion of the Alliance. He defends the capital with what is left of the human armies. The horde surrounds the city, and Grok walks alone to the foot of the walls to challenge him.',
             },
             img: 'hist_orcs_ch5',
             foe: 'h_paladin',
@@ -450,8 +450,8 @@ export default {
             win: {
                 who: 'h_paladin',
                 text: {
-                    fr: 'L’anneau est à toi… Puisses-tu résister à sa faim.',
-                    en: 'The ring is yours… May you resist its hunger.',
+                    fr: 'L’anneau est à toi… Fais attention : il rend fou celui qui le porte.',
+                    en: 'The ring is yours… Be careful: it drives its wearer mad.',
                 },
             },
             lose: {
@@ -479,24 +479,24 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Solmar tombe et le septième anneau rejoint les six autres. Dans la capitale en flammes, les forgerons de la horde les fondent ensemble : la Couronne d’Ourzak renaît, et les dernières chaînes des esprits se brisent.',
-                en: 'Solmar falls and the seventh ring joins the other six. In the burning capital, the horde’s smiths melt them down together: the Crown of Ourzak is reborn, and the spirits’ last chains shatter.',
+                fr: 'Solmar tombe, et Grok prend le septième anneau. Dans la capitale en flammes, les forgerons de la horde fondent les sept anneaux ensemble et refont la Couronne d’Ourzak. Tous les esprits des orcs sont libres.',
+                en: 'Solmar falls, and Grok takes the seventh ring. In the burning capital, the horde’s smiths melt the seven rings together and remake the Crown of Ourzak. All the orc spirits are free.',
             },
             img: 'hist_orcs_epilogue',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'La magie revient aux chamanes et la steppe reverdit. La horde règne désormais sur les royaumes conquis, mais les morts des deux camps jonchent sa route. La Chamane des cendres met Grok en garde : cette couronne a déjà rendu des rois fous.',
-                en: 'Magic returns to the shamans and the steppe turns green again. The horde now rules the conquered kingdoms, but the dead of both sides litter its path. The Ash Shaman warns Grok: this crown has driven kings mad before.',
+                fr: 'Les chamanes retrouvent leur magie, et l’herbe repousse dans la steppe. La horde règne maintenant sur les royaumes conquis, mais la guerre a tué beaucoup de monde dans les deux camps. La Chamane des cendres prévient Grok : cette couronne a déjà rendu des rois fous.',
+                en: 'The shamans regain their magic, and grass grows back on the steppe. The horde now rules the conquered kingdoms, but the war has killed many on both sides. The Ash Shaman warns Grok: this crown has already driven kings mad.',
             },
             img: 'hist_orcs_epilogue2',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Grok promet de l’écouter. Mais sur son trône, il serre la Couronne et contemple les royaumes qu’il a dévastés.',
-                en: 'Grok promises to listen. But on his throne, he grips the Crown and surveys the kingdoms he has laid waste.',
+                fr: 'Grok promet de l’écouter. Mais assis sur son trône, il garde la Couronne sur la tête et ne l’enlève plus jamais.',
+                en: 'Grok promises to listen. But seated on his throne, he keeps the Crown on his head and never takes it off again.',
             },
             img: 'hist_orcs_epilogue3',
         },

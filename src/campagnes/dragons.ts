@@ -23,24 +23,24 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Autrefois, les dragons emplissaient le ciel. Il n’en demeure qu’une poignée, anciens et épuisés, et un seul œuf : le dernier, que Cendrine, la dompteuse d’œufs, couve dans le nid de braises du mont Ardent. De cette éclosion dépend leur avenir.',
-                en: 'Once, dragons filled the sky. Only a handful remain, ancient and weary, and a single egg: the last, tended by Cendrine the egg tamer in the ember nest of Mount Ardent. Their future hangs upon its hatching.',
+                fr: 'Autrefois, les dragons étaient nombreux. Il n’en reste que quelques-uns, très vieux, et un seul œuf : le dernier. Cendrine, la dompteuse d’œufs, le couve dans le nid de braises du mont Ardent. Si cet œuf n’éclot pas, les dragons disparaîtront.',
+                en: 'Once, there were many dragons. Only a few are left, very old, and a single egg: the last one. Cendrine, the egg-tamer, is keeping it warm in the ember nest of Mount Ardent. If this egg does not hatch, the dragons will disappear.',
             },
             img: 'hist_dragons_intro1',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Sous les montagnes, les nains meurent de froid. Leurs vieilles forges se sont éteintes une à une, emportant les armes, les outils et le pain. Brunnar, le maître de forge, a trouvé dans un grimoire de quoi sauver les siens : un œuf de dragon peut nourrir un feu sans fin. Il veut allumer une Forge éternelle.',
-                en: 'Beneath the mountains, dwarves are dying of cold. Their old forges have gone out one by one, taking weapons, tools and bread with them. Brunnar, the forge master, found hope for his people in a grimoire: a dragon egg can feed an undying fire. He means to light an Eternal Forge.',
+                fr: 'Sous les montagnes, les nains meurent de froid. Leurs vieilles forges se sont éteintes une à une : plus d’armes, plus d’outils, plus de pain. Brunnar, le maître de forge, a lu dans un grimoire qu’un œuf de dragon peut faire brûler un feu sans fin. Il veut construire une Forge éternelle.',
+                en: 'Under the mountains, the dwarves are dying of cold. Their old forges have gone out one by one: no more weapons, no more tools, no more bread. Brunnar, the forge master, read in a grimoire that a dragon egg can keep a fire burning forever. He wants to build an Eternal Forge.',
             },
             img: 'hist_dragons_intro2',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Brunnar paie Anne la Rouge pour voler l’œuf. Une nuit sans lune, les pirates escaladent le mont, endorment Gruk et ses kobolds avec un tonneau de rhum et emportent leur prise vers la mer. Au matin, Cendrine découvre le nid vide. Vorlag déploie ses ailes.',
-                en: 'Brunnar pays Red Anne to steal the egg. On a moonless night, the pirates climb the mountain, put Gruk and his kobolds to sleep with a barrel of rum and carry their prize toward the sea. At dawn, Cendrine finds the nest empty. Vorlag spreads his wings.',
+                fr: 'Brunnar paie Anne la Rouge pour voler l’œuf. Une nuit sans lune, les pirates escaladent le mont, endorment Gruk et ses kobolds avec un tonneau de rhum et emportent l’œuf vers la mer. Au matin, Cendrine trouve le nid vide. Vorlag part à leur poursuite.',
+                en: 'Brunnar pays Anne the Red to steal the egg. On a moonless night, the pirates climb the mountain, put Gruk and his kobolds to sleep with a barrel of rum and carry the egg off toward the sea. In the morning, Cendrine finds the nest empty. Vorlag sets off after them.',
             },
             img: 'hist_dragons_intro3',
         },
@@ -57,8 +57,8 @@ export default {
                 en: 'Catch the thieves on the beach before they put to sea.',
             },
             tale: {
-                fr: 'Les pirates ont deux heures d’avance. Sur la côte, Anne la Rouge fait charger l’œuf brûlant dans une chaloupe, enveloppé de couvertures mouillées pour qu’il n’y mette pas le feu. Quand l’ombre de Vorlag glisse sur le sable, ses hommes saisissent leurs harpons.',
-                en: 'The pirates have a two-hour lead. On the coast, Red Anne has the burning hot egg loaded into a longboat, wrapped in wet blankets to keep it from setting the boat alight. When Vorlag’s shadow sweeps across the sand, her crew seize their harpoons.',
+                fr: 'Les pirates ont deux heures d’avance. Sur la côte, Anne la Rouge fait charger l’œuf brûlant dans une chaloupe, enveloppé de couvertures mouillées pour qu’il ne mette pas le feu. Quand Vorlag arrive au-dessus de la plage, ses hommes prennent leurs harpons.',
+                en: 'The pirates have a two-hour head start. On the shore, Anne the Red has the burning egg loaded into a longboat, wrapped in wet blankets so it won’t set anything on fire. When Vorlag appears above the beach, her men grab their harpoons.',
             },
             img: 'hist_dragons_ch1',
             foe: 'pi_anne',
@@ -95,16 +95,16 @@ export default {
             lose: {
                 who: 'pi_anne',
                 text: {
-                    fr: 'Abattez-les tous deux. Brunnar paiera cher pour leurs dépouilles.',
-                    en: 'Bring them both down. Brunnar will pay dearly for their remains.',
+                    fr: 'Abattez-les tous les deux. Brunnar paiera cher pour leurs écailles.',
+                    en: 'Bring them both down. Brunnar will pay well for their scales.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Sur la plage, Gruk trouve une carte abandonnée par les pirates : la route du navire jusqu’au port des nains. Il la remet à Vorlag, qui mesure la distance et le temps perdu. Puis le dragon prend son vol vers le large.',
-                        en: 'On the beach, Gruk finds a map abandoned by the pirates: the ship’s route to the dwarves’ port. He gives it to Vorlag, who measures the distance and the time lost. Then the dragon takes flight over the sea.',
+                        fr: 'Sur la plage, Gruk trouve une carte oubliée par les pirates : la route du navire jusqu’au port des nains. Il la donne à Vorlag. Puis le dragon s’envole vers le large.',
+                        en: 'On the beach, Gruk finds a map the pirates left behind: the ship’s route to the dwarven port. He gives it to Vorlag. Then the dragon flies off out to sea.',
                     },
                     img: 'hist_dragons_scene1',
                 },
@@ -129,8 +129,8 @@ export default {
                 en: 'Board the ship carrying the egg, in the midst of the fog.',
             },
             tale: {
-                fr: 'Le navire de Barbe-Grise fend le brouillard, l’œuf enchaîné au fond de la cale. Les voiles sont trempées contre le feu, les canons chargés de chaînes pour briser une aile. Barbe-Grise a chassé la baleine ; il sait ce que coûte la guerre contre les grandes bêtes.',
-                en: 'Graybeard’s ship cuts through the fog, the egg chained deep in the hold. The sails are soaked against fire, the cannons loaded with chain to break a wing. Graybeard has hunted whales; he knows the cost of war against great beasts.',
+                fr: 'Le navire de Barbe-Grise avance dans le brouillard, l’œuf enchaîné au fond de la cale. Les voiles ont été mouillées pour ne pas brûler, et les canons sont chargés de chaînes pour briser une aile. Barbe-Grise a déjà chassé la baleine : il sait combattre les grosses bêtes.',
+                en: 'Greybeard’s ship moves through the fog, the egg chained at the bottom of the hold. The sails have been soaked so they won’t burn, and the cannons are loaded with chains to break a wing. Greybeard has hunted whales before: he knows how to fight big beasts.',
             },
             img: 'hist_dragons_ch2',
             foe: 'pi_barbe_grise',
@@ -167,16 +167,16 @@ export default {
             lose: {
                 who: 'pi_barbe_grise',
                 text: {
-                    fr: 'Visez l’aile gauche. Quand il tombera, la mer achèvera notre ouvrage.',
-                    en: 'Aim for the left wing. The sea will finish him when he falls.',
+                    fr: 'Visez l’aile gauche. Quand il tombera, il se noiera.',
+                    en: 'Aim for the left wing. When he falls, he’ll drown.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'La cale est vide. L’œuf a été débarqué la veille dans un port de pierre taillé dans la falaise, où les nains l’attendaient. Pour la première fois depuis des siècles, Vorlag brûle un navire entier, de colère. Cendrine ne l’arrête pas.',
-                        en: 'The hold is empty. The egg was landed the day before in a stone port carved into the cliff, where the dwarves awaited it. For the first time in centuries, Vorlag burns an entire ship in anger. Cendrine does not stop him.',
+                        fr: 'La cale est vide. L’œuf a été débarqué la veille dans un port taillé dans la falaise, où les nains l’attendaient. Pour la première fois depuis des siècles, Vorlag brûle un navire entier, de colère. Cendrine ne l’arrête pas.',
+                        en: 'The hold is empty. The egg was unloaded the day before at a port cut into the cliff, where the dwarves were waiting for it. For the first time in centuries, Vorlag burns an entire ship, in anger. Cendrine does not stop him.',
                     },
                     img: 'hist_dragons_scene2',
                 },
@@ -224,8 +224,8 @@ export default {
                 {
                     who: 'na_helga',
                     text: {
-                        fr: 'Mon peuple a froid, dompteuse. Je défendrai son espoir.',
-                        en: 'My people are cold, dragon tamer. I will defend their hope.',
+                        fr: 'Mon peuple a froid, dompteuse. Cet œuf peut le sauver. Je ne vous le rendrai pas.',
+                        en: 'My people are cold, tamer. This egg can save them. I will not give it back.',
                     },
                 },
             ],
@@ -239,16 +239,16 @@ export default {
             lose: {
                 who: 'na_helga',
                 text: {
-                    fr: 'Rechargez ! Que leurs écailles servent de boucliers aux nôtres.',
-                    en: 'Reload! Let their scales make shields for our own.',
+                    fr: 'Rechargez ! On fera des boucliers avec leurs écailles.',
+                    en: 'Reload! We’ll make shields from their scales.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Les canons se taisent. Dans les ruines du port, Cendrine trouve des enfants nains enveloppés de couvertures, près d’un brasero mourant. Ils la regardent sans fuir. Elle voit le froid qui les ronge et repart sans un mot.',
-                        en: 'The cannons fall silent. In the ruins of the port, Cendrine finds dwarf children wrapped in blankets beside a dying brazier. They watch her without fleeing. She sees the cold consuming them and leaves without a word.',
+                        fr: 'Les canons se taisent. Dans les ruines du port, Cendrine trouve des enfants nains enroulés dans des couvertures, près d’un petit feu presque éteint. Ils ne s’enfuient pas. Ils ont froid. Cendrine repart sans un mot.',
+                        en: 'The cannons fall silent. In the ruins of the port, Cendrine finds dwarf children wrapped in blankets, beside a small fire that has almost gone out. They do not run away. They are cold. Cendrine leaves without a word.',
                     },
                     img: 'hist_dragons_scene3',
                 },
@@ -273,8 +273,8 @@ export default {
                 en: 'Break open the gates of the dwarf kingdom.',
             },
             tale: {
-                fr: 'La route des montagnes s’arrête devant les portes de fer du royaume nain, hautes comme dix dragons. Le Haut-roi Durgan les garde en personne. Il se défie de Brunnar et de son grimoire, mais ne livrera pas son peuple à ceux qui le haïssent.',
-                en: 'The mountain road ends before the iron gates of the dwarf kingdom, as tall as ten dragons. High King Durgan guards them himself. He distrusts Brunnar and his grimoire, but will not surrender his people to those who hate them.',
+                fr: 'La route des montagnes s’arrête devant les portes de fer du royaume nain, hautes comme dix dragons. Le Haut-roi Durgan les garde lui-même. Il ne fait confiance ni à Brunnar ni à son grimoire. Mais il ne laissera pas entrer des dragons chez lui.',
+                en: 'The mountain road ends at the iron gates of the dwarven kingdom, as tall as ten dragons. High King Durgan guards them himself. He trusts neither Brunnar nor his grimoire. But he will not let dragons into his home.',
             },
             img: 'hist_dragons_ch4',
             foe: 'na_durgan',
@@ -282,8 +282,8 @@ export default {
                 {
                     who: 'na_durgan',
                     text: {
-                        fr: 'Vos ancêtres ont pillé les miens. Nos trésors dorment encore dans vos cavernes.',
-                        en: 'Your ancestors plundered mine. Our treasures still sleep in your caves.',
+                        fr: 'Vos ancêtres ont pillé les miens. Nos trésors sont encore dans vos cavernes.',
+                        en: 'Your ancestors plundered mine. Our treasures are still in your caves.',
                     },
                 },
                 {
@@ -311,16 +311,16 @@ export default {
             lose: {
                 who: 'na_durgan',
                 text: {
-                    fr: 'Fermez les portes. Que leurs morts gèlent sur la montagne.',
-                    en: 'Shut the gates. Let their dead freeze upon the mountain.',
+                    fr: 'Fermez les portes. Laissez-les mourir de froid dehors.',
+                    en: 'Close the gates. Let them freeze to death outside.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Les portes s’ouvrent. Au fond du royaume, une lueur orange bat à travers la roche, comme un cœur. Gruk presse son oreille contre la pierre et pâlit : « Il est en train d’éclore. Dans la forge. »',
-                        en: 'The gates open. Deep in the kingdom, an orange glow pulses through the rock, like a heart. Gruk presses his ear to the stone and turns pale: “It is hatching. In the forge.”',
+                        fr: 'Les portes s’ouvrent. Au fond du royaume, une lumière orange clignote à travers la roche. Gruk colle son oreille contre la pierre et pâlit : « Il est en train d’éclore. Dans la forge. »',
+                        en: 'The gates open. Deep in the kingdom, an orange light flickers through the rock. Gruk presses his ear to the stone and turns pale: “It’s hatching. In the forge.”',
                     },
                     img: 'hist_dragons_scene4',
                 },
@@ -356,8 +356,8 @@ export default {
                 {
                     who: 'na_brunhilde',
                     text: {
-                        fr: 'Un dragon pour tout un peuple. Je porterai sa mort, si les miens peuvent vivre mille ans au chaud.',
-                        en: 'One dragon for an entire people. I will bear his death if mine can live a thousand years in warmth.',
+                        fr: 'Un dragon contre tout un peuple. J’aurai sa mort sur la conscience, mais les miens auront chaud pendant mille ans.',
+                        en: 'One dragon for a whole people. I will have his death on my conscience, but my people will be warm for a thousand years.',
                     },
                 },
                 {
@@ -378,8 +378,8 @@ export default {
             win: {
                 who: 'na_brunhilde',
                 text: {
-                    fr: 'Le marteau… Je n’ai pas pu frapper. Il m’a regardé, à travers la coquille.',
-                    en: 'The hammer… I could not strike. He looked at me, through the shell.',
+                    fr: 'Je n’ai pas pu frapper… Il m’a regardé par la fente de la coquille.',
+                    en: 'I couldn’t strike… He looked at me through the crack in the shell.',
                 },
             },
             lose: {
@@ -407,16 +407,16 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'La coquille éclate sur l’enclume. Un dragonneau rouge sort la tête, éternue une flamme et embrase tous les fourneaux de la forge. Les nains se taisent. Personne ne savait qu’un dragon pouvait leur donner ce feu et survivre.',
-                en: 'The shell bursts on the anvil. A red hatchling raises his head, sneezes a flame and lights every furnace in the forge. The dwarves fall silent. No one knew a dragon could give them this fire and survive.',
+                fr: 'La coquille éclate sur l’enclume. Un dragonneau rouge sort la tête, éternue une flamme et allume tous les fourneaux de la forge. Les nains se taisent. Personne ne savait qu’un dragon pouvait leur donner ce feu sans mourir.',
+                en: 'The shell bursts on the anvil. A red dragonling pokes its head out, sneezes a flame and lights every furnace in the forge. The dwarves fall silent. No one knew a dragon could give them this fire without dying.',
             },
             img: 'hist_dragons_epilogue',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Cendrine conclut un marché avec Durgan : chaque hiver, le petit reviendra allumer les forges. En échange, les nains rendront aux dragons ce qu’ils leur doivent et laisseront leurs œufs en paix. Brunnar signe le premier. Vorlag signe d’une griffe, sans oublier les morts.',
-                en: 'Cendrine strikes a bargain with Durgan: each winter, the little one will return to light the forges. In return, the dwarves will repay their debt to the dragons and leave their eggs in peace. Brunnar signs first. Vorlag signs with a claw, remembering the dead.',
+                fr: 'Cendrine passe un marché avec Durgan : chaque hiver, le petit viendra allumer les forges. En échange, les nains rendront aux dragons leurs trésors volés et laisseront leurs œufs en paix. Brunnar signe le premier. Vorlag signe d’un coup de griffe. Il n’a pas oublié les morts.',
+                en: 'Cendrine strikes a bargain with Durgan: every winter, the little one will come to light the forges. In return, the dwarves will give back the dragons’ stolen treasure and leave their eggs in peace. Brunnar signs first. Vorlag signs with a claw mark. He has not forgotten the dead.',
             },
             img: 'hist_dragons_epilogue2',
         },

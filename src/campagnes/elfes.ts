@@ -31,8 +31,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Aujourd’hui, des fissures lumineuses courent sur la lune et les nuits deviennent rouges. Les dragons se rassemblent, et la forêt elfe tremble.',
-                en: 'Today, glowing cracks are spreading across the moon and the nights are turning red. The dragons are gathering, and the elven forest trembles.',
+                fr: 'Aujourd’hui, des fissures lumineuses apparaissent sur la lune et les nuits deviennent rouges. Les dragons se rassemblent, et les elfes ont peur.',
+                en: 'Today, glowing cracks are appearing on the moon and the nights are turning red. The dragons are gathering, and the elves are afraid.',
             },
             img: 'hist_elfes_intro2',
         },
@@ -109,8 +109,8 @@ export default {
             lose: {
                 who: 'dr_gruk',
                 text: {
-                    fr: 'Les dragons garderont leur trésor. Vos morts en paieront le prix.',
-                    en: 'The dragons keep their treasure. Your dead pay the price.',
+                    fr: 'Les dragons garderont leur trésor, et vous mourrez ici.',
+                    en: 'The dragons will keep their treasure, and you will die here.',
                 },
             },
             after: [
@@ -252,8 +252,8 @@ export default {
                 {
                     who: 'dr_cendrine',
                     text: {
-                        fr: 'Partout, les petits dragons meurent avant de naître. Quelque chose leur vole leur souffle.',
-                        en: 'Everywhere, baby dragons are dying before they are born. Something is stealing their breath.',
+                        fr: 'Partout, les petits dragons meurent dans leur œuf. Personne ne sait pourquoi.',
+                        en: 'Everywhere, baby dragons are dying in their eggs. No one knows why.',
                     },
                 },
                 {
@@ -376,8 +376,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'La page révèle le crime du conseil elfe : depuis mille ans, la prison se nourrit de la vie des dragons à naître. Les Arcs de lune peuvent couper ce lien, mais quelqu’un devra retenir Zyrathiel avec son propre cœur pendant ce temps. Aélune décide que ce sera elle.',
-                        en: 'The page reveals the elven council’s crime: for a thousand years, the prison has fed on the life of unborn dragons. The Moon Bows can cut that link, but someone will have to hold Zyrathiel back with their own heart while it is done. Aélune decides it will be her.',
+                        fr: 'La page révèle le crime du conseil elfe : depuis mille ans, la prison prend la vie des dragons avant leur naissance pour tenir Zyrathiel enfermé. Les Arcs de lune peuvent arrêter ça. Mais pendant ce temps, quelqu’un devra donner sa propre force pour retenir Zyrathiel. Aélune décide que ce sera elle.',
+                        en: 'The page reveals the elven council’s crime: for a thousand years, the prison has taken the life of unborn dragons to keep Zyrathiel locked up. The Moon Bows can stop it. But meanwhile, someone will have to give their own strength to hold Zyrathiel back. Aélune decides it will be her.',
                     },
                     img: 'hist_elfes_scene4',
                 },
@@ -449,8 +449,8 @@ export default {
             win: {
                 who: 'dr_zyrathiel',
                 text: {
-                    fr: 'Cette lumière… elle ne vient plus des miens…',
-                    en: 'This light… it no longer comes from my kin…',
+                    fr: 'Ma prison ne prend plus la vie des miens… Je suis vaincu.',
+                    en: 'My prison no longer takes the lives of my kin… I am beaten.',
                 },
             },
             lose: {
@@ -478,24 +478,24 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Aélune offre son cœur à la prison et retient Zyrathiel. Les archers tirent : le lien qui volait la vie des dragons à naître est coupé. Désormais, c’est le feu de Zyrathiel lui-même qui nourrit ses chaînes.',
-                en: 'Aélune offers her heart to the prison and holds Zyrathiel back. The archers loose their arrows: the link that stole the life of unborn dragons is cut. From now on, Zyrathiel’s own fire feeds his chains.',
+                fr: 'Aélune donne sa force à la prison et retient Zyrathiel. Les archers tirent, et la prison cesse de prendre la vie des dragons à naître. Maintenant, c’est la force de Zyrathiel lui-même qui fait tenir sa prison.',
+                en: 'Aélune gives her strength to the prison and holds Zyrathiel back. The archers shoot, and the prison stops taking the life of unborn dragons. Now it is Zyrathiel’s own strength that keeps his prison shut.',
             },
             img: 'hist_elfes_epilogue',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Cendrine partage le souffle de son œuf avec Aélune et la ramène à la vie. Mais l’elfe ne verra plus jamais la lune : ses yeux ont servi de passage. La forêt et les dragons sont sauvés, et les elfes révèlent à tous le crime de leur conseil.',
-                en: 'Cendrine shares her egg’s breath with Aélune and brings her back to life. But the elf will never see the moon again: her eyes served as the passage. The forest and the dragons are saved, and the elves reveal their council’s crime to everyone.',
+                fr: 'Cendrine utilise la chaleur de son œuf pour ramener Aélune à la vie. Mais Aélune est devenue aveugle : elle ne verra plus jamais la lune. La forêt et les dragons sont sauvés, et les elfes racontent à tous le crime de leur conseil.',
+                en: 'Cendrine uses the warmth of her egg to bring Aélune back to life. But Aélune has gone blind: she will never see the moon again. The forest and the dragons are saved, and the elves tell everyone about their council’s crime.',
             },
             img: 'hist_elfes_epilogue2',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'L’œuf ne s’est pas ouvert, mais il est chaud de nouveau : il respire. Gruk réclame sa pièce pour avoir gardé la page ; personne ne lui répond. Dans les nids, Cendrine compte les coquilles froides de ceux qui ne naîtront jamais.',
-                en: 'The egg has not opened, but it is warm again: it breathes. Gruk demands his coin for guarding the page; no one answers. Among the nests, Cendrine counts the cold shells of those who will never be born.',
+                fr: 'L’œuf n’a pas éclos, mais il est de nouveau chaud : le petit est vivant. Gruk réclame d’être payé pour avoir gardé la page ; personne ne lui répond. Dans les nids, Cendrine compte les œufs morts avant que la prison soit réparée.',
+                en: 'The egg has not hatched, but it is warm again: the little one is alive. Gruk asks to be paid for keeping the page; no one answers him. In the nests, Cendrine counts the eggs that died before the prison was mended.',
             },
             img: 'hist_elfes_epilogue3',
         },

@@ -24,8 +24,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Quand l’Éclipse s’est brisée comme un miroir, le soleil s’est enfin remis à tourner. Mais le miroir, lui, ne s’est pas contenté de tomber : ses éclats ont volé très loin, bien au-delà des frontières connues.',
-                en: 'When the Eclipse shattered like a mirror, the sun finally began to turn again. But the mirror did not simply fall: its shards flew far away, well beyond the known borders.',
+                fr: 'Quand l’Éclipse a été vaincue, elle s’est brisée comme un miroir, et le soleil est revenu. Mais ses morceaux ont été projetés très loin, au-delà des terres connues.',
+                en: 'When the Eclipse was defeated, it shattered like a mirror, and the sun came back. But its pieces were flung far away, beyond the known lands.',
             },
             img: 'histoire_chute',
             title: {
@@ -36,8 +36,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Pendant trois nuits, le ciel a scintillé. Douze éclats sont tombés sur quatre terres que ta carte ne montre même pas : la clairière des Fées, le marais des Sauriens, l’archipel des Pirates et la montagne des Dragons.',
-                en: 'For three nights, the sky glittered. Twelve shards fell on four lands your map doesn’t even show: the Fairy glade, the Saurian marsh, the Pirate archipelago and the Dragon mountain.',
+                fr: 'Pendant trois nuits, des lumières sont tombées du ciel. Douze éclats sont tombés sur quatre terres que ta carte ne montre même pas : la clairière des Fées, le marais des Sauriens, l’archipel des Pirates et la montagne des Dragons.',
+                en: 'For three nights, lights fell from the sky. Twelve shards landed in four lands your map does not even show: the Fairy glade, the Saurian marsh, the Pirate archipelago and the Dragon mountain.',
             },
             img: 'histoire_eclats',
             title: {
@@ -48,8 +48,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Chaque peuple a recueilli son éclat, séduit par sa lumière. Nul ne savait encore ce que le verre exigerait en retour.',
-                en: 'Each people took up its shard, drawn by its light. None yet knew what the glass would demand in return.',
+                fr: 'Chaque peuple a ramassé son éclat, parce qu’il brillait. Personne ne savait encore qu’il était dangereux.',
+                en: 'Each people picked up its shard, because it shone. No one knew yet that it was dangerous.',
             },
             img: 'histoire_peuples',
             title: {
@@ -60,8 +60,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Car chaque éclat montre à celui qui le regarde ce qu’il désire le plus : la beauté, le sommeil, les applaudissements, le trésor… Les héros s’y sont perdus. Ils sont devenus jaloux, avides, cruels, et dans leurs yeux passe un reflet d’argent.',
-                en: 'For each shard shows whoever looks into it what they desire most: beauty, sleep, applause, treasure… The heroes lost themselves in them. They became jealous, greedy, cruel, and a silver glint passes through their eyes.',
+                fr: 'Chaque éclat montre à celui qui le regarde ce qu’il veut le plus : la beauté, le sommeil, les applaudissements, le trésor… Les héros ne peuvent plus s’en détacher. Ils sont devenus jaloux, avides et cruels. Et on voit passer un reflet d’argent dans leurs yeux.',
+                en: 'Each shard shows whoever looks into it what they want most: beauty, sleep, applause, treasure… The heroes can no longer tear themselves away. They have become jealous, greedy and cruel. And a silver gleam passes through their eyes.',
             },
             img: 'histoire_regard',
             title: {
@@ -72,8 +72,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Tu franchis la frontière du monde connu. Douze héros, quatre royaumes lointains, douze éclats à briser en duel. Ils te prendront pour un voleur de reflets : tout voyageur qui lorgne leur éclat est un rival. Libère-les un à un… et découvre ce qui se cache derrière ce miroir.',
-                en: 'You cross the border of the known world. Twelve heroes, four distant kingdoms, twelve shards to break in a duel. They will take you for a thief of reflections: any traveller who eyes their shard is a rival. Free them one by one… and find out what hides behind that mirror.',
+                fr: 'Tu passes la frontière du monde connu. Douze héros, quatre royaumes, douze éclats. Les héros croiront que tu viens voler leur éclat, et ils te combattront. Bats-les un par un pour briser leurs éclats, et découvre qui les a envoyés.',
+                en: 'You cross the border of the known world. Twelve heroes, four kingdoms, twelve shards. The heroes will think you have come to steal their shard, and they will fight you. Beat them one by one to break their shards, and find out who sent them.',
             },
             img: 'histoire_voyage',
             title: {
@@ -111,8 +111,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Aucune ne remarque l’éclat qui scintille, parfois, au fond de ses propres yeux.',
-                        en: 'None of them notices the shard that glints, now and then, in the depths of their own eyes.',
+                        fr: 'Aucune ne remarque le reflet d’argent qui passe parfois dans ses propres yeux.',
+                        en: 'None of them notices the silver gleam that sometimes passes through her own eyes.',
                     },
                     img: 'royaume_fees_3',
                 },
@@ -152,12 +152,12 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -193,8 +193,8 @@ export default {
                             },
                         },
                         back: {
-                            fr: 'Ton visage me défie. Mon mauvais œil saura te faire baisser les yeux.',
-                            en: 'Your face defies me. My evil eye will make you look away.',
+                            fr: 'Tu me regardes de haut ? Mon mauvais œil va te faire tomber.',
+                            en: 'Looking down on me? My evil eye will bring you down.',
                         },
                     },
                     win: {
@@ -231,8 +231,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Dans la clairière aux champignons, les fées rangent leurs miroirs, une à une. Morgane parle à sa voisine ; entre elles, la peur demeure malgré les excuses.',
-                                en: 'In the mushroom glade, the fairies put away their mirrors, one by one. Morgan speaks to her neighbour; fear remains between them despite her apology.',
+                                fr: 'Dans la clairière aux champignons, les fées rangent leurs miroirs une à une. Morgane s’excuse auprès d’elles, mais elles ont encore peur d’elle.',
+                                en: 'In the mushroom glade, the fairies put away their mirrors one by one. Morgan apologises to them, but they are still afraid of her.',
                             },
                             img: 'chap_fe_morgane_1',
                         },
@@ -291,12 +291,12 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -339,15 +339,15 @@ export default {
                     win: {
                         who: 'fe_titania',
                         text: {
-                            fr: 'Le miroir me promettait la paix… J’ai condamné les miens à un silence sans fin.',
-                            en: 'The mirror promised me peace… I condemned my people to an endless silence.',
+                            fr: 'Le miroir me promettait la paix… Et j’ai endormi les miens pour toujours.',
+                            en: 'The mirror promised me peace… And I put my people to sleep forever.',
                         },
                     },
                     lose: {
                         who: 'fe_titania',
                         text: {
-                            fr: 'Dors, voyageur. Nul ne viendra troubler ton repos.',
-                            en: 'Sleep, traveller. None shall wake you.',
+                            fr: 'Dors, voyageur. Pour toujours.',
+                            en: 'Sleep, traveller. Forever.',
                         },
                     },
                     after: [
@@ -362,8 +362,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Titania tremble : « La voix dans l’éclat avait la mienne. Mais elle ne riait jamais. Une voix ne rit pas quand elle n’a pas de bouche. »',
-                                en: 'Titania trembles: “The voice in the shard sounded like mine. But it never laughed. A voice doesn’t laugh when it has no mouth.”',
+                                fr: 'Titania tremble : « La voix dans l’éclat ressemblait à la mienne. Mais ce n’était pas moi. Quelqu’un d’autre me parlait. »',
+                                en: 'Titania trembles: “The voice in the shard sounded like mine. But it wasn’t me. Someone else was speaking to me.”',
                             },
                             img: 'indice_fe_titania',
                         },
@@ -378,8 +378,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'La reine te glisse une fiole de poudre de rêve : « Pour les nuits où tu rêveras mal. Mais pas pour tes jours. »',
-                                en: 'The queen slips you a vial of dream dust: “For the nights you dream badly. But not for your days.”',
+                                fr: 'La reine te donne une fiole de poudre de rêve : « Pour les nuits où tu dormiras mal. »',
+                                en: 'The queen gives you a vial of dream dust: “For the nights when you sleep badly.”',
                             },
                             img: 'chap_fe_titania_2',
                         },
@@ -422,53 +422,53 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Pic a volé trois éclats aux fées de sa cour et en cache un dernier dans son chapeau. Chacun lui montre une foule qui l’acclame. Pour garder ces visions, il a dépouillé les siens et les tient sous sa coupe. Quand Pic lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.',
-                                en: 'Pic has stolen three shards from the fairies of his court and hides a last one in his hat. Each shows him a cheering crowd. To keep these visions, he has robbed his people and holds them in his power. When Pic looks up at you, a silver glint crosses their eyes. The same as in your last opponent’s.',
+                                fr: 'Pic a volé trois éclats aux fées de sa cour et en cache un autre dans son chapeau. Chacun lui montre une foule qui l’applaudit. Pour les garder, il a volé les siens et les menace. Quand Pic lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.',
+                                en: 'Pic has stolen three shards from the fairies of his court and hides another in his hat. Each one shows him a crowd applauding him. To keep them, he has robbed his own people and threatens them. When Pic looks up at you, a silver gleam passes through his eyes. The same as in your last opponent.',
                             },
                             img: 'scene_fe_pic',
                         },
                     ],
                     taunt: {
                         open: {
-                            fr: 'Contemple le grand Pic ! Mes mains sont vides, mais mon éclat commande à tes regards.',
-                            en: 'Behold the great Pic! My hands are empty, but my shard commands every eye upon me.',
+                            fr: 'Regarde le grand Pic ! Grâce à mon éclat, tu ne pourras plus détacher tes yeux de moi.',
+                            en: 'Behold the great Pic! Thanks to my shard, you won’t be able to take your eyes off me.',
                         },
                         replies: {
                             fees: {
-                                fr: 'Cet éclat souille la magie des fées. Je briserai son emprise, quel qu’en soit le prix.',
-                                en: 'That shard corrupts fairy magic. I will break its hold, whatever the cost.',
+                                fr: 'Cet éclat te rend mauvais. Je vais le briser.',
+                                en: 'That shard is making you wicked. I’m going to break it.',
                             },
                             sauriens: {
-                                fr: 'Ton éclat sssent le mensonge. Mon venin va le ronger.',
-                                en: 'Your shard ssstinks of lies. My venom will eat through it.',
+                                fr: 'Ton éclat te ment. Je vais le brissser.',
+                                en: 'Your shard is lying to you. I’m going to break it.',
                             },
                             pirates: {
-                                fr: 'Cet éclat à ton cou te mène à ta perte. Mon sabre peut encore te libérer !',
-                                en: 'That shard at your neck will be your ruin. My cutlass can still free you!',
+                                fr: 'Cet éclat te rend fou. Mon sabre va le briser !',
+                                en: 'That shard is driving you mad. My sabre will break it!',
                             },
                             dragons: {
                                 fr: 'Cet éclat te ment. Mon dragon va le faire fondre d’un seul souffle.',
                                 en: 'That shard is lying to you. My dragon will melt it in a single breath.',
                             },
                             humains: {
-                                fr: 'Cet éclat à ton cou te montre ce que tu veux, pas ce qui est. Pardonne-moi : seul un duel le brisera.',
-                                en: 'That shard at your neck shows what you want, not what is. Forgive me: only a duel will break it.',
+                                fr: 'Cet éclat te ment, et seul un duel peut le briser. Pardonne-moi.',
+                                en: 'That shard is lying to you, and only a duel can break it. Forgive me.',
                             },
                             orcs: {
-                                fr: 'Tu as trop longtemps fixé ce miroir. Je le briserai, même si tu dois tomber avec lui.',
-                                en: 'You have stared into this mirror too long. I will break it, even if you must fall with it.',
+                                fr: 'Tu as trop regardé ce miroir. Je vais le briser, même si tu tombes avec lui.',
+                                en: 'You’ve stared into that mirror too long. I’ll break it, even if you fall with it.',
                             },
                             squelettes: {
                                 fr: '…Clac. (Les os tapotent l’éclat à ton cou et secouent le crâne.)',
                                 en: '…Clack. (The bones tap the shard at your neck and shake their skulls.)',
                             },
                             elfes: {
-                                fr: 'L’éclat à ton cou ne montre que ton désir. Mes flèches mettront fin à son emprise.',
-                                en: 'The shard at your neck shows only your desire. My arrows will end its hold.',
+                                fr: 'Cet éclat te ment. Mes flèches vont le briser.',
+                                en: 'That shard is lying to you. My arrows will break it.',
                             },
                             nains: {
-                                fr: 'Ce miroir à ton cou te tient en servitude. Mon marteau brisera son emprise !',
-                                en: 'That mirror around your neck holds you in bondage. My hammer will break its hold!',
+                                fr: 'Ce miroir fait de toi son esclave. Mon marteau va le briser !',
+                                en: 'That mirror has made you its slave. My hammer will break it!',
                             },
                             demons: {
                                 fr: 'Un éclat à ton cou ? Je vais le fondre. Et toi un peu avec.',
@@ -483,15 +483,15 @@ export default {
                     win: {
                         who: 'fe_pic',
                         text: {
-                            fr: 'Plus de public, plus de voix… J’ai volé les éclats pour être aimé, et je n’ai gagné que leur peur.',
-                            en: 'No audience, no voices… I stole the shards to be loved, and won only their fear.',
+                            fr: 'Plus personne ne m’applaudit… J’ai volé les éclats pour être aimé, et maintenant tout le monde a peur de moi.',
+                            en: 'No one applauds me anymore… I stole the shards to be loved, and now everyone is afraid of me.',
                         },
                     },
                     lose: {
                         who: 'fe_pic',
                         text: {
-                            fr: 'Regarde bien. Le dernier spectacle que tu verras est ma victoire.',
-                            en: 'Look closely. The last spectacle you will see is my victory.',
+                            fr: 'Regarde bien : c’est mon plus beau tour, et tu as perdu.',
+                            en: 'Watch closely: this is my best trick, and you’ve lost.',
                         },
                     },
                     after: [
@@ -530,8 +530,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Dans les coulisses, l’éclat caché dans le chapeau de Pic a fondu en une flaque d’argent qui coule vers l’horizon, comme appelée.',
-                                en: 'Backstage, the shard hidden in Pic’s hat has melted into a puddle of silver that flows towards the horizon, as if called.',
+                                fr: 'Dans les coulisses, l’éclat caché dans le chapeau de Pic a fondu. La flaque d’argent coule toute seule vers l’horizon, comme si quelqu’un l’appelait.',
+                                en: 'Backstage, the shard hidden in Pic’s hat has melted. The silver puddle flows on its own toward the horizon, as if someone were calling it.',
                             },
                             img: 'chap_fe_pic_2',
                         },
@@ -592,8 +592,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Chacun regarde son éclat. Et dans la vase, le reflet de chacun le regarde en retour.',
-                        en: 'Each one looks into their shard. And in the mud, each one’s reflection looks back.',
+                        fr: 'Chacun regarde son éclat. Et personne ne voit que, dans la vase, son reflet bouge tout seul.',
+                        en: 'Each one stares at their shard. And no one sees that, in the mud, their reflection moves on its own.',
                     },
                     img: 'royaume_sauriens_3',
                 },
@@ -633,12 +633,12 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -674,22 +674,22 @@ export default {
                             },
                         },
                         back: {
-                            fr: 'Mes fléchettes portent le venin du crapaud lunaire. Il te laissera vivant assez longtemps.',
-                            en: 'My darts bear moon-toad venom. It will keep you alive long enough.',
+                            fr: 'Mes fléchettes sont empoisonnées. Bientôt, tu ne sentiras plus tes jambes.',
+                            en: 'My darts are poisoned. Soon you won’t feel your legs.',
                         },
                     },
                     win: {
                         who: 'sa_sssak',
                         text: {
-                            fr: 'L’éclat me montrait la plus grande proie… Mon propre reflet. Les miens ont payé ma chasse.',
-                            en: 'The shard showed me the greatest prey… My own reflection. My people paid for my hunt.',
+                            fr: 'Je chassais mon propre reflet… Et pendant ce temps, les miens avaient faim.',
+                            en: 'I was hunting my own reflection… And meanwhile, my people were starving.',
                         },
                     },
                     lose: {
                         who: 'sa_sssak',
                         text: {
-                            fr: 'Proie capturée. Le marais se nourrira de toi avant la nuit.',
-                            en: 'Prey caught. The marsh will feed on you before nightfall.',
+                            fr: 'Proie capturée.',
+                            en: 'Prey caught.',
                         },
                     },
                     after: [
@@ -759,8 +759,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Vieille Écaille garde le plus beau rocher du marais, qu’un éclat inonde d’un soleil sans fin. Elle ne veut plus que personne s’y réchauffe. Les petits sauriens meurent de froid à l’ombre. Quand Vieille Écaille lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.',
-                                en: 'Old Scale guards the finest rock in the marsh, which a shard bathes in an endless sun. She no longer wants anyone to warm themselves there. The young Saurians freeze to death in the shade. When Old Scale looks up at you, a silver glint crosses their eyes. The same as in your last opponent’s.',
+                                fr: 'Vieille Écaille garde le plus beau rocher du marais. Son éclat le chauffe comme un soleil qui ne se couche jamais. Elle ne laisse plus personne s’y réchauffer, et les petits sauriens meurent de froid à l’ombre. Quand Vieille Écaille lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.',
+                                en: 'Old Scale guards the finest rock in the marsh. Her shard warms it like a sun that never sets. She no longer lets anyone warm up on it, and the little saurians are dying of cold in the shade. When Old Scale looks up at you, a silver gleam passes through her eyes. The same as in your last opponent.',
                             },
                             img: 'scene_sa_vieille_ecaille',
                         },
@@ -772,12 +772,12 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -820,8 +820,8 @@ export default {
                     win: {
                         who: 'sa_vieille_ecaille',
                         text: {
-                            fr: 'L’éclat promettait un soleil sans fin… J’ai laissé les petits mourir de froid pour une lumière morte.',
-                            en: 'The shard promised endless sun… I left the young to freeze to death for a dead light.',
+                            fr: 'J’ai laissé les petits mourir de froid pour un faux soleil…',
+                            en: 'I let the little ones die of cold for a false sun…',
                         },
                     },
                     lose: {
@@ -851,16 +851,16 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Le rocher chaud est de nouveau ouvert à tous. Les petits sauriens s’y pressent ; Vieille Écaille veille sur eux sans effacer leur souffrance.',
-                                en: 'The warm rock is open to all again. The little Saurians crowd upon it; Old Scale watches over them, unable to undo their suffering.',
+                                fr: 'Le rocher chaud est de nouveau à tout le monde. Les petits sauriens s’y serrent les uns contre les autres. Vieille Écaille veille sur eux, mais certains sont déjà morts de froid.',
+                                en: 'The warm rock belongs to everyone again. The little saurians huddle together on it. Old Scale watches over them, but some have already died of cold.',
                             },
                             img: 'chap_sa_vieille_ecaille_1',
                         },
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Au bord du marais, le soleil se couche enfin. La vieille gardienne veille : certains des siens ne survivront peut-être pas à la nuit.',
-                                en: 'At the edge of the marsh, the sun sets at last. The old warden keeps watch: some of her people may not survive the night.',
+                                fr: 'Le soleil se couche. Vieille Écaille reste avec les petits : certains ne passeront peut-être pas la nuit.',
+                                en: 'The sun sets. Old Scale stays with the little ones: some may not survive the night.',
                             },
                             img: 'chap_sa_vieille_ecaille_2',
                         },
@@ -903,8 +903,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Ixa refuse de muer depuis qu’elle s’est vue dans son éclat : une peau parfaite, sans une rayure. Sa peau se craquelle ; ses plaies la rongent, et son village reste sans chamane. Quand Ixa lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.',
-                                en: 'Ixa has refused to molt ever since she saw herself in her shard: perfect skin, without a scratch. Her skin cracks; her wounds torment her, and her village is left without its shaman. When Ixa looks up at you, a silver glint crosses their eyes. The same as in your last opponent’s.',
+                                fr: 'Ixa refuse de muer depuis qu’elle s’est vue dans son éclat avec une peau parfaite. Sa vieille peau se craquelle, elle a des plaies partout, et son village n’a plus de chamane. Quand Ixa lève les yeux vers toi, un reflet d’argent y passe. Le même que chez ton dernier adversaire.',
+                                en: 'Ixa has refused to molt since she saw herself in her shard with perfect skin. Her old skin is cracking, she has sores everywhere, and her village no longer has a shaman. When Ixa looks up at you, a silver gleam passes through her eyes. The same as in your last opponent.',
                             },
                             img: 'scene_sa_ixa',
                         },
@@ -916,40 +916,40 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Cet éclat souille la magie des fées. Je briserai son emprise, quel qu’en soit le prix.',
-                                en: 'That shard corrupts fairy magic. I will break its hold, whatever the cost.',
+                                fr: 'Cet éclat te rend mauvais. Je vais le briser.',
+                                en: 'That shard is making you wicked. I’m going to break it.',
                             },
                             sauriens: {
-                                fr: 'Ton éclat sssent le mensonge. Mon venin va le ronger.',
-                                en: 'Your shard ssstinks of lies. My venom will eat through it.',
+                                fr: 'Ton éclat te ment. Je vais le brissser.',
+                                en: 'Your shard is lying to you. I’m going to break it.',
                             },
                             pirates: {
-                                fr: 'Cet éclat à ton cou te mène à ta perte. Mon sabre peut encore te libérer !',
-                                en: 'That shard at your neck will be your ruin. My cutlass can still free you!',
+                                fr: 'Cet éclat te rend fou. Mon sabre va le briser !',
+                                en: 'That shard is driving you mad. My sabre will break it!',
                             },
                             dragons: {
                                 fr: 'Cet éclat te ment. Mon dragon va le faire fondre d’un seul souffle.',
                                 en: 'That shard is lying to you. My dragon will melt it in a single breath.',
                             },
                             humains: {
-                                fr: 'Cet éclat à ton cou te montre ce que tu veux, pas ce qui est. Pardonne-moi : seul un duel le brisera.',
-                                en: 'That shard at your neck shows what you want, not what is. Forgive me: only a duel will break it.',
+                                fr: 'Cet éclat te ment, et seul un duel peut le briser. Pardonne-moi.',
+                                en: 'That shard is lying to you, and only a duel can break it. Forgive me.',
                             },
                             orcs: {
-                                fr: 'Tu as trop longtemps fixé ce miroir. Je le briserai, même si tu dois tomber avec lui.',
-                                en: 'You have stared into this mirror too long. I will break it, even if you must fall with it.',
+                                fr: 'Tu as trop regardé ce miroir. Je vais le briser, même si tu tombes avec lui.',
+                                en: 'You’ve stared into that mirror too long. I’ll break it, even if you fall with it.',
                             },
                             squelettes: {
                                 fr: '…Clac. (Les os tapotent l’éclat à ton cou et secouent le crâne.)',
                                 en: '…Clack. (The bones tap the shard at your neck and shake their skulls.)',
                             },
                             elfes: {
-                                fr: 'L’éclat à ton cou ne montre que ton désir. Mes flèches mettront fin à son emprise.',
-                                en: 'The shard at your neck shows only your desire. My arrows will end its hold.',
+                                fr: 'Cet éclat te ment. Mes flèches vont le briser.',
+                                en: 'That shard is lying to you. My arrows will break it.',
                             },
                             nains: {
-                                fr: 'Ce miroir à ton cou te tient en servitude. Mon marteau brisera son emprise !',
-                                en: 'That mirror around your neck holds you in bondage. My hammer will break its hold!',
+                                fr: 'Ce miroir fait de toi son esclave. Mon marteau va le briser !',
+                                en: 'That mirror has made you its slave. My hammer will break it!',
                             },
                             demons: {
                                 fr: 'Un éclat à ton cou ? Je vais le fondre. Et toi un peu avec.',
@@ -971,8 +971,8 @@ export default {
                     lose: {
                         who: 'sa_ixa',
                         text: {
-                            fr: 'Ma peau tiendra. Ton sang nourrira le marais.',
-                            en: 'My skin will hold. Your blood will feed the marsh.',
+                            fr: 'Ma peau tiendra. Toi, tu vas mourir dans ce marais.',
+                            en: 'My skin will hold. You will die in this marsh.',
                         },
                     },
                     after: [
@@ -995,8 +995,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'La vieille peau tombe, et dedans Ixa retrouve un petit éclat collé. « Ces éclats ne sont pas du verre ordinaire, dit-elle. Ce sont les restes d’une grande silhouette, qui a voulu tout garder sans jamais rien changer. »',
-                                en: 'The old skin falls away, and inside it Ixa finds a tiny shard stuck. “These aren’t ordinary glass,” she says. “They are what is left of a great silhouette, which wanted to keep everything without ever changing.”',
+                                fr: 'La vieille peau tombe, et Ixa y trouve un petit éclat collé. « Ce n’est pas du verre ordinaire, dit-elle. Ce sont les morceaux de quelqu’un. Quelqu’un qui veut tout garder et ne jamais rien changer. »',
+                                en: 'The old skin falls away, and Ixa finds a small shard stuck to it. “This isn’t ordinary glass,” she says. “These are pieces of someone. Someone who wants to keep everything and never change anything.”',
                             },
                             img: 'indice_sa_ixa',
                         },
@@ -1011,8 +1011,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Dans la peau abandonnée, Ixa trouve un cordon d’argent qui monte vers le ciel, tendu vers une présence encore lointaine.',
-                                en: 'In the discarded skin, Ixa finds a silver cord rising into the sky, drawn towards a distant presence.',
+                                fr: 'Dans la peau abandonnée, Ixa trouve un fil d’argent qui monte vers le ciel, tendu vers quelque chose de très loin.',
+                                en: 'In the shed skin, Ixa finds a silver thread rising toward the sky, stretched toward something very far away.',
                             },
                             img: 'chap_sa_ixa_2',
                         },
@@ -1073,8 +1073,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Les mouettes ont déserté le port. Même elles ne se fient plus à ce qui brille.',
-                        en: 'The seagulls have deserted the port. Even they no longer trust what glitters.',
+                        fr: 'Même les mouettes ont quitté le port.',
+                        en: 'Even the gulls have left the harbour.',
                     },
                     img: 'royaume_pirates_3',
                 },
@@ -1114,12 +1114,12 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -1193,8 +1193,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Barbe-Grise jette l’éclat par-dessus bord. La mer lui apparaît enfin telle qu’elle est ; il ramène au port son équipage affamé et son navire meurtri.',
-                                en: 'Graybeard throws the shard overboard. At last he sees the sea as it is; he brings his starving crew and battered ship back to port.',
+                                fr: 'Barbe-Grise jette l’éclat par-dessus bord. Il voit enfin la vérité : son navire est abîmé et ses hommes ont faim. Il les ramène au port.',
+                                en: 'Greybeard throws the shard overboard. At last he sees the truth: his ship is battered and his men are hungry. He brings them back to port.',
                             },
                             img: 'chap_pi_barbe_grise_1',
                         },
@@ -1253,12 +1253,12 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -1308,8 +1308,8 @@ export default {
                     lose: {
                         who: 'pi_anne',
                         text: {
-                            fr: 'Ton butin est à moi. La mer gardera le reste de toi.',
-                            en: 'Your plunder is mine. The sea will keep what remains of you.',
+                            fr: 'Ton butin est à moi. Toi, tu finis à la mer.',
+                            en: 'Your loot is mine. You end up in the sea.',
                         },
                     },
                     after: [
@@ -1332,16 +1332,16 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Anne la Rouge rend le butin aux marchands ; les mouettes tournent au-dessus du port. Son or diminue, et ses amis gardent leurs distances.',
-                                en: 'Red Anne returns the loot to the merchants; gulls circle over the harbour. Her gold dwindles, and her friends keep their distance.',
+                                fr: 'Anne rend le butin aux marchands. Elle n’a presque plus d’or, et ses amis ne lui font plus confiance.',
+                                en: 'Anne gives the loot back to the merchants. She has almost no gold left, and her friends no longer trust her.',
                             },
                             img: 'chap_pi_anne_1',
                         },
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Elle te donne son registre : « Cherche la même écriture sur l’île au cadre. Celui qui l’a tracée n’a jamais rien volé… il se contente d’attendre. »',
-                                en: 'She gives you her ledger: “Look for the same handwriting on the island with the frame. Whoever wrote it never stole a thing… he just waits.”',
+                                fr: 'Elle te donne son registre : « Cherche la même écriture sur l’île au cadre. Celui qui a écrit ça ne vole rien lui-même. Il attend qu’on lui apporte tout. »',
+                                en: 'She gives you her ledger: “Look for the same handwriting on the frame island. Whoever wrote this never steals anything himself. He waits for everything to be brought to him.”',
                             },
                             img: 'chap_pi_anne_2',
                         },
@@ -1397,40 +1397,40 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Cet éclat souille la magie des fées. Je briserai son emprise, quel qu’en soit le prix.',
-                                en: 'That shard corrupts fairy magic. I will break its hold, whatever the cost.',
+                                fr: 'Cet éclat te rend mauvais. Je vais le briser.',
+                                en: 'That shard is making you wicked. I’m going to break it.',
                             },
                             sauriens: {
-                                fr: 'Ton éclat sssent le mensonge. Mon venin va le ronger.',
-                                en: 'Your shard ssstinks of lies. My venom will eat through it.',
+                                fr: 'Ton éclat te ment. Je vais le brissser.',
+                                en: 'Your shard is lying to you. I’m going to break it.',
                             },
                             pirates: {
-                                fr: 'Cet éclat à ton cou te mène à ta perte. Mon sabre peut encore te libérer !',
-                                en: 'That shard at your neck will be your ruin. My cutlass can still free you!',
+                                fr: 'Cet éclat te rend fou. Mon sabre va le briser !',
+                                en: 'That shard is driving you mad. My sabre will break it!',
                             },
                             dragons: {
                                 fr: 'Cet éclat te ment. Mon dragon va le faire fondre d’un seul souffle.',
                                 en: 'That shard is lying to you. My dragon will melt it in a single breath.',
                             },
                             humains: {
-                                fr: 'Cet éclat à ton cou te montre ce que tu veux, pas ce qui est. Pardonne-moi : seul un duel le brisera.',
-                                en: 'That shard at your neck shows what you want, not what is. Forgive me: only a duel will break it.',
+                                fr: 'Cet éclat te ment, et seul un duel peut le briser. Pardonne-moi.',
+                                en: 'That shard is lying to you, and only a duel can break it. Forgive me.',
                             },
                             orcs: {
-                                fr: 'Tu as trop longtemps fixé ce miroir. Je le briserai, même si tu dois tomber avec lui.',
-                                en: 'You have stared into this mirror too long. I will break it, even if you must fall with it.',
+                                fr: 'Tu as trop regardé ce miroir. Je vais le briser, même si tu tombes avec lui.',
+                                en: 'You’ve stared into that mirror too long. I’ll break it, even if you fall with it.',
                             },
                             squelettes: {
                                 fr: '…Clac. (Les os tapotent l’éclat à ton cou et secouent le crâne.)',
                                 en: '…Clack. (The bones tap the shard at your neck and shake their skulls.)',
                             },
                             elfes: {
-                                fr: 'L’éclat à ton cou ne montre que ton désir. Mes flèches mettront fin à son emprise.',
-                                en: 'The shard at your neck shows only your desire. My arrows will end its hold.',
+                                fr: 'Cet éclat te ment. Mes flèches vont le briser.',
+                                en: 'That shard is lying to you. My arrows will break it.',
                             },
                             nains: {
-                                fr: 'Ce miroir à ton cou te tient en servitude. Mon marteau brisera son emprise !',
-                                en: 'That mirror around your neck holds you in bondage. My hammer will break its hold!',
+                                fr: 'Ce miroir fait de toi son esclave. Mon marteau va le briser !',
+                                en: 'That mirror has made you its slave. My hammer will break it!',
                             },
                             demons: {
                                 fr: 'Un éclat à ton cou ? Je vais le fondre. Et toi un peu avec.',
@@ -1452,8 +1452,8 @@ export default {
                     lose: {
                         who: 'pi_borgne',
                         text: {
-                            fr: 'En plein cœur. La mer gardera tes morts.',
-                            en: 'Through the heart. The sea will keep your dead.',
+                            fr: 'En plein cœur.',
+                            en: 'Right in the heart.',
                         },
                     },
                     after: [
@@ -1484,8 +1484,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Le Borgne fait taire ses canons. Devant les tombes de ses victimes, il songe aux ombres qui les lui ont fait prendre pour des ennemis.',
-                                en: 'One-Eye silences his cannons. Before his victims’ graves, he remembers the shadows that made him mistake them for enemies.',
+                                fr: 'Le Borgne fait taire ses canons. Devant les tombes de ses victimes, il comprend que l’éclat lui a fait tirer sur des innocents.',
+                                en: 'One-Eye silences his cannons. Before the graves of his victims, he understands that the shard made him shoot innocent people.',
                             },
                             img: 'chap_pi_borgne_1',
                         },
@@ -1554,8 +1554,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Dans la montagne, tout le monde convoite quelque chose. Et personne ne se demande qui a fait tomber le miroir.',
-                        en: 'In the mountain, everyone covets something. And nobody asks who made the mirror fall.',
+                        fr: 'Dans la montagne, tout le monde veut quelque chose. Et personne ne se demande qui a fait tomber le miroir.',
+                        en: 'On the mountain, everyone wants something. And no one wonders who made the mirror fall.',
                     },
                     img: 'royaume_dragons_3',
                 },
@@ -1595,12 +1595,12 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -1636,8 +1636,8 @@ export default {
                             },
                         },
                         back: {
-                            fr: 'Mon petit grandira, l’éclat me l’a promis. Nul ne me prendra cet avenir.',
-                            en: 'My little one will grow, the shard promised. No one shall take that future from me.',
+                            fr: 'Mon petit grandira, l’éclat me l’a promis. Personne ne me le prendra.',
+                            en: 'My little one will grow up, the shard promised me. No one will take him from me.',
                         },
                     },
                     win: {
@@ -1734,12 +1734,12 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Que tes rêves te gardent… car nous allons combattre.',
-                                en: 'May your dreams guard you… we are going to fight.',
+                                fr: 'Tu ne m’endormiras pas. En garde !',
+                                en: 'You won’t put me to sleep. En garde!',
                             },
                             sauriens: {
-                                fr: 'Sssi tu veux te battre, attends au moins qu’il fasse jour.',
-                                en: 'Ssso you want to fight? At least wait for daylight.',
+                                fr: 'Sssi tu veux te battre, je suis prêt.',
+                                en: 'If you want to fight, I’m ready.',
                             },
                             pirates: {
                                 fr: 'Hissez le pavillon, les gars ! Celui-là, on le pille jusqu’aux bottes !',
@@ -1782,8 +1782,8 @@ export default {
                     win: {
                         who: 'dr_gruk',
                         text: {
-                            fr: 'Une montagne d’or dans le miroir… et dehors, mes sujets dépouillés. Ma couronne pèse plus que mon trésor.',
-                            en: 'A mountain of gold in the mirror… outside, my subjects stripped bare. My crown weighs more than my treasure.',
+                            fr: 'Une montagne d’or dans le miroir… et dehors, mes sujets affamés. J’ai tout pris pour un tas d’or.',
+                            en: 'A mountain of gold in the mirror… and outside, my starving subjects. I took everything for a heap of gold.',
                         },
                     },
                     lose: {
@@ -1805,8 +1805,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Gruk consulte sa liste, l’air sombre : « Douze éclats, douze héros. Douze envies de plus pour la silhouette dans le verre. Elle compte sur nous pour nous battre entre nous. »',
-                                en: 'Gruk reads his list, grim: “Twelve shards, twelve heroes. Twelve more desires for the silhouette in the glass. She’s counting on us to fight each other.”',
+                                fr: 'Gruk consulte sa liste, l’air sombre : « Douze éclats, douze héros. La silhouette dans le verre se nourrit de nos envies. Elle compte sur nous pour nous battre entre nous. »',
+                                en: 'Gruk checks his list, looking grim: “Twelve shards, twelve heroes. The figure in the glass feeds on what we want. It is counting on us to fight each other.”',
                             },
                             img: 'indice_dr_gruk',
                         },
@@ -1821,8 +1821,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Sur la porte du trésor, Gruk accroche une pancarte griffonnée. Les kobolds attendent leur part, mais nul ne lui tourne le dos.',
-                                en: 'On the treasury door, Gruk hangs a scrawled sign. The kobolds await their share, but none turns his back on him.',
+                                fr: 'Sur la porte du trésor, Gruk accroche une pancarte : « Une pièce par kobold. » Les kobolds font la queue, mais ils le surveillent.',
+                                en: 'On the treasure door, Gruk hangs a sign: “One coin per kobold.” The kobolds line up, but they keep an eye on him.',
                             },
                             img: 'chap_dr_gruk_2',
                         },
@@ -1878,40 +1878,40 @@ export default {
                         },
                         replies: {
                             fees: {
-                                fr: 'Cet éclat souille la magie des fées. Je briserai son emprise, quel qu’en soit le prix.',
-                                en: 'That shard corrupts fairy magic. I will break its hold, whatever the cost.',
+                                fr: 'Cet éclat te rend mauvais. Je vais le briser.',
+                                en: 'That shard is making you wicked. I’m going to break it.',
                             },
                             sauriens: {
-                                fr: 'Ton éclat sssent le mensonge. Mon venin va le ronger.',
-                                en: 'Your shard ssstinks of lies. My venom will eat through it.',
+                                fr: 'Ton éclat te ment. Je vais le brissser.',
+                                en: 'Your shard is lying to you. I’m going to break it.',
                             },
                             pirates: {
-                                fr: 'Cet éclat à ton cou te mène à ta perte. Mon sabre peut encore te libérer !',
-                                en: 'That shard at your neck will be your ruin. My cutlass can still free you!',
+                                fr: 'Cet éclat te rend fou. Mon sabre va le briser !',
+                                en: 'That shard is driving you mad. My sabre will break it!',
                             },
                             dragons: {
                                 fr: 'Cet éclat te ment. Mon dragon va le faire fondre d’un seul souffle.',
                                 en: 'That shard is lying to you. My dragon will melt it in a single breath.',
                             },
                             humains: {
-                                fr: 'Cet éclat à ton cou te montre ce que tu veux, pas ce qui est. Pardonne-moi : seul un duel le brisera.',
-                                en: 'That shard at your neck shows what you want, not what is. Forgive me: only a duel will break it.',
+                                fr: 'Cet éclat te ment, et seul un duel peut le briser. Pardonne-moi.',
+                                en: 'That shard is lying to you, and only a duel can break it. Forgive me.',
                             },
                             orcs: {
-                                fr: 'Tu as trop longtemps fixé ce miroir. Je le briserai, même si tu dois tomber avec lui.',
-                                en: 'You have stared into this mirror too long. I will break it, even if you must fall with it.',
+                                fr: 'Tu as trop regardé ce miroir. Je vais le briser, même si tu tombes avec lui.',
+                                en: 'You’ve stared into that mirror too long. I’ll break it, even if you fall with it.',
                             },
                             squelettes: {
                                 fr: '…Clac. (Les os tapotent l’éclat à ton cou et secouent le crâne.)',
                                 en: '…Clack. (The bones tap the shard at your neck and shake their skulls.)',
                             },
                             elfes: {
-                                fr: 'L’éclat à ton cou ne montre que ton désir. Mes flèches mettront fin à son emprise.',
-                                en: 'The shard at your neck shows only your desire. My arrows will end its hold.',
+                                fr: 'Cet éclat te ment. Mes flèches vont le briser.',
+                                en: 'That shard is lying to you. My arrows will break it.',
                             },
                             nains: {
-                                fr: 'Ce miroir à ton cou te tient en servitude. Mon marteau brisera son emprise !',
-                                en: 'That mirror around your neck holds you in bondage. My hammer will break its hold!',
+                                fr: 'Ce miroir fait de toi son esclave. Mon marteau va le briser !',
+                                en: 'That mirror has made you its slave. My hammer will break it!',
                             },
                             demons: {
                                 fr: 'Un éclat à ton cou ? Je vais le fondre. Et toi un peu avec.',
@@ -1926,8 +1926,8 @@ export default {
                     win: {
                         who: 'dr_vorlag',
                         text: {
-                            fr: 'Je voulais être le seul… J’ai chassé les miens et livré notre montagne à la solitude.',
-                            en: 'I wanted to be the only one… I drove my kin away and left our mountain desolate.',
+                            fr: 'Je voulais être le seul… J’ai chassé les miens, et je suis resté seul.',
+                            en: 'I wanted to be the only one… I drove my kin away, and I was left alone.',
                         },
                     },
                     lose: {
@@ -1957,8 +1957,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Libéré, Vorlag rugit doucement : « Celle qui nous a envoyé les éclats n’est pas l’Éclipse. C’est son reflet : tout ce qu’elle a laissé en tombant. Il a faim de désirs. Et il t’attend, au bout des douze. »',
-                                en: 'Freed, Vorlag growls softly: “Whoever sent us the shards is not the Eclipse. It is her reflection: everything she left behind when she fell. It hungers for desires. And it waits for you, at the end of the twelve.”',
+                                fr: 'Libéré, Vorlag grogne doucement : « Ce n’est pas l’Éclipse qui nous a envoyé les éclats. C’est son reflet, ce qui reste d’elle. Il se nourrit de nos envies. Et il t’attend, au bout des douze. »',
+                                en: 'Freed, Vorlag growls softly: “It wasn’t the Eclipse that sent us the shards. It was its reflection, what is left of it. It feeds on what we want. And it is waiting for you, after the twelve.”',
                             },
                             img: 'indice_dr_vorlag',
                         },
@@ -1973,8 +1973,8 @@ export default {
                         {
                             who: 'narrateur',
                             text: {
-                                fr: 'Au loin, au-delà de douze pics, une lueur argentée palpite au sommet d’une tour que personne n’a jamais vue : le reflet se prépare.',
-                                en: 'Far away, beyond twelve peaks, a silver glow pulses atop a tower no one has ever seen: the reflection is getting ready.',
+                                fr: 'Très loin, au-delà de douze sommets, une lumière d’argent brille en haut d’une tour que personne n’a jamais vue.',
+                                en: 'Far away, beyond twelve peaks, a silver light shines at the top of a tower no one has ever seen.',
                             },
                             img: 'chap_dr_vorlag_2',
                         },
@@ -2012,8 +2012,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Dans tout le pays, plus un seul éclat ne scintille… sauf un reflet, tout là-bas, plus grand que tous les autres. Le douzième éclat se fend et s’élève, comme les onze autres, tous attirés vers le même point. Dans un grand cadre vide, au bout d’une salle sans fin, une silhouette de verre brisé se redresse et sourit sans bouche.',
-                en: 'Across the land, not a single shard glitters any more… except one reflection, far away, bigger than all the others. The twelfth shard cracks and rises, like the eleven others, all drawn towards the same point. In a great empty frame, at the end of an endless hall, a silhouette of broken glass stands up and smiles without a mouth.',
+                fr: 'Dans tout le pays, plus un seul éclat ne brille… sauf un reflet, tout là-bas, plus grand que les autres. Le douzième éclat se fend et s’envole, comme les onze autres, vers le même point. Dans un grand cadre vide, une silhouette faite de verre brisé se lève. Elle n’a pas de bouche, mais on sent qu’elle sourit.',
+                en: 'Across the land, not a single shard shines anymore… except one reflection, far away, bigger than the others. The twelfth shard cracks and flies off, like the eleven others, toward the same point. In a great empty frame, a figure made of broken glass stands up. It has no mouth, but you can feel it smiling.',
             },
             img: 'histoire_reflet',
         },
@@ -2066,49 +2066,49 @@ export default {
             before: [],
             taunt: {
                 open: {
-                    fr: 'Douze éclats, douze désirs… Tu m’as rapporté chaque morceau. Tu as servi ma faim.',
-                    en: 'Twelve shards, twelve desires… You brought me every piece. You served my hunger.',
+                    fr: 'Douze éclats… Merci : tu m’as rapporté tous les morceaux.',
+                    en: 'Twelve shards… Thank you: you brought me every piece.',
                 },
                 replies: {
                     fees: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                     sauriens: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                     pirates: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                     dragons: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                     humains: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                     orcs: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                     squelettes: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                     elfes: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                     nains: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                     demons: {
-                        fr: 'Alors c’était toi, depuis le début : le reflet qui a tout nourri. Ce soir, le miroir se referme.',
-                        en: 'So it was you all along: the reflection that fed on it all. Tonight, the mirror closes.',
+                        fr: 'Alors c’était toi, depuis le début. Ce soir, je te brise.',
+                        en: 'So it was you, all along. Tonight, I break you.',
                     },
                 },
                 back: {
@@ -2151,16 +2151,16 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Chaque héros s’y regarde : Morgane sans sa couronne, Anne sans son or, Vorlag sans son trône. Personne ne parle. Les quatre peuples repartent chacun chez eux, armes à la main : ce qu’ils ont perdu ne se rachète pas.',
-                en: 'Each hero looks into it: Morgan without her crown, Anne without her gold, Vorlag without his throne. No one speaks. The four peoples return to their homes, weapons in hand: what they have lost cannot be bought back.',
+                fr: 'Chaque héros s’y regarde : Morgane sans sa couronne, Anne sans son or, Vorlag sans son trône. Personne ne parle. Les quatre peuples rentrent chez eux, armes à la main. Ceux qui sont morts ne reviendront pas.',
+                en: 'Each hero looks into it: Morgan without her crown, Anne without her gold, Vorlag without his throne. No one speaks. The four peoples go home, weapons in hand. Those who died will not come back.',
             },
             img: 'histoire_banquet',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Les éclats sont réunis, le miroir dit vrai. Ton nom demeure dans les chroniques, avec ceux qui ont payé ta victoire.',
-                en: 'The shards are gathered, the mirror speaks true. Your name endures in the chronicles, alongside those who paid for your victory.',
+                fr: 'Les éclats sont réunis, et le miroir dit la vérité. Ton nom entre dans les chroniques, avec ceux qui sont morts pendant ta quête.',
+                en: 'The shards are reunited, and the mirror tells the truth. Your name enters the chronicles, alongside those who died during your quest.',
             },
             img: 'histoire_gloire',
         },

@@ -1,0 +1,162 @@
+{
+ "intro.0.text": {
+  "fr": "Il y a sept lunes, le soleil s’est arrêté au ras de l’horizon. Depuis, il n’y a plus ni jour ni nuit : seulement un crépuscule qui ne finit pas. Même le sable des sabliers ne tombe plus.",
+  "en": "Seven moons ago, the sun stopped just above the horizon. Since then there has been no day and no night: only a dusk that never ends. Even the sand in the hourglasses no longer falls."
+ },
+ "intro.2.text": {
+  "fr": "Le lendemain, six peuples marchaient les uns contre les autres. Chacun se croyait trahi. Aucun ne se demanda qui avait écrit les lettres.",
+  "en": "The next day, six peoples marched against one another. Each believed it had been betrayed. None wondered who had written the letters."
+ },
+ "parts.0.chapters.0.taunt.open": {
+  "fr": "La lumière m’a dit de te combattre. Prépare-toi.",
+  "en": "The light told me to fight you. Get ready."
+ },
+ "parts.0.chapters.0.taunt.back": {
+  "fr": "Tu es courageux. Mais les courageux meurent aussi.",
+  "en": "You are brave. But the brave die too."
+ },
+ "parts.0.chapters.0.after.1.text": {
+  "fr": "Les flammes des bougies cessent de trembler. Sous le vitrail, tu ramasses un morceau de cire noire, encore tiède.",
+  "en": "The candle flames stop flickering. Under the stained glass, you pick up a piece of black wax, still warm."
+ },
+ "parts.1.chapters.1.after.3.text": {
+  "fr": "Chaque battement envoie un signal vers le ciel violet. Quelqu’un, là-haut, l’écoutait.",
+  "en": "Each beat sends a signal toward the violet sky. Someone up there was listening."
+ },
+ "parts.1.chapters.2.taunt.open": {
+  "fr": "Approche, mon petit… Mon venin t’attend.",
+  "en": "Come closer, little one… My venom is waiting for you."
+ },
+ "parts.2.arrival.2.text": {
+  "fr": "Les morts marchent. Mais qui les commande ?",
+  "en": "The dead are walking. But who commands them?"
+ },
+ "parts.2.chapters.0.before.0.text": {
+  "fr": "Toutes les nuits, les squelettes de Mortifer dansent, comme tirés par des cordes invisibles. Ce n’est pas sa magie. Il a peur de ce pouvoir qu’il ne connaît pas.",
+  "en": "Every night, Mortifer’s skeletons dance, as if pulled by invisible strings. It is not his magic. He is afraid of this power he does not know."
+ },
+ "parts.2.chapters.0.taunt.back": {
+  "fr": "Tu entends ces os ? Ils veulent de nouveaux morts.",
+  "en": "Hear those bones? They want new dead."
+ },
+ "parts.2.chapters.1.taunt.open": {
+  "fr": "Ton âme m’appartiendra, comme celles de ma collection.",
+  "en": "Your soul will belong to me, like those in my collection."
+ },
+ "parts.2.chapters.1.taunt.back": {
+  "fr": "Ma malédiction te suivra jusque dans ta tombe.",
+  "en": "My curse will follow you into your grave."
+ },
+ "parts.2.chapters.1.win.text": {
+  "fr": "Tu m’as eue… Mais celle qui nous commande, elle, ne perd jamais.",
+  "en": "You got me… But the one who commands us never loses."
+ },
+ "parts.2.chapters.1.lose.text": {
+  "fr": "Ton âme restera enfermée. Personne ne viendra la chercher.",
+  "en": "Your soul will stay locked up. No one will come for it."
+ },
+ "parts.3.arrival.0.text": {
+  "fr": "La forêt des Elfes a fermé ses portes. En une seule nuit, les racines ont recouvert les chemins.",
+  "en": "The Elven forest has closed its gates. In a single night, roots covered the paths."
+ },
+ "parts.3.chapters.0.win.text": {
+  "fr": "Je vois clair à nouveau… Je descends de mon arbre : nous devons parler.",
+  "en": "I can see clearly again… I’m coming down from my tree: we need to talk."
+ },
+ "parts.3.chapters.0.lose.text": {
+  "fr": "Tu mourras dans cette forêt.",
+  "en": "You will die in this forest."
+ },
+ "parts.3.chapters.0.after.3.text": {
+  "fr": "Les racines qui bloquaient les chemins commencent à bouger.",
+  "en": "The roots blocking the paths begin to move."
+ },
+ "parts.3.chapters.1.taunt.open": {
+  "fr": "Je soigne les elfes. Pas leurs ennemis.",
+  "en": "I heal elves. Not their enemies."
+ },
+ "parts.3.chapters.1.win.text": {
+  "fr": "Je vois clair… Je te prenais pour un ennemi. Pardonne-moi, voyageur.",
+  "en": "I see clearly… I took you for an enemy. Forgive me, traveller."
+ },
+ "parts.3.chapters.1.after.1.text": {
+  "fr": "Faelar comprend enfin : ces plaies ne viennent pas des armes. Elles viennent de la lueur violette, qui prend la force de ceux qu’elle tient.",
+  "en": "Faelar finally understands: these wounds do not come from weapons. They come from the violet glow, which takes the strength of those it holds."
+ },
+ "parts.3.chapters.1.after.2.text": {
+  "fr": "À la source, les plaies violettes se referment enfin. Les blessés se relèvent, encore faibles.",
+  "en": "At the spring, the violet wounds finally close. The wounded get up, still weak."
+ },
+ "parts.3.chapters.1.after.3.text": {
+  "fr": "Faelar garde une goutte de lumière violette dans une fiole. « Je veux savoir ce qui nous a fait ça », dit-il.",
+  "en": "Faelar keeps a drop of violet light in a vial. “I want to know what did this to us,” he says."
+ },
+ "parts.3.chapters.2.taunt.open": {
+  "fr": "Tu entres dans mon royaume sans permission. Tu vas le regretter.",
+  "en": "You enter my kingdom without leave. You will regret it."
+ },
+ "parts.3.chapters.2.taunt.back": {
+  "fr": "Ma forêt va te perdre. Tu ne retrouveras jamais la sortie.",
+  "en": "My forest will lose you. You will never find the way out."
+ },
+ "parts.4.arrival.2.text": {
+  "fr": "Les nains vendent des armes pour la guerre. Et toutes ces armes sont achetées par le même client.",
+  "en": "The dwarves sell weapons for the war. And all those weapons are bought by the same customer."
+ },
+ "parts.4.chapters.1.taunt.back": {
+  "fr": "Cet acier tiendra jusqu’à ma mort.",
+  "en": "This steel will hold until I die."
+ },
+ "parts.4.chapters.2.lose.text": {
+  "fr": "Recule, ou je tire encore.",
+  "en": "Back off, or I fire again."
+ },
+ "parts.5.arrival.0.text": {
+  "fr": "Même les Démons ont peur. Leur magie ne les protège plus.",
+  "en": "Even the Demons are afraid. Their magic no longer protects them."
+ },
+ "parts.5.arrival.1.text": {
+  "fr": "Les diablotins de Malva tirent sur un fil qui monte jusqu’au ciel. Les flammes de l’abîme d’Azrak se penchent toutes vers un soleil noir. Seule Vesper sourit : elle croit savoir qui tire les ficelles.",
+  "en": "Malva’s imps tug at a thread rising up to the sky. The flames of Azrak’s abyss all lean toward a black sun. Only Vesper smiles: she thinks she knows who is pulling the strings."
+ },
+ "parts.5.chapters.0.lose.text": {
+  "fr": "Les petits ont fini. Tes morts iront dans l’abîme.",
+  "en": "The little ones are done. Your dead will go into the abyss."
+ },
+ "parts.5.chapters.1.lose.text": {
+  "fr": "L’abîme a eu sa part.",
+  "en": "The abyss has had its share."
+ },
+ "finale.0.win.text": {
+  "fr": "Impossible… Le soleil repart… C’est la fin du Crépuscule…",
+  "en": "Impossible… The sun is moving again… It’s the end of the Twilight…"
+ },
+ "finale.0.lose.text": {
+  "fr": "Le Crépuscule ne finira jamais.",
+  "en": "The Twilight will never end."
+ },
+ "epilogue.2.text": {
+  "fr": "Le Crépuscule est terminé. Les chroniques garderont ton nom, avec ceux qui sont morts pour cette victoire.",
+  "en": "The Twilight is over. The chronicles will keep your name, alongside those who died for this victory."
+ },
+ "parts.0.chapters.0.taunt.replies.fees": {
+  "fr": "Tu ne m’endormiras pas. En garde !",
+  "en": "You won’t put me to sleep. En garde!"
+ },
+ "parts.0.chapters.0.taunt.replies.sauriens": {
+  "fr": "Sssi tu veux te battre, je suis prêt.",
+  "en": "If you want to fight, I’m ready."
+ },
+ "parts.0.chapters.2.taunt.replies.sauriens": {
+  "fr": "Ce fil violet, c’est de la mauvaise magie. Je vais le brissser.",
+  "en": "That violet thread is bad magic. I’m going to break it."
+ },
+ "parts.0.chapters.2.taunt.replies.nains": {
+  "fr": "Ce fil violet te tient. Mon marteau va te libérer.",
+  "en": "That violet thread holds you. My hammer will set you free."
+ },
+ "parts.0.chapters.2.taunt.replies.fees": {
+  "fr": "Ce fil violet ne vient pas des fées. Je dois te battre pour te libérer.",
+  "en": "That violet thread doesn’t come from the fairies. I must beat you to set you free."
+ }
+}

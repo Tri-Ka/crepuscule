@@ -24,8 +24,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Les filons s’épuisent sous la montagne et les greniers du clan se vident. Les repas sont de plus en plus maigres, et même les forges commencent à se taire.',
-                en: 'The veins are running dry beneath the mountain and the clan’s granaries are emptying. Meals are getting thinner, and even the forges are starting to fall silent.',
+                fr: 'Il n’y a presque plus de minerai sous la montagne, et les greniers du clan se vident. Les repas sont de plus en plus maigres, et même les forges s’arrêtent faute de métal.',
+                en: 'There is almost no ore left under the mountain, and the clan’s granaries are emptying. Meals grow thinner and thinner, and even the forges are stopping for lack of metal.',
             },
             img: 'hist_nains_intro1',
         },
@@ -275,8 +275,8 @@ export default {
             win: {
                 who: 'de_azrak',
                 text: {
-                    fr: 'Gardez vos forges. Les profondeurs vous les reprendront bientôt.',
-                    en: 'Keep your forges. The depths will take them back soon enough.',
+                    fr: 'Gardez vos forges. La chose d’en bas vous les prendra bientôt.',
+                    en: 'Keep your forges. The thing below will take them from you soon.',
                 },
             },
             lose: {
@@ -421,15 +421,15 @@ export default {
                 {
                     who: 'na_durgan',
                     text: {
-                        fr: 'J’ai brisé le sceau pour nourrir mon peuple. Je ne laisserai pas ma faute dévorer le monde.',
-                        en: 'I broke the seal to feed my people. I will not let my mistake devour the world.',
+                        fr: 'J’ai brisé le sceau pour nourrir mon peuple. Je ne laisserai pas ma faute détruire le monde.',
+                        en: 'I broke the seal to feed my people. I will not let my mistake destroy the world.',
                     },
                 },
                 {
                     who: 'de_tharok',
                     text: {
-                        fr: 'Ta faim m’a réveillé. Maintenant, découvre la mienne.',
-                        en: 'Your hunger woke me. Now discover mine.',
+                        fr: 'Ton peuple avait faim, et il m’a réveillé. Maintenant, c’est moi qui ai faim.',
+                        en: 'Your people were hungry, and they woke me. Now I am the one who is hungry.',
                     },
                 },
                 {
@@ -450,8 +450,8 @@ export default {
             win: {
                 who: 'de_tharok',
                 text: {
-                    fr: 'La pierre se referme… Je me souviendrai de votre faim.',
-                    en: 'The stone is closing… I will remember your hunger.',
+                    fr: 'La pierre se referme… Mais un jour, je reviendrai.',
+                    en: 'The stone is closing… But one day, I will return.',
                 },
             },
             lose: {
@@ -487,8 +487,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Bardin fait graver la vérité sur la porte de la cité. Les Nains aident les Sauriens à reprendre leurs grottes et partagent leurs maigres réserves : une dette, pas une amitié. Les deux peuples rouvrent les routes vers le monde d’en haut, chacun de son côté du tunnel.',
-                en: 'Bardin has the truth carved on the city gate. The dwarves help the Saurians reclaim their caves and share their meagre stores: a debt, not a friendship. The two peoples reopen the roads to the world above, each on their own side of the tunnel.',
+                fr: 'Bardin fait graver la vérité sur la porte de la cité. Les Nains aident les Sauriens à reprendre leurs grottes et partagent avec eux leurs maigres réserves. Ce n’est pas de l’amitié : les Nains leur doivent bien ça. Les deux peuples rouvrent les routes vers la surface, mais chacun reste chez soi.',
+                en: 'Bardin has the truth carved on the city gate. The Dwarves help the Saurians take back their caves and share their meagre stores with them. It is not friendship: the Dwarves owe them that much. The two peoples reopen the roads to the surface, but each stays in its own home.',
             },
             img: 'hist_nains_epilogue2',
         },

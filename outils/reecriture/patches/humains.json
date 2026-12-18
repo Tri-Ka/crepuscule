@@ -1,0 +1,8 @@
+{
+"chapters.0.before.2.text": {"fr": "La liche a des espions dans ta ville. Ils me disent tout.", "en": "The lich has spies in your city. They tell me everything."},
+"chapters.0.after.0.text": {"fr": "Les orcs courent vers la porte restée entrouverte. Les volontaires la referment de toutes leurs forces et la bloquent avec des poutres. Certains restent dehors et meurent. Le héros, lui, est passé. Il se demande qui a prévenu Grok.", "en": "The orcs rush toward the half-open gate. The volunteers push it shut with all their strength and block it with beams. Some are left outside and die. The hero got through. He wonders who warned Grok."},
+"chapters.1.before.0.text": {"fr": "Le maître m’a dit de t’attendre ici. Il savait par où tu passerais.", "en": "The master told me to wait for you here. He knew which way you would come."},
+"chapters.2.win.text": {"fr": "Tu t’es battu pour des gens qui ne sont pas les tiens. Nous viendrons. Pas pour Varn : pour les réfugiés.", "en": "You fought for people who are not your own. We will come. Not for Varn: for the refugees."},
+"chapters.2.lose.text": {"fr": "Rentre chez toi, humain. Nous ne devons rien à Hautemure.", "en": "Go home, human. We owe Highwall nothing."},
+"epilogue.2.text": {"fr": "Les elfes repartent dès la fin du siège, sans un mot pour Varn. Ils n’ont pas pardonné l’incendie de leur forêt. La cloche fêlée de la liche est accrochée au-dessus de la porte nord, en souvenir des morts.", "en": "The elves leave as soon as the siege ends, without a word for Varn. They have not forgiven the burning of their forest. The lich’s cracked bell hangs above the north gate, in memory of the dead."}
+}

@@ -11,8 +11,8 @@ export default {
         en: 'The Queen Beneath the Earth',
     },
     pitch: {
-        fr: 'Les morts ont pris Titania pour l’ensevelir vivante au septième coup de cloche. Seule la fée qu’elle bannit ose les poursuivre.',
-        en: 'The dead have taken Titania to bury her alive at the seventh bell. Only the fairy she banished dares pursue them.',
+        fr: 'Les morts ont enlevé la reine Titania pour l’enterrer vivante au septième coup de cloche. Seule Morgane, la fée qu’elle a bannie, part la sauver.',
+        en: 'The dead have taken Queen Titania to bury her alive at the seventh toll of the bell. Only Morgan, the fairy she banished, sets out to save her.',
     },
     map: 'carte_hist_fees',
     titleReward: {
@@ -24,8 +24,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Au Bois-Lune, Titania règne depuis mille ans sans vieillir. Sa cour garde le silence sur ce prodige. Dans les villages des hommes, chaque siècle, une jeune fille s’endort et ne se réveille jamais.',
-                en: 'In the Moonwood, Titania has reigned for a thousand years without aging. Her court keeps silent about this wonder. In the villages of men, each century, a young girl falls asleep and never wakes again.',
+                fr: 'Au Bois-Lune, Titania règne depuis mille ans sans vieillir. Personne à la cour ne demande comment. Dans les villages des hommes, une fois par siècle, une jeune fille s’endort et ne se réveille jamais.',
+                en: 'In Moonwood, Titania has reigned for a thousand years without growing old. No one at court asks how. In the villages of men, once a century, a young girl falls asleep and never wakes up.',
             },
             img: 'hist_fees_intro1',
         },
@@ -40,8 +40,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Seule Morgane se lève : la fée du mauvais œil, bannie de la cour par la reine il y a cent ans. Pic la suit, tenu par une vieille dette. À l’orée du bois, une jeune mortelle pieds nus les attend, une lanterne à la main. Brume devait mourir cette année.',
-                en: 'Only Morgane rises: the evil-eye fairy, banished from court by the queen a hundred years ago. Pic follows, bound by an old debt. At the forest edge, a barefoot young mortal awaits them, lantern in hand. Mist was meant to die this year.',
+                fr: 'Seule Morgane part à sa poursuite. C’est la fée du mauvais œil, bannie de la cour par la reine il y a cent ans. Pic la suit, parce qu’il lui doit un service. À la lisière du bois, une jeune mortelle pieds nus les attend, une lanterne à la main. Elle s’appelle Brume, et elle devait mourir cette année.',
+                en: 'Only Morgan goes after her. She is the evil-eye fairy, banished from court by the queen a hundred years ago. Pic follows her, because he owes her a favour. At the edge of the wood, a barefoot young mortal waits for them, a lantern in her hand. Her name is Mist, and she was meant to die this year.',
             },
             img: 'hist_fees_intro3',
         },
@@ -58,8 +58,8 @@ export default {
                 en: 'Catch the procession of the dead before it leaves the Moonwood.',
             },
             tale: {
-                fr: 'Le cortège avance entre les arbres : quatre cents morts portent en silence la reine sur un brancard de branches noires. Sire Osric ferme la marche, l’épée nue. Il y a cent ans, ce chevalier a perdu sa fille, la dernière mortelle sacrifiée à la place de Titania, que Morgane avait refusé de désigner.',
-                en: 'The procession moves through the trees: four hundred dead carry the queen in silence on a litter of black branches. Sir Osric brings up the rear, sword drawn. A hundred years ago, this knight lost his daughter, the last mortal sacrificed in Titania’s place, whom Morgan had refused to name.',
+                fr: 'Le cortège avance entre les arbres : quatre cents morts portent la reine en silence sur un brancard de branches noires. Sire Osric marche derrière, l’épée à la main. Il y a cent ans, sa fille a été la dernière mortelle à mourir pour que Titania reste jeune.',
+                en: 'The procession moves between the trees: four hundred dead carry the queen in silence on a stretcher of black branches. Sir Osric walks behind, sword in hand. A hundred years ago, his daughter was the last mortal to die so that Titania could stay young.',
             },
             img: 'hist_fees_ch1',
             foe: 'sq_osric',
@@ -67,22 +67,22 @@ export default {
                 {
                     who: 'sq_osric',
                     text: {
-                        fr: 'Retournez à votre bois, fées. Nul vivant ne détournera ce cortège de sa route.',
-                        en: 'Go back to your woods, fairies. No living soul will turn this procession aside.',
+                        fr: 'Retournez dans votre bois, fées. Aucun vivant n’arrêtera ce cortège.',
+                        en: 'Go back to your wood, fairies. No living being will stop this procession.',
                     },
                 },
                 {
                     who: 'fe_morgane',
                     text: {
-                        fr: 'Tu conduis une reine vivante à la tombe. Quel crime justifie une telle sentence ?',
-                        en: 'You carry a living queen to the grave. What crime could warrant such a sentence?',
+                        fr: 'Tu emmènes une reine vivante à la tombe. Qu’a-t-elle fait pour mériter ça ?',
+                        en: 'You are taking a living queen to the grave. What has she done to deserve that?',
                     },
                 },
                 {
                     who: 'sq_osric',
                     text: {
-                        fr: 'Ma fille avait quinze ans. Elle est morte pour que ta reine vive ; la terre réclame enfin son dû.',
-                        en: 'My daughter was fifteen. She died so your queen could live; the earth now claims its due.',
+                        fr: 'Ma fille avait quinze ans. Elle est morte pour que ta reine reste jeune. Maintenant, c’est à elle de payer.',
+                        en: 'My daughter was fifteen. She died so that your queen could stay young. Now it is her turn to pay.',
                     },
                 },
             ],
@@ -96,8 +96,8 @@ export default {
             lose: {
                 who: 'sq_osric',
                 text: {
-                    fr: 'Retourne dans ton bois. Les morts attendront le temps qu’il faudra pour elle.',
-                    en: 'Go back to your woods. The dead will wait as long as they must for her.',
+                    fr: 'Retourne dans ton bois. Les morts sont patients.',
+                    en: 'Go back to your wood. The dead are patient.',
                 },
             },
             after: [
@@ -130,8 +130,8 @@ export default {
                 en: 'Cross the black river before Mortifer breaks the bridge behind the procession.',
             },
             tale: {
-                fr: 'Le cortège franchit la rivière noire sur un pont d’ossements. Chaque planche porte le nom d’une mortelle sacrifiée à la reine : il y en a dix. La onzième est vierge. Mortifer, le sorcier squelette, garde le pont et attend son inscription.',
-                en: 'The procession crosses the black river on a bridge of bones. Each plank bears the name of a mortal sacrificed to the queen: there are ten. The eleventh is blank. Mortifer, the skeleton sorcerer, guards the bridge and waits for its inscription.',
+                fr: 'Le cortège traverse la rivière noire sur un pont fait d’ossements. Sur chaque planche est gravé le nom d’une mortelle morte pour la reine : il y en a dix. La onzième planche n’a pas encore de nom. Mortifer, le sorcier squelette, garde le pont.',
+                en: 'The procession crosses the black river on a bridge made of bones. On each plank is carved the name of a mortal girl who died for the queen: there are ten. The eleventh plank has no name yet. Mortifer, the skeleton sorcerer, guards the bridge.',
             },
             img: 'hist_fees_ch2',
             foe: 'sq_mortifer',
@@ -153,16 +153,16 @@ export default {
                 {
                     who: 'sq_mortifer',
                     text: {
-                        fr: 'Elle t’attend depuis ta naissance. Essaie donc de passer ; les autres noms resteront ici.',
-                        en: 'It has awaited you since birth. Try to cross; the other names will remain here.',
+                        fr: 'Oui. Elle est prête depuis ta naissance. Essaie donc de passer.',
+                        en: 'Yes. It has been ready since you were born. Go on, try to cross.',
                     },
                 },
             ],
             win: {
                 who: 'sq_mortifer',
                 text: {
-                    fr: 'Passe. Lis leurs noms en traversant : tu trahis chacune de ces mortes.',
-                    en: 'Cross. Read their names as you pass: you betray every one of these dead.',
+                    fr: 'Passe. Mais lis leurs noms en traversant : en sauvant la reine, tu oublies ces mortes.',
+                    en: 'Cross. But read their names as you go: by saving the queen, you forget these dead girls.',
                 },
             },
             lose: {
@@ -202,8 +202,8 @@ export default {
                 en: 'Cross the field of gravestones, where Lady Umbra guards the way.',
             },
             tale: {
-                fr: 'Au-delà de la rivière, des stèles penchées couvrent le champ à perte de vue. Dame Ombrelle, la nécromancienne, attend sous son ombrelle de dentelle noire. À la vue de Morgane, elle sourit et prononce son nom comme celui d’une complice.',
-                en: 'Beyond the river, leaning gravestones cover the field as far as the eye can see. Lady Umbra, the necromancer, waits beneath her black lace parasol. At the sight of Morgane, she smiles and speaks her name as if greeting an accomplice.',
+                fr: 'De l’autre côté de la rivière, un champ entier est couvert de vieilles tombes. Dame Ombrelle, la nécromancienne, attend sous son ombrelle de dentelle noire. Quand elle voit Morgane, elle sourit et la salue comme une alliée.',
+                en: 'Across the river, a whole field is covered with old graves. Lady Umbrella, the necromancer, waits under her black lace parasol. When she sees Morgan, she smiles and greets her like an ally.',
             },
             img: 'hist_fees_ch3',
             foe: 'sq_ombrelle',
@@ -233,8 +233,8 @@ export default {
             win: {
                 who: 'sq_ombrelle',
                 text: {
-                    fr: 'Tu as ouvert la porte aux morts, fée. Tu ne pourras pas la refermer à demi.',
-                    en: 'You opened the door to the dead, fairy. You cannot close it halfway again.',
+                    fr: 'Tu as aidé les morts, fée. Maintenant, tu ne peux plus les arrêter.',
+                    en: 'You helped the dead, fairy. Now you cannot stop them.',
                 },
             },
             lose: {
@@ -274,8 +274,8 @@ export default {
                 en: 'Break the legion’s ranks at the gates of the Necropolis.',
             },
             tale: {
-                fr: 'Devant les portes de la Nécropole, la légion serre les rangs : des milliers de boucliers, de lances et d’orbites vides. Sur son cheval d’os, le Général des tombes commande. Il ne hait pas les fées ; il veut faire payer à Titania sa dette de sang.',
-                en: 'Before the gates of the Necropolis, the legion closes ranks: thousands of shields, spears and empty sockets. On his horse of bones, the General of Tombs commands. He does not hate fairies; he means to make Titania pay her blood debt.',
+                fr: 'Devant les portes de la Nécropole, la légion se met en rangs : des milliers de squelettes armés de boucliers et de lances. Sur son cheval d’os, le Général des tombes les commande. Il ne déteste pas les fées. Il veut faire payer à Titania la mort des jeunes filles.',
+                en: 'Before the gates of the Necropolis, the legion forms ranks: thousands of skeletons armed with shields and spears. On his bone horse, the Tomb General commands them. He does not hate the fairies. He wants Titania to pay for the deaths of the young girls.',
             },
             img: 'hist_fees_ch4',
             foe: 'sq_general',
@@ -283,45 +283,45 @@ export default {
                 {
                     who: 'sq_general',
                     text: {
-                        fr: 'Mille ans volés, dix vies que d’autres ont payées. Cette dette doit être soldée.',
-                        en: 'A thousand stolen years, ten lives paid by others. This debt must be settled.',
+                        fr: 'Elle a vécu mille ans en prenant la vie de dix jeunes filles. Elle doit payer.',
+                        en: 'She has lived a thousand years by taking the lives of ten young girls. She must pay.',
                     },
                 },
                 {
                     who: 'fe_morgane',
                     text: {
-                        fr: 'Réclame ta dette, mais ne l’enterre pas vivante. Une tombe ne rendra aucune des mortes.',
-                        en: 'Claim your debt, but do not bury her alive. A grave will bring none of the dead back.',
+                        fr: 'Punis-la, mais ne l’enterre pas vivante. Ça ne ramènera aucune des mortes.',
+                        en: 'Punish her, but don’t bury her alive. It won’t bring back any of the dead girls.',
                     },
                 },
                 {
                     who: 'fe_pic',
                     text: {
-                        fr: 'Combien faudra-t-il de morts pour acquitter cette dette ?',
-                        en: 'How many more must die to settle this debt at last?',
+                        fr: 'Et combien de morts encore, pour que ça s’arrête ?',
+                        en: 'And how many more deaths before it stops?',
                     },
                 },
             ],
             win: {
                 who: 'sq_general',
                 text: {
-                    fr: 'Le Fossoyeur attend au fond. Il ne compte pas les morts : il les enterre.',
-                    en: 'The Gravedigger waits below. He does not count the dead: he buries them.',
+                    fr: 'Allez-y. Le Fossoyeur vous attend au fond, et lui ne vous laissera pas passer.',
+                    en: 'Go on. The Gravedigger is waiting for you at the bottom, and he will not let you through.',
                 },
             },
             lose: {
                 who: 'sq_general',
                 text: {
-                    fr: 'Inscrivez leurs noms au registre. Leur dette commence ce soir.',
-                    en: 'Enter their names in the ledger. Their debt begins tonight.',
+                    fr: 'Gravez leurs noms sur le pont. Elles mourront avec leur reine.',
+                    en: 'Carve their names on the bridge. They will die with their queen.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Les portes s’ouvrent dans un long grincement. Au fond de la Nécropole, une pelle frappe la terre sans relâche, et la sixième cloche résonne. Dans le noir, Titania crie un nom : pour la première fois depuis cent ans, celui de Morgane.',
-                        en: 'The gates open with a long creak. Deep in the Necropolis, a shovel strikes the earth without pause, and the sixth bell rings out. In the dark, Titania cries a name: for the first time in a hundred years, Morgane’s.',
+                        fr: 'Les portes s’ouvrent en grinçant. Au fond de la Nécropole, on entend une pelle creuser, et la sixième cloche sonne. Dans le noir, Titania crie un nom : pour la première fois depuis cent ans, celui de Morgane.',
+                        en: 'The gates creak open. Deep in the Necropolis, a shovel can be heard digging, and the sixth bell tolls. In the dark, Titania cries out a name: for the first time in a hundred years, Morgan’s.',
                     },
                     img: 'hist_fees_scene4',
                 },
@@ -346,8 +346,8 @@ export default {
                 en: 'Tear Titania from the Gravedigger before the seventh bell tolls.',
             },
             tale: {
-                fr: 'Au cœur de la Nécropole bée une fosse si profonde que son fond échappe au regard. Le Fossoyeur, grand squelette courbé sur sa pelle, la creuse depuis le premier marché, une pelletée chaque nuit. Titania attend au bord, enchaînée. Au-dessus, le battant se lève pour le septième coup.',
-                en: 'At the heart of the Necropolis gapes a pit so deep its bottom is hidden from sight. The Gravedigger, a tall skeleton bent over his shovel, has dug it since the first bargain, one shovelful each night. Titania waits at the edge, in chains. Above, the clapper rises for the seventh stroke.',
+                fr: 'Au centre de la Nécropole, il y a une fosse si profonde qu’on n’en voit pas le fond. Le Fossoyeur, un grand squelette courbé sur sa pelle, la creuse depuis le premier sacrifice, une pelletée chaque nuit. Titania attend au bord, enchaînée. La cloche va sonner le septième coup.',
+                en: 'At the centre of the Necropolis is a pit so deep its bottom cannot be seen. The Gravedigger, a tall skeleton bent over his shovel, has been digging it since the first sacrifice, one shovelful each night. Titania waits at the edge, in chains. The bell is about to toll the seventh time.',
             },
             img: 'hist_fees_ch5',
             foe: 'sq_fossoyeur',
@@ -371,8 +371,8 @@ export default {
                 {
                     who: 'fe_morgane',
                     text: {
-                        fr: 'Personne ne veut mourir. Cela ne donne à personne le droit de sacrifier autrui. Pose ta pelle, Fossoyeur.',
-                        en: 'No one wants to die. That gives no one the right to sacrifice another. Put down your shovel, Gravedigger.',
+                        fr: 'Personne ne veut mourir. Mais ça ne donne pas le droit de faire mourir les autres à sa place. Pose ta pelle, Fossoyeur.',
+                        en: 'No one wants to die. But that gives no one the right to make others die in their place. Put down your shovel, Gravedigger.',
                     },
                 },
             ],
@@ -386,8 +386,8 @@ export default {
             lose: {
                 who: 'sq_fossoyeur',
                 text: {
-                    fr: 'Sept coups. La terre tombe. Puis le silence.',
-                    en: 'Seven strokes. The earth falls. Then silence.',
+                    fr: 'Le septième coup a sonné. Je l’enterre.',
+                    en: 'The seventh toll has rung. I bury her.',
                 },
             },
             after: [],
@@ -408,24 +408,24 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Le septième coup sonne au-dessus de la tombe vide. Devant les morts rassemblés, Titania renonce au marché : aucune mortelle ne mourra plus à sa place. Les vies volées restent perdues, mais la légion baisse ses lances et regagne ses tombeaux.',
-                en: 'The seventh stroke tolls over the empty grave. Before the gathered dead, Titania renounces the bargain: no mortal will die in her place again. The stolen lives remain lost, but the legion lowers its spears and returns to its tombs.',
+                fr: 'Le septième coup sonne au-dessus de la tombe vide. Devant tous les morts, Titania promet qu’aucune mortelle ne mourra plus pour elle. Les jeunes filles mortes ne reviendront pas, mais la légion baisse ses lances et retourne dans ses tombes.',
+                en: 'The seventh toll rings over the empty grave. Before all the dead, Titania promises that no mortal girl will ever die for her again. The dead girls will not come back, but the legion lowers its spears and returns to its graves.',
             },
             img: 'hist_fees_epilogue',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Au matin, une ride marque le coin de l’œil de la reine, la première depuis mille ans. Devant la cour, elle demande pardon à Morgane et lui rend sa place. Morgane accepte à une condition : que Brume demeure auprès d’elle, devant tous.',
-                en: 'By morning, a wrinkle marks the corner of the queen’s eye, the first in a thousand years. Before the court, she asks Morgane’s forgiveness and restores her place. Morgane accepts on one condition: Mist must remain beside her, before them all.',
+                fr: 'Au matin, la reine a une ride au coin de l’œil, la première depuis mille ans. Devant la cour, elle demande pardon à Morgane et lui rend sa place. Morgane accepte, à une condition : que Brume reste avec elle.',
+                en: 'In the morning, the queen has a wrinkle at the corner of her eye, the first in a thousand years. Before the court, she asks Morgan’s forgiveness and gives her back her place. Morgan accepts, on one condition: that Mist stays with her.',
             },
             img: 'hist_fees_epilogue2',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Brume, qui ne devait pas voir l’été, reçoit des ailes de la reine. Elle en porte le poids en silence. Pic veille près d’elle ; Titania n’oublie pas le prix des années volées.',
-                en: 'Mist, who was never meant to see summer, receives wings from the queen. She bears their weight in silence. Pic keeps watch beside her; Titania does not forget the price of the stolen years.',
+                fr: 'Brume devait mourir avant l’été. La reine lui donne des ailes : elle devient une fée. Pic reste près d’elle. Et Titania, maintenant, vieillit comme tout le monde.',
+                en: 'Mist was meant to die before summer. The queen gives her wings: she becomes a fairy. Pic stays close to her. And Titania now grows old like everyone else.',
             },
             img: 'hist_fees_epilogue3',
         },

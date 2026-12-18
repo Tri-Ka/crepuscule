@@ -73,8 +73,8 @@ export default {
                 {
                     who: 'sq_general',
                     text: {
-                        fr: 'Sous leurs maisons dorment ceux qui ont sauvé vos ancêtres.',
-                        en: 'Under their houses sleep the ones who saved your ancestors.',
+                        fr: 'Sous leurs maisons sont enterrés ceux qui ont sauvé vos ancêtres.',
+                        en: 'Under their houses lie buried those who saved your ancestors.',
                     },
                 },
                 {
@@ -109,8 +109,8 @@ export default {
             lose: {
                 who: 'h_aube',
                 text: {
-                    fr: 'La cité tient encore. Retournez dormir.',
-                    en: 'The city still stands. Go back to sleep.',
+                    fr: 'La cité tient toujours. Retournez dans vos tombes.',
+                    en: 'The city still stands. Go back to your graves.',
                 },
             },
             after: [
@@ -229,8 +229,8 @@ export default {
                 en: 'Cross the elven gardens that grew over your graves.',
             },
             tale: {
-                fr: 'Plus loin, les elfes ont planté des vergers sacrés sur un autre champ de tombes. La Veilleuse des tombes, gardienne des morts, s’agenouille devant une stèle presque mangée par les racines. Les elfes ont gardé les archives de ces lieux : elles disent qui a posé le sceau. Le druide Faelar refuse de les livrer.',
-                en: 'Farther on, the elves planted sacred orchards over another field of graves. The Grave Warden, keeper of the dead, kneels before a headstone almost swallowed by roots. The elves kept the archives of this place: they say who laid the seal. The druid Faelar refuses to hand them over.',
+                fr: 'Plus loin, les elfes ont planté des vergers sacrés sur un autre champ de tombes. La Veilleuse des tombes, gardienne des morts, s’agenouille devant une stèle presque recouverte par les racines. Les elfes ont gardé les archives de ces lieux : elles disent qui a posé le sceau. Le druide Faelar refuse de les donner.',
+                en: 'Further on, the elves have planted sacred orchards on another field of graves. The Tomb Warden, guardian of the dead, kneels before a headstone almost covered by roots. The elves have kept the archives of this place: they say who laid the seal. The druid Faelar refuses to hand them over.',
             },
             img: 'hist_squelettes_ch3',
             foe: 'el_faelar',
@@ -245,8 +245,8 @@ export default {
                 {
                     who: 'sq_general',
                     text: {
-                        fr: 'Vos racines étouffent les tombes de mes compagnons.',
-                        en: 'Your roots are choking my companions’ graves.',
+                        fr: 'Les racines de vos arbres ont brisé les tombes de mes compagnons.',
+                        en: 'The roots of your trees have broken my companions’ graves.',
                     },
                 },
                 {
@@ -266,8 +266,8 @@ export default {
                 {
                     who: 'el_faelar',
                     text: {
-                        fr: 'Ces écrits sont sacrés. La forêt se dressera contre vous !',
-                        en: 'These writings are sacred. The forest will rise against you!',
+                        fr: 'Ces écrits sont sacrés. Toute la forêt se battra contre vous !',
+                        en: 'These writings are sacred. The whole forest will fight you!',
                     },
                 },
             ],
@@ -316,8 +316,8 @@ export default {
                 en: 'Cross the mists and take the fairy palace.',
             },
             tale: {
-                fr: 'Le palais des fées se dresse sur un lac noyé de brume. Les archives disent qu’il a été bâti sur le dernier tombeau, celui des chefs de l’armée. Sur l’autre rive, les lanternes s’éteignent une à une à l’approche des morts. La reine Titania attend sur la chaussée.',
-                en: 'The fairy palace stands on a lake drowned in mist. The archives say it was built on the last tomb, the tomb of the army’s leaders. On the far shore, the lanterns go out one by one as the dead approach. Queen Titania waits on the causeway.',
+                fr: 'Le palais des fées est construit sur un lac couvert de brume. Les archives disent qu’il a été bâti sur le dernier tombeau, celui des chefs de l’armée. Sur l’autre rive, les lanternes s’éteignent une à une quand les morts approchent. La reine Titania attend sur la chaussée.',
+                en: 'The fairy palace stands on a fog-covered lake. The archives say it was built on the last tomb, that of the army’s leaders. On the far shore, the lanterns go out one by one as the dead approach. Queen Titania waits on the causeway.',
             },
             img: 'hist_squelettes_ch4',
             foe: 'fe_titania',
@@ -346,8 +346,8 @@ export default {
                 {
                     who: 'sq_general',
                     text: {
-                        fr: 'Il a menti à tout le monde. Tes tours tomberont avec son mensonge.',
-                        en: 'He lied to everyone. Your towers will fall with his lie.',
+                        fr: 'Il a menti à tout le monde. Ton palais va tomber.',
+                        en: 'He lied to everyone. Your palace is going to fall.',
                     },
                 },
                 {
@@ -368,8 +368,8 @@ export default {
             lose: {
                 who: 'fe_titania',
                 text: {
-                    fr: 'Les brumes cachent encore mon peuple.',
-                    en: 'The mists still hide my people.',
+                    fr: 'Mon peuple a eu le temps de fuir.',
+                    en: 'My people had time to flee.',
                 },
             },
             after: [
@@ -402,8 +402,8 @@ export default {
                 en: 'Climb to the archmage’s tower and break his seal.',
             },
             tale: {
-                fr: 'La légion gravit la route en lacets qui mène à la tour de Malrec. Des éclairs silencieux traversent les fenêtres et une poussière bleue se dépose sur les armures : le sort a déjà commencé. Le général sent ses propres os lui désobéir. Il fait l’appel ; chaque soldat répond d’un coup sur son bouclier.',
-                en: 'The legion climbs the winding road to Malrec’s tower. Silent lightning flashes behind the windows and blue dust settles on the armor: the spell has already begun. The general feels his own bones disobeying him. He calls the roll; each soldier answers with a blow on his shield.',
+                fr: 'La légion monte la route en lacets qui mène à la tour de Malrec. Des éclairs silencieux passent dans les fenêtres et une poussière bleue tombe sur les armures : le sort a déjà commencé. Le général sent que ses propres os lui obéissent mal. Il appelle ses soldats un par un, et chacun répond en frappant sur son bouclier.',
+                en: 'The legion climbs the winding road to Malrec’s tower. Silent lightning flashes in the windows and blue dust settles on the armour: the spell has already begun. The general feels his own bones obeying him badly. He calls his soldiers one by one, and each answers by striking his shield.',
             },
             img: 'hist_squelettes_ch5',
             foe: 'h_archimage',
@@ -441,8 +441,8 @@ export default {
                 {
                     who: 'h_archimage',
                     text: {
-                        fr: 'Vos os m’appartiendront jusqu’à la fin des âges !',
-                        en: 'Your bones will be mine until the end of time!',
+                        fr: 'Vos os m’appartiendront pour toujours !',
+                        en: 'Your bones will belong to me forever!',
                     },
                 },
             ],
@@ -478,16 +478,16 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Malrec tombe. Pour briser son sceau, il faut un prix : le général offre sa propre mémoire. Il ne reconnaîtra plus les compagnons qu’il a menés au combat, mais la légion est libre.',
-                en: 'Malrec falls. Breaking his seal has a price: the general offers up his own memory. He will no longer recognize the companions he led into battle, but the legion is free.',
+                fr: 'Malrec tombe. Mais briser son sceau a un prix : le général doit donner sa mémoire. Il ne reconnaîtra plus les compagnons qu’il a menés au combat, mais la légion est libre.',
+                en: 'Malrec falls. But breaking his seal has a price: the general must give up his memory. He will no longer recognise the companions he led into battle, but the legion is free.',
             },
             img: 'hist_squelettes_epilogue',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Les royaumes sont ravagés. Les survivants jurent de rendre les tombes aux morts et gravent un nouveau serment dans la pierre, sous la garde de la légion. Il a coûté des vies innombrables.',
-                en: 'The kingdoms lie in ruins. The survivors swear to give the graves back to the dead and carve a new oath in stone, under the legion’s guard. It cost countless lives.',
+                fr: 'Les royaumes sont ravagés. Les survivants jurent de rendre les tombes aux morts et gravent un nouveau serment dans la pierre, sous la garde de la légion. Cette guerre a fait d’innombrables morts.',
+                en: 'The kingdoms are ravaged. The survivors swear to give the graves back to the dead and carve a new oath in stone, guarded by the legion. This war has cost countless lives.',
             },
             img: 'hist_squelettes_epilogue2',
         },

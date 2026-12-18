@@ -11,8 +11,8 @@ export default {
         en: 'The Race for the Leviathan',
     },
     pitch: {
-        fr: 'Le Léviathan remonte une fois par siècle : quatre flottes le chassent, et Barbe-Grise veut arracher la mer à leurs maîtres.',
-        en: 'The Leviathan rises once a century: four fleets hunt it, and Graybeard means to wrest the sea from its masters.',
+        fr: 'Le Léviathan remonte une fois par siècle. Quatre flottes le chassent. Barbe-Grise veut le harponner le premier.',
+        en: 'The Leviathan surfaces once a century. Four fleets are hunting it. Greybeard wants to harpoon it first.',
     },
     map: 'carte_hist_pirates',
     titleReward: {
@@ -40,8 +40,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Le Fend-Marée quitte Port-Franc de nuit, sans payer la taverne. Quatre flottes suivent la même route : Sauriens, morts, fées et démons. Barbe-Grise sait qu’il ne sera pas le plus rapide ; il compte laisser ses rivaux derrière lui, brisés.',
-                en: 'The Tidecutter leaves Freeport by night, without paying the tavern. Four fleets follow the same course: Saurians, the dead, fairies and demons. Graybeard knows he will not be the fastest; he means to leave his rivals broken behind him.',
+                fr: 'Le Fend-Marée quitte Port-Franc de nuit, sans payer la taverne. Quatre flottes suivent la même route : Sauriens, morts, fées et démons. Barbe-Grise sait qu’il ne sera pas le plus rapide. Il compte donc couler ses rivaux en route.',
+                en: 'The Tidecleaver leaves Freeport by night, without paying the tavern. Four fleets follow the same route: Saurians, dead, fairies and demons. Greybeard knows he won’t be the fastest. So he plans to sink his rivals on the way.',
             },
             img: 'hist_pirates_intro3',
         },
@@ -67,15 +67,15 @@ export default {
                 {
                     who: 'sa_sssak',
                     text: {
-                        fr: 'Le Grand Serpent est notre ancêtre. Nul ne lui enfoncera du fer dans le dos.',
-                        en: 'The Great Serpent is our ancestor. None shall drive iron into its back.',
+                        fr: 'Le Grand Serpent est notre ancêtre. Personne ne le harponnera.',
+                        en: 'The Great Serpent is our ancestor. No one will harpoon him.',
                     },
                 },
                 {
                     who: 'pi_barbe_grise',
                     text: {
-                        fr: 'Je prendrai ses mers, même au prix de son sang.',
-                        en: 'I will take its seas, at its own cost.',
+                        fr: 'Je vais le harponner, que ça te plaise ou non.',
+                        en: 'I’m going to harpoon him, whether you like it or not.',
                     },
                 },
                 {
@@ -96,16 +96,16 @@ export default {
             lose: {
                 who: 'sa_sssak',
                 text: {
-                    fr: 'Tes planches atteindront la Fosse, pas toi.',
-                    en: 'Your planks will reach the Deep, not you.',
+                    fr: 'Ton navire va couler ici.',
+                    en: 'Your ship will sink here.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Pour retarder leurs poursuivants, Barbe-Grise laisse aux Sauriens deux caisses de vivres et un tonneau de rhum coupé à l’eau de mer. Quand ils découvrent la tromperie, le Fend-Marée a une journée d’avance ; la haine, elle, demeure.',
-                        en: 'To delay pursuit, Graybeard leaves the Saurians two crates of food and a barrel of rum cut with seawater. By the time they discover the deceit, the Tidecutter is a day ahead; their hatred will endure.',
+                        fr: 'Pour ralentir les Sauriens, Barbe-Grise leur laisse deux caisses de vivres et un tonneau de rhum coupé à l’eau de mer. Quand ils découvrent la tromperie, le Fend-Marée a une journée d’avance. Mais les Sauriens ne lui pardonneront jamais.',
+                        en: 'To slow the Saurians down, Greybeard leaves them two crates of supplies and a barrel of rum cut with seawater. By the time they discover the trick, the Tidecleaver is a day ahead. But the Saurians will never forgive him.',
                     },
                     img: 'hist_pirates_scene1',
                 },
@@ -130,8 +130,8 @@ export default {
                 en: 'Catch the dead men’s galleon, which sails without wind, and steal its logbook.',
             },
             tale: {
-                fr: 'Au deuxième jour, un galion couvert d’algues double le Fend-Marée en silence, voiles déchirées, sans un souffle de vent. Sire Osric s’est noyé ici avec son équipage, il y a cent ans, en chassant le Léviathan. Il veut achever cette chasse. Malo convoite son livre de bord : tous les courants de l’archipel y figurent.',
-                en: 'On the second day, a weed-covered galleon silently overtakes the Tidecutter, its sails torn, without a breath of wind. Sir Osric drowned here with his crew a hundred years ago, hunting the Leviathan. He means to finish the hunt. Malo covets his logbook: it records every current in the archipelago.',
+                fr: 'Le deuxième jour, un galion couvert d’algues double le Fend-Marée en silence, les voiles déchirées, alors qu’il n’y a pas un souffle de vent. Sire Osric s’est noyé ici avec son équipage il y a cent ans, en chassant le Léviathan. Il veut finir cette chasse. Malo veut son livre de bord : tous les courants de l’archipel y sont notés.',
+                en: 'On the second day, a seaweed-covered galleon silently overtakes the Tidecleaver, its sails torn, though there is not a breath of wind. Sir Osric drowned here with his crew a hundred years ago, hunting the Leviathan. He wants to finish that hunt. Malo wants his logbook: every current in the archipelago is written in it.',
             },
             img: 'hist_pirates_ch2',
             foe: 'sq_osric',
@@ -139,15 +139,15 @@ export default {
                 {
                     who: 'sq_osric',
                     text: {
-                        fr: 'Il y a cent ans, le Léviathan nous a tous envoyés par le fond. Je lui dois cette mort.',
-                        en: 'A hundred years ago, the Leviathan sent us all to the bottom. I owe it that death.',
+                        fr: 'Il y a cent ans, le Léviathan nous a tous noyés. Je veux ma revanche.',
+                        en: 'A hundred years ago, the Leviathan drowned us all. I want my revenge.',
                     },
                 },
                 {
                     who: 'pi_barbe_grise',
                     text: {
-                        fr: 'Tes morts ne retrouveront pas le repos en nous entraînant avec eux, Osric.',
-                        en: 'Your dead will find no rest by dragging us down with them, Osric.',
+                        fr: 'Nous tuer ne rendra pas la paix à tes hommes, Osric.',
+                        en: 'Killing us won’t give your men peace, Osric.',
                     },
                 },
                 {
@@ -161,14 +161,14 @@ export default {
             win: {
                 who: 'sq_osric',
                 text: {
-                    fr: 'Prends mon livre. Mais tu ne prendras pas le repos que la mer nous doit.',
-                    en: 'Take my book. The sea still owes us rest.',
+                    fr: 'Prends mon livre. Mais nous, nous resterons en mer pour toujours.',
+                    en: 'Take my book. But we will stay at sea forever.',
                 },
             },
             lose: {
                 who: 'sq_osric',
                 text: {
-                    fr: 'Votre équipage ramera avec les miens, jusqu’à la fin des mers.',
+                    fr: 'Votre équipage ramera avec le mien, pour toujours.',
                     en: 'Your crew will row with mine, forever.',
                 },
             },
@@ -176,8 +176,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Malo grimpe le long de la coque et redescend avec le livre de bord d’Osric. Les courants y sont tracés à l’encre bleue, heure par heure. Privé de ses routes, le galion erre dans la brume, et ses morts restent prisonniers de leur chasse.',
-                        en: 'Malo climbs the hull and returns with Osric’s logbook. The currents are drawn in blue ink, hour by hour. Robbed of its routes, the galleon wanders in the fog, its dead still captive to their hunt.',
+                        fr: 'Malo grimpe le long de la coque et redescend avec le livre de bord d’Osric. Les courants y sont tracés à l’encre bleue, heure par heure. Sans son livre, le galion se perd dans la brume, avec ses morts à bord.',
+                        en: 'Malo climbs up the hull and comes back down with Osric’s logbook. The currents are drawn in blue ink, hour by hour. Without its book, the galleon loses its way in the fog, with its dead aboard.',
                     },
                     img: 'hist_pirates_scene2',
                 },
@@ -202,8 +202,8 @@ export default {
                 en: 'Outwit the fairies, who light false fires to lure ships onto the reefs.',
             },
             tale: {
-                fr: 'Les fées ne veulent pas du Léviathan : elles refusent qu’un peuple puisse asservir les mers. Pic, un lutin illusionniste, allume de faux feux pour jeter les navires sur les récifs. Deux coques y ont déjà péri. Barbe-Grise fait éteindre les lanternes et navigue au livre d’Osric.',
-                en: 'The fairies do not want the Leviathan: they refuse to let any people enslave the seas. Pic, an illusionist imp, lights false fires to drive ships onto the reefs. Two hulls have already perished there. Graybeard puts out the lanterns and steers by Osric’s logbook.',
+                fr: 'Les fées ne veulent pas qu’un seul peuple commande la mer. Pic, un lutin magicien, allume de fausses lumières pour envoyer les navires sur les récifs. Deux navires y ont déjà coulé. Barbe-Grise fait éteindre les lanternes et suit les courants du livre d’Osric.',
+                en: 'The fairies do not want any one people to rule the sea. Pic, a sprite magician, lights false lights to send ships onto the reefs. Two ships have already sunk there. Greybeard has the lanterns put out and follows the currents in Osric’s book.',
             },
             img: 'hist_pirates_ch3',
             foe: 'fe_pic',
@@ -211,8 +211,8 @@ export default {
                 {
                     who: 'fe_pic',
                     text: {
-                        fr: 'Ce serpent dort depuis cent ans. Qui le soumettra fera de nos côtes un royaume de chaînes.',
-                        en: 'That serpent has slept a hundred years. Whoever masters it will bind our coasts in chains.',
+                        fr: 'Celui qui harponnera ce serpent fera de nous tous ses esclaves.',
+                        en: 'Whoever harpoons that serpent will make slaves of us all.',
                     },
                 },
                 {
@@ -233,23 +233,23 @@ export default {
             win: {
                 who: 'fe_pic',
                 text: {
-                    fr: 'Prenez cette lumière. Elle vous mènera aux balises, et loin des miens.',
-                    en: 'Take this light. It will lead you to the beacons, and away from my kin.',
+                    fr: 'Prenez cette lumière. Elle vous montrera les vraies balises. Et partez loin de chez nous.',
+                    en: 'Take this light. It will show you the real beacons. And go far away from our home.',
                 },
             },
             lose: {
                 who: 'fe_pic',
                 text: {
-                    fr: 'Suivez mes feux jusqu’aux récifs. La mer gardera vos os et votre ambition.',
-                    en: 'Follow my lights to the reefs. The sea will keep your bones and your ambition.',
+                    fr: 'Suivez mes lumières jusqu’aux récifs, et coulez.',
+                    en: 'Follow my lights to the reefs, and sink.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Barbe-Grise enferme une des lumières de Pic dans une lanterne. Elle ne révèle que les vraies balises ; le reste demeure dans l’ombre. Devant le Fend-Marée, les faux feux s’éteignent un à un.',
-                        en: 'Graybeard shuts one of Pic’s lights in a lantern. It reveals only the true beacons; all else remains in shadow. Ahead of the Tidecutter, the false fires go out one by one.',
+                        fr: 'Barbe-Grise enferme une des lumières de Pic dans une lanterne. Avec elle, on ne voit plus que les vraies balises. Devant le Fend-Marée, les fausses lumières s’éteignent une à une.',
+                        en: 'Greybeard shuts one of Pic’s lights inside a lantern. With it, only the real beacons can be seen. Ahead of the Tidecleaver, the false lights go out one by one.',
                     },
                     img: 'hist_pirates_scene3',
                 },
@@ -274,8 +274,8 @@ export default {
                 en: 'Sabotage the demons’ ship, the fastest in the race, before it puts to sea.',
             },
             tale: {
-                fr: 'Il ne reste qu’un rival : le navire de feu de Vesper, une coque de fer chauffée au rouge qui ne connaît ni le vent ni la fatigue. Il attend au pied de la forteresse démone que la Fosse s’ouvre. Barbe-Grise et Malo s’y rendent à la rame, de nuit, avec un tonneau de poudre et leur vie pour seul enjeu.',
-                en: 'Only one rival remains: Vesper’s fire ship, a red-hot iron hull that knows neither wind nor fatigue. It waits beneath the demon fortress for the Deep to open. Graybeard and Malo row there by night, with a barrel of powder and their lives at stake.',
+                fr: 'Il ne reste qu’un rival : le navire de feu de Vesper, une coque de fer chauffée au rouge qui avance sans voiles ni rameurs. Il attend au pied de la forteresse des démons. Barbe-Grise et Malo y vont en chaloupe, de nuit, avec un tonneau de poudre pour le faire sauter.',
+                en: 'Only one rival remains: Vesper’s fire ship, a red-hot iron hull that moves without sails or oars. It waits at the foot of the demon fortress. Greybeard and Malo row there by night, with a barrel of powder to blow it up.',
             },
             img: 'hist_pirates_ch4',
             foe: 'de_vesper',
@@ -283,15 +283,15 @@ export default {
                 {
                     who: 'de_vesper',
                     text: {
-                        fr: 'Des pirates dans ma forteresse ? Vos morts serviront à chauffer mes chaudières.',
-                        en: 'Pirates in my fortress? Your dead will feed the fires beneath my boilers.',
+                        fr: 'Des pirates dans ma forteresse ? Vos corps finiront dans mes chaudières.',
+                        en: 'Pirates in my fortress? Your bodies will end up in my boilers.',
                     },
                 },
                 {
                     who: 'pi_barbe_grise',
                     text: {
-                        fr: 'Ton navire ne prendra pas la mer. Ce tonneau nous en répondra.',
-                        en: 'Your ship will never put to sea. This barrel will see to that.',
+                        fr: 'Ton navire ne prendra pas la mer. Ce tonneau de poudre va le faire sauter.',
+                        en: 'Your ship won’t sail. This barrel of powder will blow it up.',
                     },
                 },
                 {
@@ -305,23 +305,23 @@ export default {
             win: {
                 who: 'de_vesper',
                 text: {
-                    fr: 'Mon navire sombre, mais le Léviathan ne cédera pas devant votre poudre.',
-                    en: 'My ship sinks, but the Leviathan will not yield to your powder.',
+                    fr: 'Mon navire coule. Mais le Léviathan, lui, vous tuera.',
+                    en: 'My ship is sinking. But the Leviathan will kill you.',
                 },
             },
             lose: {
                 who: 'de_vesper',
                 text: {
-                    fr: 'Jetez-les aux chaudières. Que leur chair alimente notre marche.',
-                    en: 'Throw them in the boilers. Let their flesh fuel our voyage.',
+                    fr: 'Jetez-les dans les chaudières.',
+                    en: 'Throw them into the boilers.',
                 },
             },
             after: [
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'La chaloupe gagne le large tandis que le navire de feu s’enfonce dans sa propre vapeur. Derrière eux, la forteresse sonne l’alarme. Devant, la mer est vide jusqu’à la Fosse aux Cloches, où quelque chose d’immense remonte.',
-                        en: 'The boat reaches open water as the fire ship sinks into its own steam. Behind them, the fortress sounds the alarm. Ahead, the sea is empty to the Bell Deep, where something immense is rising.',
+                        fr: 'La chaloupe s’éloigne pendant que le navire de feu coule dans un nuage de vapeur. Derrière eux, la forteresse sonne l’alarme. Devant eux, plus personne jusqu’à la Fosse aux Cloches, où quelque chose d’immense remonte.',
+                        en: 'The longboat pulls away as the fire ship sinks in a cloud of steam. Behind them, the fortress sounds the alarm. Ahead, no one is left between them and the Bell Trench, where something huge is rising.',
                     },
                     img: 'hist_pirates_scene4',
                 },
@@ -357,15 +357,15 @@ export default {
                 {
                     who: 'sa_leviathan',
                     text: {
-                        fr: 'Cent ans de sommeil, et vous venez encore porter la guerre jusque dans ma chair.',
-                        en: 'A hundred years of sleep, and you come again to bring war into my flesh.',
+                        fr: 'Cent ans de sommeil, et vous venez encore me harponner.',
+                        en: 'A hundred years of sleep, and you come to harpoon me again.',
                     },
                 },
                 {
                     who: 'pi_barbe_grise',
                     text: {
-                        fr: 'Je suis capitaine. Je viens prendre ce que la mer refuse aux miens.',
-                        en: 'Captain. I came for what the sea denies my people.',
+                        fr: 'Je suis capitaine. Je veux commander la mer.',
+                        en: 'I’m a captain. I want to rule the sea.',
                     },
                 },
                 {
@@ -379,15 +379,15 @@ export default {
             win: {
                 who: 'sa_leviathan',
                 text: {
-                    fr: 'Ton harpon tient. Tiens bon, capitaine : tu voulais toutes les mers ? Tu verras ce qu’elles ont englouti.',
-                    en: 'Your harpoon holds. Hold fast, captain: you wanted every sea? You shall see what they have swallowed.',
+                    fr: 'Ton harpon tient… Accroche-toi, capitaine. Je vais te montrer ce que cache la mer.',
+                    en: 'Your harpoon holds… Hang on, captain. I will show you what the sea hides.',
                 },
             },
             lose: {
                 who: 'sa_leviathan',
                 text: {
-                    fr: 'Retourne compter tes morts. La mer se souviendra de ton fer.',
-                    en: 'Go back and count your dead. The sea will remember your iron.',
+                    fr: 'Rentre chez toi compter tes morts.',
+                    en: 'Go home and count your dead.',
                 },
             },
             after: [],
@@ -408,16 +408,16 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Le harpon tient. Le Léviathan plonge et traverse les mers en traînant le Fend-Marée. Trois jours durant, l’équipage lutte pour survivre et longe des côtes qu’aucune carte ne connaît.',
-                en: 'The harpoon holds. The Leviathan dives and crosses the seas, towing the Tidecutter. For three days the crew fights to survive, passing coasts no chart has ever shown.',
+                fr: 'Le harpon tient. Le Léviathan plonge et traverse les mers en tirant le Fend-Marée derrière lui. Pendant trois jours, l’équipage s’accroche pour survivre, le long de côtes qui ne sont sur aucune carte.',
+                en: 'The harpoon holds. The Leviathan dives and crosses the seas, dragging the Tidecleaver behind it. For three days, the crew hangs on to survive, along coasts that are on no map.',
             },
             img: 'hist_pirates_epilogue',
         },
         {
             who: 'narrateur',
             text: {
-                fr: 'Le monstre s’arrête enfin devant sa tanière : une grotte pleine d’or et d’épaves d’un siècle. La légende disait vrai, à sa façon : commander les mers, c’est savoir où dort celui qui les fait couler. Les pirates repartent les cales pleines ; le Léviathan blessé replonge pour un siècle.',
-                en: 'At last the monster stops at its lair: a cave filled with gold and a century of wrecks. The legend was true, in its way: ruling the seas means knowing where the one who sinks them sleeps. The pirates leave with full holds; the wounded Leviathan dives for another century.',
+                fr: 'Le monstre s’arrête enfin devant sa grotte, pleine d’or et d’épaves. La légende avait raison, en un sens : Barbe-Grise sait maintenant où se trouve le trésor de toutes les mers. Les pirates repartent les cales pleines, et le Léviathan blessé replonge pour cent ans.',
+                en: 'The monster finally stops in front of its cave, full of gold and wrecks. The legend was right, in a way: Greybeard now knows where the treasure of all the seas lies. The pirates leave with full holds, and the wounded Leviathan dives back down for a hundred years.',
             },
             img: 'hist_pirates_epilogue2',
         },

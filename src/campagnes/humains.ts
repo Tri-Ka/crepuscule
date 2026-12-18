@@ -81,8 +81,8 @@ export default {
                 {
                     who: 'o_grok',
                     text: {
-                        fr: 'Les morts parlent beaucoup. Et pas seulement entre eux.',
-                        en: 'The dead talk a lot. And not only to each other.',
+                        fr: 'La liche a des espions dans ta ville. Ils me disent tout.',
+                        en: 'The lich has spies in your city. They tell me everything.',
                     },
                 },
                 {
@@ -118,8 +118,8 @@ export default {
                 {
                     who: 'narrateur',
                     text: {
-                        fr: 'Les orcs se ruent vers la porte restée entrouverte. Les volontaires la referment à bras-le-corps et la calent avec des poutres. Tous ne rentrent pas. Le héros, lui, est dehors, et une question ne le quitte plus : qui a prévenu Grok ?',
-                        en: 'The orcs rush at the half-open gate. The volunteers shove it closed by hand and wedge it with beams. Not all of them make it back inside. The hero is outside, and one question will not leave him: who warned Grok?',
+                        fr: 'Les orcs courent vers la porte restée entrouverte. Les volontaires la referment de toutes leurs forces et la bloquent avec des poutres. Certains restent dehors et meurent. Le héros, lui, est passé. Il se demande qui a prévenu Grok.',
+                        en: 'The orcs rush toward the half-open gate. The volunteers push it shut with all their strength and block it with beams. Some are left outside and die. The hero got through. He wonders who warned Grok.',
                     },
                     img: 'hist_humains_scene1',
                 },
@@ -153,8 +153,8 @@ export default {
                 {
                     who: 'sq_mortifer',
                     text: {
-                        fr: 'Le maître m’a dit de t’attendre ici. Il connaît ta route mieux que toi.',
-                        en: 'The master told me to wait for you here. He knows your road better than you do.',
+                        fr: 'Le maître m’a dit de t’attendre ici. Il savait par où tu passerais.',
+                        en: 'The master told me to wait for you here. He knew which way you would come.',
                     },
                 },
                 {
@@ -275,15 +275,15 @@ export default {
             win: {
                 who: 'el_sylwen',
                 text: {
-                    fr: 'Tu te bats comme quelqu’un qui n’a plus rien à perdre. Nous viendrons. Pas pour Varn : pour les autres.',
-                    en: 'You fight like someone with nothing left to lose. We will come. Not for Varn: for the others.',
+                    fr: 'Tu t’es battu pour des gens qui ne sont pas les tiens. Nous viendrons. Pas pour Varn : pour les réfugiés.',
+                    en: 'You fought for people who are not your own. We will come. Not for Varn: for the refugees.',
                 },
             },
             lose: {
                 who: 'el_sylwen',
                 text: {
-                    fr: 'Rentre chez toi, humain. La forêt a assez donné à Hautemure.',
-                    en: 'Go home, human. The forest has given Hautemure enough.',
+                    fr: 'Rentre chez toi, humain. Nous ne devons rien à Hautemure.',
+                    en: 'Go home, human. We owe Highwall nothing.',
                 },
             },
             after: [
@@ -495,8 +495,8 @@ export default {
         {
             who: 'narrateur',
             text: {
-                fr: 'Les elfes repartent dès le siège levé, sans un mot pour Varn. La dette de la lisière brûlée n’est pas effacée, seulement suspendue. La cloche fêlée de la liche pend au-dessus de la porte nord, en mémoire des morts.',
-                en: 'The elves leave as soon as the siege is lifted, without a word to Varn. The debt for the burned forest edge is not erased, only deferred. The lich’s cracked bell hangs above the north gate, in memory of the dead.',
+                fr: 'Les elfes repartent dès la fin du siège, sans un mot pour Varn. Ils n’ont pas pardonné l’incendie de leur forêt. La cloche fêlée de la liche est accrochée au-dessus de la porte nord, en souvenir des morts.',
+                en: 'The elves leave as soon as the siege ends, without a word for Varn. They have not forgiven the burning of their forest. The lich’s cracked bell hangs above the north gate, in memory of the dead.',
             },
             img: 'hist_humains_epilogue3',
         },
